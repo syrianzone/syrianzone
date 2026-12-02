@@ -4,11 +4,17 @@
 //! PORT NOTE: each rule method is an input struct named `<Method>Input` (`validation.md` section 2), with the PHP
 //! rules and the Arabic messages of `lang/ar/validation.php` on its fields. `publicResourceIndex` is validated on a
 //! GET, so its struct is a `#[laravel::query]` for `strict_query`. The MCP tools validate the same structs with
-//! `validated::<T>(&args)`.
+//! `T::declared_rules().validate(&args)` and then `serde_json::from_value` (DECISIONS.md, Validation). `mcp.md` A.5
+//! plans that as `validated::<T>(&args)` in `crate::mcp::tools::concerns::validates_tool_input`, which is not
+//! written yet.
 //!
-//! PORT NOTE: `Rule::in(self::kinds())` is `Rule::one_of(kinds().unwrap_or_default())`: a rule expression is sync and
-//! cannot use `?`. PHP threw on a missing or malformed `abroad-vocabulary.json` (a 500). Here the list is empty and
-//! every value fails its `one_of` (a 422). The file is checked in, so this is a broken deploy in both apps.
+//! PORT NOTE: `Rule::in(self::kinds())` is `Rule::one_of(or_report(kinds()))`: a rule expression is sync and
+//! cannot use `?`. `or_report` says what changes when the vocabulary file does not load.
+//!
+//! PORT NOTE: `languages`, `topics` and `channels` are `Vec`s. PHP `x.*` rules also take a keyed map, which
+//! `AbroadService` flattens (`array_values`, `normalizeChannels`), where a `Vec` answers 422. Every client sends a
+//! list: the admin form (`Pages/Admin/Abroad/_components/ResourceDialog.tsx`: `string[]` and `channels.map(..)`), the
+//! MCP schema (`AbroadTool.php`: `$schema->array()`) and the Pest payloads (`AbroadAdminTest.php`).
 
 use laravel::validation::{Rule, Sometimes};
 use serde_json::Value;
@@ -51,18 +57,18 @@ pub struct PublicResourceIndexInput {
   )]
   pub country: Option<String>,
   #[validate(
-    Rule::one_of(kinds().unwrap_or_default()).message("حقل :attribute المختار غير صالح."),
+    Rule::one_of(or_report(kinds())).message("حقل :attribute المختار غير صالح."),
     label = "النوع",
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub kind: Option<String>,
   #[validate(
-    Rule::one_of(topics().unwrap_or_default()).message("حقل :attribute المختار غير صالح."),
+    Rule::one_of(or_report(topics())).message("حقل :attribute المختار غير صالح."),
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub topic: Option<String>,
   #[validate(
-    Rule::one_of(languages().unwrap_or_default()).message("حقل :attribute المختار غير صالح."),
+    Rule::one_of(or_report(languages())).message("حقل :attribute المختار غير صالح."),
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub language: Option<String>,
@@ -85,7 +91,7 @@ pub struct AdminFiltersInput {
   )]
   pub country: Option<String>,
   #[validate(
-    Rule::one_of(kinds().unwrap_or_default()).message("حقل :attribute المختار غير صالح."),
+    Rule::one_of(or_report(kinds())).message("حقل :attribute المختار غير صالح."),
     label = "النوع",
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
@@ -174,7 +180,7 @@ pub struct StoreResourceInput {
   pub country: Option<String>,
   #[validate(
     required.message("حقل :attribute مطلوب."),
-    Rule::one_of(kinds().unwrap_or_default()).message("حقل :attribute المختار غير صالح."),
+    Rule::one_of(or_report(kinds())).message("حقل :attribute المختار غير صالح."),
     label = "النوع",
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
@@ -206,7 +212,7 @@ pub struct StoreResourceInput {
     min_items(1).message("حقل :attribute يجب أن يحتوي على :min من العناصر على الأقل."),
     each(
       required.message("حقل :attribute مطلوب."),
-      Rule::one_of(languages().unwrap_or_default()).message("حقل :attribute المختار غير صالح.")
+      Rule::one_of(or_report(languages())).message("حقل :attribute المختار غير صالح.")
     )
     .invalid("حقل :attribute يجب أن يكون نصاً."),
     invalid = "حقل :attribute يجب أن يكون مصفوفة."
@@ -217,7 +223,7 @@ pub struct StoreResourceInput {
     min_items(1).message("حقل :attribute يجب أن يحتوي على :min من العناصر على الأقل."),
     each(
       required.message("حقل :attribute مطلوب."),
-      Rule::one_of(topics().unwrap_or_default()).message("حقل :attribute المختار غير صالح.")
+      Rule::one_of(or_report(topics())).message("حقل :attribute المختار غير صالح.")
     )
     .invalid("حقل :attribute يجب أن يكون نصاً."),
     invalid = "حقل :attribute يجب أن يكون مصفوفة."
@@ -257,7 +263,7 @@ pub struct StoreResourceInput {
   )]
   pub verified_at: Option<String>,
   #[validate(
-    Rule::one_of(verified_via().unwrap_or_default()).message("حقل :attribute المختار غير صالح."),
+    Rule::one_of(or_report(verified_via())).message("حقل :attribute المختار غير صالح."),
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub verified_via: Option<String>,
@@ -277,7 +283,7 @@ pub struct StoreResourceInput {
 pub struct StoreResourceInputChannelsItem {
   #[validate(
     required.message("حقل :attribute مطلوب."),
-    Rule::one_of(channels().unwrap_or_default()).message("حقل :attribute المختار غير صالح."),
+    Rule::one_of(or_report(channels())).message("حقل :attribute المختار غير صالح."),
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub platform: String,
@@ -302,7 +308,7 @@ pub struct UpdateResourceInput {
   pub country: Sometimes<Option<String>>,
   #[validate(
     required.message("حقل :attribute مطلوب."),
-    Rule::one_of(kinds().unwrap_or_default()).message("حقل :attribute المختار غير صالح."),
+    Rule::one_of(or_report(kinds())).message("حقل :attribute المختار غير صالح."),
     label = "النوع",
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
@@ -334,7 +340,7 @@ pub struct UpdateResourceInput {
     min_items(1).message("حقل :attribute يجب أن يحتوي على :min من العناصر على الأقل."),
     each(
       required.message("حقل :attribute مطلوب."),
-      Rule::one_of(languages().unwrap_or_default()).message("حقل :attribute المختار غير صالح.")
+      Rule::one_of(or_report(languages())).message("حقل :attribute المختار غير صالح.")
     )
     .invalid("حقل :attribute يجب أن يكون نصاً."),
     invalid = "حقل :attribute يجب أن يكون مصفوفة."
@@ -345,7 +351,7 @@ pub struct UpdateResourceInput {
     min_items(1).message("حقل :attribute يجب أن يحتوي على :min من العناصر على الأقل."),
     each(
       required.message("حقل :attribute مطلوب."),
-      Rule::one_of(topics().unwrap_or_default()).message("حقل :attribute المختار غير صالح.")
+      Rule::one_of(or_report(topics())).message("حقل :attribute المختار غير صالح.")
     )
     .invalid("حقل :attribute يجب أن يكون نصاً."),
     invalid = "حقل :attribute يجب أن يكون مصفوفة."
@@ -385,7 +391,7 @@ pub struct UpdateResourceInput {
   )]
   pub verified_at: Sometimes<Option<String>>,
   #[validate(
-    Rule::one_of(verified_via().unwrap_or_default()).message("حقل :attribute المختار غير صالح."),
+    Rule::one_of(or_report(verified_via())).message("حقل :attribute المختار غير صالح."),
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub verified_via: Sometimes<Option<String>>,
@@ -405,7 +411,7 @@ pub struct UpdateResourceInput {
 pub struct UpdateResourceInputChannelsItem {
   #[validate(
     required.message("حقل :attribute مطلوب."),
-    Rule::one_of(channels().unwrap_or_default()).message("حقل :attribute المختار غير صالح."),
+    Rule::one_of(or_report(channels())).message("حقل :attribute المختار غير صالح."),
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub platform: String,
@@ -469,7 +475,7 @@ pub struct McpUpdateResourceInput {
   pub country: Sometimes<Option<String>>,
   #[validate(
     required.message("حقل :attribute مطلوب."),
-    Rule::one_of(kinds().unwrap_or_default()).message("حقل :attribute المختار غير صالح."),
+    Rule::one_of(or_report(kinds())).message("حقل :attribute المختار غير صالح."),
     label = "النوع",
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
@@ -501,7 +507,7 @@ pub struct McpUpdateResourceInput {
     min_items(1).message("حقل :attribute يجب أن يحتوي على :min من العناصر على الأقل."),
     each(
       required.message("حقل :attribute مطلوب."),
-      Rule::one_of(languages().unwrap_or_default()).message("حقل :attribute المختار غير صالح.")
+      Rule::one_of(or_report(languages())).message("حقل :attribute المختار غير صالح.")
     )
     .invalid("حقل :attribute يجب أن يكون نصاً."),
     invalid = "حقل :attribute يجب أن يكون مصفوفة."
@@ -512,7 +518,7 @@ pub struct McpUpdateResourceInput {
     min_items(1).message("حقل :attribute يجب أن يحتوي على :min من العناصر على الأقل."),
     each(
       required.message("حقل :attribute مطلوب."),
-      Rule::one_of(topics().unwrap_or_default()).message("حقل :attribute المختار غير صالح.")
+      Rule::one_of(or_report(topics())).message("حقل :attribute المختار غير صالح.")
     )
     .invalid("حقل :attribute يجب أن يكون نصاً."),
     invalid = "حقل :attribute يجب أن يكون مصفوفة."
@@ -552,7 +558,7 @@ pub struct McpUpdateResourceInput {
   )]
   pub verified_at: Sometimes<Option<String>>,
   #[validate(
-    Rule::one_of(verified_via().unwrap_or_default()).message("حقل :attribute المختار غير صالح."),
+    Rule::one_of(or_report(verified_via())).message("حقل :attribute المختار غير صالح."),
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub verified_via: Sometimes<Option<String>>,
@@ -572,7 +578,7 @@ pub struct McpUpdateResourceInput {
 pub struct McpUpdateResourceInputChannelsItem {
   #[validate(
     required.message("حقل :attribute مطلوب."),
-    Rule::one_of(channels().unwrap_or_default()).message("حقل :attribute المختار غير صالح."),
+    Rule::one_of(or_report(channels())).message("حقل :attribute المختار غير صالح."),
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub platform: String,
@@ -609,8 +615,27 @@ fn items(value: &Value) -> Vec<&Value> {
   }
 }
 
+// ***** a vocabulary list inside a rule expression (no PHP source) *****
+
+/// The list for `Rule::one_of(..)`, or an empty list when the vocabulary file does not load.
+///
+/// TODO(port): PHP built every `Rule::in(self::kinds())` while it built the rule array, so a missing or malformed
+/// `abroad-vocabulary.json` was a 500 on every request that used the rules, also one that sends none of these fields
+/// (`GET /api/v1/abroad/resources` with no query). A rule expression cannot return the error, so it is reported here
+/// and the list is empty: a request without the field passes, and one with it fails `one_of` with a 422. Only
+/// validation calls `declared_rules()` (http/validation/request.rs:88, http/validation/mod.rs:355), so this runs inside
+/// the application, as `facts::json` needs. Moving the checks to a `rules` hook would restore the 500, except for
+/// `PublicResourceIndexInput`: `strict_query` runs no hook.
+fn or_report(list: laravel::Result<Vec<String>>) -> Vec<String> {
+  list.unwrap_or_else(|error| {
+    laravel::report(error);
+    Vec::new()
+  })
+}
+
 // PORT STATUS
 //   source:     app/Services/Abroad/AbroadRules.php (206 lines)
 //   confidence: medium
-//   todos:      0
-//   notes:      each rule method is a <Method>Input struct (PublicResourceIndexInput is #[laravel::query] for strict_query); the vocabulary lists are Rule::one_of(kinds().unwrap_or_default()) because an attribute expression has no ?; kinds/topics/languages/channels/verified_via return laravel::Result<Vec<String>> and need the application (facts::json reads config); every Rule::one_of expression and the each(..).invalid(..) chain are attribute forms not in verified.md
+//   todos:      1
+//   notes:      each rule method is a <Method>Input struct (PublicResourceIndexInput is #[laravel::query] for strict_query); the vocabulary lists are Rule::one_of(or_report(kinds())), which reports a facts error and validates against an empty list (TODO on or_report); kinds/topics/languages/channels/verified_via return laravel::Result<Vec<String>> and need the application (facts::json reads config); forms taken from the 0.1.3 source and not from verified.md: Rule::one_of(Vec<String>) from a runtime reader (http/validation/rules.rs:308), not_one_of("global") (rules.rs:313), url("http", "https"), each(required, Rule::one_of(..)).invalid(..), Option<Vec<Item>> and Sometimes<Option<Vec<Item>>> lists of nested structs, a Rule:: expression and invalid = ".." on a #[laravel::query] field, laravel::report (core/error.rs:926)
+//   review:     4 fixed, 1 rejected

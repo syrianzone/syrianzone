@@ -15,6 +15,13 @@
 //! `candidateUpdate()`, `group()` and `groupUpdate()` whole into `create` or `update` (PollEditor), but `timezone` and
 //! `category` are `nullable` on NOT NULL columns, and an `Option<String>` does not fill a `String` column
 //! (laravel-rust-database-0.1.3/src/model/write.rs:97 to 182). The editor writes the columns from the fields.
+//!
+//! PORT NOTE: over HTTP a `bool` field (`is_active`) also takes the text `true`, `on`, `yes`, `false`, `off` and `no`,
+//! where PHP `boolean` took only true, false, 1, 0, "1" and "0" (DECISIONS.md, verified.md 10.1).
+//!
+//! PORT NOTE: the MCP tools decode with `serde_json::from_value` after `declared_rules()` (mcp.md A.5), which takes
+//! JSON types only. `PollFiltersInput::only_active` refuses `1` and `"1"`, and `sort` of `AgentCandidateInput` and
+//! `AgentCandidateChangesInput` refuses `"5"`, where PHP `boolean` and `integer` took them (mcp.md section 11).
 
 use std::sync::LazyLock;
 
@@ -73,6 +80,10 @@ pub struct PollInput {
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub slug: String,
+  // PORT NOTE: the Rust `timezone` rule is `jiff::tz::TimeZone::get` over the bundled tz database
+  // (laravel-rust-http-0.1.3/src/validation/dates.rs:164). It ignores case and takes link names (`asia/damascus`,
+  // `US/Pacific`), where PHP took only the exact names of `timezone_identifiers_list()`. PHP `Poll::safeTimezone`
+  // reads such a stored name as UTC. No Pest test sends one.
   #[validate(
     max_length(64).message("حقل :attribute يجب ألا يتجاوز :max حرفاً."),
     timezone.message("حقل :attribute يجب أن يكون منطقة زمنية صالحة."),
@@ -101,6 +112,7 @@ pub struct PollUpdateInput {
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub slug: Sometimes<String>,
+  // PORT NOTE: the `timezone` rule takes more names than PHP did, see `PollInput::timezone`.
   #[validate(
     max_length(64).message("حقل :attribute يجب ألا يتجاوز :max حرفاً."),
     timezone.message("حقل :attribute يجب أن يكون منطقة زمنية صالحة."),
@@ -113,6 +125,8 @@ pub struct PollUpdateInput {
 }
 
 /// The rules of `pollUpdate($id)` that need `$id`: `'unique:polls,slug,'.$id`.
+// PORT NOTE: a hook rule runs only when every field decoded (laravel-rust-http-0.1.3/src/validation/request.rs:109).
+// With a wrong type on another field (`is_active: "x"`), PHP still reported a taken slug in the same 422. Rust does not.
 pub fn poll_update_rules(rules: Rules, id: Option<String>) -> Rules {
   rules.field(
     "slug",
@@ -162,6 +176,9 @@ impl ValidationRule for ImageUrl {
 /// tier board sends it, and the device it came from.
 // PORT NOTE: `tiers` is a map keyed by tier (the board sends `Record<TierKey, ..>`), in the submitted key order. Its
 // item rules (`tiers.*`) are `each(..)`, and `tiers.*.*` is the item struct (validation.md section 5).
+// PORT NOTE: a message of a tier (`tiers.S`, from `each(..)`) prints `:attribute` as `tiers. s`, where PHP printed the raw
+// key `tiers.S` (FormatsMessages.php:302). One label cannot name every key. The item fields (`tiers.S.0.candidateId`)
+// print the raw path in both apps (laravel-rust-http-0.1.3/src/validation/messages.rs:136).
 #[laravel::input]
 #[validate(anyone)]
 pub struct BallotInput {
@@ -318,6 +335,7 @@ pub struct CandidateArchiveInput {
 }
 
 /// The rules of `candidateArchive($id)` that need `$id`: `Rule::notIn([(string) $id])` on the successor.
+// PORT NOTE: as in `poll_update_rules`, a wrong type on another field skips this rule, where PHP still reported it.
 pub fn candidate_archive_rules(rules: Rules, id: Option<String>) -> Rules {
   rules.field("successor_id", [Rule::not_one_of(id).message("حقل :attribute المختار غير صالح.")])
 }
@@ -388,6 +406,8 @@ pub struct GroupUpdateInput {
 #[laravel::input]
 #[validate(anyone)]
 pub struct GroupOrderInput {
+  // PORT NOTE: a list. The admin client (resources/js/Domain/polls/api.ts:72) and the Pest tests send one. A keyed
+  // object, which PHP `array` took (the handler calls `array_values`), is a 422 here.
   #[validate(required.message("حقل :attribute مطلوب."), label = "المجموعات", invalid = "حقل :attribute يجب أن يكون مصفوفة.")]
   pub groups: Vec<GroupOrderInputGroupsItem>,
 }
@@ -678,4 +698,5 @@ pub struct AgentCandidateArchiveInput {
 //   source:     app/Services/Polls/PollRules.php (401 lines)
 //   confidence: medium
 //   todos:      0
-//   notes:      20 input structs and 2 item structs, no fills (module doc); not in verified.md: IndexMap field with each(..).invalid, Rule::allowed_keys and Rule::max_items expressions, list/uuid/timezone/alpha_dash/date/different built-ins, Rule::unique_in(..).ignore and Rule::not_one_of in a rules hook, ImageUrl.message(..) peeled by the macro
+//   notes:      20 input structs and 2 item structs, no fills (module doc); no probe compiles these, signatures read in the 0.1.3 source: IndexMap field with each(..).invalid (validation-macros validation/mod.rs:678), Rule::allowed_keys, max_items, max_value(usize) and one_of(chain) wrapped by Rule::custom (http validation/rules.rs:1308, 1229, 445, 308, 1437), list/uuid/timezone/alpha_dash/date/different built-ins, Rule::unique_in(..).ignore and Rule::not_one_of in a rules hook, ImageUrl.message(..) peeled by the macro; accepted differences are PORT NOTEs (bool spellings, MCP decode, timezone names, hook order, tiers.* :attribute, groups list)
+//   review:     7 fixed, 6 rejected

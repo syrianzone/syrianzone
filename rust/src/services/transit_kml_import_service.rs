@@ -13,7 +13,8 @@
 //!
 //! PORT NOTE: every `throw new \RuntimeException(..)` is `Err(RuntimeException)`, which the import controller
 //! catches by type. The PHP warnings that Laravel raised as an `ErrorException` (a 500) on a malformed GeoJSON
-//! document are kept where the PHP line reads a key without `??`: see `parse_geo_json_document` and `string_cast`.
+//! document are kept where the PHP line reads a key without `??`: see `parse_geo_json_document`, `clean_lng_lat` and
+//! `string_cast`. An upload that cannot be read is an io error, a 500, as file_get_contents() was.
 
 use std::f64::consts::PI;
 use std::io::{Cursor, Read};
@@ -43,6 +44,9 @@ const KML: &str = "http://www.opengis.net/kml/2.2";
 
 /// PHP `\RuntimeException` with an Arabic message for the admin. `TransitImportController::preview` catches it and
 /// answers 422 with the message: `e.downcast_ref::<RuntimeException>()`. Uncaught, it is a 500, as in PHP.
+///
+/// PORT NOTE: the type derives no `Status`. `.into()`, `downcast_ref` and the 500 come from core/error.rs:452, :238
+/// and :201, not from verified.md (6.5 shows only types that derive `Status`). The controller's 422 test confirms them.
 #[derive(Debug, thiserror::Error)]
 #[error("{message}")]
 pub struct RuntimeException {
@@ -57,6 +61,10 @@ fn runtime_exception(message: &str) -> laravel::Error {
 ///
 /// The PHP array `array{name_ar:string, name_en:null, price:?int, notes:?string, geojson:array, vertex_count:int,
 /// stop_count:int, bounds:?array, warnings:string[], source:array}`, in its key order.
+///
+/// PORT NOTE: `TransitImportController::preview` appends `suggested_city_id` after `source`, so the controller wraps
+/// the candidate in its own struct with that field last. It passes `bounds`, the PHP `?array` of four floats, to
+/// `suggest_city` as this `Option<[f64; 4]>`.
 #[derive(Debug, Clone, Serialize)]
 pub struct Candidate {
   pub name_ar: String,
@@ -176,6 +184,11 @@ pub fn parse_kml(kml: &str) -> laravel::Result<Vec<Candidate>> {
   // and stops an entity expansion attack itself.
   // TODO(port): roxmltree is not in Cargo.toml and no probe compiled it (crates.md 3.4, UNVERIFIED). The calls of
   // this function and of `node_string` were read in roxmltree-0.21.2/src.
+  // TODO(port): libxml kept a document with a namespace prefix that has no xmlns declaration (`gx:Track`,
+  // `xsi:schemaLocation`): a level 2 error, and XPath still found the placemarks (PHP probe). roxmltree refuses it
+  // with `UnknownNamespace` (roxmltree-0.21.2/src/parse.rs:1278-1285), so that KML answers the 422 below. Google My
+  // Maps declares its prefixes; a hand-edited or third-party KML may not. Decide with a fixture whether to declare
+  // or strip unknown prefixes before the parse.
   let options = roxmltree::ParsingOptions {
     allow_dtd: true,
     ..roxmltree::ParsingOptions::default()
@@ -222,7 +235,7 @@ pub fn parse_kml(kml: &str) -> laravel::Result<Vec<Candidate>> {
       .descendants()
       .filter(|node| node.has_tag_name((KML, "coordinates")) && node.parent().is_some_and(|parent| parent.has_tag_name((KML, "LineString"))));
     for coord_node in line_coordinates {
-      let coords = parse_kml_coordinates(&node_string(coord_node));
+      let coords = parse_kml_coordinates(&node_string(coord_node))?;
       if coords.len() >= 2 {
         lines.push(Line {
           name: name.clone(),
@@ -238,7 +251,7 @@ pub fn parse_kml(kml: &str) -> laravel::Result<Vec<Candidate>> {
       .descendants()
       .filter(|node| node.has_tag_name((KML, "coordinates")) && node.parent().is_some_and(|parent| parent.has_tag_name((KML, "Point"))));
     for coord_node in point_coordinates {
-      let coord = parse_single_kml_tuple(&node_string(coord_node));
+      let coord = parse_single_kml_tuple(&node_string(coord_node))?;
       if let Some(coord) = coord {
         points.push(Point {
           name: name.clone(),
@@ -278,13 +291,13 @@ pub async fn parse_uploaded_file(file: &UploadedFile) -> laravel::Result<Vec<Can
   }
 
   if ["geojson", "json"].contains(&ext.as_str()) {
-    // PHP json_decode() gives null for bytes that are not JSON, and for a file that file_get_contents() could not read.
-    let decoded = file
-      .bytes()
-      .await
-      .ok()
-      .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
-      .unwrap_or(Value::Null);
+    // file_get_contents() on a file it cannot read raised a warning, which Laravel turns into an ErrorException, a
+    // 500: the io error propagates. json_decode() gives null for bytes that are not JSON.
+    // PORT NOTE: serde_json refuses two documents that json_decode() read (PHP probe): a number beyond the f64 range
+    // (`1e999`, INF in PHP) and nesting deeper than 128 (PHP allows 512). Both answer "ملف GeoJSON غير صالح" here.
+    // Real GeoJSON nests about 6 levels.
+    let bytes = file.bytes().await?;
+    let decoded = serde_json::from_slice::<Value>(&bytes).unwrap_or(Value::Null);
     if !decoded.is_array() && !decoded.is_object() {
       return Err(runtime_exception("ملف GeoJSON غير صالح"));
     }
@@ -293,10 +306,11 @@ pub async fn parse_uploaded_file(file: &UploadedFile) -> laravel::Result<Vec<Can
   }
 
   // Default: treat as KML (covers .kml, .xml, .txt exports).
-  let contents = file.bytes().await.ok().map(kml_string).transpose()?;
-  let Some(contents) = contents.filter(|contents| !php::trim(contents).is_empty()) else {
+  // PHP `$contents === false` never held: an unreadable file raised an ErrorException first, a 500.
+  let contents = kml_string(file.bytes().await?)?;
+  if php::trim(&contents).is_empty() {
     return Err(runtime_exception("الملف فارغ أو تعذّرت قراءته"));
-  };
+  }
 
   parse_kml(&contents)
 }
@@ -345,7 +359,7 @@ pub fn parse_geo_json_document(doc: &Value, source_name: &str) -> laravel::Resul
     if r#type == Some("LineString")
       && let Some(list) = coords.and_then(as_array)
     {
-      let clean = clean_lng_lat_list(&list);
+      let clean = clean_lng_lat_list(&list)?;
       if clean.len() >= 2 {
         lines.push(Line {
           name: name()?,
@@ -360,7 +374,7 @@ pub fn parse_geo_json_document(doc: &Value, source_name: &str) -> laravel::Resul
       && let Some(parts) = coords.and_then(as_array)
     {
       for part in parts {
-        let clean = as_array(part).map(|part| clean_lng_lat_list(&part)).unwrap_or_default();
+        let clean = as_array(part).map(|part| clean_lng_lat_list(&part)).transpose()?.unwrap_or_default();
         if clean.len() >= 2 {
           lines.push(Line {
             name: name()?,
@@ -374,7 +388,7 @@ pub fn parse_geo_json_document(doc: &Value, source_name: &str) -> laravel::Resul
 
     if r#type == Some("Point")
       && let Some(coords) = coords.filter(|coords| coords.is_array() || coords.is_object())
-      && let Some(clean) = clean_lng_lat(coords)
+      && let Some(clean) = clean_lng_lat(coords)?
     {
       points.push(Point {
         name: name()?,
@@ -526,63 +540,70 @@ fn build_candidates(mut lines: Vec<Line>, points: Vec<Point>, doc_name: &str, do
 
 static WHITESPACE: LazyLock<Regex> = LazyLock::new(|| php::preg(r"/\s+/"));
 
-fn parse_kml_coordinates(raw: &str) -> Vec<[f64; 2]> {
+fn parse_kml_coordinates(raw: &str) -> laravel::Result<Vec<[f64; 2]>> {
   let mut out = Vec::new();
   for tuple in WHITESPACE.split(php::trim(raw)) {
-    if let Some(c) = parse_single_kml_tuple(tuple) {
+    if let Some(c) = parse_single_kml_tuple(tuple)? {
       out.push(c);
     }
   }
 
-  out
+  Ok(out)
 }
 
-fn parse_single_kml_tuple(tuple: &str) -> Option<[f64; 2]> {
+fn parse_single_kml_tuple(tuple: &str) -> laravel::Result<Option<[f64; 2]>> {
   let parts: Vec<&str> = php::trim(tuple).split(',').collect();
   if parts.len() < 2 {
-    return None;
+    return Ok(None);
   }
 
   // PHP passed the array of two `(float)` casts.
   clean_lng_lat(&json!([php::to_float(parts[0]), php::to_float(parts[1])]))
 }
 
-fn clean_lng_lat(pair: &Value) -> Option<[f64; 2]> {
+fn clean_lng_lat(pair: &Value) -> laravel::Result<Option<[f64; 2]>> {
   // `$pair[0]` and `$pair[1]`: PHP stores the JSON object keys "0" and "1" as the integer keys 0 and 1.
   let (count, first, second) = match pair {
     Value::Array(items) => (items.len(), items.first(), items.get(1)),
     Value::Object(map) => (map.len(), map.get("0"), map.get("1")),
-    _ => return None,
+    _ => return Ok(None),
   };
   if count < 2 {
-    return None;
+    return Ok(None);
   }
-  // PORT NOTE: an object of two or more keys without the key 0 or 1 raised "Undefined array key" in PHP, a 500.
-  // Here that pair is dropped as not numeric.
-  let (Some(first), Some(second)) = (first, second) else {
-    return None;
+  // PHP read `$pair[0]` and `$pair[1]` without `??`. An object of two or more keys without the key raised "Undefined
+  // array key", which Laravel turns into an ErrorException, a 500 (PHP probe). `||` stops at a first value that is not
+  // numeric, before it reads the key 1.
+  let Some(first) = first else {
+    return Err(laravel::Error::msg("Undefined array key 0"));
   };
-  if !php::value_is_numeric(first) || !php::value_is_numeric(second) {
-    return None;
+  if !php::value_is_numeric(first) {
+    return Ok(None);
+  }
+  let Some(second) = second else {
+    return Err(laravel::Error::msg("Undefined array key 1"));
+  };
+  if !php::value_is_numeric(second) {
+    return Ok(None);
   }
   let lng = php::value_to_float(first);
   let lat = php::value_to_float(second);
   if !(-180.0..=180.0).contains(&lng) || !(-90.0..=90.0).contains(&lat) || (lng == 0.0 && lat == 0.0) {
-    return None;
+    return Ok(None);
   }
 
-  Some([lng, lat])
+  Ok(Some([lng, lat]))
 }
 
-fn clean_lng_lat_list(list: &[&Value]) -> Vec<[f64; 2]> {
+fn clean_lng_lat_list(list: &[&Value]) -> laravel::Result<Vec<[f64; 2]>> {
   let mut out = Vec::new();
   for pair in list {
-    if let Some(c) = clean_lng_lat(pair) {
+    if let Some(c) = clean_lng_lat(pair)? {
       out.push(c);
     }
   }
 
-  out
+  Ok(out)
 }
 
 async fn extract_kml_from_kmz(path: &Path) -> laravel::Result<Vec<u8>> {
@@ -768,10 +789,14 @@ pub fn parse_price(text: Option<&str>) -> Option<i64> {
 // ***** PHP built-ins (no PHP source) *****
 
 /// PORT NOTE: PHP strings are bytes. A Rust `&str` is UTF-8, so bytes that are not UTF-8 stop here, with the message
-/// that the libxml parse error gave in parseKml (PHP probe: simplexml_load_string() is false for them). A KML in
-/// another encoding (an `encoding="ISO-8859-1"` declaration, UTF-16) parsed in PHP and fails here; Google My Maps
-/// writes UTF-8. For a fetched body the error now comes before `Cache::remember` stores it, where PHP cached the body
-/// and failed on each parse.
+/// that the libxml parse error gave in parseKml (PHP probe: simplexml_load_string() is false for them when nothing
+/// declares their encoding). For a fetched body the error now comes before `Cache::remember` stores it, where PHP
+/// cached the body and failed on each parse.
+///
+/// TODO(port): libxml decoded by the `encoding` declaration and by a UTF-16 byte order mark, so a KML saved as
+/// ISO-8859-1 or UTF-16 (an upload, the `.kml` inside a `.kmz`, a fetched body) imported in PHP (PHP probe) and
+/// answers the 422 parse error here. Google My Maps writes UTF-8. Parity needs a decode by byte order mark or declared
+/// encoding before roxmltree, for example with `encoding_rs`, which crates.md does not list.
 fn kml_string(bytes: Vec<u8>) -> laravel::Result<String> {
   String::from_utf8(bytes).map_err(|_| runtime_exception("تعذّر قراءة ملف KML \u{2014} تأكد أن الرابط يعيد خريطة My Maps صالحة"))
 }
@@ -826,5 +851,6 @@ fn serialize_bounds<S: Serializer>(bounds: &Option<[f64; 4]>, serializer: S) -> 
 // PORT STATUS
 //   source:     app/Services/TransitKmlImportService.php (589 lines)
 //   confidence: medium
-//   todos:      2
-//   notes:      needs roxmltree 0.21 and zip 9 in Cargo.toml; the controller's 422 is a downcast to RuntimeException; Candidate has no suggested_city_id
+//   todos:      4
+//   notes:      needs in Cargo.toml `roxmltree = "0.21"` and `zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }` (crates.md:66, :68; without the feature a deflated KMZ entry does not read); the controller's 422 is a downcast to RuntimeException (core/error.rs:238 and :452, not in verified.md); Candidate has no suggested_city_id, the controller wraps it; todos: the two crates, an undeclared namespace prefix and a KML that is not UTF-8 both answer 422 where PHP imported
+//   review:     9 fixed, 0 rejected

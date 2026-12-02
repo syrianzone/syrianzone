@@ -2,7 +2,6 @@ use laravel::model::{BelongsTo, model};
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 
-// TODO(port): calls crate::models::contributor::Contributor, not ported yet.
 use crate::models::contributor::Contributor;
 use crate::support::eloquent;
 
@@ -30,6 +29,6 @@ pub struct Contribution {
 // PORT STATUS
 //   source:     app/Models/Contribution.php (12 lines)
 //   confidence: medium
-//   todos:      2
-//   notes:      the type column is the raw field r#type, which no probe ran (TODO); date is a Date with no helper; contributor reads contributor_id (i64).
-//   review:     1 fixed, 0 rejected
+//   todos:      1
+//   notes:      the type column is the raw field r#type, which no probe ran (TODO); date is a Date with no helper; contributor reads contributor_id (i64), same cycle as contributor.rs.
+//   review:     2 fixed, 1 rejected

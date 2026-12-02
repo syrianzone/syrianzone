@@ -2,7 +2,6 @@ use laravel::db::{Builder, Condition};
 use laravel::model::{HasMany, model};
 use laravel::time::Timestamp;
 
-// TODO(port): calls crate::models::abroad_resource::AbroadResource, not ported yet.
 use crate::models::abroad_resource::AbroadResource;
 use crate::support::eloquent;
 
@@ -41,6 +40,6 @@ impl AbroadCountry {
 // PORT STATUS
 //   source:     app/Models/AbroadCountry.php (43 lines)
 //   confidence: high
-//   todos:      1
+//   todos:      0
 //   notes:      resources reads abroad_resources.abroad_country_id (Option<i64>); scope_ordered takes a Builder (docs/models.md#scopes, not verified.md); timestamps print through support/eloquent.rs.
-//   review:     0 fixed, 0 rejected
+//   review:     2 fixed, 0 rejected

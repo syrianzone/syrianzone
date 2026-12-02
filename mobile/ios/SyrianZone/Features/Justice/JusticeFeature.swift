@@ -23,22 +23,22 @@ struct JusticeFeature: Sendable {
     var group: String?
 
     var individuals: [Justice.IndividualsPayloadPayload] {
-      data.individuals.filter { $0.name.matches(query) || $0.role.matches(query) }
+      data.individuals.filter { JusticeRules.matches(name: $0.name, role: $0.role, query: query) }
     }
 
     var groups: [Justice.HierarchyPayload.GroupsPayloadPayload] {
-      data.hierarchy.groups
-        .filter { group == nil || $0.title == group }
-        .map { group in
-          var group = group
-          group.members = group.members.filter { $0.name.matches(query) || $0.role.nonEmpty?.matches(query) == true }
-          return group
-        }
-        .filter { !$0.members.isEmpty }
+      JusticeRules.groups(data.hierarchy.groups, chosen: group, query: query)
     }
 
-    var detainedOnRegimeList: Int {
-      (data.hierarchy.root.detained ? 1 : 0) + data.hierarchy.groups.flatMap(\.members).count(where: \.detained)
+    /// The head of the regime tops the list unless a group is chosen or the
+    /// search leaves them out.
+    var showsRoot: Bool {
+      let root = data.hierarchy.root
+      return group == nil && JusticeRules.matches(name: root.name, role: root.role, query: query)
+    }
+
+    var anyMarked: Bool {
+      JusticeRules.anyMarked(root: data.hierarchy.root, groups: data.hierarchy.groups)
     }
   }
 

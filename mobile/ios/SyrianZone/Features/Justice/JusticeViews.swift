@@ -12,7 +12,7 @@ struct RegimeListTab: View {
     let hierarchy = store.data.hierarchy
     // As on the web: a name is marked when it is exactly one of the announced
     // detainees, and the mark is explained only when some name carries it.
-    if store.detainedOnRegimeList > 0 {
+    if store.anyMarked {
       Text("الإشارة ✕ تعني أن الاسم مدرج ضمن قائمة الموقوفين.")
         .font(.subheadline)
         .foregroundStyle(.secondary)
@@ -32,7 +32,7 @@ struct RegimeListTab: View {
     // The screen's padding: chips scroll to the screen's edge.
     .chipRowBleed(16)
 
-    if store.group == nil, store.query.isEmpty {
+    if store.showsRoot {
       // The head of the regime, alone at the top as on the web.
       MemberRow(member: hierarchy.root, prominent: true) { tap(hierarchy.root, group: nil) }
     }
@@ -51,7 +51,7 @@ struct RegimeListTab: View {
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
       }
     }
-    if store.groups.isEmpty, !store.query.isEmpty {
+    if store.groups.isEmpty, !store.showsRoot {
       ContentUnavailableView.search(text: store.query)
     }
   }
@@ -67,15 +67,9 @@ struct RegimeListTab: View {
   }
 }
 
-protocol RegimeFigure {
-  var name: String { get }
-  var role: String? { get }
-  var photoUrl: String? { get }
-  var detained: Bool { get }
-}
-
 extension Justice.HierarchyPayload.RootPayload: RegimeFigure {}
 extension Justice.HierarchyPayload.GroupsPayloadPayload.MembersPayloadPayload: RegimeFigure {}
+extension Justice.HierarchyPayload.GroupsPayloadPayload: RegimeGroup {}
 
 struct MemberRow: View {
   let member: any RegimeFigure

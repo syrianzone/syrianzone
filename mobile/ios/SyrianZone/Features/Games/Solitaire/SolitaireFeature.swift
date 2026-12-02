@@ -81,8 +81,12 @@ struct SolitaireFeature: Sendable {
         .cancellable(id: CancelID.clock, cancelInFlight: true)
 
       case .tick:
-        // In memory only: the clock is saved with the next move.
-        state.game?.tick()
+        guard var game = state.game, !game.isWon else { return .none }
+        game.tick()
+        state.game = game
+        // Saved as it runs. A clock saved only with a move would go back each
+        // time the screen is left or the app is stopped between two moves.
+        state.$saved.withLock { $0?.elapsed = game.elapsed }
 
       case .stockTapped:
         play(&state) { $0.drawStock() }

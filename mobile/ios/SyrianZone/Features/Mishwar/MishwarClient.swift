@@ -96,6 +96,9 @@ extension MishwarClient: DependencyKey {
       case .unauthorized: throw account.refused()
       case .tooManyRequests(let response): throw try ServerMessageError(response.body.json.message)
       case .unprocessableContent(let response): throw try ServerMessageError(response.body.json.message)
+      // The spec lists neither answer, but the server sends both.
+      case .undocumented(403, _): throw ServerMessageError("حسابك محظور من إرسال التعديلات.")
+      case .undocumented(404, _): throw ServerMessageError("هذا المكان لم يعد منشوراً.")
       case .undocumented(let status, _): throw ServerMessageError("حدث خطأ في الخادم (\(status)).")
       }
     }

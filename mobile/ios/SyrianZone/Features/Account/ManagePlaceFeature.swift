@@ -310,7 +310,9 @@ struct ManagePlaceView: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
+          // Closing would cancel a change on its way and leave the list stale.
           Button("إغلاق") { dismiss() }
+            .disabled(store.busy != nil)
         }
         if store.busy != nil {
           ToolbarItem(placement: .confirmationAction) { ProgressView() }

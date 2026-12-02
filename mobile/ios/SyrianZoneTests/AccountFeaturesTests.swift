@@ -14,7 +14,7 @@ struct AccountFeaturesTests {
 
   @Test
   func aRefusedTokenShowsTheSignedOutStateNotARetry() async {
-    var state = MyPlacesFeature.State()
+    let state = MyPlacesFeature.State()
     state.$account.withLock { $0 = Self.user }
     let store = TestStore(initialState: state) {
       MyPlacesFeature()
@@ -32,7 +32,7 @@ struct AccountFeaturesTests {
 
   @Test
   func aFailedAvatarUploadSaysWhyAndKeepsTheAccount() async {
-    var state = AccountFeature.State()
+    let state = AccountFeature.State()
     state.$user.withLock { $0 = Self.user }
     let store = TestStore(initialState: state) {
       AccountFeature()
@@ -50,7 +50,7 @@ struct AccountFeaturesTests {
 
   @Test
   func anUnreadablePictureIsRefusedBeforeUpload() async {
-    var state = AccountFeature.State()
+    let state = AccountFeature.State()
     state.$user.withLock { $0 = Self.user }
     // The client is left unimplemented: calling it would fail the test.
     let store = TestStore(initialState: state) { AccountFeature() }
@@ -64,7 +64,7 @@ struct AccountFeaturesTests {
 
   @Test
   func answersAfterSignOutAreDropped() async {
-    var state = AccountFeature.State()
+    let state = AccountFeature.State()
     state.$user.withLock { $0 = nil }
     let store = TestStore(initialState: state) { AccountFeature() }
 

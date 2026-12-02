@@ -380,9 +380,11 @@ struct ManagePlaceView: View {
             }
         }
         if store.photos.count < 10 {
+          // The picker's label is not on the main actor, so it reads no store.
+          let adding = store.busy == .addingPhoto
           PhotosPicker(selection: $pickedPhoto, matching: .images) {
             VStack(spacing: 4) {
-              if store.busy == .addingPhoto {
+              if adding {
                 ProgressView()
               } else {
                 Image(systemName: "plus")

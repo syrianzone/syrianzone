@@ -89,16 +89,17 @@ struct AccountView: View {
         Form {
           Section {
             AccountHeader(user: user, size: 64)
-            PhotosPicker(selection: $avatarItem, matching: .images) {
-              HStack {
+            // The picker's label is not on the main actor, so it reads no store.
+            HStack {
+              PhotosPicker(selection: $avatarItem, matching: .images) {
                 Label("تغيير الصورة", systemImage: "camera")
-                Spacer()
-                if store.uploadingAvatar {
-                  ProgressView()
-                }
+              }
+              .disabled(store.uploadingAvatar)
+              Spacer()
+              if store.uploadingAvatar {
+                ProgressView()
               }
             }
-            .disabled(store.uploadingAvatar)
           } footer: {
             NoticeFooter(notice: store.notice, field: .avatar, hint: "تظهر صورتك بجانب اسمك في حسابك ومشاركاتك.")
           }

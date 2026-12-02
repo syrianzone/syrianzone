@@ -13,7 +13,8 @@ struct SolitaireBoard: View {
   /// The cards being dragged and how far they have gone. It goes back to nil
   /// by itself when the drag ends or the system cancels it, so a card can
   /// never be left hanging away from its pile.
-  @GestureState(resetTransaction: Transaction(animation: .snappy(duration: 0.2))) private var drag: Drag?
+  @GestureState private var drag: Drag?
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private struct Drag: Equatable {
     let source: Solitaire.Source
@@ -51,6 +52,8 @@ struct SolitaireBoard: View {
     // Under the drag gesture, not over it: the drag is then measured from
     // where the card lay, not from the card as it moves.
     .offset(isDragged ? drag?.translation ?? .zero : .zero)
+    // A card let go slides to where it lands, or back to its pile.
+    .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: isDragged)
     .onTapGesture { tap(placement) }
     .gesture(placement.source.map { dragGesture($0, from: placement.frame, layout) })
     .accessibilityValue(placement.source.map { pileName($0) } ?? "")

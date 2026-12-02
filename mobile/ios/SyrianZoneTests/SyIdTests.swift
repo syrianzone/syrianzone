@@ -31,6 +31,20 @@ struct SyIdTests {
     #expect(!SyIdColor.isLight(text))
   }
 
+  /// The website's `recolorSvg`: the artwork's ink in a style rule or a
+  /// stroke, and its white as a style rule or an attribute, in any case.
+  @Test
+  func stampFileTakesTheThemesColours() {
+    let svg = ".st0 { fill: #04018c; } .st2 { stroke: #04018C; fill:#fff; } <rect fill=\"#FFF\"/> <path fill=\"none\"/>"
+    let themed = ".st0 { fill: #054239; } .st2 { stroke: #054239; fill: #edebe0; } <rect fill=\"#edebe0\"/> <path fill=\"none\"/>"
+    #expect(SyIdStampFile.recolored(svg, primary: "#054239", background: "#edebe0") == themed)
+  }
+
+  @Test
+  func stampFileHasTheWebsitesName() {
+    #expect(SyIdStampFile.name(governorate: "ريف دمشق", theme: "Golden Wheat") == "أيقونة_ريف دمشق_Golden Wheat.svg")
+  }
+
   /// A mismatch between the model and `Resources/syid.json` stops the app
   /// when the screen opens; here it stops the tests first.
   @Test

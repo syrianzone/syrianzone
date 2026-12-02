@@ -1,9 +1,10 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 // MARK: - Section
 
 /// أيقونات المحافظات: a stamp per governorate with its landmark, printed in
-/// the colours of the theme chosen. A stamp opens its file on the website.
+/// the colours of the theme chosen. A stamp shares its file in those colours.
 struct SyIdStampsSection: View {
   private let data = SyIdStamps.shared
   @State private var themeID = SyIdStamps.shared.themes.first?.id
@@ -38,17 +39,16 @@ struct SyIdStampsSection: View {
       if let theme = data.themes.first(where: { $0.id == themeID }) {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12, alignment: .top)], spacing: 16) {
           ForEach(data.stamps) { stamp in
-            if let url = Site.url("/syid-assets/icons/governorates/with-frame/\(stamp.file)") {
-              Link(destination: url) {
-                VStack(spacing: 4) {
-                  SyIdStampView(stamp: stamp, theme: theme)
-                  Text(stamp.nameAr).font(.caption.weight(.semibold)).foregroundStyle(Color.primary)
-                  Text("\(stamp.landmarkAr) · SVG").font(.caption2).foregroundStyle(.secondary)
-                }
+            let file = SyIdStampShare(stamp: stamp, theme: theme)
+            ShareLink(item: file, preview: SharePreview(file.name)) {
+              VStack(spacing: 4) {
+                SyIdStampView(stamp: stamp, theme: theme)
+                Text(stamp.nameAr).font(.caption.weight(.semibold)).foregroundStyle(Color.primary)
+                Text("\(stamp.landmarkAr) · SVG").font(.caption2).foregroundStyle(.secondary)
               }
-              .buttonStyle(.plain)
-              .accessibilityLabel("أيقونة محافظة \(stamp.nameAr) (\(stamp.landmarkAr))، ملف SVG")
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("تحميل أيقونة محافظة \(stamp.nameAr) (\(stamp.landmarkAr)) بصيغة SVG بنمط \(theme.name)")
           }
         }
         .padding(.vertical, 4)
@@ -64,6 +64,34 @@ struct SyIdStampsSection: View {
     } footer: {
       Text("تصميم: ولاء ([X / Twitter](https://x.com/walaa_akdesign) • [Instagram](https://www.instagram.com/walaa_akdesign/))")
     }
+  }
+}
+
+// MARK: - File
+
+/// A stamp's SVG in a theme's colours, made when the person shares it: the
+/// website's file, recoloured as the web's page does before a download.
+struct SyIdStampShare: Transferable, Sendable {
+  let stamp: SyIdStamps.Stamp
+  let theme: SyIdStamps.Theme
+
+  var name: String {
+    SyIdStampFile.name(governorate: stamp.nameAr, theme: theme.name)
+  }
+
+  static var transferRepresentation: some TransferRepresentation {
+    FileRepresentation(exportedContentType: .svg) { item in
+      guard let url = Site.url("/syid-assets/icons/governorates/with-frame/\(item.stamp.file)") else { throw URLError(.badURL) }
+      let (data, response) = try await URLSession.shared.data(from: url)
+      // An error page is not artwork.
+      guard (response as? HTTPURLResponse)?.statusCode == 200, let svg = String(bytes: data, encoding: .utf8), svg.contains("<svg") else {
+        throw URLError(.badServerResponse)
+      }
+      let file = FileManager.default.temporaryDirectory.appending(path: item.name)
+      try Data(SyIdStampFile.recolored(svg, primary: item.theme.primary, background: item.theme.bg).utf8).write(to: file)
+      return SentTransferredFile(file)
+    }
+    .suggestedFileName { $0.name }
   }
 }
 

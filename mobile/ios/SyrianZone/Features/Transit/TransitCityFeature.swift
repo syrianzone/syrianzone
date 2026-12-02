@@ -25,8 +25,11 @@ struct TransitCityFeature: Sendable {
     var query = ""
     /// The lines and stops; nil until loaded. Without it the list still works.
     var map: TransitMap?
+    var mapLoading: LoadingState = .idle
     /// The stops near the person, the nearest first; nil until they ask.
     var nearby: [TransitNearby<TransitMap.Stop>]?
+    /// The one position the person gave for the nearby stops.
+    var position: Position?
     var nearbyStatus: NearbyStatus = .idle
 
     init(cityID: String, nameAr: String) {
@@ -82,6 +85,7 @@ struct TransitCityFeature: Sendable {
     /// Forgets the requests a move to another stack cancelled.
     mutating func abandonInFlight() {
       loading.abandonInFlight()
+      mapLoading.abandonInFlight()
       if nearbyStatus == .locating {
         nearbyStatus = .idle
       }
@@ -92,6 +96,11 @@ struct TransitCityFeature: Sendable {
     let id: String
     let title: String?
     let routes: [TransitRoute]
+  }
+
+  struct Position: Equatable {
+    let latitude: Double
+    let longitude: Double
   }
 
   enum NearbyStatus: Equatable {
@@ -109,6 +118,7 @@ struct TransitCityFeature: Sendable {
     case citiesLoaded([TransitCity])
     case loaded([TransitRoute])
     case mapLoaded(TransitMapData)
+    case mapFailed
     case failed
     case nearbyTapped
     case located(latitude: Double, longitude: Double)
@@ -125,7 +135,10 @@ struct TransitCityFeature: Sendable {
         return .none
 
       case .task:
-        guard state.routes.isEmpty, state.loading != .loading else { return .none }
+        // A map that failed, or that a move to another stack cancelled, is
+        // asked for again when the screen appears. The routes then come from
+        // the saved copy.
+        guard state.loading != .loading, state.routes.isEmpty || state.map == nil else { return .none }
         return load(&state, force: false)
 
       case .retryTapped:
@@ -145,6 +158,11 @@ struct TransitCityFeature: Sendable {
 
       case .mapLoaded(let data):
         state.map = TransitMap(data, palette: TransitMap.palette)
+        state.mapLoading = .idle
+        return .none
+
+      case .mapFailed:
+        state.mapLoading = .failed
         return .none
 
       case .failed:
@@ -167,6 +185,7 @@ struct TransitCityFeature: Sendable {
         // generated type reads `coordinates` and `routes` as strings, and the
         // server sends arrays.
         state.nearbyStatus = .idle
+        state.position = Position(latitude: latitude, longitude: longitude)
         state.nearby = TransitLogic.nearby(state.map?.stops ?? [], latitude: latitude, longitude: longitude)
         return .none
 
@@ -179,6 +198,7 @@ struct TransitCityFeature: Sendable {
 
   private func load(_ state: inout State, force: Bool) -> Effect<Action> {
     state.loading = .loading
+    state.mapLoading = .loading
     let cityID = state.cityID
     return .merge(
       .cached(state.routesKey, policy: .daily, force: force) { [apiClient] in
@@ -202,7 +222,7 @@ struct TransitCityFeature: Sendable {
       } loaded: {
         .mapLoaded($0)
       } failed: {
-        .binding(.set(\.map, nil))
+        .mapFailed
       }
     )
   }
@@ -220,6 +240,11 @@ struct TransitCityView: View {
       let sections = store.sections
       let stops = store.matchingStops
       List {
+        if store.map == nil {
+          Section {
+            TransitMapStatus(failed: store.mapLoading == .failed) { store.send(.retryTapped) }
+          }
+        }
         if store.query.isEmpty {
           overview
         } else {
@@ -230,7 +255,7 @@ struct TransitCityView: View {
         ForEach(sections) { section in
           Section {
             ForEach(section.routes, id: \.id) { route in
-              NavigationLink(state: Route.State.transitRoute(TransitRouteFeature.State(cityID: store.cityID, routeID: route.id, nameAr: route.nameAr))) {
+              NavigationLink(state: Route.State.transitRoute(TransitRouteFeature.State(cityID: store.cityID, routeID: route.id, route: route))) {
                 TransitRouteRow(route: route)
               }
             }
@@ -242,7 +267,8 @@ struct TransitCityView: View {
         }
       }
       .overlay {
-        if !store.query.isEmpty, sections.isEmpty, stops.isEmpty {
+        // Without the map the stops are unknown: the status row says why.
+        if !store.query.isEmpty, store.map != nil, sections.isEmpty, stops.isEmpty {
           ContentUnavailableView.search(text: store.query)
         }
       }
@@ -259,12 +285,14 @@ struct TransitCityView: View {
   private var overview: some View {
     if let map = store.map, !map.lines.isEmpty {
       let nearbyStops = store.nearby?.map(\.stop) ?? []
+      let person = store.position.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
       Section {
         TransitLinesMap(
           lines: map.lines,
           stops: nearbyStops,
-          region: MKCoordinateRegion(fitting: nearbyStops.map(\.coordinate), minimumSpan: 0.01) ?? map.region(for: nil),
-          showsPerson: store.nearby != nil
+          region: MKCoordinateRegion(fitting: nearbyStops.map(\.coordinate) + (person.map { [$0] } ?? []), minimumSpan: 0.01)
+            ?? map.region(for: nil),
+          person: person
         )
         .frame(height: 300)
         .listRowInsets(EdgeInsets())

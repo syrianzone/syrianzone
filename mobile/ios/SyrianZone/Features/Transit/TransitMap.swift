@@ -4,21 +4,16 @@ import SwiftUI
 
 // MARK: - Map model
 
-/// A city's map, ready to draw: each route's line with its colour and fares,
-/// and the stops with the routes that serve them.
+/// A city's map, ready to draw: each route's line with its colour, and the
+/// stops with the routes that serve them.
 struct TransitMap: Equatable, Sendable {
   struct Line: Equatable, Identifiable, Sendable {
     let id: String
-    let nameAr: String
-    let nameEn: String?
-    let priceNew: Int?
-    let priceOld: Int?
     let colorHex: String
     let paths: [[CLLocationCoordinate2D]]
 
     static func == (lhs: Line, rhs: Line) -> Bool {
-      lhs.id == rhs.id && lhs.nameAr == rhs.nameAr && lhs.nameEn == rhs.nameEn && lhs.priceNew == rhs.priceNew
-        && lhs.priceOld == rhs.priceOld && lhs.colorHex == rhs.colorHex && lhs.paths.count == rhs.paths.count
+      lhs.id == rhs.id && lhs.colorHex == rhs.colorHex && lhs.paths.count == rhs.paths.count
     }
   }
 
@@ -57,14 +52,9 @@ struct TransitMap: Equatable, Sendable {
       } else {
         []
       }
-      let properties = feature.properties
       return Line(
-        id: properties.id,
-        nameAr: properties.nameAr,
-        nameEn: properties.nameEn,
-        priceNew: properties.priceNew,
-        priceOld: properties.priceOld,
-        colorHex: palette.isEmpty ? "#888888" : palette[TransitLogic.paletteSlot(properties.colorIndex, count: palette.count)],
+        id: feature.properties.id,
+        colorHex: palette.isEmpty ? "#888888" : palette[TransitLogic.paletteSlot(feature.properties.colorIndex, count: palette.count)],
         paths: paths.filter { $0.count > 1 }
       )
     }
@@ -114,13 +104,14 @@ extension TransitRoute: TransitCityRoute {}
 // MARK: - Shared views
 
 /// Route lines in their colours, with stops as dots. The camera frames
-/// `region` when the map appears and again when the stops change.
+/// `region` when the map appears and again when the stops or the person move.
 struct TransitLinesMap: View {
   let lines: [TransitMap.Line]
   var stops: [TransitMap.Stop] = []
   let region: MKCoordinateRegion?
-  /// Shows the person's own position, after they asked for stops near them.
-  var showsPerson = false
+  /// The one position the person gave for stops near them. It is drawn as
+  /// it was, so the map does not follow them.
+  var person: CLLocationCoordinate2D?
   @State private var position: MapCameraPosition = .automatic
 
   var body: some View {
@@ -141,13 +132,20 @@ struct TransitLinesMap: View {
         }
         .annotationTitles(.hidden)
       }
-      if showsPerson {
-        UserAnnotation()
+      if let person {
+        Annotation("موقعك", coordinate: person, anchor: .center) {
+          Circle()
+            .fill(.blue)
+            .stroke(.white, lineWidth: 2)
+            .frame(width: 14, height: 14)
+        }
+        .annotationTitles(.hidden)
       }
     }
     .mapStyle(.standard(pointsOfInterest: .excludingAll))
     .onAppear { fit(animated: false) }
     .onChange(of: stops.map(\.id)) { fit(animated: true) }
+    .onChange(of: person?.latitude) { fit(animated: true) }
     .accessibilityLabel("خريطة خطوط النقل")
   }
 
@@ -206,15 +204,40 @@ struct TransitStopSection: View {
   let routes: [TransitRoute]
 
   var body: some View {
+    let serving = routes.filter { stop.routeIDs.contains($0.id) }
     Section {
-      ForEach(routes.filter { stop.routeIDs.contains($0.id) }, id: \.id) { route in
-        NavigationLink(state: Route.State.transitRoute(TransitRouteFeature.State(cityID: cityID, routeID: route.id, nameAr: route.nameAr))) {
+      // The website lists a stop no published route serves, with no lines.
+      if serving.isEmpty {
+        Text("لا تمر به خطوط بعد").foregroundStyle(.secondary)
+      }
+      ForEach(serving, id: \.id) { route in
+        NavigationLink(state: Route.State.transitRoute(TransitRouteFeature.State(cityID: cityID, routeID: route.id, route: route))) {
           TransitRouteRow(route: route)
         }
       }
     } header: {
       Label(metres.map { "\(stop.nameAr) · \($0) م" } ?? stop.nameAr, systemImage: "mappin.and.ellipse")
         .textCase(nil)
+    }
+  }
+}
+
+/// Where the map and its stops would be, while they load or after they
+/// failed, with a retry.
+struct TransitMapStatus: View {
+  let failed: Bool
+  let retry: () -> Void
+
+  var body: some View {
+    if failed {
+      Label("تعذّر تحميل الخريطة والمواقف.", systemImage: "exclamationmark.triangle")
+        .foregroundStyle(.orange)
+      Button("أعد المحاولة", action: retry)
+    } else {
+      HStack(spacing: 8) {
+        ProgressView()
+        Text("جارٍ تحميل الخريطة والمواقف…").foregroundStyle(.secondary)
+      }
     }
   }
 }

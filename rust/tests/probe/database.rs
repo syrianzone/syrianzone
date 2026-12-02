@@ -90,11 +90,13 @@ async fn a_model_serializes_in_field_order(app: Application) -> laravel::Result<
   assert_eq!(Post::query().filter(Post::labels.json_contains("north")).count().await?, 1);
 
   // Timestamps keep whole seconds (DB_TIME_PRECISION=0) and print as RFC 3339 in UTC, without fractions. PHP prints
-  // `2026-12-01T10:20:30.000000Z`. A `Decimal` prints as a JSON string, and SQLite drops its trailing zeros.
+  // `2026-12-01T10:20:30.000000Z`. A `Decimal` prints as a JSON string. SQLite drops its trailing zeros, and MySQL
+  // gives the scale of the DECIMAL(18, 2) column.
+  let price = if app::testing::on_mysql() { "12.50" } else { "12.5" };
   let columns = format!(
     concat!(
       r#"{{"id":{id},"author_id":{author},"reviewed_by":null,"title":"A promise","slug":"a-promise","body":null,"#,
-      r#""votes":0,"rating":null,"views":0,"price":"12.5","is_featured":false,"#,
+      r#""votes":0,"rating":null,"views":0,"price":"{price}","is_featured":false,"#,
       r#""meta":{{"source":"press","pinned":false}},"extra":null,"labels":["urgent","north"],"status":"draft","#,
       r#""published_on":"2026-01-31","starts_at":"2026-02-01T09:30:00","reviewed_at":null,"#,
       r#""created_at":"2026-12-01T10:20:30Z","updated_at":"2026-12-01T10:20:30Z","deleted_at":null"#

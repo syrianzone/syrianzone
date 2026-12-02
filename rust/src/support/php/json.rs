@@ -195,7 +195,11 @@ mod tests {
     );
     // The golden call of php-to-rust.md section 13.
     let value = serde_json::json!({ "q": "دمشق/حلب", "n": 1.0, "v": [0.5] });
-    assert_eq!(json_encode(&value, JsonFlags::NONE), r#"{"q":"دمشق\/حلب","n":1,"v":[0.5]}"#);
+    assert_eq!(
+      json_encode(&value, JsonFlags::NONE),
+      r#"{"q":"\u062f\u0645\u0634\u0642\/\u062d\u0644\u0628","n":1,"v":[0.5]}"#
+    );
+    assert_eq!(json_encode(&value, JsonFlags::UNESCAPED_UNICODE), r#"{"q":"دمشق\/حلب","n":1,"v":[0.5]}"#);
     assert_eq!(json_encode(&value, flags), r#"{"q":"دمشق/حلب","n":1,"v":[0.5]}"#);
   }
 }

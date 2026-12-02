@@ -484,7 +484,8 @@ mod tests {
     assert_eq!(num(-3.0).to_string(), "-3");
     assert_eq!(num(36.2).to_string(), "36.2");
     assert_eq!(num(0.0).to_string(), "0");
-    assert_eq!(num(1e25).to_string(), "1e25");
+    // serde_json writes the exponent its own way. `php::json_encode` writes PHP's `1.0e+25`.
+    assert_eq!(num(1e25).to_string(), "1e+25");
     assert_eq!(num(f64::NAN), Value::Null);
     assert_eq!(
       serde_json::json!({ "lat": num(36.0), "lng": num(33.5) }).to_string(),

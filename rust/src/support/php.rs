@@ -23,7 +23,7 @@
 //! | `mb_strrpos($s, ' ')` | `php::mb_strrpos(&s, " ")` | `rfind` gives a byte offset |
 //! | `strpos`, `strrpos` | `s.find(x)`, `s.rfind(x)` | byte offsets in both. `false` is `None` |
 //! | `stripos($s, $x) !== false` | `s.to_ascii_lowercase().contains(&x.to_ascii_lowercase())` | ASCII case only, as in PHP |
-//! | `mb_strtolower($s)`, `Str::lower($s)` | `s.to_lowercase()` | equal for every character of Unicode (test `case_mapping_matches_mbstring`) |
+//! | `mb_strtolower($s)`, `Str::lower($s)` | `s.to_lowercase()` | equal for every character of the Latin, Greek, Cyrillic and Arabic blocks (test `case_mapping_matches_mbstring`). Rust knows 97 newer case pairs of Unicode 17 |
 //! | `mb_strtoupper($s)` | `s.to_uppercase()` | the same test |
 //! | `strtolower($s)`, `strtoupper($s)` | `s.to_ascii_lowercase()`, `s.to_ascii_uppercase()` | PHP 8 changes ASCII letters only: `strtolower('ÀB')` is `Àb` |
 //! | `ucfirst($s)` | `php::ucfirst(&s)` | `upper_first()` of the framework also changes `é` |

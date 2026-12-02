@@ -42,8 +42,6 @@ struct SyIdSwatch: View {
           HStack(spacing: 4) {
             Text(value)
               .font(.caption2.monospaced().weight(.semibold))
-              .lineLimit(2)
-              .minimumScaleFactor(0.8)
             Spacer(minLength: 0)
             Image(systemName: copied ? "checkmark" : "doc.on.doc")
               .font(.caption2)
@@ -70,11 +68,14 @@ struct SyIdSwatch: View {
 struct SyIdPaletteRow: View {
   let palette: SyIdData.Palette
   var format = SyIdData.ColorFormat.hex
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
+    // Side by side, or one under the other when the text is very large.
+    let swatches = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
     VStack(alignment: .leading, spacing: 8) {
       Text(palette.nameAr).font(.subheadline.weight(.semibold))
-      HStack(spacing: 8) {
+      swatches {
         ForEach(palette.colors, id: \.hex) { color in
           SyIdSwatch(hex: color.hex, values: [color.value(format)])
         }

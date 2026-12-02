@@ -136,6 +136,7 @@ private struct FormatsLine: View {
 /// proportions and colours, the wallpapers and the volunteer guide.
 struct SyIdFlagPage: View {
   let data: SyIdData
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     let flag = data.flag
@@ -197,7 +198,9 @@ struct SyIdFlagPage: View {
     }
 
     Section("أكواد ألوان العلم السوري والهوية البصرية") {
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12)], alignment: .leading, spacing: 12) {
+      // One column when the text is very large, so a code is not cut.
+      let column = GridItem(dynamicTypeSize.isAccessibilitySize ? .flexible() : .adaptive(minimum: 140), spacing: 12)
+      LazyVGrid(columns: [column], alignment: .leading, spacing: 12) {
         ForEach(flag.colors, id: \.hex) { color in
           VStack(alignment: .leading, spacing: 8) {
             Text(color.nameAr).font(.caption.weight(.semibold))

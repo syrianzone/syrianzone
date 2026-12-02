@@ -197,13 +197,18 @@ struct CompassFeature: Sendable {
         return .none
 
       case .answered(let value):
-        guard let item = state.currentItem else { return .none }
+        // As on the website, an answer only records it: "التالي" moves on, so
+        // a double tap cannot answer the next statement unseen, and a slip on
+        // the last one can still change.
+        guard case .quiz = state.phase, let item = state.currentItem else { return .none }
         state.answers[item.key] = value
-        return advance(&state)
+        saveProgress(state)
+        return .none
 
       case .nextTapped:
-        // As on the website: no skipping a statement without an answer.
-        guard let item = state.currentItem, state.answers[item.key] != nil else { return .none }
+        // No skipping a statement without an answer, and no second run from a
+        // late tap once the result shows.
+        guard case .quiz = state.phase, let item = state.currentItem, state.answers[item.key] != nil else { return .none }
         return advance(&state)
 
       case .previousTapped:

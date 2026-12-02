@@ -34,6 +34,8 @@ struct CompassFeatureTests {
     store.exhaustivity = .off
 
     await store.send(.answered(2))
+    #expect(store.state.phase == .quiz)
+    await store.send(.nextTapped)
     #expect(store.state.progress == nil)
     #expect(store.state.runs.first?.id == UUID(0))
     await store.receive(\.statsShared)
@@ -53,6 +55,7 @@ struct CompassFeatureTests {
     store.exhaustivity = .off
 
     await store.send(.answered(-1))
+    await store.send(.nextTapped)
     await store.receive(\.statsFailed)
     #expect(store.state.message == CompassClient.notSent.message)
     #expect(store.state.runs.first?.statsToken == nil)
@@ -147,5 +150,36 @@ struct CompassFeatureTests {
     await store.send(.shareTapped)
     await store.receive(\.shareCreated)
     #expect(store.state.shareURL == Site.url("/compass/s/abc"))
+  }
+
+  @Test
+  func anAnswerOnlyRecordsUntilNext() async {
+    var state = CompassFeature.State()
+    state.phase = .quiz
+    let store = TestStore(initialState: state) {
+      CompassFeature()
+    }
+    store.exhaustivity = .off
+    let key = store.state.items[0].key
+
+    await store.send(.answered(1))
+    await store.send(.answered(-2))
+    #expect(store.state.answers[key] == -2)
+    #expect(store.state.index == 0)
+    #expect(store.state.progress?.answers[key] == -2)
+    await store.send(.nextTapped)
+    #expect(store.state.index == 1)
+  }
+
+  @Test
+  func outsideTheQuizAnswersDoNothing() async {
+    var state = CompassFeature.State()
+    state.answers = ["auth_lib#0": 2]
+    let store = TestStore(initialState: state) {
+      CompassFeature()
+    }
+
+    await store.send(.answered(2))
+    await store.send(.nextTapped)
   }
 }

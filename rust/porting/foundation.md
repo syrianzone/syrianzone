@@ -1,0 +1,373 @@
+# Foundation: the shared files and their contract
+
+Read this file in place of the source of the shared files. Every name and signature here compiled and passed in CI
+on SQLite and on MySQL 8.4. Where an appendix names a helper differently, this file is right.
+
+A generated `mod.rs` has no re-exports, so call each item by its path. The short forms in this file assume these
+imports:
+
+```rust
+use crate::support::eloquent;
+use crate::support::pagination::LengthAwarePaginator;
+use crate::support::php;
+use crate::support::validation::dimensions::Dimensions;
+use crate::support::validation::strict_query::strict_query;
+```
+
+## 1. Files
+
+| File | Holds | Tests |
+|---|---|---|
+| `src/support/php.rs` with `src/support/php/*.rs` | PHP-compatible helpers. `php.rs` re-exports all of them: write `php::trim`, never `php::text::trim` | unit tests in each file, against `tests/fixtures/golden/*.json` |
+| `src/support/eloquent.rs` | `serialize_with` targets for model fields, and `uuid_key` | unit tests, `tests/support/eloquent.rs` |
+| `src/support/pagination.rs` | `LengthAwarePaginator<T>` | unit tests, `tests/support/pagination.rs` |
+| `src/support/validation/strict_query.rs` | `strict_query`, `parse_query` | unit tests, `tests/support/strict_query.rs`, `tests/probe/validation.rs` |
+| `src/support/validation/dimensions.rs` | `Dimensions`, `image_size` | unit tests, `tests/support/dimensions.rs` |
+| `src/routes/names.rs` | `ROUTE_NAMES`, `name_of` (generated) | unit tests |
+| `src/probe/measures.rs`, `database/migrations/9999_01_01_000008_probe_measures.rs` | A model and handlers that use every helper. Copy forms from it | `tests/support/`, `tests/probe/mysql.rs` |
+| `porting/golden/*.php` | The scripts that wrote the golden files, each with its docker command in its first comment | |
+| `database/seeders/data/compass_figures.json`, `compass_personas.json` (repository root) | The PHP arrays of the same names as JSON, keys in the PHP order. 41 and 10 rows | written by `porting/golden/gen_compass_data.php` |
+| `rust/resources/js`, `rust/resources/data`, `rust/bootstrap/ssr/app.js` | Links to `../../resources/js`, `../../resources/data`, `../../../bootstrap/ssr/ssr.js`. The last one dangles until the frontend build runs | |
+
+## 2. `php`: strings
+
+`&str` in, and a `&str` borrowed from the input or a `String` out. PHP works on bytes. Where PHP would cut a
+character in half, the helper drops that character.
+
+| Signature | Usage | PHP, and the trap |
+|---|---|---|
+| `php::trim(s: &str) -> &str` | `php::trim(&input.name)` | `trim($s)`. Strips ` \n\r\t\v\0` only. `str::trim` also strips U+00A0 and keeps NUL |
+| `php::ltrim(s: &str) -> &str`, `php::rtrim(s: &str) -> &str` | `php::rtrim(&line)` | `ltrim($s)`, `rtrim($s)` |
+| `php::trim_chars<'a>(s: &'a str, chars: &str) -> &'a str`, `php::ltrim_chars`, `php::rtrim_chars` (same shape) | `php::rtrim_chars(&text, ".، ")` | `trim($s, $chars)`. Use for a list with a non-ASCII character or a `a..z` range. For ASCII lists `s.trim_matches(['/', ' '])` is equal |
+| `php::substr(s: &str, start: i64, length: Option<i64>) -> &str` | `php::substr(&hash, 0, Some(12))` | `substr`. Bytes, negative values count from the end, never panics |
+| `php::mb_substr(s: &str, start: i64, length: Option<i64>) -> String` | `php::mb_substr(&title, 0, Some(60))` | `mb_substr`. Characters |
+| `php::mb_strrpos(haystack: &str, needle: &str) -> Option<usize>` | `php::mb_strrpos(&text, " ")` | `mb_strrpos`. A character offset. `None` is PHP `false` |
+| `php::mb_strwidth(s: &str) -> usize` | `php::mb_strwidth(&text)` | `mb_strwidth`. CJK and most emoji count 2. Arabic counts 1 |
+| `php::mb_strimwidth(s: &str, width: usize, marker: &str) -> String` | `php::mb_strimwidth(php::trim(&text), 120, "…")` | `mb_strimwidth($s, 0, $width, $marker)`. The marker counts toward the width |
+| `php::str_pad(s: &str, length: usize, pad: &str, side: php::Pad) -> String` | `php::str_pad(&n, 5, "0", php::Pad::Left)` | `str_pad`. `length` is bytes. `php::Pad::{Left, Right, Both}` |
+| `php::ucfirst(s: &str) -> String` | `php::ucfirst(&word)` | `ucfirst`. ASCII only: `é` stays |
+| `php::addcslashes(s: &str, chars: &str) -> String` | `php::addcslashes(&q, "%_\\")` | `addcslashes` for a plain ASCII list |
+| `php::strip_tags(s: &str) -> String` | `php::strip_tags(&html)` | `strip_tags($s)` without allowed tags. A port of the C state machine |
+| `php::e(s: &str) -> String` | `php::e(&name)` | `e()`, `htmlspecialchars(.., ENT_QUOTES)`. `'` is `&#039;` |
+| `php::xml_escape(s: &str) -> String` | `php::xml_escape(&url)` | `htmlspecialchars($s, ENT_XML1 \| ENT_QUOTES, 'UTF-8')`. `'` is `&apos;` |
+| `php::html_entity_decode(s: &str) -> String` | `php::html_entity_decode(&php::strip_tags(&value))` | `html_entity_decode($s, ENT_QUOTES \| ENT_HTML5, 'UTF-8')`. All 2125 HTML 5 names. An entity needs its `;` |
+| `php::ascii(s: &str) -> String` | `php::ascii(&name)` | `Str::ascii`. The voku/portable-ascii table for `en`. Removes `ة`, `ى`, diacritics, U+00A0, CJK, emoji |
+| `php::str_slug(s: &str) -> String` | `php::str_slug(&title)` | `Str::slug($s)`. `دمشق` is `dmshk`. Empty for a text of unknown letters |
+| `php::str_slug_with(s: &str, separator: &str) -> String` | `php::str_slug_with(&title, "_")` | `Str::slug($s, '_')` |
+| `php::str_getcsv(line: &str) -> Vec<String>` | `php::str_getcsv(lines[0])` | `str_getcsv($line)`. An empty line is `[""]`, PHP gives `[null]` |
+| `php::csv_rows(text: &str) -> Vec<Vec<String>>` | `php::csv_rows(&file_text)` | The rows of a `while (($row = fgetcsv($handle)) !== false)` loop. A quoted field keeps its line breaks |
+
+No helper, because the Rust form is equal (the full table is the module doc of `src/support/php.rs`, 125 rows):
+`strlen` is `s.len()`, `mb_strlen` is `s.chars().count()`, `mb_strtolower` and `Str::lower` are `s.to_lowercase()`,
+`strtolower` is `s.to_ascii_lowercase()`, `str_contains` and friends are `contains`, `starts_with`, `ends_with`,
+`Str::snake` is `s.snake()`, `Str::after`, `Str::before`, `->beforeLast` are `s.after(x)`, `s.before(x)`,
+`s.before_last(x)`, `Str::random(n)` is `laravel::str::random(n)`, `Str::uuid()` is `laravel::str::uuid()`,
+`Str::replaceFirst` is `s.replacen(x, y, 1)` (guard an empty `x`), `Str::title` is `s.title()` (differs after a
+digit and after a dot: `1st` gives `1St` in PHP). The `s.method()` forms need `use laravel::prelude::*;`.
+
+Never use the framework's `s.slug()` or `s.ascii()`: `slug()` keeps Arabic letters and `ascii()` has another table.
+
+## 3. `php`: numbers, truthiness, JSON
+
+`Value` is `serde_json::Value`.
+
+| Signature | Usage | PHP, and the trap |
+|---|---|---|
+| `php::truthy_str(s: &str) -> bool` | `if php::truthy_str(&q) { .. }` | `(bool) $s`, `empty`, `?:`. Only `""` and `"0"` are false |
+| `php::truthy(value: &Value) -> bool` | `php::truthy(&row["done"])` | `(bool) $v`. `[]`, `{}`, `0`, `0.0`, `"0"`, `""`, `null` are false |
+| `php::blank_str(s: &str) -> bool` | `!php::blank_str(&text)` for `filled($s)` | `blank($s)`. A string of U+00A0 is not blank |
+| `php::blank(value: &Value) -> bool` | `php::blank(&value)` | `blank($v)`. `0` and `false` are not blank |
+| `php::to_int(s: &str) -> i64` | `php::to_int(&page)` | `(int) $s`. `"12abc"` is 12, `"3.9"` is 3, `"1e3"` is 1000, `"abc"` is 0 |
+| `php::to_float(s: &str) -> f64` | `php::to_float(&lat)` | `(float) $s` |
+| `php::is_numeric(s: &str) -> bool` | `php::is_numeric(&value)` | `is_numeric($s)`. `" 1"`, `"1 "`, `"1e5"`, `".5"` are numeric |
+| `php::value_to_int(value: &Value) -> i64`, `php::value_to_float(value: &Value) -> f64`, `php::value_is_numeric(value: &Value) -> bool`, `php::value_to_string(value: &Value) -> String` | `php::value_to_int(&args["limit"])` | The casts of a decoded JSON value. `(string) true` is `"1"`, `(string) null` is `""` |
+| `php::float_to_int(x: f64) -> i64` | `php::float_to_int(x)` | `(int) $float`. NaN and infinity are 0, a huge value wraps. `x as i64` is equal inside the `i64` range |
+| `php::float_str(x: f64) -> String` | `php::float_str(lat)` | `(string) $float`, a float in `"{$x}"`, `implode`, `sprintf('%s')`: 14 significant digits. `0.1 + 0.2` is `0.3` |
+| `php::round(value: f64, places: i32) -> f64` | `php::round(avg, 2)`, `php::round(x, 0)` | `round($x, $n)`. `round(0.285, 2)` is 0.29. Negative `places` rounds left of the point |
+| `php::number_format(value: f64, decimals: usize, point: &str, separator: &str) -> String` | `php::number_format(total, 0, ".", ",")` | `number_format`. PHP's defaults are `"."` and `","` |
+| `php::num(x: f64) -> Value` | `json!({ "lat": php::num(lat) })` | A float in a PHP array that goes to JSON. `36.0` prints `36`. NaN and infinity are `null` |
+| `php::whole_floats_as_integers(value: Value) -> Value` | `php::whole_floats_as_integers(payload)` | The same for every float inside a value |
+| `php::json_encode(value: &Value, flags: php::JsonFlags) -> String` | `php::json_encode(&value, php::JsonFlags::UNESCAPED_UNICODE \| php::JsonFlags::UNESCAPED_SLASHES)` | `json_encode($v, $flags)`, byte for byte. Flags: `NONE`, `UNESCAPED_SLASHES`, `UNESCAPED_UNICODE`, `PRETTY_PRINT` (4 spaces), `HEX_TAG`, `HEX_AMP`, `HEX_APOS`, `HEX_QUOT`, `BLADE` (the four `HEX_*`, the flags of `@json`). Combine with `\|` |
+
+When the bytes matter (a hash, an ETag, a stored text, a size check, an MCP reply), call `php::json_encode`. A
+response body does not need it: `Json(value)` is equal after parsing, as long as each float went through `php::num`.
+
+## 4. `php`: hashes, URLs, dates
+
+| Signature | Usage | PHP, and the trap |
+|---|---|---|
+| `php::md5_hex(data: impl AsRef<[u8]>) -> String` | `php::md5_hex(&body)` | `md5($s)`, `md5_file` over the bytes |
+| `php::sha1_hex(data: impl AsRef<[u8]>) -> String`, `php::sha256_hex(data: impl AsRef<[u8]>) -> String` | `php::sha256_hex(token)` | `sha1($s)`, `hash('sha256', $s)` |
+| `php::hmac_sha256_hex(key: &str, message: &str) -> String` | `php::hmac_sha256_hex(&app_key, &payload)` | `hash_hmac('sha256', $message, $key)`. The key comes first. `config('app.key')` is the text with `base64:` |
+| `php::crc32(data: impl AsRef<[u8]>) -> u32` | `i64::from(php::crc32(&name)) % 7` | `crc32($s)`. `hash('crc32b', $s)` is `format!("{:08x}", php::crc32(s))` |
+| `php::hash_equals(known: &str, user: &str) -> bool` | `php::hash_equals(&expected, &given)` | `hash_equals`. Constant time |
+| `php::rawurlencode(s: &str) -> String` | `php::rawurlencode(&slug)` | `rawurlencode`. Keeps `-_.~` |
+| `php::urlencode(s: &str) -> String` | `php::urlencode(&q)` | `urlencode`. A space is `+`, `~` is `%7E` |
+| `php::http_build_query(params: &Value, encoding: php::QueryEncoding) -> String` | `php::http_build_query(&json!({ "q": q, "page": 2 }), php::QueryEncoding::Rfc1738)` | `http_build_query($a)` is `Rfc1738`. `Arr::query($a)` and `http_build_query($a, '', '&', PHP_QUERY_RFC3986)` are `Rfc3986`. `null` and `[]` are left out, a list is `k%5B0%5D=v`, `true` is `1` |
+| `php::parse_date(text: &str) -> laravel::Result<laravel::time::Timestamp>` | `php::parse_date(&row.published)?` | `Carbon::parse($s)` in UTC. Reads `Y-m-d`, `Y-m-d H:i[:s[.u]]`, the same with `T`, each with `Z`, `UTC`, `+03:00`, `+0300` or `+03`, and RFC 2822. Any other text is an error. February 30 is an error, PHP rolls it over |
+| `php::parse_date_in(text: &str, zone: &str) -> laravel::Result<laravel::time::ZonedDateTime>` | `php::parse_date_in(&text, "Asia/Damascus")?` | `Carbon::parse($s, $zone)`. An offset in the text wins over `zone` |
+| `php::date_format(value: &impl php::PhpDate, format: &str) -> String` | `php::date_format(&created_at, "Y-m-d")`, `php::date_format(&when, "o-W")` | `$date->format(..)`, `date(.., $ts)`. Every PHP format character, `\` before a literal, English names |
+| `php::to_iso8601_string(value: &impl php::PhpDate) -> String`, `php::to_atom_string` (same shape) | `php::to_iso8601_string(&at)` | `->toIso8601String()`, `->toAtomString()`: `2026-12-01T10:20:30+00:00` |
+| `php::to_date_string`, `php::to_date_time_string` (same shape) | `php::to_date_string(&day)` | `->toDateString()`, `->toDateTimeString()` |
+| `php::to_json(value: &impl php::PhpDate) -> String` | `model.created_at.as_ref().map(php::to_json)` | `->toJSON()`: `2026-12-01T10:20:30.000000Z` |
+
+`php::PhpDate` is implemented for `Timestamp`, `ZonedDateTime`, `civil::DateTime` and `civil::Date`. The last three
+without a zone print as UTC, the application timezone of the PHP app. `strtotime($s)` is
+`php::parse_date(&s)?.as_second()`.
+
+## 5. `eloquent`: the JSON of a model
+
+Put the attribute on the field. Each function takes the type with or without `Option`, and `None` prints `null`.
+The `_opt` names are aliases for the same functions.
+
+| PHP cast | Field type | Attribute | JSON |
+|---|---|---|---|
+| `created_at`, `updated_at`, `datetime`, `immutable_datetime` | `Timestamp`, `Option<Timestamp>`, `civil::DateTime`, `Option<civil::DateTime>` | `#[serde(serialize_with = "eloquent::timestamp")]`, or `eloquent::datetime`, `eloquent::timestamp_opt`, `eloquent::datetime_opt` | `"2026-12-01T10:20:30.000000Z"` |
+| `date` | `civil::Date`, `Option<civil::Date>` | `eloquent::date`, `eloquent::date_opt` | `"2026-01-31T00:00:00.000000Z"` |
+| `date:Y-m-d` | `civil::Date` | none | `"2026-01-31"` |
+| `float` on a DECIMAL column | `Decimal`, `Option<Decimal>` | `eloquent::float`, `eloquent::float_opt` | `36.2021`, and `36` for 36.0000000 |
+| `float` on a FLOAT or DOUBLE column | `f64`, `Option<f64>` | `eloquent::float`, `eloquent::float_opt` | `0.5`, and `36` for 36.0 |
+| `decimal:2` | `Decimal`, `Option<Decimal>` | `eloquent::decimal2` | `"12.50"`, on SQLite too |
+| `array` that can hold a float | `serde_json::Value`, `db::Json<T>`, with `Option` or not | `eloquent::array` | `{"n":1}` for `{"n":1.0}` |
+| `boolean`, `integer`, `array` without floats, an enum | `bool`, `i64`, `Value`, the enum | none | equal |
+
+```rust
+use laravel::model::{Draft, Hooks, model};
+
+use crate::support::eloquent;
+
+#[model(table = "probe_measures", hooks)]
+pub struct Measure {
+  pub id: String,
+  #[serde(serialize_with = "eloquent::float")]
+  pub lat: Option<Decimal>,
+  #[serde(serialize_with = "eloquent::timestamp")]
+  pub created_at: Option<Timestamp>,
+}
+
+impl Hooks for Measure {
+  async fn creating(draft: &mut Draft<Self>) -> laravel::Result<()> {
+    eloquent::uuid_key(draft, Self::id);
+
+    Ok(())
+  }
+}
+```
+
+| Signature | Usage | What it does |
+|---|---|---|
+| `eloquent::uuid_key<M>(draft: &mut Draft<M>, key: Column<M, String>)` | `eloquent::uuid_key(draft, Self::id);` in `creating` | `HasUuids`: sets a version 7 UUID when the create gave no key. A key in the `create!` is kept |
+| `eloquent::new_unique_id() -> String` | `id: eloquent::new_unique_id()` in a `row!` or a `values!` | `HasUuids::newUniqueId()`. For `Model::insert` and the table builder, which run no hook |
+| `eloquent::decimal_text(value: &Decimal, scale: usize) -> String` | `eloquent::decimal_text(&price, 2)` | The text of a `decimal:N` cast. Rounds half away from zero, as PHP. `Decimal::round` is half-even |
+| `eloquent::timestamp<T: EloquentTimestamp, S: Serializer>(value: &T, serializer: S) -> Result<S::Ok, S::Error>` | the attribute | The same shape for `datetime`, `date`, `float`, `decimal2`, `array` and the `_opt` aliases |
+
+Facts:
+
+- `#[serde(serialize_with = "..")]` works on a `#[model]` field, on SQLite and on MySQL. The path is resolved in the
+  model's module: import `crate::support::eloquent`, or write the full path in the attribute.
+- A `hooks` model with a `String` key takes a `create!` without `id`. The model that `create!` returns has the key.
+- `Model::find_or_fail(id.as_str())` and route model binding work with the `String` key.
+- For a scale other than 2, write a three-line function over `decimal_text` next to the model.
+- A struct that derives `Deserialize` cannot read back what `eloquent::date` printed. Cache plain values.
+- A hand-built payload does not use these functions. It calls the `php::to_*` function of its PHP call.
+
+## 6. `pagination`
+
+`LengthAwarePaginator<T>(pub laravel::pagination::Paginator<T>)` serializes as PHP `paginate()`: the keys
+`current_page`, `data`, `first_page_url`, `from`, `last_page`, `last_page_url`, `links`, `next_page_url`, `path`,
+`per_page`, `prev_page_url`, `to`, `total`, in that order. The framework's own JSON is already equal but for the
+labels of the first and the last link. The wrapper puts in `&laquo; السابق` and `التالي &raquo;`
+(`pagination::PREVIOUS`, `pagination::NEXT`, from `lang/ar/pagination.php`).
+
+```rust
+// PHP: $query->paginate(15)->withQueryString()->through(fn ($user) => $this->serializeUser($user))
+let users = User::query().order_by(User::id).paginate(15).await?.with_query_string().map(serialize_user);
+
+Ok(Json(LengthAwarePaginator(users)))
+```
+
+| PHP | Rust |
+|---|---|
+| `->paginate($n)` | `.paginate(n).await?` (a `u64`). The page comes from `?page=` |
+| `->withQueryString()` | `.with_query_string()` |
+| `->appends(['sort' => 'votes'])` | `.appends([("sort", "votes")])` |
+| `->through(fn)` | `.map(f)` |
+| `currentPage()`, `lastPage()`, `perPage()`, `total()`, `items()` | `current_page()`, `last_page()`, `per_page()`, `total()`, `items()` |
+
+Checked against PHP for 30 requests through a real query, on both databases: an empty table, one page, the last
+page, a page past the end (empty `data`, `from` and `to` null, `prev_page_url` set, `next_page_url` null), `?page=0`,
+`-1`, `abc` and `2.5` (all page 1), kept query parameters with Arabic text, `+` and `~`, and the window of links for
+13 to 25 pages with its `...` entries.
+
+- `simplePaginate()`: the framework's `SimplePaginator` prints the PHP JSON as it is (the same 30 requests). No
+  wrapper. The app has no caller.
+- `cursorPaginate()`: no caller in the app, no wrapper.
+- API Resources: `app/Http/Resources` does not exist and no code calls `::collection(..)`. There is no
+  `{data, links, meta}` shape to port.
+- Only `UserAdminService::search()` sends a paginator as it is. Every other `paginate()` feeds `Envelope::paginated()`
+  or a hand-built array through the accessors above.
+- Differences that remain: `?page=%202` is page 2 in PHP and page 1 here. PHP's `withQueryString()` writes a list as
+  `tags%5B0%5D=a` and drops a parameter with an empty value. The framework keeps both as the request sent them.
+
+## 7. `strict_query`
+
+| Signature | Usage |
+|---|---|
+| `pub async fn strict_query<T>(request: &Request) -> laravel::Result<T> where T: DeserializeOwned + laravel::http::QueryInput + Send` | `let filters: IndexInput = strict_query(&request).await?;` |
+| `pub fn parse_query(query: &str) -> serde_json::Map<String, Value>` | `strict_query::parse_query(request.uri().query().unwrap_or_default())` |
+
+`T` is a `#[laravel::query]` struct. A value that fails a declared rule answers 422 with the messages of the struct,
+as `$request->validate()` did on a GET route. A valid query decodes as `Query<T>` decodes it. The handler takes
+`request: Request` as its last argument.
+
+`parse_query` is PHP `parse_str`, which is how PHP fills `$_GET`: `a[]=1&a[]=2` is a list, `a[b]=c` is a map, the
+last value of a plain key wins, a space or a dot in a name is `_`. It is checked against 84 PHP cases.
+
+No validated GET endpoint of the PHP app declares an array or a nested field: the 35 rule sets are flat. The bracket
+keys matter all the same, because the PHP tests send them to flat filters.
+
+| Query | Answer (test `tests/support/strict_query.rs`) |
+|---|---|
+| `?q[]=x`, `?q[a]=x` on a text field | 422, "The .. field must be a string." |
+| `?sort[]=votes` on a `one_of` field | 422, two messages: "must be a string" and "The selected sort is invalid." |
+| `?tags=a` on a `Vec` field | 422, "The tags field must be an array." |
+| `?tags[]=a`, `?tags[0]=a&tags[1]=b` | 200. An index does not order the list: `tags[1]=a&tags[0]=b` is `["b","a"]` |
+| `?limit=5&limit=70` | the last value: 422 when 70 fails a rule |
+| `?q=+x+`, `?q=`, `?limit=`, `?limit=%205` | `"x"` (trimmed), `null`, the default, 5 |
+| `?unknown[]=1` | ignored |
+
+- A field with no rule falls back without a word. Give every filter the rules of its PHP line.
+- A field whose type is an enum has no declared rule. Make it a `String` with `one_of(..)`.
+- A custom `.message("..")` and `label = ".."` of the struct show in the 422 (`The البحث field must be a string.`).
+
+## 8. `Dimensions`
+
+```rust
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Dimensions {
+  pub min_width: Option<u32>,
+  pub min_height: Option<u32>,
+  pub max_width: Option<u32>,
+  pub max_height: Option<u32>,
+}
+```
+
+| Signature | Usage | PHP |
+|---|---|---|
+| the struct literal | `Dimensions { min_width: Some(64), min_height: Some(64), max_width: Some(6000), max_height: Some(6000) }` | `dimensions:min_width=64,min_height=64,max_width=6000,max_height=6000` |
+| `pub const fn max(width: u32, height: u32) -> Self` | `Dimensions::max(4800, 4800)` | `dimensions:max_width=4800,max_height=4800` |
+| `pub const fn min(width: u32, height: u32) -> Self` | `Dimensions::min(64, 64)` | `dimensions:min_width=64,min_height=64` |
+| `.message("..")` in the attribute | `Dimensions::max(8000, 8000).message("أبعاد الصورة يجب ألا تتجاوز 8000 بكسل")` | `'image.dimensions' => '..'` |
+| `pub fn message(self, message: impl Into<String>) -> laravel::validation::Rule` | `Rules::new().field("image", [Rule::image(), Dimensions::max(16, 16).message("..")])` | the same, outside an attribute |
+| `pub fn allows(&self, width: u32, height: u32) -> bool` | `rule.allows(width, height)` | |
+| `pub fn image_size(bytes: &[u8]) -> Option<(u32, u32)>` | `dimensions::image_size(&bytes)` | `getimagesizefromstring` for PNG, JPEG, GIF, WebP, BMP. Header only |
+| `pub const MESSAGE: &str` | | `أبعاد :attribute غير صالحة.` of `lang/ar/validation.php` |
+
+```rust
+#[validate(required, image, Dimensions::min(64, 64).message("أبعاد الصورة صغيرة"))]
+pub avatar: UploadedFile,
+#[validate(image, Dimensions::max(4800, 4800), label = "الأيقونة")]
+pub icon_file: Option<UploadedFile>,
+```
+
+- The rule goes in `#[validate(..)]` as an expression. Nothing registers it. The macro takes a trailing
+  `.message("..")` off any custom rule itself.
+- Without a message the error is `MESSAGE` with the label of the field: `أبعاد الأيقونة غير صالحة.`
+- A missing optional file is not checked. A value that is not a file, or not an image, fails.
+- The verdict equals PHP's `dimensions` for 91 files: images that GD made (PNG, JPEG, progressive JPEG, GIF, WebP
+  lossy and lossless, BMP), and cut or non-image files.
+- PHP passes an SVG without a look. Every `dimensions` of the app follows `image`, which refuses an SVG, so no
+  request reaches that.
+- In a test: `.attach("avatar", Attachment::fake_image("a.png", 64, 64))` makes a PNG, and
+  `Attachment::from_data(bytes, "a.jpg")` sends bytes (`use laravel::http::client::Attachment;`).
+
+## 9. `routes::names`
+
+Generated by `porting/golden/gen_routes.php` from `php artisan route:list --json` with `APP_ENV=production`,
+`APP_DEBUG=false` and `MCP_ENABLED=true`. With that environment every route file loads, the `/mcp/admin` and
+`/mcp/public` routes included, and the debug-only routes of dev packages do not. `porting/golden/routes.json` has all
+448 routes with their method, uri, name, action and middleware.
+
+| Signature | Usage |
+|---|---|
+| `pub static ROUTE_NAMES: &[(&str, &str, &str)]` | `(method, uri, name)`, sorted by uri and then by method. 318 rows: 315 of the app, and `sanctum.csrf-cookie`, `storage.local`, `storage.local.upload` |
+| `pub fn name_of(method: &str, uri: &str) -> Option<&'static str>` | `names::name_of("GET", "/api/v1/places/{place}")` |
+
+The method is one of the methods of the PHP route (`GET` finds a `GET|HEAD` row), in any case. The uri has the PHP
+parameter names, with or without the leading slash.
+
+## 10. Frontend links and the page folder
+
+- The three links are in git as symlinks. `.gitignore` hides none of them.
+- The PHP app keeps its pages in `resources/js/Pages`, with a capital P. The framework has the folder name in two
+  places, and neither breaks:
+  - `assert_inertia().component("X")` checks for a page file only when `<base>/resources/js/pages` is a directory
+    (`laravel-rust-0.1.3/src/testing/response.rs:1262`, then `inertia-laravel-rust-0.1.1/src/testing.rs:150`). On
+    Linux and in CI `Pages` is not `pages`, so the check does not run and the assertion compares the component name
+    only. On a file system that ignores case (macOS) the check runs and finds the files. There is no setting for
+    the folder. Do not add a `pages` link: it would collide with `Pages` on macOS.
+  - The root view names the page file itself, in the template: `vite("resources/js/app.tsx")`, or with a page entry
+    `"resources/js/Pages/" ~ page.component ~ ".tsx"`. Write `Pages` there.
+- The SSR bundle path is fixed: `<base>/bootstrap/ssr/app.js` (`laravel-rust-http-0.1.3/src/inertia/mod.rs:985`).
+  The PHP build writes `bootstrap/ssr/ssr.js`, so the link gives it the name the framework wants.
+
+## 11. Facts for every unit
+
+Database (the full list is `verified.md` section 19):
+
+- CI runs every test on SQLite and on MySQL 8.4. `app::testing::on_mysql()` says which.
+- An `f64` does not read a MySQL DECIMAL: not a column, not `SUM(decimal)`, not `AVG(..)`, not `ROUND(..)`. Use a
+  `Decimal` field with `eloquent::float`, the builder's `.avg(..)`, or `scalar::<Decimal>()` and `.to_f64()`.
+- On a model query `sum`, `max` and `min` need their type: `Post::query().sum::<i64>(Post::votes).await?`.
+- MySQL gives a `Decimal` the scale of its column (`12.50`), SQLite drops zeros (`12.5`). Compare by value.
+- MySQL sorts the keys of a JSON column. A response that must keep the key order of a stored JSON map differs on
+  MySQL from the SQLite tests. PHP on MySQL had the same sorted order in production.
+- `timestamp(..)` and `timestamps()` are DATETIME columns on MySQL. The stored text is `2026-12-01 10:20:30` there
+  and `2026-12-01T10:20:30+00:00` on SQLite. `scalar::<String>()` of a date column fails on MySQL.
+- `=` on MySQL ignores case, Arabic diacritics, accents and trailing spaces. LIKE ignores case and accents, and
+  does not skip diacritics. Neither folds the hamza. SQLite: `=` is exact, LIKE ignores ASCII case.
+- `upsert` returns 3 on MySQL for one updated and one new row. The table builder writes no timestamps and runs no
+  hook: set `id`, `created_at` and `updated_at` in the `values!`.
+- `||` joins text on MySQL too: the framework sets `PIPES_AS_CONCAT`.
+
+Requests:
+
+- `request.parse::<serde_json::Map<String, Value>>()?` is `$request->all()` for the body. JSON keeps its types, a
+  form gives strings with bracket keys as maps and lists, and an empty string is `null` (`verified.md` 19.5).
+
+Rust and CI:
+
+- `serde_json` has `arbitrary_precision` on (the framework turns it on). `php::num` and `php::json_encode` are tested
+  under it. `num(1e25).to_string()` is `1e+25`.
+- `format!(concat!(..), ..)` cannot capture a variable from the scope: pass it, `price = price`.
+- `app.get(&format!(..))` fails clippy (`needless_borrows_for_generic_args`). Write `app.get(format!(..))`.
+- A passing test prints nothing in CI. To see a value, write to the handle, which the test harness does not
+  capture: `let _ = writeln!(std::io::stderr(), "OBSERVE {value:?}");` and read it with `gh run view <id> --log`.
+  Remove it after.
+- `s.to_lowercase()` and `s.to_uppercase()` equal `mb_strtolower` and `mb_strtoupper` for every character of the
+  Latin, Greek, Cyrillic and Arabic blocks. Rust knows 97 newer case pairs (Unicode 17) outside them.
+
+## 12. Golden files
+
+| Script (`porting/golden/`) | Output (`tests/fixtures/golden/`) | Cases |
+|---|---|---|
+| `text.php` | `text.json` | 2689 |
+| `number.php` | `number.json` | 3123 |
+| `json.php` | `json.json` | 594 |
+| `date.php` | `date.json` | 1199 |
+| `ascii.php` | `ascii.json` | 366, with the case table of mbstring |
+| `hash_url.php` | `hash_url.json` | 237: hashes, URL encoding, `http_build_query`, `parse_str` |
+| `csv.php` | `csv.json` | 675, with a digest of `house_members_2026.csv` |
+| `eloquent.php` | `eloquent.json` | 31: a model with every cast, `decimal:N`, the UUID version |
+| `pagination.php` | `pagination.json` | 62 |
+| `dimensions.php` | `dimensions.json` | 92 |
+| `gen_tables.php` | `src/support/php/ascii_table.rs`, `entity_table.rs`, `width_table.rs` | 1493 pairs, 2125 names, 122 ranges |
+| `gen_routes.php` | `porting/golden/routes.json`, `src/routes/names.rs` | 448 routes, 318 names |
+| `gen_compass_data.php` | `database/seeders/data/compass_*.json` | 41 and 10 rows |
+
+Run one from the repository root. Every script writes the same bytes on a rerun:
+
+```sh
+docker run --rm --network=none -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/var/www/html -w /var/www/html \
+  sz-php-cli php rust/porting/golden/<name>.php
+```

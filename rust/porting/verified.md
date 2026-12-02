@@ -6,8 +6,8 @@ both jobs green on the commit that last changed this file). The code is in `rust
 that a test printed in CI. A statement that no test covers is marked UNVERIFIED.
 
 How to use it: find the PHP idiom, copy the Rust form with its `use` lines, keep the names. When this file and the
-framework docs disagree, this file is right for 0.1.3. The tests ran on SQLite in memory. Nothing here was run on
-MySQL.
+framework docs disagree, this file is right for 0.1.3. Sections 1 to 17 were written from runs on SQLite in memory.
+CI now runs every test on MySQL 8.4 too: section 19 has what MySQL does differently.
 
 Sections: [0 Traps](#0-traps-read-first), [1 Wiring](#1-wiring), [2 Routes](#2-routes-and-groups),
 [3 Parameters](#3-route-parameters-and-model-binding), [4 Handler arguments](#4-handler-arguments),
@@ -90,7 +90,7 @@ The file is long. Read one section at a time: the number before each title is it
  5819    15.5 Fakes
  5830  16. Does not exist or does not work in 0.1.3
  5862  17. Wire differences from Laravel PHP
- 5897  18. Not verified
+ 5897  18. Not verified, and after it 19. MySQL 8.4
 ```
 
 ## 0. Traps, read first
@@ -2530,7 +2530,7 @@ Facts:
 - `morphs("tokenable")` makes `tokenable_type` and `tokenable_id`.
 - A composite key is `table.primary(["post_id", "tag_id"])`. A composite unique is `table.unique([..])`, a composite
   index `table.index([..])`.
-- The MySQL branch compiles. SQLite skipped it, so `tx.query("..").statement()` never ran: UNVERIFIED on MySQL.
+- The MySQL branch runs on MySQL: the FULLTEXT index exists there (19). SQLite skips it.
 
 ### 11.2 Models
 
@@ -2864,7 +2864,7 @@ Facts:
 - A `Timestamp` prints as `2026-12-01T10:20:30Z`, a `DateTime` as `2026-02-01T09:30:00`, a `Date` as `2026-01-31`.
 - With `DB_TIME_PRECISION=0` the model drops the fraction of a second before it writes.
 - SQLite stores a `Timestamp` as the text `2026-12-01T12:00:00+00:00`. `assert_database_has` compares with that text.
-- `Post::labels.json_contains("north")` works on SQLite. UNVERIFIED on MySQL.
+- `Post::labels.json_contains("north")` works on SQLite and on MySQL (19).
 
 Computed fields (PHP `$appends`, accessors, API resources):
 
@@ -3113,7 +3113,7 @@ Facts:
   ends with `..`.
 - `first_or_fail` and `find_or_fail` return an error with status 404. Its text is ``No query results for model `Post`.``
   or ``No query results for model `Post` with the key `0`.`` With `?` in a handler the client gets the 404 of 6.2.
-- `contains("aleppo")` matched `Aleppo` on SQLite. UNVERIFIED on MySQL, where the collation of the column decides.
+- `contains("aleppo")` matched `Aleppo` on SQLite and on MySQL. Section 19 has the rules of each for `=` and LIKE.
 - A sort column that the request chooses is a `match` over an allow-list. `asc()` and `desc()` of different columns
   have one type, so the arms unify (`index` in 11.10).
 
@@ -3331,12 +3331,12 @@ Facts:
 - `db::query!("..{name}..")` binds the variable `name`. `{...ids}` binds a list for `IN (..)`.
 - `.select_as::<T>()` gives a `Vec<T>`, `.select_one_as()` an `Option<T>`, `.scalar::<i64>()` an `Option<i64>`,
   `.update()` the number of changed rows. `T` derives `db::FromRow` and its fields are the column aliases.
-- `COUNT(*)` and `COALESCE(SUM(votes), 0)` decode into `i64` on SQLite. UNVERIFIED on MySQL, where `SUM` of an
-  integer column is a DECIMAL.
+- `COUNT(*)` and `COALESCE(SUM(votes), 0)` decode into `i64` on SQLite and on MySQL, where the framework turns the
+  DECIMAL of a `SUM` into the `i64`. An `f64` does not read a DECIMAL on MySQL (19).
 - `db::table("probe_posts as p")` with `.join(table, col("a.id").eq(col("p.author_id")))`, `.filter(col(..))`,
   `.select([..])`, `.order_by("p.id")`, `.get()` into a `Vec` of tuples, `.pluck("votes")`, `.update(values! { .. })`,
   `.insert(values! { .. })` or `.insert([values! { .. }, ..])`. Imports: `use laravel::db::{self, col, values};`.
-- The table builder runs no hooks and no events (11.13). The docs say it writes no timestamps: UNVERIFIED.
+- The table builder runs no hooks and no events (11.13), and it writes no timestamps (19, the upsert).
 
 ### 11.8 Transactions
 
@@ -5899,9 +5899,9 @@ compare with one real response of the PHP app before a client depends on it.
 Nothing in this list was compiled or run by the probes. Read the framework docs for it, and mark the code
 `TODO(port)`.
 
-- **MySQL.** CI has no MySQL. Not run: the MySQL branch of the posts migration and `statement()`, `enumeration` as a
-  native ENUM, an unsigned big integer above the `i64` range, `SUM` into `i64`, `contains` and its case rule,
-  `json_contains`, a JSON list in a TEXT column, the stored form of a timestamp, the scale of a `Decimal`.
+- **MySQL.** Settled in section 19: the MySQL branch of the posts migration and `statement()`, `enumeration` as a
+  native ENUM, an unsigned big integer above the `i64` range, `SUM` and `AVG`, `contains` and its case rule,
+  `json_contains`, a JSON list in a TEXT column, the stored form of a timestamp, the scale of a `Decimal`, `upsert`.
 - **Sanctum rows of the PHP app** read by `TokenGuard`, and a group that takes a token or a session.
 - **Production URLs.** The absolute URLs of redirects and pages were `http://localhost/..` in tests.
 - Statements marked UNVERIFIED above: no marked login page gives 401, `inertia::lazy` evaluation, the page file check
@@ -5912,3 +5912,112 @@ Nothing in this list was compiled or run by the probes. Read the framework docs 
   `having`, `upsert`, `update_or_create`, chunked reads, the `Updated` and `Deleted` events and the other hooks,
   queue workers other than `sync`, a schedule entry that runs at its time, the log output, `disk.url(..)` and S3
   disks, signed URLs, images, Redis, search, feature flags, localization of anything.
+
+## 19. MySQL 8.4
+
+CI runs every test twice: on SQLite in memory, then on MySQL 8.4 (`TEST_DATABASE_URL`, server charset `utf8mb4`,
+collation `utf8mb4_unicode_ci`, as production). `app::testing::on_mysql()` says which run it is. Every value below is
+an assertion of `tests/probe/mysql.rs`, `tests/probe/database.rs`, `tests/probe/helpers.rs` or `tests/support/`, green
+on both. The table is `probe_measures` (`database/migrations/9999_01_01_000008_probe_measures.rs`), the model is
+`Measure` in `src/probe/measures.rs`.
+
+A test that asserts a value which differs writes both:
+
+```rust
+let price = if app::testing::on_mysql() { "12.50" } else { "12.5" };
+```
+
+### 19.1 What differs
+
+| Topic | SQLite | MySQL 8.4 |
+|---|---|---|
+| `Decimal` read from a `decimal(10, 7)` column, written as `36.2` | `36.2` | `36.2000000`: the scale of the column |
+| `Decimal` written as `12.555` into `decimal(12, 2)` | `12.555`: no rounding | `12.56`: MySQL rounds half up |
+| The model that `create!` returns | holds the stored value | holds the stored value (`12.56`) |
+| JSON of a `Decimal` field without a helper | `"12.5"` | `"12.50"` |
+| `.sum::<Decimal>(Measure::price)` of 12.50 and 25.00 | `37.5` | `37.50` |
+| `.sum::<f64>(..)` of a DECIMAL column, `scalar::<f64>()` of a DECIMAL column or of `SUM(decimal)` | reads | error: "Rust type `f64` (as SQL type `DOUBLE`) is not compatible with SQL type `DECIMAL`" |
+| `db::query!("SELECT AVG(votes) ..").scalar::<f64>()`, also `ROUND(AVG(..), 1)` | `2.5` | the same error: `AVG` of integers is a DECIMAL |
+| `db::query!("SELECT AVG(votes) ..").scalar::<Decimal>()` | `2.5` | `2.5000` |
+| `timestamp("x")` and `timestamps()` in a migration | TEXT | `datetime`, not `timestamp` |
+| Stored text of a `Timestamp` | `2026-12-01T10:20:30+00:00` | `2026-12-01 10:20:30` |
+| `assert_database_has(.., json!({ "created_at": .. }))` | the RFC 3339 text above | `2026-12-01 10:20:30` |
+| `scalar::<String>()` of a DATE or DATETIME column | the stored text | error: `String` is not compatible with `DATE` or `DATETIME`. Read a `Date`, `DateTime` or `Timestamp`, or `CAST(x AS CHAR)` |
+| A JSON column (`table.json`) | keeps the text: key order and `{"a":1}` | sorts the keys at every depth, shorter keys first, then by bytes, and stores `{"a": 1}` with spaces. `{"zeta":1,"b":2,"alpha":3,"name":4}` reads back as `b`, `name`, `zeta`, `alpha` |
+| `Model::name.eq("damascus")` against `DAMASCUS` | no match | match: `=` ignores case |
+| `eq("دمشق")` against `دِمَشق` (with diacritics) | no match | match: `=` ignores the diacritics |
+| `eq("DAMASCUS ")` against `DAMASCUS` | no match | match: `=` ignores trailing spaces |
+| `contains("homs e")` against `Homs é` | no match | match: LIKE ignores accents |
+| `order_by(name)` of Arabic text with and without diacritics | byte order | the collation order, which skips diacritics |
+| `enumeration("kind", [..])` | TEXT with a CHECK constraint | `enum('bus','micro')` |
+| A value outside the enum, through raw SQL | error "CHECK constraint failed: kind" | error "Data truncated for column 'kind'" |
+| `big_integer("big").unsigned()` set to 18446744073709551615 | stored as a REAL: no integer type reads it | stored. An `i64` field fails ("number too large to fit in target type"), `scalar::<u64>()` reads it |
+| The same column set to -1 | stored | error "Out of range value" |
+| `db::table(..).upsert(rows, ["code"], ["name", "votes"])` with one old and one new row | returns 2 | returns 3: MySQL counts an updated row twice |
+| `uuid("id")` | TEXT | `char(36)` |
+| `boolean(..)`, `id()`, `foreign_id(..)`, `small_integer(..)`, `double(..)`, `text(..)` | | `tinyint(1)`, `bigint unsigned`, `bigint unsigned`, `smallint`, `double`, `text` |
+
+### 19.2 What is the same on both
+
+- `.sum::<i64>(column)` of an integer column, `.sum::<Decimal>(column)` of it, `.max::<i32>(column)`,
+  `.avg(column)` (an `Option<f64>`, also for a DECIMAL column), `.sum::<f64>(column)` of a DOUBLE column, and `None`
+  for no rows. On a model query `sum`, `max` and `min` need their type: `Measure::query().sum::<i64>(Measure::votes)`.
+  Without it and without a typed `let`, the compiler answers E0282.
+- Raw SQL: `SUM(int)`, `COUNT(*)` and `SUM(a > b)` into `i64`, `SUM(double)` into `f64`. `SUM(int)` into `f64` fails
+  on both: SQLite says the type is INTEGER.
+- `Post::labels.json_contains("north")` on a JSON column, and `Measure::tags.json_contains("حلب")` on a TEXT column
+  that holds a JSON list. A field `Option<db::Json<Vec<String>>>` reads and writes a TEXT column, and the stored
+  text is `["north","حلب"]` on both.
+- `contains`, `starts_with` and `like` ignore the case of ASCII letters: `contains("damascus")` matches `DAMASCUS`.
+  `contains("%")` and `contains("_")` match only the text that has the character.
+- LIKE does not skip Arabic diacritics: `contains("دمشق")` does not match `دِمَشق`. Neither `=` nor LIKE folds the
+  hamza: `احمد` does not match `أحمد`. Search code must fold both, as `ArabicSearch` does.
+- Every `Timestamp` field is cut to whole seconds before the write, also one that the code sets with
+  `laravel::now()`. A `Date` is stored as `2026-01-31`, a `DateTime` as `2026-02-01 09:30:00`.
+- Raw SQL reads a date column into its own type: `scalar::<Timestamp>()`, `scalar::<DateTime>()`, `scalar::<Date>()`.
+- An enum field reads back, and the largest `i64` reads into an `i64` field of an unsigned column.
+- The table builder writes no timestamps: the row that the upsert made has `created_at` NULL. The row that was there
+  keeps its key.
+- `tx.query("ALTER TABLE probe_posts ADD FULLTEXT ..").statement()` in the MySQL branch of a migration runs: the
+  index is in `information_schema.statistics` with the type FULLTEXT.
+
+### 19.3 The MySQL session
+
+The framework opens each connection with `@@time_zone` `+00:00` and this `@@sql_mode`:
+`PIPES_AS_CONCAT,IGNORE_SPACE,ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION`.
+Laravel PHP did not set `PIPES_AS_CONCAT` or `IGNORE_SPACE`: in raw SQL `a || b` now joins text on MySQL, as on
+SQLite, and is not a logical OR. `@@collation_connection` is `utf8mb4_0900_ai_ci`, and the columns have
+`utf8mb4_unicode_ci` from the server default.
+
+### 19.4 Rules for a port that passes on both
+
+- A PHP `float` cast on a DECIMAL column is a `Decimal` field with `eloquent::float`. Never an `f64` field, and never
+  `scalar::<f64>()` or `sum::<f64>()` over a DECIMAL, an `AVG` or a `ROUND`: read a `Decimal` and call `.to_f64()`,
+  or use the builder's `.avg(..)`.
+- Do not assert the text of a `Decimal` or the key order of a JSON column without a branch on `on_mysql()`. Compare
+  a `Decimal` by value (`==` ignores the scale) and JSON by value.
+- PHP code that sorted or compared text in SQL saw the MySQL collation in production and the SQLite rules in tests.
+  The Rust tests now see both. A test that passed on SQLite because `=` was exact can fail on MySQL.
+- Do not assert the number that `upsert` returns.
+
+### 19.5 The body as a map
+
+`request.parse::<serde_json::Map<String, serde_json::Value>>()` compiles and is PHP `$request->all()` for the body
+(`raw_body` in `src/probe/measures.rs`, test `the_whole_body_as_a_map`):
+
+```rust
+pub async fn raw_body(request: Request) -> laravel::Result<Json<Map<String, Value>>> {
+  let all: Map<String, Value> = request.parse()?;
+
+  Ok(Json(all))
+}
+```
+
+| Request | Map |
+|---|---|
+| JSON `{"a":1,"b":{"c":[1,2,"x"]},"d":"text","e":null,"f":true,"g":1.5,"h":""}` | `{"a":1,"b":{"c":[1,2,"x"]},"d":"text","e":null,"f":true,"g":1.5,"h":null}` |
+| Form `a=1&b[c]=x&tags[]=p&tags[]=q&empty=&d=نص` | `{"a":"1","b":{"c":"x"},"tags":["p","q"],"empty":null,"d":"نص"}` |
+
+A JSON body keeps its types and its key order. A form gives strings, and bracket keys make maps and lists. An empty
+string is `null` in both, as PHP's `ConvertEmptyStringsToNull` made it. The query string and uploaded files are not
+in the map.

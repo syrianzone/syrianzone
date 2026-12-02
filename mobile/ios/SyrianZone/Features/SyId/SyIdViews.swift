@@ -141,7 +141,8 @@ struct SyIdPageRow: View {
     NavigationLink(state: Route.State.syId(SyIdFeature.State(page: page))) {
       HStack(spacing: 12) {
         if let picture {
-          SyIdPicture(picture).frame(width: 72, height: 56)
+          // The flag's white stripe needs an edge. The emblem has no background.
+          SyIdPicture(picture, isFramed: page == .flag).frame(width: 72, height: 56)
         }
         VStack(alignment: .leading, spacing: 2) {
           Text(title).font(.body.weight(.medium))

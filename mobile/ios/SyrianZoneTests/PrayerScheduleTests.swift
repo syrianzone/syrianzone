@@ -147,6 +147,32 @@ struct PrayerScheduleTests {
   }
 
   @Test
+  func anIshaAfterMidnightIsOrderedByItsTime() {
+    // A northern summer night: Isha at 00:12 is the day's first moment, not its last.
+    let timings = ["Fajr": "02:30", "Sunrise": "04:10", "Dhuhr": "13:05", "Asr": "17:30", "Maghrib": "21:50", "Isha": "00:12"]
+    func schedule(_ now: Date) -> (active: PrayerMoment?, next: PrayerMoment?) {
+      let moments = PrayerSchedule.moments(timings, on: now)
+      return (PrayerSchedule.active(in: moments, at: now), PrayerSchedule.next(in: moments, after: now))
+    }
+    // The rows keep the order of the names.
+    #expect(PrayerSchedule.moments(timings, on: Self.at(14, 0)).map(\.key) == PrayerSchedule.keys)
+    #expect(schedule(Self.at(14, 0)).active?.key == "Dhuhr")
+    #expect(schedule(Self.at(14, 0)).next?.key == "Asr")
+    // After Maghrib the next is Isha, twelve minutes into tomorrow.
+    let evening = schedule(Self.at(22, 0))
+    #expect(evening.active?.key == "Maghrib")
+    #expect(evening.next?.key == "Isha")
+    #expect(evening.next?.date == Self.utc(day: 12, hour: 21, minute: 12))
+    // Before it, last night's Maghrib is still the one that began.
+    let midnight = schedule(Self.at(0, 5))
+    #expect(midnight.active?.key == "Maghrib")
+    #expect(midnight.active?.date == Self.utc(day: 11, hour: 18, minute: 50))
+    #expect(midnight.next?.key == "Isha")
+    #expect(schedule(Self.at(0, 30)).active?.key == "Isha")
+    #expect(schedule(Self.at(0, 30)).next?.key == "Fajr")
+  }
+
+  @Test
   func theCountdownIsNeverNegative() {
     let now = Self.at(13, 0)
     #expect(PrayerSchedule.countdown(from: now, to: now.addingTimeInterval(-5)) == "00:00:00")

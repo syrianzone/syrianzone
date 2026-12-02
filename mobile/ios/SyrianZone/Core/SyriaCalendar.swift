@@ -147,25 +147,28 @@ enum PrayerSchedule {
   /// The next moment after `now`; after Isha, tomorrow's Fajr (today's time
   /// plus a day, as the web does until tomorrow's timings load).
   static func next(in moments: [PrayerMoment], after now: Date, calendar: Calendar = SyriaCalendar.gregorian) -> PrayerMoment? {
+    // By time, not by name: for a point far from Syria, Isha can fall after midnight.
+    let moments = moments.sorted { $0.date < $1.date }
     if let upcoming = moments.first(where: { $0.date > now }) {
       return upcoming
     }
-    guard let fajr = moments.first, let tomorrow = calendar.date(byAdding: .day, value: 1, to: fajr.date) else {
+    guard let first = moments.first, let tomorrow = calendar.date(byAdding: .day, value: 1, to: first.date) else {
       return nil
     }
-    return PrayerMoment(key: fajr.key, name: fajr.name, time: fajr.time, date: tomorrow)
+    return PrayerMoment(key: first.key, name: first.name, time: first.time, date: tomorrow)
   }
 
   /// The moment that began most recently: one starting exactly at `now` has
   /// begun, and before Fajr it is last night's Isha.
   static func active(in moments: [PrayerMoment], at now: Date, calendar: Calendar = SyriaCalendar.gregorian) -> PrayerMoment? {
+    let moments = moments.sorted { $0.date < $1.date }
     if let begun = moments.last(where: { $0.date <= now }) {
       return begun
     }
-    guard let isha = moments.last, let yesterday = calendar.date(byAdding: .day, value: -1, to: isha.date) else {
+    guard let last = moments.last, let yesterday = calendar.date(byAdding: .day, value: -1, to: last.date) else {
       return nil
     }
-    return PrayerMoment(key: isha.key, name: isha.name, time: isha.time, date: yesterday)
+    return PrayerMoment(key: last.key, name: last.name, time: last.time, date: yesterday)
   }
 
   /// `02:35:10` from `now` until `date`, never negative (the web's `formatDuration`).

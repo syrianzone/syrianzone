@@ -7,6 +7,18 @@ import Testing
 /// lists, a page moved mid-load, and a member saved by an earlier build.
 @MainActor
 struct HouseFeatureTests {
+  private nonisolated static func member(_ number: String, _ name: String, governorate: String = "ادلب") -> HouseMember {
+    HouseMember(
+      nameAr: name,
+      governorateAr: governorate,
+      governorateDisplayAr: governorate == "ادلب" ? "إدلب" : governorate,
+      gender: "M",
+      birthYear: 1980,
+      selectionMethod: "انتخابات",
+      status: "active",
+      memberNumber: number
+    )
+  }
 
   @Test
   func legendTapsCombineAcrossGroupingsAndASecondTapClears() async {
@@ -23,5 +35,58 @@ struct HouseFeatureTests {
       $0.query = ""
       $0.status = "active"
     }
+  }
+
+  @Test
+  func aMemberLinkFindsItsMemberAndPeersInTheSavedList() async throws {
+    let now = Date(timeIntervalSince1970: 1_796_000_000)
+    let roster = [
+      Self.member("73", "مصطفى عبدالوهاب موسى"),
+      Self.member("70", "اقبال محمد منصور"),
+      Self.member("167", "عبد الحميد عكيل العواك", governorate: "الحسكة")
+    ]
+    let saved = try JSONEncoder().encode(roster)
+    let store = TestStore(initialState: HouseMemberFeature.State(memberNumber: "73")) {
+      HouseMemberFeature()
+    } withDependencies: {
+      $0.date = .constant(now)
+      $0.responseCache.load = { key in key == "house/members" ? ResponseCache.Entry(data: saved, savedAt: now) : nil }
+      $0.apiClient.houseMembers = { roster }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.task)
+    await store.receive(\.loaded)
+    #expect(store.state.member?.nameAr == "مصطفى عبدالوهاب موسى")
+    #expect(store.state.peers.map(\.memberNumber) == ["70"])
+    #expect(store.state.loading == .idle)
+  }
+
+  @Test
+  func aMemberPageMovedWhileLoadingAsksAgainInsteadOfSpinning() {
+    var member = HouseMemberFeature.State(memberNumber: "73")
+    member.loading = .loading
+    #expect(Route.State.houseMember(member).abandoningInFlightWork() == .houseMember(HouseMemberFeature.State(memberNumber: "73")))
+  }
+
+  /// The shape the build before this one saved: the whole record.
+  @Test
+  func aMemberSavedByAnEarlierBuildStillOpens() throws {
+    let json = """
+    {"kind":{"houseMember":{"_0":{"name_ar":"مصطفى عبدالوهاب موسى","governorate_ar":"ادلب",\
+    "governorate_display_ar":"إدلب","governorate_id":"idlib","gender":"M","birth_year":1975,"age":51,\
+    "selection_method":"انتخابات","status":"active","member_number":"73",\
+    "management_position":"نائب أول لرئيس المجلس"}}},"title":"مصطفى عبدالوهاب موسى","subtitle":"مجلس الشعب"}
+    """
+    let item = try JSONDecoder().decode(SavedItem.self, from: Data(json.utf8))
+    guard case .houseMember(let member) = item.kind else {
+      Issue.record("The saved item is not a member")
+      return
+    }
+    #expect(item.id == "house:73")
+    #expect(item.route == .houseMember(HouseMemberFeature.State(member: member)))
+    #expect(Route.State.houseMember(HouseMemberFeature.State(member: member)).savedItem == item)
+    #expect(Route.State.houseMember(HouseMemberFeature.State(member: member)).webURL?.absoluteString == "https://syrian.zone/house/members/73")
+    #expect(member.managementPosition == "نائب أول لرئيس المجلس")
   }
 }

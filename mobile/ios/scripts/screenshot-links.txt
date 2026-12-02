@@ -29,6 +29,7 @@ priorities
 justice
 currency
 house
+house/members/73
 about
 privacy
 terms

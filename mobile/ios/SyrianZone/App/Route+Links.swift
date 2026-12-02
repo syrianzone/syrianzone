@@ -143,8 +143,12 @@ extension Route.State {
       }
     case "roznama": self = .roznama(RoznamaFeature.State())
     case "phonebook": self = .phonebook(PhonebookFeature.State())
-    // Member pages need the whole record, so their links open the list.
-    case "house": self = .house(HouseFeature.State())
+    case "house":
+      if parts.count >= 3, parts[1] == "members" {
+        self = .houseMember(HouseMemberFeature.State(memberNumber: parts[2]))
+      } else {
+        self = .house(HouseFeature.State())
+      }
     case "about": self = .document(DocumentFeature.State(page: .about))
     case "privacy": self = .document(DocumentFeature.State(page: .privacy))
     case "terms": self = .document(DocumentFeature.State(page: .terms))
@@ -170,7 +174,7 @@ extension Route.State {
     case .governorates: "/governorates"
     case .governorate(let state): "/governorates/\(state.id)"
     case .house: "/house"
-    case .houseMember: nil
+    case .houseMember(let state): state.memberNumber.map { "/house/members/\($0)" } ?? "/house"
     case .transit: "/transit"
     case .transitCity(let state): "/transit/city/\(state.cityID)"
     case .tierList: "/tierlist"

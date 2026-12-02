@@ -208,4 +208,33 @@ struct CompassFeatureTests {
     }
     #expect(store.state.runs.first?.statsToken == "late")
   }
+
+  @Test
+  func aSharedResultOpensOnlyOnce() async {
+    let fetched = LockIsolated(0)
+    let shared = SharedCompassRun(version: .short, answers: ["auth_lib#0": 2])
+    let state = CompassFeature.State(sharedID: "abc")
+    state.$account.withLock { $0 = nil }
+    state.$pendingWithdrawals.withLock { $0 = [] }
+    let store = TestStore(initialState: state) {
+      CompassFeature()
+    } withDependencies: {
+      $0.apiClient.compassConfig = { throw URLError(.notConnectedToInternet) }
+      $0.apiClient.compassShare = { _ in
+        fetched.withValue { $0 += 1 }
+        return shared
+      }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.task)
+    await store.receive(\.sharedLoaded)
+    #expect(store.state.phase == .shared(shared))
+    await store.send(.backToIntroTapped)
+    // The screen comes back after the statistics or another tab.
+    await store.send(.task).finish()
+    #expect(store.state.phase == .intro)
+    #expect(store.state.sharedID == nil)
+    #expect(fetched.value == 1)
+  }
 }

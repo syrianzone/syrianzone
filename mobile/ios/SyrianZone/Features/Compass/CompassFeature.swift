@@ -174,6 +174,8 @@ struct CompassFeature: Sendable {
 
       case .sharedFailed:
         state.loadingShared = false
+        // Tried once: the screen does not ask again each time it reappears.
+        state.sharedID = nil
         state.message = "تعذّر فتح النتيجة المشتركة."
         return .none
 
@@ -268,6 +270,9 @@ struct CompassFeature: Sendable {
         return .none
 
       case .backToIntroTapped:
+        // The shared result was shown: coming back to the screen keeps the
+        // intro, and the page's link is /compass again.
+        state.sharedID = nil
         state.phase = .intro
         state.shareURL = nil
         state.message = nil

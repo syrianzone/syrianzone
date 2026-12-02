@@ -24,6 +24,9 @@ roznama
 mishwar
 syrian-contributors
 atlas
+atlas?layer=rainfall&governorate=hama
+atlas?layer=environmental
+atlas?layer=environmental&governorate=damascus
 fakenews
 priorities
 justice

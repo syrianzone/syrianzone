@@ -132,7 +132,13 @@ extension Route.State {
     case "currency":
       self = .currency(CurrencyFeature.State())
     case "atlas", "population":
-      self = .atlas(AtlasFeature.State())
+      // `?layer=` and `?governorate=` are the app's own: the website keeps
+      // the layer and the pick in the page.
+      let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+      self = .atlas(AtlasFeature.State(
+        layer: query?.first { $0.name == "layer" }?.value.flatMap(AtlasLayer.init(rawValue:)) ?? .population,
+        selected: query?.first { $0.name == "governorate" }?.value
+      ))
     case "crossings":
       // `/crossings?c=17` is the website's link to a crossing on its map.
       if let slug = parts.dropFirst().first {
@@ -192,7 +198,7 @@ extension Route.State {
     case .site: "/sites"
     case .contributors, .contributor: "/syrian-contributors"
     case .cvMovements: "/govtcvs/movements"
-    case .atlas: "/atlas"
+    case .atlas(let state): state.path
     case .fakeNews: "/games/fakenews"
     case .priorities(let state): state.data.shareURL(for: state.current).absoluteString
     case .justice: "/justice"

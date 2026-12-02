@@ -87,7 +87,8 @@ private struct AtlasClimateDetail: View {
               .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
           }
           if let feelsLike = now.feelsLikeCelsius {
-            Text("المحسوسة \(AtlasNumber.plain(feelsLike))°C").font(.subheadline).foregroundStyle(.secondary)
+            // The isolate keeps "6.8°C" in order after Arabic text.
+            Text("المحسوسة \u{2066}\(AtlasNumber.plain(feelsLike))°C\u{2069}").font(.subheadline).foregroundStyle(.secondary)
           }
           if let description = now.weatherDescription {
             Text(AtlasFeature.weather(description))
@@ -154,7 +155,7 @@ private struct AtlasClimateDetail: View {
     let trends = city.climateTrends
     return [
       ("انحراف الحرارة", trends.temperatureTrendCelsius.map { "\(AtlasNumber.plain($0))°C" }),
-      ("معدل التغير السنوي", trends.temperatureChangeRatePerYear.map { "\(AtlasNumber.plain($0))°C/سنة" }),
+      ("معدل التغير السنوي", trends.temperatureChangeRatePerYear.map { "\u{2066}\(AtlasNumber.plain($0))°C\u{2069}/سنة" }),
       ("تغير الهطول", trends.rainfallTrendMm.map { "\(AtlasNumber.plain($0)) ملم" }),
       ("متوسط الهطول السنوي", trends.averageAnnualRainfallMm.map { "\(AtlasNumber.plain($0)) ملم" }),
       ("متوسط الضغط السطحي", trends.avgSurfacePressureHpa.map { "\(AtlasNumber.fixed($0, 1)) hPa" })

@@ -179,6 +179,12 @@ struct AtlasSource: Equatable, Identifiable, Sendable {
     note.map { Self.arabicNotes[$0] ?? $0 }
   }
 
+  /// The note and the full date, under a table. The isolate keeps the
+  /// date in order after Arabic text, as the website's `dir="ltr"` does.
+  var caption: String {
+    [title, date.map { "\u{2066}\($0)\u{2069}" }].compactMap(\.self).joined(separator: " · ")
+  }
+
   /// The note and the year, to tell datasets apart in a picker.
   var label: String {
     [title, date.map { String($0.prefix(4)) }].compactMap(\.self).joined(separator: " · ")

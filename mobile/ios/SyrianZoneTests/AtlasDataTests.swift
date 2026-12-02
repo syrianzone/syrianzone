@@ -100,6 +100,8 @@ struct AtlasDataTests {
     // Aleppo has no positive governorate figure: the city dataset fills it.
     #expect(total?.value == 2_000_000 + 1_500_000 + 3_086_786)
     #expect(total?.source == governorates)
+    #expect(governorates.caption == "سكان المحافظات · \u{2066}2021-01-01\u{2069}")
+    #expect(governorates.label == "سكان المحافظات · 2021")
     #expect(AtlasTotal([cities]) { ids[$0] }?.source == cities)
     #expect(AtlasTotal([]) { ids[$0] } == nil)
     #expect(AtlasSource(id: 7, note: "Governorate estimates", date: nil, url: nil, values: [:]).isGovernorateSummary)

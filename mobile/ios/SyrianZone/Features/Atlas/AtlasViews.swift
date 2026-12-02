@@ -16,7 +16,7 @@ struct AtlasPopulationSections: View {
           Text(AtlasNumber.grouped(total.value)).font(.headline.monospacedDigit())
         }
       } footer: {
-        Text([total.source.title, total.source.date].compactMap(\.self).joined(separator: " · "))
+        Text(total.source.caption)
       }
     }
 
@@ -91,7 +91,7 @@ struct AtlasPopulationSections: View {
       VStack(alignment: .leading, spacing: 4) {
         Text("اختر محافظتين للمقارنة بينهما.")
         if let source = store.source {
-          Text([source.title, source.date].compactMap(\.self).joined(separator: " · "))
+          Text(source.caption)
           if let url = source.url {
             Link("المصدر", destination: url)
           }

@@ -143,8 +143,6 @@ extension Route.State {
       }
     case "roznama": self = .roznama(RoznamaFeature.State())
     case "board": self = .board(BoardFeature.State())
-    // Only the hub: a tool without a native screen yet (`/muslim/quran`) stays a web page.
-    case "muslim" where parts.count == 1: self = .muslim(PrayerFeature.State())
     case "muslim":
       // `/muslim/prayer/{city}` and `/muslim/ramadan/{city}` are a
       // governorate's pages. A tool without a native screen yet

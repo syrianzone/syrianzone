@@ -33,6 +33,7 @@ about
 privacy
 terms
 stats
+shawarma
 board
 board?show=33
 board?show=66

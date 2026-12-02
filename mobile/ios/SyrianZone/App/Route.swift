@@ -55,6 +55,7 @@ enum Route {
   case currency(CurrencyFeature)
   case document(DocumentFeature)
   case board(BoardFeature)
+  case shawarma(ShawarmaFeature)
 }
 
 extension Route.State: Equatable {}
@@ -202,7 +203,7 @@ extension Route.State {
     case .fakeNews, .priorities, .justice, .currency:
       // Their only request (refreshed content) is asked again when they appear.
       break
-    case .houseMember, .officialAccount, .document:
+    case .houseMember, .officialAccount, .document, .shawarma:
       // Shown from data the list already had, or shipped with the app: nothing to load.
       break
     case .board(var state): state.abandonInFlight(); route = .board(state)

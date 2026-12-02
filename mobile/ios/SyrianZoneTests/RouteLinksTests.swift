@@ -58,6 +58,7 @@ struct RouteLinksTests {
     "privacy",
     "terms",
     "stats",
+    "shawarma",
     "board"
   ]
 
@@ -119,6 +120,7 @@ struct RouteLinksTests {
       ("privacy", .document(DocumentFeature.State(page: .privacy))),
       ("terms", .document(DocumentFeature.State(page: .terms))),
       ("stats", .document(DocumentFeature.State(page: .stats))),
+      ("shawarma", .shawarma(ShawarmaFeature.State())),
       ("board", .board(BoardFeature.State()))
     ]
     #expect(expected.map(\.0).sorted() == Self.paths.sorted())

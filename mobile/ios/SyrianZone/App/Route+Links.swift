@@ -150,6 +150,7 @@ extension Route.State {
     case "privacy": self = .document(DocumentFeature.State(page: .privacy))
     case "terms": self = .document(DocumentFeature.State(page: .terms))
     case "stats": self = .document(DocumentFeature.State(page: .stats))
+    case "shawarma": self = .shawarma(ShawarmaFeature.State())
     default: return nil
     }
   }
@@ -200,6 +201,7 @@ extension Route.State {
     case .currency: "/currency"
     case .document(let state): "/\(state.page.rawValue)"
     case .board: "/board"
+    case .shawarma: "/shawarma"
     }
     return path.flatMap(Site.url)
   }

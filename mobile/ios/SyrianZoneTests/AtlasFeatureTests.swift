@@ -62,11 +62,14 @@ struct AtlasFeatureTests {
     #expect(store.state.values.map(\.id) == ["damascus", "hama"])
     #expect(store.state.callout == nil)
 
-    await store.send(.binding(.set(\.layer, .returnees)))
+    await store.send(.layerTapped(.returnees))
     #expect(store.state.source?.id == 9)
     await store.send(.binding(.set(\.populationSource, 10)))
     #expect(store.state.source?.id == 10)
-    await store.send(.binding(.set(\.layer, .idp)))
+    // The chip of the layer on screen keeps the chosen dataset.
+    await store.send(.layerTapped(.returnees))
+    #expect(store.state.source?.id == 10)
+    await store.send(.layerTapped(.idp))
     #expect(store.state.populationSource == nil)
     #expect(store.state.source?.id == 8)
   }
@@ -99,7 +102,7 @@ struct AtlasFeatureTests {
     let store = TestStore(initialState: state) { AtlasFeature() }
     store.exhaustivity = .off
 
-    await store.send(.binding(.set(\.layer, .rainfall)))
+    await store.send(.layerTapped(.rainfall))
     #expect(store.state.selected == nil)
     #expect(store.state.compared.isEmpty)
     #expect(store.state.populationSource == nil)
@@ -110,6 +113,8 @@ struct AtlasFeatureTests {
     #expect(store.state.sheet == AtlasPick(governorate: "hama", layer: .rainfall))
     #expect(store.state.callout == "آخر هطول: 117.25 ملم")
     #expect(store.state.path == "/atlas?layer=rainfall&governorate=hama")
+    await store.send(.layerTapped(.rainfall))
+    #expect(store.state.selected == "hama")
     await store.send(.governorateTapped("hama"))
     #expect(store.state.selected == nil)
     #expect(store.state.sheet == nil)

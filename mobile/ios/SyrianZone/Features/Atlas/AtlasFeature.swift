@@ -200,6 +200,7 @@ struct AtlasFeature: Sendable {
     case loaded(Atlas)
     case environmentLoaded(AtlasEnvironment)
     case failed
+    case layerTapped(AtlasLayer)
     case governorateTapped(String?)
     case compareTapped(String)
     case comparisonClosed
@@ -211,16 +212,6 @@ struct AtlasFeature: Sendable {
     BindingReducer()
     Reduce<State, Action> { state, action in
       switch action {
-      case .binding(\.layer):
-        // As on the website: a layer opens on its default dataset with
-        // nothing picked, and rainfall drops the comparison.
-        state.populationSource = nil
-        state.selected = nil
-        if state.layer == .rainfall {
-          state.compared = []
-        }
-        return .none
-
       case .binding:
         return .none
 
@@ -242,6 +233,19 @@ struct AtlasFeature: Sendable {
 
       case .failed:
         state.loading = .failed
+        return .none
+
+      case .layerTapped(let layer):
+        // As on the website: another layer opens on its default dataset
+        // with nothing picked, and rainfall drops the comparison. The chip
+        // of the layer on screen changes nothing.
+        guard layer != state.layer else { return .none }
+        state.layer = layer
+        state.populationSource = nil
+        state.selected = nil
+        if layer == .rainfall {
+          state.compared = []
+        }
         return .none
 
       case .governorateTapped(let id):
@@ -340,7 +344,7 @@ struct AtlasView: View {
             HStack(spacing: 8) {
               ForEach(AtlasLayer.allCases, id: \.self) { item in
                 CategoryChip(title: item.label, selected: layer == item) {
-                  store.layer = item
+                  store.send(.layerTapped(item))
                 }
               }
             }

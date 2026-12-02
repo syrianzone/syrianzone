@@ -186,7 +186,8 @@ extension APIClient: DependencyKey {
         try await client.v1_compass_config().ok.body.json.data
       },
       submitCompassStats: { run in
-        try await client.v1_compass_stats_store(body: .json(.init(
+        guard CompassClient.sendsWrites else { throw CompassClient.notSent }
+        return try await client.v1_compass_stats_store(body: .json(.init(
           version: .init(rawValue: run.version.rawValue)!,
           topFigure: run.topFigure,
           topScore: run.topScore,
@@ -202,7 +203,8 @@ extension APIClient: DependencyKey {
         _ = try await client.v1_compass_stats_destroy(query: .init(token: token)).ok
       },
       shareCompass: { version, answers in
-        try await client.v1_compass_shares_store(body: .json(.init(
+        guard CompassClient.sendsWrites else { throw CompassClient.notSent }
+        return try await client.v1_compass_shares_store(body: .json(.init(
           version: .init(rawValue: version.rawValue)!,
           answers: .init(additionalProperties: answers)
         ))).ok.body.json.data.shareId

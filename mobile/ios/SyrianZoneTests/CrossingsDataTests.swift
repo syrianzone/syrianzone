@@ -169,28 +169,30 @@ struct CrossingsDataTests {
   }
 
   @Test
-  func aLinkedCrossingIsLookedForInEachListUntilThePersonChoosesAPin() {
-    let reducer = CrossingsFeature()
-    var state = CrossingsFeature.State(linkedNumber: 17)
+  @MainActor
+  func aLinkedCrossingIsLookedForInEachListUntilThePersonChoosesAPin() async {
+    let store = TestStore(initialState: CrossingsFeature.State(linkedNumber: 17)) { CrossingsFeature() }
+    store.exhaustivity = .off
 
     // The saved copy has no such row, and the refresh after it failed.
-    _ = reducer.reduce(into: &state, action: .loaded(CrossingsIndex(data: [crossing(slug: "bab-al-hawa", sortOrder: 1)], source: nil)))
-    #expect(state.selection == nil)
-    #expect(state.linkedNumber == 17)
+    await store.send(.loaded(CrossingsIndex(data: [crossing(slug: "bab-al-hawa", sortOrder: 1)], source: nil)))
+    #expect(store.state.selection == nil)
+    #expect(store.state.linkedNumber == 17)
 
     // A later list has it.
-    _ = reducer.reduce(into: &state, action: .loaded(CrossingsIndex(data: [crossing()], source: source)))
-    #expect(state.selection == "nassib")
+    await store.send(.loaded(CrossingsIndex(data: [crossing()], source: source)))
+    #expect(store.state.selection == "nassib")
 
     // The person chooses another pin: the next list leaves that choice alone.
-    _ = reducer.reduce(into: &state, action: .binding(.set(\.selection, "bab-al-hawa")))
-    #expect(state.linkedNumber == nil)
-    _ = reducer.reduce(into: &state, action: .loaded(CrossingsIndex(data: [crossing()], source: source)))
-    #expect(state.selection == "bab-al-hawa")
+    await store.send(.binding(.set(\.selection, "bab-al-hawa")))
+    #expect(store.state.linkedNumber == nil)
+    await store.send(.loaded(CrossingsIndex(data: [crossing()], source: source)))
+    #expect(store.state.selection == "bab-al-hawa")
   }
 
   @Test
-  func aCrossingPageAsksUntilTheServerHasAnswered() {
+  @MainActor
+  func aCrossingPageAsksUntilTheServerHasAnswered() async {
     // The list hands over a complete record. A link and a saved item do not.
     #expect(!CrossingDetailFeature.State(crossing: crossing(), source: source).awaitsServer)
     #expect(CrossingDetailFeature.State(crossing: crossing()).awaitsServer)
@@ -209,7 +211,9 @@ struct CrossingsDataTests {
     #expect(abandoned.loading != .loading)
 
     // The request ran to its end: nothing more to ask.
-    _ = CrossingDetailFeature().reduce(into: &state, action: .refreshFinished)
-    #expect(!state.awaitsServer)
+    let store = TestStore(initialState: state) { CrossingDetailFeature() }
+    store.exhaustivity = .off
+    await store.send(.refreshFinished)
+    #expect(!store.state.awaitsServer)
   }
 }

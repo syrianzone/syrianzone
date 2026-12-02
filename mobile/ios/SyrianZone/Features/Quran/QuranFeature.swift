@@ -146,7 +146,9 @@ struct QuranFeature: Sendable {
   /// there. Nothing waits for it. A change made meanwhile starts it again,
   /// so the list it answers with is never older than the device's.
   private func sync(_ state: inout State) -> Effect<Action> {
-    guard state.account != nil else { return .none }
+    guard let user = state.account else { return .none }
+    // Before any request: another account gets nothing of the last one's.
+    state.$bookmarks.withLock { $0.adopt(owner: user.id) }
     return .run { [quranClient, bookmarks = state.bookmarks] send in
       let account = try await quranClient.bookmarks()
       var confirmed: [AyahID] = []
@@ -285,6 +287,7 @@ struct QuranView: View {
       }
     }
     .sensoryFeedback(.selection, trigger: store.bookmarks.saved.count)
-    .task { await store.send(.task).finish() }
+    // Again when someone signs in or out while the reader is open.
+    .task(id: store.account?.id) { await store.send(.task).finish() }
   }
 }

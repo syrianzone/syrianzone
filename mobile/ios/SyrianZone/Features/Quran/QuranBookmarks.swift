@@ -21,6 +21,9 @@ struct QuranBookmarks: Codable, Equatable, Sendable {
 
   /// Newest first.
   var saved: [QuranBookmark] = []
+  /// The account the list was last synced with. Another account gets none
+  /// of it.
+  var owner: Int?
   /// What the account had at the last sync and this device still has. A
   /// saved ayah that is not here was added on this device. One that is here
   /// and is gone from the account was removed somewhere else.
@@ -31,6 +34,14 @@ struct QuranBookmarks: Codable, Equatable, Sendable {
 
   func contains(_ id: AyahID) -> Bool {
     saved.contains { $0.id == id }
+  }
+
+  /// Before a sync as account `id`: what another account left here goes.
+  mutating func adopt(owner id: Int) {
+    if let last = owner, last != id {
+      self = QuranBookmarks()
+    }
+    owner = id
   }
 
   /// Saves the ayah, or removes it when it is saved.

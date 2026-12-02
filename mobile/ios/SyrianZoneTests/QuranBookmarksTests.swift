@@ -95,4 +95,20 @@ struct QuranBookmarksTests {
     #expect(bookmarks.saved == newest + [kahf])
     #expect(bookmarks.synced.contains(kahf.id))
   }
+
+  @Test
+  func anotherAccountStartsWithAnEmptyList() {
+    var bookmarks = QuranBookmarks(saved: [kursi], owner: 3, synced: [kursi.id], pendingRemovals: [kahf.id])
+    bookmarks.adopt(owner: 3)
+    #expect(bookmarks.saved == [kursi])
+    bookmarks.adopt(owner: 7)
+    #expect(bookmarks == QuranBookmarks(owner: 7))
+  }
+
+  @Test
+  func theFirstAccountKeepsWhatWasSavedSignedOut() {
+    var bookmarks = QuranBookmarks(saved: [kursi])
+    bookmarks.adopt(owner: 7)
+    #expect(bookmarks == QuranBookmarks(saved: [kursi], owner: 7))
+  }
 }

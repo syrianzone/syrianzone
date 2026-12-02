@@ -183,4 +183,39 @@ struct QuranFeatureTests {
     #expect(store.state.bookmarks.pendingRemovals.isEmpty)
     #expect(account.removals.value == [Self.kursi.id])
   }
+
+  // MARK: - Another account on the same phone (C)
+
+  @Test
+  func anotherAccountGetsNothingOfTheLastOne() async {
+    let account = Account()
+    // Account 3 used this phone: its bookmark, and a removal it never sent.
+    let left = QuranBookmarks(saved: [Self.kursi], owner: 3, synced: [Self.kursi.id], pendingRemovals: [Self.kahf.id])
+    let store = reader(left, account)
+
+    await store.send(.task)
+    // Before the read is answered, so before any request could act on it.
+    #expect(store.state.bookmarks == QuranBookmarks(owner: 7))
+    await account.answer([Self.kahf, Self.yasin])
+    await store.receive(\.bookmarksSynced)
+    await store.finish()
+
+    #expect(account.saves.value.isEmpty)
+    #expect(account.removals.value.isEmpty)
+    #expect(store.state.bookmarks.saved == [Self.kahf, Self.yasin])
+  }
+
+  @Test
+  func bookmarksMadeSignedOutGoToTheAccountThatSignsIn() async {
+    let account = Account()
+    let store = reader(QuranBookmarks(saved: [Self.kursi]), account)
+
+    await account.answer([Self.kahf])
+    await store.send(.task)
+    await store.receive(\.bookmarksSynced)
+    await store.finish()
+
+    #expect(account.saves.value == [Self.kursi])
+    #expect(store.state.bookmarks == QuranBookmarks(saved: [Self.kursi, Self.kahf], owner: 7, synced: [Self.kursi.id, Self.kahf.id]))
+  }
 }

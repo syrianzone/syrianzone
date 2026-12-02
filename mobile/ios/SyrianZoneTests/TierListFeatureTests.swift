@@ -32,6 +32,26 @@ struct TierListFeatureTests {
     return try JSONDecoder().decode(PollBoard.self, from: Data(json.utf8))
   }
 
+  /// Six current ministers, or three former ones.
+  nonisolated static func leaderboard(_ status: LeaderboardStatus) throws -> Leaderboard {
+    let ids = status == .former ? ["f1", "f2", "f3"] : ["m1", "m2", "m3", "m4", "m5", "m6"]
+    let state = status == .former ? "archived" : "active"
+    let rows = ids.enumerated().map { index, id in
+      #"{"candidateId": "\#(id)", "name": "\#(id)", "status": "\#(state)", "votes": 10, "score": 100, "avg": 10, "rank": \#(index + 1)}"#
+    }
+    let json = """
+    {
+      "poll": {"id": "p", "slug": "best-ministers", "title": "Best Ministers", "timezone": "Europe/Amsterdam", "is_active": true},
+      "status": "\(status.rawValue)",
+      "generated_at": "2026-11-30T00:00:00+00:00",
+      "groups": [{"id": "g-min", "name": "الحكومة", "key": "minister", "rankingKey": "ministers", "sortOrder": 1, "isDefault": true}],
+      "rankings": {"ministers": [\(rows.joined(separator: ","))]},
+      "history": {}
+    }
+    """
+    return try JSONDecoder().decode(Leaderboard.self, from: Data(json.utf8))
+  }
+
   /// A board screen whose ballot goes to `submit` and whose reloads read `poll`.
   func screen(
     submit: @escaping @Sendable (String, Ballot) async throws -> Void = { _, _ in },
@@ -209,5 +229,56 @@ struct TierListFeatureTests {
     #expect(store.state.placements == [.s: ["c3", "c2"]])
     #expect(store.state.status == .failed("Ballot contains archived candidates."))
     #expect(store.state.loading == .idle)
+  }
+
+  @Test
+  func aSendCutShortByAWidthChangeFreesTheButton() async throws {
+    let store = try await screen { _, _ in try await Task.sleep(for: .seconds(60)) }
+    await store.send(.place(candidateIDs: ["c1", "c2", "c3"], tier: .s))
+    let sending = await store.send(.submitTapped)
+    #expect(store.state.isSubmitting)
+    await sending.cancel()
+    guard case .tierList(let moved) = Route.State.tierList(store.state).abandoningInFlightWork() else {
+      Issue.record("The route changed its screen")
+      return
+    }
+    #expect(moved.isSubmitting == false)
+    #expect(moved.canSubmit)
+  }
+
+  @Test
+  func aStatusLoadCutShortByAWidthChangeLoadsThatStatusOnReturn() async {
+    let store = TestStore(initialState: LeaderboardFeature.State()) {
+      LeaderboardFeature()
+    } withDependencies: {
+      $0.date.now = Self.now
+      $0.apiClient.leaderboard = { _, status in
+        if status == .former {
+          try await Task.sleep(for: .seconds(60))
+        }
+        return try TierListFeatureTests.leaderboard(status)
+      }
+    }
+    store.exhaustivity = .off
+    await store.send(.task)
+    await store.receive(\.loaded)
+    let switching = await store.send(.statusChanged(.former))
+    await switching.cancel()
+    guard case .tierLeaderboard(let moved) = Route.State.tierLeaderboard(store.state).abandoningInFlightWork() else {
+      Issue.record("The route changed its screen")
+      return
+    }
+    #expect(moved.data == nil)
+    #expect(moved.status == .former)
+    let returned = TestStore(initialState: moved) {
+      LeaderboardFeature()
+    } withDependencies: {
+      $0.date.now = Self.now
+      $0.apiClient.leaderboard = { _, status in try TierListFeatureTests.leaderboard(status) }
+    }
+    returned.exhaustivity = .off
+    await returned.send(.task)
+    await returned.receive(\.loaded)
+    #expect(returned.state.data?.status == "former")
   }
 }

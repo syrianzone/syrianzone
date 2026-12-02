@@ -152,8 +152,19 @@ extension Route.State {
     case .house(var state): state.loading.abandonInFlight(); route = .house(state)
     case .transit(var state): state.loading.abandonInFlight(); route = .transit(state)
     case .transitCity(var state): state.loading.abandonInFlight(); route = .transitCity(state)
-    case .tierList(var state): state.loading.abandonInFlight(); route = .tierList(state)
-    case .tierLeaderboard(var state): state.loading.abandonInFlight(); route = .tierLeaderboard(state)
+    case .tierList(var state):
+      state.loading.abandonInFlight()
+      // A cancelled send never answers: the button must not spin for ever.
+      state.isSubmitting = false
+      route = .tierList(state)
+    case .tierLeaderboard(var state):
+      // A cancelled status switch would leave the old status's rows under
+      // the new label: forget them, so the screen loads the status it shows.
+      if state.loading == .loading {
+        state.data = nil
+      }
+      state.loading.abandonInFlight()
+      route = .tierLeaderboard(state)
     case .cvs(var state): state.loading.abandonInFlight(); route = .cvs(state)
     case .cv(var state): state.loading.abandonInFlight(); route = .cv(state)
     case .syOfficial(var state): state.loading.abandonInFlight(); route = .syOfficial(state)

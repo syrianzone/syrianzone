@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import UniformTypeIdentifiers
 
 extension TierKey {
   var color: Color {
@@ -49,10 +50,23 @@ struct CandidateAvatar: View {
   }
 }
 
-/// A finished card as an image to share, drawn with the app's locale and
-/// direction, which `ImageRenderer` does not inherit.
+/// A card drawn as PNG data only when the person shares it: a drawing on
+/// every change stalled the screen.
+struct ShareCard: Transferable, Sendable {
+  let draw: @MainActor @Sendable () -> Data?
+
+  static var transferRepresentation: some TransferRepresentation {
+    DataRepresentation(exportedContentType: .png) { card in
+      guard let data = await card.draw() else { throw CocoaError(.fileWriteUnknown) }
+      return data
+    }
+  }
+}
+
+/// A finished card as PNG data, drawn with the app's locale and direction,
+/// which `ImageRenderer` does not inherit.
 @MainActor
-func shareImage(of card: some View, width: CGFloat, colorScheme: ColorScheme) -> Image? {
+func sharePNG(of card: some View, width: CGFloat, colorScheme: ColorScheme) -> Data? {
   let renderer = ImageRenderer(content: card
     .padding(20)
     .frame(width: width)
@@ -61,5 +75,5 @@ func shareImage(of card: some View, width: CGFloat, colorScheme: ColorScheme) ->
     .environment(\.locale, Locale(identifier: "ar-u-nu-latn"))
     .environment(\.colorScheme, colorScheme))
   renderer.scale = 3
-  return renderer.uiImage.map { Image(uiImage: $0) }
+  return renderer.uiImage?.pngData()
 }

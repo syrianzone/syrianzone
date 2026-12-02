@@ -222,28 +222,27 @@ struct SelectionBar: View {
   }
 }
 
-/// Shares the ranking as an image (the web's "مشاركة / حفظ كصورة"). It
-/// lists names: the portraits load over the network and `ImageRenderer`
-/// draws only what is already on screen.
+/// Shares the ranking as an image (the web's "مشاركة / حفظ كصورة"), drawn
+/// only when the person shares it. It lists names: the portraits load over
+/// the network and `ImageRenderer` draws only what is already on screen.
 struct TierShareLink: View {
   let title: String
   /// Candidate names per tier, in rank order.
   let names: [TierKey: [String]]
-  @State private var image: Image?
   @Environment(\.colorScheme) private var colorScheme
 
   var body: some View {
-    let preview = image ?? Image(systemName: "photo")
-    ShareLink(item: preview, preview: SharePreview(title, image: preview)) {
+    ShareLink(
+      item: ShareCard { [title, names, colorScheme] in
+        sharePNG(of: Self.card(title: title, names: names), width: 390, colorScheme: colorScheme)
+      },
+      preview: SharePreview(title, image: Image(systemName: "list.number"))
+    ) {
       Label("مشاركة / حفظ كصورة", systemImage: "square.and.arrow.up")
-    }
-    .disabled(image == nil)
-    .task(id: names) {
-      image = shareImage(of: card, width: 390, colorScheme: colorScheme)
     }
   }
 
-  private var card: some View {
+  private static func card(title: String, names: [TierKey: [String]]) -> some View {
     VStack(alignment: .leading, spacing: 8) {
       Text(title).font(.headline)
       ForEach(TierKey.allCases) { tier in

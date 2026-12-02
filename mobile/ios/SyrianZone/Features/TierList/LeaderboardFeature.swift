@@ -17,6 +17,8 @@ struct LeaderboardFeature: Sendable {
     var data: Leaderboard?
     var loading: LoadingState = .idle
     var selectedRankingKey: String?
+    /// Candidates picked for the chart. Empty draws the top five, as the web's "الكل".
+    var chartPicks: [String] = []
 
     var groups: [Leaderboard.GroupsPayloadPayload] {
       (data?.groups ?? []).sorted { $0.sortOrder < $1.sortOrder }
@@ -29,6 +31,17 @@ struct LeaderboardFeature: Sendable {
     var rows: [LeaderboardEntry] {
       guard let key = selectedRankingKey else { return [] }
       return (data?.rankings.additionalProperties[key] ?? []).sorted { $0.rank < $1.rank }
+    }
+
+    /// The chart's candidates: the picks still in the rows, or the top five
+    /// when no pick is (a status switch can take every pick away).
+    var chartRows: [LeaderboardEntry] {
+      let picked = rows.filter { chartPicks.contains($0.candidateId) }
+      return picked.isEmpty ? Array(rows.prefix(5)) : picked
+    }
+
+    var chartShowsTopFive: Bool {
+      !rows.contains { chartPicks.contains($0.candidateId) }
     }
 
     /// Each candidate's daily history, for the chart.
@@ -51,6 +64,8 @@ struct LeaderboardFeature: Sendable {
     case retryTapped
     case statusChanged(LeaderboardStatus)
     case groupSelected(String)
+    /// A chart chip: a candidate, or nil for the top five.
+    case chartPickTapped(String?)
     case loaded(Leaderboard)
     case failed
   }
@@ -76,6 +91,22 @@ struct LeaderboardFeature: Sendable {
 
       case .groupSelected(let key):
         state.selectedRankingKey = key
+        state.chartPicks = []
+        return .none
+
+      case .chartPickTapped(nil):
+        state.chartPicks = []
+        return .none
+
+      case .chartPickTapped(let id?):
+        // Picks gone from the rows (after a status switch) no longer count.
+        let rows = state.rows
+        state.chartPicks.removeAll { pick in !rows.contains { $0.candidateId == pick } }
+        if let index = state.chartPicks.firstIndex(of: id) {
+          state.chartPicks.remove(at: index)
+        } else {
+          state.chartPicks.append(id)
+        }
         return .none
 
       case .loaded(let data):
@@ -164,7 +195,13 @@ struct LeaderboardView: View {
         } else {
           let name = store.selectedGroupName
           if !store.state.history.isEmpty {
-            LeaderboardChartSection(title: "تقدم \(name)", rows: store.rows, history: store.state.history)
+            LeaderboardChartSection(
+              title: "تقدم \(name)",
+              rows: store.rows,
+              shown: store.state.chartRows,
+              showsTopFive: store.chartShowsTopFive,
+              history: store.state.history
+            ) { store.send(.chartPickTapped($0)) }
               .id(store.selectedRankingKey)
           }
 

@@ -7,12 +7,15 @@ struct LeaderboardChartSection: View {
   let title: String
   /// The category's candidates, best first. Their order picks their colours.
   let rows: [LeaderboardEntry]
+  /// The candidates drawn: the picked ones, or the top five.
+  let shown: [LeaderboardEntry]
+  let showsTopFive: Bool
   let history: [String: [TierChart.Point]]
+  /// Picks a candidate's chip, or nil for the top five.
+  let pick: (String?) -> Void
   @State private var mode = TierChart.Mode.cumulative
   @State private var metric = TierChart.Metric.score
   @State private var timeframe = TierChart.Timeframe.day
-  /// The candidates drawn. Empty draws the top five, as the web's "الكل".
-  @State private var chosen: [String] = []
   @State private var image: Image?
   @Environment(\.colorScheme) private var colorScheme
 
@@ -27,7 +30,6 @@ struct LeaderboardChartSection: View {
   }
 
   var body: some View {
-    let shown = chosen.isEmpty ? Array(rows.prefix(5)) : rows.filter { chosen.contains($0.candidateId) }
     let series = TierChart.rows(history: history, candidates: shown.map(\.candidateId), metric: metric, timeframe: timeframe, mode: mode)
     Section {
       Picker("طريقة العرض", selection: $mode) {
@@ -49,9 +51,11 @@ struct LeaderboardChartSection: View {
 
       ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 8) {
-          CategoryChip(title: "الكل (أفضل 5)", selected: chosen.isEmpty) { chosen = [] }
+          CategoryChip(title: "الكل (أفضل 5)", selected: showsTopFive) { pick(nil) }
           ForEach(rows, id: \.candidateId) { row in
-            CategoryChip(title: row.name, selected: chosen.contains(row.candidateId)) { toggle(row.candidateId) }
+            CategoryChip(title: row.name, selected: !showsTopFive && shown.contains { $0.candidateId == row.candidateId }) {
+              pick(row.candidateId)
+            }
           }
         }
       }
@@ -107,13 +111,5 @@ struct LeaderboardChartSection: View {
   private func color(of id: String) -> Color {
     let index = rows.firstIndex { $0.candidateId == id } ?? 0
     return Self.palette[index % Self.palette.count]
-  }
-
-  private func toggle(_ id: String) {
-    if let index = chosen.firstIndex(of: id) {
-      chosen.remove(at: index)
-    } else {
-      chosen.append(id)
-    }
   }
 }

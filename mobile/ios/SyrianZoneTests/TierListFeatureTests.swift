@@ -281,4 +281,28 @@ struct TierListFeatureTests {
     await returned.receive(\.loaded)
     #expect(returned.state.data?.status == "former")
   }
+
+  @Test
+  func aChartPickGoneAfterAStatusSwitchFallsBackToTheTopFive() async {
+    let store = TestStore(initialState: LeaderboardFeature.State()) {
+      LeaderboardFeature()
+    } withDependencies: {
+      $0.date.now = Self.now
+      $0.apiClient.leaderboard = { _, status in try TierListFeatureTests.leaderboard(status) }
+    }
+    store.exhaustivity = .off
+    await store.send(.task)
+    await store.receive(\.loaded)
+    #expect(store.state.chartRows.map(\.candidateId) == ["m1", "m2", "m3", "m4", "m5"])
+    await store.send(.chartPickTapped("m6"))
+    #expect(store.state.chartRows.map(\.candidateId) == ["m6"])
+    #expect(store.state.chartShowsTopFive == false)
+    await store.send(.statusChanged(.former))
+    await store.receive(\.loaded)
+    #expect(store.state.chartRows.map(\.candidateId) == ["f1", "f2", "f3"])
+    #expect(store.state.chartShowsTopFive)
+    // A new pick starts afresh: the old status's pick no longer counts.
+    await store.send(.chartPickTapped("f2"))
+    #expect(store.state.chartPicks == ["f2"])
+  }
 }

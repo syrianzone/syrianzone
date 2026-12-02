@@ -122,10 +122,27 @@ struct Engine2048Tests {
     #expect(Game2048.restore([[2, 4, 0]], firstID: 100) == nil)
     #expect(Game2048.restore([[2, 0, 0], [4, 0, 0]], firstID: 100) == nil)
     #expect(Game2048.restore([[2, 0]], firstID: 100) == nil)
-    // The web's `null` and `'2'` cases never reach `restore`: the typed save
-    // does not decode.
-    #expect((try? JSONDecoder().decode([[Int]].self, from: Data("null".utf8))) == nil)
-    #expect((try? JSONDecoder().decode([[Int]].self, from: Data(#"[["2", 0, 0]]"#.utf8))) == nil)
+  }
+
+  /// The web's `null` and `'2'` cases. Here the save is typed, so such data
+  /// must not decode as one. Each is valid JSON of the wrong shape: the test
+  /// fails if `Save` is ever made lenient.
+  @Test(arguments: [
+    #"{"tiles": null, "score": 0, "keepPlaying": false}"#,
+    #"{"tiles": [["2", 0, 0]], "score": 0, "keepPlaying": false}"#,
+    #"{"tiles": [[2, 0, 0]], "score": "0", "keepPlaying": false}"#,
+    #"{"tiles": [[2, 0, 0]], "score": 0}"#
+  ])
+  func aSaveOfTheWrongShapeDoesNotDecode(json: String) {
+    #expect((try? JSONDecoder().decode(Game2048.Save.self, from: Data(json.utf8))) == nil)
+  }
+
+  @Test
+  func aSaveOfTheRightShapeIsPlayedOnlyWhenItsBoardIsLegal() throws {
+    let legal = #"{"tiles": [[2, 0, 0]], "score": 0, "keepPlaying": false}"#
+    let illegal = #"{"tiles": [[3, 0, 0]], "score": 0, "keepPlaying": false}"#
+    #expect(try Game2048.Run(JSONDecoder().decode(Game2048.Save.self, from: Data(legal.utf8))) != nil)
+    #expect(try Game2048.Run(JSONDecoder().decode(Game2048.Save.self, from: Data(illegal.utf8))) == nil)
   }
 
   // MARK: - Run

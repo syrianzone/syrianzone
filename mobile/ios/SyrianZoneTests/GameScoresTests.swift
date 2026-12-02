@@ -60,10 +60,33 @@ struct GameScoresTests {
     #expect(try JSONDecoder().decode(GameScores.self, from: data) == scores)
   }
 
+  /// Valid JSON of the wrong shape, decoded as the app's own type: the test
+  /// fails if the type is ever made lenient. Invalid JSON would only test
+  /// the decoder.
+  @Test(arguments: [
+    #"{}"#,
+    #"{"records": {"2048": "x"}, "matches": {}}"#,
+    #"{"records": [], "matches": {}}"#,
+    #"{"records": {}, "matches": {"trix": {"played": "1", "wins": 0, "losses": 0, "draws": 0}}}"#
+  ])
+  func recordsOfTheWrongShapeDoNotDecode(json: String) {
+    #expect((try? JSONDecoder().decode(GameScores.self, from: Data(json.utf8))) == nil)
+  }
+
+  @Test(arguments: [
+    #"{"deal": 12}"#,
+    #"{"deal": {"stock": [], "waste": [], "foundations": [], "tableau": []}, "moves": 0, "elapsed": 0}"#,
+    #"{"deal": {"stock": [104], "waste": [], "foundations": [], "tableau": []}, "history": [], "moves": 0, "elapsed": 0}"#
+  ])
+  func aSolitaireSaveOfTheWrongShapeDoesNotDecode(json: String) {
+    #expect((try? JSONDecoder().decode(Solitaire.Game.self, from: Data(json.utf8))) == nil)
+  }
+
   @Test
-  func damagedDataDoesNotDecode() {
-    #expect((try? JSONDecoder().decode(GameScores.self, from: Data("{not json".utf8))) == nil)
-    #expect((try? JSONDecoder().decode(Game2048.Save.self, from: Data("{oops".utf8))) == nil)
-    #expect((try? JSONDecoder().decode(Solitaire.Game.self, from: Data(#"{"deal": 12}"#.utf8))) == nil)
+  func aSolitaireSaveOfTheRightShapeThatIsNotADeckIsNoticed() throws {
+    let json = #"{"deal": {"stock": [0, 2], "waste": [], "foundations": [], "tableau": []}, "history": [], "moves": 0, "elapsed": 0}"#
+    let game = try JSONDecoder().decode(Solitaire.Game.self, from: Data(json.utf8))
+    #expect(game.deal.stock.map(\.id) == ["S1", "S2"])
+    #expect(!game.isWhole)
   }
 }

@@ -18,12 +18,17 @@ struct TierRow: View {
 
   var body: some View {
     HStack(alignment: .center, spacing: 12) {
+      // The label grows with the text size: a fixed box clipped it at the
+      // accessibility sizes.
       VStack(spacing: 2) {
         Text(tier.rawValue).font(.title2.bold())
-        Text(tier.arabic).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+        Text(tier.arabic).font(.caption2.weight(.semibold))
       }
+      .fixedSize()
+      .padding(.horizontal, 8)
+      .padding(.vertical, 4)
+      .frame(minWidth: 70, minHeight: 62)
       .foregroundStyle(.white)
-      .frame(width: 70, height: 62)
       .background(tier.color, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
       .accessibilityElement(children: .combine)
 
@@ -102,6 +107,8 @@ private struct CandidateCard: View {
   var rank = 0
   var count = 0
   let actions: TierBoardActions
+  /// A card in a tier grows with the name's text size.
+  @ScaledMetric(relativeTo: .caption2) private var tierWidth: CGFloat = 72
 
   var body: some View {
     Button {
@@ -121,7 +128,7 @@ private struct CandidateCard: View {
             .lineLimit(2, reservesSpace: true)
         }
       }
-      .frame(width: tier == nil ? nil : 72)
+      .frame(width: tier == nil ? nil : tierWidth)
       .frame(maxWidth: tier == nil ? CGFloat.infinity : nil, minHeight: 44)
       .padding(4)
       .background(selected ? Color.accentColor.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))

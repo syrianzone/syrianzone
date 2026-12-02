@@ -1,237 +1,227 @@
 # Appendix: testing (Pest to `#[laravel::test]`)
 
-Read `PORTING.md` first. This appendix says where each ported test goes, how the shared helpers look, and how each Pest and Laravel test idiom maps to Laravel Rust 0.1.3.
+Read `PORTING.md`, `DECISIONS.md` and `verified.md` sections 0 and 15 to 19 first. This appendix says where each ported test goes, what the shared helpers look like, and how each Pest idiom maps to Laravel Rust 0.1.3.
 
-Citations: `docs/` is the docs folder of the `laravel-rust-0.1.3` crate. `fw/` is `laravel-rust-0.1.3/src/`. `fwtests/` is `laravel-rust-0.1.3/tests/`. `macros/` is `laravel-rust-macros-0.1.3/src/`. `inertia/` is `inertia-laravel-rust-0.1.1/src/`. `client/` is `laravel-rust-client-0.1.3/src/`. `httpc/` is `laravel-rust-http-0.1.3/src/`. `dbc/` is `laravel-rust-database-0.1.3/src/`. `core/` is `laravel-rust-core-0.1.3/src/`. In a table cell, `\|` stands for `|`.
+Citations: `V n` is a section of `verified.md` (compiled and passed in CI, highest authority). `docs/` is the docs folder of `laravel-rust-0.1.3`, `fw/` its `src/`, `fwtests/` its `tests/`. `macros/` is `laravel-rust-macros-0.1.3/src/`, `inertia/` is `inertia-laravel-rust-0.1.1/src/`, `client/` is `laravel-rust-client-0.1.3/src/`, `httpc/` is `laravel-rust-http-0.1.3/src/`, `dbc/` is `laravel-rust-database-0.1.3/src/`, `core/` is `laravel-rust-core-0.1.3/src/`. A row without a `V` was read in the source and never compiled here. In a table cell, `\|` stands for `|`.
 
 ## 1. The suite, measured
 
-257 files, 2,057 tests (`test(` 1,204, `it(` 853), 34 `describe`, 99 `beforeEach` in 85 files, 9 `afterEach`, 17 named datasets (38 uses) and 76 inline `->with([..])`, 0 `uses()`, 2,270 `expect()`. `Pest.php` applies `RefreshDatabase` to `Feature` and `Unit`, so every PHP test boots the app and has a migrated SQLite database.
+253 test files and 4 helper files (`Pest.php`, `TestCase.php`, `Support/Fixtures.php`, `Support/Contract.php`). 2,057 tests (`test(` 1,204, `it(` 853), 34 `describe`, 99 `beforeEach` in 85 files, 9 `afterEach`, 17 named datasets (35 uses), 76 inline `->with([..])`, 1 `->with(retiredRoles())`, 12 `->throws(..)`, 1 `->skip(..)`, 0 `uses()`, 2,270 `expect()`. `Pest.php` applies `RefreshDatabase` to `Feature` and `Unit`. `phpunit.xml` runs SQLite `:memory:`.
 
 | Directory | Files | PHP lines |
 |---|---|---|
-| `Feature/` (root) | 151 | 25,612 |
+| `Feature/` (root): names A to F, G to R, S to Z | 52, 63, 36 | 25,612 |
 | `Feature/Agent`, `Seo`, `Tooling` | 18, 21, 16 | 4,662, 4,154, 2,410 |
 | `Feature/Places`, `GovtCvs`, `Contract`, `Promises`, `Transit` | 5, 4, 4, 5, 3 | 1,400, 1,459, 1,183, 758, 683 |
 | `Feature/Mcp`, `Compass`, `Polls`, `Civic`, `Pwa`, `Wildlife`, `Ministries` | 2, 5, 4, 2, 1, 2, 1 | 559, 473, 338, 256, 187, 164, 83 |
 | `Unit` (with `Unit/Places`) | 9 | 485 |
 
-## 2. Layout: 19 test binaries
+## 2. Layout
 
-Cargo builds every `tests/*.rs` and every `tests/<dir>/main.rs` as its own crate and links the whole app into each (Cargo target auto-discovery; `rust/Cargo.toml` has no `autotests = false`). Other files under `tests/<dir>/` are modules, not binaries. The framework groups its own tests the same way: `fwtests/suite_http.rs` declares `mod storage;` and `tests/storage.rs` holds `#[laravel::test]` functions (`fwtests/storage.rs:30`).
+`porting/tests-manifest.tsv` gives the target of each Pest file. Cargo builds every `tests/*.rs` and every `tests/<dir>/main.rs` as its own binary (`rust/Cargo.toml` has no `autotests = false`). `porting/modgen.py` writes each `tests/<binary>/main.rs` (a `#[path = "../support/mod.rs"] mod support;` line, then one `mod` line per file) and each nested `mod.rs` such as `tests/unit/places/mod.rs`. Nobody edits them.
 
-**Rule.** Convert names as `PORTING.md` "File placement" says (snake_case, acronyms one word) and drop the `Test` suffix.
+| PHP file | Rust file |
+|---|---|
+| `tests/Feature/<Name>Test.php` | `rust/tests/feature_a_f/<name>.rs`, `feature_g_r/` or `feature_s_z/`, by the first letter of `<Name>` |
+| `tests/Feature/<Dir>/<Name>Test.php` | `rust/tests/<dir>/<name>.rs` (`GovtCvs` is `govt_cvs`) |
+| `tests/Unit/<Name>Test.php`, `tests/Unit/Places/<Name>Test.php` | `rust/tests/unit/<name>.rs`, `rust/tests/unit/places/<name>.rs` |
+| `tests/Pest.php`, `Support/Fixtures.php`, `Support/Contract.php` | `rust/tests/support/pest.rs`, `fixtures.rs`, `contract.rs` (section 12) |
+| `tests/TestCase.php` | none (manifest `-`). Its `actingAs` override exists because PHP guards are sticky. Rust `acting_as` is per request |
+| `tests/Fixtures/*.kml` | stay where they are. Read them with `repo_path("tests/Fixtures/x.kml")` |
 
-| PHP file | Rust module file | Binary (`main.rs`) |
-|---|---|---|
-| `tests/Feature/<Name>Test.php`, `<Name>` starts with A to F | `rust/tests/feature_a_f/<name>.rs` | `tests/feature_a_f/main.rs` |
-| same, G to R | `rust/tests/feature_g_r/<name>.rs` | `tests/feature_g_r/main.rs` |
-| same, S to Z | `rust/tests/feature_s_z/<name>.rs` | `tests/feature_s_z/main.rs` |
-| `tests/Feature/<Dir>/<Name>Test.php` | `rust/tests/<dir>/<name>.rs` (`GovtCvs` is `govt_cvs`) | `tests/<dir>/main.rs` |
-| `tests/Unit/<Name>Test.php` | `rust/tests/unit/<name>.rs` | `tests/unit/main.rs` |
-| `tests/Unit/Places/<Name>Test.php` | `rust/tests/unit/places/<name>.rs`, declared in `tests/unit/places/mod.rs` | `tests/unit/main.rs` |
-| `tests/Pest.php` helpers, `tests/Support/Fixtures.php`, `tests/Support/Contract.php` | `rust/tests/support/pest.rs`, `fixtures.rs`, `contract.rs` | shared, see below |
-| `tests/TestCase.php` | nothing. Its `actingAs` override exists because PHP guards are sticky. Rust `acting_as` is per request | |
-| `tests/Fixtures/*.kml` | stay where they are. Read them with `repo_path("tests/Fixtures/x.kml")` | |
+Names follow `PORTING.md` "File placement", without the `Test` suffix. The 19 binaries: `feature_a_f` (52 files), `feature_g_r` (63), `feature_s_z` (36), `seo` (21), `agent` (18), `tooling` (16), `unit` (9), `compass`, `places`, `promises` (5 each), `contract`, `govt_cvs`, `polls` (4), `transit` (3), `civic`, `mcp`, `wildlife` (2), `ministries`, `pwa` (1). Also there: `probe` (V 15.1, removed with the probes), `support` (`tests/support/main.rs`, the tests of `src/support`), and the skeleton's `tests/api.rs` and `tests/welcome.rs`, which go away when the first real binary exists (DECISIONS, Tests).
 
-Binaries: `feature_a_f` (52 files), `feature_g_r` (63), `feature_s_z` (36), `agent`, `civic`, `compass`, `contract`, `govt_cvs`, `mcp`, `ministries`, `places`, `polls`, `promises`, `pwa`, `seo`, `tooling`, `transit`, `wildlife`, `unit`. The coordinator writes each `main.rs` and `mod.rs` (`PORTING.md` rule 7). The skeleton files `tests/api.rs` and `tests/welcome.rs` are two more binaries (decision D3).
+`tests/support/` holds two things. `main.rs` and the files it declares are the `support` binary. `mod.rs`, `http.rs`, `pest.rs`, `fixtures.rs` and `contract.rs` are the shared helpers, which every other binary includes through `#[path]` (a `#[path]` file named `mod.rs` finds its children in its own folder). The coordinator writes them first. DECISIONS.md names `tests/<binary>/support.rs`, but modgen.py would declare such a file as a second `mod support;` (E0428): write none. A test reads `crate::support::..` with either layout.
 
-`tests/<dir>/main.rs`:
-
-```rust
-//! Pest directory tests/Feature/Promises.
-
-#[path = "../support/mod.rs"]
-mod support;
-
-mod promise_policy;
-mod promises_api;
-// one `mod` line per ported file, in file name order
-```
-
-`tests/support/mod.rs` (not a binary: it has no `main.rs`). `#[path]` to a file named `mod.rs` makes its child modules resolve in `tests/support/`:
-
-```rust
-#![allow(dead_code, unused_imports, reason = "each test binary uses part of the support module")]
-
-pub mod contract; // tests/Support/Contract.php
-pub mod fixtures; // tests/Support/Fixtures.php
-pub mod http; // request and JSON helpers, section 5
-pub mod pest; // tests/Pest.php helpers
-
-pub use self::contract::*;
-pub use self::fixtures::*;
-pub use self::http::*;
-pub use self::pest::*;
-```
-
-Every test module starts with:
+Every test module starts like this. Import only what the file uses: an unused import fails `clippy -D warnings` in CI.
 
 ```rust
 //! tests/Feature/Promises/PromisePolicyTest.php
 
+use app::models::{Promise, User};
+use laravel::model::create;
 use laravel::testing::prelude::*;
 
 use crate::support::*;
-use app::models::{Promise, User};
 ```
 
-`crate` is the test binary, `app` is the application library (`[lib] name = "app"` in `rust/Cargo.toml`).
+The prelude brings `Application`, `json!`, `StatusCode`, `Request` (the server request) and `ToSpan` (`5.days()`) (V 15.2, fw/testing/prelude.rs). `create!` needs `use laravel::model::create;` (V 15.1). `app` is the application library (`[lib] name = "app"`), `crate` is the test binary.
 
-**Test names.** `test('x y')` becomes `fn x_y`. `it('x y')` becomes `fn it_x_y` (Pest prints "it x y"). Lowercase, every run of non-ASCII-alphanumeric characters becomes one `_`, trim `_`. Drop Arabic words (3 names have them). A name that starts with a digit gets `t_`. A duplicate in the same module gets `_2`. `describe('GovtCvs', fn)` becomes an inline `mod govt_cvs { use super::*; .. }`.
+**Test names.** `test('x y')` becomes `fn x_y`. `it('x y')` becomes `fn it_x_y` (Pest prints "it x y"). Lowercase, every run of characters that are not ASCII letters or digits becomes one `_`, trim `_`. Drop Arabic words (3 names have them). A name that starts with a digit gets `t_`. A duplicate in the same module gets `_2`. `describe('GovtCvs', fn)` becomes an inline `mod govt_cvs { use super::*; .. }`.
 
 ## 3. `#[laravel::test]`
 
 | Fact | Source |
 |---|---|
-| Works in any module of a test binary. The expansion names `::app::testing::create` and `::laravel` by absolute path | `macros/testing.rs:64`, `:68` to `:84` |
-| `fn t(app: Application)` gets a fresh app from `app::testing::create()` (our `rust/src/testing.rs`) and runs inside `app.scope(..)`. Name it `_app` when unused | `macros/testing.rs:61` to `:74`, `docs/testing.md#unit-and-application-tests` |
-| At most one argument, and only `Application`. No generics, no `self`. So no rstest-style parameters: datasets need section 10 | `macros/testing.rs:41` to `:46` |
-| Without an argument and without `app = ..`, the test runs with no app: `laravel::now()`, config, DB and fakes do not work. PHP Unit tests booted the app, so always take `app: Application` or `_app: Application` | `macros/testing.rs:50`, `docs/testing.md#unit-and-application-tests` |
-| `async fn` or plain `fn`. Return `()` or `laravel::Result<()>` to use `?` | `docs/testing.md#unit-and-application-tests` |
-| Each test runs on its own current-thread Tokio runtime | `fw/testing.rs:75` |
-| `#[laravel::test(app = path::to::factory)]` uses another factory, a `fn() -> Application` | `macros/testing.rs:8` to `:31`, `docs/testing.md#configuring-your-tests` |
-| The faker is seeded from `module_path!()` plus the test name, so moving a test changes its fake values | `macros/testing.rs:71`, `docs/factories.md#repeatable-values` |
-| `#[should_panic]` and `#[ignore = ".."]` pass through. Pest `->skip('why')` (1) is `#[ignore = "why"]` | `fwtests/testing_attribute.rs:122` to `:144` |
+| `async fn t(app: Application)` gets a fresh application from `::app::testing::create()`, already booted, and runs inside `app.scope(..)`. Name it `_app` when the test only needs it to exist. A plain `fn` with the argument works too | V 15.2, V 14.1, macros/testing.rs:61 to :74, fw/foundation/mod.rs:174 |
+| At most one argument, and only the application. No generics, no `self`, so no rstest parameters: datasets use section 10 | macros/testing.rs:41 to :46 |
+| No argument and no `app = ..`: no application. `laravel::now()`, config, the database and the fakes fail. PHP tests always booted the app, so always take `app` or `_app` | V 15.2, macros/testing.rs:50 |
+| Return `()` or `laravel::Result<()>` to use `?` | V 15.2 |
+| `#[laravel::test(app = name)]` builds the application with `fn name() -> Application` of the test crate | V 14.1, V 6.3 |
+| Each test runs on its own current-thread Tokio runtime | fw/testing.rs:75 |
+| The faker is seeded from the module path and the test name: moving a test changes its fake values | macros/testing.rs:71 |
+| `#[should_panic]` and `#[ignore = ".."]` pass through. The one Pest `->skip(fn () => ! config('mcp.enabled'), ..)` never skips (`MCP_ENABLED=true` in tests): drop it with a `PORT NOTE` | macros/testing.rs:80 |
 
-## 4. `rust/src/testing.rs`: app, database, speed
-
-`create()` calls `configure().create()`. `configure()` is `crate::configure().for_testing(env!("CARGO_MANIFEST_DIR")).with_envs([..]).refresh_database()`. The skeleton already sets SQLite (`DATABASE_URL=sqlite://storage/app/testing.sqlite?mode=rwc`), `DB_TIME_PRECISION=0`, memory cache and session, sync queue, `INERTIA_SSR=false`.
+## 4. The test application (`rust/src/testing.rs`, written by the coordinator)
 
 | Topic | Behavior | Source |
 |---|---|---|
-| Per-test database | Each test leases a numbered copy (slot) of the file: `storage/app/testing_1.sqlite`, `testing_2.sqlite`, .. A lock file in the temp dir marks it taken. The test runs in a transaction that never commits | `dbc/db/migrations/refresh.rs:1` to `:14`, `:292`, `:416` |
-| When migrations run | Once per slot per compiled build. All 19 binaries link the same `app` crate, so they share the slots. Editing only tests does not rebuild slots | `fw/foundation/mod.rs:795` to `:806` |
-| Cost of 111 migrations | Slots built = peak parallel tests (Cargo default: one thread per CPU; 4 on a GitHub `ubuntu-latest` runner). So about 4 x 111 migrations per CI run, then a transaction per test. PHP also migrates once per process (`RefreshDatabase::refreshTestDatabase`, `RefreshDatabaseState::$migrated`). UNVERIFIED wall time: measure on the first CI run. If it is slow, dump `database/schema/sqlite-schema.sql` | `docs/migrations.md#squashing-migrations` |
-| IDs | On SQLite a rollback also rolls back the rowid counter, as in the PHP suite. Still assert `model.id`, never `1` | `docs/testing.md#refreshing-the-database` |
-| `seed_once` | Not needed: `Pest.php` seeds nothing. Rows that migrations insert are in every slot already. A `seed_once` seeder gets slots of its own | `fw/foundation/mod.rs:897`, `dbc/db/migrations/refresh.rs:292` |
-| `APP_ENV` | `refresh_database` refuses to boot unless `APP_ENV=testing` | `fw/foundation/mod.rs:1133` |
-| Config per test | `config([..])` (75) and `Config::set` (11) have no runtime setter. Use a factory with `app::testing::configure().with_env("ENV_NAME", "v").create()` and `#[laravel::test(app = that_factory)]`. The env name is the one the Rust config section reads (`#[env("..")]` in `rust/src/config/*.rs`) | `fw/foundation/mod.rs:460`, `docs/testing.md#configuring-your-tests` |
-
-Add to `with_envs` to match `phpunit.xml` (decision D4): `("APP_URL", "http://localhost")`, `("API_PREFIX", "api")`, `("AUTO_LOGIN_DEV", "false")`, `("MCP_ENABLED", "true")`. Add `/storage/app/*.sqlite*` to `rust/.gitignore`.
+| Factory | `create()` is `configure().create()`. `configure()` is `crate::configure().for_testing(..).with_envs([..]).refresh_database()`. The env list holds the `phpunit.xml` values the Rust config reads: `APP_URL`, `AUTO_LOGIN_DEV=false`, `MCP_ENABLED=true`, sync queue, memory cache and session, `BCRYPT_ROUNDS=4`, `DB_TIME_PRECISION=0`, `INERTIA_SSR=false` | `rust/src/testing.rs` |
+| SQLite run | `DATABASE_URL=sqlite::memory:`. Each test boots its own empty database and runs every migration. IDs start at 1 in each test | V 0.19, V 1, fw/foundation/mod.rs:796 |
+| MySQL run | CI runs every test again with `TEST_DATABASE_URL` (MySQL 8.4). A test borrows a numbered copy (`sz_test_1`, ..), migrated once per build, in a transaction that never commits. IDs keep counting between tests. DDL commits the transaction | V 19, dbc/db/migrations/refresh.rs:1 to :14, fw/foundation/mod.rs:819, :823 |
+| `app::testing::on_mysql()` | `true` in the MySQL run. Branch an assertion on it only where the two databases differ (V 19.1) | V 19 |
+| Cost | Every SQLite test runs all migrations (104 Rust files today, 111 in PHP). No squashed schema (DECISIONS, Database). UNVERIFIED wall time | |
+| `seed_once` | Not used: `Pest.php` seeds nothing. Rows that migrations insert are in every test | |
+| `APP_ENV` | `refresh_database` refuses to boot unless `APP_ENV=testing`. See section 11 | fw/foundation/mod.rs:1133 |
+| Config per test | `config([..])` (75) and `Config::set` (11) have no runtime setter. Write `fn name() -> Application { app::testing::configure().with_env("ENV_NAME", "v").create() }` in the test file and use `#[laravel::test(app = name)]`. `ENV_NAME` is the `#[env("..")]` of the Rust config section. A factory takes no argument: one factory per value | V 14.1 |
+| A 5xx body | Tests run with `APP_DEBUG=true`, so a 500 has debug keys. A test that asserts `{"message":"Server Error"}` uses `#[laravel::test(app = production)]` (section 12) | V 0.9, V 6.3 |
 
 ## 5. Requests and acting as a user
 
 | PHP (count) | Rust | Source |
 |---|---|---|
-| `$this->get($u)` (542) | `app.get(u)` then `.await`. Also `post`, `put`, `patch`, `delete` | `fw/testing/request.rs:57` |
-| `getJson($u)` (767), `deleteJson($u)` (137) | `get_json(&app, u)`, `delete_json(&app, u)` (support). They add `accept: application/json` and send no body | `fw/testing/request.rs:195` |
-| `postJson($u, $d)` (586), `putJson` (121), `patchJson` (105) | `app.post(u).json(json!({..}))`. Without data, send `json!({})`, not `json!([])`: a struct does not deserialize from `[]` | `fw/testing/request.rs:293` |
-| `$this->post($u, $d)` (44), `put` (72) | `.form([("k", "v")])` for flat data. Flatten nested data PHP style: `("sources[0][url]", "..")`. `form` uses `serde_urlencoded`, which panics on nested values | `fw/testing/request.rs:313`, `docs/requests.md` "Nested form fields" |
-| `$this->post($u, [], ['X-Inertia' => 'true'])`, `withHeader(s)` (52) | `.header("x-inertia", "true")`. Lowercase names | `fw/testing/request.rs:195` |
-| `actingAs($user)` (1,014) | `.acting_as(&user)` on the request. It exists on `TestRequest` only. The skill's `app.acting_as(..)` does not compile | `fw/testing/request.rs:384` |
-| `withToken($t)` (45), `withHeader('Authorization', 'Bearer '.$t)` (21) | `.token(&plain)`. Mint the token with `sanctum::create_token` (`auth.md` 5.4) or `agent_token` (section 12) | `fw/testing/request.rs:218` |
-| `Sanctum::actingAs` | 0 uses. Not needed | |
-| `withCookie` (4) | `.cookie("name", "plain value")` | `docs/testing.md#cookies-and-sessions` |
-| `from($url)` | `.from("/page")` | `fw/testing/request.rs:411` |
-| `UploadedFile::fake()->image('a.jpg', 800, 600)` | `.attach("photo", Attachment::fake_image("a.jpg", 800, 600))`, `use laravel::http::client::Attachment` | `docs/testing.md#uploading-files` |
-| `$response->getContent()` (92), `->status()`, `->headers->get('ETag')` (57) | `response.text()`, `response.status().as_u16()`, `response.header("etag")` (`Option<&str>`) | `fw/testing/response.rs:117`, `:283` |
-| `$response->json()` (160), `->json('a.b')` (576) | `response.json()` (`serde_json::Value`), `json_at(&response, "a.b")` (support; `Null` when missing). 3 paths use `*`: iterate by hand | `fw/testing/response.rs:293` |
+| `$this->get($u)` (about 435) | `app.get(u).await`. Also `post`, `put`, `patch`, `delete`, `app.request(laravel::http::Method::HEAD, u)` | V 15.3 |
+| `getJson($u)` 767, `deleteJson($u)` 137 | `get_json(&app, u).await`, `delete_json(&app, u).await` (section 12): `accept: application/json`, no body | fw/testing/request.rs:195 |
+| `postJson($u, $d)` 586, `putJson` 121, `patchJson` 105 | `app.post(u).json(json!({..})).await`. It sets `content-type` and `accept`. Without data send `json!({})`: PHP sent `[]`, which a struct does not deserialize from | V 15.3, fw/testing/request.rs:293 |
+| `$this->post($u, $d)` 39, `put` 7 | `.form([("k", "v")])`. Flatten nested data as PHP names it: `("sources[0][url]", "..")`. A nested value panics (`serde_urlencoded`). Form values arrive as strings | V 15.3, V 19.5, fw/testing/request.rs:313 |
+| `$this->call('PUT', $u, [], [], [], $server, $raw)` 1 | `.header("content-type", "..").body(raw)` | fw/testing/request.rs:340 |
+| `withHeader(s)` 52, `post($u, [], ['X-Inertia' => 'true'])` | `.header("x-inertia", "true")`, lowercase names | V 13.3 |
+| `actingAs($user)` 1,016 | `.acting_as(&user)` on each request. `app.acting_as(..)` does not exist | V 12.7, fw/testing/request.rs:384 |
+| `withToken($t)` 45, `withHeader('Authorization', 'Bearer '.$t)` 21 | `.token(&plain)` (`Authorization: Bearer ..`). The real guard runs | V 12.7 |
+| `withCookie(...browserSessionCookie($u))` 4 | Log in through the login route, then `.with_cookies_from(&login)` and `.from("/admin/..")` on `/api` (auth.md section 9) | V 12.1, V 12.6 |
+| `UploadedFile::fake()->image('b.png', w, h)` 11 | `.attach("photo", Attachment::fake_image("b.png", w, h))`, `use laravel::http::client::Attachment;`. PHP without a size: 10 by 10 | V 10.8 |
+| `->image('a.jpg', ..)` 38, `('x.gif', ..)` 1 | `fake_image` panics unless the name ends in `.png`. Write `Attachment::fake_image("a.png", w, h).named("a.jpg")` and a `PORT NOTE` (the bytes are PNG). UNVERIFIED: `named`, and the extension `store` gives such a file | client/http/client/attachment.rs:108, :124 |
+| `UploadedFile::fake()->create('doc.pdf', 100, 'application/pdf')` 5 | `Attachment::fake("doc.pdf", 100).mime("application/pdf")` (100 KB of zeros). UNVERIFIED | attachment.rs:83, :130 |
+| `getContent()` 92, `status()`, `headers->get('ETag')` | `response.text()`, `response.status().as_u16()`, `response.header("etag")` (`Option<&str>`) | V 15.3 |
+| `->json()` 160, `->json('a.b')` 576 | `response.json()` (a `serde_json::Value`), `json_at(&response, "a.b")` (section 12, `Null` when missing). A path with `*`: iterate by hand | V 15.3 |
 
-**Users.** `acting_as` presets the user, so no guard runs (`httpc/auth/middleware.rs:145`). This matches PHP `actingAs` on the `web` guard: `auth:sanctum` routes accept the user and `current_access_token()` is `None`. A test that checks token abilities, token expiry or the `mcp` token rules must send a real bearer token with `.token(..)`.
+**Users.** `acting_as` puts the user on the request, so no guard runs (httpc/auth/middleware.rs:145). This matches PHP `actingAs` on the `web` guard: an `auth:sanctum` route accepts the user and `current_access_token()` is `None`. A test of token abilities, expiry or the MCP token rules sends a real token with `.token(..)`. The test client always sends `sec-fetch-site: same-origin` (fw/testing/request.rs:169).
+
+**Guard check (DECISIONS, Tests).** `acting_as` also passes on a route that has no guard (V 12.7). In each ported file, the first test that calls a guarded API route with `acting_as` gets two more requests, marked `// PORT NOTE: guard check (DECISIONS)`: the same request as a guest, `.assert_unauthorized()`, and the same request with `.token(&token.plain_text_token)` and the status of the `acting_as` request. Mint with `let token = app::support::auth::sanctum::create_token(&user, "test", &["*".to_owned()], None).await?;` (auth.md section 3, UNVERIFIED).
 
 ## 6. Response assertions (counts are the whole suite)
 
+Each assertion returns `&TestResponse`, so they chain (V 15.3).
+
 | PHP | Rust | Source |
 |---|---|---|
-| `assertOk` 1,249, `assertCreated` 131, `assertNoContent` 28, `assertForbidden` 172, `assertNotFound` 123, `assertUnauthorized` 64, `assertUnprocessable` 55, `assertMovedPermanently` 18, `assertTooManyRequests` 5, `assertSuccessful` (HTTP) | same name in snake_case. `assert_no_content` also checks an empty body | `fw/testing/response.rs:318` to `:391` |
-| `assertStatus(n)` 280 | `.assert_status(n)` | `:306` |
-| `assertRedirect()` / `assertRedirect('/x')` 49 | `.assert_redirect()` / `.assert_redirect_to("/x")` | `:435`, `:455` |
-| `assertJsonPath('a.0.b', v)` 668 | `.assert_json_path("a.0.b", v)`. With a closure (8): `.assert_json_path_where("p", \|v: T\| ..)`. With an array (54): `json!([..])` | `:971`, `:1008` |
-| `assertJsonCount(n, 'path')` 120 / `assertJsonCount(n)` 3 | `.assert_json_count_at("path", n)` (arguments swap) / `.assert_json_count(n)` | `:941`, `:923` |
-| `assertJsonValidationErrors(['a','b'])` 78 | `.assert_invalid(&["a", "b"])`. It reads the top-level `errors` key, the app's shape | `:1455` |
-| `assertJsonMissingPath` 77 | `.assert_json_missing_path(p)`. `null` counts as present, as in PHP | `:1022` |
-| `assertJsonStructure` 24 | `.assert_json_structure(json!(..))`, same `*` syntax | `:1113` |
-| `assertJson([..])` 16, `assertExactJson` 16, `assertJsonFragment` 1 | `.assert_json`, `.assert_exact_json`, `.assert_json_fragment` with `json!` | `:857`, `:870`, `:1051` |
-| `assertSee` 86, `assertDontSee` 3, `assertSeeText` 2 | `.assert_see`, `.assert_dont_see`. It matches plain and HTML-escaped text | `:757`, `:813` |
-| `assertHeader` 14, `assertHeaderMissing` 2, `assertCookieMissing` 2 | `.assert_header(n, v)`, `.assert_header_missing(n)`, `.assert_cookie_missing(n)` | `:658`, `:675`, `:261` |
-| `assertGuest` 3, `assertAuthenticatedAs` 1 | `.assert_guest()`, `.assert_authenticated_as(&user)` on the response | `:1758`, `:1776` |
-| `Exceptions::fake()` + `assertReported(X::class)` 4 | In a request: `.assert_reported::<X>()`. Outside a request (all 4 are in `TierlistXAutomationTest`, from jobs): NO EQUIVALENT. `TODO(port)`, decision D7 | `:1920`, `docs/errors.md#testing-errors` |
-| Key order (`assertSame` on arrays) | No framework assertion checks key order. Use `assert_json_ordered(&response, path, json!(..))` (support) where the order is the contract | section 12 |
+| `assertOk` 1,249, `assertCreated` 131, `assertNoContent` 28, `assertForbidden` 172, `assertNotFound` 123, `assertUnauthorized` 64, `assertUnprocessable` 55, `assertMovedPermanently` 18, `assertTooManyRequests` 5, `assertSuccessful` 88 | the same name in snake case. `assert_no_content` also checks an empty body | V 15.3, fw/testing/response.rs:318 to :391 |
+| `assertStatus(n)` 280 | `.assert_status(n)` | V 15.3 |
+| `assertRedirect()` / `assertRedirect('/x')` 49 | `.assert_redirect()` / `.assert_redirect_to("/x")` | V 15.3, response.rs:435 |
+| `assertJsonPath('a.0.b', v)` 668 | `.assert_json_path("a.0.b", v)`. An array value: `json!([..])`. A closure (8): `.assert_json_path_where("p", \|v: T\| ..)`, the type named in the closure | V 15.3 |
+| `assertJsonCount(n, 'p')` 120 / `assertJsonCount(n)` 3 | `.assert_json_count_at("p", n)` (the arguments swap) / `.assert_json_count(n)` | V 15.3, response.rs:923 |
+| `assertJsonValidationErrors(['a', 'b'])` 28, `('a')` 50 | `.assert_invalid(&["a", "b"])`, `.assert_invalid(&["a"])`. It reads the top-level `errors` key | V 15.3, response.rs:1455 |
+| `assertJsonMissingPath` 77 | `.assert_json_missing_path(p)`. `null` counts as present, as in PHP | V 15.3 |
+| `assertJsonStructure` 24 | `.assert_json_structure(json!(..))`, the same `*` syntax | V 15.3, response.rs:1113 |
+| `assertJson([..])` 16, `assertExactJson` 16, `assertJsonFragment` 1 | `.assert_json(json!(..))` (a subset), `.assert_exact_json`, `.assert_json_fragment` | V 15.3, response.rs:1051 |
+| `assertSee('x', false)` 64 | `.assert_see_html("x")`: the markup exactly | V 15.3 |
+| `assertSee('x')` 22, `assertSeeText` 2, `assertDontSee` 3 | `.assert_see("x")` (plain or HTML-escaped), `.assert_dont_see("x")` | response.rs:757, :813 |
+| `assertHeader(n, v)` 14, `assertHeader(n)`, `assertHeaderMissing` 2 | `.assert_header(n, v)` (exact), `.assert_header_present(n)`, `.assert_header_missing(n)` | V 15.3 |
+| `assertCookieMissing(config('session.cookie'))` 2 | `.assert_cookie_missing(name)` with the Rust session cookie name | response.rs:261 |
+| `assertGuest` 3, `assertAuthenticatedAs` 1 | `.assert_guest()`, `.assert_authenticated_as(&user)`. Both read the session, and panic on a route without one (an API route) | V 15.3, response.rs:1758, :1776 |
+| Key order (`assertSame` on arrays) | No framework assertion checks key order. Use `assert_json_ordered(&response, path, json!(..))` (section 12) where the order is the contract | |
 
 ## 7. Inertia
 
-`response.assert_inertia()` returns an owned `AssertablePage`. Chain on it in the same statement (`fw/testing/response.rs:1242`, `docs/inertia.md#testing-pages`).
+`response.assert_inertia()` returns an owned `AssertablePage`. Chain on it in the same statement. It reads the HTML of a first visit and the JSON of an `x-inertia` visit (V 13.1, V 13.3).
 
-| PHP closure (`Assert $page`) | Rust | Source |
+| PHP closure (`Assert $page`, 134 `assertInertia`) | Rust | Source |
 |---|---|---|
-| `->component('Promises/Index')` 106 | `.component("Promises/Index")` | `inertia/testing.rs:147` |
-| `->where('a.0.b', v)` 269 | `.equals("a.0.b", v)`. Objects match in any key order | `:259` |
-| `->has('p')` / `->has('p', 2)` (71 with a count) | `.has("p")` / `.has_count("p", 2)` | `:187`, `:211` |
-| `->missing('p')` 36, `->count('p', n)` 3 | `.missing("p")`, `.has_count("p", n)` | `:247` |
-| `->whereNot('p', v)` 1 | `.satisfies("p", \|x: serde_json::Value\| x != json!(v))` | `:282` |
-| `->version('v')` 1, `->etc()` 1 | `.version("v")`, `.etc()` (only matters inside `scope`) | `:171` |
-| `$response->inertiaProps()` 2, `viewData('page')` 5 | `let page = response.assert_inertia(); page.prop("p")` (`Option<&Value>`), `page.page()` | `inertia/testing.rs:108` |
+| `->component('Promises/Index')` 106 | `.component("Promises/Index")` | V 13.1 |
+| `->where('a.0.b', v)` | `.equals("a.0.b", v)`. Objects match in any key order | V 13.1 |
+| `->where('p', fn ($v) => ..)` | `.satisfies("p", \|v: serde_json::Value\| ..)` | inertia/testing.rs:282 |
+| `->has('p')` 37 / `->has('p', n)` 71, `->count('p', n)` 2 | `.has("p")` / `.has_count("p", n)` | V 13.2 |
+| `->missing('p')` 39 | `.missing("p")` | V 13.1 |
+| `->whereNot('p', v)` 1 | `.satisfies("p", \|x: serde_json::Value\| x != json!(v))` | inertia/testing.rs:282 |
+| `->url('/x')`, `->version('v')`, `->etc()` 1 | `.url("/x")` (the path), `.version("v")`, `.etc()` (only matters inside `scope`) | V 13.1, inertia/testing.rs:171, :385 |
+| `$response->inertiaProps()` 2, `viewData('page')` 5 | `let page = response.assert_inertia();`, then `page.prop("p")` (`Option<&Value>`) or `page.page()` | inertia/testing.rs:102, :108 |
 
-PHP `ensure_pages_exist` is on (`config/inertia.php:43`). Rust checks the page file only when `rust/resources/js/pages` exists (`fw/testing/response.rs:1261`). It does not: the pages are in `resources/js/Pages` at the repo root, and the check is case sensitive. Decision D5 adds a symlink `rust/resources/js/pages -> ../../../resources/js/Pages`. `assert_inertia` also needs the root view to print the page the way the framework expects (`inertia.md`).
+Page files: PHP `ensure_pages_exist` is on in tests (`config/inertia.php:43`). Rust checks the file only when `resources/js/pages` exists (fw/testing/response.rs:1262). `rust/resources/js` links to the PHP `resources/js` (DECISIONS), whose folder is `Pages`, and CI is case sensitive: `.component(..)` compares the name only.
 
 ## 8. Database, factories, seeders
 
 | PHP (count) | Rust | Source |
 |---|---|---|
-| `assertDatabaseHas('t', [..])` 37 | `app.assert_database_has("t", json!({..})).await;` | `fw/testing/database.rs:99` |
-| `assertDatabaseMissing` 12, `assertDatabaseCount` 17 | `app.assert_database_missing("t", json!({..})).await;`, `app.assert_database_count("t", n).await;` | `:103`, `:107` |
-| `assertSoftDeleted($m)` 1 | `app.assert_database_missing("t", json!({"id": m.id, "deleted_at": null})).await;` | |
-| `X::factory()->create()` (1,478 `factory(`) | `X::factory().create().await?`; overrides `create!(X::factory() { col: v }).await?`; `->count(3)` is `.count(3)` after custom states | `docs/factories.md#creating-models-with-factories` |
-| `$this->seed(CrossingSeeder::class)` 5 | `app.seed(app::seeders::<name>).await;`. The seeder name is set by `models.md` | `fw/testing/database.rs:92` |
-| `$model->fresh()` | `X::find_or_fail(m.id).await?` | `docs/testing.md#database-assertions` |
+| `assertDatabaseHas('t', [..])` 37 | `app.assert_database_has("t", json!({..})).await;` `null` is NULL, `false` matches `0`. A timestamp is the stored text, which differs on MySQL | V 15.4, V 19.1 |
+| `assertDatabaseMissing` 12, `assertDatabaseCount` 17 | `app.assert_database_missing("t", json!({..})).await;`, `app.assert_database_count("t", n).await;` | V 15.4 |
+| `assertSoftDeleted('users', ['id' => $id])` 1 | `app.assert_database_has("users", json!({ "id": id })).await;` then `app.assert_database_missing("users", json!({ "id": id, "deleted_at": null })).await;` | V 15.4 |
+| `X::factory()->create()` (1,478 `factory(`) | `X::factory().create().await?` | V 11.9 |
+| `->create(['col' => v])` | `create!(X::factory() { col: v }).await?`. With custom states: `X::factory().superadmin().create().name("v").await?` | V 11.9, V 15.1 |
+| `->count(3)`, `->for(..)`, `->has(..)` | after the custom states: `.count(3)` (a `Vec`), `.for_(X::rel, &parent)`, `.has(X::rel, Y::factory().count(2))` | V 0.18, V 11.9 |
+| `$this->seed(CrossingSeeder::class)` 3, `(PhonebookSeeder::class)` 2 | `app.seed(app::seeders::crossing_seeder::crossing_seeder).await;` (a `#[seeder]` function named as its class, DECISIONS) | V 11.9 |
+| `$model->fresh()` 380 | `X::find_or_fail(m.id).await?`. Compared with null: `X::find(m.id).await?.is_none()`. A soft-deleted row is found, as PHP `fresh()` found it | V 11.5 |
+| `$model->refresh()` 21 | `m = X::find_or_fail(m.id).await?;` with `let mut m` | V 11.5 |
+| `DB::connection()->getDriverName() === 'sqlite'` 16 | `!app::testing::on_mysql()` | V 19 |
+| `getPdo()->sqliteCreateFunction(..)` (13 sites, 8 files) | The test runs on MySQL only: first line `if !app::testing::on_mysql() { return; }` and one `PORT NOTE` (DECISIONS, Database) | |
+| `require database_path('migrations/..')` then `->up()` (5) | The test checks the migrated database. If it needs the state before the migration: `// NOT PORTED: <reason>` in place of the test (DECISIONS, Database) | |
+| `Schema::drop('t')` 3, `dropIfExists` 2 | Raw `DROP TABLE` (`queries.md` raw SQL rows). On MySQL it commits the test's transaction (fw/foundation/mod.rs:823): `TODO(port)` if the MySQL run fails | |
 | `DB::table()->insert` 50, `DB::raw` | `queries.md` | |
 | `DB::enableQueryLog`, `getQueryLog`, `listen`, `flushQueryLog` 5, `DB::transactionLevel` 2 | NO EQUIVALENT. `TODO(port)` | |
 
-## 9. Fakes and time
+## 9. Fakes, time, services
 
-Imports: `use laravel::http::client;` (`HttpFake`, `Request`, `response`, `sequence` live there), `use laravel::{event, queue, storage};`, `use laravel::time::{Timestamp, civil};`. Bind every fake to a named variable (`let _http = ..`). `let _ = client::fake()` drops the guard at once and the fake is off. Create fakes before the first request and before any helper that touches a disk.
+Imports: `use laravel::http::client;`, `use laravel::{cache, event, queue, storage};`, `use laravel::time::Timestamp;` (V 14, V 15.4). Bind every fake to a name (`let _http = ..`): `let _ = client::fake()` drops it at once and the fake is off (`#[must_use]`, client/http/client/fake.rs:104). Create the fakes on the first lines of the test.
 
 | PHP (count) | Rust | Source |
 |---|---|---|
-| `Http::fake()` 16, `Http::fake(['host/*' => Http::response($body, $status)])` 160 | `let http = client::fake().with("host/*", client::response().status(s).json(json!(..)));` (`use laravel::http::client`). Bare status: `.with("p", 500)`. Text: `.with("p", "text")`. Patterns match anywhere in the URL, in registration order. Build one fake per test | `client/http/client/fake.rs:53`, `:76`, `:133`, `docs/http-client.md#faking-responses` |
-| `Http::fake(fn ($request) => ..)` 23 | `client::fake().with("*", \|request: &client::Request\| ..)`. Write `client::Request`: the prelude's `Request` is the server request | `docs/http-client.md#fake-callbacks` |
-| `Http::sequence()->push(..)`, `fakeSequence('p')` 15 | `.with("p", client::sequence().push(..).when_empty(..))` | `:92` |
-| `Http::preventStrayRequests()` 36 | `.prevent_stray_requests()` on the same builder | `:141` |
-| `assertSent(fn)` 22, `assertNotSent` 5, `assertSentCount` 43, `assertNothingSent` 24, `recorded()` 5 | `http.assert_sent(\|r\| ..)`, `.assert_not_sent`, `.assert_sent_count(n)`, `.assert_nothing_sent()`, `.recorded()`. `$r->url()` is `r.url()`, `$r['k']` is `r.data()["k"]` | `:166` to `:231` |
-| `Storage::fake('public')` 65, `('r2')` 19 | `let disk = storage::fake("public")?;` (returns `Result`; fails when a disk was already resolved or the name is not configured) | `httpc/storage/testing.rs:84` |
-| `Storage::disk('public')->assertExists/assertMissing/put/get/allFiles` | `disk.assert_exists(p).await`, `disk.assert_missing(p).await`, `disk.put(p, bytes).await?`, `disk.get(p).await?`, `disk.all_files(dir)` (a stream) | `httpc/storage/testing.rs:35`, `:48`, `httpc/storage/disk.rs:232`, `:320`, `:704` |
-| `Queue::fake()` 11, `assertPushed(J::class)` 2, `assertNothingPushed()` 6 | `let queue = queue::fake();`, `queue.assert_pushed::<J>()`, `queue.assert_nothing_pushed()` | `laravel-rust-queue-0.1.3/src/queue/fake.rs:72`, `:152`, `:361` |
-| `Event::fake()` + `assertDispatched(GuessWhoStateEvent::class)` 2 | `let events = event::fake();`, `events.assert_dispatched::<GuessWhoStateEvent>()` | `laravel-rust-events-0.1.3/src/event/fake.rs:50`, `:143` |
-| `Mail::fake`, `Notification::fake` | 0 uses | |
-| `Cache::flush()` 51 (26 in `beforeEach`) | Drop it at the start of a test (the cache starts empty). Keep a flush between two requests as `cache::flush().await?` | `docs/cache.md#testing`, `services.md` row "Tests" |
-| `Cache::put/has/get/forget` | `services.md` cache rows | |
-| `artisan('cmd ..')` 99, `expectsOutput(ToContain)` 41 | `services.md` row `$this->artisan`: `app.command("cmd ..").await.assert_successful()`; `info` output is on stderr | `docs/console.md#testing-commands` |
-| `$this->travel(5)->days()` 26 | `app.travel(5.days());` (`ToSpan` is in the prelude). Time stays frozen until `app.travel_back()` | `fw/testing.rs:120`, `:164` |
-| `travelTo('2026-08-05 12:00:00')` 19, `Carbon::setTestNow(..)`, `Date::setTestNow(..)` 27 | `app.travel_to("2026-08-05T12:00:00Z".parse::<Timestamp>()?);` (`use laravel::time::Timestamp`; the PHP app timezone is UTC). With a zone: `civil::date(2026, 7, 20).at(22, 0, 0, 0).in_tz("Asia/Damascus")?`. `setTestNow()` with no argument: `app.travel_back();` | `fw/testing.rs:138`, `docs/time.md#parsing-dates` |
-| `freezeTime()` | `app.freeze_time();` or `app.freeze_second();` to compare with stored seconds | `fw/testing.rs:145`, `:157` |
-| `now()` in test code | `laravel::now()`, never `jiff::Zoned::now()` | `docs/testing.md#time-travel` |
-| `app()->instance(X::class, $obj)` 10, `$this->mock(X::class)` 3, `Mockery::mock` 11 | `app.swap(X::fake())` returns `Arc<X>`; for a trait, `app.swap_as(Arc::clone(&f) as Arc<dyn T>)`. NO EQUIVALENT for Mockery expectations: the service needs a fake mode or a trait (decision D6) | `fw/testing.rs:198`, `:209`, `docs/testing.md#swapping-services` |
-| `Log::spy()` + `shouldHaveReceived` 2 | NO EQUIVALENT. `TODO(port)` | |
-| `Process::run(['node', ..])` 3 | Section 13 | |
+| `Http::fake()` 16 | `let _http = client::fake();`: every request gets an empty 200 | fake.rs:53 |
+| `Http::fake(['host/*' => Http::response($body, $s)])` 160 | `client::fake().with("host/*", json!(..))` is a 200 with JSON, `.with("host/*", 503)` a bare status, `.with("host/*", "text")` a 200 with text. Status and body: `client::response().status(201).json(json!(..))`, or `.body("..")`, `.header(n, v)` | V 14.3, fake.rs:76, :278 to :308 |
+| Several patterns | One builder, one `.with(..)` per pattern in PHP order. A URL takes the first pattern that matches anywhere in it. A second `client::fake()` hides the first while it lives, where PHP merged the two: merge a `beforeEach` fake and the test's fake into one builder | fake.rs:133, :493 |
+| `Http::fake(fn ($request) => ..)` 23 | `.with("*", \|request: &client::Request\| ..)`, returning any form above, the same type in every branch (`client::response()..` when they differ). Write `client::Request`: the prelude's `Request` is the server request | fake.rs:458 |
+| `Http::sequence()->push(..)`, `fakeSequence('p')` 15 | `.with("p", client::sequence().push(..).when_empty(..))`. An empty sequence without `when_empty` fails the request | fake.rs:92, :340 |
+| `Http::preventStrayRequests()` 36 | `.prevent_stray_requests()` on the builder | V 14.3 |
+| `assertSent(fn)` 22, `assertNotSent` 5, `assertSentCount` 43, `assertNothingSent` 24, `recorded()` 5 | `http.assert_sent(\|r\| ..)`, `.assert_not_sent(..)`, `.assert_sent_count(n)`, `.assert_nothing_sent()`, `.recorded()` (`Vec<(Request, Response)>`). `$r->url()` is `r.url()` with the query, `$r['k']` is `r.data()["k"]` (form values are strings), `hasHeader(n, v)` is `r.has_header(n, v)` | V 14.3, fake.rs:166 to :231, client/http/client/request.rs:85 |
+| `Storage::fake('public')` 65, `('r2')` 19 | `let disk = storage::fake("public")?;`. It returns `Err` once anything resolved a disk: fake every disk first | V 14.4, httpc/storage.rs:195 |
+| `Storage::disk(..)->assertExists`, `assertMissing`, `put`, `get` | `disk.assert_exists(p).await`, `disk.assert_missing(p).await`, `disk.put(p, contents).await?`, `disk.get(p).await?` (bytes), `disk.assert_contents(p, "..").await` | V 14.4 |
+| `Queue::fake()` 11, `assertPushed(J::class)` 2, `assertNothingPushed()` 6 | `let queue = queue::fake();`, `queue.assert_pushed::<J>()`, `queue.assert_nothing_pushed()` | V 14.6, laravel-rust-queue-0.1.3/src/queue/fake.rs:361 |
+| `Event::fake()` 1, `assertDispatched(X::class)` 2 | `let events = event::fake();`, `events.assert_dispatched::<X>()` | V 14.5 |
+| `(new Job(..))->handle(app(X::class))` 13 | `app.job(Job { .. }).await.assert_succeeded()`. Expected to throw: `.assert_failed_with::<E>()` | V 14.6, fw/testing/queue.rs:342 |
+| An observer or listener by itself | `app.listener(listener_fn, event).await?` | V 14.5 |
+| `Cache::flush()` 51 | At the start of a test: drop it, each test has its own empty cache. Between two requests: `cache::flush().await?` | V 14.2, laravel-rust-cache-0.1.3/src/cache.rs:579 |
+| `Cache::put` 37, `has` 41, `get` 4, `forget` 52 | `cache::put(k, v, 1.minute()).await?`, `cache::has(k).await?`, `cache::get::<T>(k).await?`, `cache::forget(k).await?`. Every write takes a lifetime | V 14.2 |
+| `$this->artisan('cmd arg --opt=v')` 99 | `app.command("cmd arg --opt=v").await` (split as a shell splits). An argument with spaces: `app.command_args(["cmd", "a b"])` | V 14.7, fw/testing/console.rs:62, :69 |
+| `assertSuccessful()`, `assertFailed()` 20, `assertExitCode(n)` 10 | `.assert_successful()`, `.assert_failed()`, `.assert_exit_code(n)` | V 14.7, console.rs:333 |
+| `expectsOutput` 11, `expectsOutputToContain` 30, `doesntExpectOutputToContain` 4 | `.assert_output_contains(..)` for `console.line` (stdout), `.assert_error_output_contains(..)` for `info`, `success`, `warn`, `error` (stderr), `.assert_output_missing(..)`. PHP mixed the streams: read the ported command | V 14.7 |
+| `$this->travel(5)->days()` 26 | `app.travel(5.days());`. The clock stays where it stopped until `app.travel_back();` | V 15.4 |
+| `travelTo('2026-08-05 12:00:00')` 19, `Carbon::setTestNow(..)` 22, `Date::setTestNow(..)` 5 | `app.travel_to("2026-08-05T12:00:00Z".parse::<Timestamp>()?);` (the PHP app runs in UTC). A local time: `civil::date(2026, 7, 20).at(22, 0, 0, 0).in_tz("Asia/Damascus")?` with `use laravel::time::civil;` (UNVERIFIED). `setTestNow()` without an argument: `app.travel_back();` | V 15.4, docs/time.md#parsing-dates, fw/testing.rs:138 |
+| `now()` in test code | `laravel::now()`, never the system clock | V 15.4 |
+| `app(X::class)->m(..)` 400 | X is a `#[singleton]` (DECISIONS, Structure): `app.resolve::<X>().await.m(..)` (an `Inject<X>`, it panics when X cannot be built). X is a module of functions: `x::m(..)`. Read the ported file | fw/foundation/mod.rs:204, fwtests/authorization.rs:194 |
+| `app()->instance(X::class, $o)`, `$this->mock(X::class)` 3, `Mockery::mock(X::class)` of the same services | `let x = app.swap(X { .. });` (an `Arc<X>`) before the first request that uses X. X is a `#[singleton]` of DECISIONS: `SquareWebpImageService`, `SafeRemoteImageFetcher`, `TransitRouteComposer`, `TransitCities`, `PromisePreview`, `CardRenderer`, built with the test constructor its port gives. Mockery expectations (`shouldReceive`, `once`, 39 lines) have no equivalent: assert the outcome. UNVERIFIED | fw/testing.rs:198, docs/testing.md#swapping-services |
+| `app()->instance(AgentContext::class, ..)` (2 tests and `agentToken`) | DECISIONS: `AgentContext` lives in the request. The test sends a token request instead, or passes the context to `call_tool` (section 12) | |
+| `Socialite::shouldReceive('driver')` 3, `Mockery::mock(FilesystemAdapter::class)` 3 | NO EQUIVALENT, `TODO(port)` (social login: V 18). A disk mock may become `storage::fake("r2")?` with real files | |
+| `Log::spy()` + `shouldHaveReceived` 2 | NO EQUIVALENT, `TODO(port)`. See `services.md` row `Log::spy` | |
+| `Exceptions::fake()` 5, `assertReported(X::class)` 4 (`TierlistXAutomationTest`, from jobs) | In a request: `.assert_reported::<X>()`. Outside a request: NO EQUIVALENT, `TODO(port)` | fw/testing/response.rs:1920, docs/errors.md#testing-errors |
 
-## 10. Pest structure
+## 10. Pest structure and expectations
 
 | Pest | Rust |
 |---|---|
-| `beforeEach(fn () => ..)` with `$this->x = ..` | `async fn set_up(app: &Application) -> laravel::Result<SetUp>`; `struct SetUp { x: User, .. }` with one field per `$this->` property. Call it on the first line: `let s = set_up(&app).await?;`. A `beforeEach` that only fakes returns the guard: `fn fake_http() -> HttpFake` (`use laravel::http::client::HttpFake`), `let _http = fake_http();` |
-| `afterEach` (9) | Drop it when it resets time, cache or config (each test has its own app). File cleanup: a `Drop` guard struct. Otherwise `TODO(port)` |
-| `describe('x', fn)` (34) | inline `mod x { use super::*; .. }`. Its `beforeEach` becomes that module's `set_up` |
-| Named `dataset('d', [..])` (17) and inline `->with([..])` (76) | One `#[laravel::test]` per case. The body moves to `async fn <test>(app: &Application, case: Case) -> laravel::Result<()>`. Data-only cases: `const D: &[&str] = &[..]` and wrappers that pass `D[0]`, `D[1]`. Closure cases (10 datasets): `match name { "create" => .., _ => unreachable!() }` inside the body. Generate the wrappers with the `cases!` macro below. Do not loop over cases in one test: the cases would share one database |
-| `expect($a)->toBe($b)` 2,252, `toEqual` 13, `not->toBe` 60 | `assert_eq!(a, b)`, `assert_ne!`. Compare JSON as `Value`: `assert_eq!(json_at(&r, "p"), json!(..))` |
-| `toBeTrue` 332, `toBeFalse` 225, `toBeNull` 172, `not->toBeNull` 141 | `assert!(x)`, `assert!(!x)`, `assert!(x.is_none())` or `assert!(v.is_null())`, `is_some()` |
+| `beforeEach(fn () => ..)` with `$this->x = ..` | `async fn set_up() -> laravel::Result<SetUp>` (or `set_up(app: &Application)` when it sends a request or moves the clock) and `struct SetUp { x: User, .. }`, one field per `$this->` property. First line of each test: `let s = set_up().await?;`. A `beforeEach` that only fakes returns the guard: `fn fake_http() -> client::HttpFake`, then `let _http = fake_http();` |
+| `afterEach` 9 | Drop it when it resets time, cache or config: each test has its own application. File cleanup: a `Drop` guard struct. Otherwise `TODO(port)` |
+| `describe('x', fn)` 34 | `mod x { use super::*; .. }`. Its `beforeEach` becomes the `set_up` of that module |
+| Named `dataset('d', [..])` 17 and inline `->with([..])` 76 | One `#[laravel::test]` per case. The body moves to `async fn <test>(app: &Application, case: Case) -> laravel::Result<()>`. Data-only cases: `const D: &[&str] = &[..]` and wrappers that pass `D[0]`, `D[1]`. Closure cases: `match name { "create" => .., _ => unreachable!() }` in the body. Generate the wrappers with `cases!` below. Never loop over cases in one test: they would share one database |
+| `})->throws(X::class, 'msg')` 12 | The call that throws is caught as in `toThrow`, and the test returns `Ok(())`. Do not let `?` carry the error out |
+| `expect(fn () => ..)->toThrow(X::class)` 73 | `let Err(error) = f().await else { panic!("expected X") };` then `assert!(error.is::<X>(), "{error}");` (core/error.rs:227). `let .. else` compiles where `unwrap_err()` needs `T: Debug`. A `DomainActionException` subclass: `assert!(error.downcast_ref::<DomainActionException>().is_some_and(\|e\| e.class == "DirectoryActionException"));` with `use app::exceptions::domain_action_exception::DomainActionException;` (DECISIONS, core.md section 2). A message: `assert!(error.to_string().contains(".."));`. When `f` returns `Result<_, DomainActionException>`, `error` is the struct: assert `error.class` and `error.kind` |
+| `not->toThrow()` 4 | `f().await?;` |
+| `toBe($b)` 2,253, `toEqual` 13, `not->toBe` 60 | `assert_eq!(a, b)`, `assert_ne!`. JSON as `Value`: `assert_eq!(json_at(&r, "p"), json!(..))` |
+| `toBeTrue` 307, `toBeFalse` 230, `toBeNull` 172, `not->toBeNull` 139 | `assert!(x)`, `assert!(!x)`, `assert!(x.is_none())` or `assert!(v.is_null())`, `is_some()` |
 | `toContain` 522, `not->toContain` 161 | `assert!(s.contains("x"))`, `assert!(list.contains(&x))` |
-| `toHaveKey('a.b')` 40, `not->toHaveKey` 154, `toHaveKeys` 14 | `assert!(value_at(&v, "a.b").is_some())` (support; Pest keys use dots) |
-| `toHaveCount(n)` 138, `toBeEmpty`, `not->toBeEmpty` 94 | `assert_eq!(x.len(), n)`, `assert!(x.is_empty())` |
-| `toThrow(X::class)` 73 | `let error = f().await.unwrap_err(); assert!(error.is::<X>(), "{error}");` (`core/error.rs:227`) |
-| `toMatch('/re/')` 27, `toStartWith` 28, `toEndWith` 15 | `regex::Regex::new(r"re").unwrap().is_match(&s)` (crate D8), `starts_with`, `ends_with` |
+| `toHaveKey('a.b')` 40, `not->toHaveKey` 154, `toHaveKeys` 19 | `assert!(value_at(&v, "a.b").is_some())` (section 12, Pest keys use dots) |
+| `toHaveCount(n)` 138, `toBeEmpty` 3, `not->toBeEmpty` 93 | `assert_eq!(x.len(), n)`, `assert!(x.is_empty())` |
+| `toMatch('/re/')` 31, `toStartWith` 28, `toEndWith` 16 | `regex::Regex::new(r"re").unwrap().is_match(&s)` (`regex` is a dependency; DECISIONS, Code that needs care), `starts_with`, `ends_with` |
 | `toBeGreaterThan(OrEqual)`, `toBeLessThan(OrEqual)` 101 | `assert!(a > b)` and so on |
-| `toEqualCanonicalizing` 28, `toMatchArray` 38 | sort both `Vec`s, then `assert_eq!`; for `toMatchArray`, `assert_eq!` each listed key |
-| `->and($x)` 2,312 | a new `assert` line |
-| custom message `toBe($b, 'msg')` | `assert_eq!(a, b, "msg")` |
+| `toBeString` 47, `toBeArray` 21, `toBeInt` 6, `toBeInstanceOf` 7 | On a `Value`: `assert!(v.is_string())`, `assert!(v.is_array() \|\| v.is_object())`, `assert!(v.is_i64())`. On a typed value the compiler checks it: drop the line with a `PORT NOTE` |
+| `toBeIn([..])` 15 | `assert!([a, b].contains(&x))` |
+| `toEqualCanonicalizing` 28, `toMatchArray` 38 | Sort both `Vec`s, then `assert_eq!`. `toMatchArray`: `assert_eq!` each listed key |
+| `->and($x)` 2,312, a message `toBe($b, 'msg')` | A new `assert` line, `assert_eq!(a, b, "msg")` |
 
 ```rust
-// tests/support/mod.rs. Expands to one #[laravel::test] per case.
+// tests/support/mod.rs. One #[laravel::test] per case.
 macro_rules! cases {
   ($body:ident { $($name:ident => $case:expr),+ $(,)? }) => {
     $(
       #[laravel::test]
-      async fn $name(app: Application) -> laravel::Result<()> {
+      async fn $name(app: laravel::Application) -> laravel::Result<()> {
         $body(&app, $case).await
       }
     )+
@@ -247,21 +237,23 @@ cases!(it_refuses_a_write_without_its_capability {
 });
 ```
 
-UNVERIFIED: an attribute macro inside `macro_rules!` output is standard Rust, but no framework test does it. If CI rejects it, write the wrappers out by hand.
+UNVERIFIED: no framework test puts `#[laravel::test]` in `macro_rules!` output. If CI rejects it, write the wrappers by hand.
 
 ## 11. Things PHP tests do that have no runtime switch
 
 | PHP | Rust |
 |---|---|
-| `$this->app['env'] = 'production'`, `config(['app.env' => ..])` (11, in `MetricsAccessTest`, `DevAutoLoginEnvironmentTest`, `AdminApiRoutesTest`, `OpenApiSpecTest`) | A factory without `refresh_database` (section 4): `crate::configure().for_testing(..).with_envs([..]).with_env("APP_ENV", "production").create()`. Such a test has no database. A route that queries fails. Decision D2 |
+| `$this->app['env'] = 'x'`, `config(['app.env' => ..])` (11: `MetricsAccessTest`, `DevAutoLoginEnvironmentTest`, `AdminApiRoutesTest`; `OpenApiSpecTest` is not ported) | DECISIONS (Tests): the test builds its own application with that `APP_ENV`. Not from `app::testing::configure()`: its `refresh_database` refuses to boot outside `testing` (fw/foundation/mod.rs:1133). UNVERIFIED shape without a database: `app::configure().for_testing(env!("CARGO_MANIFEST_DIR")).with_envs([("DB_CONNECTION", "sqlite"), ("DATABASE_URL", "sqlite::memory:"), ("AUTO_LOGIN_DEV", "false")]).with_env("APP_ENV", "production").create()`. It has no tables: a test that needs rows is `TODO(port)` |
 | `withoutMiddleware(AutoLoginDevUser::class)` 8 | Drop it: `AUTO_LOGIN_DEV=false` in `src/testing.rs` makes it a no-op. `PORT NOTE` |
 | `withoutMiddleware(ThrottleRequests::class)` 1, `(ModuleCapabilityGuard::class)` 1 | NO EQUIVALENT. `TODO(port)` |
-| Middleware called directly with `Request::create` (`Unit/MiddlewareTest.php`, 17 `setUserResolver`) | Send a request to a real route that has the middleware, with `.acting_as(..)`. `PORT NOTE` |
-| Sticky state: `actingAs`, `withHeaders`, `withToken` apply to every later request in the PHP test | Rust state is per request. Repeat `.acting_as(&u)` and `.header(..)` on every request that PHP sent after the call |
+| A middleware called directly with `Request::create` (`Unit/MiddlewareTest.php`, 3) | A request to a real route that has the middleware. `PORT NOTE` |
+| `Actor::fromRequest(Request::create('/'))` with `setUserResolver(fn () => $user)` (14, the policy tests) | The session actor of that user. `TODO(port)`: report that `auth.md` needs a constructor for it. Do not build a server `Request` by hand |
+| `SeoMeta::resolve(Request::create($uri))` (about 50) | `seo_meta::resolve(&SeoRequest::new(uri)).await?` (`app::support::seo::seo_meta`, inertia.md row `SeoRequest`) |
+| Sticky state: `actingAs`, `withHeaders`, `withToken` apply to every later request in the PHP test | Rust state is per request. Repeat `.acting_as(&u)`, `.header(..)` and `.token(..)` on each request that PHP sent after the call |
 
-## 12. Support module signatures
+## 12. The shared helpers (`rust/tests/support/`)
 
-Bodies follow the PHP helpers line by line, under the rows of this appendix, `models.md`, `queries.md` and `auth.md`. `tests/support/http.rs` is complete (rustfmt clean):
+The coordinator ports them line by line under the rows of this appendix, `models.md`, `queries.md`, `auth.md` and `mcp.md`. `mod.rs` starts with `#![allow(dead_code, unused_imports, reason = "each test binary uses part of the shared helpers")]` (an unused helper fails clippy, V 0.20), declares `pub mod contract; pub mod fixtures; pub mod http; pub mod pest;`, re-exports each with `pub use self::x::*;`, and holds `cases!` (section 10). `http.rs` is complete (rustfmt clean):
 
 ```rust
 //! Request and JSON helpers that the Pest suite got from Laravel's TestCase.
@@ -309,101 +301,104 @@ pub fn assert_json_ordered(response: &TestResponse, path: &str, expected: Value)
 pub fn repo_path(relative: &str) -> std::path::PathBuf {
   std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(relative)
 }
+
+/// The application as production answers a 5xx: `APP_DEBUG=false` (verified.md 6.3).
+pub fn production() -> Application {
+  app::testing::configure().with_env("APP_DEBUG", "false").create()
+}
 ```
 
-`tests/support/pest.rs` (from `Pest.php`; uses: `callTool` 312, `agentToken` 186, `toolPayload` 167, `capabilityUser` 158, `moduleStaff` 137, `toolText` 92, `agentUser` 89, `mcp*` 64):
+`pest.rs` (from `Pest.php`; uses: `callTool` 311, `agentToken` 185, `toolPayload` 166, `capabilityUser` 157, `moduleStaff` 136, `toolText` 91, `agentUser` 88, `mcp*` 60). The MCP bodies are `mcp.md` section 9:
 
 ```rust
-/// PHP `$attributes` arrays hold only these keys (78 `permissions`, 11 `role`, 2 `is_banned`, 1 `permission_scopes`).
+/// PHP `$attributes` arrays hold only these keys (78 `permissions`, 11 `role`, 3 `is_banned`, 1 `permission_scopes`).
 #[derive(Default)]
 pub struct UserAttrs { pub role: Option<&'static str>, pub permissions: Option<Vec<&'static str>>, pub is_banned: Option<bool>, pub permission_scopes: Option<serde_json::Value> }
 pub async fn agent_user(attrs: UserAttrs) -> laravel::Result<User>; // role defaults to "user"
 pub async fn capability_user(capabilities: &[&str], transit_cities: Option<&[&str]>) -> laravel::Result<User>;
 pub async fn module_staff(module: &str, attrs: UserAttrs) -> laravel::Result<User>;
-/// Returns the plain token for `.token(..)`. TODO(port): the AgentContext binding depends on `mcp.md`.
+/// Mints the token only: AgentContext is per request (DECISIONS), so nothing is bound. PHP's default ttl is "30d".
 pub async fn agent_token(user: &User, abilities: &[&str], ttl: &str) -> laravel::Result<(PersonalAccessToken, String)>;
 pub async fn mcp_call(app: &Application, plain_token: &str, payload: serde_json::Value) -> TestResponse; // POST /mcp/admin
 pub async fn mcp_tool_names(app: &Application, plain_token: &str) -> Vec<String>;
 pub async fn mcp_search_tool_names(app: &Application, plain_token: &str, query: &str) -> Vec<String>;
-pub async fn mcp_execute_tool(app: &Application, plain_token: &str, tool: &str, arguments: serde_json::Value) -> serde_json::Value; // parses the SSE `data:` lines of response.text()
-// call_tool, tool_payload, tool_text: TODO(port), signatures follow the tool type that `mcp.md` defines.
+pub async fn mcp_execute_tool(app: &Application, plain_token: &str, tool: &str, arguments: serde_json::Value) -> serde_json::Value; // last SSE `data:` line of response.text()
+// call_tool, tool_payload, tool_text: TODO(port) until mcp.md section 9 compiles. call_tool takes the
+// AgentContext::r#for(user, token) that the test builds after agent_token.
 ```
 
-`tests/support/fixtures.rs` (from `Support/Fixtures.php`; uses: `seedCity` 149, `transitRoute` 133, `transitDraft` 74, `seoMetaFor` 53, `promisePayload` 32, `compassRun` 24, `placePhoto` 22, `photonFeature` 22, `spatialValue` 8). PHP `$attributes`/`$overrides` arrays become a `serde_json::Value` object merged over the defaults:
+`fixtures.rs` (from `Support/Fixtures.php`; uses: `seedCity` 148, `transitRoute` 132, `transitDraft` 73, `seoMetaFor` 52, `promisePayload` 31, `compassRun` 23, `placePhoto` 21, `photonFeature` 21, `spatialValue` 5). PHP `$attributes` and `$overrides` arrays become a `serde_json::Value` object merged over the defaults:
 
 ```rust
 pub async fn seed_city(id: &str, overrides: serde_json::Value) -> laravel::Result<String>;
-pub fn spatial_value(geojson: &serde_json::Value) -> String; // SQLite stores the GeoJSON text; MySQL: queries.md spatial rows
+// spatial_value: TODO(port), the return type follows the queries.md spatial rows (JSON text on SQLite, ST_GeomFromGeoJSON on MySQL).
 pub async fn transit_draft(city_id: &str, overrides: serde_json::Value) -> laravel::Result<RouteDraft>;
 pub async fn transit_route(id: &str, city_id: &str, overrides: serde_json::Value) -> laravel::Result<Route>;
-pub async fn place_photo(place_id: i64, sort: i32, name: &str) -> laravel::Result<PlacePhoto>; // Attachment::fake_image(name, 800, 600) through the PlaceImageService port
-pub async fn seo_meta_for(app: &Application, uri: &str) -> serde_json::Value; // TODO(port): SeoMeta::resolve takes a Request; see inertia.md
+pub async fn place_photo(place_id: i64, sort: i32, name: &str) -> laravel::Result<PlacePhoto>; // TODO(port): an 800x600 PNG through the PlaceImageService port, its input type decides
+pub async fn seo_meta_for(uri: &str) -> laravel::Result<SeoData>; // seo_meta::resolve(&SeoRequest::new(uri)), inertia.md
 pub fn photon_feature(name: &str, osm_value: &str, lng: f64, lat: f64) -> serde_json::Value;
 pub async fn compass_run(overrides: serde_json::Value) -> laravel::Result<CompassResult>;
 pub async fn promise_payload(overrides: serde_json::Value) -> laravel::Result<serde_json::Value>;
 ```
 
-`tests/support/contract.rs` (from `Support/Contract.php`, 173 lines; `assertMatchesContract` 261 uses): port line by line. Do not use a JSON Schema crate: the PHP validator checks a subset on purpose (`$ref`, `type`, `enum`, `properties`, `additionalProperties`, `required`, `items`, `anyOf`, `oneOf`, `allOf`), and a full validator would fail on keywords PHP ignores.
+`contract.rs` (from `Support/Contract.php`, 173 lines; `assertMatchesContract` 260 uses): port line by line. Do not use a JSON Schema crate: the PHP validator checks a subset on purpose (`$ref`, `type`, `enum`, `properties`, `additionalProperties`, `required`, `items`, `anyOf`, `oneOf`, `allOf`), and a full validator fails on keywords PHP ignores. PHP decodes objects to `stdClass` to tell `{}` from `[]`; `serde_json::Value` keeps `Object` and `Array` apart, so the `stdClass` branch is the `Object` arm.
 
 ```rust
 pub fn contract_spec() -> &'static serde_json::Value; // std::sync::OnceLock, reads repo_path("docs/reference/openapi.json")
-pub fn contract_response_schema(method: &str, path: &str, status: u16) -> serde_json::Value;
+pub fn contract_response_schema(method: &str, path: &str, status: u16) -> serde_json::Value; // PHP default status 200
 pub fn contract_resolve(node: &serde_json::Value) -> serde_json::Value;
-pub fn contract_violations(value: &serde_json::Value, schema: &serde_json::Value, at: &str) -> Vec<String>;
+pub fn contract_violations(value: &serde_json::Value, schema: &serde_json::Value, at: &str) -> Vec<String>; // PHP default at "$"
 pub fn contract_json_type(value: &serde_json::Value) -> &'static str;
 #[track_caller]
 pub fn assert_matches_contract(response: &TestResponse, method: &str, path: &str);
 ```
 
-PORT NOTE for `contract_json_type`: PHP decodes objects to `stdClass` to tell `{}` from `[]`. `serde_json::Value` keeps them apart already (`Object` and `Array`), so the `stdClass` branch is the `Object` arm.
-
 ## 13. PHP test categories that do not translate one to one
+
+DECISIONS (Tests): tests of PHP tooling (Pint, the Scramble export, scans of PHP source, the Dockerfile) are not ported. A test of the OpenAPI contract is ported against `docs/reference/openapi.json`, which stays frozen. A file that is not ported gets no Rust file: report it with its reason, and the coordinator writes `-` in `tests-manifest.tsv`.
 
 | Category (files) | Verdict |
 |---|---|
 | HTTP and JSON behavior, policies, services, commands (about 210 files) | Port one to one |
-| Contract tests (`Contract/*`, `Tooling/ApiContractTest`, `ContractValidatorTest`) | Port. They validate Rust responses against the same `openapi.json` |
-| `Tooling/OpenApiSpecTest` (runs `scramble:export`), `DocumentedArrayShapeTest` (Scramble docblock parsing) | Not applicable: PHP tooling. The PHP suite keeps them while PHP lives (decision D1) |
-| `Tooling/RouteMapTest` | Replace with a Rust check against the same golden, section 14 |
-| `Tooling/ApiSecurityDocsTest`, `A11yRouteCoverageTest`, `Tooling/ApiLayeringTest` route parts | Replace: iterate `app.routes().iter()` (`RouteInfo { methods, uri, handler, middleware }`, `fw/foundation/mod.rs:276`, `httpc/routing/table.rs:148`). Middleware are Rust type names, not PHP aliases. The parts that scan `app/Models/*.php` are not applicable |
-| `Tooling/RouteFilesLoadedTest` | Replace: every `rust/src/routes/*.rs` has a `mod` line and a registration in `src/app.rs`. Rust skips an undeclared file silently |
-| `Tooling/EnvExampleTest` | Replace: every `#[env("X")]` in `rust/src/config/*.rs` appears in `rust/.env.example` |
-| `Tooling/RefusalDocsTest`, `ValidatedInputDocumentedTest`, `McpToolContractTest` | Not applicable as written: they scan PHP source or read validation rules, which Rust cannot list (`validation.md` row `McpToolContractTest`). Decision D1 |
-| `Tooling/BuildArgsTest`, `DocsIndexCoverageTest`, `TerminologyPathsTest`, `Unit/CapabilityCatalogueParityTest` (JSON vs catalogue) | Repo files, not PHP code. Port as plain file checks with `repo_path`, except `BuildArgsTest`, which reads the PHP `Dockerfile` (decision D1) |
+| `Contract/*`, `Tooling/ApiContractTest`, `ContractValidatorTest` | Port. They check Rust responses against the same frozen `openapi.json` |
+| `Tooling/OpenApiSpecTest`, `DocumentedArrayShapeTest` (Scramble), `BuildArgsTest` (Dockerfile), `RefusalDocsTest`, `ValidatedInputDocumentedTest`, `McpToolContractTest`, `EnvExampleTest`, `RouteFilesLoadedTest` (scan PHP source) | Not ported |
+| `Tooling/RouteMapTest` | Replace with a Rust check against the same golden (section 14) |
+| `Tooling/ApiSecurityDocsTest`, `A11yRouteCoverageTest`, the route parts of `ApiLayeringTest` | Port with `app.routes().iter()` (`RouteInfo { methods, uri, handler, middleware, .. }`, fw/foundation/mod.rs:276, httpc/routing/table.rs:148). Middleware are Rust type names, not PHP aliases. The parts that scan `app/Models/*.php` are not ported |
+| `Tooling/DocsIndexCoverageTest`, `TerminologyPathsTest`, `Unit/CapabilityCatalogueParityTest` | Repo files, not PHP code: plain file checks with `repo_path` |
 | `RoleGrantsMigrationPinsTest` (reads two PHP migration files) | Port against the `rust/database/migrations/*.rs` files of the same name |
-| `Pwa/ServiceWorkerTest`, `Seo/StaticCardsTest`, `Seo/RecordCardEndpointTest` node parts (run `node`) | Not applicable: they test frontend assets. Keep the HTTP parts |
-| Vite (`Vite::useHotFile` 2, `public/build/manifest.json` 4) | Port against the framework's Vite helper (`laravel-vite-rust`); `inertia.md` owns it. `TODO(port)` until it does |
-| Blade output (`assertSee` on the root view, `Seo/*` head tags) | Port. Assert the same strings on the MiniJinja root view, or use `assert_head()` (`docs/testing.md#testing-head-metadata`) |
+| `Pwa/ServiceWorkerTest`, `Seo/StaticCardsTest`, `Seo/RecordCardEndpointTest` (run `node` through `Process`) | The `node` parts are not ported: they test frontend assets. Port the HTTP parts |
+| `Vite::useHotFile` 2, `public/build/manifest.json` 4 | `inertia.md` owns the Vite helper. `TODO(port)` until it does |
+| Blade output (`assertSee` on the root view, `Seo/*` head tags) | Port. Assert the same strings on the MiniJinja root view, or use `assert_head()` (docs/testing.md#testing-head-metadata) |
 | `PerformanceOptimizationTest`, `QueryCachingAndBatchingTest`, `XStatusReadOnlyTest` query-log parts | NO EQUIVALENT (section 8). Port the rest |
 
-## 14. Golden files: one contract for both backends
+## 14. Golden files
 
-| Golden | PHP writes it | Rust reads it |
+| Golden | Writer | Rust reads it |
 |---|---|---|
-| `docs/reference/openapi.json` | `OpenApiSpecTest` with `UPDATE_OPENAPI=1` (Scramble) | `contract_spec()` via `repo_path`. Read only. Both suites fail when a response breaks it |
-| `docs/reference/routes-api-map.md` | `RouteMapTest` with `UPDATE_ROUTE_MAP=1` | `tests/tooling/route_map.rs` parses the Method and Path columns and compares them, as a set, with `app.routes()`: drop `HEAD`, join methods with `\|`, apply the PHP filter regex. Name, Handler and Guards columns are PHP-only. Read only. UNVERIFIED: the Rust URI form of optional parameters |
-| `tests/Fixtures/*.kml`, `resources/data/*.json`, `resources/og/cards.json` | committed | `repo_path("..")`. In `Attachment::from_path`, which reads relative to `rust/`, write `"../tests/Fixtures/x.kml"` |
+| `docs/reference/openapi.json` | none: frozen (DECISIONS, Tests) | `contract_spec()` through `repo_path` |
+| `docs/reference/routes-api-map.md` | PHP `RouteMapTest` with `UPDATE_ROUTE_MAP=1` | `tests/tooling/route_map.rs` parses the Method and Path columns and compares them as a set with `app.routes()`: drop `HEAD`, join methods with `\|`, apply the PHP filter regex. Name, Handler and Guards columns are PHP only. UNVERIFIED: the Rust URI form of optional parameters |
+| `rust/tests/fixtures/mcp/*.txt` | a PHP test (DECISIONS, Tests) | the MCP tests compare `response.text()` byte for byte |
+| `tests/Fixtures/*.kml`, `resources/data/*.json`, `resources/og/cards.json` | committed | `repo_path("..")`. `Attachment::from_path` reads relative to `rust/`: write `"../tests/Fixtures/x.kml"` |
 
-The Rust suite never writes a golden file. While both apps run, PHP stays the writer. After PHP is gone, decision D1.
+The Rust suite never writes a golden file.
 
 ## 15. Gotchas that fail silently or late
 
-1. `let r = app.get("/").await.assert_ok();` does not compile (E0716): the response is a temporary. Bind first: `let response = app.get("/").await; response.assert_ok();`. A single chained statement is fine.
-2. A database assertion without `.await` checks nothing (it is `#[must_use]`, so it warns) (`fw/testing/database.rs:178`).
-3. `let _ = x::fake()` disables the fake at once. Use a named binding.
-4. `storage::fake` after something resolved a disk returns `Err`. Fake first.
-5. Framework JSON equality ignores key order (`assert_exact_json`, `assert_json_path`, Inertia `equals`). PHP `assertSame` on arrays did not. Use `assert_json_ordered` where order matters.
-6. Rust JSON in assertions is re-serialized, so PHP escapes (`\/`, `ا`) do not appear. Never compare `response.text()` with a PHP JSON string.
+1. `let r = app.get("/").await.assert_ok();` does not compile (E0716): the response is a temporary. Bind first: `let response = app.get("/").await; response.assert_ok();`. One chained statement is fine (V 15.3).
+2. A database assertion without `.await` checks nothing (`#[must_use]`, so only a warning, which clippy turns into an error) (fw/testing/database.rs:178).
+3. Framework JSON equality ignores key order (`assert_exact_json`, `assert_json_path`, Inertia `equals`). PHP `assertSame` on arrays did not. Use `assert_json_ordered` where order matters.
+4. PHP compared decoded arrays: `->where('p', [])` and `assertJsonPath('p', [])` passed for both `[]` and `{}`. Rust compares JSON: write the one the PHP response sends.
+5. `json!(36.0)` does not equal `36` (`serde_json::Number`). Copy the number as PHP wrote it.
+6. Rust JSON is parsed before it is compared, so PHP escapes (`\/`, `\u0627`) never appear. Never compare `response.text()` with a PHP JSON string, except the MCP goldens of section 14.
 7. `assertJsonCount(n, 'p')` has the count first. `assert_json_count_at("p", n)` has it second.
-8. `.form()` panics on nested data. Flatten keys (section 5).
-9. A test without an `Application` argument has no app: `laravel::now()` and DB calls fail.
-10. `client::fake()` closures take `&client::Request`; the prelude `Request` is a different type.
-11. `APP_ENV` other than `testing` plus `refresh_database` fails boot (section 11).
-12. Hardcoded IDs pass on SQLite but not on MySQL. Use `model.id`.
+8. `.form()` panics on nested data. Flatten the keys (section 5).
+9. A literal ID passes on SQLite (IDs start at 1 in each test) and fails on MySQL (IDs keep counting). Use `model.id`.
+10. A timestamp, a `Decimal` or a JSON column read back or asserted in the database differs on MySQL (V 19.1). Branch on `on_mysql()` or compare values.
+11. An unused `use` or helper fails clippy. Import what the file calls.
 
 ## 16. Worked example: `tests/Feature/AboutTest.php`
 
-Target `rust/tests/feature_a_f/about.rs`. The coordinator adds `mod about;` to `tests/feature_a_f/main.rs`. rustfmt passed on this file with the repo `rustfmt.toml`.
+Target `rust/tests/feature_a_f/about.rs`. `modgen.py` adds `mod about;` to `tests/feature_a_f/main.rs`. rustfmt passed on this file with the repo `rustfmt.toml`.
 
 ```rust
 //! tests/Feature/AboutTest.php
@@ -416,10 +411,10 @@ async fn the_about_page_renders_with_non_bot_github_contributors(app: Applicatio
   // PORT NOTE: Cache::flush() dropped. Each test starts with an empty memory cache.
   let _http = client::fake().with(
     "api.github.com/*",
-    client::response().status(200).json(json!([
+    json!([
       {"login": "hadealahmad", "type": "User", "avatar_url": "https://avatars.githubusercontent.com/u/1", "html_url": "https://github.com/hadealahmad", "contributions": 10},
       {"login": "github-actions[bot]", "type": "Bot", "avatar_url": "https://avatars.githubusercontent.com/u/2", "html_url": "https://github.com/apps/github-actions", "contributions": 1},
-    ])),
+    ]),
   );
 
   app
@@ -435,7 +430,7 @@ async fn the_about_page_renders_with_non_bot_github_contributors(app: Applicatio
 #[laravel::test]
 async fn the_about_page_still_renders_when_github_is_unavailable(app: Application) {
   // PORT NOTE: Cache::flush() dropped, as above.
-  let _http = client::fake().with("api.github.com/*", client::response().status(500).body(""));
+  let _http = client::fake().with("api.github.com/*", 500);
 
   app
     .get("/about")
@@ -450,18 +445,7 @@ async fn the_about_page_still_renders_when_github_is_unavailable(app: Applicatio
 //   source:     tests/Feature/AboutTest.php (33 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      needs handlers for /about and the About page; the fake guard must stay bound until the request ends
+//   notes:      needs the /about handler and the About page; the fake guard stays bound until the request ends
 ```
 
-Rows used: section 2 (path, names), 3 (`app: Application`), 7 (`component`, `has('p', 1)` to `has_count`, `where` to `equals`), 9 (`Http::fake` with `Http::response`, `Cache::flush`).
-
-## Decisions for the coordinator
-
-- D1: After the PHP app is removed, who writes `openapi.json` and the route map, and do the PHP-only tooling tests (section 13) get Rust replacements or a deletion.
-- D2: Tests that switch `APP_ENV` (11): a DB-less factory, or an app config value (such as `METRICS_REQUIRE_TOKEN`) that the test sets instead of `APP_ENV`.
-- D3: Move `tests/api.rs` and `tests/welcome.rs` into a group binary or delete them.
-- D4: The `with_envs` additions and the `.gitignore` line of section 4.
-- D5: The `rust/resources/js/pages` symlink, so `component()` checks the page file as PHP did.
-- D6: Mockery mocks (14): give each mocked service a `fake()` mode or a trait for `swap_as`.
-- D7: Error reports outside requests (4): a test reporter through `with_errors(|errors| errors.report_all(..))` in a test factory (UNVERIFIED), or assert the job outcome instead.
-- D8: `regex` as a dev-dependency for `toMatch`.
+Rows used: section 2 (path, header, names), 3 (`app: Application`), 7 (`component`, `has('p', 1)` to `has_count`, `where` to `equals`), 9 (`Http::fake` with `Http::response`: a JSON value is a 200, `500` is a bare status, V 14.3; `Cache::flush` at the start dropped).

@@ -24,14 +24,16 @@ The coordinator's foundation units write these files first. Every other unit cal
 | `src/http/middleware/when_stateful.rs` | Session, cookie decryption and CSRF on `/api` only for a request from our own pages. See Auth. |
 | `src/http/middleware/throttle.rs`, `constrain.rs`, `default_cache_control.rs` | Named limits, `->where()` patterns, and `Cache-Control: no-cache, private` on a response that has none. |
 | `src/routes/names.rs` | The table (method, uri, name) of the 315 PHP route names. A script writes it from `php artisan route:list --json`. |
-| `tests/<binary>/support.rs` | Shared test helpers. See `testing.md`. |
+| `tests/support/{mod,pest,contract,fixtures}.rs` | Shared test helpers (`testing.md`). Every test binary declares them with `#[path = "../support/mod.rs"] mod support;`, which `modgen.py` writes. The tests of `src/support` are the binary `tests/foundation/`. |
+| `src/mcp/{tool,json_schema,server,tool_search,transport}.rs` | The MCP core of `mcp.md`. A spec unit writes them before wave 3, where `validates_tool_input.rs` needs them. |
+| `src/config/broadcasting.rs` (wave 0) | An app section `Broadcasting` with the Reverb client fields `connections_reverb_client_host`, `connections_reverb_client_port` (default 443) and `connections_reverb_client_scheme`, from the env names of `config/broadcasting.php`. The framework's own Reverb section has no client fields, and the root view needs them. |
 | `src/console/commands/backup.rs` | `backup:run` and `backup:clean` (see Services). The unit of `src/console/schedule.rs` (wave 16) writes it. |
 
 ## Structure and names
 
 - A service class (the container builds it: constructor injection or `app(X::class)`) with a constructor parameter or a non-static property is a `#[singleton]` struct. A value class that the code builds with `new X(..)` and an exception class are plain structs. Every other class is a module of free functions.
 - Exception: a class that a test swaps or mocks is a `#[singleton]` struct, also without state. These are `SquareWebpImageService`, `SafeRemoteImageFetcher`, `TransitRouteComposer`, `TransitCities`, `PromisePreview`, `CardRenderer`.
-- `AgentContext` is a per-request value in the request extensions, not a singleton (see Auth). A PHP test that bound it sends a token request instead.
+- `AgentContext` is a per-request value in the request extensions, not a singleton (see Auth). A test that bound it calls the tool with `call_tool(.., AgentContext::r#for(user, token))` as `mcp.md` section 9 says, or sends a token request.
 - `DomainActionException` has one home, its manifest path: `crate::exceptions::domain_action_exception::DomainActionException`. It is one struct with a `kind`. The status comes from the kind. One renderer. There is no `src/support/errors.rs`: `src/support/errors/` is the folder of `not_found_page.rs`.
 - A middleware is `<file>::handle`, for example `end_banned_session::handle`.
 - `routes/console.php` goes to `src/console/schedule.rs`. `modgen.py` writes every `mod.rs`, so nobody edits one.
@@ -100,6 +102,8 @@ The coordinator's foundation units write these files first. Every other unit cal
 - `rust/resources/js`, `rust/resources/data` and `rust/bootstrap/ssr/app.js` are links to the PHP app's files.
 - `SeoMeta::remember(record)` keeps the record for the request without a second query. The SEO unit chooses the mechanism and writes it in `inertia.md` before any handler calls it.
 - The Sentry meta tags are dropped. The once-prop key is a truncated SHA-256.
+- `app.rs` also calls `.with_head(..)` as `inertia.md` section 2 gives it. The block of `core.md` section 3 does not have it.
+- No `pages` link under `rust/resources/js`: `foundation.md` explains why. `.component(..)` in a test compares the name only.
 - `components/project-icon` is ported: `tests/Feature/SiteModuleCatalogueTest.php` renders it.
 
 ## Services
@@ -125,8 +129,8 @@ The coordinator's foundation units write these files first. Every other unit cal
 ## Tests
 
 - Every Pest file has a Rust port, or a line in `tests-manifest.tsv` with `-` and a reason. The pull request reports the count of both.
-- Tests of PHP tooling (Pint, the Scramble export, scans of PHP source, the Dockerfile) are not ported. A test of the OpenAPI contract is ported against the checked-in `docs/reference/openapi.json`, which stays frozen.
-- A test that changes `APP_ENV` builds its own application: `app::testing::configure().with_env("APP_ENV", "production").create()`.
+- Tests of PHP tooling (Pint, the Scramble export, scans of PHP source, the Dockerfile) are not ported. There is no `/docs/api` route: Scramble is not ported. A unit with an `app/Support/ApiDocs` file writes a module with one `PORT NOTE` line and nothing else, except `FreeFormJson`, which handlers use as a type. A test of the OpenAPI contract is ported against the checked-in `docs/reference/openapi.json`, which stays frozen.
+- A test that changes `APP_ENV` cannot refresh the database: the framework refuses outside `testing` (foundation/mod.rs:1133). It builds an application without a database through a `testing.rs` function that the unit of `tests/support` adds. A case of such a test that needs rows is `// NOT PORTED: <reason>`.
 - A test that only uses `acting_as` passes on a route that has no guard. Each API route test also sends one guest request and one token request.
 - A Mockery mock becomes `app.swap` of the `#[singleton]` named above.
 - The MCP wire goldens come from the PHP app: a PHP test writes `rust/tests/fixtures/mcp/*.txt`, and the Rust tests compare byte for byte.

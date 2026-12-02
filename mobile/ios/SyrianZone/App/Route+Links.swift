@@ -143,7 +143,13 @@ extension Route.State {
       }
     case "roznama": self = .roznama(RoznamaFeature.State())
     case "board": self = .board(BoardFeature.State())
-    case "phonebook": self = .phonebook(PhonebookFeature.State())
+    case "phonebook":
+      // `/phonebook?q=` is the web's shared search link. As the web reads it,
+      // `+` is a space and `%2B` a plus.
+      let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+        .percentEncodedQueryItems?.first { $0.name == "q" }?.value?
+        .replacingOccurrences(of: "+", with: " ").removingPercentEncoding ?? ""
+      self = .phonebook(PhonebookFeature.State(query: query))
     // Member pages need the whole record, so their links open the list.
     case "house": self = .house(HouseFeature.State())
     case "about": self = .document(DocumentFeature.State(page: .about))
@@ -159,7 +165,10 @@ extension Route.State {
     let path: String? = switch self {
     case .promises(let state): state.filter.path
     case .promise(let state): "/promises/\(state.number)"
-    case .phonebook: "/phonebook"
+    case .phonebook(let state):
+      state.query.isEmpty
+        ? "/phonebook"
+        : "/phonebook?q=\(state.query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed.subtracting(CharacterSet(charactersIn: "+&="))) ?? "")"
     case .crossings: "/crossings"
     case .crossing(let state): "/crossings/\(state.slug)"
     case .govApps: "/govapps"

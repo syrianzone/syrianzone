@@ -14,7 +14,12 @@ struct PhonebookFeature: Sendable {
   struct State: Equatable {
     var phonebook: Phonebook?
     var loading: LoadingState = .idle
-    var query = ""
+    var query: String
+
+    /// `query` pre-fills the search, as the web's `/phonebook?q=` links do.
+    init(query: String = "") {
+      self.query = query
+    }
 
     /// Categories in the API's order, each with its entries matching the query.
     var sections: [(category: PhonebookCategory, entries: [PhonebookEntry])] {

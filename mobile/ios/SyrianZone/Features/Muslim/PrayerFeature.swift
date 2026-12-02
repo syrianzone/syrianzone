@@ -157,7 +157,8 @@ struct PrayerFeature: Sendable {
         state.locating = true
         state.locationError = nil
         return .run { [location] send in
-          let coordinate = try await location.current()
+          // A coarse fix will do: no more than a tenth of a degree is sent.
+          let coordinate = try await location.current(25000)
           await send(.located(latitude: coordinate.latitude, longitude: coordinate.longitude))
         } catch: { error, send in
           await send(.locationFailed((error as? LocalizedError)?.errorDescription ?? LocationError.unavailable.errorDescription ?? ""))

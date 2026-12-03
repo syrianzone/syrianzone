@@ -41,6 +41,7 @@ it('renders a dedicated gov app guide page with SoftwareApplication JSON-LD and 
         ->where('app.id', 'civic')
         ->where('app.has_rich_guide', true)
         ->where('app.publisher.id', 'min-interior')
+        ->where('app.publisher.ministry_slug', 'interior')
         ->where('app.store_identifiers.android_package', 'civilaffairs.moi.gov.sy.mica')
         ->where('app.store_identifiers.android_source', 'google_play')
         ->where('app.store_identifiers.apple_id', 'id6804969787')
@@ -51,9 +52,10 @@ it('renders a dedicated gov app guide page with SoftwareApplication JSON-LD and 
 
     $html = $response->getContent();
     expect($html)->toContain('SoftwareApplication')
+        ->and($html)->toContain('"applicationCategory":"UtilitiesApplication"')
         ->and($html)->toContain('/govapps/civic')
         ->and($html)->toContain('وزارة الداخلية السورية')
-        ->and($html)->toContain('تطبيق الشؤون المدنية: التحميل الرسمي لأندرويد وآيفون ودليل الاستخدام | تطبيقات حكومية')
+        ->and($html)->toContain('تطبيق الشؤون المدنية: التحميل الرسمي أندرويد وآيفون | تطبيقات سورية')
         ->and($html)->toContain('Google Play وApp Store');
 
     $sitemapPaths = collect(app(SitemapBuilder::class)->build())->pluck('path')->all();
@@ -103,7 +105,7 @@ it('tailors gov app SEO title and meta description to available distribution cha
     ]);
 
     $segHtml = $this->get('/govapps/seg')->assertOk()->getContent();
-    expect($segHtml)->toContain('بوابة الطاقة السورية: التحميل الرسمي والرابط المعتمد | تطبيقات حكومية')
+    expect($segHtml)->toContain('بوابة الطاقة السورية: التحميل والرابط الرسمي | تطبيقات سورية')
         ->and($segHtml)->toContain('seg.moenergy.gov.sy');
 
     $shamResponse = $this->get('/govapps/sham')->assertOk();
@@ -113,12 +115,20 @@ it('tailors gov app SEO title and meta description to available distribution cha
         ->where('app.store_identifiers.official_host', 'shamcash.sy')
     );
     $shamHtml = $shamResponse->getContent();
-    expect($shamHtml)->toContain('تطبيق شام كاش: التحميل الرسمي والرابط المعتمد | تطبيقات حكومية')
+    expect($shamHtml)->toContain('تطبيق شام كاش: التحميل والرابط الرسمي | تطبيقات سورية')
+        ->and($shamHtml)->toContain('"applicationCategory":"FinanceApplication"')
         ->and($shamHtml)->toContain('shamcash.sy');
 
     $dseHtml = $this->get('/govapps/dse')->assertOk()->getContent();
-    expect($dseHtml)->toContain('سوق دمشق للأوراق المالية: الرابط الرسمي ودليل الخدمات | تطبيقات حكومية')
+    expect($dseHtml)->toContain('سوق دمشق للأوراق المالية: الرابط الرسمي ودليل الاستخدام | تطبيقات سورية')
+        ->and($dseHtml)->toContain('"applicationCategory":"FinanceApplication"')
         ->and($dseHtml)->toContain('dse.sy');
+
+    $hubHtml = $this->get('/govapps')->assertOk()->getContent();
+    expect($hubHtml)->toContain('تطبيقات الحكومة السورية: روابط التحميل الرسمية | Syrian Zone')
+        ->and($hubHtml)->toContain('"@type":"ItemList"')
+        ->and($hubHtml)->toContain('https://syrian.zone/govapps/sham')
+        ->and($hubHtml)->toContain('"@type":"FAQPage"');
 });
 
 it('canonicalizes thin gov app pages back to /govapps and excludes them from sitemap', function () {

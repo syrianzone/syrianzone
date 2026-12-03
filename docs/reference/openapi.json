@@ -19776,6 +19776,12 @@
                                                                 "string",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "ministry_slug": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
@@ -19783,7 +19789,8 @@
                                                         "name_ar",
                                                         "name",
                                                         "image",
-                                                        "category_id"
+                                                        "category_id",
+                                                        "ministry_slug"
                                                     ]
                                                 },
                                                 "store_identifiers": {
@@ -70232,7 +70239,7 @@
                 "type": "apiKey",
                 "description": "The web app's signed-in browser session (with its XSRF-TOKEN cookie echoed as `X-XSRF-TOKEN`). Routes that accept only this refuse every Bearer token.",
                 "in": "cookie",
-                "name": "syrian_zone_session"
+                "name": "syrianzone_session"
             }
         },
         "schemas": {

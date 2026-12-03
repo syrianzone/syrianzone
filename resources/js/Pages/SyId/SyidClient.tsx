@@ -1164,6 +1164,64 @@ export default function SyidClient({ syid }: SyidClientProps) {
                     </section>
                 )}
 
+                <section aria-labelledby="syid-related-heading" className="space-y-4">
+                    <h2 id="syid-related-heading" className="text-xl sm:text-2xl font-bold text-foreground">
+                        أدلة وموارد رسمية أخرى في المساحة السورية
+                    </h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {[
+                            {
+                                href: '/govapps',
+                                title: 'تطبيقات الحكومة السورية',
+                                description: 'روابط التحميل الرسمية لشام كاش والشؤون المدنية والخدمات الحكومية.',
+                            },
+                            {
+                                href: '/syofficial',
+                                title: 'الحسابات الرسمية السورية',
+                                description: 'دليل الحسابات الموثّقة للوزارات والمؤسسات الحكومية على منصات التواصل.',
+                            },
+                            {
+                                href: '/ministries',
+                                title: 'وزارات سوريا والهيئات السيادية',
+                                description: 'التشكيل الوزاري الحالي والخط الزمني للوزراء والجهات الرسمية.',
+                            },
+                            {
+                                href: '/phonebook',
+                                title: 'أرقام الطوارئ ودليل الهاتف',
+                                description: 'أرقام الإسعاف والشرطة والدفاع المدني والواتساب الخدمي في المحافظات.',
+                            },
+                            {
+                                href: '/governorates',
+                                title: 'محافظات سوريا الـ14',
+                                description: 'الخريطة والسكان والخدمات والمعابر والمواصلات لكل محافظة.',
+                            },
+                            {
+                                href: '/transit',
+                                title: 'ترانزيت سوريا للمواصلات',
+                                description: 'خرائط وخطوط السرافيس والباصات والمواقف في المدن السورية.',
+                            },
+                        ].map((item) => (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                className="group flex flex-col justify-between gap-2 rounded-xl border border-border bg-card p-4 hover:border-primary/40 hover:bg-muted/30 transition-colors"
+                            >
+                                <div className="space-y-1">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">
+                                            {item.title}
+                                        </span>
+                                        <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0 transition-colors" aria-hidden="true" />
+                                    </div>
+                                    <p className="text-xs text-muted-foreground leading-relaxed">
+                                        {item.description}
+                                    </p>
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
+                </section>
+
             </PageBody>
 
         </div>

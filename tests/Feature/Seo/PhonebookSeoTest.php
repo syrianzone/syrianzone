@@ -89,7 +89,7 @@ test('GET /phonebook renders the updated SEO title, description, and JSON-LD in 
     $html = $response->getContent();
 
     expect($html)
-        ->toContain('أرقام الطوارئ في سوريا (110 · 112 · 113) ودليل الهاتف والواتساب الخدمي | Syrian Zone')
+        ->toContain('أرقام الطوارئ في سوريا (110 · 112 · 113) ودليل الهاتف | Syrian Zone')
         ->toContain('"@type":"FAQPage"')
         ->toContain('"@type":"ContactPoint"')
         ->toContain('"telephone":"110"')

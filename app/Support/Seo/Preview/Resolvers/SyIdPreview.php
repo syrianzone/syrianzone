@@ -84,6 +84,11 @@ final class SyIdPreview implements PreviewResolver
             if ($imageNode !== null) {
                 $extraGraph[] = $imageNode;
             }
+
+            $faqNode = $this->faqEntity($facts['logo']['faq'] ?? [], $base.'/syid/logo');
+            if ($faqNode !== null) {
+                $extraGraph[] = $faqNode;
+            }
         }
 
         if ($path === '/syid/flag') {

@@ -44,7 +44,7 @@ test('a place link previews as the place and canonicalizes to the dedicated plac
         ->and($meta['canonical'])->toBe($expectedUrl)
         ->and($meta['type'])->toBe('article')
         ->and($meta['image'])->toBe('https://syrian.zone/og/r/place/'.$place->id.'.jpg?v='.$card->version())
-        ->and($meta['robots'])->toBe('index, follow');
+        ->and($meta['robots'])->toBe('noindex, follow');
 
     // Structured data describes the canonical place page.
     $page = collect(json_decode($meta['json_ld'], true)['@graph'])->firstWhere('@type', 'WebPage');
@@ -204,6 +204,7 @@ test('cities that share one map accept each other\'s routes', function () {
     expect($meta['title'])->toBe('صحنايا – نهر عيشة | مواصلات ريف دمشق')
         ->and($meta['url'])->toBe('https://syrian.zone/transit/city/damascus?route=rif-001')
         ->and($meta['canonical'])->toBe('https://syrian.zone/transit/city/damascus')
+        ->and($meta['robots'])->toBe('noindex, follow')
         ->and($meta['image'])->toContain('/og/r/route/rif-001.png?v=')
         ->and(seoMetaFor('/transit/city/rif-dimashq?route=damascus-001')['og_title'])->toBe('مزة جبل – كراج الست')
         // a city outside the shared map still does not claim the route
@@ -241,6 +242,7 @@ test('a shared priorities link previews as an invitation and keeps its ranking',
     expect($meta['title'])->toBe('أولوياتي لسوريا المستقبل | Syrian Zone')
         ->and($meta['url'])->toBe('https://syrian.zone/priorities?state='.rawurlencode($state))
         ->and($meta['canonical'])->toBe('https://syrian.zone/priorities')
+        ->and($meta['robots'])->toBe('noindex, follow')
         ->and($meta['image'])->toBe('https://syrian.zone'.StaticCards::url('priorities-share'));
 
     foreach (['<script>', str_repeat('A', 2001), ''] as $bad) {

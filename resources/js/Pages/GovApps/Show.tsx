@@ -433,7 +433,11 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                                     </CardHeader>
                                     <CardContent>
                                         <Link
-                                            href={`/syofficial?q=${encodeURIComponent(app.publisher.name_ar)}`}
+                                            href={
+                                                app.publisher.ministry_slug
+                                                    ? `/ministries/${app.publisher.ministry_slug}`
+                                                    : '/syofficial'
+                                            }
                                             className="flex items-center gap-3 p-3 rounded-xl bg-muted/40 border border-border/60 hover:border-primary/40 hover:bg-muted/70 transition-colors"
                                         >
                                             <div className="w-11 h-11 rounded-lg overflow-hidden bg-background border border-border shrink-0">
@@ -450,7 +454,9 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                                                     {app.publisher.name_ar}
                                                 </div>
                                                 <div className="text-xs text-primary mt-0.5">
-                                                    تصفّح الحسابات الرسمية في SyOfficial
+                                                    {app.publisher.ministry_slug
+                                                        ? 'عرض صفحة الوزارة والحسابات الرسمية'
+                                                        : 'تصفّح دليل الحسابات الرسمية'}
                                                 </div>
                                             </div>
                                         </Link>
@@ -576,6 +582,31 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                                     </CardContent>
                                 </Card>
                             )}
+
+                            {/* Related Civic Directories */}
+                            <Card className="border-border/70">
+                                <CardHeader className="pb-3">
+                                    <h2 className="text-base font-bold leading-snug tracking-tight">أدلة وخدمات رسمية أخرى</h2>
+                                </CardHeader>
+                                <CardContent className="space-y-1.5 text-sm">
+                                    {[
+                                        { href: '/syofficial', label: 'دليل الحسابات الرسمية السورية' },
+                                        { href: '/phonebook', label: 'أرقام الطوارئ ودليل الهاتف' },
+                                        { href: '/ministries', label: 'وزارات سوريا والهيئات السيادية' },
+                                        { href: '/transit', label: 'ترانزيت سوريا للمواصلات العامة' },
+                                        { href: '/abroad', label: 'دليل السوريين في الخارج' },
+                                    ].map((item) => (
+                                        <Link
+                                            key={item.href}
+                                            href={item.href}
+                                            className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-foreground hover:bg-muted/60 hover:text-primary transition-colors"
+                                        >
+                                            <span>{item.label}</span>
+                                            <ChevronLeft className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
+                                        </Link>
+                                    ))}
+                                </CardContent>
+                            </Card>
                         </aside>
                     </div>
                 </div>

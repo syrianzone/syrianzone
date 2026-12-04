@@ -253,7 +253,7 @@ struct SolitaireEngineTests {
     #expect(game.moves == 4)
     game.undo()
     #expect(game.moves == 0)
-    #expect(game.deal.foundations.allSatisfy(\.isEmpty))
+    #expect(game.deal.foundations.allSatisfy { $0.isEmpty })
   }
 
   @Test

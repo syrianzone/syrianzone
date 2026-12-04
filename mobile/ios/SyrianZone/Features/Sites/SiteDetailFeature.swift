@@ -1,7 +1,7 @@
 import ComposableArchitecture
 import SwiftUI
 
-/// One site from the directory: what it is, its category and tags, and a
+/// One site from the directory: what it is, its type and tags, and a
 /// button that opens it in the in-app browser. Opened from the list it shows
 /// the list's record at once; from a link it loads the record by slug.
 @Reducer
@@ -94,8 +94,8 @@ struct SiteDetailView: View {
       if let site = store.site {
         List {
           Section {
-            HStack(spacing: 14) {
-              RemoteImage(url: site.iconUrl.flatMap(URL.init(string:)), size: 56, cornerRadius: 12, systemImage: "globe")
+            HStack(spacing: 16) {
+              SiteIcon(site: site, size: 56)
               VStack(alignment: .leading, spacing: 4) {
                 Text(site.name).font(.title3.bold())
                 Text(site.host)
@@ -105,14 +105,17 @@ struct SiteDetailView: View {
               }
             }
             .padding(.vertical, 4)
+            .accessibilityElement(children: .combine)
             if let description = site.description.nonEmpty {
               Text(description)
             }
-            if let url = URL(string: site.url) {
+            // NOTE: The directory comes from an outside sheet. A link that is
+            // not http or https gets no button, as on the website.
+            if let url = SiteRules.safeURL(site.url) {
               Button {
                 openWebPage(url)
               } label: {
-                Label("افتح الموقع", systemImage: "safari")
+                Label("زيارة الموقع", systemImage: "safari")
                   .frame(maxWidth: .infinity)
               }
               .buttonStyle(.borderedProminent)
@@ -121,7 +124,7 @@ struct SiteDetailView: View {
             }
           }
           Section {
-            InfoRow("التصنيف", site.category)
+            InfoRow("النوع", site.category.nonEmpty.map(SiteRules.typeName))
             if !site.tags.isEmpty {
               VStack(alignment: .leading, spacing: 6) {
                 Text("الوسوم").font(.subheadline).foregroundStyle(.secondary)
@@ -129,11 +132,18 @@ struct SiteDetailView: View {
               }
             }
           }
+          if let url = Site.url("/sites?suggest=1&suggest_target=\(site.slug)") {
+            Section {
+              Button("اقتراح تعديل", systemImage: "pencil.line") { openWebPage(url) }
+            }
+          }
         }
+        .refreshable { await store.send(.refresh).finish() }
       }
     }
     .navigationTitle(store.name)
     .navigationBarTitleDisplayMode(.inline)
+    .freshness(store.cacheKey)
     .task { await store.send(.task).finish() }
   }
 }

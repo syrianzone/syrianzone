@@ -173,7 +173,7 @@ extension Route.State {
     case .house(var state): state.loading.abandonInFlight(); route = .house(state)
     case .transit(var state): state.loading.abandonInFlight(); route = .transit(state)
     case .transitCity(var state): state.abandonInFlight(); route = .transitCity(state)
-    case .transitRoute(var state): state.loading.abandonInFlight(); route = .transitRoute(state)
+    case .transitRoute(var state): state.abandonInFlight(); route = .transitRoute(state)
     case .tierList(var state): state.loading.abandonInFlight(); route = .tierList(state)
     case .tierLeaderboard(var state): state.loading.abandonInFlight(); route = .tierLeaderboard(state)
     case .cvs(var state): state.loading.abandonInFlight(); route = .cvs(state)

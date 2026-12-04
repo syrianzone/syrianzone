@@ -9,9 +9,17 @@ import Testing
 struct TransitFeatureTests {
   private static let now = Date(timeIntervalSince1970: 1_796_000_000)
 
+  /// The stop no route serves, as the map lists it.
+  private static let unservedStop = """
+  ,
+        {"type": "Feature", "geometry": {"type": "Point", "coordinates": [36.2765, 33.5139]},
+         "properties": {"id": "unserved", "nameAr": "بلا خط", "routeIds": []}}
+  """
+
   /// Two routes with a line. "r3" has stops and a fare but no line: the
-  /// server publishes a route approved without one.
-  private func mapData() throws -> TransitMapData {
+  /// server publishes a route approved without one. Without the unserved
+  /// stop, it is a refreshed map that dropped it.
+  private func mapData(withUnserved: Bool = true) throws -> TransitMapData {
     let json = """
     {
       "routes": {"type": "FeatureCollection", "features": [
@@ -24,9 +32,7 @@ struct TransitFeatureTests {
         {"type": "Feature", "geometry": {"type": "Point", "coordinates": [36.2765, 33.5168]},
          "properties": {"id": "far", "nameAr": "بعيد", "routeIds": ["r1", "r3"]}},
         {"type": "Feature", "geometry": {"type": "Point", "coordinates": [36.2765, 33.5148]},
-         "properties": {"id": "near", "nameAr": "قريب", "routeIds": ["r1", "r2"]}},
-        {"type": "Feature", "geometry": {"type": "Point", "coordinates": [36.2765, 33.5139]},
-         "properties": {"id": "unserved", "nameAr": "بلا خط", "routeIds": []}}
+         "properties": {"id": "near", "nameAr": "قريب", "routeIds": ["r1", "r2"]}}\(withUnserved ? Self.unservedStop : "")
       ]}
     }
     """
@@ -255,5 +261,59 @@ struct TransitFeatureTests {
     #expect(store.state.forced)
     // Not found, and not loading: the screen shows its retry button.
     #expect(store.state.loading == .idle)
+  }
+
+  @Test
+  @MainActor
+  func aRouteTheServerNoLongerListsIsNotFound() async throws {
+    // Opened from a city list that still had it; the server has removed it.
+    let opened = try #require(routes(["r2"]).first)
+    let fresh = try routes(["r1"])
+    let data = try mapData()
+    let store = TestStore(initialState: TransitRouteFeature.State(cityID: "damascus", routeID: "r2", route: opened)) {
+      TransitRouteFeature()
+    } withDependencies: {
+      $0.date = .constant(Self.now)
+      $0.apiClient.transitRoutes = { _ in fresh }
+      $0.apiClient.transitMap = { _ in data }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.task)
+    await store.finish()
+    await store.skipReceivedActions()
+    #expect(store.state.route == nil)
+    #expect(store.state.loading == .idle)
+  }
+
+  @Test
+  func aRouteMovedDuringAFreshRequestMayAskAgain() {
+    var state = TransitRouteFeature.State(cityID: "damascus", routeID: "r2")
+    state.loading = .loading
+    state.forced = true
+    // A wider window moves the screen into another stack and cancels it.
+    guard case .transitRoute(let moved) = Route.State.transitRoute(state).abandoningInFlightWork() else {
+      Issue.record("the route screen is no longer a route screen")
+      return
+    }
+    #expect(!moved.forced)
+    #expect(moved.loading == .idle)
+  }
+
+  @Test
+  @MainActor
+  func theNearbyStopsFollowARefreshedMap() async throws {
+    var state = try cityState()
+    state.position = TransitCityFeature.Position(latitude: 33.5138, longitude: 36.2765)
+    state.nearby = TransitLogic.nearby(state.map?.stops ?? [], latitude: 33.5138, longitude: 36.2765)
+    // The refreshed map no longer has the stop no route served.
+    let data = try mapData(withUnserved: false)
+    let store = TestStore(initialState: state) {
+      TransitCityFeature()
+    }
+    store.exhaustivity = .off
+
+    await store.send(.mapLoaded(data))
+    #expect(store.state.nearby?.map(\.stop.id) == ["near", "far"])
   }
 }

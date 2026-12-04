@@ -159,6 +159,11 @@ struct TransitCityFeature: Sendable {
       case .mapLoaded(let data):
         state.map = TransitMap(data, palette: TransitMap.palette)
         state.mapLoading = .idle
+        // A fresh map can move, add or remove stops: measure again from the
+        // position the person gave.
+        if let position = state.position {
+          state.nearby = TransitLogic.nearby(state.map?.stops ?? [], latitude: position.latitude, longitude: position.longitude)
+        }
         return .none
 
       case .mapFailed:

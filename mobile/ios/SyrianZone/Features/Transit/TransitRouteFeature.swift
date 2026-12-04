@@ -59,6 +59,16 @@ struct TransitRouteFeature: Sendable {
     var mapKey: String {
       "transit/cities/\(cityID)/map-data"
     }
+
+    /// The screen moved to another stack and its requests were cancelled. A
+    /// fresh request that did not finish may be asked again.
+    mutating func abandonInFlight() {
+      if loading == .loading {
+        forced = false
+      }
+      loading.abandonInFlight()
+      mapLoading.abandonInFlight()
+    }
   }
 
   // MARK: - Action
@@ -90,8 +100,10 @@ struct TransitRouteFeature: Sendable {
         return load(&state, force: true)
 
       case .loaded(let routes):
-        if let route = routes.first(where: { $0.id == state.routeID }) {
-          state.route = route
+        // Also when the list no longer has the route: a route the server
+        // removed is not found, not shown as it was.
+        state.route = routes.first { $0.id == state.routeID }
+        if let route = state.route {
           state.nameAr = route.nameAr
           state.loading = .idle
         }

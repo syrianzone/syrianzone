@@ -81,16 +81,20 @@ struct PhonebookDirectoryTests {
     #expect(!PhoneNumber.isShortCode("11a"))
   }
 
-  /// The website's `tel:` numbers, and Arabic-Indic digits made Western.
+  /// The `tel:` numbers of the web's `getTelUrl`, checked with node for the
+  /// same input. Only whitespace, dashes and brackets go.
   @Test(arguments: [
     ("011-222 3334", "0112223334"),
     ("+20 2 2792 4325", "+20227924325"),
     ("(011) 222", "011222"),
     ("00963 11 222", "0096311222"),
-    ("١١٠", "110"),
-    ("هاتف: 113", "113")
+    ("(+963) 11 2212345", "+963112212345"),
+    ("0112212345,12", "0112212345,12"),
+    ("011\u{A0}222\t3334", "0112223334"),
+    ("١١٠", "١١٠"),
+    ("هاتف: 113", "هاتف:113")
   ])
-  func theDialledNumberIsDigitsOnly(number: String, dialled: String) {
+  func theDialledNumberIsTheWebsites(number: String, dialled: String) {
     #expect(PhoneNumber.dialable(number) == dialled)
   }
 
@@ -98,6 +102,7 @@ struct PhonebookDirectoryTests {
     ("0982 397 000", "963982397000"),
     ("+963 982 397 000", "963982397000"),
     ("00963982397000", "963982397000"),
+    ("(+963) 982-397-000", "963982397000"),
     ("0112223334", "0112223334")
   ])
   func whatsAppTakesInternationalDigits(number: String, digits: String) {

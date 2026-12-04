@@ -78,11 +78,14 @@ enum PhoneNumber {
     return clean.count == 3 && clean.allSatisfy { $0.isASCII && $0.isNumber }
   }
 
-  /// What a `tel:` link dials: the digits only, in Western form. A leading `+`
-  /// stays, because without it an international number dials as a local one.
+  /// What a `tel:` link dials, as the web's `getTelUrl` writes it: the number
+  /// without whitespace (JavaScript's `\s`), dashes or brackets. All else
+  /// stays as written: a `+` after a bracket, a `,` pause before an extension.
   static func dialable(_ number: String) -> String {
-    let digits = number.compactMap(\.wholeNumberValue).filter { $0 < 10 }.map(String.init).joined()
-    return number.trimmingCharacters(in: .whitespaces).hasPrefix("+") ? "+" + digits : digits
+    String(number.unicodeScalars.filter { scalar in
+      let isSpace = (scalar.properties.isWhitespace && scalar != "\u{85}") || scalar == "\u{FEFF}"
+      return !isSpace && !"-()".unicodeScalars.contains(scalar)
+    })
   }
 
   /// The web's `wa.me` number: international digits with no `+` or `00`, and

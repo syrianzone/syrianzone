@@ -87,7 +87,7 @@ struct GovAppsDataTests {
   @Test
   func theVerificationCardRows() {
     #expect(GovAppRules.supportedSystems([.android, .apple, .official]) == "أندرويد · آيفون (iOS) · ويب")
-    #expect(GovAppRules.supportedSystems([]) == nil)
+    #expect(GovAppRules.supportedSystems([]) == "—")
     #expect(GovAppRules.verifiedLabel(verifiedAt: "2026-11-28", updatedAt: nil, hasIdentifiers: true) == "28 تشرين الثاني 2026")
     #expect(GovAppRules.verifiedLabel(verifiedAt: "", updatedAt: "2026-01-05", hasIdentifiers: true) == "5 كانون الثاني 2026")
     #expect(GovAppRules.verifiedLabel(verifiedAt: "2026-11-28", updatedAt: nil, hasIdentifiers: false) == nil)

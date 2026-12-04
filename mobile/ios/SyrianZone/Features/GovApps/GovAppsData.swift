@@ -117,8 +117,9 @@ enum GovAppRules {
     }
   }
 
-  /// The verification card's "supported systems" row; nil hides it.
-  static func supportedSystems(_ platforms: [GovAppPlatform]) -> String? {
+  /// The verification card's "supported systems" row. The website shows a
+  /// dash for an app with no links.
+  static func supportedSystems(_ platforms: [GovAppPlatform]) -> String {
     let names = platforms.map { platform in
       switch platform {
       case .android: "أندرويد"
@@ -126,7 +127,7 @@ enum GovAppRules {
       case .official: "ويب"
       }
     }
-    return names.isEmpty ? nil : names.joined(separator: " · ")
+    return names.isEmpty ? "—" : names.joined(separator: " · ")
   }
 
   /// The day the app was checked, as `28 تشرين الثاني 2026`. The website

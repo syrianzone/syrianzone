@@ -20,7 +20,9 @@ use App\Models\WasfatnaUserMap;
 use App\Services\Account\AccountDeletion;
 use App\Services\AvatarService;
 use App\Services\Recipes\RecipeImageService;
+use App\Services\Recipes\RecipeMarkdownService;
 use App\Services\Recipes\RecipeNormalizer;
+use App\Services\Recipes\RecipeOfTheDay;
 use App\Services\Recipes\RecipeSettingsService;
 use Illuminate\Console\Command;
 use Illuminate\Database\ConnectionInterface;
@@ -143,6 +145,11 @@ class ImportWasfatnaCommand extends Command
         $this->importMealPlanEntries($src, $srcSchema, $mealPlanMap, $recipeMap, $dryRun);
         $this->importReports($src, $srcSchema, $userMap, $recipeMap, $listMap, $dryRun);
         $this->importSettings($src, $srcSchema, $cityMap, $tagMap, $settingsService, $dryRun);
+
+        if (! $dryRun) {
+            RecipeMarkdownService::forgetCache();
+            RecipeOfTheDay::forgetForDay();
+        }
 
         $this->renderSummary($dryRun);
 
@@ -346,7 +353,7 @@ class ImportWasfatnaCommand extends Command
                     'role' => 'user',
                     'permissions' => null,
                 ]);
-                if ($deletionRequested && $ownsRecipes) {
+                if ($deletionRequested) {
                     $user->deleted_by = AccountDeletion::BY_SELF;
                     $user->deleted_at = $row->deletion_requested_at ?? now();
                 }
@@ -457,7 +464,7 @@ class ImportWasfatnaCommand extends Command
                 'permissions' => null,
             ]);
 
-            if ($deletionRequested && $ownsRecipes) {
+            if ($deletionRequested) {
                 $user->deleted_by = AccountDeletion::BY_SELF;
                 $user->deleted_at = $row->deletion_requested_at ?? now();
             }
@@ -1525,17 +1532,27 @@ class ImportWasfatnaCommand extends Command
 
     private function migrateLocalAvatar(User $user, string $relativeAvatar, string $storagePath, AvatarService $avatarService): void
     {
+        $realRoot = realpath($storagePath);
+        if ($realRoot === false) {
+            return;
+        }
+
         $clean = ltrim(str_replace('\\', '/', $relativeAvatar), '/');
         $clean = preg_replace('#^storage/#', '', $clean) ?: $clean;
+        if (str_contains($clean, '..')) {
+            return;
+        }
+
         $candidates = [
             $storagePath.'/'.$clean,
             $storagePath.'/avatars/'.basename($clean),
         ];
 
         foreach ($candidates as $candidate) {
-            if (is_file($candidate)) {
+            $realCandidate = realpath($candidate);
+            if ($realCandidate !== false && str_starts_with($realCandidate, $realRoot.DIRECTORY_SEPARATOR) && is_file($realCandidate)) {
                 try {
-                    $uploaded = new UploadedFile($candidate, basename($candidate), null, null, true);
+                    $uploaded = new UploadedFile($realCandidate, basename($realCandidate), null, null, true);
                     $avatarService->update($user, $uploaded);
                 } catch (\Throwable) {
                     // Skip invalid or unreadable avatar without halting user import.
@@ -1551,8 +1568,17 @@ class ImportWasfatnaCommand extends Command
      */
     private function tryMigrateLegacyImage(string $relativePath, string $storagePath, RecipeImageService $imageService): ?array
     {
+        $realRoot = realpath($storagePath);
+        if ($realRoot === false) {
+            return null;
+        }
+
         $clean = ltrim(str_replace('\\', '/', $relativePath), '/');
         $clean = preg_replace('#^storage/#', '', $clean) ?: $clean;
+        if (str_contains($clean, '..')) {
+            return null;
+        }
+
         $filename = basename($clean);
         if ($filename === '') {
             return null;
@@ -1564,9 +1590,10 @@ class ImportWasfatnaCommand extends Command
         ];
 
         foreach ($candidates as $candidate) {
-            if (is_file($candidate)) {
+            $realCandidate = realpath($candidate);
+            if ($realCandidate !== false && str_starts_with($realCandidate, $realRoot.DIRECTORY_SEPARATOR) && is_file($realCandidate)) {
                 try {
-                    return $imageService->storeLegacyFile($candidate, $filename);
+                    return $imageService->storeLegacyFile($realCandidate, $filename);
                 } catch (\Throwable) {
                     return null;
                 }

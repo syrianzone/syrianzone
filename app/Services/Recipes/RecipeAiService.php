@@ -169,6 +169,10 @@ final class RecipeAiService
             $updated++;
         }
 
+        if ($updated > 0) {
+            RecipeMarkdownService::forgetCache();
+        }
+
         return [
             'total' => count($ids),
             'updated' => $updated,

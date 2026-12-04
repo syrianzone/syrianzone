@@ -180,6 +180,11 @@ final class RecipeBulkImportService
             }
         }
 
+        if ($success > 0) {
+            RecipeMarkdownService::forgetCache();
+            RecipeOfTheDay::forgetForDay();
+        }
+
         return [
             'total' => count($rows),
             'success' => $success,

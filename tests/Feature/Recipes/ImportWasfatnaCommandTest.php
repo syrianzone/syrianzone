@@ -482,12 +482,12 @@ it('imports Wasfatna data idempotently, respects merge/security rules, and expor
             ->and($settings['randomizer_tag_ids'])->toEqualCanonicalizing([$lunchTag->id, $dessertTag->id])
             ->and($settings)->not->toHaveKey('gemini_api_key');
 
-        // Redirect generator emits ONLY public approved non-anonymous recipe authors (legacy 1 & 5, NOT 2, 7)
+        // Redirect generator emits ONLY active (non-deleted) public approved non-anonymous recipe authors (legacy 1, NOT deleted user 5, 2, or 7)
         $generator = app(WasfatnaRedirectGenerator::class);
         $snippet = $generator->renderUserRedirectsSnippet();
 
         expect($snippet)->toContain("redir /users/1 https://syrian.zone/recipes/authors/{$szUser1->id} 301")
-            ->and($snippet)->toContain("redir /users/5 https://syrian.zone/recipes/authors/{$deletedOwner->id} 301")
+            ->and($snippet)->not->toContain('/users/5 ')
             ->and($snippet)->not->toContain('/users/2 ')
             ->and($snippet)->not->toContain('/users/7 ');
 

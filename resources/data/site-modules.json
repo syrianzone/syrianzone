@@ -386,9 +386,9 @@
    "id": "recipes",
    "title": "وصفاتنا",
    "subtitle": "موسوعة وصفات المطبخ السوري التقليدي الأصيل",
-   "href": "https://food.syrian.zone",
-   "type": "external",
-   "target": "https://food.syrian.zone",
+   "href": "/recipes",
+   "type": "web",
+   "target": "/recipes",
    "iconKey": "recipes",
    "iconUrl": null,
    "isInternal": true,
@@ -744,6 +744,15 @@
    "group": "moderation",
    "gate": {
     "module": "promises"
+   }
+  },
+  {
+   "id": "recipes",
+   "label": "وصفاتنا",
+   "href": "/admin/recipes",
+   "group": "moderation",
+   "gate": {
+    "module": "recipes"
    }
   },
   {

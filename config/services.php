@@ -66,10 +66,6 @@ return [
         'url' => env('ANSWERS_API_URL', 'https://answers.syrian.zone'),
     ],
 
-    'recipes' => [
-        'url' => env('RECIPES_BASE_URL', 'https://food.syrian.zone'),
-    ],
-
     // graphql proxy also does the today-only filtering the upstream query cannot express
     'events' => [
         'url' => env('EVENTS_GRAPHQL_URL', 'https://event-backend-production-18c4.up.railway.app/graphql'),

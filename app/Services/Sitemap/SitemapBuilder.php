@@ -14,8 +14,12 @@ use App\Models\PhonebookEntry;
 use App\Models\Place;
 use App\Models\Poll;
 use App\Models\Promise;
+use App\Models\Recipe;
+use App\Models\RecipeCity;
+use App\Models\RecipeList;
 use App\Models\Route as TransitRoute;
 use App\Models\SyrianSite;
+use App\Models\User;
 use App\Services\Abroad\AbroadDirectory;
 use App\Services\ExternalData\ExternalSheetCache;
 use App\Services\Places\PlaceHubService;
@@ -55,6 +59,10 @@ class SitemapBuilder
             $this->houseMemberUrls(),
             $this->placeUrls(),
             $this->placeHubUrls(),
+            $this->recipeUrls(),
+            $this->recipeCityUrls(),
+            $this->recipeListUrls(),
+            $this->recipeAuthorUrls(),
         );
 
         // A path reaching both a static entry and a dynamic source would split
@@ -147,6 +155,12 @@ class SitemapBuilder
                 SyrianSite::active()->max('updated_at'),
                 $this->sheetTime(ExternalSheetCache::SITES),
             ]),
+            '/recipes' => $this->latestOf([Recipe::approved()->max('updated_at')]),
+            '/recipes/cities' => $this->latestOf([
+                Recipe::approved()->max('updated_at'),
+                RecipeCity::max('updated_at'),
+            ]),
+            '/recipes/lists' => $this->latestOf([RecipeList::publicVisible()->max('updated_at')]),
         ]);
     }
 
@@ -479,6 +493,114 @@ class SitemapBuilder
     private function placeHubUrls(): array
     {
         return app(PlaceHubService::class)->sitemapHubs();
+    }
+
+    /**
+     * One entry per approved recipe (`/recipes/{slug}`).
+     *
+     * @return SitemapUrl[]
+     */
+    private function recipeUrls(): array
+    {
+        return Recipe::approved()
+            ->orderBy('id')
+            ->get(['slug', 'updated_at'])
+            ->map(fn (Recipe $recipe) => new SitemapUrl(
+                '/recipes/'.$recipe->slug,
+                0.7,
+                'monthly',
+                $recipe->updated_at,
+            ))
+            ->all();
+    }
+
+    /**
+     * One entry per recipe city that has at least one approved recipe.
+     *
+     * @return SitemapUrl[]
+     */
+    private function recipeCityUrls(): array
+    {
+        $stats = Recipe::approved()
+            ->whereNotNull('recipe_city_id')
+            ->groupBy('recipe_city_id')
+            ->selectRaw('recipe_city_id, MAX(updated_at) as last_updated')
+            ->pluck('last_updated', 'recipe_city_id');
+
+        return RecipeCity::query()
+            ->orderBy('id')
+            ->get(['id', 'slug', 'updated_at'])
+            ->filter(fn (RecipeCity $city) => $stats->has($city->id))
+            ->map(fn (RecipeCity $city) => new SitemapUrl(
+                '/recipes/cities/'.$city->slug,
+                0.7,
+                'weekly',
+                $this->latestOf([$city->updated_at, $stats[$city->id]]),
+            ))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * One entry per public approved recipe list containing at least one approved recipe.
+     *
+     * @return SitemapUrl[]
+     */
+    private function recipeListUrls(): array
+    {
+        $listLastmod = DB::table('recipe_list_items')
+            ->join('recipes', 'recipes.id', '=', 'recipe_list_items.recipe_id')
+            ->where('recipes.status', Recipe::STATUS_APPROVED)
+            ->groupBy('recipe_list_items.recipe_list_id')
+            ->selectRaw('recipe_list_items.recipe_list_id, MAX(recipes.updated_at) as last_updated')
+            ->pluck('last_updated', 'recipe_list_items.recipe_list_id');
+
+        return RecipeList::publicVisible()
+            ->orderBy('id')
+            ->get(['id', 'updated_at'])
+            ->filter(fn (RecipeList $list) => $listLastmod->has($list->id))
+            ->map(fn (RecipeList $list) => new SitemapUrl(
+                '/recipes/lists/'.$list->id,
+                0.6,
+                'weekly',
+                $this->latestOf([$list->updated_at, $listLastmod[$list->id]]),
+            ))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * One entry per active contributor with at least one approved non-anonymous recipe.
+     *
+     * @return SitemapUrl[]
+     */
+    private function recipeAuthorUrls(): array
+    {
+        $authorStats = Recipe::approved()
+            ->where('is_anonymous', false)
+            ->whereNotNull('user_id')
+            ->groupBy('user_id')
+            ->selectRaw('user_id, MAX(updated_at) as last_updated')
+            ->pluck('last_updated', 'user_id');
+
+        if ($authorStats->isEmpty()) {
+            return [];
+        }
+
+        return User::query()
+            ->whereIn('id', $authorStats->keys()->all())
+            ->whereNull('deleted_at')
+            ->whereNull('purged_at')
+            ->orderBy('id')
+            ->get(['id', 'updated_at'])
+            ->map(fn (User $user) => new SitemapUrl(
+                '/recipes/authors/'.$user->id,
+                0.5,
+                'weekly',
+                $this->latestOf([$user->updated_at, $authorStats[$user->id]]),
+            ))
+            ->values()
+            ->all();
     }
 
     /**

@@ -62,6 +62,12 @@
     { "slug": "terms", "title": "الشروط والأحكام", "subtitle": "شروط الاستخدام والسلوك المقبول", "emblem": true },
     { "slug": "currency", "title": "تحويل الليرة السورية", "subtitle": "حاسبة الليرة الجديدة والقديمة وتقسيم الفئات النقدية", "icon": "currency" },
     { "slug": "governorates", "title": "محافظات سوريا الـ14", "subtitle": "الخريطة والسكان والمحافظون ومواقيت الصلاة والخدمات", "icon": "governorates" },
-    { "slug": "ministries", "title": "وزارات سوريا", "subtitle": "الحكومة الحالية والخط الزمني للوزراء والدمج والفصل (2024–2026)", "icon": "ministries" }
+    { "slug": "ministries", "title": "وزارات سوريا", "subtitle": "الحكومة الحالية والخط الزمني للوزراء والدمج والفصل (2024–2026)", "icon": "ministries" },
+    { "slug": "recipes", "title": "وصفاتنا", "subtitle": "موسوعة وصفات المطبخ السوري التقليدي الأصيل", "icon": "recipes" },
+    { "slug": "recipes-cities", "title": "وصفات المدن السورية", "subtitle": "أكلات المطبخ السوري مصنّفة حسب كل مدينة ومحافظة", "icon": "recipes" },
+    { "slug": "recipes-lists", "title": "قوائم الوصفات", "subtitle": "مجموعات وصفات سورية مختارة ومنسّقة من المجتمع", "icon": "recipes" },
+    { "slug": "recipes-meal-plans", "title": "خطط الوجبات", "subtitle": "رتّب جدول وجباتك الأسبوعية واليومية من وصفاتنا", "icon": "recipes" },
+    { "slug": "recipes-randomizer", "title": "شو نطبخ اليوم؟", "subtitle": "اختر وصفة سورية عشوائية بحسب ذوقك ومكوناتك", "icon": "recipes" },
+    { "slug": "recipes-about", "title": "عن وصفاتنا", "subtitle": "مبادرة مجتمعية لتوثيق المطبخ السوري وتراثه", "icon": "recipes" }
   ]
 }

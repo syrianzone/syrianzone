@@ -11,6 +11,14 @@ private typealias RoutePayload = Operations.V1_transit_studio_routes_fromRoute.O
 struct StudioRefusal: Error, Equatable {
   let message: String
   let fields: [StudioField: String]
+
+  /// The server's answer to an edit of an approved draft
+  /// (`TransitActionException::draftClosed`). Only a new draft can carry
+  /// the edit on.
+  var closed: Bool {
+    // NOTE: The answer has no code of its own, so its text is matched.
+    message == "تم اعتماد هذه المساهمة ولا يمكن تعديلها. اقترح تعديلاً جديداً على الخط المنشور."
+  }
 }
 
 /// Transit Studio's signed-in calls (`/v1/transit/studio/routes`), and the
@@ -118,12 +126,15 @@ struct StudioFailure: Equatable, Sendable {
   var fields: [StudioField: String] = [:]
   /// The server refused the account: the screen shows its signed-out state.
   var signedOut = false
+  /// The draft is approved, so the server takes no more edits to it.
+  var closed = false
 
   init(_ error: any Error, fallback: String) {
     switch error {
     case let refusal as StudioRefusal:
       message = refusal.message
       fields = refusal.fields
+      closed = refusal.closed
     case let error as ServerMessageError:
       message = error.message
     case let error as AccountError:
@@ -138,8 +149,10 @@ struct StudioFailure: Equatable, Sendable {
 // MARK: - Generated types
 
 extension StudioRefusal {
-  fileprivate init(_ body: Components.Responses.ValidationException.Body.JsonPayload) {
-    self.init(message: body.message, fields: TransitStudioRules.fieldErrors(body.errors.additionalProperties))
+  /// A refusal by field, or one with only a message (a closed draft, a
+  /// city the linked route is not in, a line the server cannot read).
+  init(_ body: Components.Responses.ValidationException.Body.JsonPayload) {
+    self.init(message: body.message, fields: TransitStudioRules.fieldErrors(body.errors?.additionalProperties ?? [:]))
   }
 }
 

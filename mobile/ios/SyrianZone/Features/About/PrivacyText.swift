@@ -63,15 +63,17 @@ extension SiteDocument {
         title: "ميزات خاصة وصلاحيات التطبيق",
         blocks: [
           .paragraph("تتطلب بعض أجزاء المنصة استخدام أدوات وصلاحيات خاصة في التطبيق:"),
-          // NOTE: rewritten up to "أما أقسام المنصة". The app uses a position twice, both in
-          // Mishwar: the nearby search sends it with that one request (LocationClient,
-          // NearbyPlacesFeature), and the map's location button centres the map on the device
-          // (MishwarMapFeature, whose two requests carry no position). Prayer times and weather
-          // are asked for by governorate (APIClient). The rest is the website's sentence, which
-          // holds for the pages the app shows in a web view.
+          // NOTE: rewritten up to "أما أقسام المنصة". Every `location.current` caller: Mishwar's
+          // nearby search and the board's «أماكن قريبة» send the position with that one request
+          // (NearbyPlacesFeature, BoardFeature); Transit's nearby stops are found on the device
+          // from the city's stops (TransitCityFeature); the prayer page sends it rounded to a tenth
+          // of a degree (PrayerFeature). Mishwar's map button centres the map on the device
+          // (MishwarMapFeature, whose two requests carry no position). The Roznama asks by
+          // governorate. The rest is the website's sentence, which holds for the pages the app
+          // shows in a web view.
           .entry(
             "صلاحية الموقع الجغرافي",
-            "يطلب قسم «مشوار» صلاحية الموقع الجغرافي حين تبحث عن الأماكن القريبة منك، ويُرسَل موقعك حينها إلى خادم المساحة السورية لإجراء هذا البحث وحده. ويمكن لزر الموقع على خريطة «مشوار» توسيط الخريطة على موقعك، ويجري ذلك على جهازك دون إرسال موقعك إلى خادمنا. لا يتتبّع التطبيق موقعك في الخلفية. وتُطلب مواقيت الصلاة والطقس في «الروزنامة» بحسب المحافظة التي تختارها، دون إحداثيات جهازك. أما أقسام المنصة التي تُفتح داخل التطبيق كصفحات ويب فتعمل كما في المتصفح: في «الركن الإسلامي» وأداة الطقس يحصل المتصفح على إحداثيات جهازك (عبر GPS) أو مدينتك التقريبية مباشرة من خدمة ipwho.is، ثم يرسل الإحداثيات إلى خادم المساحة السورية حصراً لتمرير الطلب إلى واجهات AlAdhan وOpen-Meteo وOpenWeatherMap دون تخزين تلك الإحداثيات على خوادمنا."
+            "يطلب التطبيق صلاحية الموقع الجغرافي حين تبحث عن شيء قريب منك، ولا يتتبّع موقعك في الخلفية. في «مشوار» وفي أداة «أماكن قريبة» على اللوح يُرسَل موقعك إلى خادم المساحة السورية لإجراء هذا البحث وحده. وفي «ترانزيت» تُحسب المواقف القريبة على جهازك من مواقف المدينة، دون إرسال موقعك. وفي «مواقيت الصلاة» يُرسَل موقعك مقرَّباً إلى عُشر درجة (نحو 11 كم) لحساب المواقيت. ويمكن لزر الموقع على خريطة «مشوار» توسيط الخريطة على موقعك، ويجري ذلك على جهازك دون إرسال موقعك إلى خادمنا. وتُطلب مواقيت الصلاة والطقس في «الروزنامة» بحسب المحافظة التي تختارها، دون إحداثيات جهازك. أما أقسام المنصة التي تُفتح داخل التطبيق كصفحات ويب فتعمل كما في المتصفح: في «الركن الإسلامي» وأداة الطقس يحصل المتصفح على إحداثيات جهازك (عبر GPS) أو مدينتك التقريبية مباشرة من خدمة ipwho.is، ثم يرسل الإحداثيات إلى خادم المساحة السورية حصراً لتمرير الطلب إلى واجهات AlAdhan وOpen-Meteo وOpenWeatherMap دون تخزين تلك الإحداثيات على خوادمنا."
           ),
           .entry(
             "الاتصال اللحظي (Laravel Reverb) ولعبة «من هو؟»",

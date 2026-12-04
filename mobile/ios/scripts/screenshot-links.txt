@@ -13,6 +13,7 @@ governorates
 wild
 abroad
 sites
+sites/almosoaa-aldmshky-cdcb816d
 transit
 tierlist
 tierlist/leaderboard

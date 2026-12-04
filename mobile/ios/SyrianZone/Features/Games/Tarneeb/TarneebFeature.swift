@@ -33,6 +33,10 @@ struct TarneebFeature: Sendable {
     var table: Tarneeb.Table?
     /// The card that a first tap picked. A second tap plays it.
     var picked: String?
+    /// Whether the player's team won the match that a move on this screen
+    /// just ended: the win or loss haptic. A finished match that the screen
+    /// opens on leaves it nil, so opening the screen is silent.
+    var won: Bool?
 
     @Shared(.tarneebTable) var saved
     @Shared(.gameScores) var scores
@@ -146,16 +150,19 @@ struct TarneebFeature: Sendable {
     } catch {
       return
     }
-    if table.match.isOver, state.table?.match.isOver == false {
+    let ends = table.match.isOver && state.table?.match.isOver == false
+    commit(table, &state)
+    if ends {
       let won = table.match.winner == Tarneeb.team(of: Tarneeb.human)
       state.$scores.withLock { _ = $0.recordMatch(Self.slug, won ? .win : .loss) }
+      state.won = won
     }
-    commit(table, &state)
   }
 
   private func commit(_ table: Tarneeb.Table, _ state: inout State) {
     state.table = table
     state.picked = nil
+    state.won = nil
     state.$saved.withLock { $0 = table }
   }
 

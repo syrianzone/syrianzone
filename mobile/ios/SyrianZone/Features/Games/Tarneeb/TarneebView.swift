@@ -56,9 +56,8 @@ struct TarneebView: View {
       store.send(.newGameTapped)
     }
     .sensoryFeedback(.selection, trigger: store.picked)
-    .sensoryFeedback(trigger: store.table?.match.winner) { _, winner in
-      guard let winner else { return nil }
-      return winner == Tarneeb.team(of: Tarneeb.human) ? .success : .error
+    .sensoryFeedback(trigger: store.won) { _, won in
+      won.map { $0 ? SensoryFeedback.success : .error }
     }
     .task { await store.send(.task).finish() }
   }

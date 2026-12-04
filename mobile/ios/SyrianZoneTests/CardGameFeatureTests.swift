@@ -146,16 +146,22 @@ struct CardGameFeatureTests {
     #expect(store.state.saved?.round.auction.calls.count == 2)
   }
 
-  @Test
-  func aFinishedTarneebMatchCountsOnce() async throws {
+  /// A played round that ends the match when it is scored: only one team
+  /// scores, and both stand at 40 of 41.
+  static func lastRound() throws -> Tarneeb.Table {
     var seed: UInt32 = 1
-    var table = try Self.playedOut(seed: seed)
+    var table = try playedOut(seed: seed)
     while table.round.isRedeal {
       seed += 1
-      table = try Self.playedOut(seed: seed)
+      table = try playedOut(seed: seed)
     }
-    // One more round ends the match: only one team scores.
     table.match.scores = [40, 40]
+    return table
+  }
+
+  @Test
+  func aFinishedTarneebMatchCountsOnce() async throws {
+    let table = try Self.lastRound()
     let weScored = (table.round.score?[0] ?? 0) > 0
     Shared(.tarneebTable).withLock { $0 = table }
     let store = tarneeb()
@@ -163,6 +169,7 @@ struct CardGameFeatureTests {
 
     await store.send(.nextRoundTapped)
     #expect(store.state.table?.match.isOver == true)
+    #expect(store.state.won == weScored)
     let counted = store.state.scores.stats(TarneebFeature.slug)
     #expect(counted.played == before.played + 1)
     #expect(counted.wins == before.wins + (weScored ? 1 : 0))
@@ -171,6 +178,20 @@ struct CardGameFeatureTests {
     // A second tap on the finished match counts nothing more.
     await store.send(.nextRoundTapped)
     #expect(store.state.scores.stats(TarneebFeature.slug).played == before.played + 1)
+  }
+
+  @Test
+  func aFinishedTarneebMatchOpensWithoutAWinOrLossHaptic() async throws {
+    var finished = try Self.lastRound()
+    var random = WebRandom(seed: 2)
+    try finished.nextRound(hands: Trick.deal(using: &random))
+    #expect(finished.match.isOver)
+    Shared(.tarneebTable).withLock { $0 = finished }
+    let store = tarneeb()
+
+    await store.send(.task).cancel()
+    #expect(store.state.table == finished)
+    #expect(store.state.won == nil)
   }
 
   // MARK: - Trix

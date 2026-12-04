@@ -22,6 +22,8 @@ struct HouseMemberFeature: Sendable {
     /// The server itself has sent the roster. Until then, a saved roster
     /// without the member can be older than the member.
     var serverAnswered = false
+    /// The member's CV on the website, when a published CV names this member.
+    var cvSlug: String?
 
     /// From the list, or a member saved by an earlier build: the record shows at once.
     init(member: HouseMember) {
@@ -48,6 +50,7 @@ struct HouseMemberFeature: Sendable {
     case loadFinished
     case answered([HouseMember])
     case failed
+    case cvFound(String)
   }
 
   // MARK: - Logic
@@ -57,18 +60,19 @@ struct HouseMemberFeature: Sendable {
       switch action {
       case .task:
         guard state.loading != .loading, state.roster.isEmpty || (state.member == nil && !state.serverAnswered) else { return .none }
-        return load(&state)
+        guard let member = state.member else { return load(&state) }
+        return .merge(load(&state), findCV(for: member))
 
       case .retryTapped:
         return state.roster.isEmpty ? load(&state, force: true) : ask(&state)
 
       case .loaded(let members):
-        show(members, &state)
+        let effect = show(members, &state)
         // A roster without the member waits for `loadFinished`.
         if state.member != nil {
           state.loading = .idle
         }
-        return .none
+        return effect
 
       case .loadFinished:
         guard state.member == nil, !state.serverAnswered else {
@@ -80,11 +84,14 @@ struct HouseMemberFeature: Sendable {
       case .answered(let members):
         state.serverAnswered = true
         state.loading = .idle
-        show(members, &state)
-        return .none
+        return show(members, &state)
 
       case .failed:
         state.loading = .failed
+        return .none
+
+      case .cvFound(let slug):
+        state.cvSlug = slug
         return .none
       }
     }
@@ -118,10 +125,37 @@ struct HouseMemberFeature: Sendable {
     }
   }
 
-  private func show(_ members: [HouseMember], _ state: inout State) {
+  /// Shows the roster's copy of the member, and looks for the member's CV
+  /// the first time the member is known.
+  private func show(_ members: [HouseMember], _ state: inout State) -> Effect<Action> {
+    let known = state.member != nil
     state.roster = members
     if let number = state.memberNumber, let member = members.first(where: { $0.memberNumber == number }) {
       state.member = member
+    }
+    guard !known, let member = state.member else { return .none }
+    return findCV(for: member)
+  }
+
+  /// The website links a member to the published CV whose `house_member_id`
+  /// is theirs. Neither the API's member nor the CV list has that id. So the
+  /// page reads the CV list (saved for a day, as the CVs screen saves it) and
+  /// asks each CV with the member's name which member it names.
+  /// NOTE: A CV linked to the member under another name does not show.
+  private func findCV(for member: HouseMember) -> Effect<Action> {
+    guard let id = member.id else { return .none }
+    return .run { [apiClient] send in
+      for try await directory in CachedLoad.values("govtcvs", policy: .daily, fetch: apiClient.officials) {
+        for official in directory.officials where HouseRoster.sameName(official.fullName, member.nameAr) || HouseRoster.sameName(official.name, member.nameAr) {
+          let detail = CachedLoad.values("govtcvs/\(official.slug)", policy: .daily) { try await apiClient.official(official.slug) }
+          if try await detail.contains(where: { $0.links.houseMemberId == id }) {
+            await send(.cvFound(official.slug))
+            return
+          }
+        }
+      }
+    } catch: { _, _ in
+      // Without the CV list the page has no CV link, as before.
     }
   }
 }
@@ -180,6 +214,13 @@ struct HouseMemberView: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
+      }
+      if let slug = store.cvSlug {
+        Section {
+          NavigationLink(state: Route.State.cv(CVDetailFeature.State(slug: slug, name: member.nameAr))) {
+            Label("السيرة الذاتية للمسؤول", systemImage: "doc.text")
+          }
+        }
       }
       if member.facebookLink != nil || member.twitterLink != nil {
         Section("حسابات التواصل") {

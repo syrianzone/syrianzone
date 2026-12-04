@@ -234,4 +234,14 @@ struct HouseRosterTests {
     #expect(single.seats.allSatisfy { abs(Double($0.point.x) - 200) < 1e-9 && abs(Double($0.point.y) - 100.85714285714286) < 1e-9 })
     #expect(layout([]).seats.isEmpty)
   }
+
+  /// The CV import pairs a CV with a member by the folded full name.
+  @Test
+  func aCVNamesAMemberOnlyByTheWholeFoldedName() {
+    #expect(HouseRoster.sameName("أحمد حسين  الشرع", "احمد حسين الشرع"))
+    #expect(HouseRoster.sameName("عبد الحميد عكيل", "عبدالحميد عكيل"))
+    #expect(HouseRoster.sameName("م. خالد", "م خالد"))
+    #expect(!HouseRoster.sameName("أحمد الشرع", "أحمد حسين الشرع"))
+    #expect(!HouseRoster.sameName("", ""))
+  }
 }

@@ -225,6 +225,13 @@ enum HouseRoster {
       .map(\.group)
   }
 
+  /// Whether two names are one person's: the same once folded, without spaces
+  /// or dots, as the CV import pairs a CV with a member (`ArabicPersonName`).
+  static func sameName(_ lhs: String, _ rhs: String) -> Bool {
+    let key = { (name: String) in name.normalizedArabic.filter { $0 != " " && $0 != "." } }
+    return !key(lhs).isEmpty && key(lhs) == key(rhs)
+  }
+
   /// The other members for the same governorate, as the member page lists them.
   static func peers<M: HouseRecord>(of member: M, in members: [M]) -> [M] {
     byName(members.filter { $0.governorateAr == member.governorateAr && $0.memberNumber != member.memberNumber })

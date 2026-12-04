@@ -38,7 +38,7 @@ struct ShareSection: View {
       }
       .labelStyle(.titleAndIcon)
       .controlSize(.large)
-      Text("الرابط يفتح خطتك نفسها على الموقع. لا تُرسل خطتك إلى أي خادم.")
+      Text("الرابط يفتح خطتك نفسها على الموقع. خطتك كاملة داخل الرابط، فكل من يفتحه يراها.")
         .font(.caption)
         .foregroundStyle(.secondary)
     }

@@ -132,7 +132,9 @@ struct GovAppsView: View {
 
         if let url = Site.url("/govapps?suggest=1") {
           Section {
-            Button("اقتراح تطبيق", systemImage: "plus.bubble") { openWebPage(url) }
+            // Safari's view: the form needs the website's Google sign-in, which
+            // Google refuses inside the app's own web view.
+            Button("اقتراح تطبيق", systemImage: "plus.bubble") { openWebPage(url, style: .safariController) }
           }
         }
       }

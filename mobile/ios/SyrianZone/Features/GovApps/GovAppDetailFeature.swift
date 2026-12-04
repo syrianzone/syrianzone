@@ -193,7 +193,9 @@ private struct GovAppGuide: View {
         }
       }
       if let url = Site.url("/govapps/\(app.id)?suggest=1") {
-        Button("أبلغ عن رابط معطّل أو تحديث", systemImage: "exclamationmark.bubble") { openWebPage(url) }
+        // Safari's view: the form needs the website's Google sign-in, which
+        // Google refuses inside the app's own web view.
+        Button("أبلغ عن رابط معطّل أو تحديث", systemImage: "exclamationmark.bubble") { openWebPage(url, style: .safariController) }
           .foregroundStyle(.secondary)
       }
     } header: {

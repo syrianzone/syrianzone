@@ -304,6 +304,9 @@ struct TransitCityView: View {
         Text(note).font(.subheadline).foregroundStyle(.secondary)
       }
       LabeledContent("عدد الخطوط", value: "\(store.routes.count)")
+      NavigationLink(state: Route.State.transitStudio(TransitStudioFeature.State(city: store.cityID))) {
+        Label("إضافة مسار", systemImage: "plus.circle")
+      }
       if let governorate = GovernorateFacts.matching(store.cityID) ?? GovernorateFacts.matching(store.nameAr) {
         Link(destination: Site.baseURL.appending(path: "governorates/\(governorate.id)")) {
           Label("عن محافظة \(governorate.nameAr)", systemImage: "building.columns")

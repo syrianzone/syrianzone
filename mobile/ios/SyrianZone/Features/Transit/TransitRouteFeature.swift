@@ -183,6 +183,9 @@ struct TransitRouteView: View {
               LabeledContent("السعر القديم", value: TransitMap.price(old))
             }
             LabeledContent("المواقف", value: "\(store.map == nil ? route.stopsCount : stops.count) موقف")
+            NavigationLink(state: Route.State.transitStudio(TransitStudioFeature.State(city: store.cityID, edit: store.routeID))) {
+              Label("اقتراح تعديل المسار", systemImage: "pencil.line")
+            }
           }
           Section {
             if store.map == nil {

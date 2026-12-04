@@ -110,7 +110,15 @@ final class MealPlanService
         return MealPlan::query()
             ->where('share_token', $clean)
             ->where('is_public', true)
-            ->with(['user', 'preset', 'entries.recipe'])
+            ->with([
+                'user',
+                'preset',
+                'entries.recipe' => fn ($query) => $query->where('status', Recipe::STATUS_APPROVED),
+            ])
+            ->withCount([
+                'entries',
+                'entries as done_entries_count' => fn (Builder $query) => $query->where('is_done', true),
+            ])
             ->first();
     }
 
@@ -267,8 +275,11 @@ final class MealPlanService
             : null;
         $customTitle = $this->nullableTrim($data['custom_title'] ?? null);
 
-        if ($recipeId !== null && Recipe::query()->whereKey($recipeId)->doesntExist()) {
-            throw RecipeActionException::notFound('الوصفة المطلوبة غير موجودة.');
+        if ($recipeId !== null) {
+            $recipe = Recipe::query()->find($recipeId);
+            if ($recipe === null || ! $this->recipePolicy->canView($actor, $recipe)) {
+                throw RecipeActionException::notFound('الوصفة المطلوبة غير موجودة.');
+            }
         }
 
         if ($recipeId === null && $customTitle === null) {
@@ -325,8 +336,11 @@ final class MealPlanService
 
         if (array_key_exists('recipe_id', $data)) {
             $recipeId = $data['recipe_id'] !== null && $data['recipe_id'] !== '' ? (int) $data['recipe_id'] : null;
-            if ($recipeId !== null && Recipe::query()->whereKey($recipeId)->doesntExist()) {
-                throw RecipeActionException::notFound('الوصفة المطلوبة غير موجودة.');
+            if ($recipeId !== null && $recipeId !== (int) $entry->recipe_id) {
+                $recipe = Recipe::query()->find($recipeId);
+                if ($recipe === null || ! $this->recipePolicy->canView($actor, $recipe)) {
+                    throw RecipeActionException::notFound('الوصفة المطلوبة غير موجودة.');
+                }
             }
             $updates['recipe_id'] = $recipeId;
         }

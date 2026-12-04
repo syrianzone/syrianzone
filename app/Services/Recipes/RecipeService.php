@@ -10,7 +10,6 @@ use App\Support\Auth\Actor;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -146,7 +145,8 @@ final class RecipeService
         }
 
         if ($status === Recipe::STATUS_APPROVED) {
-            Cache::forget(self::LLMS_CACHE_KEY);
+            RecipeMarkdownService::forgetCache();
+            RecipeOfTheDay::forgetForDay();
         }
 
         return $recipe->fresh(['city', 'tags', 'user', 'anonymousAuthor', 'ingredients']) ?? $recipe;
@@ -287,7 +287,8 @@ final class RecipeService
             $this->images->delete($oldImagePath, $oldThumbPath);
         }
 
-        Cache::forget(self::LLMS_CACHE_KEY);
+        RecipeMarkdownService::forgetCache();
+        RecipeOfTheDay::forgetForDay();
 
         return $recipe->fresh(['city', 'tags', 'user', 'anonymousAuthor', 'ingredients']) ?? $recipe;
     }
@@ -306,7 +307,8 @@ final class RecipeService
             'needs_reapproval' => false,
         ]);
 
-        Cache::forget(self::LLMS_CACHE_KEY);
+        RecipeMarkdownService::forgetCache();
+        RecipeOfTheDay::forgetForDay();
 
         return $recipe->fresh(['city', 'tags', 'user', 'anonymousAuthor', 'ingredients']) ?? $recipe;
     }
@@ -326,7 +328,8 @@ final class RecipeService
         $recipe->delete();
 
         $this->images->delete($imagePath, $thumbPath);
-        Cache::forget(self::LLMS_CACHE_KEY);
+        RecipeMarkdownService::forgetCache();
+        RecipeOfTheDay::forgetForDay();
     }
 
     /**

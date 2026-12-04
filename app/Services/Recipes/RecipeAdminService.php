@@ -13,7 +13,6 @@ use App\Support\Auth\Actor;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -124,7 +123,8 @@ final class RecipeAdminService
             'approved_at' => now(),
         ]);
 
-        Cache::forget(RecipeService::LLMS_CACHE_KEY);
+        RecipeMarkdownService::forgetCache();
+        RecipeOfTheDay::forgetForDay();
 
         return $recipe->fresh(['city', 'tags', 'user', 'anonymousAuthor', 'ingredients']) ?? $recipe;
     }
@@ -150,7 +150,8 @@ final class RecipeAdminService
             'rejection_reason' => $trimmed,
         ]);
 
-        Cache::forget(RecipeService::LLMS_CACHE_KEY);
+        RecipeMarkdownService::forgetCache();
+        RecipeOfTheDay::forgetForDay();
 
         return $recipe->fresh(['city', 'tags', 'user', 'anonymousAuthor', 'ingredients']) ?? $recipe;
     }
@@ -169,7 +170,8 @@ final class RecipeAdminService
             'needs_reapproval' => false,
         ]);
 
-        Cache::forget(RecipeService::LLMS_CACHE_KEY);
+        RecipeMarkdownService::forgetCache();
+        RecipeOfTheDay::forgetForDay();
 
         return $recipe->fresh(['city', 'tags', 'user', 'anonymousAuthor', 'ingredients']) ?? $recipe;
     }
@@ -189,7 +191,8 @@ final class RecipeAdminService
         $recipe->delete();
 
         $this->images->delete($imagePath, $thumbPath);
-        Cache::forget(RecipeService::LLMS_CACHE_KEY);
+        RecipeMarkdownService::forgetCache();
+        RecipeOfTheDay::forgetForDay();
     }
 
     /**
@@ -255,7 +258,8 @@ final class RecipeAdminService
             $this->images->delete($imagePath, $thumbPath);
         }
 
-        Cache::forget(RecipeService::LLMS_CACHE_KEY);
+        RecipeMarkdownService::forgetCache();
+        RecipeOfTheDay::forgetForDay();
 
         return [
             'affected' => $affected,

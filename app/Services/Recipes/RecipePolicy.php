@@ -74,4 +74,17 @@ final class RecipePolicy
             && $recipe->user_id !== null
             && (int) $recipe->user_id === (int) $actor->user->id;
     }
+
+    public function canView(?Actor $actor, Recipe $recipe): bool
+    {
+        if ($recipe->status === Recipe::STATUS_APPROVED) {
+            return true;
+        }
+
+        if ($actor === null) {
+            return false;
+        }
+
+        return $this->owns($actor, $recipe) || $actor->can(self::REVIEW);
+    }
 }

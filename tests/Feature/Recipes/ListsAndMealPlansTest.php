@@ -23,7 +23,7 @@ use App\Support\Auth\Actor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
-function makeRecipe(array $attributes = []): Recipe
+function makeListPlanRecipe(array $attributes = []): Recipe
 {
     static $counter = 0;
     $counter++;
@@ -81,8 +81,8 @@ describe('Recipe Lists', function () {
         $approver = capabilityUser([RecipePolicy::REVIEW, RecipePolicy::APPROVE]);
         $service = app(RecipeListService::class);
 
-        $approvedRecipe = makeRecipe(['status' => Recipe::STATUS_APPROVED]);
-        $draftRecipe = makeRecipe(['status' => Recipe::STATUS_DRAFT, 'user_id' => $owner->id]);
+        $approvedRecipe = makeListPlanRecipe(['status' => Recipe::STATUS_APPROVED]);
+        $draftRecipe = makeListPlanRecipe(['status' => Recipe::STATUS_DRAFT, 'user_id' => $owner->id]);
 
         $list = $service->create($ownerActor, [
             'name' => 'أطباق دمشقية',
@@ -152,7 +152,7 @@ describe('Recipe Lists', function () {
         $policy = app(RecipeListPolicy::class);
 
         $list = $service->create(sessionActor($owner), ['name' => 'قائمتي']);
-        $recipe = makeRecipe();
+        $recipe = makeListPlanRecipe();
 
         // Stranger blocked from owner-only mutations.
         expect(fn () => $service->update(sessionActor($stranger), $list, ['name' => 'اختراق']))
@@ -293,7 +293,7 @@ describe('Meal Plans & Presets', function () {
         $stranger = User::factory()->create();
         $ownerActor = sessionActor($owner);
         $service = app(MealPlanService::class);
-        $recipe = makeRecipe();
+        $recipe = makeListPlanRecipe();
 
         $planA = $service->create($ownerActor, [
             'name' => 'خطة الأسبوع',
@@ -362,11 +362,11 @@ describe('Meal Plans & Presets', function () {
         $aleppo = RecipeCity::create(['name' => 'حلب', 'slug' => 'aleppo']);
         $ramadanTag = RecipeTag::create(['name' => 'رمضاني', 'slug' => 'ramadan']);
 
-        $r1 = makeRecipe(['recipe_city_id' => $damascus->id, 'status' => Recipe::STATUS_APPROVED]);
-        $r2 = makeRecipe(['recipe_city_id' => $damascus->id, 'status' => Recipe::STATUS_APPROVED]);
-        $r3 = makeRecipe(['recipe_city_id' => $damascus->id, 'status' => Recipe::STATUS_APPROVED]);
-        $aleppoRecipe = makeRecipe(['recipe_city_id' => $aleppo->id, 'status' => Recipe::STATUS_APPROVED]);
-        $pendingRecipe = makeRecipe(['recipe_city_id' => $damascus->id, 'status' => Recipe::STATUS_PENDING]);
+        $r1 = makeListPlanRecipe(['recipe_city_id' => $damascus->id, 'status' => Recipe::STATUS_APPROVED]);
+        $r2 = makeListPlanRecipe(['recipe_city_id' => $damascus->id, 'status' => Recipe::STATUS_APPROVED]);
+        $r3 = makeListPlanRecipe(['recipe_city_id' => $damascus->id, 'status' => Recipe::STATUS_APPROVED]);
+        $aleppoRecipe = makeListPlanRecipe(['recipe_city_id' => $aleppo->id, 'status' => Recipe::STATUS_APPROVED]);
+        $pendingRecipe = makeListPlanRecipe(['recipe_city_id' => $damascus->id, 'status' => Recipe::STATUS_PENDING]);
 
         $r1->tags()->attach($ramadanTag->id);
         $r2->tags()->attach($ramadanTag->id);
@@ -516,5 +516,60 @@ describe('Meal Plans & Presets', function () {
             'end_date' => '2026-03-19',
             'type' => 'ramadan',
         ], MealPlanRules::storePreset())->passes())->toBeTrue();
+    });
+
+    it('blocks attaching another user private draft recipe to lists or meal plans and filters shared plan recipes', function () {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+
+        $privateDraft = makeListPlanRecipe([
+            'user_id' => $other->id,
+            'status' => Recipe::STATUS_DRAFT,
+            'approved_at' => null,
+        ]);
+        $approved = makeListPlanRecipe(['user_id' => $other->id]);
+
+        $listService = app(RecipeListService::class);
+        $list = $listService->create(sessionActor($owner), ['name' => 'قائمتي']);
+
+        expect(fn () => $listService->toggleRecipe(sessionActor($owner), $list, $privateDraft->id))
+            ->toThrow(RecipeActionException::class);
+
+        $planService = app(MealPlanService::class);
+        $plan = $planService->create(sessionActor($owner), [
+            'name' => 'خطة مشتركة',
+            'start_date' => '2026-10-01',
+            'end_date' => '2026-10-03',
+            'is_public' => true,
+        ]);
+
+        expect(fn () => $planService->addEntry(sessionActor($owner), $plan, [
+            'date' => '2026-10-01',
+            'recipe_id' => $privateDraft->id,
+        ]))->toThrow(RecipeActionException::class);
+
+        $ownDraft = makeListPlanRecipe([
+            'user_id' => $owner->id,
+            'status' => Recipe::STATUS_DRAFT,
+            'approved_at' => null,
+        ]);
+
+        $planService->addEntry(sessionActor($owner), $plan, [
+            'date' => '2026-10-01',
+            'recipe_id' => $approved->id,
+        ]);
+        $planService->addEntry(sessionActor($owner), $plan, [
+            'date' => '2026-10-02',
+            'recipe_id' => $ownDraft->id,
+            'custom_title' => 'ملاحظة خاصة',
+        ]);
+
+        $shared = $planService->findSharedByToken($plan->share_token);
+        expect($shared)->not->toBeNull()
+            ->and($shared->entries_count)->toBe(2)
+            ->and($shared->done_entries_count)->toBe(0);
+
+        $draftEntry = $shared->entries->firstWhere('recipe_id', $ownDraft->id);
+        expect($draftEntry?->recipe)->toBeNull();
     });
 });

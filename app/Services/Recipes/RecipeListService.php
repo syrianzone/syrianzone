@@ -80,7 +80,7 @@ final class RecipeListService
         $query = RecipeList::query()
             ->publicVisible()
             ->with('user')
-            ->withCount('recipes')
+            ->withCount(['recipes' => fn (Builder $sub) => $sub->where('status', Recipe::STATUS_APPROVED)])
             ->orderByDesc('updated_at')
             ->orderByDesc('id');
 
@@ -209,6 +209,10 @@ final class RecipeListService
         }
 
         $exists = $list->recipes()->where('recipes.id', $recipe->id)->exists();
+
+        if (! $exists && ! $this->recipePolicy->canView($actor, $recipe)) {
+            throw RecipeActionException::notFound('الوصفة المطلوبة غير موجودة.');
+        }
 
         if ($exists) {
             $list->recipes()->detach($recipe->id);

@@ -19,7 +19,7 @@ beforeEach(function () {
     Cache::flush();
 });
 
-function makeRecipe(array $attributes = [], array $ingredients = [], array $tags = []): Recipe
+function makePublicTestRecipe(array $attributes = [], array $ingredients = [], array $tags = []): Recipe
 {
     static $seq = 1;
     $n = $seq++;
@@ -68,19 +68,19 @@ describe('RecipeDirectory', function () {
         $saffron = RecipeIngredient::create(['name' => 'زعفران', 'normalized_name' => 'زعفران']);
         $pistachio = RecipeIngredient::create(['name' => 'فستق حلبي', 'normalized_name' => 'فستق حلبي']);
 
-        $ahmad = makeRecipe([
+        $ahmad = makePublicTestRecipe([
             'name' => 'كبة أحمد الحلبية',
             'description' => 'وصفة تقليدية مميزة',
             'recipe_city_id' => $aleppo->id,
         ], [$pistachio]);
 
-        $taMarbuta = makeRecipe([
+        $taMarbuta = makePublicTestRecipe([
             'name' => 'شاكريه باللحم',
             'description' => 'أكلة شتوية دافئة',
             'recipe_city_id' => $homs->id,
         ], [$saffron], [$dessertTag]);
 
-        $draft = makeRecipe([
+        $draft = makePublicTestRecipe([
             'name' => 'كبة أحمد مسودة',
             'status' => Recipe::STATUS_DRAFT,
             'approved_at' => null,
@@ -126,7 +126,7 @@ describe('RecipeDirectory', function () {
 
         $author = User::factory()->create(['name' => 'ليلى']);
 
-        $r1 = makeRecipe([
+        $r1 = makePublicTestRecipe([
             'name' => 'أول وصفة',
             'recipe_city_id' => $damascus->id,
             'difficulty' => 'سهلة',
@@ -135,7 +135,7 @@ describe('RecipeDirectory', function () {
         ], [$tomato], [$tagMain]);
         $r1->forceFill(['created_at' => Carbon::parse('2026-01-01 10:00:00')])->saveQuietly();
 
-        $r2 = makeRecipe([
+        $r2 = makePublicTestRecipe([
             'name' => 'بامية دمشقية',
             'recipe_city_id' => $latakia->id,
             'difficulty' => 'متوسطة',
@@ -144,7 +144,7 @@ describe('RecipeDirectory', function () {
         ], [$parsley], [$tagSalad]);
         $r2->forceFill(['created_at' => Carbon::parse('2026-01-03 10:00:00')])->saveQuietly();
 
-        $r3 = makeRecipe([
+        $r3 = makePublicTestRecipe([
             'name' => 'تارت البندورة',
             'recipe_city_id' => $damascus->id,
             'difficulty' => 'صعبة',
@@ -173,11 +173,11 @@ describe('RecipeDirectory', function () {
         $ingB = RecipeIngredient::create(['name' => 'لحم مفروم']);
         $ingC = RecipeIngredient::create(['name' => 'بصل']);
 
-        $main = makeRecipe(['name' => 'كبة صاجية', 'slug' => 'kibbeh-sajieh'], [$ingA, $ingB, $ingC]);
-        $sameName = makeRecipe(['name' => 'كبة صاجيه', 'slug' => 'kibbeh-sajieh-2'], [$ingA]);
-        $pendingSame = makeRecipe(['name' => 'كبة صاجية', 'slug' => 'kibbeh-pending', 'status' => Recipe::STATUS_PENDING, 'approved_at' => null], [$ingA, $ingB]);
-        $twoShared = makeRecipe(['name' => 'كبة بالصينية', 'slug' => 'kibbeh-tray'], [$ingA, $ingB]);
-        $oneShared = makeRecipe(['name' => 'مجدرة', 'slug' => 'mjaddara'], [$ingC]);
+        $main = makePublicTestRecipe(['name' => 'كبة صاجية', 'slug' => 'kibbeh-sajieh'], [$ingA, $ingB, $ingC]);
+        $sameName = makePublicTestRecipe(['name' => 'كبة صاجيه', 'slug' => 'kibbeh-sajieh-2'], [$ingA]);
+        $pendingSame = makePublicTestRecipe(['name' => 'كبة صاجية', 'slug' => 'kibbeh-pending', 'status' => Recipe::STATUS_PENDING, 'approved_at' => null], [$ingA, $ingB]);
+        $twoShared = makePublicTestRecipe(['name' => 'كبة بالصينية', 'slug' => 'kibbeh-tray'], [$ingA, $ingB]);
+        $oneShared = makePublicTestRecipe(['name' => 'مجدرة', 'slug' => 'mjaddara'], [$ingC]);
 
         $directory = app(RecipeDirectory::class);
 
@@ -199,8 +199,8 @@ describe('RecipeDirectory', function () {
 
         $tagA = RecipeTag::create(['name' => 'أطباق رئيسية', 'slug' => 'main']);
         $tagB = RecipeTag::create(['name' => 'مقبلات', 'slug' => 'apps']);
-        makeRecipe([], [], [$tagA]);
-        makeRecipe(['status' => Recipe::STATUS_DRAFT, 'approved_at' => null], [], [$tagB]);
+        makePublicTestRecipe([], [], [$tagA]);
+        makePublicTestRecipe(['status' => Recipe::STATUS_DRAFT, 'approved_at' => null], [], [$tagB]);
 
         $directory = app(RecipeDirectory::class);
 
@@ -215,9 +215,9 @@ describe('RecipeDirectory', function () {
 
     it('builds authorProfile excluding unpublished and anonymous recipes and returns null for deleted or purged users', function () {
         $user = User::factory()->create(['name' => 'أمل']);
-        $pub = makeRecipe(['user_id' => $user->id, 'is_anonymous' => false, 'status' => Recipe::STATUS_APPROVED]);
-        makeRecipe(['user_id' => $user->id, 'is_anonymous' => true, 'status' => Recipe::STATUS_APPROVED]);
-        makeRecipe(['user_id' => $user->id, 'is_anonymous' => false, 'status' => Recipe::STATUS_PENDING, 'approved_at' => null]);
+        $pub = makePublicTestRecipe(['user_id' => $user->id, 'is_anonymous' => false, 'status' => Recipe::STATUS_APPROVED]);
+        makePublicTestRecipe(['user_id' => $user->id, 'is_anonymous' => true, 'status' => Recipe::STATUS_APPROVED]);
+        makePublicTestRecipe(['user_id' => $user->id, 'is_anonymous' => false, 'status' => Recipe::STATUS_PENDING, 'approved_at' => null]);
 
         $directory = app(RecipeDirectory::class);
         $profile = $directory->authorProfile($user->id);
@@ -243,10 +243,10 @@ describe('RecipeCityService', function () {
         $damascus = RecipeCity::create(['name' => 'دمشق', 'slug' => 'damascus']);
         $idlib = RecipeCity::create(['name' => 'إدلب', 'slug' => 'idlib']);
 
-        makeRecipe(['recipe_city_id' => $damascus->id]);
-        makeRecipe(['recipe_city_id' => $damascus->id]);
-        makeRecipe(['recipe_city_id' => $aleppo->id]);
-        makeRecipe(['recipe_city_id' => $idlib->id, 'status' => Recipe::STATUS_PENDING, 'approved_at' => null]);
+        makePublicTestRecipe(['recipe_city_id' => $damascus->id]);
+        makePublicTestRecipe(['recipe_city_id' => $damascus->id]);
+        makePublicTestRecipe(['recipe_city_id' => $aleppo->id]);
+        makePublicTestRecipe(['recipe_city_id' => $idlib->id, 'status' => Recipe::STATUS_PENDING, 'approved_at' => null]);
 
         $service = app(RecipeCityService::class);
 
@@ -273,9 +273,9 @@ describe('RecipeRandomizerService', function () {
         $garlic = RecipeIngredient::create(['name' => 'ثوم']);
         $onion = RecipeIngredient::create(['name' => 'بصل']);
 
-        $r1 = makeRecipe(['recipe_city_id' => $aleppo->id, 'difficulty' => 'سهلة'], [$garlic], [$tagDefault]);
-        $r2 = makeRecipe(['recipe_city_id' => $hama->id, 'difficulty' => 'صعبة'], [$onion], [$tagOther]);
-        $r3 = makeRecipe(['recipe_city_id' => $aleppo->id, 'difficulty' => 'سهلة'], [$garlic, $onion], [$tagOther]);
+        $r1 = makePublicTestRecipe(['recipe_city_id' => $aleppo->id, 'difficulty' => 'سهلة'], [$garlic], [$tagDefault]);
+        $r2 = makePublicTestRecipe(['recipe_city_id' => $hama->id, 'difficulty' => 'صعبة'], [$onion], [$tagOther]);
+        $r3 = makePublicTestRecipe(['recipe_city_id' => $aleppo->id, 'difficulty' => 'سهلة'], [$garlic, $onion], [$tagOther]);
 
         $randomizer = app(RecipeRandomizerService::class);
 
@@ -316,7 +316,7 @@ describe('RecipeMarkdownService', function () {
         $flour = RecipeIngredient::create(['name' => 'طحين']);
         $water = RecipeIngredient::create(['name' => 'ماء']);
 
-        $approved = makeRecipe([
+        $approved = makePublicTestRecipe([
             'name' => 'حراق أصبعو',
             'description' => 'أكلة دمشقية تقليدية',
             'slug' => 'harraq-esbao',
@@ -334,7 +334,7 @@ describe('RecipeMarkdownService', function () {
             ['ingredient' => $water, 'amount' => '1', 'unit' => 'كوب', 'group' => 'العجينة'],
         ], [$tag]);
 
-        makeRecipe(['name' => 'وصفة غير منشورة', 'slug' => 'draft-secret', 'status' => Recipe::STATUS_DRAFT, 'approved_at' => null]);
+        makePublicTestRecipe(['name' => 'وصفة غير منشورة', 'slug' => 'draft-secret', 'status' => Recipe::STATUS_DRAFT, 'approved_at' => null]);
 
         $service = app(RecipeMarkdownService::class);
         $md = $service->renderRecipe($approved);

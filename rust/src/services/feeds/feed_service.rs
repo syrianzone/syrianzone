@@ -119,10 +119,9 @@ fn parse(source: &str, label: &str, body: &[u8]) -> Option<Value> {
       string(elements(xml, Some(ATOM_NS), "title").next()),
       elements(xml, Some(ATOM_NS), "entry").collect(),
     )
-  } else if let Some(channel) = elements(xml, None, "channel").next() {
-    (string(elements(channel, None, "title").next()), elements(channel, None, "item").collect())
   } else {
-    return None;
+    let channel = elements(xml, None, "channel").next()?;
+    (string(elements(channel, None, "title").next()), elements(channel, None, "item").collect())
   };
   let title = clean(&title);
 

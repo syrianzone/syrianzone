@@ -305,18 +305,13 @@ impl<'a> SyriaClimateService<'a> {
 
     let wind_speed = php::value_to_float(&current["wind_speed_10m"]);
 
-    let aqi_category;
-    let aqi_score;
-    if wind_speed < 5.0 {
-      aqi_category = "Poor (Low dispersion)";
-      aqi_score = 100;
+    let (aqi_category, aqi_score): (&str, i64) = if wind_speed < 5.0 {
+      ("Poor (Low dispersion)", 100)
     } else if wind_speed < 10.0 {
-      aqi_category = "Moderate";
-      aqi_score = 70;
+      ("Moderate", 70)
     } else {
-      aqi_category = "Good (Good dispersion)";
-      aqi_score = 40;
-    }
+      ("Good (Good dispersion)", 40)
+    };
 
     aqi_data.insert("estimated_aqi".to_owned(), json!(aqi_score));
     aqi_data.insert("category".to_owned(), json!(aqi_category));

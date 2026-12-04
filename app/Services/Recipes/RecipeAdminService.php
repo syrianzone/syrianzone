@@ -7,6 +7,8 @@ use App\Exceptions\Recipes\RecipeActionException;
 use App\Models\Recipe;
 use App\Models\RecipeAnonymousAuthor;
 use App\Models\RecipeCity;
+use App\Models\RecipeList;
+use App\Models\RecipeReport;
 use App\Models\RecipeTag;
 use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
@@ -99,6 +101,84 @@ final class RecipeAdminService
             ->withCount(['revisions', 'reports'])
             ->find($recipeId);
 
+        if ($recipe === null) {
+            throw RecipeActionException::notFound('الوصفة المطلوبة غير موجودة.');
+        }
+
+        return $recipe;
+    }
+
+    /**
+     * Summary counts for the `/admin/recipes` moderation shell.
+     *
+     * @return array{
+     *     pending: int,
+     *     needs_reapproval: int,
+     *     approved: int,
+     *     rejected: int,
+     *     draft: int,
+     *     unpublished: int,
+     *     pending_reports: int,
+     *     pending_lists: int
+     * }
+     *
+     * @throws ActionNotAllowed<403>
+     */
+    public function overviewCounts(Actor $actor): array
+    {
+        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+
+        return [
+            'pending' => Recipe::query()->where('status', Recipe::STATUS_PENDING)->count(),
+            'needs_reapproval' => Recipe::query()->needsReapproval()->count(),
+            'approved' => Recipe::query()->where('status', Recipe::STATUS_APPROVED)->count(),
+            'rejected' => Recipe::query()->where('status', Recipe::STATUS_REJECTED)->count(),
+            'draft' => Recipe::query()->where('status', Recipe::STATUS_DRAFT)->count(),
+            'unpublished' => Recipe::query()->where('status', Recipe::STATUS_UNPUBLISHED)->count(),
+            'pending_reports' => RecipeReport::query()->where('status', RecipeReport::STATUS_PENDING)->count(),
+            'pending_lists' => RecipeList::query()->where('status', RecipeList::STATUS_REVIEW)->count(),
+        ];
+    }
+
+    /**
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<404>
+     */
+    public function approveById(Actor $actor, int $recipeId): Recipe
+    {
+        $this->policy->authorize($actor, RecipePolicy::APPROVE);
+
+        return $this->approve($actor, $this->findRecipeOrFail($recipeId));
+    }
+
+    /**
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<404|422>
+     */
+    public function rejectById(Actor $actor, int $recipeId, string $reason): Recipe
+    {
+        $this->policy->authorize($actor, RecipePolicy::APPROVE);
+
+        return $this->reject($actor, $this->findRecipeOrFail($recipeId), $reason);
+    }
+
+    /**
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<404>
+     */
+    public function unpublishById(Actor $actor, int $recipeId): Recipe
+    {
+        $this->policy->authorize($actor, RecipePolicy::APPROVE);
+
+        return $this->unpublish($actor, $this->findRecipeOrFail($recipeId));
+    }
+
+    /**
+     * @throws RecipeActionException<404>
+     */
+    private function findRecipeOrFail(int $recipeId): Recipe
+    {
+        $recipe = Recipe::query()->find($recipeId);
         if ($recipe === null) {
             throw RecipeActionException::notFound('الوصفة المطلوبة غير موجودة.');
         }

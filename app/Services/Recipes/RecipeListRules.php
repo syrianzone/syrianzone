@@ -78,6 +78,19 @@ final class RecipeListRules
     }
 
     /**
+     * Moderate a single list by ID (used by admin MCP tool).
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function adminModerateTool(): array
+    {
+        return [
+            'list_id' => ['required', 'integer', 'min:1'],
+            'action' => ['required', 'string', Rule::in(['approve', 'reject'])],
+        ];
+    }
+
+    /**
      * @return array<string, list<mixed>>
      */
     public static function adminBulk(): array

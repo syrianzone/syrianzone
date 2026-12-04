@@ -306,6 +306,24 @@ final class RecipeListService
     }
 
     /**
+     * Fetch a single list for staff moderation.
+     *
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<404>
+     */
+    public function findForAdmin(Actor $actor, int $listId): RecipeList
+    {
+        $this->recipePolicy->authorize($actor, RecipePolicy::REVIEW);
+
+        $list = RecipeList::query()->with('user')->withCount('recipes')->find($listId);
+        if ($list === null) {
+            throw RecipeActionException::notFound('قائمة الوصفات غير موجودة.');
+        }
+
+        return $list;
+    }
+
+    /**
      * @throws ActionNotAllowed<403>
      * @throws RecipeActionException
      */

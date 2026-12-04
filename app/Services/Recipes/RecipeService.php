@@ -5,7 +5,10 @@ namespace App\Services\Recipes;
 use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Recipes\RecipeActionException;
 use App\Models\Recipe;
+use App\Models\RecipeAnonymousAuthor;
+use App\Models\RecipeCity;
 use App\Models\RecipeRevision;
+use App\Models\RecipeTag;
 use App\Support\Auth\Actor;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -24,7 +27,53 @@ final class RecipeService
         private readonly RecipePolicy $policy,
         private readonly IngredientSyncService $ingredients,
         private readonly RecipeImageService $images,
+        private readonly RecipeSettingsService $settings,
     ) {}
+
+    /**
+     * Look up a recipe by slug if the actor is permitted to view it (approved
+     * recipes for everyone; drafts/pending/rejected/unpublished for the owner
+     * or a staff reviewer).
+     */
+    public function findBySlugForActor(string $slug, ?Actor $actor = null): ?Recipe
+    {
+        $recipe = Recipe::query()
+            ->where('slug', trim($slug))
+            ->with(['city', 'tags', 'user', 'anonymousAuthor', 'ingredients'])
+            ->first();
+
+        if ($recipe === null || ! $this->policy->canView($actor, $recipe)) {
+            return null;
+        }
+
+        return $recipe;
+    }
+
+    /**
+     * Shared options payload for the recipe create/edit forms.
+     *
+     * @return array{
+     *     cities: Collection<int, RecipeCity>,
+     *     tags: Collection<int, RecipeTag>,
+     *     anonymous_authors: Collection<int, RecipeAnonymousAuthor>,
+     *     difficulties: list<string>,
+     *     default_city_id: int|null
+     * }
+     */
+    public function formOptions(?Actor $actor = null): array
+    {
+        $canManageAnon = $actor !== null && ($actor->can(RecipePolicy::EDIT) || $actor->can(RecipePolicy::APPROVE));
+
+        return [
+            'cities' => RecipeCity::query()->orderBy('name')->get(),
+            'tags' => RecipeTag::query()->orderBy('name')->get(),
+            'anonymous_authors' => $canManageAnon
+                ? RecipeAnonymousAuthor::query()->orderBy('name')->get()
+                : new Collection,
+            'difficulties' => Recipe::DIFFICULTIES,
+            'default_city_id' => $this->settings->get()['default_city_id'],
+        ];
+    }
 
     /**
      * Paginated list of recipes owned by the authenticated actor, newest first.

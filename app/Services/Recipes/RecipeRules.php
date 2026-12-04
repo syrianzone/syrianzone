@@ -307,6 +307,58 @@ final class RecipeRules
     }
 
     /**
+     * Lookup a published recipe by slug (used by public MCP tool).
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function publicSlug(): array
+    {
+        return [
+            'slug' => ['required', 'string', 'max:255'],
+        ];
+    }
+
+    /**
+     * Reference a single recipe by ID (used by admin MCP tools).
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function recipeRef(): array
+    {
+        return [
+            'recipe_id' => ['required', 'integer', 'min:1'],
+        ];
+    }
+
+    /**
+     * Reject a recipe by ID with reason (used by admin MCP tool).
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function adminRejectTool(): array
+    {
+        return [
+            'recipe_id' => ['required', 'integer', 'min:1'],
+            'reason' => ['required', 'string', 'min:3', 'max:'.RejectionReason::MAX_LENGTH],
+        ];
+    }
+
+    /**
+     * Resolve/update a report by ID (used by admin MCP tool).
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function adminResolveReportTool(): array
+    {
+        return [
+            'report_id' => ['required', 'integer', 'min:1'],
+            'status' => ['required', 'string', Rule::in(RecipeReport::STATUSES)],
+            'admin_note' => ['nullable', 'string', 'max:2000'],
+            'admin_reply' => ['nullable', 'string', 'max:2000'],
+        ];
+    }
+
+    /**
      * Arabic validation error messages shared across recipe forms and endpoints.
      *
      * @return array<string, string>

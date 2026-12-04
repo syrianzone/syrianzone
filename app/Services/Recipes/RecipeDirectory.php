@@ -3,6 +3,7 @@
 namespace App\Services\Recipes;
 
 use App\Models\Recipe;
+use App\Models\RecipeCity;
 use App\Models\RecipeIngredient;
 use App\Models\RecipeTag;
 use App\Models\User;
@@ -223,6 +224,34 @@ final class RecipeDirectory
             ],
             'recipes' => $paginator,
             'approved_count' => $paginator->total(),
+        ];
+    }
+
+    /**
+     * Public aggregate stats for the recipes hub and about page.
+     *
+     * @return array{recipes_count: int, cities_count: int, tags_count: int, contributors_count: int}
+     */
+    public function stats(): array
+    {
+        $recipesCount = Recipe::approved()->count();
+        $citiesCount = RecipeCity::query()
+            ->whereHas('recipes', fn (Builder $q) => $q->where('status', Recipe::STATUS_APPROVED))
+            ->count();
+        $tagsCount = RecipeTag::query()
+            ->whereHas('recipes', fn (Builder $q) => $q->where('status', Recipe::STATUS_APPROVED))
+            ->count();
+        $contributorsCount = (int) Recipe::approved()
+            ->where('is_anonymous', false)
+            ->whereNotNull('user_id')
+            ->distinct('user_id')
+            ->count('user_id');
+
+        return [
+            'recipes_count' => $recipesCount,
+            'cities_count' => $citiesCount,
+            'tags_count' => $tagsCount,
+            'contributors_count' => $contributorsCount,
         ];
     }
 

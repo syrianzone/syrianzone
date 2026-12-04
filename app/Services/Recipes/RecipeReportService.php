@@ -136,6 +136,24 @@ final class RecipeReportService
     }
 
     /**
+     * Fetch a single report for staff moderation.
+     *
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<404>
+     */
+    public function findForAdmin(Actor $actor, int $reportId): RecipeReport
+    {
+        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+
+        $report = RecipeReport::query()->with(['user', 'recipe', 'recipeList'])->find($reportId);
+        if ($report === null) {
+            throw RecipeActionException::notFound('البلاغ المطلوب غير موجود.');
+        }
+
+        return $report;
+    }
+
+    /**
      * Update a report's status, internal admin note, or public reply.
      *
      * @param  array<string, mixed>  $data

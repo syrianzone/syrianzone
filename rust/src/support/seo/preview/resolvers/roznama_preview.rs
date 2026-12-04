@@ -6,9 +6,6 @@ use crate::support::php;
 use crate::support::seo::og::static_cards;
 use crate::support::seo::pages;
 use crate::support::seo::preview::preview::Preview;
-// TODO(port): calls crate::support::seo::seo_meta::SeoRequest, not ported yet (SeoMeta.php is wave 8; the contract is
-// inertia.md section 6). The manifest puts this file in wave 4, so its compile round fails on this import until the
-// file moves to the wave of seo_meta.rs.
 use crate::support::seo::seo_meta::SeoRequest;
 
 pub async fn resolve(_request: &SeoRequest, path: &str) -> laravel::Result<Option<Preview>> {
@@ -43,7 +40,7 @@ pub async fn resolve(_request: &SeoRequest, path: &str) -> laravel::Result<Optio
 
 // PORT STATUS
 //   source:     app/Support/Seo/Preview/Resolvers/RoznamaPreview.php (38 lines)
-//   confidence: medium
-//   todos:      1
-//   notes:      module with the resolver contract of inertia.md section 6; SeoRequest lives in seo_meta.rs (wave 8) and has no compiled signature yet, so this file compiles only in the round of seo_meta.rs (confidence medium until then); now()->timezone($tz)->format('Y') is php::date_format(&laravel::now().in_tz(&tz)?, "Y") as in http/handlers/prayer.rs; pages::r#type, schema and parent return laravel::Result; the em dash is \u{2014} (php-to-rust.md section 6)
+//   confidence: high
+//   todos:      0
+//   notes:      module with the resolver contract of inertia.md section 6; SeoRequest is in seo_meta.rs of wave 8, the same wave as this file, and the request is unused as in PHP; now()->timezone($tz)->format('Y') is php::date_format(&laravel::now().in_tz(&tz)?, "Y") as in http/handlers/prayer.rs; pages::r#type, schema and parent return laravel::Result; the em dash is \u{2014} (php-to-rust.md section 6)
 //   review:     2 fixed, 0 rejected

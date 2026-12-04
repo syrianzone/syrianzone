@@ -2,3 +2,4 @@
 pub mod og;
 pub mod pages;
 pub mod preview;
+pub mod seo_meta;

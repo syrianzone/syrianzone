@@ -132,11 +132,20 @@ struct HouseFeatureTests {
     #expect(store.state.filters == HouseArchive.Filters(sex: "أنثى"))
     #expect(store.state.loading == .loading)
     await store.receive(\.loaded)
+    await store.receive(\.arranged)
     #expect(store.state.rows.map(\.name) == ["أ", "ب"])
+    #expect(store.state.shown.map(\.name) == ["ب"])
     #expect(store.state.loading == .idle)
 
     await store.send(.binding(.set(\.ascending, false)))
+    await store.receive(\.arranged)
     #expect(store.state.rows.map(\.name) == ["ب", "أ"])
+
+    // The search runs in the same effect as the sort, not in the view: أ is
+    // not a woman, so nothing shows.
+    await store.send(.binding(.set(\.query, "أ")))
+    await store.receive(\.arranged)
+    #expect(store.state.shown.isEmpty)
   }
 
   @Test

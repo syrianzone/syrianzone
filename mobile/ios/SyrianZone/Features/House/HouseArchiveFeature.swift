@@ -19,9 +19,13 @@ struct HouseArchiveFeature: Sendable {
     var mode: HouseArchiveMode = .voters
     var province = HouseArchive.defaultProvince
     var table = HouseArchiveTable()
-    /// The table's rows in the chosen order. Sorted once per answer or
-    /// choice: a sheet can hold thousands of rows.
+    /// The table's rows in the chosen order, and those of them that match
+    /// the search and the filters. A sheet can hold thousands of rows, so
+    /// both are made off the main actor (`arrange`).
     var rows: [HouseArchiveRow] = []
+    var shown: [HouseArchiveRow] = []
+    /// The table or the order changed, and `rows` is not sorted for it yet.
+    var sortPending = false
     var loading: LoadingState = .idle
     var query = ""
     var filters = HouseArchive.Filters()
@@ -40,13 +44,17 @@ struct HouseArchiveFeature: Sendable {
     case task
     case retryTapped
     case loaded(HouseArchiveTable)
+    case arranged(rows: [HouseArchiveRow], shown: [HouseArchiveRow])
     case failed
     case modeSelected(HouseArchiveMode)
     case provinceSelected(String)
     case resetTapped
   }
 
-  private enum CancelID { case load }
+  private enum CancelID {
+    case load
+    case arrange
+  }
 
   // MARK: - Logic
 
@@ -55,23 +63,27 @@ struct HouseArchiveFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .binding(\.sortColumn), .binding(\.ascending):
-        state.rows = HouseArchive.sorted(state.table.rows, by: state.sortColumn, ascending: state.ascending)
-        return .none
+        return arrange(&state, sort: true)
 
       case .binding:
-        return .none
+        return arrange(&state)
 
       case .task:
-        guard state.table.rows.isEmpty, state.loading != .loading else { return .none }
+        guard state.rows.isEmpty, state.loading != .loading else { return .none }
         return load(&state)
 
       case .retryTapped:
         return load(&state, force: true)
 
       case .loaded(let table):
-        state.loading = .idle
         state.table = table
-        state.rows = HouseArchive.sorted(table.rows, by: state.sortColumn, ascending: state.ascending)
+        return arrange(&state, sort: true)
+
+      case .arranged(let rows, let shown):
+        state.loading = .idle
+        state.rows = rows
+        state.shown = shown
+        state.sortPending = false
         return .none
 
       case .failed:
@@ -95,7 +107,7 @@ struct HouseArchiveFeature: Sendable {
       case .resetTapped:
         state.query = ""
         state.filters = HouseArchive.Filters()
-        guard state.mode == .voters, state.province != HouseArchive.defaultProvince else { return .none }
+        guard state.mode == .voters, state.province != HouseArchive.defaultProvince else { return arrange(&state) }
         state.province = HouseArchive.defaultProvince
         return reload(&state)
       }
@@ -106,7 +118,22 @@ struct HouseArchiveFeature: Sendable {
   private func reload(_ state: inout State) -> Effect<Action> {
     state.table = HouseArchiveTable()
     state.rows = []
-    return load(&state)
+    state.shown = []
+    return .merge(.cancel(id: CancelID.arrange), load(&state))
+  }
+
+  /// Sorts the table when its order is not made yet, then searches and
+  /// filters it, off the main actor. A newer call cancels an older one, and
+  /// a sort still pending is made by the newer call.
+  private func arrange(_ state: inout State, sort: Bool = false) -> Effect<Action> {
+    state.sortPending = state.sortPending || sort
+    let order = state.sortPending ? (column: state.sortColumn, ascending: state.ascending) : nil
+    let (table, rows, mode, query, filters) = (state.table.rows, state.rows, state.mode, state.query, state.filters)
+    return .run { send in
+      let sorted = order.map { HouseArchive.sorted(table, by: $0.column, ascending: $0.ascending) } ?? rows
+      await send(.arranged(rows: sorted, shown: HouseArchive.matching(sorted, mode: mode, query: query, filters: filters)))
+    }
+    .cancellable(id: CancelID.arrange, cancelInFlight: true)
   }
 
   private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
@@ -159,7 +186,7 @@ struct HouseArchiveView: View {
   @Bindable var store: StoreOf<HouseArchiveFeature>
 
   var body: some View {
-    let shown = HouseArchive.matching(store.rows, mode: store.mode, query: store.query, filters: store.filters)
+    let shown = store.shown
     let columns = HouseArchive.columns(store.table, shown: shown)
     LoadingContainer(state: store.loading, isEmpty: store.rows.isEmpty) {
       store.send(.retryTapped)

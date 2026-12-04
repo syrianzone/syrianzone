@@ -113,6 +113,11 @@ struct ContributorBoard: Equatable, Sendable {
     orders[period] ?? []
   }
 
+  /// A contributor's row. Nil when the file does not have them.
+  func standing(_ username: String) -> ContributorStanding? {
+    orders[.total]?.first { $0.username == username }
+  }
+
   /// The place of a contributor in each period, counted from 1.
   func places(of username: String) -> [ContributorPeriod: Int] {
     placesByUsername[username] ?? [:]

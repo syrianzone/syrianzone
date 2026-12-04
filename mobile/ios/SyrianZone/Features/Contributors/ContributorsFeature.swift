@@ -56,6 +56,7 @@ struct ContributorsFeature: Sendable {
       case .loaded(let standings):
         state.board = ContributorBoard(standings)
         state.loading = .idle
+        Shared(.contributorsBoard).withLock { $0 = state.board }
         return .none
 
       case .failed:
@@ -128,8 +129,7 @@ struct ContributorsView: View {
   }
 
   private func row(place: Int, _ standing: ContributorStanding, _ period: ContributorPeriod) -> some View {
-    let detail = ContributorDetailFeature.State(contributor: standing, places: store.board.places(of: standing.username))
-    return RouteLink(state: .contributor(detail)) {
+    RouteLink(state: .contributor(ContributorDetailFeature.State(username: standing.username))) {
       ContributorRow(place: place, standing: standing, period: period)
     }
   }

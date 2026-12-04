@@ -10,9 +10,22 @@ struct ContributorDetailFeature: Sendable {
 
   @ObservableState
   struct State: Equatable {
-    let contributor: ContributorStanding
-    /// From the list, which has the whole board: nothing to load.
-    let places: [ContributorPeriod: Int]
+    let username: String
+    /// The board the list shows: nothing to load, and the page beside the
+    /// list on a wide window follows each refresh of it.
+    @Shared(.contributorsBoard) var board
+
+    init(username: String) {
+      self.username = username
+    }
+
+    var standing: ContributorStanding? {
+      board.standing(username)
+    }
+
+    var places: [ContributorPeriod: Int] {
+      board.places(of: username)
+    }
   }
 
   // MARK: - Action
@@ -33,7 +46,22 @@ struct ContributorDetailView: View {
   @Environment(\.openURL) private var openURL
 
   var body: some View {
-    let contributor = store.contributor
+    Group {
+      if let contributor = store.standing {
+        page(contributor)
+      } else {
+        ContentUnavailableView(
+          "لم يعد هذا المساهم في القائمة",
+          systemImage: "person.crop.circle.badge.questionmark",
+          description: Text("لا يذكره ملف المساهمين بعد تحديثه.")
+        )
+      }
+    }
+    .navigationTitle(store.username)
+    .navigationBarTitleDisplayMode(.inline)
+  }
+
+  private func page(_ contributor: ContributorStanding) -> some View {
     List {
       Section {
         VStack(spacing: 12) {
@@ -70,7 +98,12 @@ struct ContributorDetailView: View {
         }
       }
     }
-    .navigationTitle(contributor.username)
-    .navigationBarTitleDisplayMode(.inline)
+  }
+}
+
+extension SharedKey where Self == InMemoryKey<ContributorBoard>.Default {
+  /// The board the contributors list shows last.
+  static var contributorsBoard: Self {
+    Self[.inMemory("contributors-board"), default: ContributorBoard()]
   }
 }

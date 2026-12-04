@@ -54,7 +54,7 @@ struct SyIdLogoPage: View {
           Text(variant.descriptionAr).font(.subheadline).foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
-        .id("variant-\(variant.id)")
+        .id(variant.id == logo.variants.first?.id ? "variants" : "variant-\(variant.id)")
         ForEach(variant.downloads) { file in
           SyIdLinkRow(file)
         }
@@ -69,8 +69,8 @@ struct SyIdLogoPage: View {
       }
     }
 
-    SourcedSection(title: "دلالات الشعار ورمزية العقاب الذهبي", items: logo.symbolism)
-    SourcedSection(title: "ضوابط الاستخدام الرسمي للشعار", items: logo.usageRules)
+    SourcedSection(title: "دلالات الشعار ورمزية العقاب الذهبي", items: logo.symbolism, anchor: "symbolism")
+    SourcedSection(title: "ضوابط الاستخدام الرسمي للشعار", items: logo.usageRules, anchor: "usage-rules")
 
     Section {
       SyIdPageRow(
@@ -78,6 +78,7 @@ struct SyIdLogoPage: View {
         title: "علم سوريا الجديد: الصور والنسب والنسخ",
         detail: "نسخ إيموجي العلم 🇸🇾 وتحميل ملفات SVG وPNG 4K والنسب الهندسية والخلفيات."
       )
+      .id("related")
       SyIdPageRow(
         page: .identity,
         title: "دليل الهوية البصرية السورية الشامل",
@@ -94,6 +95,8 @@ struct SyIdLogoPage: View {
 private struct SourcedSection: View {
   let title: String
   let items: [SyIdData.SourcedItem]
+  /// Names the first statement, so a link opens the page on this part.
+  let anchor: String
 
   var body: some View {
     Section(title) {
@@ -113,6 +116,7 @@ private struct SourcedSection: View {
           }
         }
         .padding(.top, 4)
+        .id(item.id == items.first?.id ? anchor : "\(anchor)-\(item.id)")
       }
     }
   }
@@ -183,6 +187,7 @@ struct SyIdFlagPage: View {
     Section {
       ForEach(flag.downloads) { file in
         SyIdLinkRow(file)
+          .id(file.id == flag.downloads.first?.id ? "downloads" : "download-\(file.id)")
       }
     } header: {
       Text("تحميل علم سوريا بجميع الصيغ والأحجام")
@@ -228,7 +233,7 @@ struct SyIdFlagPage: View {
           FormatsLine(text: "\(Int(wallpaper.width)) × \(Int(wallpaper.height)) px · PNG 4K · SVG")
         }
         .padding(.vertical, 4)
-        .id("wallpaper-\(wallpaper.id)")
+        .id(wallpaper.id == flag.wallpapers.first?.id ? "wallpapers" : "wallpaper-\(wallpaper.id)")
         ForEach(wallpaper.downloads) { file in
           SyIdLinkRow(file)
         }
@@ -252,6 +257,7 @@ struct SyIdFlagPage: View {
           title: "شعار الجمهورية العربية السورية الجديد (العقاب الذهبي)",
           detail: "تحميل الشعار بصيغ SVG وPNG بدقة 4K وPDF بالنسخ الذهبية والأحادية مع دلالاته الرسمية."
         )
+        .id("related")
         SyIdPageRow(
           page: .identity,
           title: "دليل الهوية البصرية السورية الشامل",

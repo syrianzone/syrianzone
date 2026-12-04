@@ -220,6 +220,7 @@ struct SyIdQuestions: View {
         } label: {
           Text(question.questionAr).font(.body.weight(.medium))
         }
+        .id(question.id == questions.first?.id ? "faq" : "question-\(question.id)")
       }
     }
   }

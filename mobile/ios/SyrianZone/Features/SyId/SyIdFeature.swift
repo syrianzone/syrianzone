@@ -17,6 +17,31 @@ struct SyIdFeature: Sendable {
     var anchor: String?
   }
 
+  /// The row a link's fragment opens. The website's links carry its heading
+  /// ids (`/syid/flag#flag-colors-heading`); the app's own (`#fonts`) and the
+  /// headings at the top of a page pass through, and an id with no row opens
+  /// the top.
+  static func anchor(for fragment: String) -> String {
+    websiteAnchors[fragment] ?? fragment
+  }
+
+  private static let websiteAnchors = [
+    "syid-civil-id-callout-heading": "civil-id",
+    "syid-faq-heading": "faq",
+    "variants-heading": "variants",
+    "symbolism-heading": "symbolism",
+    "usage-rules-heading": "usage-rules",
+    "related-syid-heading": "related",
+    "flag-copy-status": "emoji",
+    "flag-downloads-heading": "downloads",
+    "flag-proportions-heading": "proportions",
+    "flag-colors-heading": "colors",
+    "wallpapers-heading": "wallpapers",
+    "flag-guide-heading": "guide",
+    "flag-faq-heading": "faq",
+    "flag-related-heading": "related"
+  ]
+
   /// The section's pages, by what follows `/syid/` in their paths.
   enum Page: String, Sendable {
     case identity = ""
@@ -115,6 +140,7 @@ private struct IdentityPage: View {
     // Many people looking for «هوية» want the identity card, not this page.
     Section {
       SyIdLinkRow(title: "تطبيق الشؤون المدنية الرسمي لحجز المواعيد والوثائق", systemImage: "chevron.forward", url: Site.url("/govapps/civic"))
+        .id("civil-id")
       SyIdLinkRow(title: "متابعة موعد إطلاق البطاقة الشخصية الجديدة", systemImage: "chevron.forward", url: Site.url("/promises/40"))
     } header: {
       Text("تبحث عن البطاقة الشخصية (الهوية المدنية) أو خدمات السجل المدني؟")

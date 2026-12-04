@@ -135,7 +135,7 @@ extension Route.State {
       // `/syid/logo` and `/syid/flag` are pages; anything else under it is a
       // file. `#fonts` opens the page on that part.
       guard parts.count <= 2, let page = SyIdFeature.Page(rawValue: parts.dropFirst().first ?? "") else { return nil }
-      self = .syId(SyIdFeature.State(page: page, anchor: url.fragment))
+      self = .syId(SyIdFeature.State(page: page, anchor: url.fragment.map(SyIdFeature.anchor(for:))))
     case "atlas", "population":
       self = .atlas(AtlasFeature.State())
     case "crossings":

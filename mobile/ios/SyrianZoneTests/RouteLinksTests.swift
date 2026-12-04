@@ -63,7 +63,13 @@ struct RouteLinksTests {
     "privacy",
     "terms",
     "stats",
-    "board"
+    "board",
+    "syid",
+    "syid#fonts",
+    "syid/logo",
+    "syid/logo#symbolism-heading",
+    "syid/flag",
+    "syid/flag#flag-colors-heading"
   ]
 
   /// Which screen each path opens. A new path adds a row here too.
@@ -129,7 +135,13 @@ struct RouteLinksTests {
       ("privacy", .document(DocumentFeature.State(page: .privacy))),
       ("terms", .document(DocumentFeature.State(page: .terms))),
       ("stats", .document(DocumentFeature.State(page: .stats))),
-      ("board", .board(BoardFeature.State()))
+      ("board", .board(BoardFeature.State())),
+      ("syid", .syId(SyIdFeature.State())),
+      ("syid#fonts", .syId(SyIdFeature.State(anchor: "fonts"))),
+      ("syid/logo", .syId(SyIdFeature.State(page: .logo))),
+      ("syid/logo#symbolism-heading", .syId(SyIdFeature.State(page: .logo, anchor: "symbolism"))),
+      ("syid/flag", .syId(SyIdFeature.State(page: .flag))),
+      ("syid/flag#flag-colors-heading", .syId(SyIdFeature.State(page: .flag, anchor: "colors")))
     ]
     #expect(expected.map(\.0).sorted() == Self.paths.sorted())
     for (path, state) in expected {

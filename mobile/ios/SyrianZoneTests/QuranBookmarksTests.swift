@@ -47,6 +47,14 @@ struct QuranBookmarksTests {
   }
 
   @Test
+  func anOlderSyncKeepsWhatItDidAndLeavesTheList() {
+    // A newer sync saved 2:255; an older one read the account before that.
+    var bookmarks = QuranBookmarks(saved: [kursi, yasin], synced: [kursi.id], pendingRemovals: [kahf.id])
+    bookmarks.merge(account: [], uploaded: [yasin.id], confirmed: [kahf.id], isNewest: false)
+    #expect(bookmarks == QuranBookmarks(saved: [kursi, yasin], synced: [kursi.id, yasin.id]))
+  }
+
+  @Test
   func anUploadThatFailedIsTriedAgain() {
     var bookmarks = QuranBookmarks(saved: [yasin])
     bookmarks.merge(account: [], uploaded: [], confirmed: [])

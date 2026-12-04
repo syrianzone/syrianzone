@@ -1,6 +1,14 @@
 import ComposableArchitecture
 import SwiftUI
 
+extension SharedKey where Self == InMemoryKey<Int>.Default {
+  /// The bookmark syncs started in this run of the app, in any reader
+  /// window. Only the newest one's answer may change the list.
+  static var quranSyncs: Self {
+    Self[.inMemory("quranSyncs"), default: 0]
+  }
+}
+
 extension SharedKey where Self == AppStorageKey<Int>.Default {
   /// The mushaf page the reader was last on.
   static var quranPage: Self {
@@ -30,6 +38,7 @@ struct QuranFeature: Sendable {
     @Shared(.quranPage) var lastPage
     @Shared(.quranTextSize) var textSize
     @Shared(.quranBookmarks) var bookmarks
+    @Shared(.quranSyncs) var syncs
     @Shared(.account) var account
     var page = 1
     /// The ayah marked on its page: the one tapped, or the one a jump or a
@@ -60,8 +69,8 @@ struct QuranFeature: Sendable {
     case binding(BindingAction<State>)
     case task
     /// A sync ended: the account's list as it was read, the bookmarks it
-    /// then took and the removals it then made.
-    case bookmarksSynced(account: [QuranBookmark], uploaded: [AyahID], confirmed: [AyahID])
+    /// then took, the removals it then made, and its number in `syncs`.
+    case bookmarksSynced(account: [QuranBookmark], uploaded: [AyahID], confirmed: [AyahID], sync: Int)
     /// The server refused the session: signed out, as in `AccountFeature`.
     case sessionEnded
     /// The pager came to rest on a page, or a button asked for one.
@@ -89,10 +98,13 @@ struct QuranFeature: Sendable {
         return .none
 
       case .task:
+        // A link's page is where the reader is now, read or not.
+        state.$lastPage.withLock { $0 = state.page }
         return sync(&state)
 
-      case .bookmarksSynced(let account, let uploaded, let confirmed):
-        state.$bookmarks.withLock { $0.merge(account: account, uploaded: uploaded, confirmed: confirmed) }
+      case .bookmarksSynced(let account, let uploaded, let confirmed, let sync):
+        let isNewest = sync == state.syncs
+        state.$bookmarks.withLock { $0.merge(account: account, uploaded: uploaded, confirmed: confirmed, isNewest: isNewest) }
         return .none
 
       case .sessionEnded:
@@ -149,6 +161,7 @@ struct QuranFeature: Sendable {
     guard let user = state.account else { return .none }
     // Before any request: another account gets nothing of the last one's.
     state.$bookmarks.withLock { $0.adopt(owner: user.id) }
+    let number = state.$syncs.withLock { $0 += 1; return $0 }
     return .run { [quranClient, bookmarks = state.bookmarks] send in
       let account = try await quranClient.bookmarks()
       var confirmed: [AyahID] = []
@@ -160,7 +173,7 @@ struct QuranFeature: Sendable {
       for bookmark in bookmarks.missing(from: account).reversed() where await (try? quranClient.save(bookmark)) != nil {
         uploaded.append(bookmark.id)
       }
-      await send(.bookmarksSynced(account: account, uploaded: uploaded, confirmed: confirmed))
+      await send(.bookmarksSynced(account: account, uploaded: uploaded, confirmed: confirmed, sync: number))
     } catch: { error, send in
       // The device's copy stands. The next visit tries again.
       if error as? AccountError == .signedOut {

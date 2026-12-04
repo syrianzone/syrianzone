@@ -68,14 +68,14 @@ struct QuranFeatureTests {
   }
 
   /// A reader over what the device holds, with Salma signed in.
-  func reader(_ device: QuranBookmarks, _ account: Account) -> TestStoreOf<QuranFeature> {
+  func reader(_ device: QuranBookmarks, _ account: Account, place: Mushaf.Place? = nil) -> TestStoreOf<QuranFeature> {
     let store: TestStoreOf<QuranFeature> = withDependencies {
       // Storage of its own: what another suite keeps does not reach these tests.
       $0.defaultFileStorage = .inMemory
     } operation: {
       Shared(.quranBookmarks).withLock { $0 = device }
       Shared(.account).withLock { $0 = Self.salma }
-      return TestStore(initialState: QuranFeature.State()) {
+      return TestStore(initialState: QuranFeature.State(place: place)) {
         QuranFeature()
       } withDependencies: {
         $0.quranClient = account.client
@@ -83,6 +83,37 @@ struct QuranFeatureTests {
     }
     store.exhaustivity = .off
     return store
+  }
+
+  // MARK: - Two windows and a link
+
+  @Test
+  func anOlderSyncsAnswerDoesNotUndoWhatANewerSyncSaved() async {
+    let account = Account()
+    let store = reader(QuranBookmarks(), account)
+
+    // This window's sync reads the account while it is still empty.
+    await store.send(.task)
+    // Meanwhile another window saves 2:255, and its own sync ends first.
+    store.state.$syncs.withLock { $0 += 1 }
+    store.state.$bookmarks.withLock { $0 = QuranBookmarks(saved: [Self.kursi], owner: Self.salma.id, synced: [Self.kursi.id]) }
+
+    await account.answer([])
+    await store.receive(\.bookmarksSynced)
+    await store.finish()
+    #expect(store.state.bookmarks.saved == [Self.kursi])
+  }
+
+  @Test
+  func aLinkedPageIsWhereTheReaderOpensNextTime() async {
+    let account = Account()
+    let store = reader(QuranBookmarks(), account, place: Mushaf.Place(page: 106))
+
+    await account.answer([])
+    await store.send(.task)
+    await store.receive(\.bookmarksSynced)
+    await store.finish()
+    #expect(store.state.lastPage == 106)
   }
 
   // MARK: - What a sync sends (B)

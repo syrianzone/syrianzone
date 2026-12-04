@@ -68,9 +68,15 @@ struct QuranBookmarks: Codable, Equatable, Sendable {
   /// Takes in a sync: the account's list as it was read, the bookmarks the
   /// account then took (`uploaded`) and the removals it then made
   /// (`confirmed`). The list follows the account's order, under what was
-  /// added here.
-  mutating func merge(account: [QuranBookmark], uploaded: [AyahID], confirmed: [AyahID]) {
+  /// added here. A sync that is not the newest (another window started one
+  /// since) read the account before that one changed it: it keeps what it
+  /// did and leaves the list as it is.
+  mutating func merge(account: [QuranBookmark], uploaded: [AyahID], confirmed: [AyahID], isNewest: Bool = true) {
     pendingRemovals.removeAll(where: confirmed.contains)
+    guard isNewest else {
+      synced += uploaded.filter { id in contains(id) && !synced.contains(id) }
+      return
+    }
     let kept = account.filter { !confirmed.contains($0.id) && !pendingRemovals.contains($0.id) }
     let rest = saved.filter { bookmark in !kept.contains { $0.id == bookmark.id } }
     let added = rest.filter { !synced.contains($0.id) }

@@ -175,6 +175,7 @@ struct TopicCard: View {
   let isExpanded: Bool
   let isEditable: Bool
   let send: (PrioritiesFeature.Action) -> Void
+  @ScaledMetric(relativeTo: .title2) private var tile: CGFloat = 46
 
   var body: some View {
     VStack(alignment: .leading, spacing: 14) {
@@ -184,11 +185,11 @@ struct TopicCard: View {
         HStack(spacing: 12) {
           Text(topic.emoji)
             .font(.title2)
-            .frame(width: 46, height: 46)
+            .frame(width: tile, height: tile)
             .background(topic.color.opacity(0.16), in: RoundedRectangle(cornerRadius: 13))
           VStack(alignment: .leading, spacing: 2) {
             Text(topic.shortName).font(.headline)
-            Text(topic.name).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text(topic.name).font(.caption).foregroundStyle(.secondary)
           }
           Spacer(minLength: 4)
           Text("\(points)")
@@ -267,14 +268,17 @@ struct StepButton: View {
   let systemImage: String
   let color: Color
   let action: () -> Void
+  @ScaledMetric private var size: CGFloat = 36
 
   var body: some View {
     Button(action: action) {
       Image(systemName: systemImage)
         .font(.body.weight(.bold))
-        .frame(width: 36, height: 36)
+        .frame(width: size, height: size)
         .background(color.opacity(0.14), in: Circle())
         .foregroundStyle(color)
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(.rect)
     }
     .buttonStyle(.plain)
     // Holding a stepper keeps counting.

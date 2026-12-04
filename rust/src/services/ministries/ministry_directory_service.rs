@@ -288,8 +288,8 @@ pub fn ministry_links_for_official(official: &GovtOfficial) -> laravel::Result<V
     }
   }
 
-  // Both sorts are stable: `usort` since PHP 8.0, and `sort_by`.
-  links.sort_by(|a, b| b.is_current.cmp(&a.is_current));
+  // Both sorts are stable: `usort` since PHP 8.0, and `sort_by_key`.
+  links.sort_by_key(|a| std::cmp::Reverse(a.is_current));
 
   Ok(links)
 }

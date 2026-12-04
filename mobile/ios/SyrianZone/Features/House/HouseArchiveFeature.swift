@@ -393,8 +393,13 @@ private struct HouseArchiveStats: View {
 
   private func tile(_ title: String, _ value: Int, share: String?) -> some View {
     VStack(spacing: 2) {
+      // A number shrinks before it splits across lines at large text sizes.
       Text(title).font(.caption).foregroundStyle(.secondary)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
       Text("\(value)").font(.system(.title3, design: .rounded).bold().monospacedDigit())
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
       if let share {
         Text("\(share)%").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
       }

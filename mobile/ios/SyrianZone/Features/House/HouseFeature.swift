@@ -228,8 +228,13 @@ private struct HouseHeadline: View {
 
   private func stat(_ title: String, _ value: Int) -> some View {
     VStack(spacing: 2) {
+      // A number shrinks before it splits across lines at large text sizes.
       Text("\(value)").font(.system(.title2, design: .rounded).bold().monospacedDigit())
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
       Text(title).font(.caption).foregroundStyle(.secondary)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
     }
     .frame(maxWidth: .infinity)
     .accessibilityElement(children: .combine)

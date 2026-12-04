@@ -377,6 +377,14 @@ struct TransitStudioFeature: Sendable {
       state.submissions = nil
       return openDraft(&state, TransitStudioDraft(StudioPayload(draft)))
 
+    case .submissions(.presented(.delegate(.withdrawn(let id)))):
+      // The server deleted the draft: the next send files a new one.
+      if state.draft.editingDraftID == id {
+        state.draft.editingDraftID = nil
+        state.submitted = nil
+      }
+      return .none
+
     case .submissions(.presented(.delegate(.signedOut))):
       state.submissions = nil
       state.$account.withLock { $0 = nil }

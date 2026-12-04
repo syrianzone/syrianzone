@@ -52,6 +52,7 @@ struct TransitSubmissionsFeature: Sendable {
 
     enum Delegate: Equatable {
       case open(StudioRouteDraft)
+      case withdrawn(Int)
       case signedOut
     }
   }
@@ -110,7 +111,7 @@ struct TransitSubmissionsFeature: Sendable {
       case .withdrawn(let id):
         state.withdrawing = nil
         state.drafts.removeAll { $0.id == id }
-        return .none
+        return .send(.delegate(.withdrawn(id)))
 
       case .withdrawFailed(let failure):
         state.withdrawing = nil

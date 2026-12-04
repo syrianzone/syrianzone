@@ -397,4 +397,28 @@ struct TransitStudioFeatureTests {
     #expect(store.state.draft.cityID == "aleppo")
     #expect(store.state.draft.line.isEmpty)
   }
+
+  /// A withdrawn draft is deleted on the server. When it is the one open in
+  /// the studio, the next send files a new draft instead of updating it.
+  @Test
+  @MainActor
+  func withdrawingTheOpenDraftMakesTheNextSendANewOne() async {
+    var state = readyState()
+    state.draft.editingDraftID = 42
+    state.submitted = TransitStudioFeature.Submitted(id: 42, wasEdit: false)
+    state.submissions = TransitSubmissionsFeature.State(cities: [], studioDraft: state.draft)
+    let store = TestStore(initialState: state) {
+      TransitStudioFeature()
+    } withDependencies: {
+      $0.transitStudioClient.storeDraft = { _, _ in }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.submissions(.presented(.withdrawn(42))))
+    await store.finish()
+    await store.skipReceivedActions(strict: false)
+    #expect(store.state.draft.editingDraftID == nil)
+    #expect(store.state.submitted == nil)
+    #expect(store.state.draft.nameAr == "خط المزة")
+  }
 }

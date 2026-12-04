@@ -196,7 +196,8 @@ private struct HomeStrip: View {
         Label {
           Text("\(weather.temp)°").fontWeight(.semibold).monospacedDigit().foregroundStyle(.primary)
         } icon: {
-          Image(systemName: WeatherSymbols.current(weather.icon)).symbolRenderingMode(.multicolor)
+          // A multicolour cloud is white, and the light background hides it.
+          Image(systemName: WeatherSymbols.current(weather.icon))
         }
         .labelStyle(.titleAndIcon)
         .accessibilityElement(children: .ignore)

@@ -6,8 +6,8 @@ use std::sync::LazyLock;
 use regex::Regex;
 use serde_json::{Map, Value, json};
 
-// TODO(port): `filter_validate_url` is a private fn of ministry_directory_service.rs, the only port of PHP
-// `filter_var($url, FILTER_VALIDATE_URL)`. It must be `pub`, or move to `support::php`, before this file compiles.
+// PORT NOTE: `filter_validate_url` of ministry_directory_service.rs is the only port of PHP
+// `filter_var($url, FILTER_VALIDATE_URL)`.
 use crate::services::ministries::ministry_directory_service::filter_validate_url;
 use crate::support::house_members::{self, HouseMember};
 use crate::support::php;
@@ -190,6 +190,6 @@ fn array_unique(mut list: Vec<String>) -> Vec<String> {
 // PORT STATUS
 //   source:     app/Support/Seo/Preview/Resolvers/HouseMemberPreview.php (134 lines)
 //   confidence: medium
-//   todos:      1
-//   notes:      module with the resolver and card source contract of inertia.md section 6 (card_type, fallback_card, async resolve and card); house_members::find gives a &'static HouseMember, so the PHP `?? ''` reads are plain field reads; filter_validate_url is private in ministry_directory_service.rs and must become pub or move to support::php in the same compile round (TODO, E0603 until then; this unit cannot edit that file); SeoRequest comes from seo_meta.rs of the same wave; the em dashes are \u{2014}; the Schema.org node is a json! map filtered with Map::retain (serde_json, not verified.md)
+//   todos:      0
+//   notes:      module with the resolver and card source contract of inertia.md section 6 (card_type, fallback_card, async resolve and card); house_members::find gives a &'static HouseMember, so the PHP `?? ''` reads are plain field reads; filter_validate_url is the pub fn of ministry_directory_service.rs (made pub in the compile round, E0603 before); SeoRequest comes from seo_meta.rs of the same wave; the em dashes are \u{2014}; the Schema.org node is a json! map filtered with Map::retain (serde_json, not verified.md)
 //   review:     2 fixed, 0 rejected

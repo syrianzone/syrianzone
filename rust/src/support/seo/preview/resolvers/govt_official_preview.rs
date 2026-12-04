@@ -12,8 +12,8 @@ use crate::models::govt_official::GovtOfficial;
 use crate::models::govt_tenure::GovtTenure;
 use crate::models::promise_speaker::PromiseSpeaker;
 use crate::services::govt_cvs::govt_cv_vocabulary;
-// TODO(port): `filter_validate_url` is a private fn of ministry_directory_service.rs, the only port of PHP
-// `filter_var($url, FILTER_VALIDATE_URL)`. It must be `pub`, or move to `support::php`, before this file compiles.
+// PORT NOTE: `filter_validate_url` of ministry_directory_service.rs is the only port of PHP
+// `filter_var($url, FILTER_VALIDATE_URL)`.
 use crate::services::ministries::ministry_directory_service::filter_validate_url;
 use crate::support::php;
 use crate::support::seo::og::record_card::RecordCard;
@@ -467,6 +467,6 @@ fn array_unique(mut list: Vec<String>) -> Vec<String> {
 // PORT STATUS
 //   source:     app/Support/Seo/Preview/Resolvers/GovtOfficialPreview.php (305 lines)
 //   confidence: medium
-//   todos:      3
-//   notes:      module with the resolver and card source contract of inertia.md section 6, plus pub fn states(); seo_meta::remembered::<GovtOfficial>(request, "govtcv") and SeoRequest come from seo_meta.rs of the same wave; find loads the speaker's nested relations too, and resolve calls official.load_missing(..) for a remembered official, because resolved_portrait and resolved_socials panic on an unloaded relation where PHP lazy-loaded (PERF(port) at both; both eager forms carry a TODO: mixed tuple, .query(..).with(..), load_missing on one model with a 5-element tuple, so the compile round must check them); `use laravel::model::Relation` is needed: .query and .with of a relation function are methods of that trait (database/src/model/relation.rs:121 to 151), the form of place_preview.rs and promise_preview.rs; filter_validate_url is private in ministry_directory_service.rs and must become pub or move to support::php in the same compile round (TODO, E0603 until then); the three patterns with `\s` add U+180E to match PCRE2, as arabic.rs does; describe returns laravel::Result because the vocabulary readers do; the long dashes of the pattern are \x{2014}\x{2013}; the Schema.org node and the card model are json! maps filtered with Map::retain (serde_json)
+//   todos:      2
+//   notes:      module with the resolver and card source contract of inertia.md section 6, plus pub fn states(); seo_meta::remembered::<GovtOfficial>(request, "govtcv") and SeoRequest come from seo_meta.rs of the same wave; find loads the speaker's nested relations too, and resolve calls official.load_missing(..) for a remembered official, because resolved_portrait and resolved_socials panic on an unloaded relation where PHP lazy-loaded (PERF(port) at both; both eager forms carry a TODO: mixed tuple, .query(..).with(..), load_missing on one model with a 5-element tuple, so the compile round must check them); `use laravel::model::Relation` is needed: .query and .with of a relation function are methods of that trait (database/src/model/relation.rs:121 to 151), the form of place_preview.rs and promise_preview.rs; filter_validate_url is the pub fn of ministry_directory_service.rs (made pub in the compile round, E0603 before); the three patterns with `\s` add U+180E to match PCRE2, as arabic.rs does; describe returns laravel::Result because the vocabulary readers do; the long dashes of the pattern are \x{2014}\x{2013}; the Schema.org node and the card model are json! maps filtered with Map::retain (serde_json)
 //   review:     3 fixed, 1 rejected

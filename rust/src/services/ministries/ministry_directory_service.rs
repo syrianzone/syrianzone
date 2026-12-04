@@ -793,7 +793,7 @@ fn socials_entries(socials: Option<&Value>) -> Vec<(String, &Value)> {
 ///
 /// TODO(port): the address in a bracketed host goes to `Ipv6Addr`, not to a port of `_php_filter_validate_ipv6`. The
 /// two were not compared on odd addresses.
-fn filter_validate_url(url: &str) -> bool {
+pub fn filter_validate_url(url: &str) -> bool {
   // `php_filter_url` removes every other byte, and a string that became shorter fails.
   if !url
     .bytes()

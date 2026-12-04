@@ -37,6 +37,8 @@ struct TransitStudioFeature: Sendable {
     var problems: [StudioField: String] = [:]
     /// Why the draft was not sent.
     var message: String?
+    /// The server takes no more edits to the draft: it is approved.
+    var closedDraft = false
     /// What happened to the draft a link or a list opened.
     var notice: String?
     var submitting = false
@@ -111,6 +113,7 @@ struct TransitStudioFeature: Sendable {
     case submitFailed(StudioFailure, serial: Int)
     case resetTapped
     case editAgainTapped
+    case newDraftTapped
     case newRouteTapped
     case submissionsTapped
     case submissions(PresentationAction<TransitSubmissionsFeature.Action>)
@@ -301,6 +304,7 @@ struct TransitStudioFeature: Sendable {
     case .submitTapped:
       guard !state.submitting else { return .none }
       state.message = nil
+      state.closedDraft = false
       state.problems = TransitStudioRules.problems(state.draft)
       guard state.problems.isEmpty, state.account != nil else { return .none }
       state.mode = .idle
@@ -333,6 +337,7 @@ struct TransitStudioFeature: Sendable {
       }
       guard serial == state.draftSerial else { return .none }
       state.message = failure.message
+      state.closedDraft = failure.closed
       state.problems.merge(failure.fields) { _, server in server }
       return .none
 
@@ -350,6 +355,13 @@ struct TransitStudioFeature: Sendable {
 
     case .editAgainTapped:
       state.submitted = nil
+      return .none
+
+    case .newDraftTapped:
+      // The approved draft stays as it is. The next send files this one.
+      state.draft.editingDraftID = nil
+      state.closedDraft = false
+      state.message = nil
       return .none
 
     case .submissionsTapped:

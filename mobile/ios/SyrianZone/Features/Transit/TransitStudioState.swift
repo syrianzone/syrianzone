@@ -44,6 +44,7 @@ extension TransitStudioFeature.State {
     self.draft = draft
     draftSerial += 1
     submitted = nil
+    closedDraft = false
     mode = .idle
   }
 

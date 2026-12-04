@@ -302,6 +302,10 @@ struct TransitStudioView: View {
       if let problem = store.firstProblem ?? store.message {
         Text(problem).font(.caption).foregroundStyle(.red)
       }
+      if store.closedDraft {
+        Button("إرسالها مسودة جديدة", systemImage: "doc.badge.plus") { store.send(.newDraftTapped) }
+          .buttonStyle(.bordered)
+      }
     } header: {
       Text("الإرسال")
     } footer: {

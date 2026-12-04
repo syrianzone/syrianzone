@@ -289,4 +289,40 @@ struct TransitStudioFeatureTests {
     #expect(store.state.draft.editingDraftID == nil)
     #expect(store.state.draft.line.isEmpty)
   }
+
+  /// The server takes no more edits to an approved draft. The screen shows
+  /// why, and the person can send the edit as a new draft.
+  @Test
+  @MainActor
+  func anApprovedDraftCanBeSentAsANewOne() async {
+    let closed = "تم اعتماد هذه المساهمة ولا يمكن تعديلها. اقترح تعديلاً جديداً على الخط المنشور."
+    var state = readyState()
+    state.draft.editingDraftID = 5
+    let sent = LockIsolated<[Int?]>([])
+    let store = TestStore(initialState: state) {
+      TransitStudioFeature()
+    } withDependencies: {
+      $0.transitStudioClient.storeDraft = { _, _ in }
+      $0.transitStudioClient.submit = { _, draftID in
+        sent.withValue { $0.append(draftID) }
+        if draftID != nil {
+          throw StudioRefusal(message: closed, fields: [:])
+        }
+        return 43
+      }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.submitTapped)
+    await store.receive(\.submitFailed)
+    #expect(store.state.message == closed)
+    #expect(store.state.closedDraft)
+
+    await store.send(.newDraftTapped)
+    await store.send(.submitTapped)
+    await store.receive(\.submitted)
+    #expect(sent.value == [5, nil])
+    #expect(store.state.draft.editingDraftID == 43)
+    #expect(store.state.closedDraft == false)
+  }
 }

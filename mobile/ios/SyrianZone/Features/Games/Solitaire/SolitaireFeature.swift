@@ -62,8 +62,21 @@ struct SolitaireFeature: Sendable {
   var body: some ReducerOf<Self> {
     Reduce<State, Action> { state, action in
       // Another open copy of this screen (a second tab or window) may have
-      // played on since this one last looked.
-      takeSaved(&state)
+      // played on since this one last looked. A tick takes its cards but not
+      // its clock: each copy runs a clock, and adding a second to the other
+      // copy's time would run the clock twice as fast.
+      let cardsChanged = takeSaved(&state, withClock: !action.is(\.tick))
+      switch action {
+      case .stockTapped, .cardTapped, .pileTapped, .dropped, .undoTapped, .hintTapped, .finishTapped:
+        // The person acted on the cards as they were. When another copy has
+        // just moved them, the card they touched may be another one: show
+        // the new cards and do nothing else.
+        if cardsChanged {
+          return .none
+        }
+      case .task, .tick, .newGameTapped:
+        break
+      }
       switch action {
       case .task:
         // The clock runs while the screen shows: leaving the screen ends this.
@@ -78,6 +91,10 @@ struct SolitaireFeature: Sendable {
       case .tick:
         guard var game = state.game, !game.isWon else { return .none }
         game.tick()
+        // The later of the two clocks when another copy runs one too.
+        if let saved = state.saved, saved.deal == game.deal {
+          game.elapsed = max(game.elapsed, saved.elapsed)
+        }
         state.game = game
         // Saved as it runs. A clock saved only with a move would go back each
         // time the screen is left or the app is stopped between two moves.
@@ -113,25 +130,28 @@ struct SolitaireFeature: Sendable {
 
   /// Goes on with the saved game when it is not the one in memory: the first
   /// time the screen shows, and after another open copy of the screen played
-  /// on. The same deal with a later clock counts too, so the clock never
-  /// goes back.
-  private func takeSaved(_ state: inout State) {
+  /// on. With `withClock`, the same deal with a later clock counts too, so the
+  /// clock never goes back. Returns whether the cards on screen changed.
+  private func takeSaved(_ state: inout State, withClock: Bool) -> Bool {
     guard let saved = state.saved else {
       if state.game == nil {
         deal(&state)
       }
-      return
+      return false
     }
-    if let game = state.game, saved.deal == game.deal, saved.elapsed <= game.elapsed {
-      return
+    if let game = state.game, saved.deal == game.deal, !withClock || saved.elapsed <= game.elapsed {
+      return false
     }
     // A save that is not one whole deck is damaged: deal again.
     if saved.isWhole {
+      let cardsChanged = state.game.map { $0.deal != saved.deal } ?? false
       state.game = saved
       state.isNewBest = false
+      return cardsChanged
     } else if state.game == nil {
       deal(&state)
     }
+    return false
   }
 
   /// Deals a new game and saves it, so the same deal is there on the next visit.

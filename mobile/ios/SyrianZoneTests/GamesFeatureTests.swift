@@ -85,6 +85,42 @@ struct GamesFeatureTests {
     #expect(store.state.game?.elapsed == 90)
   }
 
+  @Test
+  func twoCopiesOfSolitaireRunTheClockAtOneSecondASecond() async {
+    let dealt = Self.dealt()
+    Shared(.solitaireGame).withLock { $0 = dealt }
+    let store = solitaire()
+    await store.send(.task).cancel()
+
+    // Both copies were at 0, and the other one ticked first.
+    var ahead = dealt
+    ahead.elapsed = 1
+    Shared(.solitaireGame).withLock { $0 = ahead }
+
+    // This copy's tick for the same second keeps 1, not 2.
+    await store.send(.tick)
+    #expect(store.state.game?.elapsed == 1)
+    #expect(store.state.saved?.elapsed == 1)
+  }
+
+  @Test
+  func aTouchOnCardsAnotherCopyJustMovedDoesNothing() async {
+    let dealt = Self.dealt()
+    Shared(.solitaireGame).withLock { $0 = dealt }
+    let store = solitaire()
+    await store.send(.task).cancel()
+
+    // The other copy draws a card just before this one taps the stock: the
+    // tap was meant for the cards this copy showed.
+    var newer = dealt
+    newer.drawStock()
+    Shared(.solitaireGame).withLock { $0 = newer }
+
+    await store.send(.stockTapped)
+    #expect(store.state.game == newer)
+    #expect(store.state.saved == newer)
+  }
+
   /// A 2048 screen over what the device holds.
   func game2048() -> TestStoreOf<Game2048Feature> {
     let store = TestStore(initialState: Game2048Feature.State()) {

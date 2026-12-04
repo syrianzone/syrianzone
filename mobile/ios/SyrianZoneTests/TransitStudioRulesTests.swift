@@ -74,6 +74,28 @@ struct TransitStudioRulesTests {
     #expect(third == 3)
   }
 
+  /// A redrawn line, or one drawn after its stops, leaves each stop where it
+  /// was while it is drawn, then puts it at its nearest point of the line.
+  @Test
+  func aNewLineTakesEachStopToItsNearestPoint() {
+    var draft = TransitStudioDraft()
+    for position in [point(36.05, 33.01), point(36.15, 32.99), point(36.25, 33.01)] {
+      draft.addStop(at: position)
+    }
+    let placed = draft.stops
+    for position in [point(36.0, 33.0), point(36.1, 33.0), point(36.2, 33.0), point(36.3, 33.0)] {
+      draft.appendPoint(position)
+    }
+    draft.undoPoint()
+    draft.appendPoint(point(36.3, 33.0))
+    #expect(draft.stops == placed)
+
+    draft.snapStops()
+    #expect(near(draft.stops[0].point, point(36.05, 33.0)))
+    #expect(near(draft.stops[1].point, point(36.15, 33.0)))
+    #expect(near(draft.stops[2].point, point(36.25, 33.0)))
+  }
+
   // MARK: - Drafts from the server
 
   @Test

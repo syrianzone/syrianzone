@@ -67,9 +67,10 @@ struct TransitStudioDraft: Codable, Equatable, Sendable {
   // MARK: - Edits
 
   /// Adds a point at the end of the line, as a tap in drawing mode does.
+  /// The stops stay where they are until the line is finished: a line of
+  /// one segment would pull all of them onto it.
   mutating func appendPoint(_ point: StudioPoint) {
     line.append(point)
-    snapStops()
   }
 
   mutating func movePoint(at index: Int, to point: StudioPoint) {
@@ -87,11 +88,10 @@ struct TransitStudioDraft: Codable, Equatable, Sendable {
     return true
   }
 
-  /// Takes the last point back.
+  /// Takes the last point back. The stops stay, as after `appendPoint`.
   mutating func undoPoint() {
     guard !line.isEmpty else { return }
     line.removeLast()
-    snapStops()
   }
 
   /// Adds a stop, on the line when there is one, and returns its id.
@@ -116,9 +116,10 @@ struct TransitStudioDraft: Codable, Equatable, Sendable {
     stops.removeAll { $0.id == id }
   }
 
-  /// Keeps every stop on the line after the line changed, as the website
-  /// does after a point moves or goes.
-  private mutating func snapStops() {
+  /// Moves each stop to its nearest point of the line, as the website does
+  /// after a point moves or goes. The studio also does it when a drawn line
+  /// is finished.
+  mutating func snapStops() {
     for index in stops.indices {
       stops[index].point = StudioGeometry.snapped(stops[index].point, to: line)
     }

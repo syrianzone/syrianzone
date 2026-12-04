@@ -99,6 +99,9 @@ struct HomeAccountSettings: Decodable, Equatable, Sendable {
   var showPrayerTimes: Bool?
   var showEvents: Bool?
   var eventsGovernorate: String?
+  /// The place for the prayer times and the weather. Home sends it, as the
+  /// website's Home does, and does not read it.
+  var governorate: String?
 
   /// This patch with `newer` on top: the last change of a key wins, as in
   /// the website's `accountSettings.ts`.
@@ -108,7 +111,8 @@ struct HomeAccountSettings: Decodable, Equatable, Sendable {
       showWeather: newer.showWeather ?? showWeather,
       showPrayerTimes: newer.showPrayerTimes ?? showPrayerTimes,
       showEvents: newer.showEvents ?? showEvents,
-      eventsGovernorate: newer.eventsGovernorate ?? eventsGovernorate
+      eventsGovernorate: newer.eventsGovernorate ?? eventsGovernorate,
+      governorate: newer.governorate ?? governorate
     )
   }
 

@@ -139,6 +139,17 @@ struct HomeFeatureTests {
   }
 
   @Test
+  func theTimesGovernorateGoesToTheAccount() async {
+    let store = home(signedIn: true, synced: true)
+
+    await store.send(.governorateSelected(.aleppo))
+    await settle(store)
+
+    #expect(store.state.governorate == .aleppo)
+    #expect(sent.value == [HomeAccountSettings(governorate: "aleppo")])
+  }
+
+  @Test
   func theAccountsSettingsReplaceTheDevicesButNotItsEmoji() async {
     var mine = Self.link
     mine.icon = "📰"

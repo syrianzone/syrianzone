@@ -44,6 +44,7 @@ extension HomeClient: DependencyKey {
       // The server merges these keys into the account's settings and keeps
       // the others (`UserSettingsController`).
       let settings = Operations.V1_user_settings_update.Input.Body.JsonPayload.SettingsPayload(
+        governorate: patch.governorate,
         eventsGovernorate: patch.eventsGovernorate,
         showWeather: patch.showWeather,
         showPrayerTimes: patch.showPrayerTimes,

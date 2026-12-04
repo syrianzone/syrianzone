@@ -301,7 +301,7 @@ struct HomeFeature: Sendable {
 
       case .governorateSelected(let governorate):
         state.$governorate.withLock { $0 = governorate }
-        return loadStrip(&state)
+        return .merge(loadStrip(&state), save(HomeAccountSettings(governorate: governorate.rawValue), &state))
 
       case .eventsGovernorateSelected(let governorate):
         state.$eventsGovernorate.withLock { $0 = governorate }

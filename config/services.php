@@ -46,6 +46,14 @@ return [
         'budget_per_day' => (int) env('GOOGLE_PLACES_BUDGET_PER_DAY', 1000),
     ],
 
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_DEFAULT_MODEL', 'gemini-2.5-flash'),
+        'base_url' => rtrim((string) env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'), '/'),
+        'budget_per_minute' => (int) env('GEMINI_BUDGET_PER_MINUTE', 15),
+        'budget_per_day' => (int) env('GEMINI_BUDGET_PER_DAY', 300),
+    ],
+
     'openweather' => [
         'key' => env('OPENWEATHER_API_KEY'),
         'url' => env('OPENWEATHER_API_URL', 'https://api.openweathermap.org/data/2.5/weather'),

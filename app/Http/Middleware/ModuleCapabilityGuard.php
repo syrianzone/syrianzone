@@ -87,6 +87,7 @@ final class ModuleCapabilityGuard
         'assets_admin' => 'assets',
         'site_admin' => 'site',
         'wildlife_admin' => 'wildlife',
+        'recipes_admin' => 'recipes',
         // No route uses this alias: the civic admin routes stay behind the
         // `superadmin` middleware. The civic capabilities only bound agent
         // tokens, and the alias keeps "every catalogue module has a guard" true.

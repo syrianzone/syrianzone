@@ -306,6 +306,32 @@ struct CardGameFeatureTests {
   }
 
   @Test
+  func aTrixSessionThatAMoveEndsCountsAndPlaysItsResult() async throws {
+    let game = try TrixTests.session(seed: 1, scoringTheLastDeal: false)
+    #expect(game.deal?.isComplete == true)
+    Shared(.trixTable).withLock { $0 = Trix.Table(game: game) }
+    let store = trix()
+    let before = store.state.scores.stats(TrixFeature.slug)
+
+    await store.send(.nextDealTapped)
+    #expect(store.state.table?.game.isComplete == true)
+    // The website's session of seed 1 ends with the seat on the right ahead.
+    #expect(store.state.won == false)
+    #expect(store.state.scores.stats(TrixFeature.slug).losses == before.losses + 1)
+  }
+
+  @Test
+  func aFinishedTrixSessionOpensWithoutAWinOrLossHaptic() async throws {
+    let finished = try Trix.Table(game: TrixTests.session(seed: 1))
+    Shared(.trixTable).withLock { $0 = finished }
+    let store = trix()
+
+    await store.send(.task).cancel()
+    #expect(store.state.table == finished)
+    #expect(store.state.won == nil)
+  }
+
+  @Test
   func aDamagedTrixSaveDealsANewSession() async {
     var random = WebRandom(seed: 1)
     var damaged = Trix.Table(using: &random)

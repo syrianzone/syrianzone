@@ -197,7 +197,10 @@ struct TrixTests {
 
   // MARK: - A whole session
 
-  static func session(seed: UInt32, options: Trix.Options = Trix.Options()) throws -> Trix.Game {
+  /// A whole session played by the computer's habits. Without
+  /// `scoringTheLastDeal`, it stops when the last deal is played and not
+  /// yet scored.
+  static func session(seed: UInt32, options: Trix.Options = Trix.Options(), scoringTheLastDeal: Bool = true) throws -> Trix.Game {
     var random = WebRandom(seed: seed)
     var game = Trix.Game(options: options, using: &random)
     var deals = 0
@@ -219,6 +222,9 @@ struct TrixTests {
         }
       }
       game.deal = deal
+      if !scoringTheLastDeal, game.kingdom == Trix.players - 1, game.remaining.count == 1 {
+        return game
+      }
       try game.finishDeal()
     }
     return game

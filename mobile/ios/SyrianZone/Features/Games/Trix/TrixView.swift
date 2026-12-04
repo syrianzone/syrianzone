@@ -83,9 +83,8 @@ struct TrixView: View {
       Text("تبديل طريقة اللعب يبدأ جلسة جديدة، وتُفقد الجلسة الحالية.")
     }
     .sensoryFeedback(.selection, trigger: store.picked)
-    .sensoryFeedback(trigger: store.table?.game.isComplete) { _, isComplete in
-      guard isComplete == true else { return nil }
-      return store.table?.game.standings.winner == 0 ? .success : .error
+    .sensoryFeedback(trigger: store.won) { _, won in
+      won.map { $0 ? SensoryFeedback.success : .error }
     }
     .task { await store.send(.task).finish() }
   }

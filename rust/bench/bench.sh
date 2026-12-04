@@ -267,8 +267,10 @@ rust_container() {
   local opts=()
   while [[ $1 != -- ]]; do opts+=("$1"); shift; done
   shift
+  # ubuntu:24.04 ships no tz database, and the scheduler's cron parser looks up `UTC` in it at boot. A deployed image
+  # would install tzdata; this lends it the runner's copy.
   docker run "${opts[@]}" --network "$NET" --env-file "$STATE/rust.env" -v "$REPO:/srv/app" -w /srv/app/rust \
-    --user "$(id -u):$(id -g)" "$RUST_RUNTIME_IMAGE" "$@"
+    -v /usr/share/zoneinfo:/usr/share/zoneinfo:ro --user "$(id -u):$(id -g)" "$RUST_RUNTIME_IMAGE" "$@"
 }
 
 cmd_rust_db() {

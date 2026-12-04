@@ -6,9 +6,6 @@ struct HomeView: View {
   @Environment(\.scenePhase) private var scenePhase
   @State private var linkPendingDelete: CustomLink?
 
-  /// Four tiles across a phone, as on the website, and more on a wide window.
-  static let columns = [GridItem(.adaptive(minimum: 72, maximum: 120), spacing: 12)]
-
   var body: some View {
     NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
       List {
@@ -119,7 +116,7 @@ struct HomeView: View {
       if store.customLinks.isEmpty {
         Button("إضافة رابط", systemImage: "plus") { store.send(.addLinkTapped) }
       } else {
-        LazyVGrid(columns: Self.columns, spacing: 16) {
+        TileGrid {
           ForEach(store.customLinks) { link in
             CustomLinkTile(link: link, editing: store.editsLinks) {
               store.send(.editLinkTapped(link))
@@ -130,7 +127,6 @@ struct HomeView: View {
             }
           }
         }
-        .padding(.vertical, 8)
       }
     } header: {
       HStack(spacing: 16) {
@@ -220,7 +216,8 @@ private struct HomeStrip: View {
     }
     .font(.footnote)
     .foregroundStyle(.secondary)
-    .lineLimit(1)
+    // The date alone wraps at the large text sizes instead of being cut.
+    .lineLimit(weather == nil && prayer == nil ? nil : 1)
     .buttonStyle(.borderless)
   }
 
@@ -237,6 +234,20 @@ private struct HomeStrip: View {
 
 // MARK: - Tiles
 
+/// Four tiles across a phone, as on the website, and more on a wide window.
+/// The tiles grow with the text size, so the names are not cut.
+private struct TileGrid<Content: View>: View {
+  @ViewBuilder let content: () -> Content
+  @ScaledMetric(relativeTo: .caption) private var width: CGFloat = 72
+
+  var body: some View {
+    LazyVGrid(columns: [GridItem(.adaptive(minimum: width, maximum: max(120, width)), spacing: 12)], spacing: 16) {
+      content()
+    }
+    .padding(.vertical, 8)
+  }
+}
+
 /// Sections as the website's home grid. A tap opens the section, and a long
 /// press pins or unpins it.
 private struct SectionTileGrid: View {
@@ -246,7 +257,7 @@ private struct SectionTileGrid: View {
   @Environment(\.openSection) private var openSection
 
   var body: some View {
-    LazyVGrid(columns: HomeView.columns, spacing: 16) {
+    TileGrid {
       ForEach(sections) { section in
         Button {
           openSection(section.id)
@@ -269,7 +280,6 @@ private struct SectionTileGrid: View {
         .contextMenu { FavoriteSectionButton(sectionID: section.id) }
       }
     }
-    .padding(.vertical, 8)
   }
 }
 

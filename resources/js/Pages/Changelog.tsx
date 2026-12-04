@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, Calendar, ExternalLink, Layers, Sparkles } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
-import { PageHeader, ReaderLayout } from '@/Components/layout';
+import { PageHeader, PageToolbar, ReaderLayout } from '@/Components/layout';
 import { Node } from '@/Components/brand/Node';
 import { SectionHeading } from '@/Components/brand/SectionHeading';
 import { StatusBadge } from '@/Components/brand/StatusBadge';
@@ -53,7 +53,7 @@ export default function Changelog() {
     const toc = (
         <nav
             aria-label="الانتقال حسب المرحلة"
-            className="rounded-xl border border-border bg-card/60 p-4 backdrop-blur-sm"
+            className="rounded-[calc(var(--radius)+4px)] border border-border bg-card/70 p-4 backdrop-blur-sm"
             dir="rtl"
         >
             <div className="mb-3 flex items-center gap-2 text-xs font-bold text-foreground">
@@ -115,29 +115,36 @@ export default function Changelog() {
             <ReaderLayout toc={toc}>
                 <div className="space-y-8" dir="rtl">
                     {/* Compact real-history summary strip */}
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                        <div className="rounded-xl border border-border bg-card/70 px-4 py-3">
-                            <p className="text-xs text-muted-foreground">آخر تحديث</p>
-                            <p className="mt-1 font-display text-base font-extrabold text-foreground">
+                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+                        <div className="rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4">
+                            <p className="text-[13px] text-muted-foreground">آخر تحديث</p>
+                            <p className="mt-1.5 font-display text-lg font-extrabold leading-tight text-foreground">
                                 {CHANGELOG_STATS.lastUpdatedLabel}
                             </p>
                         </div>
-                        <div className="rounded-xl border border-border bg-card/70 px-4 py-3">
-                            <p className="text-xs text-muted-foreground">مسيرة التطوير</p>
-                            <p className="mt-1 font-display text-base font-extrabold text-foreground">
+                        <div className="rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4">
+                            <p className="text-[13px] text-muted-foreground">مسيرة التطوير</p>
+                            <p className="mt-1.5 font-display text-lg font-extrabold leading-tight text-foreground">
                                 منذ {CHANGELOG_STATS.startedLabel} ({formatNumber(CHANGELOG_STATS.monthsCount)} شهراً)
                             </p>
                         </div>
-                        <div className="rounded-xl border border-border bg-card/70 px-4 py-3">
-                            <p className="text-xs text-muted-foreground">تحديثات مفتوحة المصدر</p>
-                            <p className="mt-1 font-display text-base font-extrabold tabular-nums text-foreground">
+                        <div className="rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4">
+                            <p className="text-[13px] text-muted-foreground">تحديثات مفتوحة المصدر</p>
+                            <p className="mt-1.5 font-display text-lg font-extrabold leading-tight tabular-nums text-foreground">
                                 +{formatNumber(CHANGELOG_STATS.totalCommits)} تعديلاً
                             </p>
                         </div>
                     </div>
 
-                    {/* Category filter buttons */}
-                    <div className="space-y-2">
+                    {/* Category filter toolbar */}
+                    <PageToolbar
+                        className="mb-0"
+                        count={
+                            <span>
+                                عرض {formatNumber(totalVisibleEntries)} محطة وتحديثاً مختاراً من سجلّ المشروع.
+                            </span>
+                        }
+                    >
                         <div
                             className="flex flex-wrap items-center gap-2"
                             role="group"
@@ -164,10 +171,7 @@ export default function Changelog() {
                                 );
                             })}
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                            عرض {formatNumber(totalVisibleEntries)} محطة وتحديثاً مختاراً من سجلّ المشروع.
-                        </p>
-                    </div>
+                    </PageToolbar>
 
                     {/* Timeline by month */}
                     <div className="space-y-10">
@@ -185,17 +189,17 @@ export default function Changelog() {
                                     {month.label}
                                 </SectionHeading>
 
-                                <div className="relative space-y-4 border-s-2 border-border/80 ps-5 sm:ps-6">
+                                <div className="relative space-y-4 border-s-2 border-border ps-6">
                                     {month.entries.map((entry) => {
                                         const meta = CHANGELOG_CATEGORY_META[entry.category];
                                         const isMilestone = entry.category === 'milestone';
 
                                         return (
                                             <article key={entry.id} className="relative">
-                                                {/* Saffron Al-Madar node marker on the timeline rail */}
+                                                {/* Saffron Al-Madar node marker centered on the 2px timeline rail */}
                                                 <span
                                                     aria-hidden="true"
-                                                    className="absolute -start-[1.68rem] top-5 flex h-4 w-4 items-center justify-center rounded-md bg-background sm:-start-[1.93rem]"
+                                                    className="absolute -start-[calc(1.5rem+9px)] top-5 flex size-4 items-center justify-center rounded-md bg-background"
                                                 >
                                                     <Node size={isMilestone ? 'sm' : 'xs'} />
                                                 </span>
@@ -205,7 +209,7 @@ export default function Changelog() {
                                                         'transition-colors',
                                                         isMilestone
                                                             ? 'border-sz-node/50 bg-sz-node-soft/25 hover:border-sz-node'
-                                                            : 'border-border bg-card/80 hover:border-primary/35',
+                                                            : 'border-border bg-card hover:border-primary/35',
                                                     )}
                                                 >
                                                     <CardContent className="space-y-3 p-4 sm:p-5">

@@ -79,6 +79,8 @@ private struct TierRow: View {
         .accessibilityAddTraits(.isHeader)
         .accessibilitySortPriority(1)
     }
+    // Each row is its own container, so the letter is read just before its own places.
+    .accessibilityElement(children: .contain)
   }
 
   private var color: Color {

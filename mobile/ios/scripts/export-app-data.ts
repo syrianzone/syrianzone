@@ -8,11 +8,12 @@
 //   transit-palette.json    the route colours a city's map draws (`colorIndex`)
 //   governorates.json       the governorates: names, pcodes, centres, aliases
 //   fakenews.json           هل تميّزها؟: the claims, categories, rank tiers and tips
+//   games.json              the games hub's registry, each game with its icon's name
 //   priorities.json         أولويات سوريا, as GET /v1/priorities serves it (refreshed weekly)
 //   justice.json            العدالة الانتقالية, as GET /v1/justice serves it (refreshed weekly)
 // Run through scripts/generate.sh (needs Bun).
 //
-// Sources: resources/data/{abroad-vocabulary,currency,syid,media,transit,governorates}.json,
+// Sources: resources/data/{abroad-vocabulary,currency,syid,media,transit,governorates,games}.json,
 // resources/js/Pages/SyId/SyidClient.tsx, public/syid-assets/icons/governorates/
 // with-frame/*.svg, resources/data/imsakiya/*.json and
 // public/quran-data/mushaf-unified.json (the text the web's reader draws, with
@@ -25,6 +26,7 @@ import syid from '../../../resources/data/syid.json';
 import media from '../../../resources/data/media.json';
 import transit from '../../../resources/data/transit.json';
 import governorates from '../../../resources/data/governorates.json';
+import games from '../../../resources/data/games.json';
 import priorities from '../../../resources/data/priorities.json';
 import justice from '../../../resources/data/justice.json';
 import {
@@ -97,6 +99,14 @@ await write(
     lng: g.lng,
     aliases: g.aliases,
   })),
+);
+
+// The games hub. The web attaches each game's icon in Domain/games/games.ts.
+// Here it is the name of the bundled section icon, which two slugs differ from.
+const gameIcons: Record<string, string> = { '2048': 'game_2048', solitare: 'solitaire' };
+await write(
+  'games.json',
+  games.map((game) => ({ ...game, icon: gameIcons[game.slug] ?? game.slug })),
 );
 
 // The API's own shape (snake_case keys), so the app decodes the bundled copy

@@ -118,7 +118,7 @@ private struct GovAppGuide: View {
     List {
       header
       downloads
-      if let notice = app.notice, GovAppRules.noticeIsActive(expiresAt: notice.expiresAt, today: SyriaCalendar.isoDay(.now)) {
+      if let notice = app.notice, GovAppRules.noticeIsActive(expiresAt: notice.expiresAt, now: .now) {
         Section {
           VStack(alignment: .leading, spacing: 8) {
             if let title = Optional(notice.title).nonEmpty {

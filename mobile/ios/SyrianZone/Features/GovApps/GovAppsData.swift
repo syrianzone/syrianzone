@@ -137,10 +137,11 @@ enum GovAppRules {
     return SyriaCalendar.parseISODay(day).map { SyriaCalendar.label($0) } ?? day
   }
 
-  /// A notice stays up through its `expires_at` day in Damascus. The server
-  /// drops an expired one, and this check covers a saved copy.
-  static func noticeIsActive(expiresAt: String?, today: String) -> Bool {
+  /// A notice stays up through its `expires_at` day in UTC, the server's
+  /// time zone (`GovApp::activeNotice`). The server drops an expired one, and
+  /// this check covers a saved copy.
+  static func noticeIsActive(expiresAt: String?, now: Date) -> Bool {
     guard let expiresAt = expiresAt.nonEmpty else { return true }
-    return String(expiresAt.prefix(10)) >= today
+    return String(expiresAt.prefix(10)) >= now.formatted(Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day())
   }
 }

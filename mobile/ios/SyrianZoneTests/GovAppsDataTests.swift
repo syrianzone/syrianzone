@@ -95,9 +95,14 @@ struct GovAppsDataTests {
   }
 
   @Test
-  func aNoticeStaysUpThroughItsLastDay() {
-    #expect(GovAppRules.noticeIsActive(expiresAt: nil, today: "2026-12-04"))
-    #expect(GovAppRules.noticeIsActive(expiresAt: "2026-12-04", today: "2026-12-04"))
-    #expect(!GovAppRules.noticeIsActive(expiresAt: "2026-12-03", today: "2026-12-04"))
+  func aNoticeStaysUpThroughItsLastDayInUTC() {
+    // 22:30 UTC on 4 December is already 5 December in Damascus. The server
+    // keeps the notice until midnight UTC, and the website shows it.
+    let lateOnTheLastDay = Date(timeIntervalSince1970: 1_796_423_400)
+    let nextDay = Date(timeIntervalSince1970: 1_796_428_800)
+    #expect(GovAppRules.noticeIsActive(expiresAt: nil, now: nextDay))
+    #expect(GovAppRules.noticeIsActive(expiresAt: "2026-12-04", now: lateOnTheLastDay))
+    #expect(!GovAppRules.noticeIsActive(expiresAt: "2026-12-04", now: nextDay))
+    #expect(!GovAppRules.noticeIsActive(expiresAt: "2026-12-03", now: lateOnTheLastDay))
   }
 }

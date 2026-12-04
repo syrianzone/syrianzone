@@ -81,23 +81,14 @@ struct RoznamaFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .task:
-        guard state.prayer == nil, state.prayerLoading != .loading else {
-          return .send(.dayCheck)
-        }
-        return .merge(loadPrayer(&state), loadWeather(state), loadEvents(&state))
+        // A load still open when the screen last went away (the Ramadan
+        // link pushes over it) was cancelled with it.
+        state.prayerLoading.abandonInFlight()
+        state.eventsLoading.abandonInFlight()
+        return reloadIfStale(&state)
 
       case .dayCheck:
-        // Yesterday's timings must not sit on today, nor one governorate's
-        // or method's under the name another screen has since chosen.
-        let newDay = state.loadedDay.map { $0 != SyriaCalendar.isoDay(now) } ?? false
-        let newPlace = state.askedGovernorate != state.governorate
-        guard newDay || newPlace || state.askedMethod != state.prayerMethod else { return .none }
-        state.prayer = nil
-        state.events = nil
-        if newPlace {
-          state.weather = nil
-        }
-        return .merge(loadPrayer(&state), loadWeather(state), loadEvents(&state))
+        return reloadIfStale(&state)
 
       case .refresh:
         return .merge(loadPrayer(&state, force: true), loadWeather(state, force: true), loadEvents(&state, force: true))
@@ -167,6 +158,33 @@ struct RoznamaFeature: Sendable {
         return .none
       }
     }
+  }
+
+  /// Yesterday's timings must not sit on today, nor one governorate's or
+  /// method's under the name another screen has since chosen. Else it
+  /// asks again for what a cancelled load left out.
+  private func reloadIfStale(_ state: inout State) -> Effect<Action> {
+    let newDay = state.loadedDay.map { $0 != SyriaCalendar.isoDay(now) } ?? false
+    let newPlace = state.askedGovernorate != state.governorate
+    if newDay || newPlace || state.askedMethod != state.prayerMethod {
+      state.prayer = nil
+      state.events = nil
+      if newPlace {
+        state.weather = nil
+      }
+      return .merge(loadPrayer(&state), loadWeather(state), loadEvents(&state))
+    }
+    var gaps: [Effect<Action>] = []
+    if state.prayer == nil, state.prayerLoading == .idle {
+      gaps.append(loadPrayer(&state))
+      if state.weather == nil {
+        gaps.append(loadWeather(state))
+      }
+    }
+    if state.events == nil, state.eventsLoading == .idle {
+      gaps.append(loadEvents(&state))
+    }
+    return .merge(gaps)
   }
 
   /// Today's timings, kept per day: a saved copy never stands in for

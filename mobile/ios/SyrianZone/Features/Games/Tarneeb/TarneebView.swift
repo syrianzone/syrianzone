@@ -185,6 +185,11 @@ struct TarneebView: View {
       }
     }
     .frame(maxWidth: .infinity, minHeight: 52)
+    // Large buttons: a tap target of 44 points or more.
+    .controlSize(.large)
+    // The strip keeps the height of its buttons. The table and the lines
+    // above it give way instead, so no button covers the hand.
+    .fixedSize(horizontal: false, vertical: true)
   }
 
   /// The bids in one row when they fit, or in a menu.
@@ -192,7 +197,7 @@ struct TarneebView: View {
     let pass = Button("تمرير") { store.send(.passTapped) }
       .buttonStyle(.bordered)
     return ViewThatFits(in: .horizontal) {
-      HStack(spacing: 6) {
+      HStack(spacing: 8) {
         Text("زايد:").font(.subheadline.weight(.bold))
         ForEach(values, id: \.self) { value in
           Button(String(value)) { store.send(.bidTapped(value)) }
@@ -221,7 +226,6 @@ struct TarneebView: View {
         Button { store.send(.trumpTapped(suit)) } label: {
           Image(systemName: suit.symbol)
             .foregroundStyle(suit.isRed ? Color.red : Color.primary)
-            .frame(minWidth: 28, minHeight: 28)
         }
         .buttonStyle(.bordered)
         .accessibilityLabel(suit.nameAr)

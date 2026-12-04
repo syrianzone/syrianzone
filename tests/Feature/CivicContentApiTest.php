@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Civic\JusticeData;
 use App\Support\Facts;
 
 test('priorities API serves the simulator content the page imports', function () {
@@ -81,3 +82,37 @@ test('justice API serves the detainees and the chain of command, marking who is 
         expect($member['sect'])->toBe($sect === '' ? null : $sect);
     }
 });
+
+test('justice API returns an optional sect from each source record', function (array $sect, ?string $expected) {
+    $sources = Facts::json('justice');
+    $facts = [
+        'meta' => $sources['meta'],
+        'ranks' => [],
+        'individuals' => [['name' => 'Fixture detainee', 'role' => 'Fixture rank', 'photo' => null, ...$sect]],
+        'hierarchy' => [
+            'source' => $sources['hierarchy']['source'],
+            'sourceUrl' => $sources['hierarchy']['sourceUrl'],
+            'root' => ['name' => 'Fixture leader', ...$sect],
+            'groups' => [['title' => 'Fixture group', 'members' => [['name' => 'Fixture member', ...$sect]]]],
+        ],
+    ];
+    $this->app->instance(JusticeData::class, new JusticeData($facts));
+
+    $this->getJson('/api/v1/justice')
+        ->assertOk()
+        ->assertJsonStructure(['data' => [
+            'individuals' => [['sect']],
+            'hierarchy' => [
+                'root' => ['sect'],
+                'groups' => [['members' => [['sect']]]],
+            ],
+        ]])
+        ->assertJsonPath('data.individuals.0.sect', $expected)
+        ->assertJsonPath('data.hierarchy.root.sect', $expected)
+        ->assertJsonPath('data.hierarchy.groups.0.members.0.sect', $expected);
+})->with([
+    'populated' => [['sect' => '  قيمة اختبار  '], 'قيمة اختبار'],
+    'null' => [['sect' => null], null],
+    'blank' => [['sect' => " \t"], null],
+    'omitted' => [[], null],
+]);

@@ -107,7 +107,7 @@ struct RouteLink<Label: View>: View {
 
   var body: some View {
     if let beside {
-      let isSelected = beside.selection.map { $0.identity.map { $0 == state.identity } ?? ($0 == state) } ?? false
+      let isSelected = beside.isSelected(state)
       Button {
         beside.open(state)
       } label: {
@@ -130,6 +130,10 @@ struct RouteLink<Label: View>: View {
 struct RouteLinkBeside {
   let selection: Route.State?
   let open: @MainActor (Route.State) -> Void
+
+  func isSelected(_ state: Route.State) -> Bool {
+    selection.map { $0.identity.map { $0 == state.identity } ?? ($0 == state) } ?? false
+  }
 }
 
 extension EnvironmentValues {
@@ -138,7 +142,7 @@ extension EnvironmentValues {
 
 /// A row's long-press (or secondary-click) menu: save the item and share its
 /// website page, the same actions as the screen's toolbar.
-private struct RouteLinkMenu: View {
+struct RouteLinkMenu: View {
   let route: Route.State
 
   var body: some View {

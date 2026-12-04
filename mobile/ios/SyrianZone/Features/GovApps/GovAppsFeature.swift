@@ -164,10 +164,15 @@ private struct GovAppRow: View {
   let app: GovApp
   @State private var expanded = false
   @Environment(\.openURL) private var openURL
+  @Environment(\.routeLinkBeside) private var beside
+
+  private var route: Route.State {
+    .govApp(GovAppDetailFeature.State(id: app.id, name: app.name))
+  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      RouteLink(state: .govApp(GovAppDetailFeature.State(id: app.id, name: app.name))) {
+      RouteLink(state: route) {
         HStack(spacing: 12) {
           RemoteImage(url: GovAppRules.iconURL(app.icon), size: 52, cornerRadius: 12, systemImage: "app.fill")
             .accessibilityHidden(true)
@@ -219,5 +224,9 @@ private struct GovAppRow: View {
       }
     }
     .padding(.vertical, 4)
+    // The List reads row marks only from the row's root, and RouteLink is
+    // one part of this row: the whole row shows the open app and its menu.
+    .listRowBackground(beside?.isSelected(route) == true ? Color.accentColor.opacity(0.18) : nil)
+    .contextMenu { RouteLinkMenu(route: route) }
   }
 }

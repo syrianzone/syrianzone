@@ -37,12 +37,16 @@ extension TransitStudioFeatureTests {
   /// A route an edit link loads, or a draft from the list, replaces a draft
   /// with work only after the person agrees.
   @Test
-  func anotherDraftReplacesWorkOnlyWhenThePersonAgrees() async {
+  func anotherDraftReplacesWorkOnlyWhenThePersonAgrees() async throws {
     let payload = StudioPayload(id: "5", cityID: "damascus", nameAr: "خط آخر", features: [StudioFeature(geometry: .line([[36.2, 33.5], [36.3, 33.5]]))])
     let other = TransitStudioDraft(payload)
+    let map = try emptyMap()
     let store = TestStore(initialState: readyState()) {
       TransitStudioFeature()
     } withDependencies: {
+      // The opened draft loads its city's routes.
+      $0.date = .constant(Self.now)
+      $0.apiClient.transitMap = { _ in map }
       $0.transitStudioClient.storeDraft = { _, _ in }
     }
     store.exhaustivity = .off
@@ -56,6 +60,7 @@ extension TransitStudioFeatureTests {
     await store.send(.editLoaded(payload))
     await store.send(.confirmation(.presented(.replace(other))))
     #expect(store.state.draft == other)
+    await store.finish()
 
     let listed = StudioRouteDraft(id: 6, cityId: "damascus", nameAr: "خط ثالث", geojson: .init(features: []), status: "pending")
     let list = TestStore(initialState: TransitSubmissionsFeature.State(cities: [], studioDraft: readyState().draft)) {

@@ -48,6 +48,13 @@ struct CardTable<Centre: View>: View {
       }
     }
     .environment(\.layoutDirection, .leftToRight)
+    // The seats' names stop growing at the largest size that is not an
+    // accessibility size, as the cards do. The table then needs no more
+    // than 350 points, and it takes them before the lines above and below
+    // it, so the hand never goes under the buttons.
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    .frame(minHeight: 350)
+    .layoutPriority(-1)
   }
 
   private func seat(_ seat: Int, vertical: Bool) -> some View {
@@ -217,28 +224,60 @@ struct TrickView: View {
 }
 
 /// The scores in one line above a table: a label and its number, with the
-/// player's side in the accent colour.
+/// player's side in the accent colour. When the line is too wide for the
+/// text size, each label goes above its number, as in the website's score
+/// boxes, so that no label or number is cut off.
 struct ScoreLine: View {
   let items: [(label: String, value: Int, isMine: Bool)]
 
   var body: some View {
-    HStack(spacing: 12) {
-      ForEach(items.indices, id: \.self) { index in
-        let item = items[index]
-        HStack(spacing: 4) {
-          Text(item.label)
-            .foregroundStyle(.secondary)
-          Text(item.value.signed)
-            .fontWeight(.bold)
-            .monospacedDigit()
-            .foregroundStyle(item.isMine ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 12) {
+        ForEach(items.indices, id: \.self) { index in
+          HStack(spacing: 4) {
+            label(index)
+            value(index)
+          }
+          .accessibilityElement(children: .combine)
         }
-        .accessibilityElement(children: .combine)
+      }
+      HStack(spacing: 8) {
+        ForEach(items.indices, id: \.self) { index in
+          VStack(spacing: 2) {
+            label(index)
+            value(index)
+          }
+          .frame(maxWidth: .infinity)
+          .accessibilityElement(children: .combine)
+        }
       }
     }
     .font(.subheadline)
     .lineLimit(1)
-    .minimumScaleFactor(0.7)
+    .minimumScaleFactor(0.4)
+  }
+
+  private func label(_ index: Int) -> some View {
+    Text(items[index].label)
+      .foregroundStyle(.secondary)
+  }
+
+  private func value(_ index: Int) -> some View {
+    Text(items[index].value.signed)
+      .fontWeight(.bold)
+      .monospacedDigit()
+      .foregroundStyle(items[index].isMine ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+  }
+}
+
+extension View {
+  /// The lines above or beside a card table. At the largest text sizes they
+  /// can need more room than the table leaves them: they scroll then.
+  func scrollsWhenTall() -> some View {
+    ViewThatFits(in: .vertical) {
+      self
+      ScrollView { self }
+    }
   }
 }
 

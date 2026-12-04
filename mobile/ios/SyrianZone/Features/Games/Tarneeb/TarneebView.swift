@@ -32,17 +32,15 @@ struct TarneebView: View {
           HStack(spacing: 16) {
             table
             VStack(spacing: 12) {
-              scores
-              status
-              Spacer(minLength: 0)
+              header
+                .frame(maxHeight: .infinity, alignment: .top)
               actions
             }
             .frame(width: min(300, proxy.size.width * 0.34))
           }
         } else {
           VStack(spacing: 8) {
-            scores
-            status
+            header
             table
             actions
           }
@@ -71,6 +69,16 @@ struct TarneebView: View {
     return table.match.round > 0 || !table.round.auction.calls.isEmpty
   }
 
+  /// The scores and the contract. At the largest text sizes they scroll,
+  /// so the table keeps its room.
+  private var header: some View {
+    VStack(spacing: 8) {
+      scores
+      status
+    }
+    .scrollsWhenTall()
+  }
+
   private var scores: some View {
     let match = store.table?.match
     return ScoreLine(items: [
@@ -82,7 +90,9 @@ struct TarneebView: View {
   }
 
   /// The contract, the trump and the tricks so far. The line keeps its
-  /// height before there is a contract, so the table does not move.
+  /// height before there is a contract, so the table does not move. It
+  /// wraps at large text sizes, as on the website, so the trick count is
+  /// not cut off.
   private var status: some View {
     Group {
       if let round = store.table?.round, let declarer = round.declarer, let bid = round.auction.highBid {
@@ -100,8 +110,7 @@ struct TarneebView: View {
     }
     .font(.caption.weight(.bold))
     .foregroundStyle(.secondary)
-    .lineLimit(1)
-    .minimumScaleFactor(0.8)
+    .multilineTextAlignment(.center)
   }
 
   @ViewBuilder

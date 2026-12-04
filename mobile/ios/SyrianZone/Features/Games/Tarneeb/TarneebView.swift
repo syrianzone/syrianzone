@@ -78,14 +78,22 @@ struct TarneebView: View {
     .scrollsWhenTall()
   }
 
+  /// The match's scores and the player's record, which the website keeps
+  /// together in its «الإحصائيات» dialog.
   private var scores: some View {
     let match = store.table?.match
-    return ScoreLine(items: [
-      ("فريقك", match?.scores[0] ?? 0, true),
-      ("الخصوم", match?.scores[1] ?? 0, false),
-      ("الهدف", match?.target ?? 41, false),
-      ("الدست", (match?.round ?? 0) + 1, false)
-    ])
+    let stats = store.scores.stats(TarneebFeature.slug)
+    return VStack(spacing: 4) {
+      ScoreLine(items: [
+        ("فريقك", match?.scores[0] ?? 0, true),
+        ("الخصوم", match?.scores[1] ?? 0, false),
+        ("الهدف", match?.target ?? 41, false),
+        ("الدست", (match?.round ?? 0) + 1, false)
+      ])
+      Text("نتائجك: \(stats.wins) فوز · \(stats.losses) خسارة")
+        .font(.caption.weight(.bold))
+        .foregroundStyle(.secondary)
+    }
   }
 
   /// The contract, the trump and the tricks so far. The line keeps its
@@ -229,8 +237,7 @@ struct TarneebView: View {
 
   /// The round's result, and the match's when it is over.
   private func result(_ table: Tarneeb.Table) -> some View {
-    let stats = store.scores.stats(TarneebFeature.slug)
-    return VStack(spacing: 8) {
+    VStack(spacing: 8) {
       Text(summary(table.round))
         .font(.subheadline.weight(.bold))
         .multilineTextAlignment(.center)
@@ -238,9 +245,6 @@ struct TarneebView: View {
         Text(winner == Tarneeb.team(of: Tarneeb.human) ? "فزتم بالمباراة!" : "خسرتم المباراة")
           .font(.headline)
           .foregroundStyle(.tint)
-        Text("نتائجك: \(stats.wins) فوز · \(stats.losses) خسارة")
-          .font(.caption)
-          .foregroundStyle(.secondary)
         Button("لعبة جديدة") { store.send(.newGameTapped) }
           .buttonStyle(.borderedProminent)
       } else {

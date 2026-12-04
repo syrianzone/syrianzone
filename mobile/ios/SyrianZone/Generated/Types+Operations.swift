@@ -7074,6 +7074,8 @@ internal enum Operations {
                                 internal var name: Swift.String
                                 /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/IndividualsPayload/role`.
                                 internal var role: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/IndividualsPayload/sect`.
+                                internal var sect: Swift.String?
                                 /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/IndividualsPayload/photo_url`.
                                 internal var photoUrl: Swift.String?
                                 /// Creates a new `IndividualsPayloadPayload`.
@@ -7081,19 +7083,23 @@ internal enum Operations {
                                 /// - Parameters:
                                 ///   - name:
                                 ///   - role:
+                                ///   - sect:
                                 ///   - photoUrl:
                                 internal init(
                                     name: Swift.String,
                                     role: Swift.String,
+                                    sect: Swift.String? = nil,
                                     photoUrl: Swift.String? = nil
                                 ) {
                                     self.name = name
                                     self.role = role
+                                    self.sect = sect
                                     self.photoUrl = photoUrl
                                 }
                                 internal enum CodingKeys: String, CodingKey {
                                     case name
                                     case role
+                                    case sect
                                     case photoUrl = "photo_url"
                                 }
                             }
@@ -7113,6 +7119,8 @@ internal enum Operations {
                                     internal var name: Swift.String
                                     /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/root/role`.
                                     internal var role: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/root/sect`.
+                                    internal var sect: Swift.String?
                                     /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/root/photo_url`.
                                     internal var photoUrl: Swift.String?
                                     /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/root/detained`.
@@ -7122,22 +7130,26 @@ internal enum Operations {
                                     /// - Parameters:
                                     ///   - name:
                                     ///   - role:
+                                    ///   - sect:
                                     ///   - photoUrl:
                                     ///   - detained:
                                     internal init(
                                         name: Swift.String,
                                         role: Swift.String? = nil,
+                                        sect: Swift.String? = nil,
                                         photoUrl: Swift.String? = nil,
                                         detained: Swift.Bool
                                     ) {
                                         self.name = name
                                         self.role = role
+                                        self.sect = sect
                                         self.photoUrl = photoUrl
                                         self.detained = detained
                                     }
                                     internal enum CodingKeys: String, CodingKey {
                                         case name
                                         case role
+                                        case sect
                                         case photoUrl = "photo_url"
                                         case detained
                                     }
@@ -7154,6 +7166,8 @@ internal enum Operations {
                                         internal var name: Swift.String
                                         /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/GroupsPayload/MembersPayload/role`.
                                         internal var role: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/GroupsPayload/MembersPayload/sect`.
+                                        internal var sect: Swift.String?
                                         /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/GroupsPayload/MembersPayload/photo_url`.
                                         internal var photoUrl: Swift.String?
                                         /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/GroupsPayload/MembersPayload/detained`.
@@ -7163,22 +7177,26 @@ internal enum Operations {
                                         /// - Parameters:
                                         ///   - name:
                                         ///   - role:
+                                        ///   - sect:
                                         ///   - photoUrl:
                                         ///   - detained:
                                         internal init(
                                             name: Swift.String,
                                             role: Swift.String? = nil,
+                                            sect: Swift.String? = nil,
                                             photoUrl: Swift.String? = nil,
                                             detained: Swift.Bool
                                         ) {
                                             self.name = name
                                             self.role = role
+                                            self.sect = sect
                                             self.photoUrl = photoUrl
                                             self.detained = detained
                                         }
                                         internal enum CodingKeys: String, CodingKey {
                                             case name
                                             case role
+                                            case sect
                                             case photoUrl = "photo_url"
                                             case detained
                                         }
@@ -17415,6 +17433,8 @@ internal enum Operations {
                                 internal var image: Swift.String?
                                 /// - Remark: Generated from `#/paths/v1/govapps/{id}/GET/responses/200/content/json/data/publisher/category_id`.
                                 internal var categoryId: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govapps/{id}/GET/responses/200/content/json/data/publisher/ministry_slug`.
+                                internal var ministrySlug: Swift.String?
                                 /// Creates a new `PublisherPayload`.
                                 ///
                                 /// - Parameters:
@@ -17423,18 +17443,21 @@ internal enum Operations {
                                 ///   - name:
                                 ///   - image:
                                 ///   - categoryId:
+                                ///   - ministrySlug:
                                 internal init(
                                     id: Swift.String,
                                     nameAr: Swift.String? = nil,
                                     name: Swift.String? = nil,
                                     image: Swift.String? = nil,
-                                    categoryId: Swift.String? = nil
+                                    categoryId: Swift.String? = nil,
+                                    ministrySlug: Swift.String? = nil
                                 ) {
                                     self.id = id
                                     self.nameAr = nameAr
                                     self.name = name
                                     self.image = image
                                     self.categoryId = categoryId
+                                    self.ministrySlug = ministrySlug
                                 }
                                 internal enum CodingKeys: String, CodingKey {
                                     case id
@@ -17442,6 +17465,7 @@ internal enum Operations {
                                     case name
                                     case image
                                     case categoryId = "category_id"
+                                    case ministrySlug = "ministry_slug"
                                 }
                             }
                             /// - Remark: Generated from `#/paths/v1/govapps/{id}/GET/responses/200/content/json/data/publisher`.

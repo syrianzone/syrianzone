@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Civic\JusticeData;
 use App\Support\Facts;
 
 test('priorities API serves the simulator content the page imports', function () {
@@ -61,17 +62,57 @@ test('justice API serves the detainees and the chain of command, marking who is 
     expect(collect($response->json('data.ranks'))->sum('count'))->toBe($facts['meta']['rankedTotal']);
 
     // Photos are absolute URLs to the site's own assets.
-    foreach ($response->json('data.individuals') as $person) {
+    foreach ($response->json('data.individuals') as $index => $person) {
         if ($person['photo_url'] !== null) {
             expect($person['photo_url'])->toStartWith(url('/assets/justice/'));
         }
+        $sect = trim($facts['individuals'][$index]['sect'] ?? '');
+        expect($person['sect'])->toBe($sect === '' ? null : $sect);
     }
 
     // A member is marked detained exactly when they are among the individuals.
     $named = collect($facts['individuals'])->pluck('name');
     $members = collect($response->json('data.hierarchy.groups'))->flatMap(fn ($g) => $g['members'])
         ->push($response->json('data.hierarchy.root'));
-    foreach ($members as $member) {
+    $sourceMembers = collect($facts['hierarchy']['groups'])->flatMap(fn ($g) => $g['members'])
+        ->push($facts['hierarchy']['root']);
+    foreach ($members as $index => $member) {
         expect($member['detained'])->toBe($named->contains($member['name']));
+        $sect = trim($sourceMembers[$index]['sect'] ?? '');
+        expect($member['sect'])->toBe($sect === '' ? null : $sect);
     }
 });
+
+test('justice API returns an optional sect from each source record', function (array $sect, ?string $expected) {
+    $sources = Facts::json('justice');
+    $facts = [
+        'meta' => $sources['meta'],
+        'ranks' => [],
+        'individuals' => [['name' => 'Fixture detainee', 'role' => 'Fixture rank', 'photo' => null, ...$sect]],
+        'hierarchy' => [
+            'source' => $sources['hierarchy']['source'],
+            'sourceUrl' => $sources['hierarchy']['sourceUrl'],
+            'root' => ['name' => 'Fixture leader', ...$sect],
+            'groups' => [['title' => 'Fixture group', 'members' => [['name' => 'Fixture member', ...$sect]]]],
+        ],
+    ];
+    $this->app->instance(JusticeData::class, new JusticeData($facts));
+
+    $this->getJson('/api/v1/justice')
+        ->assertOk()
+        ->assertJsonStructure(['data' => [
+            'individuals' => [['sect']],
+            'hierarchy' => [
+                'root' => ['sect'],
+                'groups' => [['members' => [['sect']]]],
+            ],
+        ]])
+        ->assertJsonPath('data.individuals.0.sect', $expected)
+        ->assertJsonPath('data.hierarchy.root.sect', $expected)
+        ->assertJsonPath('data.hierarchy.groups.0.members.0.sect', $expected);
+})->with([
+    'populated' => [['sect' => '  قيمة اختبار  '], 'قيمة اختبار'],
+    'null' => [['sect' => null], null],
+    'blank' => [['sect' => " \t"], null],
+    'omitted' => [[], null],
+]);

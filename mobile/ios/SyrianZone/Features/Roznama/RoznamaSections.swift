@@ -262,7 +262,12 @@ struct RoznamaPrayerSection: View {
     } header: {
       Text("مواقيت الصلاة في \(store.governorate.nameAr)")
     } footer: {
-      Text(methodNote)
+      VStack(alignment: .leading, spacing: 4) {
+        Text(methodNote)
+        if let error = store.accountSaveError {
+          Text(error).foregroundStyle(.red)
+        }
+      }
     }
   }
 

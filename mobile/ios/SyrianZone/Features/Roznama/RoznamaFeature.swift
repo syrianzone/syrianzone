@@ -6,13 +6,15 @@ import SwiftUI
 /// next prayer, the weather, Ramadan and the next official holiday, the
 /// year's holidays and today's events. Holidays and Ramadan are bundled or
 /// computed, so they show offline. The rest is three small requests per
-/// governorate.
+/// governorate. A signed-in person's governorate and method also go to the
+/// account, as on the web.
 @Reducer
 struct RoznamaFeature: Sendable {
   // MARK: - Dependencies
 
   @Dependency(\.apiClient) private var apiClient
   @Dependency(\.date.now) private var now
+  @Dependency(\.roznamaClient) private var roznamaClient
 
   // MARK: - State
 
@@ -21,6 +23,7 @@ struct RoznamaFeature: Sendable {
     @Shared(.roznamaGovernorate) var governorate
     @Shared(.prayerMethod) var prayerMethod
     @Shared(.hidePassedHolidays) var hidePassedHolidays
+    @Shared(.account) var account
     var prayer: PrayerTimes?
     /// The Damascus day (`2026-11-30`) the prayer times and events are for.
     var loadedDay: String?
@@ -34,6 +37,8 @@ struct RoznamaFeature: Sendable {
     var events: TodayEvents?
     var eventsLoading: LoadingState = .idle
     var allGovernorateEvents = false
+    /// Why the last choice did not reach the account.
+    var accountSaveError: String?
 
     /// The events from `now`'s day on, by date and time.
     func upcomingEvents(on now: Date) -> [TodayEvent] {
@@ -63,6 +68,7 @@ struct RoznamaFeature: Sendable {
     case weatherLoaded(Weather?)
     case eventsLoaded(TodayEvents)
     case eventsFailed
+    case accountSaveFailed(AccountError)
   }
 
   private enum CancelID {
@@ -102,12 +108,17 @@ struct RoznamaFeature: Sendable {
         state.prayer = nil
         state.weather = nil
         state.events = nil
-        return .merge(loadPrayer(&state), loadWeather(state), loadEvents(&state))
+        return .merge(
+          loadPrayer(&state),
+          loadWeather(state),
+          loadEvents(&state),
+          saveToAccount(&state, governorate: governorate)
+        )
 
       case .prayerMethodSelected(let method):
         guard method != state.prayerMethod else { return .none }
         state.$prayerMethod.withLock { $0 = method }
-        return loadPrayer(&state)
+        return .merge(loadPrayer(&state), saveToAccount(&state, method: method))
 
       case .hidePassedHolidaysToggled:
         state.$hidePassedHolidays.withLock { $0.toggle() }
@@ -145,6 +156,14 @@ struct RoznamaFeature: Sendable {
 
       case .eventsFailed:
         state.eventsLoading = .failed
+        return .none
+
+      case .accountSaveFailed(let error):
+        // The choice stays on the device. A refused session is over.
+        if error == .signedOut || error == .banned {
+          state.$account.withLock { $0 = nil }
+        }
+        state.accountSaveError = error.errorDescription
         return .none
       }
     }
@@ -193,6 +212,17 @@ struct RoznamaFeature: Sendable {
       .eventsFailed
     }
     .cancellable(id: CancelID.events, cancelInFlight: true)
+  }
+
+  /// A guest's choice stays on the device, as on the web.
+  private func saveToAccount(_ state: inout State, governorate: SyrianGovernorate? = nil, method: Int? = nil) -> Effect<Action> {
+    state.accountSaveError = nil
+    guard state.account != nil else { return .none }
+    return .run { [roznamaClient] _ in
+      try await roznamaClient.saveSettings(governorate, method)
+    } catch: { error, send in
+      await send(.accountSaveFailed((error as? AccountError) ?? .failed("تعذّر حفظ إعداداتك في حسابك")))
+    }
   }
 }
 

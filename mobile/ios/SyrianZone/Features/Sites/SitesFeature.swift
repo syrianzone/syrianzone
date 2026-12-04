@@ -207,6 +207,7 @@ struct SitesView: View {
         }
         suggestButton
           .buttonStyle(.bordered)
+          .controlSize(.large)
           .frame(maxWidth: .infinity)
           .padding(.top, 8)
         about
@@ -245,6 +246,9 @@ struct SitesView: View {
               .padding(.vertical, 6)
               .background(store.tag == nil ? Color(.tertiarySystemFill) : Color.accentColor.opacity(0.18), in: Capsule())
               .foregroundStyle(store.tag == nil ? Color.primary : Color.accentColor)
+              // A 44 point tap area around the smaller capsule.
+              .frame(minHeight: 44)
+              .contentShape(.rect)
           }
         }
       }
@@ -262,6 +266,7 @@ struct SitesView: View {
     } actions: {
       Button("مسح التصفية") { store.send(.clearTapped) }
         .buttonStyle(.bordered)
+        .controlSize(.large)
     }
   }
 

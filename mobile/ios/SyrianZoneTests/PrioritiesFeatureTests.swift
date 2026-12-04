@@ -14,10 +14,16 @@ struct PrioritiesFeatureTests {
     subFiles: ["political_parties", "civil_registry_digital", "drug_rehab"]
   )
 
-  private func screen(saved: PrioritiesPlan = PrioritiesPlan(), sharedState: String? = nil) -> TestStoreOf<PrioritiesFeature> {
+  private func screen(
+    saved: PrioritiesPlan = PrioritiesPlan(),
+    sharedState: String? = nil,
+    clock: TestClock<Duration> = TestClock()
+  ) -> TestStoreOf<PrioritiesFeature> {
     Shared(.prioritiesPlan).withLock { $0 = saved }
     let store = TestStore(initialState: PrioritiesFeature.State(sharedState: sharedState)) {
       PrioritiesFeature()
+    } withDependencies: {
+      $0.continuousClock = clock
     }
     store.exhaustivity = .off
     return store
@@ -60,6 +66,23 @@ struct PrioritiesFeatureTests {
     await store.send(.subFileTapped("digital_banking"))
     #expect(store.state.plan.subFiles == five)
     #expect(store.state.notice == "تم بلوغ الحد الأقصى! يرجى إلغاء تفعيل أحد الملفات الفرعية النشطة أولاً لضمان التركيز الوطني.")
+  }
+
+  @Test
+  func eachRefusalKeepsTheNoticeForFourMoreSeconds() async {
+    let clock = TestClock()
+    let five = ["salaries", "war_trials", "drug_rehab", "arms_control", "rubble_clearance"]
+    let store = screen(saved: PrioritiesPlan(points: ["economy": 100], subFiles: five), clock: clock)
+    await store.send(.setPoints(topic: "justice", points: 10))
+    await clock.advance(by: .seconds(3.5))
+    await store.send(.subFileTapped("digital_banking"))
+    // The first notice's four seconds end here. The second notice stays.
+    await clock.advance(by: .seconds(1))
+    await store.skipReceivedActions(strict: false)
+    #expect(store.state.notice == "تم بلوغ الحد الأقصى! يرجى إلغاء تفعيل أحد الملفات الفرعية النشطة أولاً لضمان التركيز الوطني.")
+    await clock.advance(by: .seconds(3.5))
+    await store.receive(\.dismissNotice)
+    #expect(store.state.notice == nil)
   }
 
   @Test

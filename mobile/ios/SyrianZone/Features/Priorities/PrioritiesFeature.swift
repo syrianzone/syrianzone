@@ -13,6 +13,7 @@ struct PrioritiesFeature: Sendable {
   // MARK: - Dependencies
 
   @Dependency(\.apiClient) private var apiClient
+  @Dependency(\.continuousClock) private var clock
 
   // MARK: - State
 
@@ -106,12 +107,9 @@ struct PrioritiesFeature: Sendable {
         guard state.sharedPlan == nil else { return .none }
         let others = state.plan.total - state.plan.points(topic)
         let allowed = max(0, min(points, state.data.budget - others))
-        if allowed < points {
-          state.limitHits += 1
-          state.notice = "لقد استنفدت نقاطك المتاحة. لزيادة نقاط هذا الملف، يرجى تقليل نقاط ملف آخر أولاً."
-        }
         state.$plan.withLock { $0.points[topic] = allowed }
-        return .none
+        guard allowed < points else { return .none }
+        return warn(&state, "لقد استنفدت نقاطك المتاحة. لزيادة نقاط هذا الملف، يرجى تقليل نقاط ملف آخر أولاً.")
 
       case .step(let topic, let delta):
         return .send(.setPoints(topic: topic, points: state.plan.points(topic) + delta))
@@ -121,8 +119,7 @@ struct PrioritiesFeature: Sendable {
         if state.plan.subFiles.contains(id) {
           state.$plan.withLock { $0.subFiles.removeAll { $0 == id } }
         } else if state.plan.subFiles.count >= state.data.maxSubFiles {
-          state.limitHits += 1
-          state.notice = "تم بلوغ الحد الأقصى! يرجى إلغاء تفعيل أحد الملفات الفرعية النشطة أولاً لضمان التركيز الوطني."
+          return warn(&state, "تم بلوغ الحد الأقصى! يرجى إلغاء تفعيل أحد الملفات الفرعية النشطة أولاً لضمان التركيز الوطني.")
         } else {
           state.$plan.withLock { $0.subFiles.append(id) }
         }
@@ -150,9 +147,23 @@ struct PrioritiesFeature: Sendable {
 
       case .dismissNotice:
         state.notice = nil
-        return .none
+        return .cancel(id: CancelID.notice)
       }
     }
+  }
+
+  private enum CancelID { case notice }
+
+  /// Says why a change was refused. Each refusal keeps the notice for four
+  /// more seconds, as the website's `triggerWarning` does.
+  private func warn(_ state: inout State, _ notice: String) -> Effect<Action> {
+    state.limitHits += 1
+    state.notice = notice
+    return .run { [clock] send in
+      try await clock.sleep(for: .seconds(4))
+      await send(.dismissNotice, animation: .snappy)
+    }
+    .cancellable(id: CancelID.notice, cancelInFlight: true)
   }
 }
 

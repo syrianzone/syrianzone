@@ -47,10 +47,6 @@ struct PrioritiesView: View {
         NoticeToast(text: notice) { store.send(.dismissNotice, animation: .snappy) }
           .padding(.horizontal)
           .transition(.move(edge: .top).combined(with: .opacity))
-          .task {
-            try? await Task.sleep(for: .seconds(4))
-            store.send(.dismissNotice, animation: .snappy)
-          }
       }
     }
     .animation(.snappy, value: store.notice)

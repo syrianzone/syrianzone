@@ -16,6 +16,8 @@ struct PhonebookFeature: Sendable {
     var loading: LoadingState = .idle
     var query: String
     var categoryID: String?
+    /// A governorate's emergency numbers, open from its chip.
+    @Presents var emergency: GovernorateEmergencyFeature.State?
 
     /// `query` pre-fills the search, as the web's `/phonebook?q=` links do.
     init(query: String = "") {
@@ -39,6 +41,8 @@ struct PhonebookFeature: Sendable {
     case retryTapped
     case loaded(Phonebook)
     case failed
+    case governorateTapped(id: String, name: String)
+    case emergency(PresentationAction<GovernorateEmergencyFeature.Action>)
   }
 
   // MARK: - Logic
@@ -65,8 +69,16 @@ struct PhonebookFeature: Sendable {
       case .failed:
         state.loading = .failed
         return .none
+
+      case .governorateTapped(let id, let name):
+        state.emergency = GovernorateEmergencyFeature.State(id: id, name: name)
+        return .none
+
+      case .emergency:
+        return .none
       }
     }
+    .ifLet(\.$emergency, action: \.emergency) { GovernorateEmergencyFeature() }
   }
 
   private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
@@ -82,6 +94,9 @@ struct PhonebookFeature: Sendable {
 }
 
 extension PhonebookEntry: PhonebookListing {}
+extension PhonebookEntry: DialableNumber {}
+extension GovernorateDetail.NationalEmergencyPayloadPayload: DialableNumber {}
+extension GovernorateDetail.PhonebookPayloadPayload: DialableNumber {}
 
 struct PhonebookView: View {
   @Bindable var store: StoreOf<PhonebookFeature>
@@ -147,7 +162,7 @@ struct PhonebookView: View {
           }
         }
 
-        PhonebookNotes()
+        PhonebookNotes(store: store)
       }
     }
     .searchable(text: $store.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "ابحث بالجهة أو القسم أو الرقم…")
@@ -155,11 +170,16 @@ struct PhonebookView: View {
     .navigationTitle("دليل الهاتف")
     .freshness("phonebook")
     .task { await store.send(.task).finish() }
+    .sheet(item: $store.scope(state: \.emergency, action: \.emergency)) { store in
+      GovernorateEmergencyView(store: store)
+    }
   }
 }
 
-private struct PhonebookRow: View {
-  let entry: PhonebookEntry
+/// A number with its call button, and its WhatsApp button when it takes
+/// messages. The phonebook and a governorate's emergency numbers use it.
+struct PhonebookRow<Entry: DialableNumber>: View {
+  let entry: Entry
   @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
@@ -239,17 +259,17 @@ private struct ContactButton: View {
 /// The web's notes on where the numbers come from, and its links to each
 /// governorate's emergency numbers.
 private struct PhonebookNotes: View {
-  @Environment(\.openURL) private var openURL
+  let store: StoreOf<PhonebookFeature>
 
   var body: some View {
     Section {
       ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 8) {
           ForEach(GovernorateFacts.all) { governorate in
+            // The website opens the governorate's page at its emergency
+            // numbers. The app's governorate screen does not list them.
             CategoryChip(title: "طوارئ \(governorate.nameAr)", selected: false) {
-              if let url = Site.url("/governorates/\(governorate.id)") {
-                openURL(url)
-              }
+              store.send(.governorateTapped(id: governorate.id, name: governorate.nameAr))
             }
           }
         }
@@ -273,7 +293,16 @@ private struct PhonebookNotes: View {
   }
 }
 
-extension PhonebookEntry {
+/// A number a row can call or message: a phonebook entry, or one of a
+/// governorate's emergency numbers.
+protocol DialableNumber {
+  var nameAr: String { get }
+  var categoryAr: String { get }
+  var number: String { get }
+  var isWhatsapp: Bool { get }
+}
+
+extension DialableNumber {
   /// What a saved number opens from Home: WhatsApp for a WhatsApp number,
   /// otherwise the phone app.
   var callURL: URL? {

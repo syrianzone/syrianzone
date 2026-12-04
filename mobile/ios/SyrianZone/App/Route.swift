@@ -144,7 +144,10 @@ extension Route.State {
       state.isVoting = false
       state.report?.abandonInFlight()
       route = .promise(state)
-    case .phonebook(var state): state.loading.abandonInFlight(); route = .phonebook(state)
+    case .phonebook(var state):
+      state.loading.abandonInFlight()
+      state.emergency?.loading.abandonInFlight()
+      route = .phonebook(state)
     case .crossings(var state): state.loading.abandonInFlight(); route = .crossings(state)
     case .crossing(var state): state.loading.abandonInFlight(); route = .crossing(state)
     case .govApps(var state): state.loading.abandonInFlight(); route = .govApps(state)

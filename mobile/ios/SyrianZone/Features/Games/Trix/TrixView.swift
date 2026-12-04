@@ -211,6 +211,11 @@ struct TrixView: View {
       }
     }
     .frame(maxWidth: .infinity, minHeight: 52)
+    // Large buttons: a tap target of 44 points or more.
+    .controlSize(.large)
+    // The strip keeps the height of its buttons. The table and the lines
+    // above it give way instead, so no button covers the hand.
+    .fixedSize(horizontal: false, vertical: true)
   }
 
   /// The five contracts, the ones played in this kingdom disabled. In one
@@ -222,8 +227,8 @@ struct TrixView: View {
         .disabled(!remaining.contains(contract))
     }
     return ViewThatFits(in: .horizontal) {
-      HStack(spacing: 6) { buttons }
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 6)], spacing: 6) { buttons }
+      HStack(spacing: 8) { buttons }
+      LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) { buttons }
     }
   }
 

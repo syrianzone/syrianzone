@@ -52,8 +52,8 @@ struct ContributorsBoardTests {
   }
 
   @Test
-  func anEmptyFileIsAnEmptyBoard() throws {
-    #expect(try ContributorBoard(ContributorStanding.decodeBoard(Data("[]".utf8))).isEmpty)
+  func anEmptyFileIsAnErrorNotABoard() {
+    #expect(throws: URLError.self) { try ContributorStanding.decodeBoard(Data("[]".utf8)) }
     #expect(!ContributorBoard(Self.fixture).isEmpty)
   }
 

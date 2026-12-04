@@ -14,11 +14,15 @@ struct ContributorStanding: Codable, Equatable, Identifiable, Sendable {
     username
   }
 
-  /// The website's file, keyed in snake case.
+  /// The website's file, keyed in snake case. An empty file is an error, as
+  /// the website says ("ملف المساهمين فارغ"): the app does not keep it as an
+  /// answer, and the screen offers to try again.
   static func decodeBoard(_ data: Data) throws -> [ContributorStanding] {
     let decoder = JSONDecoder()
     decoder.keyDecodingStrategy = .convertFromSnakeCase
-    return try decoder.decode([ContributorStanding].self, from: data)
+    let board = try decoder.decode([ContributorStanding].self, from: data)
+    guard !board.isEmpty else { throw URLError(.zeroByteResource) }
+    return board
   }
 
   func contributions(in period: ContributorPeriod) -> Int {

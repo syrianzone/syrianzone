@@ -100,6 +100,18 @@ struct HomeAccountSettings: Decodable, Equatable, Sendable {
   var showEvents: Bool?
   var eventsGovernorate: String?
 
+  /// This patch with `newer` on top: the last change of a key wins, as in
+  /// the website's `accountSettings.ts`.
+  func merging(_ newer: Self) -> Self {
+    Self(
+      customLinks: newer.customLinks ?? customLinks,
+      showWeather: newer.showWeather ?? showWeather,
+      showPrayerTimes: newer.showPrayerTimes ?? showPrayerTimes,
+      showEvents: newer.showEvents ?? showEvents,
+      eventsGovernorate: newer.eventsGovernorate ?? eventsGovernorate
+    )
+  }
+
   /// The website's rule (`readCustomLinks`): the account's links when it
   /// holds the key, an empty list too, and else the device's. A link keeps
   /// the emoji that this device gave it, because the account cannot store one.
@@ -113,6 +125,29 @@ struct HomeAccountSettings: Decodable, Equatable, Sendable {
       }
       return link
     }
+  }
+}
+
+/// A change to the person's links. The device applies it at once. The
+/// account takes the whole list, so a change that the account has not been
+/// sent is applied again on the list that a read of the account brings.
+enum CustomLinkEdit: Equatable, Sendable {
+  case save(CustomLink)
+  case delete(String)
+
+  func applied(to links: [CustomLink]) -> [CustomLink] {
+    var links = links
+    switch self {
+    case .save(let link):
+      if let index = links.firstIndex(where: { $0.id == link.id }) {
+        links[index] = link
+      } else {
+        links.append(link)
+      }
+    case .delete(let id):
+      links.removeAll { $0.id == id }
+    }
+    return links
   }
 }
 

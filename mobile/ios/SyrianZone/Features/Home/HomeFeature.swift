@@ -47,8 +47,16 @@ struct HomeFeature: Sendable {
     var event: TodayEvent?
     /// The governorate that `prayer` and `weather` are for.
     var stripGovernorate: SyrianGovernorate?
-    /// The account whose Home settings this device took.
+    /// The account whose links this device holds as last read. Nil when
+    /// the device must read the account again before it sends its list.
     var syncedAccountID: Int?
+    /// Changes that the account has not been sent, merged as the website
+    /// does. The links are not in it: they go as the whole list.
+    var unsaved = HomeAccountSettings()
+    /// Link changes that the account has not been sent.
+    var linkEdits: [CustomLinkEdit] = []
+    /// A read or a save of the account is on its way. The next one waits.
+    var talksToAccount = false
 
     @Shared(.dismissedNotices) var dismissedNotices
     @Shared(.siteNavigation) var navigation
@@ -115,6 +123,10 @@ struct HomeFeature: Sendable {
     case weatherLoaded(Weather?)
     case eventLoaded(TodayEvent?)
     case accountSettingsLoaded(HomeAccountSettings, accountID: Int)
+    case accountReadFailed
+    /// The changes had half a second of quiet, so they can go.
+    case saveDue
+    case accountSaveEnded
     /// The server refused the account's token.
     case signedOut
     /// The root switches to the Search tab.
@@ -133,7 +145,7 @@ struct HomeFeature: Sendable {
   // MARK: - Logic
 
   private enum CancelID {
-    case announcement, announcementNow, prayer, weather, event, account
+    case announcement, announcementNow, prayer, weather, event, saveDelay
   }
 
   var body: some ReducerOf<Self> {
@@ -153,17 +165,19 @@ struct HomeFeature: Sendable {
           }
         }
         .cancellable(id: CancelID.announcement, cancelInFlight: true)
-        return .merge(announcement, loadStrip(&state), loadAccountSettings(state))
+        return .merge(announcement, loadStrip(&state), syncAccount(&state))
 
       case .becameActive:
         // Back from the background, the notice on screen can be hours old,
         // and the day can have changed. The cache's age check spares the
-        // requests when nothing is old.
+        // requests when nothing is old. The account's links can have changed
+        // on the website, so they are read again before a change sends them.
+        state.syncedAccountID = nil
         let announcement = Effect<Action>.run { [announcementClient] send in
           await Self.loadAnnouncement(announcementClient, send: send)
         }
         .cancellable(id: CancelID.announcementNow, cancelInFlight: true)
-        return .merge(announcement, loadStrip(&state))
+        return .merge(announcement, loadStrip(&state), syncAccount(&state))
 
       case .refresh:
         return loadStrip(&state, force: true)
@@ -186,10 +200,14 @@ struct HomeFeature: Sendable {
         return .none
 
       case .accountSettingsLoaded(let settings, let accountID):
+        state.talksToAccount = false
         // Signed out, or another account, while the answer was on its way.
-        guard state.account?.id == accountID else { return .none }
+        guard state.account?.id == accountID else { return syncAccount(&state) }
         state.syncedAccountID = accountID
-        state.$customLinks.withLock { $0 = settings.links(device: $0) }
+        // A change made while the answer was on its way is newer than it.
+        let settings = settings.merging(state.unsaved)
+        let links = state.linkEdits.reduce(settings.links(device: state.customLinks)) { $1.applied(to: $0) }
+        state.$customLinks.withLock { $0 = links }
         if let shows = settings.showWeather {
           state.$showsWeather.withLock { $0 = shows }
         }
@@ -203,12 +221,33 @@ struct HomeFeature: Sendable {
           state.$eventsGovernorate.withLock { $0 = governorate }
           state.event = nil
         }
-        return loadStrip(&state)
+        return .merge(loadStrip(&state), syncAccount(&state))
 
-      case .signedOut:
+      case .accountReadFailed:
+        // Offline or refused: the device keeps its settings. The links wait
+        // for a read, and the other changes go now.
+        state.talksToAccount = false
+        return saveChanges(&state)
+
+      case .saveDue:
+        return syncAccount(&state)
+
+      case .accountSaveEnded:
+        state.talksToAccount = false
+        return syncAccount(&state)
+
+      case .signedOut, .destination(.presented(.settings(.account(.signedOut)))):
         state.$account.withLock { $0 = nil }
         state.syncedAccountID = nil
+        state.unsaved = HomeAccountSettings()
+        state.linkEdits = []
         return .none
+
+      case .destination(.presented(.settings(.account(.signedIn)))):
+        // Signed in from the sheet on Home: Home does not appear again when
+        // the sheet closes, so it reads the account's links now.
+        state.syncedAccountID = nil
+        return syncAccount(&state)
 
       case .path(.push(_, let route)):
         state.$recents.recordSection(of: route)
@@ -221,21 +260,14 @@ struct HomeFeature: Sendable {
 
       case .destination(.presented(.linkForm(.delegate(.save(let link))))):
         state.destination = nil
-        state.$customLinks.withLock { links in
-          if let index = links.firstIndex(where: { $0.id == link.id }) {
-            links[index] = link
-          } else {
-            links.append(link)
-          }
-        }
-        return saveToAccount(state, HomeAccountSettings(customLinks: state.customLinks))
+        return editLinks(.save(link), &state)
 
       case .destination(.presented(.linkForm(.delegate(.delete(let id))))):
         state.destination = nil
-        return deleteLink(id, &state)
+        return editLinks(.delete(id), &state)
 
       case .deleteLink(let id):
-        return deleteLink(id, &state)
+        return editLinks(.delete(id), &state)
 
       case .binding, .path, .destination, .searchTapped:
         return .none
@@ -265,7 +297,7 @@ struct HomeFeature: Sendable {
           state.$showsEvents.withLock { $0 = shows }
           patch.showEvents = shows
         }
-        return .merge(loadStrip(&state), saveToAccount(state, patch))
+        return .merge(loadStrip(&state), save(patch, &state))
 
       case .governorateSelected(let governorate):
         state.$governorate.withLock { $0 = governorate }
@@ -274,7 +306,7 @@ struct HomeFeature: Sendable {
       case .eventsGovernorateSelected(let governorate):
         state.$eventsGovernorate.withLock { $0 = governorate }
         state.event = nil
-        return .merge(loadStrip(&state), saveToAccount(state, HomeAccountSettings(eventsGovernorate: governorate)))
+        return .merge(loadStrip(&state), save(HomeAccountSettings(eventsGovernorate: governorate), &state))
 
       case .addLinkTapped:
         state.destination = .linkForm(CustomLinkFormFeature.State())
@@ -343,41 +375,75 @@ struct HomeFeature: Sendable {
     return .merge(effects)
   }
 
-  /// The account's Home settings, once for each account that signs in.
-  private func loadAccountSettings(_ state: State) -> Effect<Action> {
-    guard let id = state.account?.id, state.syncedAccountID != id else { return .none }
-    return .run { [homeClient] send in
-      let settings = try await homeClient.accountSettings()
-      await send(.accountSettingsLoaded(settings, accountID: id))
-    } catch: { error, send in
-      // Offline or refused: the device's settings stay, and the next visit asks again.
-      if Self.isSignedOut(error) {
-        await send(.signedOut)
-      }
+  /// Keeps a change for the account. Changes less than half a second apart
+  /// go as one request, as on the website.
+  private func save(_ patch: HomeAccountSettings, _ state: inout State) -> Effect<Action> {
+    guard state.account != nil else { return .none }
+    state.unsaved = state.unsaved.merging(patch)
+    return .run { [clock] send in
+      try await clock.sleep(for: .milliseconds(500))
+      await send(.saveDue)
     }
-    .cancellable(id: CancelID.account, cancelInFlight: true)
+    .cancellable(id: CancelID.saveDelay, cancelInFlight: true)
   }
 
-  /// Sends a change to the account, as the website does, when one is signed in.
-  private func saveToAccount(_ state: State, _ patch: HomeAccountSettings) -> Effect<Action> {
-    guard state.account != nil else { return .none }
-    return .run { [homeClient] _ in
+  private func editLinks(_ edit: CustomLinkEdit, _ state: inout State) -> Effect<Action> {
+    state.$customLinks.withLock { $0 = edit.applied(to: $0) }
+    if state.customLinks.isEmpty {
+      state.editsLinks = false
+    }
+    if state.account != nil {
+      state.linkEdits.append(edit)
+    }
+    return save(HomeAccountSettings(), &state)
+  }
+
+  /// Starts the next request to the account. One runs at a time: the server
+  /// merges a save into the settings it read, so two saves at once lose one,
+  /// and a read that overlaps a save can answer with the older values. A
+  /// read comes first when the device does not hold this account's links.
+  private func syncAccount(_ state: inout State) -> Effect<Action> {
+    guard let id = state.account?.id, !state.talksToAccount else { return .none }
+    guard state.syncedAccountID == id else {
+      state.talksToAccount = true
+      return .run { [homeClient] send in
+        try await send(.accountSettingsLoaded(homeClient.accountSettings(), accountID: id))
+      } catch: { error, send in
+        if Self.isSignedOut(error) {
+          await send(.signedOut)
+        }
+        await send(.accountReadFailed)
+      }
+    }
+    return saveChanges(&state)
+  }
+
+  /// Sends the merged changes in one request. The server replaces the whole
+  /// list of links, so the links go only when the device holds the account's
+  /// list with the changes on top.
+  private func saveChanges(_ state: inout State) -> Effect<Action> {
+    guard let id = state.account?.id, !state.talksToAccount else { return .none }
+    var patch = state.unsaved
+    // NOTE: until a read succeeds, the link changes wait in memory. If the
+    // app quits first, the next read brings back the account's list.
+    if state.syncedAccountID == id, !state.linkEdits.isEmpty {
+      patch.customLinks = state.customLinks
+      state.linkEdits = []
+    }
+    guard patch != HomeAccountSettings() else { return .none }
+    state.unsaved = HomeAccountSettings()
+    state.talksToAccount = true
+    return .run { [homeClient, patch] send in
       try await homeClient.saveAccountSettings(patch)
+      await send(.accountSaveEnded)
     } catch: { error, send in
       // NOTE: the device keeps the change, but the account does not get it
       // until the next save of the same key. The website shows a toast here.
       if Self.isSignedOut(error) {
         await send(.signedOut)
       }
+      await send(.accountSaveEnded)
     }
-  }
-
-  private func deleteLink(_ id: String, _ state: inout State) -> Effect<Action> {
-    state.$customLinks.withLock { $0.removeAll { $0.id == id } }
-    if state.customLinks.isEmpty {
-      state.editsLinks = false
-    }
-    return saveToAccount(state, HomeAccountSettings(customLinks: state.customLinks))
   }
 }
 

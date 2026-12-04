@@ -19776,6 +19776,12 @@
                                                                 "string",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "ministry_slug": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
@@ -19783,7 +19789,8 @@
                                                         "name_ar",
                                                         "name",
                                                         "image",
-                                                        "category_id"
+                                                        "category_id",
+                                                        "ministry_slug"
                                                     ]
                                                 },
                                                 "store_identifiers": {

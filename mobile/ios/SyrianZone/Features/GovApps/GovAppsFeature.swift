@@ -189,8 +189,11 @@ private struct GovAppRow: View {
             .lineLimit(expanded ? nil : 2)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
         }
-        .buttonStyle(.borderless)
+        // Plain, not borderless: a borderless button tints its text, and the
+        // description must not read as a link.
+        .buttonStyle(.plain)
         .accessibilityHint(expanded ? "قلّص النص" : "أظهر النص كاملاً")
       }
 

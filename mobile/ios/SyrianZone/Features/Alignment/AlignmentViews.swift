@@ -55,6 +55,9 @@ struct AlignmentDrawing: View {
       }
     }
     .aspectRatio(1, contentMode: .fit)
+    // The square does not grow with the text. The website draws its labels
+    // at a fixed size, and past this size they would run into each other.
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     .environment(\.layoutDirection, .leftToRight)
   }
 

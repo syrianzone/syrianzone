@@ -24,9 +24,13 @@ impl UserProvider for Users {
     User::query().filter(User::id.eq(*id) & User::not_trashed()).first().await
   }
 
-  /// `EloquentUserProvider::retrieveByCredentials`. The app has no password login, so nobody is found.
-  async fn find_for_login(&self, _login: &str) -> laravel::Result<Option<User>> {
-    Ok(None)
+  /// `EloquentUserProvider::retrieveByCredentials`: the user of an email, with the `SoftDeletes` scope.
+  ///
+  /// PORT NOTE: the app has no password login. The only caller is `auth.attempt` of the framework probes
+  /// (src/probe/auth.rs), which exist in the test environment only. An `Ok(None)` here made every password login
+  /// of tests/probe fail.
+  async fn find_for_login(&self, login: &str) -> laravel::Result<Option<User>> {
+    User::query().filter(User::email.eq(login) & User::not_trashed()).first().await
   }
 
   /// `EloquentUserProvider::rehashPasswordIfRequired`: stores the new hash and `updated_at`, as `forceFill(..)->save()`.
@@ -60,5 +64,5 @@ impl UserProvider for Users {
 //   source:     vendor/laravel/framework/src/Illuminate/Auth/EloquentUserProvider.php (shared file, no PHP source in app/)
 //   confidence: medium
 //   todos:      0
-//   notes:      app.rs must register it with auth.session::<Users>() in place of model::Users<User> (auth.md section 4); the four methods are the framework's own example (http/auth/mod.rs:311 to 332), with the hash bound as &str through AsRef<str>; update_password also writes updated_at, and both writes are raw SQL that fire no User event (PORT NOTEs); not from verified.md: impl UserProvider, db::query! with a `&str`, a Timestamp and an i64 in an UPDATE; tests/foundation/auth.rs calls the methods on the unit struct, the session path waits for app.rs.
+//   notes:      app.rs must register it with auth.session::<Users>() in place of model::Users<User> (auth.md section 4); the four methods are the framework's own example (http/auth/mod.rs:311 to 332), with the hash bound as &str through AsRef<str>; find_for_login is the Eloquent lookup by email (auth.md section 4 said Ok(None), which broke auth.attempt of the probes); update_password also writes updated_at, and both writes are raw SQL that fire no User event (PORT NOTEs); not from verified.md: impl UserProvider, db::query! with a `&str`, a Timestamp and an i64 in an UPDATE; tests/foundation/auth.rs calls the methods on the unit struct, the session path waits for app.rs.
 //   review:     2 fixed, 0 rejected

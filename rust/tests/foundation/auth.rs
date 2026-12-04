@@ -20,7 +20,9 @@ use laravel::testing::prelude::*;
 use laravel::time::Timestamp;
 use serde_json::Value;
 
-const UNAUTHENTICATED: &str = r#"401 {"message":"Unauthenticated."}"#;
+// The 401 of the guard on an /api path, in the shape of `api_error_shape::handle` (ApiErrorShape.php:36 to 80,
+// tests/Feature/ApiErrorShapeTest.php): `message`, then `code`.
+const UNAUTHENTICATED: &str = r#"401 {"message":"Unauthenticated.","code":"unauthenticated"}"#;
 
 fn wire(response: &TestResponse) -> String {
   format!("{} {}", response.status().as_u16(), response.text())
@@ -515,8 +517,9 @@ async fn the_user_provider_does_not_find_a_soft_deleted_user(app: Application) -
 
   assert_eq!(Users.find(&user.id).await?.map(|found| found.id), Some(user.id));
   assert!(Users.find(&(user.id + 1000)).await?.is_none());
-  // The app has no password login.
-  assert!(Users.find_for_login(&user.email).await?.is_none());
+  // `retrieveByCredentials`: the user of an email. The app has no password login, `auth.attempt` of tests/probe calls it.
+  assert_eq!(Users.find_for_login(&user.email).await?.map(|found| found.id), Some(user.id));
+  assert!(Users.find_for_login("nobody@example.com").await?.is_none());
 
   // `update_password` also writes `updated_at`, as PHP `forceFill(..)->save()`.
   app.freeze_second();
@@ -533,6 +536,7 @@ async fn the_user_provider_does_not_find_a_soft_deleted_user(app: Application) -
 
   update!(user { deleted_at: laravel::now() }).await?;
   assert!(Users.find(&user.id).await?.is_none());
+  assert!(Users.find_for_login(&user.email).await?.is_none());
   assert!(User::find(user.id).await?.is_some());
 
   Ok(())

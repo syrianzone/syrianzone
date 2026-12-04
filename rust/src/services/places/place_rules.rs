@@ -287,13 +287,20 @@ pub struct LocationInput {
 /// PORT NOTE: no PHP source. The framework has no integer rule for a query string: `strict_query` runs the rules over
 /// the raw text, and `min_value` reads that text as a decimal, so `1.5`, `05` and `1e3` would pass. The same private
 /// rule is in `contributor_rules.rs` and `prayer_rules.rs`.
+///
+/// PORT NOTE: the rules run twice. `strict_query` runs them over the query text, where a missing key skips every rule
+/// as PHP `sometimes` did. Then `request.query` runs them again on the decoded struct, and there a `#[default]` that
+/// the client did not send counts as present, with no text: `field.value` is `None`
+/// (laravel-rust-http-0.1.3/src/validation/mod.rs:774). The client sent nothing, so there is no text to refuse. Without
+/// this a query without `page` was a 400.
 struct Integer;
 
 impl ValidationRule for Integer {
   async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
-    match field.value.and_then(|value| value.as_str()) {
-      Some(value) if php::filter_int(value).is_some() => Ok(()),
-      _ => Err(field.reject("حقل :attribute يجب أن يكون عدداً صحيحاً.")),
+    match field.value {
+      None => Ok(()),
+      Some(value) if value.as_str().is_some_and(|value| php::filter_int(value).is_some()) => Ok(()),
+      Some(_) => Err(field.reject("حقل :attribute يجب أن يكون عدداً صحيحاً.")),
     }
   }
 }
@@ -301,10 +308,14 @@ impl ValidationRule for Integer {
 /// The public list filters (/places).
 ///
 /// PORT NOTE: a GET route validates it, so it is a query struct for `strict_query`. Every key is `sometimes` without
-/// `nullable`, so a field is not an `Option` (foundation.md section 7): `?q=` is a 422 as in PHP. A missing key
-/// decodes to the `#[default]`: `""` for a text, 0 for `user_id`. `PlaceDirectory::search` tests these keys with
-/// `! empty(..)` and `sort` with `?? 'newest'`, so the default reads as the missing key. The paginator reads `page`
-/// itself.
+/// `nullable`, so a field is not an `Option` (foundation.md section 7): `?q=` is a 422 as in PHP. A missing text
+/// decodes to the `#[default]` `""`. `PlaceDirectory::search` tests these keys with `! empty(..)` and `sort` with
+/// `?? 'newest'`, so the default reads as the missing key. The paginator reads `page` itself.
+///
+/// PORT NOTE: `user_id` is a `Sometimes<i64>`, not a `#[default]` 0. The decode pass of `request.query` runs the
+/// rules on a default as on a sent value (laravel-rust-http-0.1.3/src/validation/mod.rs:774), and 0 fails
+/// `min_value(1)`, so every query without `user_id` was a 400. A blank text skips the rules, which is why the `""` of
+/// the texts passes. `Sometimes::Missing` skips them too.
 ///
 /// TODO(port): not compiled on a `#[laravel::query]` field: `invalid = ".."`, a `Rule::one_of(..)` or
 /// `Rule::between(..)` expression and a custom rule, here and in the seven query structs below. verified.md 10.6 and
@@ -333,14 +344,15 @@ pub struct ListFiltersInput {
     invalid = "حقل :attribute المختار غير صالح."
   )]
   pub sort: String,
-  #[default]
+  // TODO(port): not from verified.md, first run here: a `Sometimes<i64>` field with rules on a `#[laravel::query]`
+  // struct. The framework's own tests have `Sometimes<String>` on one (laravel-rust-0.1.3/tests/validation.rs:1139).
   #[validate(
     Integer,
     min_value(1).message("حقل :attribute يجب ألا يقل عن :min."),
     label = "المستخدم",
     invalid = "حقل :attribute يجب أن يكون عدداً صحيحاً."
   )]
-  pub user_id: i64,
+  pub user_id: Sometimes<i64>,
   // A governorate id (`damascus`, `rural-damascus`, …), as the hubs use.
   #[default]
   #[validate(
@@ -374,18 +386,18 @@ pub struct SavesPageInput {
 }
 
 /// The photo grid's filter: one author's photos.
-// PORT NOTE: a query struct for `strict_query` (GET /places/photos). A missing `user_id` is 0, which the handler's
-// `! empty($validated['user_id'])` reads as no filter.
+// PORT NOTE: a query struct for `strict_query` (GET /places/photos). A missing `user_id` is `Sometimes::Missing`, which
+// the handler's `! empty($validated['user_id'])` reads as no filter. Not a `#[default]` 0: the decode pass would run
+// `min_value(1)` on it and answer 400 (the PORT NOTE of `ListFiltersInput`).
 #[laravel::query]
 pub struct PhotoGridFiltersInput {
-  #[default]
   #[validate(
     Integer,
     min_value(1).message("حقل :attribute يجب ألا يقل عن :min."),
     label = "المستخدم",
     invalid = "حقل :attribute يجب أن يكون عدداً صحيحاً."
   )]
-  pub user_id: i64,
+  pub user_id: Sometimes<i64>,
   #[default = 1]
   #[validate(
     Integer,
@@ -740,11 +752,11 @@ pub struct GeocodeInput {
 /// point outside it.
 ///
 /// PORT NOTE: a query struct for `strict_query` (GET /places/nearby). `radius_km` is `sometimes` without `nullable`,
-/// so it is not an `Option`: `?radius_km=` is a 422 as in PHP. A missing `radius_km` is 0.0, which the `between`
-/// rule can never accept from a client (`radius_km_min` is 0.05), so the handler reads 0.0 as the missing key of
-/// `$validated['radius_km'] ?? Facts::places()['nearby']['radius_km_default']`. `include_pending` stays the text that
-/// passed `in:0,1,true,false`, and `""` when the key is missing. The handler reads it as
-/// `$request->boolean('include_pending')` did: `1` and `true` are true.
+/// so it is not an `Option`: `?radius_km=` is a 422 as in PHP. A missing `radius_km` is `Sometimes::Missing`, the
+/// missing key of `$validated['radius_km'] ?? Facts::places()['nearby']['radius_km_default']`. Not a `#[default]`
+/// 0.0: the decode pass would run `between` on it and answer 400 (the PORT NOTE of `ListFiltersInput`).
+/// `include_pending` stays the text that passed `in:0,1,true,false`, and `""` when the key is missing. The handler
+/// reads it as `$request->boolean('include_pending')` did: `1` and `true` are true.
 #[laravel::query]
 pub struct NearbyInput {
   #[validate(
@@ -761,14 +773,13 @@ pub struct NearbyInput {
     invalid = "حقل :attribute يجب أن يكون رقماً."
   )]
   pub lng: f64,
-  #[default]
   #[validate(
     Rule::between(or_report(nearby_radius("radius_km_min")), or_report(nearby_radius("radius_km_max")))
       .message("حقل :attribute يجب أن يكون بين :min و :max."),
     label = "نصف القطر",
     invalid = "حقل :attribute يجب أن يكون رقماً."
   )]
-  pub radius_km: f64,
+  pub radius_km: Sometimes<f64>,
   // Strict boolean rule rejects the "true"/"false" strings axios puts in query params.
   #[default]
   #[validate(
@@ -942,6 +953,6 @@ fn or_report<T: Default>(value: laravel::Result<T>) -> T {
 // PORT STATUS
 //   source:     app/Services/Places/PlaceRules.php (629 lines)
 //   confidence: medium
-//   todos:      7
-//   notes:      every rule method is a <Method>Input struct: 8 #[laravel::query] structs for strict_query (ListFiltersInput, SavesPageInput, PhotoGridFiltersInput, GuideSortInput, AdminFiltersInput, ReportFiltersInput, GeocodeInput, NearbyInput), the rest #[laravel::input] with anyone; a sometimes query key is a #[default] field, so an empty text and 0 mean missing (NearbyInput::radius_km is a #[default] f64: the handler reads 0.0 as the missing key and applies radius_km_default, and ?radius_km= is a 422 as in PHP); partial fields are Sometimes<T> with required; lat_min/lat_max/lng_min/lng_max/statuses/categories/syria_box return laravel::Result and need the application; facts inside rule expressions go through or_report (a facts error is reported and the value is empty: one_of refuses, but between(0, 0) accepts 0 and statuses_or_all accepts all, where PHP gave a 500, TODO); PlaceMergeService::KEEP_DESCRIPTION_OPTIONS (&'static [&'static str], place_merge_service.rs) and PlaceModerationService::MAX_PHOTOS_PER_PLACE (i64, place_moderation_service.rs, cast to usize for Rule::max_items) are associated constants, as GuideLeaderboard::SORTS and PlaceAuditService::KINDS are; all Arabic texts are literals, pinned to the constants by const asserts; the uploaded messages are dropped (PHP 422, framework 413 with another body, TODO); not from verified.md, each under a TODO(port): Rule::between/min_length/max_length/max_items/max_kilobytes/one_of(Vec<String>) expressions in an attribute, mimes and a Rule:: expression inside each(..), each(..).label(..).invalid(..), required_with(field), required on a bool and on Sometimes<f64>, invalid on an UploadedFile field, and invalid, Rule:: expressions and the private Integer rule on #[laravel::query] fields
+//   todos:      8
+//   notes:      every rule method is a <Method>Input struct: 8 #[laravel::query] structs for strict_query (ListFiltersInput, SavesPageInput, PhotoGridFiltersInput, GuideSortInput, AdminFiltersInput, ReportFiltersInput, GeocodeInput, NearbyInput), the rest #[laravel::input] with anyone; a sometimes query text is a #[default] field, so an empty text means missing; a sometimes query number (user_id of ListFiltersInput and PhotoGridFiltersInput, NearbyInput::radius_km) is Sometimes<T>, because the decode pass of request.query runs the rules on a #[default] and 0 and 0.0 failed min_value and between there (400 for every query without the key), and the private Integer rule passes a missing text for the same reason; ?radius_km= and ?user_id= stay a 422 as in PHP; partial fields are Sometimes<T> with required; lat_min/lat_max/lng_min/lng_max/statuses/categories/syria_box return laravel::Result and need the application; facts inside rule expressions go through or_report (a facts error is reported and the value is empty: one_of refuses, but between(0, 0) accepts 0 and statuses_or_all accepts all, where PHP gave a 500, TODO); PlaceMergeService::KEEP_DESCRIPTION_OPTIONS (&'static [&'static str], place_merge_service.rs) and PlaceModerationService::MAX_PHOTOS_PER_PLACE (i64, place_moderation_service.rs, cast to usize for Rule::max_items) are associated constants, as GuideLeaderboard::SORTS and PlaceAuditService::KINDS are; all Arabic texts are literals, pinned to the constants by const asserts; the uploaded messages are dropped (PHP 422, framework 413 with another body, TODO); not from verified.md, each under a TODO(port): Rule::between/min_length/max_length/max_items/max_kilobytes/one_of(Vec<String>) expressions in an attribute, mimes and a Rule:: expression inside each(..), each(..).label(..).invalid(..), required_with(field), required on a bool and on Sometimes<f64>, invalid on an UploadedFile field, and invalid, Rule:: expressions and the private Integer rule on #[laravel::query] fields
 //   review:     8 fixed, 1 rejected

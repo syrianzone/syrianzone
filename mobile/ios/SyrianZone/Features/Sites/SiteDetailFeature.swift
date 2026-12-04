@@ -134,7 +134,9 @@ struct SiteDetailView: View {
           }
           if let url = Site.url("/sites?suggest=1&suggest_target=\(site.slug)") {
             Section {
-              Button("اقتراح تعديل", systemImage: "pencil.line") { openWebPage(url) }
+              // Safari's view: the form needs the website's Google sign-in,
+              // which Google refuses inside the app's own web view.
+              Button("اقتراح تعديل", systemImage: "pencil.line") { openWebPage(url, style: .safariController) }
             }
           }
         }

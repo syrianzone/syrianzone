@@ -259,7 +259,9 @@ struct SitesView: View {
   @ViewBuilder
   private var suggestButton: some View {
     if let url = Site.url("/sites?suggest=1") {
-      Button("إضافة موقع", systemImage: "plus.bubble") { openWebPage(url) }
+      // Safari's view: the form needs the website's Google sign-in, which
+      // Google refuses inside the app's own web view.
+      Button("إضافة موقع", systemImage: "plus.bubble") { openWebPage(url, style: .safariController) }
     }
   }
 

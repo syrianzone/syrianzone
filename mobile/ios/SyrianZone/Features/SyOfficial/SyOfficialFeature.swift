@@ -72,8 +72,12 @@ struct SyOfficialFeature: Sendable {
 
   private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .cached("syofficial", policy: .daily, force: force) { [apiClient] in
-      try await apiClient.officialAccounts()
+    return .cached("syofficial", policy: .daily, force: force) { [apiClient] () async throws -> OfficialAccounts in
+      let accounts = try await apiClient.officialAccounts()
+      // An empty directory is a server that is not ready yet. Keep no copy
+      // of it, so the screen offers a retry and the next visit asks again.
+      guard !accounts.entities.isEmpty else { throw URLError(.zeroByteResource) }
+      return accounts
     } loaded: {
       .loaded($0)
     } failed: {

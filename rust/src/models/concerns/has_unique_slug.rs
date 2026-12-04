@@ -12,11 +12,6 @@ use laravel::model::Model;
 /// PORT NOTE: a PHP trait with static methods is a Rust trait with default functions. A trait cannot call the
 /// generated `Self::query()` or name the column `Self::slug`, so each model gives `where_slug`. The futures are
 /// written as `impl Future + Send`, because an `async fn` in a public trait fails `clippy -D warnings`.
-///
-/// TODO(port): unverified, a trait with associated consts and default bodies over `laravel::model::Model`. No model
-/// implements it yet (Crossing and SyrianSite will), so the compiler has not seen `where_slug` or the closure form of
-/// `create_with_unique_slug`. The `+ Send` of both default bodies is also unproven: `Builder::exists` and
-/// `db::transaction` return futures with no Send bound. If Send fails, drop `+ Send` or box the futures.
 pub trait HasUniqueSlug: Model {
   /// The `slug` column's length.
   const SLUG_MAX_LENGTH: usize = 255;
@@ -75,11 +70,11 @@ pub trait HasUniqueSlug: Model {
       loop {
         let candidate = Self::unique_slug(slug).await?;
 
-        // TODO(port): unverified, db::transaction inside a generic `impl Future + Send` body. If the compiler says
-        // that Send is not general enough, give the closure a named future or box it.
-        // TODO(port): unverified, a unique violation from create! through db::transaction. is_unique_violation
-        // downcasts to sqlx::Error (db/diagnostics.rs:276), and the framework tests it only on a plain insert. If
-        // the error is wrapped on the way, a lost race returns Err at once and never retries. Needs a test.
+        // TODO(port): unverified at run time, a unique violation from create! through db::transaction.
+        // is_unique_violation downcasts to sqlx::Error (db/diagnostics.rs:276) through anyhow context
+        // (core/error.rs:238), and the framework tests it only on a plain insert. If the error is wrapped in another
+        // type on the way, a lost race returns Err at once and never retries. The port of
+        // tests/Feature/CivicAdminSlugTest.php must pin the retry and the give-up after SLUG_INSERT_ATTEMPTS.
         match db::transaction(async |_| create(candidate).await).await {
           Ok(model) => return Ok(model),
           Err(error) if db::is_unique_violation(&error) => {
@@ -98,7 +93,7 @@ pub trait HasUniqueSlug: Model {
 
 // PORT STATUS
 //   source:     app/Models/Concerns/HasUniqueSlug.php (68 lines)
-//   confidence: medium
-//   todos:      3
-//   notes:      a trait over laravel::model::Model with one required fn where_slug(slug) -> Builder<Self>, no implementer yet; create_with_unique_slug takes a closure Fn(String) -> Future in place of the PHP attributes array, and the caller computes the attribute values before the call; db::is_unique_violation and the savepoint of a nested db::transaction are from the docs (database.md), not verified.md; Send bounds of the default bodies (exists, transaction, create) are not yet seen by the compiler.
-//   review:     4 fixed, 0 rejected
+//   confidence: high
+//   todos:      1
+//   notes:      a trait over laravel::model::Model with one required fn where_slug(slug) -> Builder<Self>; Crossing implements it and the file compiled in CI with the pilot, Send bounds of the default bodies included; create_with_unique_slug takes a closure Fn(String) -> Future in place of the PHP attributes array, and the only caller (CivicEditor.php:45 and :116, for Crossing and SyrianSite) computes the attribute values before the call; open at run time: the retry on a unique violation through db::transaction, and the savepoint of a nested db::transaction (database.md, not verified.md), which the port of CivicAdminSlugTest must test.
+//   review:     1 fixed, 1 rejected (earlier run: 4 fixed, 0 rejected)

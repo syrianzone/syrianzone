@@ -21,9 +21,12 @@ pub struct AbroadResource {
   pub name_original_lang: Option<String>,
   pub publisher: Option<String>,
   pub url: String,
+  #[serde(serialize_with = "eloquent::array")]
   pub languages: serde_json::Value,
+  #[serde(serialize_with = "eloquent::array")]
   pub topics: serde_json::Value,
   pub description_ar: String,
+  #[serde(serialize_with = "eloquent::array")]
   pub channels: Option<serde_json::Value>,
   pub internal_path: Option<String>,
   #[default]
@@ -63,5 +66,5 @@ impl AbroadResource {
 //   source:     app/Models/AbroadResource.php (68 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      same cycle as abroad_country.rs (both ways); country reads the nullable abroad_country_id, so BelongsTo<Option<AbroadCountry>>; languages, topics, channels are serde_json::Value on json columns (verified.md 11.2 column types, models.md section 4); verified_at has the date cast (eloquent::date, which support/eloquent.rs implements for Date); scope_ordered takes a Builder as in abroad_country.rs (docs/models.md#scopes, not verified.md); link_http_status is i64 on an unsigned smallint.
-//   review:     0 fixed, 2 rejected
+//   notes:      same cycle as abroad_country.rs (both ways); country reads the nullable abroad_country_id, so BelongsTo<Option<AbroadCountry>>; languages, topics, channels are serde_json::Value on json columns (verified.md 11.2 column types, models.md section 4) and print through eloquent::array; verified_at has the date cast (eloquent::date, which support/eloquent.rs implements for Date); scope_ordered takes a Builder as in abroad_country.rs (docs/models.md#scopes, not verified.md); link_http_status is i64 on an unsigned smallint.
+//   review:     1 fixed, 2 rejected

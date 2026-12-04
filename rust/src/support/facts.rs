@@ -15,6 +15,11 @@
 //! `null` there, which the casts below turn into `""` or `0`. The files are checked in, so this path is a broken
 //! deploy in both languages.
 //!
+//! PORT NOTE: a whole float in a facts file (`"lat_min": 32.0` in `syria.json`, `"priority": 1.0` in `seo.json`)
+//! decodes as an `f64`, and serde prints it as `32.0` where PHP `json_encode` printed `32`. The readers return the
+//! value as decoded. A caller that puts a value from them in a JSON body or an Inertia prop runs it through
+//! `php::whole_floats_as_integers` first, or `php::num` for one float (DECISIONS, wire format).
+//!
 //! PORT NOTE: `json` reads `laravel::config()`, so the first call of each reader must be inside the application.
 
 use std::collections::HashMap;
@@ -108,6 +113,8 @@ pub fn normalize_name(name: &str) -> String {
 }
 
 /// `bbox` (`lat_min`, `lat_max`, `lng_min`, `lng_max`), `country_code` and `timezone`.
+///
+/// PORT NOTE: `bbox.lat_min` is the float `32.0`. See the whole-float note at the top before serializing this value.
 pub fn syria() -> laravel::Result<&'static Value> {
   let syria = json("syria")?;
 
@@ -531,5 +538,5 @@ fn strings(values: Vec<&'static Value>) -> Vec<String> {
 //   source:     app/Support/Facts.php (673 lines)
 //   confidence: medium
 //   todos:      0
-//   notes:      every reader is sync and returns laravel::Result; a file is a &'static serde_json::Value (leaked memo), computed lists are Vec/IndexMap, promise_status_classes is a struct; governorates returns Vec<&'static Value>; syria_box returns [f64; 4], so a caller that serializes it maps each value through php::num; the memos live for the process, not for the request; imsakiya takes the year (no default); json needs the application context
-//   review:     6 fixed, 0 rejected
+//   notes:      every reader is sync and returns laravel::Result; a file is a &'static serde_json::Value (leaked memo), computed lists are Vec/IndexMap, promise_status_classes is a struct; governorates returns Vec<&'static Value>; syria_box returns [f64; 4], so a caller that serializes it maps each value through php::num, and a caller that serializes a raw Value (syria, json("seo")) runs php::whole_floats_as_integers; the memos live for the process, not for the request; imsakiya takes the year (no default); json needs the application context; config().app.resource_path compiled in CI with the pilot (this file, unchanged since)
+//   review:     1 fixed, 2 rejected

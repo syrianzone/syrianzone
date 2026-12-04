@@ -30,6 +30,10 @@ const RESERVE_BYTES: i64 = 24 * 1024 * 1024;
 /// contract (DECISIONS). Production PHP ran with `-1` (Dockerfile:73) and nothing in the app sets it, so production
 /// never refuses here. The value is process-wide, as the ini value was for one PHP worker: tests that run beside the
 /// one that lowers it see it too.
+///
+/// TODO(port): the twin of PlacesHardeningTest.php:82 must put the old value back, and it can still fail a test that
+/// runs beside it in the same binary: at 48 MiB a square bitmap over about 1700 x 1700 is refused. A thread-local
+/// does not help, because `load` runs inside `spawn_blocking`.
 static MEMORY_LIMIT: AtomicI64 = AtomicI64::new(-1);
 
 /// Decode a JPEG, PNG or WebP, scale it down to fit `max_edge` and apply
@@ -158,6 +162,6 @@ pub fn set_memory_limit(bytes: i64) -> i64 {
 // PORT STATUS
 //   source:     app/Support/Images/ImageSanitizer.php (89 lines)
 //   confidence: medium
-//   todos:      2
-//   notes:      `image` 0.25 is in Cargo.toml with the crates.md 3.1 features; the image calls were read from the image-0.25.10 source, never compiled; `load` is sync and CPU-bound, takes `max_edge: u32`, returns `laravel::Result<DynamicImage>` with UnprocessableImage as the error; `set_memory_limit` is the `ini_set('memory_limit')` seam for the PlacesHardeningTest twin; an animated WebP is refused as GD refused it
-//   review:     10 fixed, 0 rejected
+//   todos:      3
+//   notes:      `image` 0.25 is in Cargo.toml with the crates.md 3.1 features; the image calls were read from the image-0.25.10 source, never compiled; `load` is sync and CPU-bound, takes `max_edge: u32`, returns `laravel::Result<DynamicImage>` with UnprocessableImage as the error; `set_memory_limit` is the `ini_set('memory_limit')` seam for the PlacesHardeningTest twin; an animated WebP is refused as GD refused it; no PHP test and no caller matches the text of an UnprocessableImage message (grep of app/ and tests/), so the image crate's text after `cannot be decoded: ` breaks nothing; the lowered memory limit is process-wide and can fail a parallel test with a large bitmap
+//   review:     12 fixed, 2 rejected

@@ -40,4 +40,4 @@ fn new(kind: &'static str, message: impl Into<String>, context: Map<String, Valu
 //   confidence: high
 //   todos:      0
 //   notes:      a module of constructors for the one DomainActionException struct (class "ActionNotAllowed"); throw is `return Err(action_not_allowed::missing(capability).into());`, the form of verified.md 6.5 `domain_error`
-//   review:     0 fixed, 1 rejected
+//   review:     0 fixed, 2 rejected

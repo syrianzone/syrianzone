@@ -147,4 +147,4 @@ fn values_mut(value: &mut Value) -> Box<dyn Iterator<Item = &mut Value> + '_> {
 //   confidence: high
 //   todos:      0
 //   notes:      normalize takes and returns a serde_json::Value (an object, or a list that passes unchanged); present takes a Value and returns an object, also for a list ({"0":..}); a float goes through php::num
-//   review:     2 fixed, 0 rejected
+//   review:     0 fixed, 0 rejected

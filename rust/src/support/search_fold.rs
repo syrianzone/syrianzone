@@ -9,7 +9,7 @@
 //! given a fold column and then be forgotten by the writers. Only Arabic text is listed. An English or numeric
 //! column is matched with the raw pattern.
 
-use laravel::db::{self, Values, col};
+use laravel::db::{self, AnyRow, Values, col};
 
 use crate::support::arabic_search;
 
@@ -95,17 +95,24 @@ async fn backfill_table(table: &str) -> laravel::Result<i64> {
   selected.extend(columns.iter().map(|column| (*column).to_owned()));
   selected.extend(fold_columns.iter().cloned());
 
-  // PORT NOTE: chunkById became offset pages, the loop does not change the row set. `chunk_by_id` reads the key as
-  // an `i64` and needs fixed fields, and `routes` and `stops` have string keys (queries.md section 3).
-  let mut page = 1;
+  // PORT NOTE: PHP's chunkById starts each page after the last id of the one before it (`id > ?`), so the loop's own
+  // updates and rows written meanwhile never shift a page. The framework's `chunk_by_id` reads that key as an `i64`,
+  // and nine of the ten tables have a string or uuid key (only `places` has `$table->id()`), so the pages are built
+  // here in the same shape.
+  // TODO(port): no test runs this loop yet (the port of tests/Feature/SearchFoldTest.php is pending). These calls are
+  // from the 0.1.3 source, not verified.md: `has_table` and `has_column` on an `AnyConnection` (verified.md has them
+  // on a transaction), `limit` with `col(..).gt(..)` on `db::table`, `into_query().select()`, `AnyRow::try_get`,
+  // `Values::new` and `set`, and `update` on a filtered `db::table`. All but `gt` and the `AnyRow` import compiled in
+  // CI with the pilot.
+  let mut last_id: Option<Key> = None;
   loop {
-    let rows = db::table(table)
-      .select(selected.clone())
-      .order_by("id")
-      .for_page(page, 500)
-      .into_query()
-      .select()
-      .await?;
+    let query = db::table(table).select(selected.clone()).order_by("id").limit(500);
+    let query = match &last_id {
+      None => query,
+      Some(Key::Integer(id)) => query.filter(col("id").gt(*id)),
+      Some(Key::Text(id)) => query.filter(col("id").gt(id.clone())),
+    };
+    let rows = query.into_query().select().await?;
 
     for row in &rows {
       let mut folds: Vec<(String, Option<String>)> = Vec::new();
@@ -131,12 +138,9 @@ async fn backfill_table(table: &str) -> laravel::Result<i64> {
         values = values.set(fold, value);
       }
 
-      // TODO(port): the key is an integer on some tables and a string on others, and PHP passed `$row->id` as it
-      // came. This tries `i64` first and expects the decode of a text key to fail. Not compiled and not run. A MySQL
-      // BIGINT UNSIGNED key decodes as `i64` (laravel-rust-database row.rs, `impl Decode for i64`).
-      match row.try_get::<i64>("id") {
-        Ok(id) => db::table(table).filter(col("id").eq(id)).update(values).await?,
-        Err(_) => db::table(table).filter(col("id").eq(row.try_get::<String>("id")?)).update(values).await?,
+      match key(row)? {
+        Key::Integer(id) => db::table(table).filter(col("id").eq(id)).update(values).await?,
+        Key::Text(id) => db::table(table).filter(col("id").eq(id)).update(values).await?,
       };
       written += 1;
     }
@@ -144,15 +148,32 @@ async fn backfill_table(table: &str) -> laravel::Result<i64> {
     if rows.len() < 500 {
       break;
     }
-    page += 1;
+    last_id = rows.last().map(key).transpose()?;
   }
 
   Ok(written)
 }
 
+/// `$row->id` as it came: an integer on `places`, a string or a uuid on the other tables.
+enum Key {
+  Integer(i64),
+  Text(String),
+}
+
+// TODO(port): the key type is read from each row, because PHP passed `$row->id` as it came. `i64` comes first, and a
+// text key fails that decode (sqlx checks the column type, laravel-rust-database neutral/row.rs `impl Decode for
+// i64`) and is read as a `String`. A MySQL BIGINT UNSIGNED key decodes as `i64` up to `i64::MAX`, above it both arms
+// fail (an auto-increment id does not get there). The same probe compiled inline in CI with the pilot. No test runs it.
+fn key(row: &AnyRow) -> laravel::Result<Key> {
+  match row.try_get::<i64>("id") {
+    Ok(id) => Ok(Key::Integer(id)),
+    Err(_) => row.try_get::<String>("id").map(Key::Text),
+  }
+}
+
 // PORT STATUS
 //   source:     app/Support/SearchFold.php (128 lines)
 //   confidence: medium
-//   todos:      2
-//   notes:      backfill is async, takes Option<&str>, returns laravel::Result<i64>; it runs on the default connection and has no tx parameter, see the TODO in backfill_table: the 2026_11_13_120000 migration must not call it until CI shows that the call joins its transaction; AnyRow, Values::set, for_page, into_query and default_connection().schema() are from the 0.1.3 source, not from verified.md
-//   review:     2 fixed, 1 rejected
+//   todos:      3
+//   notes:      backfill is async, takes Option<&str>, returns laravel::Result<i64>; it runs on the default connection and has no tx parameter, see the TODO in backfill_table: the 2026_11_13_120000 migration must not call it until CI shows that the call joins its transaction; chunkById is a keyset loop (id > last id, as PHP) over the private Key enum, because the framework's chunk_by_id needs an i64 key; new in this review and not compiled yet: col("id").gt(..) and the laravel::db::AnyRow import; the other db calls compiled with the pilot and no test runs them
+//   review:     2 fixed, 2 rejected

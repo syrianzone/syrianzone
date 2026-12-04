@@ -51,6 +51,13 @@ struct PrioritiesView: View {
     }
     .animation(.snappy, value: store.notice)
     .sensoryFeedback(.warning, trigger: store.limitHits)
+    .onChange(of: store.limitHits) {
+      // The slider's value does not change, so VoiceOver must hear why, as
+      // the website's status region says it.
+      if let notice = store.notice {
+        AccessibilityNotification.Announcement(notice).post()
+      }
+    }
     .toolbar {
       ToolbarItem(placement: .primaryAction) {
         Button("إعادة تعيين كافة النقاط والخيارات", systemImage: "arrow.counterclockwise") {

@@ -2,3 +2,4 @@
 pub mod abroad_api;
 pub mod crossing_api;
 pub mod phonebook_api;
+pub mod v1;

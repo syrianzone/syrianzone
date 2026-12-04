@@ -12,5 +12,7 @@ pub mod polls;
 pub mod prayer;
 pub mod search;
 pub mod sitemap;
+pub mod tierlist_leaderboard;
 pub mod transit;
 pub mod transit_kml_import_service;
+pub mod voting_service;

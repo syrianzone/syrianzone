@@ -4,3 +4,4 @@ pub mod describes_cards;
 #[allow(clippy::module_inception)]
 pub mod preview;
 pub mod preview_resolver;
+pub mod resolvers;

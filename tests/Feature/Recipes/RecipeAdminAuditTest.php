@@ -314,8 +314,6 @@ describe('Admin Recipe API audit trail across all write routes', function (): vo
     it('audits cities, tags, anonymous authors, presets CRUD, and settings update', function (): void {
         $editor = capabilityUser([RecipePolicy::EDIT]);
         $deleter = capabilityUser([RecipePolicy::DELETE]);
-        // RecipeAdminService::deleteCity/deleteTag authorize RecipePolicy::EDIT while the route requires recipes.delete.
-        $cityTagDeleter = capabilityUser([RecipePolicy::EDIT, RecipePolicy::DELETE]);
 
         // Cities CRUD
         $cityId = $this->actingAs($editor)->postJson('/api/v1/admin/recipes/cities', [
@@ -332,8 +330,8 @@ describe('Admin Recipe API audit trail across all write routes', function (): vo
         ])->assertOk();
         assertLastAuditEvent($editor, 'api.v1.admin.recipes.cities.update', 'PUT', "/api/v1/admin/recipes/cities/{$cityId}", 200, ['city' => (string) $cityId]);
 
-        $this->actingAs($cityTagDeleter)->deleteJson("/api/v1/admin/recipes/cities/{$cityId}")->assertOk();
-        assertLastAuditEvent($cityTagDeleter, 'api.v1.admin.recipes.cities.destroy', 'DELETE', "/api/v1/admin/recipes/cities/{$cityId}", 200, ['city' => (string) $cityId]);
+        $this->actingAs($deleter)->deleteJson("/api/v1/admin/recipes/cities/{$cityId}")->assertOk();
+        assertLastAuditEvent($deleter, 'api.v1.admin.recipes.cities.destroy', 'DELETE', "/api/v1/admin/recipes/cities/{$cityId}", 200, ['city' => (string) $cityId]);
 
         // Tags CRUD
         $tagId = $this->actingAs($editor)->postJson('/api/v1/admin/recipes/tags', [
@@ -348,8 +346,8 @@ describe('Admin Recipe API audit trail across all write routes', function (): vo
         ])->assertOk();
         assertLastAuditEvent($editor, 'api.v1.admin.recipes.tags.update', 'PUT', "/api/v1/admin/recipes/tags/{$tagId}", 200, ['tag' => (string) $tagId]);
 
-        $this->actingAs($cityTagDeleter)->deleteJson("/api/v1/admin/recipes/tags/{$tagId}")->assertOk();
-        assertLastAuditEvent($cityTagDeleter, 'api.v1.admin.recipes.tags.destroy', 'DELETE', "/api/v1/admin/recipes/tags/{$tagId}", 200, ['tag' => (string) $tagId]);
+        $this->actingAs($deleter)->deleteJson("/api/v1/admin/recipes/tags/{$tagId}")->assertOk();
+        assertLastAuditEvent($deleter, 'api.v1.admin.recipes.tags.destroy', 'DELETE', "/api/v1/admin/recipes/tags/{$tagId}", 200, ['tag' => (string) $tagId]);
 
         // Anonymous authors
         $this->actingAs($editor)->postJson('/api/v1/admin/recipes/anonymous-authors', [

@@ -19536,7 +19536,26 @@ export interface operations {
                     "application/json": {
                         data: {
                             added: number;
-                            entries: string;
+                            entries: {
+                                id: number;
+                                meal_plan_id: number;
+                                date: string;
+                                recipe_id: number | null;
+                                custom_title: string | null;
+                                title: string;
+                                notes: string | null;
+                                meal_type: string;
+                                is_done: boolean;
+                                sort_order: number;
+                                recipe: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                    url: string;
+                                    image_thumb_url: string | null;
+                                    difficulty: string;
+                                } | null;
+                            }[];
                         };
                         meta?: {
                             /** @enum {string} */
@@ -31684,8 +31703,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
-                        meta: {
+                        data: {
+                            id: number;
+                            name: string;
+                            description: string | null;
+                            slug: string;
+                            url: string;
+                            image_url: string | null;
+                            image_thumb_url: string | null;
+                            time_needed: {
+                                label: string;
+                                value: string;
+                            }[];
+                            servings: string | null;
+                            difficulty: string;
+                            status: string;
+                            needs_reapproval: boolean;
+                            rejection_reason: string | null;
+                            is_anonymous: boolean;
+                            author_name: string;
+                            author_id: number | null;
+                            author_avatar_url: string | null;
+                            city: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                governorate_id: string | null;
+                            } | null;
+                            tags: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                            }[];
+                            created_at: string | null;
+                            updated_at: string | null;
+                            approved_at: string | null;
+                        }[];
+                        meta?: {
                             pagination: {
                                 current_page: number;
                                 last_page: number;
@@ -31697,7 +31751,7 @@ export interface operations {
                                 name: string;
                                 avatar_url: string | null;
                             } | string;
-                            approved_count: number | string;
+                            approved_count: number;
                         };
                     };
                 };
@@ -31793,8 +31847,78 @@ export interface operations {
                                 updated_at: string | null;
                                 approved_at: string | null;
                             };
-                            same_name: string;
-                            similar_ingredients: string;
+                            same_name: {
+                                id: number;
+                                name: string;
+                                description: string | null;
+                                slug: string;
+                                url: string;
+                                image_url: string | null;
+                                image_thumb_url: string | null;
+                                time_needed: {
+                                    label: string;
+                                    value: string;
+                                }[];
+                                servings: string | null;
+                                difficulty: string;
+                                status: string;
+                                needs_reapproval: boolean;
+                                rejection_reason: string | null;
+                                is_anonymous: boolean;
+                                author_name: string;
+                                author_id: number | null;
+                                author_avatar_url: string | null;
+                                city: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                    governorate_id: string | null;
+                                } | null;
+                                tags: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                }[];
+                                created_at: string | null;
+                                updated_at: string | null;
+                                approved_at: string | null;
+                            }[];
+                            similar_ingredients: {
+                                id: number;
+                                name: string;
+                                description: string | null;
+                                slug: string;
+                                url: string;
+                                image_url: string | null;
+                                image_thumb_url: string | null;
+                                time_needed: {
+                                    label: string;
+                                    value: string;
+                                }[];
+                                servings: string | null;
+                                difficulty: string;
+                                status: string;
+                                needs_reapproval: boolean;
+                                rejection_reason: string | null;
+                                is_anonymous: boolean;
+                                author_name: string;
+                                author_id: number | null;
+                                author_avatar_url: string | null;
+                                city: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                    governorate_id: string | null;
+                                } | null;
+                                tags: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                }[];
+                                created_at: string | null;
+                                updated_at: string | null;
+                                approved_at: string | null;
+                            }[];
                         };
                     };
                 };

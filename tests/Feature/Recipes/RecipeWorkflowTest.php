@@ -421,8 +421,9 @@ it('manages recipe cities, tags, anonymous authors, and settings with conflict c
         'randomizer_tag_ids' => [$updatedTag->id],
     ])->and($admin->getSettings(recipeActor($reviewer)))->toBe($settingsAfterAi);
 
-    $admin->deleteTag(recipeActor($editor), $updatedTag);
-    $admin->deleteCity(recipeActor($editor), $updatedCity);
+    $deleter = capabilityUser([RecipePolicy::DELETE]);
+    $admin->deleteTag(recipeActor($deleter), $updatedTag);
+    $admin->deleteCity(recipeActor($deleter), $updatedCity);
 
     expect(RecipeTag::find($updatedTag->id))->toBeNull()
         ->and(RecipeCity::find($updatedCity->id))->toBeNull();

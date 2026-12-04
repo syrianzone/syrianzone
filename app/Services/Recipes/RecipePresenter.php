@@ -147,6 +147,43 @@ final class RecipePresenter
     }
 
     /**
+     * @param  iterable<int, Recipe>  $recipes
+     * @return list<array{
+     *     id: int,
+     *     name: string,
+     *     description: string|null,
+     *     slug: string,
+     *     url: string,
+     *     image_url: string|null,
+     *     image_thumb_url: string|null,
+     *     time_needed: list<array{label: string, value: string}>,
+     *     servings: string|null,
+     *     difficulty: string,
+     *     status: string,
+     *     needs_reapproval: bool,
+     *     rejection_reason: string|null,
+     *     is_anonymous: bool,
+     *     author_name: string,
+     *     author_id: int|null,
+     *     author_avatar_url: string|null,
+     *     city: array{id: int, name: string, slug: string, governorate_id: string|null}|null,
+     *     tags: list<array{id: int, name: string, slug: string}>,
+     *     created_at: string|null,
+     *     updated_at: string|null,
+     *     approved_at: string|null
+     * }>
+     */
+    public function summaries(iterable $recipes): array
+    {
+        $items = [];
+        foreach ($recipes as $recipe) {
+            $items[] = $this->summary($recipe);
+        }
+
+        return $items;
+    }
+
+    /**
      * @return array{
      *     id: int,
      *     name: string,
@@ -315,6 +352,32 @@ final class RecipePresenter
                 'difficulty' => $recipe->difficulty,
             ] : null,
         ];
+    }
+
+    /**
+     * @param  iterable<int, MealPlanEntry>  $entries
+     * @return list<array{
+     *     id: int,
+     *     meal_plan_id: int,
+     *     date: string,
+     *     recipe_id: int|null,
+     *     custom_title: string|null,
+     *     title: string,
+     *     notes: string|null,
+     *     meal_type: string,
+     *     is_done: bool,
+     *     sort_order: int,
+     *     recipe: array{id: int, name: string, slug: string, url: string, image_thumb_url: string|null, difficulty: string}|null
+     * }>
+     */
+    public function mealPlanEntries(iterable $entries): array
+    {
+        $items = [];
+        foreach ($entries as $entry) {
+            $items[] = $this->mealPlanEntry($entry);
+        }
+
+        return $items;
     }
 
     /**

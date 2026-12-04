@@ -171,14 +171,9 @@ class MealPlanApiController extends Controller
         $validated = $request->validate(MealPlanRules::randomFill(), RecipeRules::messages());
         $result = $this->mealPlans->randomFill(Actor::fromRequest($request), $mealPlan, $validated);
 
-        $entries = $result['entries']
-            ->map(fn (MealPlanEntry $entry): array => $this->presenter->mealPlanEntry($entry))
-            ->values()
-            ->all();
-
         return Envelope::make([
             'added' => $result['added'],
-            'entries' => $entries,
+            'entries' => $this->presenter->mealPlanEntries($result['entries']),
         ], meta: [
             'message' => $result['added'] > 0 ? 'تم تعبئة الخطة بالوصفات بنجاح.' : 'لم يتم إضافة وصفات جديدة.',
         ]);

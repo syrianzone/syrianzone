@@ -118,13 +118,21 @@ class RecipeApiController extends Controller
             throw RecipeActionException::notFound('الكاتب غير موجود.');
         }
 
-        $page = $profile['recipes']
-            ->through(fn (Recipe $recipe): array => $this->presenter->summary($recipe));
+        $paginator = $profile['recipes'];
 
-        return Envelope::paginated($page, meta: [
-            'author' => $profile['user'],
-            'approved_count' => $profile['approved_count'],
-        ]);
+        return Envelope::make(
+            $this->presenter->summaries($paginator->items()),
+            meta: [
+                'pagination' => [
+                    'current_page' => (int) $paginator->currentPage(),
+                    'last_page' => (int) $paginator->lastPage(),
+                    'per_page' => (int) $paginator->perPage(),
+                    'total' => (int) $paginator->total(),
+                ],
+                'author' => $profile['user'],
+                'approved_count' => (int) $profile['approved_count'],
+            ],
+        );
     }
 
     /**
@@ -141,14 +149,8 @@ class RecipeApiController extends Controller
 
         return Envelope::make([
             'recipe' => $this->presenter->summary($recipe),
-            'same_name' => $variations['same_name']
-                ->map(fn (Recipe $item): array => $this->presenter->summary($item))
-                ->values()
-                ->all(),
-            'similar_ingredients' => $variations['similar_ingredients']
-                ->map(fn (Recipe $item): array => $this->presenter->summary($item))
-                ->values()
-                ->all(),
+            'same_name' => $this->presenter->summaries($variations['same_name']),
+            'similar_ingredients' => $this->presenter->summaries($variations['similar_ingredients']),
         ]);
     }
 

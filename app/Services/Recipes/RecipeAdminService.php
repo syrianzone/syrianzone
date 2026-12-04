@@ -443,7 +443,7 @@ final class RecipeAdminService
      */
     public function deleteCity(Actor $actor, RecipeCity $city): void
     {
-        $this->policy->authorize($actor, RecipePolicy::EDIT);
+        $this->policy->authorize($actor, RecipePolicy::DELETE);
 
         $city->delete();
     }
@@ -533,7 +533,7 @@ final class RecipeAdminService
      */
     public function deleteTag(Actor $actor, RecipeTag $tag): void
     {
-        $this->policy->authorize($actor, RecipePolicy::EDIT);
+        $this->policy->authorize($actor, RecipePolicy::DELETE);
 
         $tag->delete();
     }

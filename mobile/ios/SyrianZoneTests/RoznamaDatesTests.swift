@@ -139,6 +139,16 @@ struct RoznamaDatesTests {
     #expect(RamadanStatus.on(Self.damascus(2027, 3, 9), ramadan: []) == nil)
   }
 
+  /// The Roznama's time to the next prayer, as the web's `formatDuration`
+  /// writes it: two digits each for the hours, minutes and seconds.
+  @Test
+  func theCountdownIsZeroPaddedAsOnTheWebsite() {
+    let now = Self.damascus(2026, 12, 4)
+    #expect(PrayerSchedule.countdown(from: now, to: now.addingTimeInterval(4 * 3600 + 35 * 60 + 10)) == "04:35:10")
+    #expect(PrayerSchedule.countdown(from: now, to: now.addingTimeInterval(35 * 60 + 10)) == "00:35:10")
+    #expect(PrayerSchedule.countdown(from: now, to: now.addingTimeInterval(5)) == "00:00:05")
+  }
+
   @Test
   func countsDaysInArabic() {
     #expect(RoznamaText.days(1) == "يوم واحد")

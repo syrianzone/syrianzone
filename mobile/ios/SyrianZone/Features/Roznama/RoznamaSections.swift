@@ -248,10 +248,13 @@ struct RoznamaPrayerSection: View {
             Spacer()
             VStack(alignment: .leading, spacing: 2) {
               Text("المتبقي").font(.caption).foregroundStyle(.secondary)
-              Text(timerInterval: now...max(now, next.date), countsDown: true)
-                .font(.system(.title3, design: .rounded).weight(.bold))
-                .monospacedDigit()
-                .foregroundStyle(.tint)
+              // `04:35:10`, as the web's `formatDuration` writes it.
+              TimelineView(.periodic(from: .now, by: 1)) { context in
+                Text(PrayerSchedule.countdown(from: context.date, to: next.date))
+                  .font(.system(.title3, design: .rounded).weight(.bold))
+                  .monospacedDigit()
+                  .foregroundStyle(.tint)
+              }
             }
           }
           .padding(.vertical, 4)

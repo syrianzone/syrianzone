@@ -18,24 +18,25 @@ final class JusticeData
      * @return array{
      *     meta: array{source: string, source_handle: string, source_url: string, as_of: string, total_detainees: int, ranked_total: int},
      *     ranks: list<array{name_ar: string, count: int}>,
-     *     individuals: list<array{name: string, role: string, photo_url: string|null}>,
+     *     individuals: list<array{name: string, role: string, sect: string|null, photo_url: string|null}>,
      *     hierarchy: array{
      *         source: string,
      *         source_url: string,
-     *         root: array{name: string, role: string|null, photo_url: string|null, detained: bool},
-     *         groups: list<array{title: string, members: list<array{name: string, role: string|null, photo_url: string|null, detained: bool}>}>
+     *         root: array{name: string, role: string|null, sect: string|null, photo_url: string|null, detained: bool},
+     *         groups: list<array{title: string, members: list<array{name: string, role: string|null, sect: string|null, photo_url: string|null, detained: bool}>}>
      *     }
      * }
      */
     public function all(): array
     {
-        /** @var array{meta: array<string, mixed>, ranks: list<array{ar: string, count: int}>, individuals: list<array{name: string, role: string, photo: string|null}>, hierarchy: array{source: string, sourceUrl: string, root: array{name: string, role?: string, photo?: string}, groups: list<array{title: string, members: list<array{name: string, role?: string, photo?: string}>}>}} $facts */
+        /** @var array{meta: array<string, mixed>, ranks: list<array{ar: string, count: int}>, individuals: list<array{name: string, role: string, sect?: string|null, photo: string|null}>, hierarchy: array{source: string, sourceUrl: string, root: array{name: string, role?: string, sect?: string|null, photo?: string}, groups: list<array{title: string, members: list<array{name: string, role?: string, sect?: string|null, photo?: string}>}>}} $facts */
         $facts = Facts::json('justice');
         $detained = array_flip(array_column($facts['individuals'], 'name'));
 
         $member = fn (array $m): array => [
             'name' => (string) $m['name'],
             'role' => isset($m['role']) ? (string) $m['role'] : null,
+            'sect' => $this->sect($m['sect'] ?? null),
             'photo_url' => $this->photoUrl($m['photo'] ?? null),
             'detained' => isset($detained[$m['name']]),
         ];
@@ -53,6 +54,7 @@ final class JusticeData
             'individuals' => array_map(fn (array $p): array => [
                 'name' => (string) $p['name'],
                 'role' => (string) $p['role'],
+                'sect' => $this->sect($p['sect'] ?? null),
                 'photo_url' => $this->photoUrl($p['photo'] ?? null),
             ], $facts['individuals']),
             'hierarchy' => [
@@ -65,6 +67,13 @@ final class JusticeData
                 ], $facts['hierarchy']['groups']),
             ],
         ];
+    }
+
+    private function sect(?string $value): ?string
+    {
+        $value = trim($value ?? '');
+
+        return $value === '' ? null : $value;
     }
 
     private function photoUrl(?string $path): ?string

@@ -61,17 +61,23 @@ test('justice API serves the detainees and the chain of command, marking who is 
     expect(collect($response->json('data.ranks'))->sum('count'))->toBe($facts['meta']['rankedTotal']);
 
     // Photos are absolute URLs to the site's own assets.
-    foreach ($response->json('data.individuals') as $person) {
+    foreach ($response->json('data.individuals') as $index => $person) {
         if ($person['photo_url'] !== null) {
             expect($person['photo_url'])->toStartWith(url('/assets/justice/'));
         }
+        $sect = trim($facts['individuals'][$index]['sect'] ?? '');
+        expect($person['sect'])->toBe($sect === '' ? null : $sect);
     }
 
     // A member is marked detained exactly when they are among the individuals.
     $named = collect($facts['individuals'])->pluck('name');
     $members = collect($response->json('data.hierarchy.groups'))->flatMap(fn ($g) => $g['members'])
         ->push($response->json('data.hierarchy.root'));
-    foreach ($members as $member) {
+    $sourceMembers = collect($facts['hierarchy']['groups'])->flatMap(fn ($g) => $g['members'])
+        ->push($facts['hierarchy']['root']);
+    foreach ($members as $index => $member) {
         expect($member['detained'])->toBe($named->contains($member['name']));
+        $sect = trim($sourceMembers[$index]['sect'] ?? '');
+        expect($member['sect'])->toBe($sect === '' ? null : $sect);
     }
 });

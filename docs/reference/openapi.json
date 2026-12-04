@@ -7198,6 +7198,12 @@
                                                             "role": {
                                                                 "type": "string"
                                                             },
+                                                            "sect": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
                                                             "photo_url": {
                                                                 "type": [
                                                                     "string",
@@ -7208,6 +7214,7 @@
                                                         "required": [
                                                             "name",
                                                             "role",
+                                                            "sect",
                                                             "photo_url"
                                                         ]
                                                     }
@@ -7233,6 +7240,12 @@
                                                                         "null"
                                                                     ]
                                                                 },
+                                                                "sect": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
                                                                 "photo_url": {
                                                                     "type": [
                                                                         "string",
@@ -7246,6 +7259,7 @@
                                                             "required": [
                                                                 "name",
                                                                 "role",
+                                                                "sect",
                                                                 "photo_url",
                                                                 "detained"
                                                             ]
@@ -7272,6 +7286,12 @@
                                                                                         "null"
                                                                                     ]
                                                                                 },
+                                                                                "sect": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
                                                                                 "photo_url": {
                                                                                     "type": [
                                                                                         "string",
@@ -7285,6 +7305,7 @@
                                                                             "required": [
                                                                                 "name",
                                                                                 "role",
+                                                                                "sect",
                                                                                 "photo_url",
                                                                                 "detained"
                                                                             ]

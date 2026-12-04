@@ -7217,6 +7217,7 @@ export interface operations {
                             individuals: {
                                 name: string;
                                 role: string;
+                                sect: string | null;
                                 photo_url: string | null;
                             }[];
                             hierarchy: {
@@ -7225,6 +7226,7 @@ export interface operations {
                                 root: {
                                     name: string;
                                     role: string | null;
+                                    sect: string | null;
                                     photo_url: string | null;
                                     detained: boolean;
                                 };
@@ -7233,6 +7235,7 @@ export interface operations {
                                     members: {
                                         name: string;
                                         role: string | null;
+                                        sect: string | null;
                                         photo_url: string | null;
                                         detained: boolean;
                                     }[];

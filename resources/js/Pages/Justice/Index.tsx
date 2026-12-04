@@ -36,11 +36,12 @@ import {
     type DeckCardItem,
     type DeckCardStatus,
 } from './PlayingCard';
+import { SectDetail } from './SectDetail';
 import rawData from '../../../data/justice.json';
 
 type Rank = { ar: string; count: number };
-type Individual = { name: string; role: string; photo: string | null };
-type Member = { name: string; role?: string; photo?: string };
+type Individual = { name: string; role: string; sect?: string | null; photo: string | null };
+type Member = { name: string; role?: string; sect?: string | null; photo?: string };
 type Group = { title: string; members: Member[] };
 
 type VerdictCategory = 'death' | 'life' | 'prison' | 'trial';
@@ -52,6 +53,7 @@ type Verdict = {
     date: string;
     name: string;
     role: string;
+    sect?: string | null;
     verdictLabel: string;
     verdictCategory: VerdictCategory;
     presence: VerdictPresence;
@@ -161,6 +163,7 @@ const DECK_CARDS: DeckCardItem[] = (() => {
         suit: 'spades',
         name: hierarchy.root.name,
         role: hierarchy.root.role ?? '',
+        sect: hierarchy.root.sect,
         photo: hierarchy.root.photo ?? null,
         status: rootVerdict ? rootVerdict.verdictCategory : 'wanted',
         stampText: rootVerdict ? verdictStamp(rootVerdict) : undefined,
@@ -197,6 +200,7 @@ const DECK_CARDS: DeckCardItem[] = (() => {
                 suit,
                 name: member.name,
                 role: member.role ?? individual?.role ?? '',
+                sect: member.sect,
                 photo: member.photo ?? individual?.photo ?? null,
                 status,
                 stampText,
@@ -226,6 +230,7 @@ const DECK_CARDS: DeckCardItem[] = (() => {
             suit: entry.suit,
             name: ind.name,
             role: ind.role,
+            sect: ind.sect,
             photo: ind.photo,
             status: verdict.verdictCategory,
             stampText: verdictStamp(verdict),
@@ -251,6 +256,7 @@ type PageTab = 'deck' | 'verdicts' | 'detainees';
 interface DossierTarget {
     name: string;
     role: string;
+    sect?: string | null;
     photo: string | null;
     card?: DeckCardItem;
     verdict?: Verdict;
@@ -404,6 +410,7 @@ export default function JusticePage() {
         setDossier({
             name: card.name,
             role: card.role,
+            sect: card.sect,
             photo: card.photo,
             card,
             verdict,
@@ -419,6 +426,7 @@ export default function JusticePage() {
         setDossier({
             name: verdict.name,
             role: verdict.role,
+            sect: verdict.sect,
             photo: matchedCard?.photo ?? matchedInd?.photo ?? null,
             card: matchedCard,
             verdict,
@@ -434,6 +442,7 @@ export default function JusticePage() {
         setDossier({
             name: person.name,
             role: person.role,
+            sect: person.sect,
             photo: person.photo,
             card: matchedCard,
             verdict,
@@ -801,6 +810,7 @@ export default function JusticePage() {
                                                             <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
                                                                 {v.role}
                                                             </p>
+                                                            <SectDetail sect={v.sect} />
                                                             <p className="mt-1 line-clamp-2 text-xs text-foreground/85 leading-relaxed">
                                                                 {v.summary}
                                                             </p>
@@ -843,6 +853,7 @@ export default function JusticePage() {
                                                     <div className="mt-0.5 text-xs text-muted-foreground">
                                                         {formatGregorianSyrianShort(v.date)} · {v.court}
                                                     </div>
+                                                    <SectDetail sect={v.sect} />
                                                 </div>
                                             </div>
                                             <VerdictBadge
@@ -953,6 +964,7 @@ export default function JusticePage() {
                                                 <p className="mt-1 line-clamp-2 text-xs text-muted-foreground leading-relaxed">
                                                     {person.role}
                                                 </p>
+                                                <SectDetail sect={person.sect} />
                                                 {verdict && (
                                                     <div className="mt-2">
                                                         <VerdictBadge
@@ -1069,6 +1081,7 @@ export default function JusticePage() {
                                         <SheetDescription className="text-xs leading-relaxed">
                                             {dossier.role || 'من رموز النظام البائد'}
                                         </SheetDescription>
+                                        <SectDetail sect={dossier.sect} />
                                     </div>
                                 </div>
                             </SheetHeader>

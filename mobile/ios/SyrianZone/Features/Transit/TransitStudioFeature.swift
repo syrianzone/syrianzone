@@ -123,6 +123,7 @@ struct TransitStudioFeature: Sendable {
     enum Confirmation: Equatable {
       case redraw
       case reset
+      case replace(TransitStudioDraft)
     }
   }
 
@@ -203,7 +204,7 @@ struct TransitStudioFeature: Sendable {
 
     case .editLoaded(let payload):
       state.loadingEdit = false
-      return openDraft(&state, TransitStudioDraft(payload))
+      return open(&state, TransitStudioDraft(payload))
 
     case .editFailed(let failure):
       state.loadingEdit = false
@@ -270,6 +271,9 @@ struct TransitStudioFeature: Sendable {
       }
       state.confirmation = .redrawing
       return .none
+
+    case .confirmation(.presented(.replace(let draft))):
+      return openDraft(&state, draft)
 
     case .confirmation(.presented(.redraw)):
       state.draft.line = []
@@ -365,10 +369,11 @@ struct TransitStudioFeature: Sendable {
       return .none
 
     case .submissionsTapped:
-      state.submissions = TransitSubmissionsFeature.State(cities: state.cities)
+      state.submissions = TransitSubmissionsFeature.State(cities: state.cities, studioDraft: state.draft)
       return .none
 
     case .submissions(.presented(.delegate(.open(let draft)))):
+      // The list asked before it closed.
       state.submissions = nil
       return openDraft(&state, TransitStudioDraft(StudioPayload(draft)))
 
@@ -405,6 +410,14 @@ struct TransitStudioFeature: Sendable {
     } catch: { error, send in
       await send(.editFailed(StudioFailure(error, fallback: "تعذّر تحميل المسار للتعديل")))
     }
+  }
+
+  /// Opens a draft in place of the one on screen. When that one has work
+  /// the other would replace, the person agrees first, as before a reset.
+  private func open(_ state: inout State, _ draft: TransitStudioDraft) -> Effect<Action> {
+    guard state.draft.hasWork, state.draft != draft else { return openDraft(&state, draft) }
+    state.confirmation = .replacing(.replace(draft))
+    return .none
   }
 
   /// Opens a draft in place of the one on screen. A city the studio cannot

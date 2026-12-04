@@ -325,4 +325,39 @@ struct TransitStudioFeatureTests {
     #expect(store.state.draft.editingDraftID == 43)
     #expect(store.state.closedDraft == false)
   }
+
+  /// A route an edit link loads, or a draft from the list, replaces a draft
+  /// with work only after the person agrees.
+  @Test
+  @MainActor
+  func anotherDraftReplacesWorkOnlyWhenThePersonAgrees() async {
+    let payload = StudioPayload(id: "5", cityID: "damascus", nameAr: "خط آخر", features: [StudioFeature(geometry: .line([[36.2, 33.5], [36.3, 33.5]]))])
+    let other = TransitStudioDraft(payload)
+    let store = TestStore(initialState: readyState()) {
+      TransitStudioFeature()
+    } withDependencies: {
+      $0.transitStudioClient.storeDraft = { _, _ in }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.editLoaded(payload))
+    #expect(store.state.confirmation != nil)
+    #expect(store.state.draft.nameAr == "خط المزة")
+    await store.send(.confirmation(.dismiss))
+    #expect(store.state.draft.nameAr == "خط المزة")
+
+    await store.send(.editLoaded(payload))
+    await store.send(.confirmation(.presented(.replace(other))))
+    #expect(store.state.draft == other)
+
+    let listed = StudioRouteDraft(id: 6, cityId: "damascus", nameAr: "خط ثالث", geojson: .init(features: []), status: "pending")
+    let list = TestStore(initialState: TransitSubmissionsFeature.State(cities: [], studioDraft: readyState().draft)) {
+      TransitSubmissionsFeature()
+    }
+    list.exhaustivity = .off
+    await list.send(.openTapped(listed))
+    #expect(list.state.confirmation != nil)
+    await list.send(.confirmation(.presented(.open(listed))))
+    await list.receive(\.delegate)
+  }
 }

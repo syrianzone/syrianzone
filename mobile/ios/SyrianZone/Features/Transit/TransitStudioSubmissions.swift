@@ -16,6 +16,9 @@ struct TransitSubmissionsFeature: Sendable {
   struct State: Equatable {
     /// The studio's cities, for the drafts' city names.
     let cities: [TransitCity]
+    /// The draft open in the studio: one with work is replaced only after
+    /// the person agrees.
+    let studioDraft: TransitStudioDraft
     var drafts: [StudioRouteDraft] = []
     var loading = LoadingState.idle
     var withdrawing: Int?
@@ -44,6 +47,7 @@ struct TransitSubmissionsFeature: Sendable {
 
     enum Confirmation: Equatable {
       case withdraw(Int)
+      case open(StudioRouteDraft)
     }
 
     enum Delegate: Equatable {
@@ -74,6 +78,12 @@ struct TransitSubmissionsFeature: Sendable {
         return failure.signedOut ? .send(.delegate(.signedOut)) : .none
 
       case .openTapped(let draft):
+        let studio = state.studioDraft
+        guard studio.hasWork, studio != TransitStudioDraft(StudioPayload(draft)) else { return .send(.delegate(.open(draft))) }
+        state.confirmation = .replacing(.open(draft))
+        return .none
+
+      case .confirmation(.presented(.open(let draft))):
         return .send(.delegate(.open(draft)))
 
       case .withdrawTapped(let id):

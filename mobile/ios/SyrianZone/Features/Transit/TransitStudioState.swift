@@ -60,6 +60,21 @@ extension TransitStudioFeature.State {
   }
 }
 
+extension ConfirmationDialogState {
+  /// Asks before another draft takes the place of one with work in it. The
+  /// draft is stored on the device only, so the replaced one is gone.
+  static func replacing(_ action: Action) -> Self {
+    ConfirmationDialogState {
+      TextState("استبدال المسودة الحالية؟")
+    } actions: {
+      ButtonState(role: .destructive, action: action) { TextState("استبدال") }
+      ButtonState(role: .cancel) { TextState("إلغاء") }
+    } message: {
+      TextState("سيُحذف من هذا الجهاز ما في المسودة الحالية من خط ومحطات وتفاصيل. ما أرسلته يبقى في «مساهماتي».")
+    }
+  }
+}
+
 extension ConfirmationDialogState where Action == TransitStudioFeature.Action.Confirmation {
   static var redrawing: Self {
     ConfirmationDialogState {

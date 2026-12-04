@@ -222,6 +222,7 @@ struct RoznamaNextSection: View {
 struct RoznamaPrayerSection: View {
   let store: StoreOf<RoznamaFeature>
   let now: Date
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     Section {
@@ -230,23 +231,23 @@ struct RoznamaPrayerSection: View {
         let next = PrayerSchedule.next(in: moments, after: now)
         let active = PrayerSchedule.active(in: moments, at: now)
         if let next {
+          // At accessibility text sizes the time left goes under the name.
+          let stacked = dynamicTypeSize.isAccessibilitySize
           HStack(spacing: 12) {
             Image(systemName: next.systemImage)
               .font(.title2)
               .legibleTint()
               .frame(width: 32)
               .accessibilityHidden(true)
-            Text(next.isPrayer ? "صلاة \(next.name)" : next.name).font(.headline)
-            Spacer()
-            VStack(alignment: .leading, spacing: 2) {
-              Text("المتبقي").font(.caption).foregroundStyle(.secondary)
-              // `04:35:10`, as the web's `formatDuration` writes it.
-              TimelineView(.periodic(from: .now, by: 1)) { context in
-                Text(PrayerSchedule.countdown(from: context.date, to: next.date))
-                  .font(.system(.title3, design: .rounded).weight(.bold))
-                  .monospacedDigit()
-                  .foregroundStyle(.tint)
+            VStack(alignment: .leading, spacing: 4) {
+              Text(next.isPrayer ? "صلاة \(next.name)" : next.name).font(.headline)
+              if stacked {
+                remaining(until: next.date)
               }
+            }
+            Spacer()
+            if !stacked {
+              remaining(until: next.date)
             }
           }
           .padding(.vertical, 4)
@@ -286,6 +287,19 @@ struct RoznamaPrayerSection: View {
     }
   }
 
+  /// `04:35:10` left, as the web's `formatDuration` writes it.
+  private func remaining(until date: Date) -> some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text("المتبقي").font(.caption).foregroundStyle(.secondary)
+      TimelineView(.periodic(from: .now, by: 1)) { context in
+        Text(PrayerSchedule.countdown(from: context.date, to: date))
+          .font(.system(.title3, design: .rounded).weight(.bold))
+          .monospacedDigit()
+          .foregroundStyle(.tint)
+      }
+    }
+  }
+
   /// The web's line under the times.
   private var methodNote: String {
     let data = RoznamaData.shared.prayer
@@ -301,19 +315,32 @@ private struct MomentRow: View {
   let moment: PrayerMoment
   let isActive: Bool
   let isNext: Bool
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
+    // At accessibility text sizes the pill and the time go under the name.
+    let stacked = dynamicTypeSize.isAccessibilitySize
     HStack(spacing: 12) {
       Image(systemName: moment.systemImage)
         .foregroundStyle(moment.isPrayer ? Color.accentColor : .orange)
         .frame(width: 24)
         .accessibilityHidden(true)
-      Text(moment.name)
-      if isActive {
+      VStack(alignment: .leading, spacing: 4) {
+        Text(moment.name)
+        if stacked {
+          if isActive {
+            Pill(text: "الآن")
+          }
+          Text(moment.time).monospacedDigit()
+        }
+      }
+      if isActive, !stacked {
         Pill(text: "الآن")
       }
       Spacer()
-      Text(moment.time).monospacedDigit()
+      if !stacked {
+        Text(moment.time).monospacedDigit()
+      }
     }
     .fontWeight(isActive || isNext ? .semibold : .regular)
     .foregroundStyle(moment.isPrayer ? .primary : .secondary)

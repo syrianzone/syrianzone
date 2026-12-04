@@ -4,7 +4,7 @@ import OpenAPIRuntime
 
 typealias StudioRouteDraft = Components.Schemas.RouteDraft
 private typealias StoreBody = Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload
-private typealias UpdateBody = Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload
+typealias StudioUpdateBody = Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload
 private typealias RoutePayload = Operations.V1_transit_studio_routes_fromRoute.Output.Ok.Body.JsonPayload.DataPayload
 
 /// The server refused a draft: its message, and its reasons by field.
@@ -90,9 +90,9 @@ extension TransitStudioClient: DependencyKey {
           case .undocumented(let status, _): throw ServerMessageError("حدث خطأ في الخادم (\(status)).")
           }
         }
-        // An edit sends every field: an empty text clears it on the server,
-        // which reads an empty string as null.
-        switch try await client.v1_transit_studio_routes_update(path: .init(id: String(draftID)), body: .json(UpdateBody(request))) {
+        // An edit sends every field: an empty text or fare clears it on the
+        // server, which reads an empty string as null.
+        switch try await client.v1_transit_studio_routes_update(path: .init(id: String(draftID)), body: .json(StudioUpdateBody(request))) {
         case .ok(let ok): return try ok.body.json.data.id
         case .unauthorized: throw account.refused()
         case .unprocessableContent(let response): throw try StudioRefusal(response.body.json)
@@ -186,8 +186,8 @@ extension StoreBody {
   }
 }
 
-extension UpdateBody {
-  fileprivate init(_ request: StudioRequest) throws {
+extension StudioUpdateBody {
+  init(_ request: StudioRequest) throws {
     try self.init(
       cityId: request.cityID,
       nameAr: request.nameAr,
@@ -212,6 +212,22 @@ extension UpdateBody {
         _type: .featureCollection
       )
     )
+  }
+}
+
+extension StudioUpdateBody {
+  /// The website sends `price: null` for an empty fare, and the server
+  /// clears the fare only when the key is there. The generated encoder
+  /// leaves out a nil value, so this one writes the fare as `null`.
+  func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encodeIfPresent(cityId, forKey: .cityId)
+    try container.encodeIfPresent(nameAr, forKey: .nameAr)
+    try container.encodeIfPresent(nameEn, forKey: .nameEn)
+    try container.encode(price, forKey: .price)
+    try container.encodeIfPresent(colorIndex, forKey: .colorIndex)
+    try container.encodeIfPresent(notes, forKey: .notes)
+    try container.encodeIfPresent(geojson, forKey: .geojson)
   }
 }
 

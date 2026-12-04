@@ -37,4 +37,24 @@ struct TransitStudioClientTests {
     #expect(failure.fields == [.price: "التعرفة غير صالحة", .line: "الخط غير صالح"])
     #expect(!failure.closed)
   }
+
+  /// An edit that empties the fare clears it on the server, as the website's
+  /// `price: null` does. A missing key keeps the old fare.
+  @Test
+  func anEditSendsAnEmptyFareAsNull() throws {
+    var draft = TransitStudioDraft()
+    draft.cityID = "damascus"
+    draft.nameAr = "خط المزة"
+    draft.line = [StudioPoint(longitude: 36.27, latitude: 33.5), StudioPoint(longitude: 36.29, latitude: 33.51)]
+    let empty = try JSONEncoder().encode(StudioUpdateBody(TransitStudioRules.request(draft)))
+    let cleared = try #require(JSONSerialization.jsonObject(with: empty) as? [String: Any])
+    #expect(cleared["price"] is NSNull)
+    #expect(cleared["name_ar"] as? String == "خط المزة")
+    #expect(cleared.keys.contains("geojson"))
+
+    draft.price = "١٥٠٠"
+    let typed = try JSONEncoder().encode(StudioUpdateBody(TransitStudioRules.request(draft)))
+    let fare = try #require(JSONSerialization.jsonObject(with: typed) as? [String: Any])
+    #expect(fare["price"] as? Int == 1500)
+  }
 }

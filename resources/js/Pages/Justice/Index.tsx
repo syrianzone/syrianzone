@@ -224,7 +224,7 @@ const DECK_CARDS: DeckCardItem[] = (() => {
             id: `card-extra-${idx}`,
             rank: cardRankForIndex(suitCount),
             suit: entry.suit,
-            name: verdict.name,
+            name: ind.name,
             role: ind.role,
             photo: ind.photo,
             status: verdict.verdictCategory,
@@ -346,9 +346,11 @@ export default function JusticePage() {
 
         if (deckSort === 'status') {
             return [...list].sort((a, b) => {
+                const statusDiff = STATUS_SORT_WEIGHT[a.status] - STATUS_SORT_WEIGHT[b.status];
+                if (statusDiff !== 0) return statusDiff;
                 if (a.isAce && !b.isAce) return -1;
                 if (!a.isAce && b.isAce) return 1;
-                return STATUS_SORT_WEIGHT[a.status] - STATUS_SORT_WEIGHT[b.status];
+                return 0;
             });
         }
         return list;

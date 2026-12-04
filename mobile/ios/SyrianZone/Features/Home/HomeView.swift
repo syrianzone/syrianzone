@@ -105,7 +105,7 @@ struct HomeView: View {
       HStack {
         Text("المفضلة")
         Spacer()
-        Button("تعديل") { store.send(.editFavoritesTapped) }
+        Button { store.send(.editFavoritesTapped) } label: { HeaderButtonLabel(title: "تعديل") }
       }
       .textCase(nil)
     }
@@ -133,9 +133,8 @@ struct HomeView: View {
         Text("روابط مخصصة")
         Spacer()
         if !store.customLinks.isEmpty {
-          Button(store.editsLinks ? "تم" : "تعديل") { store.editsLinks = !store.editsLinks }
-          Button("إضافة", systemImage: "plus") { store.send(.addLinkTapped) }
-            .labelStyle(.titleAndIcon)
+          Button { store.editsLinks = !store.editsLinks } label: { HeaderButtonLabel(title: store.editsLinks ? "تم" : "تعديل") }
+          Button { store.send(.addLinkTapped) } label: { HeaderButtonLabel(title: "إضافة", systemImage: "plus") }
         }
       }
       .textCase(nil)
@@ -233,6 +232,24 @@ private struct HomeStrip: View {
 }
 
 // MARK: - Tiles
+
+/// A section header's button, with a tap target of 44 points.
+private struct HeaderButtonLabel: View {
+  let title: String
+  var systemImage: String?
+
+  var body: some View {
+    Group {
+      if let systemImage {
+        Label(title, systemImage: systemImage).labelStyle(.titleAndIcon)
+      } else {
+        Text(title)
+      }
+    }
+    .frame(minWidth: 44, minHeight: 44)
+    .contentShape(.rect)
+  }
+}
 
 /// Four tiles across a phone, as on the website, and more on a wide window.
 /// The tiles grow with the text size, so the names are not cut.

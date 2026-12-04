@@ -220,6 +220,11 @@ struct TransitStudioFeature: Sendable {
         state.finishMode()
         return .none
       }
+      // Stops placed from now on snap to the line: those placed before go
+      // there too.
+      if state.mode == .line {
+        state.draft.snapStops()
+      }
       state.mode = mode
       state.problems[mode == .line ? .line : .stops] = nil
       return .none

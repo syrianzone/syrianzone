@@ -21,14 +21,16 @@ extension TransitStudioFeature {
 }
 
 extension TransitStudioFeature.State {
-  /// Ends drawing. A line needs two points; a finished line is checked
-  /// against the published ones, as the website does.
+  /// Ends drawing. A line needs two points. Each stop goes to its nearest
+  /// point of the finished line, which is checked against the published
+  /// ones, as the website does.
   mutating func finishMode() {
     if mode == .line {
       guard draft.line.count >= 2 else {
         problems[.line] = "يجب رسم نقطتين على الأقل"
         return
       }
+      draft.snapStops()
       let published = (reference?.lines ?? [])
         .filter { $0.id != draft.editingRouteID }
         .map { $0.paths.joined().map(StudioPoint.init) }

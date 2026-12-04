@@ -231,4 +231,35 @@ struct TransitStudioFeatureTests {
     #expect(saved.value.count == 1)
     #expect(store.state.mode == .idle)
   }
+
+  /// A redraw leaves the stops where they are while the line is drawn, then
+  /// puts each at its nearest point of the finished line.
+  @Test
+  @MainActor
+  func aRedrawnLineTakesEachStopToItsNearestPoint() async {
+    var state = readyState()
+    state.draft.line = []
+    for longitude in [36.25, 36.27, 36.29] {
+      state.draft.addStop(at: StudioPoint(longitude: longitude, latitude: 33.51))
+    }
+    state.mode = .line
+    let placed = state.draft.stops
+    let store = TestStore(initialState: state) {
+      TransitStudioFeature()
+    } withDependencies: {
+      $0.transitStudioClient.storeDraft = { _, _ in }
+    }
+    store.exhaustivity = .off
+
+    for longitude in [36.24, 36.26, 36.28, 36.30] {
+      await store.send(.mapTapped(StudioPoint(longitude: longitude, latitude: 33.5)))
+    }
+    #expect(store.state.draft.stops == placed)
+    await store.send(.doneTapped)
+    let snapped = store.state.draft.stops.map(\.point)
+    let nearest = [36.25, 36.27, 36.29].map { StudioPoint(longitude: $0, latitude: 33.5) }
+    #expect(snapped.count == 3)
+    #expect(zip(snapped, nearest).allSatisfy { abs($0.longitude - $1.longitude) < 1e-9 && abs($0.latitude - $1.latitude) < 1e-9 })
+    await store.finish()
+  }
 }

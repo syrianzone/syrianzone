@@ -42,6 +42,9 @@ struct TransitStudioFeature: Sendable {
     var submitting = false
     var loadingEdit = false
     var submitted: Submitted?
+    /// Counts the drafts this screen showed, so that a send's answer
+    /// reaches only the draft it was sent for.
+    var draftSerial = 0
     /// The stop whose name the person is about to type.
     var focusedStop: Int?
     @Presents var submissions: TransitSubmissionsFeature.State?
@@ -104,8 +107,8 @@ struct TransitStudioFeature: Sendable {
     case colorTapped(Int)
     case overlapDismissed
     case submitTapped
-    case submitted(Int?)
-    case submitFailed(StudioFailure)
+    case submitted(Int?, serial: Int)
+    case submitFailed(StudioFailure, serial: Int)
     case resetTapped
     case editAgainTapped
     case newRouteTapped
@@ -175,9 +178,7 @@ struct TransitStudioFeature: Sendable {
         #endif
       } else if let owner = state.account?.id, state.draftOwner != owner {
         state.draftOwner = owner
-        state.draft = studioClient.storedDraft(owner) ?? TransitStudioDraft()
-        state.submitted = nil
-        state.mode = .idle
+        state.take(studioClient.storedDraft(owner) ?? TransitStudioDraft())
         effects.append(openLink(&state))
       }
       effects.append(settleCity(&state))
@@ -306,14 +307,17 @@ struct TransitStudioFeature: Sendable {
       state.submitting = true
       let request = TransitStudioRules.request(state.draft)
       let draftID = state.draft.editingDraftID
+      let serial = state.draftSerial
       return .run { [studioClient] send in
-        try await send(.submitted(studioClient.submit(request, draftID)))
+        try await send(.submitted(studioClient.submit(request, draftID), serial: serial))
       } catch: { error, send in
-        await send(.submitFailed(StudioFailure(error, fallback: "تعذّر إرسال المسار. تحقّق من اتصالك وحاول مرة أخرى.")))
+        await send(.submitFailed(StudioFailure(error, fallback: "تعذّر إرسال المسار. تحقّق من اتصالك وحاول مرة أخرى."), serial: serial))
       }
 
-    case .submitted(let id):
+    case .submitted(let id, let serial):
       state.submitting = false
+      // Another draft opened while this one was being sent.
+      guard serial == state.draftSerial else { return .none }
       state.submitted = Submitted(id: id ?? state.draft.editingDraftID, wasEdit: state.draft.isEditMode)
       // A second send updates this draft instead of filing another one.
       if let id {
@@ -321,12 +325,13 @@ struct TransitStudioFeature: Sendable {
       }
       return .none
 
-    case .submitFailed(let failure):
+    case .submitFailed(let failure, let serial):
       state.submitting = false
       if failure.signedOut {
         state.$account.withLock { $0 = nil }
         return .none
       }
+      guard serial == state.draftSerial else { return .none }
       state.message = failure.message
       state.problems.merge(failure.fields) { _, server in server }
       return .none
@@ -400,11 +405,9 @@ struct TransitStudioFeature: Sendable {
       draft.cityID = state.draft.cityID
       state.notice = "تعذّر تحديد مدينة هذا المسار، فاختيرت مدينة أخرى. تحقق من المدينة قبل الحفظ."
     }
-    state.draft = draft
-    state.mode = .idle
+    state.take(draft)
     state.problems = [:]
     state.overlapsPublished = false
-    state.submitted = nil
     return settleCity(&state)
   }
 

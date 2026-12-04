@@ -39,17 +39,23 @@ extension TransitStudioFeature.State {
     mode = .idle
   }
 
+  /// Shows another draft as it is. A send still out answers to nothing.
+  mutating func take(_ draft: TransitStudioDraft) {
+    self.draft = draft
+    draftSerial += 1
+    submitted = nil
+    mode = .idle
+  }
+
   /// Starts a new route in the same city.
   mutating func reset() {
     var blank = TransitStudioDraft()
     blank.cityID = draft.cityID
-    draft = blank
-    mode = .idle
+    take(blank)
     problems = [:]
     message = nil
     notice = nil
     overlapsPublished = false
-    submitted = nil
   }
 }
 

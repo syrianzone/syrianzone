@@ -262,4 +262,31 @@ struct TransitStudioFeatureTests {
     #expect(zip(snapped, nearest).allSatisfy { abs($0.longitude - $1.longitude) < 1e-9 && abs($0.latitude - $1.latitude) < 1e-9 })
     await store.finish()
   }
+
+  /// The answer to a send that another draft replaced on screen goes to
+  /// nothing: the next send must not update the first draft's id.
+  @Test
+  @MainActor
+  func aSendsAnswerReachesOnlyTheDraftItWasSentFor() async {
+    let clock = TestClock()
+    let store = TestStore(initialState: readyState()) {
+      TransitStudioFeature()
+    } withDependencies: {
+      $0.transitStudioClient.storeDraft = { _, _ in }
+      $0.transitStudioClient.submit = { _, _ in
+        try await clock.sleep(for: .seconds(1))
+        return 43
+      }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.submitTapped)
+    await store.send(.newRouteTapped)
+    await clock.advance(by: .seconds(1))
+    await store.receive(\.submitted)
+    #expect(store.state.submitting == false)
+    #expect(store.state.submitted == nil)
+    #expect(store.state.draft.editingDraftID == nil)
+    #expect(store.state.draft.line.isEmpty)
+  }
 }

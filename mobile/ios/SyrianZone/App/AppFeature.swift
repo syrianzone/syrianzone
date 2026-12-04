@@ -194,6 +194,10 @@ struct AppFeature: Sendable {
         }
         return .none
 
+      case .home(.searchTapped):
+        state.selectedTab = .search
+        return .none
+
       case .binding, .home, .sections, .search, .sectionTabs, .web:
         return .none
 

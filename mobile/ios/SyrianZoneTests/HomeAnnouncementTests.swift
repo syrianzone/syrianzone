@@ -19,6 +19,14 @@ struct HomeAnnouncementTests {
     )
   }
 
+  /// Home's other requests, failing, so a test sees only what it checks.
+  nonisolated static func failWidgets(_ dependencies: inout DependencyValues) {
+    dependencies.apiClient.prayerTimes = { _, _ in throw URLError(.notConnectedToInternet) }
+    dependencies.apiClient.weather = { _ in throw URLError(.notConnectedToInternet) }
+    dependencies.homeClient.upcomingEvent = { _ in throw URLError(.notConnectedToInternet) }
+    dependencies.homeClient.accountSettings = { throw URLError(.notConnectedToInternet) }
+  }
+
   @Test
   func homeAsksAgainEveryTenMinutesWhileItStaysOnScreen() async {
     let clock = TestClock()
@@ -28,6 +36,7 @@ struct HomeAnnouncementTests {
     } withDependencies: {
       $0.continuousClock = clock
       $0.date = .constant(Date(timeIntervalSince1970: 1_796_000_000))
+      Self.failWidgets(&$0)
       $0.announcementClient.current = {
         asked.withValue { $0 += 1 }
         return Self.announcement(version: asked.value)
@@ -54,6 +63,7 @@ struct HomeAnnouncementTests {
       HomeFeature()
     } withDependencies: {
       $0.date = .constant(Date(timeIntervalSince1970: 1_796_000_000))
+      Self.failWidgets(&$0)
       $0.announcementClient.current = {
         asked.withValue { $0 += 1 }
         return Self.announcement(version: asked.value)

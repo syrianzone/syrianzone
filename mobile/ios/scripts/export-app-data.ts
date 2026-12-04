@@ -4,7 +4,8 @@
 //   syid.json               the visual identity: palettes, emblem, flag, free font files
 //   syid-stamps.json        its governorate stamps as paths, and their colour themes
 //   imsakiya.json           the Ramadan imsakiya rows per governorate
-//   quran.json              the Quran text (Hafs), ayah by ayah, with pages
+//   quran.json              the Quran text (Hafs), ayah by ayah, with pages and juz starts
+//   quran-hafs.woff2        the font the web's reader sets it in, unmodified
 //   transit-palette.json    the route colours a city's map draws (`colorIndex`)
 //   governorates.json       the governorates: names, pcodes, centres, aliases
 //   fakenews.json           هل تميّزها؟: the claims, categories, rank tiers and tips
@@ -15,9 +16,10 @@
 //
 // Sources: resources/data/{abroad-vocabulary,currency,syid,media,transit,governorates,games}.json,
 // resources/js/Pages/SyId/SyidClient.tsx, public/syid-assets/icons/governorates/
-// with-frame/*.svg, resources/data/imsakiya/*.json and
+// with-frame/*.svg, resources/data/imsakiya/*.json,
 // public/quran-data/mushaf-unified.json (the text the web's reader draws, with
-// its page numbers).
+// its page numbers) and its manifest (public/quran-data/hafs-16/manifest.json,
+// the juz starts), and public/fonts/quran-hafs.woff2.
 
 import { readdir } from 'node:fs/promises';
 import vocabulary from '../../../resources/data/abroad-vocabulary.json';
@@ -173,30 +175,48 @@ await write('imsakiya.json', years);
 // page, parts] with parts [line, text, …]: one row per ayah, after a title
 // row and (except at-Tawbah) a basmala row. Rows end with the ayah's number in
 // ﴿…﴾ (one, 13:37, lacks it, so rows are counted rather than marks read).
-// Kashida runs (ـــ) only justify the printed lines, so they go, except one
-// that carries a superscript alef (ـٰ).
+// Kashida runs (ـــ) only justify the printed lines, so they go. A run that a
+// mark or a small letter stands on (ـٰ ـٔ ـۧ ـۥ ـۨ) is its seat: one tatweel stays.
 const mushaf = (await Bun.file(new URL('../../../public/quran-data/mushaf-unified.json', import.meta.url)).json()) as [
   number, number, number, [number, string, number, number][],
 ][][];
+const manifest = (await Bun.file(new URL('../../../public/quran-data/hafs-16/manifest.json', import.meta.url)).json()) as {
+  juz: [number, number, number][];
+};
 const rows = mushaf.flat();
 const surahs = SURAH_NAMES_AR.slice(1).map((name, index) => {
   const own = rows.filter((row) => row[0] === index).sort((a, b) => a[1] - b[1]);
   const first = own.findIndex((row) => row[3].some((part) => part[1].includes('﴿')));
-  const ayahs = own.slice(first).map(([, , page, parts]): [string, number] => [
-    parts
+  const ayahs = own.slice(first).map(([, row, page, parts]): [string, number] => {
+    const source = parts
       .map((part) => part[1])
       .join(' ')
       .replace(/﴿[٠-٩]+﴾/g, '')
-      .replace(/ـ+(?=\u0670)/g, 'ـ')
-      .replace(/ـ+(?!\u0670)/g, '')
       .replace(/\s+/g, ' ')
-      .trim(),
-    page,
-  ]);
+      .trim();
+    const text = source.replace(/ـ+(?=([\p{M}\p{Lm}]?))/gu, (_run, rider: string) => (rider ? 'ـ' : ''));
+    // The same rule said a second way, so no edit of the line above can lose
+    // a letter, a mark or a seat unseen: a tatweel goes only where another
+    // tatweel or a base letter follows it.
+    const kept = [...source].filter((ch, i, all) => ch !== 'ـ' || !/^[ـ\p{Lo}]$/u.test(all[i + 1] ?? ''));
+    if (text !== kept.join('')) {
+      throw new Error(`surah ${index + 1}, ayah ${row - 1}: the export changed more than its kashida`);
+    }
+    return [text, page];
+  });
   if (ayahs.length !== SURAH_AYAH_COUNTS[index + 1]) {
     throw new Error(`surah ${index + 1}: ${ayahs.length} ayahs, expected ${SURAH_AYAH_COUNTS[index + 1]}`);
   }
-  return { name, ayahs };
+  // The title is the surah's first row with text. For 21 surahs the mushaf
+  // prints it at the foot of the page before the first ayah.
+  const title = own.find((row) => row[3].some((part) => part[1].trim()));
+  if (!title) throw new Error(`surah ${index + 1}: no title row`);
+  return { name, page: title[2], ayahs };
 });
-await write('quran.json', surahs);
+// A juz start is [surah index, row index, page], and ayah n is row n + 1. The
+// page is the one the web's reader counts the juz from (`juzNumberForPage`).
+const juz = manifest.juz.map(([surah, row, page]) => ({ surah: surah + 1, ayah: row - 1, page }));
+await write('quran.json', { juz, surahs });
+// The font's licence (in the file) allows copying it, not altering it.
+await Bun.write(new URL('quran-hafs.woff2', resources), Bun.file(new URL('../../../public/fonts/quran-hafs.woff2', import.meta.url)));
 console.log(`quran.json: ${surahs.reduce((n, s) => n + s.ayahs.length, 0)} ayahs`);

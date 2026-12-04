@@ -62,6 +62,7 @@ enum Route {
   case games(GamesFeature)
   case game2048(Game2048Feature)
   case solitaire(SolitaireFeature)
+  case quran(QuranFeature)
 }
 
 extension Route.State: Equatable {}
@@ -214,7 +215,7 @@ extension Route.State {
     case .contributor(var state): state.loading.abandonInFlight(); route = .contributor(state)
     case .cvMovements(var state): state.loading.abandonInFlight(); route = .cvMovements(state)
     case .atlas(var state): state.loading.abandonInFlight(); route = .atlas(state)
-    case .fakeNews, .priorities, .justice, .currency, .syId:
+    case .fakeNews, .priorities, .justice, .currency, .syId, .quran:
       // Their only request (refreshed content) is asked again when they appear.
       break
     case .houseMember, .officialAccount, .document:

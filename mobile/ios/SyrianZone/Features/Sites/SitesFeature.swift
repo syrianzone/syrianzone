@@ -115,6 +115,7 @@ extension SiteEntry {
 struct SitesView: View {
   @Bindable var store: StoreOf<SitesFeature>
   @Environment(\.openWebPage) private var openWebPage
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     LoadingContainer(state: store.loading, isEmpty: store.sites.isEmpty) {
@@ -193,7 +194,9 @@ struct SitesView: View {
           Text(SiteRules.total(store.matching.count))
             .font(.footnote)
             .foregroundStyle(.secondary)
-          LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
+          // One column when the text is very large, so a name is not cut.
+          let column = GridItem(dynamicTypeSize.isAccessibilitySize ? .flexible() : .adaptive(minimum: 150), spacing: 12)
+          LazyVGrid(columns: [column], spacing: 12) {
             ForEach(store.matching, id: \.id) { site in
               RouteLink(state: .site(SiteDetailFeature.State(site: site))) {
                 SiteCard(site: site)

@@ -79,7 +79,7 @@ struct TransitFeatureTests {
     let store = TestStore(initialState: state) {
       TransitCityFeature()
     } withDependencies: {
-      $0.location.current = { throw LocationError.denied }
+      $0.location.current = { _ in throw LocationError.denied }
     }
     store.exhaustivity = .off
 

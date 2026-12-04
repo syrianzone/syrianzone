@@ -173,7 +173,8 @@ struct TransitCityFeature: Sendable {
         guard state.map != nil, state.nearbyStatus != .locating else { return .none }
         state.nearbyStatus = .locating
         return .run { [location] send in
-          let coordinate = try await location.current()
+          // Stops within 500 m: a fix good to a kilometre, as Mishwar asks.
+          let coordinate = try await location.current(1000)
           await send(.located(latitude: coordinate.latitude, longitude: coordinate.longitude))
         } catch: { error, send in
           await send(.locationFailed((error as? LocalizedError)?.errorDescription ?? LocationError.unavailable.errorDescription ?? ""))

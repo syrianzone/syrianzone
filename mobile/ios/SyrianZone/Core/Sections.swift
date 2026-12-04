@@ -146,6 +146,7 @@ struct SectionCatalog: Equatable, Sendable {
   let navbarOrder: [String]
 
   init(navigation: SiteNavigation) {
+    let known = Set(navigation.groups.map(\.id))
     let sections = navigation.items
       .filter(\.enabled)
       .sorted { ($0.groupOrder ?? .max, $0.sortOrder) < ($1.groupOrder ?? .max, $1.sortOrder) }
@@ -154,14 +155,15 @@ struct SectionCatalog: Equatable, Sendable {
           id: item.id,
           title: item.title,
           subtitle: item.subtitle,
-          groupID: item.group ?? "",
+          groupID: SiteGrouping.groupID(group: item.group, isInternal: item.isInternal, known: known),
           webURL: Site.url(item.href),
           iconKey: item.iconKey
         )
       }
     let byGroup = Dictionary(grouping: sections, by: \AppSection.groupID)
-    groups = navigation.groups.compactMap { group in
-      byGroup[group.id].map { Group(id: group.id, title: group.title, sections: $0) }
+    let titles = navigation.groups.map { ($0.id, $0.title) } + [(SiteGrouping.otherID, SiteGrouping.otherTitle)]
+    groups = titles.compactMap { id, title in
+      byGroup[id].map { Group(id: id, title: title, sections: $0) }
     }
     navbarOrder = navigation.navbarOrder
   }

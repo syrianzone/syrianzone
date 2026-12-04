@@ -93,8 +93,7 @@ private struct WeatherRow: View {
     let labels = RoznamaData.shared.weather
     VStack(alignment: .leading, spacing: 12) {
       HStack(spacing: 12) {
-        Image(systemName: WeatherSymbols.current(weather.icon))
-          .symbolRenderingMode(.multicolor)
+        WeatherImage(symbol: WeatherSymbols.current(weather.icon))
           .font(.largeTitle)
           .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 2) {
@@ -112,8 +111,7 @@ private struct WeatherRow: View {
           ForEach(weather.forecast, id: \.date) { day in
             VStack(spacing: 4) {
               Text(weekday(day.date)).font(.caption).foregroundStyle(.secondary)
-              Image(systemName: WeatherSymbols.forecast(day.code))
-                .symbolRenderingMode(.multicolor)
+              WeatherImage(symbol: WeatherSymbols.forecast(day.code))
                 .frame(height: 22)
               Text("\(day.max)°").font(.caption.weight(.semibold))
               Text("\(day.min)°").font(.caption).foregroundStyle(.secondary)
@@ -134,6 +132,28 @@ private struct WeatherRow: View {
     guard let date = SyriaCalendar.parseISODay(iso) else { return "" }
     let index = SyriaCalendar.gregorian.component(.weekday, from: date)
     return SyriaCalendar.weekdays[index - 1]
+  }
+}
+
+/// A weather symbol in the web's colour (`WeatherIcon`). SF Symbols'
+/// multicolour clouds are white, and a light card hides them.
+private struct WeatherImage: View {
+  let symbol: String
+
+  var body: some View {
+    Image(systemName: symbol)
+      .symbolRenderingMode(.hierarchical)
+      .foregroundStyle(color)
+  }
+
+  private var color: Color {
+    switch symbol {
+    case "sun.max.fill": .yellow
+    case "cloud.sun.fill", "cloud.moon.fill": .orange
+    case "cloud.drizzle.fill", "cloud.rain.fill", "cloud.heavyrain.fill": .blue
+    case "cloud.bolt.rain.fill": .purple
+    default: .gray
+    }
   }
 }
 

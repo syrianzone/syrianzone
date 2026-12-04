@@ -154,5 +154,5 @@ fn new(kind: &'static str, message: impl Into<String>, context: Map<String, Valu
 //   source:     app/Exceptions/Places/PlaceActionException.php (160 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      a module of constructors for the one DomainActionException struct (class "PlaceActionException"); not_found is generic over Display + Into<Value> for the PHP int|string, every PHP caller passes an `int` (the i64 Place key) by value; PHP default `withRecoveryHint = true` is an explicit argument
-//   review:     0 fixed, 1 rejected
+//   notes:      a module of constructors for the one DomainActionException struct (class "PlaceActionException"); not_found is generic over Display + Into<Value> for the PHP int|string, every caller passes an i64 by value (place_moderation_service.rs:215, 377 and place_merge_service.rs:144, 147, 237, both in the pilot that is green in CI); PHP default `withRecoveryHint = true` is an explicit argument
+//   review:     0 fixed, 2 rejected

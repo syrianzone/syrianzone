@@ -100,5 +100,5 @@ fn new(kind: &'static str, message: impl Into<String>, context: Map<String, Valu
 //   source:     app/Exceptions/Directories/DirectoryActionException.php (109 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      a module of constructors for the one DomainActionException struct (class "DirectoryActionException"); PHP default `label = 'Record'` is an explicit argument; a catch tests `d.class == "DirectoryActionException"` (core.md section 8)
-//   review:     0 fixed, 0 rejected
+//   notes:      a module of constructors for the one DomainActionException struct (class "DirectoryActionException"); PHP default `label = 'Record'` is an explicit argument; a catch tests `d.class == "DirectoryActionException"` (core.md section 8); a test that calls `new DirectoryActionException(kind, msg)` (tests/Feature/ApiErrorStandardizationTest.php:14, 34) builds `DomainActionException::new("DirectoryActionException", kind, msg, Map::new(), directory_action_exception::http_status(kind))`
+//   review:     1 fixed, 0 rejected

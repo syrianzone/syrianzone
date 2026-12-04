@@ -10,6 +10,10 @@ use crate::support::eloquent;
 /// languages it is in, and when and how its page was last checked. It never
 /// carries a rule, a fee or a deadline; those stay on the resource's own page.
 /// A resource without a country applies to Syrians in every country.
+// PORT NOTE: the model's own JSON prints `languages`, `topics` and `channels` through `eloquent::array`, which only fixes whole floats. A stored
+// empty JSON object prints as `{}`, and a stored object with the keys 0 to n-1 in order prints as an object. The
+// `array` cast (`json_decode(.., true)`) made both PHP arrays, which PHP printed as lists (`[]`, `["a"]`). A
+// writer stores a list, as PHP `json_encode` did for an empty or sequential array.
 #[model(table = "abroad_resources")]
 pub struct AbroadResource {
   pub id: i64,
@@ -66,5 +70,5 @@ impl AbroadResource {
 //   source:     app/Models/AbroadResource.php (68 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      same cycle as abroad_country.rs (both ways); country reads the nullable abroad_country_id, so BelongsTo<Option<AbroadCountry>>; languages, topics, channels are serde_json::Value on json columns (verified.md 11.2 column types, models.md section 4) and print through eloquent::array; verified_at has the date cast (eloquent::date, which support/eloquent.rs implements for Date); scope_ordered takes a Builder as in abroad_country.rs (docs/models.md#scopes, not verified.md); link_http_status is i64 on an unsigned smallint.
-//   review:     1 fixed, 2 rejected
+//   notes:      same cycle as abroad_country.rs (both ways); country reads the nullable abroad_country_id, so BelongsTo<Option<AbroadCountry>>; languages, topics, channels are serde_json::Value on json columns (verified.md 11.2 column types, models.md section 4) and print through eloquent::array, so a stored empty object or one with the keys 0 to n-1 prints as an object where PHP printed a list (PORT NOTE); verified_at has the date cast (eloquent::date, which support/eloquent.rs implements for Date); scope_ordered takes a Builder as in abroad_country.rs (docs/models.md#scopes, not verified.md); link_http_status is i64 on an unsigned smallint.
+//   review:     2 fixed, 2 rejected

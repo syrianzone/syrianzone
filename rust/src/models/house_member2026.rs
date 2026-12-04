@@ -45,4 +45,4 @@ impl HouseMember2026 {
 //   confidence: high
 //   todos:      0
 //   notes:      forget_roster_cache is async and returns a Result; the saved and deleted closures of AppServiceProvider.php:86 are events.listen closures in app.rs (models.md section 8); status is an enum column kept as a String; the timestamps print through support/eloquent.rs, so never cache this struct.
-//   review:     0 fixed, 2 rejected
+//   review:     0 fixed, 0 rejected (earlier run: 0 fixed, 2 rejected)

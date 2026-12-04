@@ -109,7 +109,7 @@ pub fn no_changes() -> DomainActionException {
   )
 }
 
-/// PHP defaults `message` to `"Routes must belong to the same city"`: a caller that left it out passes that text.
+/// PORT NOTE: PHP defaults `message` to `"Routes must belong to the same city"`. A caller that leaves it out passes that text.
 pub fn cross_city(message: &str) -> DomainActionException {
   new(CROSS_CITY, message, Map::new())
 }
@@ -142,4 +142,4 @@ fn new(kind: &'static str, message: impl Into<String>, context: Map<String, Valu
 //   confidence: high
 //   todos:      0
 //   notes:      a module of constructors for the one DomainActionException struct (class "TransitActionException"); PHP default `message` of crossCity is an explicit argument; int arguments are i64; a test that calls `new TransitActionException(kind, msg)` builds `DomainActionException::new("TransitActionException", kind, msg, Map::new(), http_status(kind))`
-//   review:     0 fixed, 0 rejected
+//   review:     1 fixed, 0 rejected

@@ -27,4 +27,4 @@ pub struct PopulationDemographic {
 //   confidence: high
 //   todos:      0
 //   notes:      source_id and value are i64 on integer columns (models.md section 4); date and the timestamps print through support/eloquent.rs, so never cache this struct (foundation.md section 5); no factory in PHP. PHP callers select a column subset (PopulationAtlas.php:91, PopulationAtlasController.php:87, GovernorateDataService.php:524), so those units use a db::table row struct or load the full model with PERF(port); do not decode a subset into this struct.
-//   review:     1 fixed, 0 rejected
+//   review:     0 fixed, 0 rejected (earlier run: 1 fixed, 0 rejected)

@@ -85,4 +85,4 @@ impl Hotel {
 //   confidence: high
 //   todos:      0
 //   notes:      i64 key; lat, lng (NOT NULL) and rating, now_show_rate (nullable) are DECIMAL with the float cast: Decimal with eloquent::float and float_opt (as crossing.rs); star_rating (tinyInteger) and review_count are i64 (as postponed_count of promise.rs); currency is #[default] String (as crossing.rs); images is Option<Value>, stored from the remote API by HalaSyriaService without a shape check; getThumbUrlAttribute is the method thumb_url(), which coerces a scalar first item to text as PHP did and gives None where PHP threw (PORT NOTE); last_synced_at prints through eloquent::datetime_opt, so never cache this struct (HotelDirectory caches its map: cache a Value); HotelDirectory::map selects a column subset, so its port uses a db::table row struct or loads the full model with PERF(port); no factory in PHP.
-//   review:     1 fixed, 2 rejected
+//   review:     0 fixed, 0 rejected (earlier run: 1 fixed, 2 rejected)

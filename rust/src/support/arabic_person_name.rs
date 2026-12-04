@@ -263,4 +263,4 @@ mod tests {
 //   confidence: high
 //   todos:      0
 //   notes:      module of free functions; tokens returns Vec<String>, extract_honorific and first_and_last_normalized return Option<String>; first_and_last_normalized and slug take the PHP default as an explicit argument (no Rust caller yet, and every PHP caller of slug passes it); the honorific lookahead is a consuming group (PORT NOTE); strtr is Str::swap (needs laravel::str::Str); the unit tests hold PHP 8.4 values of extract_honorific, normalize_name, fold_with_compounds and names_match
-//   review:     2 fixed, 1 rejected
+//   review:     0 fixed, 0 rejected (earlier run: 2 fixed, 1 rejected)

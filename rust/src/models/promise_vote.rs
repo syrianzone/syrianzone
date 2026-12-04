@@ -25,4 +25,4 @@ pub struct PromiseVote {
 //   confidence: high
 //   todos:      0
 //   notes:      promise_id is the String key of a HasUuids model; voter_key and ip_hash are hidden with #[serde(skip)]; the timestamps print through support/eloquent.rs.
-//   review:     0 fixed, 2 rejected
+//   review:     0 fixed, 0 rejected (earlier run: 0 fixed, 2 rejected)

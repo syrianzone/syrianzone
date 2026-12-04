@@ -13,9 +13,10 @@ use crate::support::{eloquent, json_map, php};
 /// window the run's score does not fall inside. `slug` is the stable id written
 /// onto a result and read back by the stats page.
 ///
-/// PORT NOTE: the model's own JSON prints a stored empty JSON object as `{}`, also a nested one. The `array` cast
-/// (`json_decode(.., true)`) made it the empty array, which PHP printed as `[]`. The payload methods are the PHP
-/// shapes, so a caller prints those and not the model.
+/// PORT NOTE: the model's own JSON prints a stored empty JSON object as `{}`, also a nested one, and a stored object
+/// with the keys 0 to n-1 in order (`{"0":"a"}`) as an object. The `array` cast (`json_decode(.., true)`) made both
+/// PHP arrays, which PHP printed as lists (`[]`, `["a"]`). The payload methods are the PHP shapes, so a caller
+/// prints those and not the model.
 #[model(table = "compass_personas")]
 pub struct CompassPersona {
   pub id: i64,
@@ -161,5 +162,5 @@ fn array_values(value: Value) -> laravel::Result<Value> {
 //   source:     app/Models/CompassPersona.php (90 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      the payloads are Serialize structs with the PHP keys in order (models.md section 4), the admin one camelCase; stances and center are serde_json::Value on NOT NULL json columns, ranges is Option<Value>; eloquent::array on center and ranges for the model's own JSON, php::whole_floats_as_integers in the payloads; or_empty, map_of, decoded and array_values are private helpers of this file (no shared array_values in foundation.md); to_persona_payload and to_admin_payload return laravel::Result, because a stored scalar in center, ranges or (admin only) stances is an Err (laravel::Error::msg, a 500) as the PHP TypeError was, so a caller writes `?`; to_persona_payload prints a stored object with the keys 0 to n-1 as a list, as the PHP decode did (top level only); stances has eloquent::array too; the model's own JSON prints a stored empty object as {} where PHP printed [] (PORT NOTE); scope_enabled is a Condition; sort_order is i64 on an unsigned integer.
-//   review:     5 fixed, 0 rejected
+//   notes:      the payloads are Serialize structs with the PHP keys in order (models.md section 4), the admin one camelCase; stances and center are serde_json::Value on NOT NULL json columns, ranges is Option<Value>; eloquent::array on center and ranges for the model's own JSON, php::whole_floats_as_integers in the payloads; or_empty, map_of, decoded and array_values are private helpers of this file (no shared array_values in foundation.md); to_persona_payload and to_admin_payload return laravel::Result, because a stored scalar in center, ranges or (admin only) stances is an Err (laravel::Error::msg, a 500) as the PHP TypeError was, so a caller writes `?`; to_persona_payload prints a stored object with the keys 0 to n-1 as a list, as the PHP decode did (top level only); stances has eloquent::array too; the model's own JSON prints a stored empty object, and a stored object with the keys 0 to n-1, as objects where PHP printed lists (PORT NOTE); scope_enabled is a Condition; sort_order is i64 on an unsigned integer.
+//   review:     6 fixed, 0 rejected

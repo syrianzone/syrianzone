@@ -32,12 +32,10 @@ const PATTERNS: [&str; 9] = [
 
 // PORT NOTE: PHP `array $data` is a JSON object here. Both callers pass one: the request input
 // (AuditAdminWrites.php:100) and the tool arguments (AgentAudit.php:73, `mcp::tool::Args`).
-// PORT NOTE: the result is a `Value`, because PHP printed an empty array as `[]`, at the top and at any depth, and a
-// `Map` prints `{}`. The row of a refused call stores `[]` (tests/Feature/Agent/RefusedToolCallAuditTest.php:44 and
-// 65), and AgentTokenResource.php:58 sends it. So an empty object comes out as an empty list.
-// PORT NOTE: PHP also printed an object with the keys "0" to "n-1" in order as a list. Here it stays an object.
-// PORT NOTE: PHP turns a key like "123" into an int key and never tests it (`is_string($key)`). Here every object
-// key is tested. The result differs only for a configured pattern that is all digits.
+// PORT NOTE: the result is a `Value`, because PHP printed an array with the keys 0 to n-1 in order as a list, at the
+// top and at any depth, and a `Map` prints an object. The empty array is the common case: the row of a refused call
+// stores `[]` (tests/Feature/Agent/RefusedToolCallAuditTest.php:44 and 65), and AgentTokenResource.php:58 sends it.
+// So an object with the keys "0" to "n-1" in order, or with no key, comes out as a list.
 pub fn redact(data: &Map<String, Value>) -> Value {
   let config = laravel::config();
   let mut patterns: Vec<String> = Vec::new();
@@ -62,7 +60,7 @@ pub fn redact(data: &Map<String, Value>) -> Value {
 fn walk(carry: &Map<String, Value>, patterns: &[String]) -> Value {
   let mut out = Map::new();
   for (key, value) in carry {
-    if looks_secret(key, patterns) {
+    if !is_int_key(key) && looks_secret(key, patterns) {
       out.insert(key.clone(), Value::String(MASK.to_owned()));
 
       continue;
@@ -71,11 +69,17 @@ fn walk(carry: &Map<String, Value>, patterns: &[String]) -> Value {
     out.insert(key.clone(), walk_value(value, patterns));
   }
 
-  if out.is_empty() {
-    return Value::Array(Vec::new());
+  if out.keys().enumerate().all(|(index, key)| *key == index.to_string()) {
+    return Value::Array(out.into_iter().map(|(_, value)| value).collect());
   }
 
   Value::Object(out)
+}
+
+// PORT NOTE: the `is_string($key)` of the loop. PHP turns an array key that is a decimal integer in canonical form
+// ("0", "123", "-5", not "007", "+5" or "-0") into an int key, and the loop never tests an int key.
+fn is_int_key(key: &str) -> bool {
+  key.parse::<i64>().is_ok_and(|number| number.to_string() == key)
 }
 
 fn walk_value(value: &Value, patterns: &[String]) -> Value {
@@ -106,5 +110,5 @@ fn normalise(key: &str) -> String {
 //   source:     app/Support/Audit/Redactor.php (86 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      pub fn redact(data: &Map<String, Value>) -> Value, sync; the result is an object, or `[]` for an empty one at any depth, as PHP printed it, so a caller stores and prints the Value as it is; reads the Mcp section through laravel::config(), so a test needs an application
-//   review:     2 fixed, 2 rejected
+//   notes:      pub fn redact(data: &Map<String, Value>) -> Value, sync; the result is an object, or a list for an object with the keys "0" to "n-1" in order (so `[]` for an empty one) at any depth, as PHP printed it; a key that PHP held as an int is not tested (`is_int_key`), so a caller stores and prints the Value as it is; reads the Mcp section through laravel::config(), so a test needs an application
+//   review:     3 fixed, 2 rejected

@@ -39,6 +39,9 @@ pub fn normalize(mut settings: Value) -> Value {
       *value = match key.as_str() {
         key if BOOLEANS.contains(&key) => filter_bool(value).map_or(Value::Null, Value::Bool),
         // `php::num`: PHP prints a whole float without a fraction, in the stored JSON and in the response.
+        // PORT NOTE: numeric text past the float range (`"1e999"`) is `null` here, because `php::num` gives `null` for
+        // an infinite float. PHP kept INF, and `json_encode` then failed. The write path stops it with
+        // `numeric|between` (AccountRules.php:197), so only a row stored before those rules can hold one.
         key if FLOATS.contains(&key) => {
           if php::value_is_numeric(value) {
             php::num(php::value_to_float(value))
@@ -146,5 +149,5 @@ fn values_mut(value: &mut Value) -> Box<dyn Iterator<Item = &mut Value> + '_> {
 //   source:     app/Support/UserSettings.php (88 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      normalize takes and returns a serde_json::Value (an object, or a list that passes unchanged); present takes a Value and returns an object, also for a list ({"0":..}); a float goes through php::num
-//   review:     0 fixed, 0 rejected
+//   notes:      normalize takes and returns a serde_json::Value (an object, or a list that passes unchanged); present takes a Value and returns an object, also for a list ({"0":..}); a float goes through php::num, so an infinite float is null (PORT NOTE)
+//   review:     1 fixed, 0 rejected (earlier run: 0 fixed, 0 rejected)

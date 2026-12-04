@@ -38,4 +38,4 @@ impl Hooks for TierlistSocialState {
 //   confidence: high
 //   todos:      0
 //   notes:      HasUuids key hook (M1); poll_id is the String key of a HasUuids model, and PHP declares no relation; group_key sits after poll_id with the database default '' (2026_08_31_150000), unique with poll_id; observed_snapshot and published_snapshot are NOT NULL json columns: Value without eloquent::array (strings and integer ranks only); observed_at is a NOT NULL timestamp: Timestamp with eloquent::datetime, published_at Option with datetime_opt, so never cache this struct.
-//   review:     0 fixed, 1 rejected
+//   review:     0 fixed, 0 rejected (earlier run: 0 fixed, 1 rejected)

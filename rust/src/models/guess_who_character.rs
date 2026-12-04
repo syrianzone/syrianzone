@@ -9,6 +9,10 @@ use crate::config::filesystems::Media;
 use crate::models::guess_who_category::GuessWhoCategory;
 use crate::support::{eloquent, php};
 
+// PORT NOTE: the model's own JSON prints `attributes` through `eloquent::array`, which only fixes whole floats. A stored
+// empty JSON object prints as `{}`, and a stored object with the keys 0 to n-1 in order prints as an object. The
+// `array` cast (`json_decode(.., true)`) made both PHP arrays, which PHP printed as lists (`[]`, `["a"]`). A
+// writer stores a list, as PHP `json_encode` did for an empty or sequential array.
 #[model(table = "guess_who_characters")]
 pub struct GuessWhoCharacter {
   pub id: i64,
@@ -145,12 +149,16 @@ impl GuessWhoCharacter {
     // PORT NOTE: `catch (\Throwable $e)` is the Err of the disk calls. A panic is not caught. `laravel::report`
     // skips an expected outcome (a 4xx) and the error types of `dont_report` (core error.rs:918), where PHP `report`
     // skipped only `dontReport`.
+    // PORT NOTE: the Err of `delete` is dropped. Every disk in config/filesystems.php has `throw` and `report` off, so
+    // the PHP adapter swallowed `UnableToDeleteFile` and returned false (FilesystemAdapter.php:598, 1149). Only an
+    // error of `Storage::disk` or `exists` reached the PHP catch. An error of `delete` that is not
+    // `UnableToDeleteFile` reached it too in PHP: here it is dropped with the rest.
     // TODO(port): a key on the r2 disk is not deleted until Cargo.toml enables the `s3` feature: `storage::disk` is
     // an Err then, which is only reported. PHP deleted the object.
     let deleted = async {
       let disk = storage::disk(&disk_name)?;
       if disk.exists(key).await? {
-        disk.delete(key).await?;
+        let _ = disk.delete(key).await;
       }
 
       Ok::<(), laravel::Error>(())
@@ -178,5 +186,5 @@ fn r2_url() -> String {
 //   source:     app/Models/GuessWhoCharacter.php (125 lines)
 //   confidence: medium
 //   todos:      3
-//   notes:      same cycle as guess_who_category.rs and guess_who_game.rs; image_url() and resolve_image_url(Option<&str>) are async and laravel::Result<String> because disk.url is, so a caller that PHP wrote as a property read awaits; media_disk() is sync and returns a String; delete_stored_image(Option<&str>) is async, returns () and reports an Err with laravel::report; the r2 bucket and url are read from the typed DiskConfig::S3 (framework source, the form of sy_official_presenter.rs, TODO), through the private helper r2_url(); disk.url is not in verified.md and the r2 disk needs the `s3` feature that Cargo.toml lacks, so the R2 URL without R2_URL and every r2 delete fail until it is on (2 TODOs); attributes prints through eloquent::array; GuessWhoCharacterResource is the wrapper for $appends, built with from_model(character).await? by the ports of GuessWhoAdminController::renderIndex and GuessWhoController::showRoom; attributes is Option<serde_json::Value> and a legal field name (not in the GENERATED list of model-macros model.rs:78); the PHP model has HasFactory and no factory file, so no #[factory].
-//   review:     5 fixed, 0 rejected
+//   notes:      same cycle as guess_who_category.rs and guess_who_game.rs; image_url() and resolve_image_url(Option<&str>) are async and laravel::Result<String> because disk.url is, so a caller that PHP wrote as a property read awaits; media_disk() is sync and returns a String; delete_stored_image(Option<&str>) is async, returns () and reports an Err of storage::disk or exists with laravel::report, and drops the Err of delete as the PHP disks did (throw and report off); the r2 bucket and url are read from the typed DiskConfig::S3 (framework source, the form of sy_official_presenter.rs, TODO), through the private helper r2_url(); disk.url is not in verified.md and the r2 disk needs the `s3` feature that Cargo.toml lacks, so the R2 URL without R2_URL and every r2 delete fail until it is on (2 TODOs); attributes prints through eloquent::array, so a stored empty object or one with the keys 0 to n-1 prints as an object where PHP printed a list (PORT NOTE); GuessWhoCharacterResource is the wrapper for $appends, built with from_model(character).await? by the ports of GuessWhoAdminController::renderIndex and GuessWhoController::showRoom; attributes is Option<serde_json::Value> and a legal field name (not in the GENERATED list of model-macros model.rs:78); the PHP model has HasFactory and no factory file, so no #[factory].
+//   review:     7 fixed, 0 rejected

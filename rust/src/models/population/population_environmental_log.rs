@@ -40,4 +40,4 @@ pub struct PopulationEnvironmentalLog {
 //   confidence: high
 //   todos:      0
 //   notes:      i64 key; lat and lon are FLOAT (float(53), DOUBLE on MySQL) columns: f64 with eloquent::float; their only writer is PopulationAtlasSeeder with short literals, which php::db_float leaves as they are (SyriaClimateService reads lat and lon and writes the json columns only); population_ref is Option<i64>; the six NOT NULL json columns are Value with eloquent::array; last_updated_at is a NOT NULL timestamp: Timestamp with eloquent::datetime, so never cache this struct; PopulationAtlas::buildEnvironment selects a column subset, so its port uses a db::table row struct or the full model with PERF(port); no factory in PHP.
-//   review:     0 fixed, 1 rejected
+//   review:     0 fixed, 0 rejected (earlier run: 0 fixed, 1 rejected)

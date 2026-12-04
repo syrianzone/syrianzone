@@ -97,5 +97,5 @@ fn new(kind: &'static str, message: impl Into<String>, context: Map<String, Valu
 //   source:     app/Exceptions/GovtCvActionException.php (94 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      a module of constructors for the one DomainActionException struct (class "GovtCvActionException"); PHP default `what = 'المسؤول'` is an explicit argument; int arguments are i64; throw is `return Err(govt_cv_action_exception::not_found("المسؤول").into());`; the status reaches the client through the DomainActionException renderer of app.rs (dont_report and render in with_errors)
-//   review:     1 fixed, 1 rejected
+//   notes:      a module of constructors for the one DomainActionException struct (class "GovtCvActionException"); PHP default `what = 'المسؤول'` is an explicit argument; int arguments are i64; throw is `return Err(govt_cv_action_exception::not_found("المسؤول").into());`; the status reaches the client through the DomainActionException renderer of app.rs (dont_report and render in with_errors); `http_status(kind)` stays pub: PHP `httpStatus()` is public, and a test that builds the struct by hand needs it for the status argument
+//   review:     1 fixed, 2 rejected

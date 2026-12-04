@@ -31,9 +31,10 @@ const RESERVE_BYTES: i64 = 24 * 1024 * 1024;
 /// never refuses here. The value is process-wide, as the ini value was for one PHP worker: tests that run beside the
 /// one that lowers it see it too.
 ///
-/// TODO(port): the twin of PlacesHardeningTest.php:82 must put the old value back, and it can still fail a test that
-/// runs beside it in the same binary: at 48 MiB a square bitmap over about 1700 x 1700 is refused. A thread-local
-/// does not help, because `load` runs inside `spawn_blocking`.
+/// TODO(port): the twin of PlacesHardeningTest.php:82 must put the old value back in a drop guard, so that a failed
+/// assert restores it too. It can still fail a test that runs beside it in the same binary: at 48 MiB a square bitmap
+/// over about 1700 x 1700 is refused. So that twin runs alone: its own test binary, or one mutex that every upload
+/// test of the binary takes. A thread-local does not help, because `load` runs inside `spawn_blocking`.
 static MEMORY_LIMIT: AtomicI64 = AtomicI64::new(-1);
 
 /// Decode a JPEG, PNG or WebP, scale it down to fit `max_edge` and apply
@@ -110,7 +111,9 @@ fn decode(binary: &[u8], format: ImageFormat, max_edge: u32) -> image::ImageResu
   } else {
     Orientation::NoTransforms
   };
-  // PORT NOTE: a bound that production PHP never had (`memory_limit = -1`). `ImageReader::decode` makes this check
+  // TODO(port): new behavior, the coordinator keeps or drops this line: a bound that production PHP never had
+  // (`memory_limit = -1`). A bitmap over 512 MiB is refused as "cannot be decoded", where PHP decoded it.
+  // `ImageReader::decode` makes this check
   // before it allocates, and `from_decoder` does not (io/image_reader_type.rs:319). The upload rules keep it out of
   // reach: their largest bitmap is 8000 x 8000 (GovtCvRules.php:225) at 8 bytes per pixel, 512,000,000 bytes, under
   // the default 512 MiB. Only a legacy original in `places:sanitize-originals` can reach it. The 256 MiB of crates.md
@@ -162,6 +165,6 @@ pub fn set_memory_limit(bytes: i64) -> i64 {
 // PORT STATUS
 //   source:     app/Support/Images/ImageSanitizer.php (89 lines)
 //   confidence: medium
-//   todos:      3
-//   notes:      `image` 0.25 is in Cargo.toml with the crates.md 3.1 features; the image calls were read from the image-0.25.10 source, never compiled; `load` is sync and CPU-bound, takes `max_edge: u32`, returns `laravel::Result<DynamicImage>` with UnprocessableImage as the error; `set_memory_limit` is the `ini_set('memory_limit')` seam for the PlacesHardeningTest twin; an animated WebP is refused as GD refused it; no PHP test and no caller matches the text of an UnprocessableImage message (grep of app/ and tests/), so the image crate's text after `cannot be decoded: ` breaks nothing; the lowered memory limit is process-wide and can fail a parallel test with a large bitmap
-//   review:     12 fixed, 2 rejected
+//   todos:      4
+//   notes:      `image` 0.25 is in Cargo.toml with the crates.md 3.1 features; the image calls were read from the image-0.25.10 source, never compiled; `load` is sync and CPU-bound, takes `max_edge: u32`, returns `laravel::Result<DynamicImage>` with UnprocessableImage as the error; `set_memory_limit` is the `ini_set('memory_limit')` seam for the PlacesHardeningTest twin; an animated WebP is refused as GD refused it; no PHP test and no caller matches the text of an UnprocessableImage message (grep of app/ and tests/), so the image crate's text after `cannot be decoded: ` breaks nothing; the lowered memory limit is process-wide and can fail a parallel test with a large bitmap, so its twin restores it in a guard and runs alone; `Limits::default().reserve(..)` in `decode` is a 512 MiB bound that PHP did not have (TODO); the signatures were read again in image-0.25.10 (`reserve(&mut self, u64)`, `total_bytes(&self) -> u64`, `from_decoder(impl ImageDecoder)`) but CI has not compiled them
+//   review:     14 fixed, 2 rejected

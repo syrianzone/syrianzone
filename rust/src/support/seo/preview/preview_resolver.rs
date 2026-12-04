@@ -14,11 +14,12 @@
 //! resolver writes, with `&self` first on a `#[singleton]` struct:
 //! `pub async fn resolve(request: &SeoRequest, path: &str) -> laravel::Result<Option<Preview>>`, where `SeoRequest` is
 //! `crate::support::seo::seo_meta::SeoRequest` and `Preview` is `crate::support::seo::preview::preview::Preview`.
-//! `previews::Resolver` (wave 14) is the `enum` that dispatches to them.
+//! `crate::support::seo::preview::previews::Resolver` is the `enum` that dispatches to them. Its `resolve` calls all 24
+//! resolvers, the free functions and the `&self` methods, so the compiler checks each signature there and nowhere else.
 
 // PORT STATUS
 //   source:     app/Support/Seo/Preview/PreviewResolver.php (23 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      no code by decision (inertia.md section 6): the file holds the interface's doc comment and its contract as a PORT NOTE; `SeoRequest` in place of PHP `Request` is deliberate (inertia.md section 6); nothing checks a resolver's signature but its call in previews.rs
-//   review:     2 fixed, 0 rejected
+//   notes:      no code by decision (inertia.md section 6): the file holds the interface's doc comment and its contract as a PORT NOTE; `SeoRequest` in place of PHP `Request` is deliberate (inertia.md section 6); the match of `previews::Resolver::resolve` calls all 24 resolvers in both forms (free function, and `&self` on the seven `#[singleton]` structs), and it is the only check of a resolver's signature
+//   review:     3 fixed, 0 rejected

@@ -66,11 +66,12 @@ pub async fn backfill(table: Option<&str>) -> laravel::Result<i64> {
 }
 
 async fn backfill_table(table: &str) -> laravel::Result<i64> {
-  // TODO(port): this runs on the default connection, and so does every `db::table(..)` below. The one caller, the
-  // 2026_11_13_120000 migration, needs it on its `tx`: PHP's Schema and DB facades shared the migration's connection.
-  // That a call without `tx` joins the transaction is UNVERIFIED (migrations.md 8.1). If it does not, `has_column`
-  // misses the uncommitted fold columns and this returns 0 without a write, or it waits on a lock (verified.md
-  // trap 19). Then `backfill` must take the `AnyTransaction`.
+  // The default connection, as PHP's Schema and DB facades used, and the command calls this outside a transaction.
+  // Inside the 2026_11_13_120000 migration every query here joins the migration's transaction on the same physical
+  // connection and sees its new fold columns: a query without `tx` joins the transaction its task has open
+  // (verified.md 11.8), the migrator runs `migrate` inside that scope (laravel-rust-database db/schema.rs:487,
+  // db/transaction.rs:100), and `schema()` on a connection runs through `connection.query` (db/schema.rs:560).
+  // `migrate --database` makes that connection the default while migrations run (laravel-rust db/commands.rs:216 and 520).
   let connection = db::default_connection()?;
 
   if !connection.schema().has_table(table).await? {
@@ -99,11 +100,13 @@ async fn backfill_table(table: &str) -> laravel::Result<i64> {
   // updates and rows written meanwhile never shift a page. The framework's `chunk_by_id` reads that key as an `i64`,
   // and nine of the ten tables have a string or uuid key (only `places` has `$table->id()`), so the pages are built
   // here in the same shape.
-  // TODO(port): no test runs this loop yet (the port of tests/Feature/SearchFoldTest.php is pending). These calls are
-  // from the 0.1.3 source, not verified.md: `has_table` and `has_column` on an `AnyConnection` (verified.md has them
-  // on a transaction), `limit` with `col(..).gt(..)` on `db::table`, `into_query().select()`, `AnyRow::try_get`,
-  // `Values::new` and `set`, and `update` on a filtered `db::table`. All but `gt` and the `AnyRow` import compiled in
-  // CI with the pilot.
+  // TODO(port): no test runs this loop yet (the port of tests/Feature/SearchFoldTest.php is pending, unit
+  // t-feature-feature_s_z-1). These calls are from the 0.1.3 source, not verified.md: `has_table` and `has_column` on
+  // an `AnyConnection` (verified.md has them on a transaction), `limit` with `col(..).gt(..)` on `db::table`,
+  // `into_query().select()`, `AnyRow::try_get`, `Values::new` and `set`, and `update` on a filtered `db::table`. All
+  // but `limit`, `gt` and the `AnyRow` import compiled in CI with the pilot. The argument types are in the source:
+  // `select` takes a `Vec<String>` (builder/expr.rs:1782 and 1832), `gt` and `set` take any `Into<db::Value>`
+  // (expr.rs:711, 1561, 2050), and an `Option<String>` is one (neutral/value.rs:399 and 503).
   let mut last_id: Option<Key> = None;
   loop {
     let query = db::table(table).select(selected.clone()).order_by("id").limit(500);
@@ -161,9 +164,12 @@ enum Key {
 }
 
 // TODO(port): the key type is read from each row, because PHP passed `$row->id` as it came. `i64` comes first, and a
-// text key fails that decode (sqlx checks the column type, laravel-rust-database neutral/row.rs `impl Decode for
-// i64`) and is read as a `String`. A MySQL BIGINT UNSIGNED key decodes as `i64` up to `i64::MAX`, above it both arms
-// fail (an auto-increment id does not get there). The same probe compiled inline in CI with the pilot. No test runs it.
+// text key fails that decode and is read as a `String`: sqlx checks the type of the value before it decodes (sqlx-core
+// row.rs:112), on SQLite the storage class of the cell (sqlx-sqlite value.rs:287) and on MySQL the column type
+// (laravel-rust-database neutral/row.rs `impl Decode for i64`). A numeric-looking id in a text column stays text, so
+// the `id > ?` of the next page compares the way `ORDER BY id` sorts, as PHP's bound value did. A MySQL BIGINT
+// UNSIGNED key decodes as `i64` up to `i64::MAX`, above it both arms fail (an auto-increment id does not get there).
+// The same probe compiled inline in CI with the pilot. No test runs it.
 fn key(row: &AnyRow) -> laravel::Result<Key> {
   match row.try_get::<i64>("id") {
     Ok(id) => Ok(Key::Integer(id)),
@@ -174,6 +180,6 @@ fn key(row: &AnyRow) -> laravel::Result<Key> {
 // PORT STATUS
 //   source:     app/Support/SearchFold.php (128 lines)
 //   confidence: medium
-//   todos:      3
-//   notes:      backfill is async, takes Option<&str>, returns laravel::Result<i64>; it runs on the default connection and has no tx parameter, see the TODO in backfill_table: the 2026_11_13_120000 migration must not call it until CI shows that the call joins its transaction; chunkById is a keyset loop (id > last id, as PHP) over the private Key enum, because the framework's chunk_by_id needs an i64 key; new in this review and not compiled yet: col("id").gt(..) and the laravel::db::AnyRow import; the other db calls compiled with the pilot and no test runs them
-//   review:     2 fixed, 2 rejected
+//   todos:      2
+//   notes:      backfill is async, takes Option<&str>, returns laravel::Result<i64>; it runs on the default connection and has no tx parameter, as PHP used the facades: inside the 2026_11_13_120000 migration its queries join the migration's transaction (verified.md 11.8 and the migrator source, see the comment in backfill_table), so the migration calls backfill(None).await? and drops the count; chunkById is a keyset loop (id > last id, as PHP) over the private Key enum, because the framework's chunk_by_id needs an i64 key; not compiled yet: limit, col("id").gt(..) and the laravel::db::AnyRow import; the other db calls compiled with the pilot and no test runs them
+//   review:     0 fixed, 3 rejected (earlier run: 2 fixed, 2 rejected)

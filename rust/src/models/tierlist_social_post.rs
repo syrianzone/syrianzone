@@ -46,4 +46,4 @@ impl Hooks for TierlistSocialPost {
 //   confidence: high
 //   todos:      0
 //   notes:      HasUuids key hook (M1); poll_id is the String key of a HasUuids model, and PHP declares no relation; group_key sits after poll_id (2026_08_31_150000) and is nullable; before_snapshot and after_snapshot are NOT NULL json columns: Value without eloquent::array (TierlistLeaderboard::snapshot stores strings and integer ranks only); status ('pending') and attempts (0) have database defaults; last_http_status is an unsigned smallint read as i64; attempted_at and posted_at print through eloquent::datetime_opt, so never cache this struct; the firstOrCreate on transition_hash with wasRecentlyCreated of TierlistChangeDetector.php:130 is first_or_create(..).found_or_created() and was_created() (models.md section 6).
-//   review:     0 fixed, 1 rejected
+//   review:     0 fixed, 0 rejected (earlier run: 0 fixed, 1 rejected)

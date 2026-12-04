@@ -17,7 +17,7 @@ pub const TARGET_IS_SUPERADMIN: &str = "target_is_superadmin";
 /// The caller (or the agent acting for it) cannot ban its own account.
 pub const SELF_BAN: &str = "self_ban";
 
-/// PHP defaults `name` to `null`: a caller that left it out passes `None`.
+/// PORT NOTE: PHP defaults `name` to null. A caller that leaves it out passes `None`.
 pub fn target_is_superadmin(name: Option<&str>) -> DomainActionException {
   // The message is the exact string the endpoint has always returned, so the HTTP contract is unchanged. The name
   // goes in `context` for callers that can surface it: the MCP tool does, the controller does not.
@@ -55,4 +55,4 @@ fn new(kind: &'static str, message: impl Into<String>, context: Map<String, Valu
 //   confidence: high
 //   todos:      0
 //   notes:      a module of constructors for the one DomainActionException struct (class "UserModerationException"); PHP `?string $name = null` is `Option<&str>`, callers write `None` for the default; `array_filter` of the context is `php::truthy_str`
-//   review:     0 fixed, 0 rejected
+//   review:     1 fixed, 0 rejected

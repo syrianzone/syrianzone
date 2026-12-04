@@ -20,6 +20,10 @@
 //! value as decoded. A caller that puts a value from them in a JSON body or an Inertia prop runs it through
 //! `php::whole_floats_as_integers` first, or `php::num` for one float (DECISIONS, wire format).
 //!
+//! PORT NOTE: PHP decoded a file with `json_decode($json, true)`, so an empty object (`{}`) and an object keyed
+//! `"0"`, `"1"`, .. in order became PHP lists and printed as `[]` and `[..]`. Here they stay JSON objects and print as
+//! `{}` and `{"0":..}`. No file in `resources/data` has one today.
+//!
 //! PORT NOTE: `json` reads `laravel::config()`, so the first call of each reader must be inside the application.
 
 use std::collections::HashMap;
@@ -539,4 +543,4 @@ fn strings(values: Vec<&'static Value>) -> Vec<String> {
 //   confidence: medium
 //   todos:      0
 //   notes:      every reader is sync and returns laravel::Result; a file is a &'static serde_json::Value (leaked memo), computed lists are Vec/IndexMap, promise_status_classes is a struct; governorates returns Vec<&'static Value>; syria_box returns [f64; 4], so a caller that serializes it maps each value through php::num, and a caller that serializes a raw Value (syria, json("seo")) runs php::whole_floats_as_integers; the memos live for the process, not for the request; imsakiya takes the year (no default); json needs the application context; config().app.resource_path compiled in CI with the pilot (this file, unchanged since)
-//   review:     1 fixed, 2 rejected
+//   review:     1 fixed, 0 rejected (earlier run: 1 fixed, 2 rejected)

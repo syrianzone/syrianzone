@@ -17,9 +17,9 @@ pub struct DailyScore {
   pub votes: i64,
   #[default]
   pub score: i64,
-  // PORT NOTE: PHP has `$timestamps = false`: the column default (the database clock) fills `updated_at`, and PHP
-  // kept an explicit value. Here a model write always stamps `laravel::now()` (model-macros model.rs:1561), which
-  // follows `travel_to` and replaces an explicit value. Writers that need a given `updated_at` use `db::table`.
+  // PORT NOTE: PHP has `$timestamps = false`: the column default (CURRENT_TIMESTAMP, the database clock) fills an
+  // omitted `updated_at`. Here a write that omits it gets `laravel::now()`, which follows `travel_to` (database
+  // db/builder/model.rs:226, 242, model/update.rs:474). A write that names `updated_at` keeps the value, as in PHP.
   #[default]
   #[serde(serialize_with = "eloquent::timestamp")]
   pub updated_at: Timestamp,
@@ -32,5 +32,5 @@ pub struct DailyScore {
 //   source:     app/Models/DailyScore.php (23 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      composite key, #[key] on candidate_id by decision M4 (no create! or model update!: models.md gotcha 8); day and updated_at are NOT NULL timestamps with the datetime cast; PHP tests call DailyScore::create, which the test port must write as an insert or ignore the returned model; a model write stamps updated_at with laravel::now(), also over an explicit value, where PHP left it to the column default or kept the value; the port never writes through the model.
-//   review:     2 fixed, 1 rejected
+//   notes:      composite key, #[key] on candidate_id by decision M4 (no create! or model update!: models.md gotcha 8); day and updated_at are NOT NULL timestamps with the datetime cast; PHP tests call DailyScore::create, which the test port must write as an insert or ignore the returned model; a write that omits updated_at gets laravel::now() (it follows travel_to), where PHP left the column default CURRENT_TIMESTAMP, and a write that names updated_at keeps the value as in PHP; the port never writes through the model.
+//   review:     3 fixed, 1 rejected

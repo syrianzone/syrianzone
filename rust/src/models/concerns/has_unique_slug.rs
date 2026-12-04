@@ -96,4 +96,4 @@ pub trait HasUniqueSlug: Model {
 //   confidence: high
 //   todos:      1
 //   notes:      a trait over laravel::model::Model with one required fn where_slug(slug) -> Builder<Self>; Crossing implements it and the file compiled in CI with the pilot, Send bounds of the default bodies included; create_with_unique_slug takes a closure Fn(String) -> Future in place of the PHP attributes array, and the only caller (CivicEditor.php:45 and :116, for Crossing and SyrianSite) computes the attribute values before the call; open at run time: the retry on a unique violation through db::transaction, and the savepoint of a nested db::transaction (database.md, not verified.md), which the port of CivicAdminSlugTest must test.
-//   review:     1 fixed, 1 rejected (earlier run: 4 fixed, 0 rejected)
+//   review:     0 fixed, 0 rejected (earlier runs: 1 fixed, 1 rejected; 4 fixed, 0 rejected)

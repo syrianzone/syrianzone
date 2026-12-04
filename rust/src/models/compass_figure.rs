@@ -12,9 +12,10 @@ use crate::support::{eloquent, json_map, php};
 /// Rows are admin-managed and DISABLED by default; the compass page is handed
 /// only the enabled ones, so an operator chooses the roster deliberately.
 ///
-/// PORT NOTE: the model's own JSON prints a stored empty JSON object as `{}`, also a nested one. The `array` cast
-/// (`json_decode(.., true)`) made it the empty array, which PHP printed as `[]`. The payload methods are the PHP
-/// shapes, so a caller prints those and not the model.
+/// PORT NOTE: the model's own JSON prints a stored empty JSON object as `{}`, also a nested one, and a stored object
+/// with the keys 0 to n-1 in order (`{"0":"a"}`) as an object. The `array` cast (`json_decode(.., true)`) made both
+/// PHP arrays, which PHP printed as lists (`[]`, `["a"]`). The payload methods are the PHP shapes, so a caller
+/// prints those and not the model.
 #[model(table = "compass_figures")]
 pub struct CompassFigure {
   pub id: i64,
@@ -117,5 +118,5 @@ fn map_of(stored: &Value) -> laravel::Result<Value> {
 //   source:     app/Models/CompassFigure.php (76 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      the payloads are Serialize structs with the PHP keys in order (models.md section 4), the admin one camelCase; positions is a serde_json::Value on a NOT NULL json column, with eloquent::array for the model's own JSON and php::whole_floats_as_integers in the payloads; CATEGORIES is a &[&str] for Rule::one_of; scope_enabled is a Condition; sort_order is i64 on an unsigned integer; map_of is a private helper for the `JsonMap::of(.. ?? [])` line that PHP wrote twice; to_figure_payload and to_admin_payload return laravel::Result, because a stored scalar in positions is an Err (laravel::Error::msg, a 500) as the PHP TypeError was, so a caller writes `?`; the model's own JSON prints a stored empty object as {} where PHP printed [] (PORT NOTE).
-//   review:     2 fixed, 0 rejected
+//   notes:      the payloads are Serialize structs with the PHP keys in order (models.md section 4), the admin one camelCase; positions is a serde_json::Value on a NOT NULL json column, with eloquent::array for the model's own JSON and php::whole_floats_as_integers in the payloads; CATEGORIES is a &[&str] for Rule::one_of; scope_enabled is a Condition; sort_order is i64 on an unsigned integer; map_of is a private helper for the `JsonMap::of(.. ?? [])` line that PHP wrote twice; to_figure_payload and to_admin_payload return laravel::Result, because a stored scalar in positions is an Err (laravel::Error::msg, a 500) as the PHP TypeError was, so a caller writes `?`; the model's own JSON prints a stored empty object, and a stored object with the keys 0 to n-1, as objects where PHP printed lists (PORT NOTE).
+//   review:     3 fixed, 0 rejected

@@ -24,4 +24,4 @@ pub struct PopulationRainfall {
 //   confidence: high
 //   todos:      0
 //   notes:      i64 key; year is a YEAR column read as i64 (database neutral/row.rs:368 decodes YEAR, not verified.md); rainfall and rainfall_avg are FLOAT (float(53), DOUBLE on MySQL) columns: f64 with eloquent::float, and a writer passes each float through php::db_float; the timestamps print through support/eloquent.rs, so never cache this struct; PopulationAtlas.php:136 selects a column subset, so its port uses a db::table row struct or the full model with PERF(port); no factory in PHP.
-//   review:     0 fixed, 0 rejected
+//   review:     0 fixed, 0 rejected (earlier run: 0 fixed, 0 rejected)

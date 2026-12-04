@@ -27,21 +27,35 @@ extension AnnouncementClient: DependencyKey {
   )
 }
 
-/// The popup as a notice at the top of Home. Its close button is the
-/// website's "later": both record this version as closed.
+/// The popup as a notice at the top of Home. Its close button and its
+/// "later" button do what the website's do: both record this version as
+/// closed. The link button leaves it open.
 struct AnnouncementNotice: View {
   let announcement: SiteAnnouncement
   @Environment(\.openURL) private var openURL
+  @Shared(.dismissedNotices) private var dismissed
 
   var body: some View {
-    DismissibleNotice(id: AnnouncementRule.noticeID(version: announcement.version), tint: .accentColor) {
+    let id = AnnouncementRule.noticeID(version: announcement.version)
+    DismissibleNotice(id: id, tint: .accentColor) {
       VStack(alignment: .leading, spacing: 8) {
         Text(announcement.title).font(.headline)
         Text(announcement.description).font(.subheadline)
-        if let url = URL(string: announcement.link) {
-          Button(announcement.buttonText) { openURL(url) }
-            .buttonStyle(.borderedProminent)
+        HStack(spacing: 8) {
+          if let url = URL(string: announcement.link) {
+            Button(announcement.buttonText) { openURL(url) }
+              .buttonStyle(.borderedProminent)
+          }
+          if !announcement.dismissText.isEmpty {
+            Button(announcement.dismissText) {
+              withAnimation(.snappy) {
+                _ = $dismissed.withLock { $0.insert(id) }
+              }
+            }
+            .buttonStyle(.bordered)
+          }
         }
+        .padding(.top, 4)
       }
     }
     // In a list row a button of the default style takes every tap on the

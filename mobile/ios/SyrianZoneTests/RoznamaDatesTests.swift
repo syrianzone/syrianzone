@@ -165,8 +165,18 @@ struct RoznamaDatesTests {
     #expect(RoznamaText.days(2) == "يومان")
     #expect(RoznamaText.days(10) == "10 أيام")
     #expect(RoznamaText.days(66) == "66 يوماً")
+    // The noun follows the last two digits, so a Ramadan 103 days away
+    // is أيام, and 100 is يوم.
+    #expect(RoznamaText.days(100) == "100 يوم")
+    #expect(RoznamaText.days(103) == "103 أيام")
+    #expect(RoznamaText.days(110) == "110 أيام")
+    #expect(RoznamaText.days(111) == "111 يوماً")
     #expect(RoznamaText.dayUnit(0) == "اليوم!")
+    #expect(RoznamaText.dayUnit(1) == "يوم واحد")
+    #expect(RoznamaText.dayUnit(2) == "يومان")
     #expect(RoznamaText.dayUnit(5) == "أيام")
+    #expect(RoznamaText.dayUnit(105) == "أيام")
+    #expect(RoznamaText.dayUnit(150) == "يوماً")
   }
 
   /// 21:05:09 UTC is five past midnight in Damascus, on the next day.

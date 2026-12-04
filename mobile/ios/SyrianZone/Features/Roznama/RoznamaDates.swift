@@ -270,14 +270,9 @@ struct RamadanStatus: Equatable {
 // MARK: - Wording
 
 enum RoznamaText {
-  /// `يوم واحد`، `يومان`، `3 أيام`، `11 يوماً`.
+  /// `يوم واحد`، `يومان`، `3 أيام`، `11 يوماً`، `100 يوم`، `103 أيام`.
   static func days(_ count: Int) -> String {
-    switch count {
-    case 1: "يوم واحد"
-    case 2: "يومان"
-    case 3...10: "\(count) أيام"
-    default: "\(count) يوماً"
-    }
+    PromiseText.days(count)
   }
 
   /// The word under a count of days: `اليوم!` for none, as on the web.
@@ -285,9 +280,7 @@ enum RoznamaText {
     switch count {
     case 0: "اليوم!"
     case 1: "يوم واحد"
-    case 2: "يومان"
-    case 3...10: "أيام"
-    default: "يوماً"
+    default: PromiseText.dayWord(count)
     }
   }
 

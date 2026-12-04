@@ -26,7 +26,7 @@ final class RecipeCityPreview implements CardSource, PreviewResolver
 
     public static function cardType(): string
     {
-        return 'recipe_city';
+        return 'recipe-city';
     }
 
     public static function fallbackCard(): string

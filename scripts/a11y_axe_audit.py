@@ -43,6 +43,7 @@ PUBLIC_ROUTES = [
     "/mishwar", "/transit", "/transit/studio", "/currency",
     "/promises", "/promises/suggest",
     "/govtcvs", "/govtcvs/movements", "/ministries", "/wild", "/abroad",
+    "/recipes", "/recipes/about", "/recipes/cities", "/recipes/lists", "/recipes/meal-plans", "/recipes/randomizer",
 ]
 # Sample record pages whose parameterized route pattern is registered in web.php
 # (kept outside PUBLIC_ROUTES so A11yRouteCoverageTest still matches static routes).
@@ -65,6 +66,7 @@ ADMIN_ROUTES = [
     "/admin/suggestions",
     "/admin", "/admin/polls", "/admin/users",
     "/admin/crossings", "/admin/sites", "/admin/house",
+    "/admin/recipes", "/recipes/create", "/recipes/meal-plans/create",
 ]
 
 AXE_AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]

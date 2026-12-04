@@ -42,6 +42,9 @@ class SeoMeta
         '_scramble',
         'guesswho/room',
         'compass/s',
+        'recipes/create',
+        'recipes/meal-plans/create',
+        'recipes/meal-plans/shared',
     ];
 
     /**

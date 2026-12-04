@@ -223,7 +223,15 @@ final class RecipePreview implements CardSource, PreviewResolver
         $totalTime = RecipeNormalizer::totalIsoDuration($times);
 
         $servings = $recipe->servings !== null ? RecipeNormalizer::westernDigits(trim($recipe->servings)) : '';
+        $base = rtrim((string) config('seo.base_url'), '/');
         $photo = $recipe->image_url;
+        $absolutePhoto = null;
+        if (is_string($photo) && trim($photo) !== '') {
+            $trimmedPhoto = trim($photo);
+            $absolutePhoto = (str_starts_with($trimmedPhoto, 'http://') || str_starts_with($trimmedPhoto, 'https://'))
+                ? $trimmedPhoto
+                : $base.'/'.ltrim($trimmedPhoto, '/');
+        }
 
         $ingredients = $this->formatIngredients($recipe);
         $instructions = $this->formatInstructions($recipe);
@@ -232,7 +240,8 @@ final class RecipePreview implements CardSource, PreviewResolver
             '@type' => 'Recipe',
             'name' => $recipe->name,
             'description' => $description,
-            'image' => is_string($photo) && $photo !== '' ? [$photo] : null,
+            'url' => $base.$recipe->publicPath(),
+            'image' => $absolutePhoto !== null ? [$absolutePhoto] : null,
             'author' => [
                 '@type' => 'Person',
                 'name' => $recipe->authorName(),

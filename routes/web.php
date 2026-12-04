@@ -96,7 +96,7 @@ Route::get('/{key}.txt', [IndexNowController::class, 'key'])
 // out of the web group on purpose: a session cookie on the response would stop
 // Cloudflare from caching the image.
 Route::get('/og/r/{type}/{key}.{format}', [OgCardController::class, 'show'])
-    ->where(['type' => '[a-z]+', 'key' => '[A-Za-z0-9_\-]+', 'format' => 'png|jpg'])
+    ->where(['type' => '[a-z-]+', 'key' => '[A-Za-z0-9_\-]+', 'format' => 'png|jpg'])
     ->withoutMiddleware('web')
     ->middleware('throttle:300,1');
 

@@ -5,6 +5,7 @@
         "sitemap.xml",
         "sitemap-images.xml",
         "llms.txt",
+        "recipes/llms-full.txt",
         "broadcasting/auth",
         "sanctum/csrf-cookie",
         "places"

@@ -221,14 +221,14 @@ describe('RecipeCityPreview', function () {
         makeSeoRecipe(['name' => 'وصفة عامة', 'slug' => 'general-recipe', 'recipe_city_id' => $general->id]);
 
         $meta = seoMetaFor('/recipes/cities/homs');
-        $card = Previews::cardSource('recipe_city')->card('homs');
+        $card = Previews::cardSource('recipe-city')->card('homs');
         $graph = collect(json_decode($meta['json_ld'], true, flags: JSON_THROW_ON_ERROR)['@graph']);
         $collection = $graph->firstWhere('@type', 'CollectionPage');
         $crumbs = $graph->firstWhere('@type', 'BreadcrumbList')['itemListElement'];
 
         expect($meta['robots'])->toBe('index, follow')
             ->and($meta['canonical'])->toBe('https://syrian.zone/recipes/cities/homs')
-            ->and($meta['image'])->toBe('https://syrian.zone/og/r/recipe_city/homs.png?v='.$card->version())
+            ->and($meta['image'])->toBe('https://syrian.zone/og/r/recipe-city/homs.png?v='.$card->version())
             ->and($card->model['kind'])->toBe('split')
             ->and($card->model['art'])->toBe(['type' => 'map', 'highlight' => 'homs'])
             ->and($collection['mainEntity']['@type'])->toBe('ItemList')
@@ -236,7 +236,7 @@ describe('RecipeCityPreview', function () {
             ->and($collection['mainEntity']['itemListElement'][0]['url'])->toBe('https://syrian.zone/recipes/'.$r1->slug)
             ->and(array_column($crumbs, 'name'))->toBe(['الرئيسية', 'وصفاتنا', 'المدن', 'حمص']);
 
-        $generalCard = Previews::cardSource('recipe_city')->card('general');
+        $generalCard = Previews::cardSource('recipe-city')->card('general');
         expect($generalCard->model['art'])->toBe(['type' => 'icon', 'icon' => 'recipes']);
 
         $emptyMeta = seoMetaFor('/recipes/cities/idlib');

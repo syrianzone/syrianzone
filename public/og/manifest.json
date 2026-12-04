@@ -1,5 +1,5 @@
 {
-  "recipe": "ca1699bfeb1fc878",
+  "recipe": "e10d4dd1cb7ebd6c",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -55,6 +55,12 @@
     "terms": "54f4f33707",
     "currency": "6c639d60b1",
     "governorates": "76d96f38ae",
-    "ministries": "ca060f63fa"
+    "ministries": "ca060f63fa",
+    "recipes": "3af0465ead",
+    "recipes-cities": "1bd3772eb0",
+    "recipes-lists": "387dcfaac3",
+    "recipes-meal-plans": "2eac087d85",
+    "recipes-randomizer": "f425a24270",
+    "recipes-about": "8e1db97c83"
   }
 }

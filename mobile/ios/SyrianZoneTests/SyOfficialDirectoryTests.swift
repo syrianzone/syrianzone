@@ -54,6 +54,16 @@ struct SyOfficialDirectoryTests {
     #expect(ids(query: "health وزارة") == [["health"]])
   }
 
+  /// The lists and the ministries banner move below the results only while
+  /// something filters them. A query of spaces does not.
+  @Test
+  func onlyAQueryWithTextOrACategoryFilters() {
+    #expect(!OfficialDirectory.isFiltered(query: "", categoryID: nil))
+    #expect(!OfficialDirectory.isFiltered(query: "  ", categoryID: nil))
+    #expect(OfficialDirectory.isFiltered(query: " وزارة ", categoryID: nil))
+    #expect(OfficialDirectory.isFiltered(query: " ", categoryID: "ministries"))
+  }
+
   @Test
   func theCategoryNarrowsTheSearch() {
     #expect(ids(category: "ministries", query: "الخارجيه") == [["foreign"]])

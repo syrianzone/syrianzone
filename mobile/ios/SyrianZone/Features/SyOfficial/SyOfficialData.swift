@@ -23,6 +23,12 @@ extension OfficialDirectoryEntry {
 }
 
 enum OfficialDirectory {
+  /// The web's `isFiltered` (useDirectory). A query that `matches` reads as
+  /// empty, such as spaces only, filters nothing.
+  static func isFiltered(query: String, categoryID: String?) -> Bool {
+    !query.normalizedArabic.isEmpty || categoryID != nil
+  }
+
   /// The entries that match the query and the chosen category, grouped under
   /// their categories in the given order. Each group keeps the server's order,
   /// and an entry of a category not in the list is not shown, as on the web.

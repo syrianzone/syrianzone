@@ -89,6 +89,7 @@ struct SyOfficialView: View {
 
   var body: some View {
     let sections = store.sections
+    let isFiltered = OfficialDirectory.isFiltered(query: store.query, categoryID: store.categoryID)
     LoadingContainer(
       state: store.loading,
       isEmpty: store.accounts?.entities.isEmpty ?? true,
@@ -116,12 +117,10 @@ struct SyOfficialView: View {
         }
         .chipRowSection()
 
-        // While searching or filtering, the results come first.
-        if store.query.isEmpty, store.categoryID == nil {
-          Section {
-            MinistriesLink()
-            OfficialLists()
-          }
+        // The website always shows these. While a search or a category is
+        // on, they come after the results.
+        if !isFiltered {
+          directoryLinks
         }
 
         if sections.isEmpty {
@@ -156,6 +155,10 @@ struct SyOfficialView: View {
             }
           }
         }
+
+        if isFiltered {
+          directoryLinks
+        }
       }
     }
     .searchable(text: $store.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "ابحث في الحسابات الرسمية بالاسم أو الوصف…")
@@ -163,6 +166,13 @@ struct SyOfficialView: View {
     .navigationTitle("الحسابات الرسمية")
     .freshness("syofficial")
     .task { await store.send(.task).finish() }
+  }
+
+  private var directoryLinks: some View {
+    Section {
+      MinistriesLink()
+      OfficialLists()
+    }
   }
 }
 

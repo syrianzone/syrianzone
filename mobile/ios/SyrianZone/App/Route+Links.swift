@@ -55,11 +55,22 @@ extension Route.State {
         self = .wildlife(WildlifeFeature.State())
       }
     case "transit":
-      // `/transit/city/{id}` is a city; the route and map pages fall back to it.
+      // `/transit/city/{id}` is a city and `?route={id}` one of its routes. The
+      // website redirects its old `/route/{id}` and `/map` pages to these.
+      // Other pages (the studio) have no native screen: they open on the web.
       if parts.count >= 3, parts[1] == "city" {
-        self = .transitCity(TransitCityFeature.State(cityID: parts[2], nameAr: ""))
-      } else {
+        let routeID: String? = parts.count >= 5 && parts[3] == "route"
+          ? parts[4]
+          : URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "route" }?.value
+        if let routeID = routeID.nonEmpty {
+          self = .transitRoute(TransitRouteFeature.State(cityID: parts[2], routeID: routeID))
+        } else {
+          self = .transitCity(TransitCityFeature.State(cityID: parts[2], nameAr: ""))
+        }
+      } else if parts.count == 1 || parts[1] == "city" {
         self = .transit(TransitFeature.State())
+      } else {
+        return nil
       }
     case "tierlist":
       self = parts.dropFirst().first == "leaderboard"
@@ -211,6 +222,7 @@ extension Route.State {
     case .houseMember: nil
     case .transit: "/transit"
     case .transitCity(let state): "/transit/city/\(state.cityID)"
+    case .transitRoute(let state): "/transit/city/\(state.cityID)?route=\(state.routeID)"
     case .tierList: "/tierlist"
     case .tierLeaderboard: "/tierlist/leaderboard"
     case .compass(let state): state.sharedID.map { "/compass/s/\($0)" } ?? "/compass"

@@ -2,49 +2,72 @@ import ComposableArchitecture
 import MapKit
 import SwiftUI
 
-/// A transit city's routes and their fares, with every route drawn on a map:
-/// choosing a route highlights its line and shows its stops.
+/// A transit city: every route drawn on a map, the routes and their fares,
+/// a search of routes and stops, and the stops near the person. Each route
+/// opens its own screen.
 @Reducer
 struct TransitCityFeature: Sendable {
   // MARK: - Dependencies
 
   @Dependency(\.apiClient) private var apiClient
+  @Dependency(\.location) private var location
 
   // MARK: - State
 
   @ObservableState
   struct State: Equatable {
     let cityID: String
-    let nameAr: String
-    /// Arabic names by city id. A city's endpoint can include routes of the
-    /// cities it shares a map with (Damascus and Rif Dimashq), shown as sections.
-    var cityNames: [String: String] = [:]
+    var nameAr: String
+    /// Every city, for this one's shared map and the names of its members.
+    var cities: [TransitCity] = []
     var routes: [TransitRoute] = []
     var loading: LoadingState = .idle
     var query = ""
-    /// The lines and stops, drawn above the list; nil until loaded (or when
-    /// the city has no map yet, which leaves the list on its own).
+    /// The lines and stops; nil until loaded. Without it the list still works.
     var map: TransitMap?
-    var selectedRouteID: String?
+    var mapLoading: LoadingState = .idle
+    /// The stops near the person, the nearest first; nil until they ask.
+    var nearby: [TransitNearby<TransitMap.Stop>]?
+    /// The one position the person gave for the nearby stops.
+    var position: Position?
+    var nearbyStatus: NearbyStatus = .idle
 
-    init(cityID: String, nameAr: String, cityNames: [String: String] = [:]) {
+    init(cityID: String, nameAr: String) {
       self.cityID = cityID
       self.nameAr = nameAr
-      self.cityNames = cityNames
     }
 
-    /// Matching routes grouped by city: this city first, then the others in API order.
+    var city: TransitCity? {
+      cities.first { $0.id == cityID }
+    }
+
+    /// The cities drawn on one map with this one (Damascus and Rif Dimashq).
+    var mapGroup: [String] {
+      city?.mapGroup ?? [cityID]
+    }
+
+    /// The matching routes, in a section for each city of a shared map.
     var sections: [RouteSection] {
       let matching = routes.filter { $0.nameAr.matches(query) || ($0.nameEn ?? "").matches(query) }
-      var ids = [cityID]
-      for route in matching where !ids.contains(route.cityId) {
-        ids.append(route.cityId)
+      let shared = mapGroup.count > 1
+      return TransitLogic.sections(matching, mapGroup: mapGroup).map { section in
+        let title: String? = if shared {
+          "\(section.cityID.map(name(of:)) ?? "مسارات أخرى") (\(section.routes.count))"
+        } else {
+          query.isEmpty ? nil : "الخطوط"
+        }
+        return RouteSection(id: section.cityID ?? "", title: title, routes: section.routes)
       }
-      return ids.compactMap { id in
-        let routes = matching.filter { $0.cityId == id }
-        guard !routes.isEmpty else { return nil }
-        return RouteSection(id: id, title: id == cityID ? nameAr : cityNames[id] ?? id, routes: routes)
-      }
+    }
+
+    var matchingStops: [TransitMap.Stop] {
+      TransitLogic.stops(map?.stops ?? [], matching: query)
+    }
+
+    /// The map group's own note, as the website writes it.
+    var sharedMapNote: String? {
+      guard mapGroup.count > 1, let label = city?.mapGroupLabel else { return nil }
+      return "تعرض هذه الخريطة خطوط \(label): \(mapGroup.map(name(of:)).joined(separator: " و")) معاً."
     }
 
     var routesKey: String {
@@ -54,12 +77,36 @@ struct TransitCityFeature: Sendable {
     var mapKey: String {
       "transit/cities/\(cityID)/map-data"
     }
+
+    func name(of id: String) -> String {
+      cities.first { $0.id == id }?.nameAr ?? id
+    }
+
+    /// Forgets the requests a move to another stack cancelled.
+    mutating func abandonInFlight() {
+      loading.abandonInFlight()
+      mapLoading.abandonInFlight()
+      if nearbyStatus == .locating {
+        nearbyStatus = .idle
+      }
+    }
   }
 
   struct RouteSection: Equatable, Identifiable {
     let id: String
-    let title: String
+    let title: String?
     let routes: [TransitRoute]
+  }
+
+  struct Position: Equatable {
+    let latitude: Double
+    let longitude: Double
+  }
+
+  enum NearbyStatus: Equatable {
+    case idle
+    case locating
+    case failed(String)
   }
 
   // MARK: - Action
@@ -68,10 +115,14 @@ struct TransitCityFeature: Sendable {
     case binding(BindingAction<State>)
     case task
     case retryTapped
+    case citiesLoaded([TransitCity])
     case loaded([TransitRoute])
     case mapLoaded(TransitMapData)
-    case routeTapped(String)
+    case mapFailed
     case failed
+    case nearbyTapped
+    case located(latitude: Double, longitude: Double)
+    case locationFailed(String)
   }
 
   // MARK: - Logic
@@ -84,11 +135,21 @@ struct TransitCityFeature: Sendable {
         return .none
 
       case .task:
-        guard state.routes.isEmpty, state.loading != .loading else { return .none }
+        // A map that failed, or that a move to another stack cancelled, is
+        // asked for again when the screen appears. The routes then come from
+        // the saved copy.
+        guard state.loading != .loading, state.routes.isEmpty || state.map == nil else { return .none }
         return load(&state, force: false)
 
       case .retryTapped:
         return load(&state, force: true)
+
+      case .citiesLoaded(let cities):
+        state.cities = cities
+        if let city = state.city {
+          state.nameAr = city.nameAr
+        }
+        return .none
 
       case .loaded(let routes):
         state.loading = .idle
@@ -97,14 +158,45 @@ struct TransitCityFeature: Sendable {
 
       case .mapLoaded(let data):
         state.map = TransitMap(data, palette: TransitMap.palette)
+        state.mapLoading = .idle
+        // A fresh map can move, add or remove stops: measure again from the
+        // position the person gave.
+        if let position = state.position {
+          state.nearby = TransitLogic.nearby(state.map?.stops ?? [], latitude: position.latitude, longitude: position.longitude)
+        }
         return .none
 
-      case .routeTapped(let id):
-        state.selectedRouteID = state.selectedRouteID == id ? nil : id
+      case .mapFailed:
+        state.mapLoading = .failed
         return .none
 
       case .failed:
         state.loading = .failed
+        return .none
+
+      case .nearbyTapped:
+        guard state.map != nil, state.nearbyStatus != .locating else { return .none }
+        state.nearbyStatus = .locating
+        return .run { [location] send in
+          // Stops within 500 m: a fix good to a kilometre, as Mishwar asks.
+          let coordinate = try await location.current(1000)
+          await send(.located(latitude: coordinate.latitude, longitude: coordinate.longitude))
+        } catch: { error, send in
+          await send(.locationFailed((error as? LocalizedError)?.errorDescription ?? LocationError.unavailable.errorDescription ?? ""))
+        }
+
+      case .located(let latitude, let longitude):
+        // The map holds every stop of the city, so the nearby stops need no
+        // request. NOTE: the API's nearby stops answer cannot be used: its
+        // generated type reads `coordinates` and `routes` as strings, and the
+        // server sends arrays.
+        state.nearbyStatus = .idle
+        state.position = Position(latitude: latitude, longitude: longitude)
+        state.nearby = TransitLogic.nearby(state.map?.stops ?? [], latitude: latitude, longitude: longitude)
+        return .none
+
+      case .locationFailed(let message):
+        state.nearbyStatus = .failed(message)
         return .none
       }
     }
@@ -112,6 +204,7 @@ struct TransitCityFeature: Sendable {
 
   private func load(_ state: inout State, force: Bool) -> Effect<Action> {
     state.loading = .loading
+    state.mapLoading = .loading
     let cityID = state.cityID
     return .merge(
       .cached(state.routesKey, policy: .daily, force: force) { [apiClient] in
@@ -121,142 +214,71 @@ struct TransitCityFeature: Sendable {
       } failed: {
         .failed
       },
-      // The map is a bonus over the list: without it the list still works.
+      // The city list gives a linked city its name and its shared map. The
+      // list screen keeps the same answer.
+      .cached("transit/cities", policy: .daily, force: force) { [apiClient] in
+        try await apiClient.transitCities()
+      } loaded: {
+        .citiesLoaded($0)
+      } failed: {
+        .citiesLoaded([])
+      },
       .cached(state.mapKey, policy: .daily, force: force) { [apiClient] in
         try await apiClient.transitMap(cityID)
       } loaded: {
         .mapLoaded($0)
       } failed: {
-        .binding(.set(\.map, nil))
+        .mapFailed
       }
     )
   }
 }
 
-// MARK: - Map model
-
-/// A city's map, ready to draw: each route's line with its colour, and the
-/// stops with the routes that serve them.
-struct TransitMap: Equatable, Sendable {
-  struct Line: Equatable, Identifiable, Sendable {
-    let id: String
-    let nameAr: String
-    let colorHex: String
-    let paths: [[CLLocationCoordinate2D]]
-
-    static func == (lhs: Line, rhs: Line) -> Bool {
-      lhs.id == rhs.id && lhs.colorHex == rhs.colorHex && lhs.paths.count == rhs.paths.count
-    }
-  }
-
-  struct Stop: Equatable, Identifiable, Sendable {
-    let id: String
-    let nameAr: String
-    let coordinate: CLLocationCoordinate2D
-    let routeIDs: [String]
-
-    static func == (lhs: Stop, rhs: Stop) -> Bool {
-      lhs.id == rhs.id
-    }
-  }
-
-  let lines: [Line]
-  let stops: [Stop]
-
-  /// The website's route palette (`resources/data/transit.json`), bundled.
-  static let palette: [String] = Bundled.load("transit-palette")
-
-  init(_ data: TransitMapData, palette: [String]) {
-    lines = data.routes.features.map { feature in
-      let coordinates = feature.geometry.coordinates
-      let paths: [[CLLocationCoordinate2D]] = if let line = coordinates.value2 {
-        [line.compactMap(Self.coordinate)]
-      } else if let multi = coordinates.value3 {
-        multi.map { $0.compactMap(Self.coordinate) }
-      } else {
-        []
-      }
-      let index = abs(feature.properties.colorIndex) % max(palette.count, 1)
-      return Line(
-        id: feature.properties.id,
-        nameAr: feature.properties.nameAr,
-        colorHex: palette.isEmpty ? "#888888" : palette[index],
-        paths: paths.filter { $0.count > 1 }
-      )
-    }
-    stops = data.stops.features.compactMap { feature in
-      guard let coordinate = Self.coordinate(feature.geometry.coordinates) else { return nil }
-      return Stop(id: feature.properties.id, nameAr: feature.properties.nameAr, coordinate: coordinate, routeIDs: feature.properties.routeIds ?? [])
-    }
-  }
-
-  private static func coordinate(_ pair: [Double]) -> CLLocationCoordinate2D? {
-    pair.count >= 2 ? CLLocationCoordinate2D(latitude: pair[1], longitude: pair[0]) : nil
-  }
-
-  func region(for routeID: String?) -> MKCoordinateRegion? {
-    let chosen = routeID.map { id in lines.filter { $0.id == id } } ?? lines
-    let points = chosen.flatMap { $0.paths.flatMap(\.self) }
-    // A chosen route is shown whole. The whole city is framed around the
-    // median point, wide enough for the nearest 90% of points: an intercity
-    // route (Damascus has one to Hama) would otherwise zoom out to half the
-    // country.
-    guard routeID == nil, points.count > 50 else { return MKCoordinateRegion(fitting: points) }
-    let latitudes = points.map(\.latitude).sorted()
-    let longitudes = points.map(\.longitude).sorted()
-    let center = CLLocationCoordinate2D(latitude: latitudes[latitudes.count / 2], longitude: longitudes[longitudes.count / 2])
-    let distances = points.map { max(abs($0.latitude - center.latitude), abs($0.longitude - center.longitude)) }.sorted()
-    let reach = distances[distances.count * 9 / 10]
-    return MKCoordinateRegion(fitting: [
-      CLLocationCoordinate2D(latitude: center.latitude - reach, longitude: center.longitude - reach),
-      CLLocationCoordinate2D(latitude: center.latitude + reach, longitude: center.longitude + reach)
-    ], margin: 1.1)
-  }
-}
+// MARK: - View
 
 struct TransitCityView: View {
   @Bindable var store: StoreOf<TransitCityFeature>
 
   var body: some View {
-    LoadingContainer(state: store.loading, isEmpty: store.routes.isEmpty, emptyTitle: "لا توجد خطوط بعد") {
+    LoadingContainer(state: store.loading, isEmpty: store.routes.isEmpty, emptyTitle: "لا توجد خطوط متاحة") {
       store.send(.retryTapped)
     } content: {
       let sections = store.sections
+      let stops = store.matchingStops
       List {
-        if let map = store.map, !map.lines.isEmpty {
+        if store.map == nil {
           Section {
-            TransitRouteMap(map: map, selectedRouteID: store.selectedRouteID) { store.send(.routeTapped($0)) }
-              .frame(height: 300)
-              .listRowInsets(EdgeInsets())
-          } footer: {
-            if let id = store.selectedRouteID, let line = map.lines.first(where: { $0.id == id }) {
-              Text("\(line.nameAr) · \(map.stops.count { $0.routeIDs.contains(id) }) موقف")
-            } else {
-              Text("اختر خطاً لإبرازه وعرض مواقفه.")
-            }
+            TransitMapStatus(failed: store.mapLoading == .failed) { store.send(.retryTapped) }
+          }
+        }
+        if store.query.isEmpty {
+          overview
+        } else {
+          ForEach(stops) { stop in
+            TransitStopSection(cityID: store.cityID, stop: stop, routes: store.routes)
           }
         }
         ForEach(sections) { section in
           Section {
             ForEach(section.routes, id: \.id) { route in
-              Button {
-                store.send(.routeTapped(route.id))
-              } label: {
-                TransitRouteRow(route: route, color: store.map?.lines.first { $0.id == route.id }.flatMap { Color(hex: $0.colorHex) })
+              NavigationLink(state: Route.State.transitRoute(TransitRouteFeature.State(cityID: store.cityID, routeID: route.id, route: route))) {
+                TransitRouteRow(route: route)
               }
-              .buttonStyle(.plain)
-              .listRowBackground(store.selectedRouteID == route.id ? Color.accentColor.opacity(0.15) : nil)
-              .accessibilityAddTraits(store.selectedRouteID == route.id ? .isSelected : [])
-              .accessibilityHint(store.map == nil ? "" : "يبرز الخط على الخريطة")
             }
           } header: {
-            if sections.count > 1 {
-              Text(section.title)
+            if let title = section.title {
+              Text(title)
             }
           }
         }
       }
-      .searchable(text: $store.query, prompt: "ابحث عن خط")
+      .overlay {
+        // Without the map the stops are unknown: the status row says why.
+        if !store.query.isEmpty, store.map != nil, sections.isEmpty, stops.isEmpty {
+          ContentUnavailableView.search(text: store.query)
+        }
+      }
+      .searchable(text: $store.query, prompt: "ابحث عن خط أو موقف")
       .refreshable { await store.send(.retryTapped).finish() }
     }
     .navigationTitle(store.nameAr)
@@ -264,93 +286,71 @@ struct TransitCityView: View {
     .freshness(store.routesKey)
     .task { await store.send(.task).finish() }
   }
-}
 
-/// Every route as a coloured line; the chosen one drawn thicker over faded
-/// others, with its stops. The camera follows the choice.
-private struct TransitRouteMap: View {
-  let map: TransitMap
-  let selectedRouteID: String?
-  let select: (String) -> Void
-  @State private var position: MapCameraPosition = .automatic
-
-  var body: some View {
-    Map(position: $position) {
-      ForEach(map.lines) { line in
-        let color = Color(hex: line.colorHex) ?? .accentColor
-        let isSelected = line.id == selectedRouteID
-        let faded = selectedRouteID != nil && !isSelected
-        ForEach(line.paths.indices, id: \.self) { index in
-          MapPolyline(coordinates: line.paths[index])
-            .stroke(color.opacity(faded ? 0.25 : 1), style: StrokeStyle(lineWidth: isSelected ? 6 : 3, lineCap: .round, lineJoin: .round))
+  @ViewBuilder
+  private var overview: some View {
+    if let map = store.map, !map.lines.isEmpty {
+      let nearbyStops = store.nearby?.map(\.stop) ?? []
+      let person = store.position.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+      Section {
+        TransitLinesMap(
+          lines: map.lines,
+          stops: nearbyStops,
+          region: MKCoordinateRegion(fitting: nearbyStops.map(\.coordinate) + (person.map { [$0] } ?? []), minimumSpan: 0.01)
+            ?? map.region(for: nil),
+          person: person
+        )
+        .frame(height: 300)
+        .listRowInsets(EdgeInsets())
+      }
+    }
+    Section {
+      if let note = store.sharedMapNote {
+        Text(note).font(.subheadline).foregroundStyle(.secondary)
+      }
+      LabeledContent("عدد الخطوط", value: "\(store.routes.count)")
+      if let governorate = GovernorateFacts.matching(store.cityID) ?? GovernorateFacts.matching(store.nameAr) {
+        Link(destination: Site.baseURL.appending(path: "governorates/\(governorate.id)")) {
+          Label("عن محافظة \(governorate.nameAr)", systemImage: "building.columns")
         }
       }
-      if let id = selectedRouteID {
-        ForEach(map.stops.filter { $0.routeIDs.contains(id) }) { stop in
-          Annotation(stop.nameAr, coordinate: stop.coordinate, anchor: .center) {
-            Circle()
-              .fill(.white)
-              .stroke(Color.accentColor, lineWidth: 2)
-              .frame(width: 10, height: 10)
+    } footer: {
+      Text("اختر خطاً لعرض مساره ومواقفه وأجرته، أو ابحث عن خط أو موقف.")
+    }
+    if store.map != nil {
+      nearbySection
+    }
+  }
+
+  @ViewBuilder
+  private var nearbySection: some View {
+    let locating = store.nearbyStatus == .locating
+    Section {
+      Button {
+        store.send(.nearbyTapped)
+      } label: {
+        HStack {
+          Label(store.nearby == nil ? "أظهر المواقف القريبة" : "حدّث المواقف القريبة", systemImage: "location.fill")
+          Spacer()
+          if locating {
+            ProgressView()
           }
-          .annotationTitles(.hidden)
         }
       }
+      .disabled(locating)
+      if case .failed(let message) = store.nearbyStatus {
+        Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+      }
+      if let nearby = store.nearby, nearby.isEmpty {
+        Text("لا توجد مواقف في نطاق \(Int(TransitLogic.nearbyRadius)) متر").foregroundStyle(.secondary)
+      }
+    } header: {
+      Text("مواقف قريبة منك")
+    } footer: {
+      Text("يُستخدم موقعك مرة واحدة لهذا البحث فقط، ولا يُحفظ.")
     }
-    .mapStyle(.standard(pointsOfInterest: .excludingAll))
-    .onAppear { fit(animated: false) }
-    .onChange(of: selectedRouteID) { fit(animated: true) }
-    .accessibilityLabel("خريطة خطوط النقل")
-  }
-
-  private func fit(animated: Bool) {
-    guard let region = map.region(for: selectedRouteID) else { return }
-    if animated {
-      withAnimation { position = .region(region) }
-    } else {
-      position = .region(region)
+    ForEach(store.nearby ?? [], id: \.stop.id) { item in
+      TransitStopSection(cityID: store.cityID, stop: item.stop, metres: item.metres, routes: store.routes)
     }
   }
-}
-
-private struct TransitRouteRow: View {
-  let route: TransitRoute
-  var color: Color?
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      HStack(spacing: 8) {
-        if let color {
-          Capsule().fill(color).frame(width: 4, height: 18).accessibilityHidden(true)
-        }
-        Text(route.nameAr).font(.body.weight(.medium))
-      }
-      // Many routes repeat the Arabic name as their English one.
-      if let nameEn = route.nameEn.nonEmpty, nameEn != route.nameAr {
-        Text(nameEn).font(.subheadline).foregroundStyle(.secondary)
-      }
-      HStack(spacing: 8) {
-        if let price = route.priceNew, price > 0 {
-          Pill(text: "\(price.formatted(.number.locale(.westernArabic))) ل.س")
-        }
-        if let old = route.priceOld, old > 0 {
-          Text("السعر القديم: \(old.formatted(.number.locale(.westernArabic))) ل.س")
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
-        if route.stopsCount > 0 {
-          Text("\(route.stopsCount) موقف")
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
-      }
-    }
-    .padding(.vertical, 2)
-    .accessibilityElement(children: .combine)
-  }
-}
-
-extension Locale {
-  /// Arabic with Western digits, matching the app's environment locale.
-  fileprivate static let westernArabic = Locale(identifier: "ar-u-nu-latn")
 }

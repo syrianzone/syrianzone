@@ -200,7 +200,7 @@ private struct SearchResultSections: View {
     if !results.routes.isEmpty {
       Section("خطوط النقل") {
         ForEach(results.routes, id: \.id) { route in
-          RouteLink(state: Route.State.transitCity(TransitCityFeature.State(cityID: route.cityId, nameAr: ""))) {
+          RouteLink(state: Route.State.transitRoute(TransitRouteFeature.State(cityID: route.cityId, routeID: route.id, nameAr: route.nameAr))) {
             Label(route.nameAr, systemImage: "bus.fill")
           }
         }

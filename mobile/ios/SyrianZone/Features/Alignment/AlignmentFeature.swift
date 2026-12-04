@@ -13,6 +13,10 @@ extension SharedKey where Self == FileStorageKey<AlignmentChart>.Default {
 /// /alignment). It calls no API: the chart stays on the device.
 @Reducer
 struct AlignmentFeature: Sendable {
+  // MARK: - Dependencies
+
+  @Dependency(\.date.now) private var now
+
   // MARK: - State
 
   @ObservableState
@@ -45,9 +49,9 @@ struct AlignmentFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .chartTapped(let x, let y):
-        state.$chart.withLock { $0.addDot(x: x, y: y) }
+        state.$chart.withLock { $0.addDot(x: x, y: y, at: now) }
       case .addAtCenterTapped:
-        state.$chart.withLock { $0.addDot(x: 0.5, y: 0.5) }
+        state.$chart.withLock { $0.addDot(x: 0.5, y: 0.5, at: now) }
       case .dotMoved(let id, let x, let y):
         state.$chart.withLock { $0.moveDot(id, x: x, y: y) }
       case .dotTapped(let id):

@@ -14,6 +14,9 @@ struct AlignmentFeatureTests {
     Shared(.alignmentChart).withLock { $0 = chart }
     return TestStore(initialState: AlignmentFeature.State()) {
       AlignmentFeature()
+    } withDependencies: {
+      // At the epoch the clock gives 0, so the ids count 1, 2, 3.
+      $0.date.now = Date(timeIntervalSince1970: 0)
     }
   }
 

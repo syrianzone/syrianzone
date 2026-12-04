@@ -81,12 +81,14 @@ struct AlignmentChart: Codable, Equatable, Sendable {
   static let palette = ["#f44336", "#4caf50", "#2196f3", "#ffeb3b", "#e91e63", "#00bcd4", "#ff9800", "#9c27b0"]
 
   /// Adds a dot as the website does: the next colour of the palette and
-  /// the name «نقطة n». The id is one more than the largest, so two dots
-  /// never share one.
-  mutating func addDot(x: Double, y: Double) {
+  /// the name «نقطة n». The id is the time in milliseconds, as on the
+  /// website, and always more than the largest. So an id never comes back
+  /// after its dot goes, and a sheet still open on it in another window
+  /// cannot edit a new dot.
+  mutating func addDot(x: Double, y: Double, at now: Date) {
     guard x.isFinite, y.isFinite else { return }
     dots.append(Dot(
-      id: (dots.map(\.id).max() ?? 0) + 1,
+      id: max(Int(now.timeIntervalSince1970 * 1000), (dots.map(\.id).max() ?? 0) + 1),
       x: Self.clamped(x),
       y: Self.clamped(y),
       color: Self.palette[dots.count % Self.palette.count],

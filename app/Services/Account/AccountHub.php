@@ -4,22 +4,32 @@ namespace App\Services\Account;
 
 use App\Models\CompassResult;
 use App\Models\DirectorySuggestion;
+use App\Models\MealPlan;
 use App\Models\Place;
 use App\Models\PlaceSave;
 use App\Models\Poll;
 use App\Models\QuranBookmark;
+use App\Models\Recipe;
+use App\Models\RecipeList;
+use App\Models\RecipeReport;
 use App\Models\Route;
 use App\Models\RouteDraft;
 use App\Models\User;
+use App\Services\Recipes\RecipePresenter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
 
 /**
  * What a signed-in user's own hub lists (their drafts, places, suggestions,
- * saves, bookmarks and compass results), and the handover of what they
- * authored when they delete the account.
+ * saves, bookmarks, compass results and recipe contributions), and the handover
+ * of what they authored when they delete the account.
  */
 class AccountHub
 {
+    public function __construct(
+        private readonly RecipePresenter $recipes,
+    ) {}
+
     /**
      * Draft columns the dashboard lists. `geojson` (the full drawn route, often
      * the bulk of the row) is left out: the dashboard never reads it, and the
@@ -136,6 +146,52 @@ class AccountHub
                         'answered' => $result->answered,
                         'created_at' => $result->created_at?->toIso8601String(),
                     ])
+                    ->values()
+                : [],
+            'myRecipes' => Schema::hasTable('recipes')
+                ? Recipe::where('user_id', $user->id)
+                    ->with(['city', 'tags', 'user', 'anonymousAuthor'])
+                    ->orderByDesc('created_at')
+                    ->orderByDesc('id')
+                    ->limit(self::HUB_LIST_LIMIT)
+                    ->get()
+                    ->map(fn (Recipe $recipe): array => $this->recipes->summary($recipe))
+                    ->values()
+                : [],
+            'myRecipeLists' => Schema::hasTable('recipe_lists')
+                ? RecipeList::where('user_id', $user->id)
+                    ->with('user')
+                    ->withCount('recipes')
+                    ->orderByDesc('is_default')
+                    ->orderByDesc('updated_at')
+                    ->orderByDesc('id')
+                    ->limit(self::HUB_LIST_LIMIT)
+                    ->get()
+                    ->map(fn (RecipeList $list): array => $this->recipes->recipeList($list))
+                    ->values()
+                : [],
+            'myMealPlans' => Schema::hasTable('meal_plans')
+                ? MealPlan::where('user_id', $user->id)
+                    ->with('user')
+                    ->withCount([
+                        'entries',
+                        'entries as done_entries_count' => fn (Builder $query) => $query->where('is_done', true),
+                    ])
+                    ->orderByDesc('created_at')
+                    ->orderByDesc('id')
+                    ->limit(self::HUB_LIST_LIMIT)
+                    ->get()
+                    ->map(fn (MealPlan $plan): array => $this->recipes->mealPlan($plan))
+                    ->values()
+                : [],
+            'myRecipeReports' => Schema::hasTable('recipe_reports')
+                ? RecipeReport::where('user_id', $user->id)
+                    ->with(['user', 'recipe', 'recipeList'])
+                    ->orderByDesc('created_at')
+                    ->orderByDesc('id')
+                    ->limit(self::HUB_LIST_LIMIT)
+                    ->get()
+                    ->map(fn (RecipeReport $report): array => $this->recipes->report($report, includeAdminNote: false))
                     ->values()
                 : [],
         ];

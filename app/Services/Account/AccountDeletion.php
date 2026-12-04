@@ -5,14 +5,20 @@ namespace App\Services\Account;
 use App\Exceptions\Users\AccountSignInException;
 use App\Models\Board;
 use App\Models\CompassResult;
+use App\Models\MealPlan;
 use App\Models\PlaceSave;
 use App\Models\QuranBookmark;
+use App\Models\Recipe;
+use App\Models\RecipeList;
+use App\Models\RecipeReport;
 use App\Models\User;
 use App\Services\AvatarService;
+use App\Services\Recipes\RecipeImageService;
 use App\Services\Users\UserModerationService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -38,6 +44,7 @@ class AccountDeletion
         private readonly AccountHub $hub,
         private readonly AvatarService $avatars,
         private readonly UserModerationService $moderation,
+        private readonly RecipeImageService $recipeImages,
     ) {}
 
     /**
@@ -108,10 +115,12 @@ class AccountDeletion
      */
     public function purge(User $user): bool
     {
+        $draftRecipeImages = [];
+
         // Decided on the row as it is now, under a lock: the account may have
         // been restored, or reopened by a sign-in, since the caller loaded it.
         // restore() and reactivate() take the same lock.
-        $user = DB::transaction(function () use ($user): ?User {
+        $user = DB::transaction(function () use ($user, &$draftRecipeImages): ?User {
             $user = User::withTrashed()->whereKey($user->id)->lockForUpdate()->first();
 
             if ($user === null || ! $user->trashed() || $user->deleted_by !== self::BY_SELF
@@ -124,6 +133,29 @@ class AccountDeletion
             PlaceSave::where('user_id', $user->id)->delete();
             QuranBookmark::where('user_id', $user->id)->delete();
             CompassResult::where('user_id', $user->id)->delete();
+
+            if (Schema::hasTable('recipe_lists')) {
+                RecipeList::where('user_id', $user->id)->where('is_public', false)->delete();
+            }
+            if (Schema::hasTable('meal_plans')) {
+                MealPlan::where('user_id', $user->id)->where('is_public', false)->delete();
+            }
+            if (Schema::hasTable('recipe_reports')) {
+                RecipeReport::where('user_id', $user->id)->delete();
+            }
+            if (Schema::hasTable('recipes')) {
+                $drafts = Recipe::where('user_id', $user->id)
+                    ->where('status', Recipe::STATUS_DRAFT)
+                    ->get(['id', 'image_path', 'image_thumb_path']);
+
+                foreach ($drafts as $draft) {
+                    $draftRecipeImages[] = [$draft->image_path, $draft->image_thumb_path];
+                }
+
+                Recipe::where('user_id', $user->id)
+                    ->where('status', Recipe::STATUS_DRAFT)
+                    ->delete();
+            }
 
             $user->forceFill([
                 'name' => self::ERASED_NAME,
@@ -150,6 +182,10 @@ class AccountDeletion
         }
 
         $this->avatars->deleteForUser($user);
+
+        foreach ($draftRecipeImages as [$imagePath, $thumbPath]) {
+            $this->recipeImages->delete($imagePath, $thumbPath);
+        }
 
         return true;
     }

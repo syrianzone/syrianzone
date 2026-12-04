@@ -12,6 +12,9 @@ use App\Models\Poll;
 use App\Models\Promise;
 use App\Models\PromiseReport;
 use App\Models\PromiseSpeaker;
+use App\Models\Recipe;
+use App\Models\RecipeList;
+use App\Models\RecipeReport;
 use App\Models\RouteDraft;
 use App\Models\SyrianSite;
 use App\Models\User;
@@ -60,6 +63,21 @@ class AdminOverview
             $pendingCounts['promises'] = Promise::inReviewQueue()->count()
                 + PromiseSpeaker::inReviewQueue()->count()
                 + PromiseReport::inReviewQueue()->count();
+        }
+
+        if ($this->canModule($user, 'recipes') && Schema::hasTable('recipes')) {
+            $recipesPending = Recipe::where('status', Recipe::STATUS_PENDING)->count()
+                + Recipe::where('status', Recipe::STATUS_APPROVED)->where('needs_reapproval', true)->count();
+
+            if (Schema::hasTable('recipe_reports')) {
+                $recipesPending += RecipeReport::where('status', RecipeReport::STATUS_PENDING)->count();
+            }
+
+            if (Schema::hasTable('recipe_lists')) {
+                $recipesPending += RecipeList::where('status', RecipeList::STATUS_REVIEW)->count();
+            }
+
+            $pendingCounts['recipes'] = $recipesPending;
         }
 
         $accessibleDirectoryModules = array_values(array_filter(

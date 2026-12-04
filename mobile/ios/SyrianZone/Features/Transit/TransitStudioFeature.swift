@@ -76,11 +76,10 @@ struct TransitStudioFeature: Sendable {
       StudioField.allCases.lazy.compactMap { problems[$0] }.first
     }
 
-    /// Forgets the requests a move to another stack cancelled.
+    /// Forgets the send a move to another stack cancelled. A link and the
+    /// city's routes load again when the screen appears.
     mutating func abandonInFlight() {
       submitting = false
-      loadingEdit = false
-      referenceCity = reference == nil ? nil : referenceCity
     }
   }
 
@@ -130,6 +129,7 @@ struct TransitStudioFeature: Sendable {
   private enum CancelID {
     case save
     case reference
+    case edit
   }
 
   // MARK: - Logic
@@ -165,6 +165,10 @@ struct TransitStudioFeature: Sendable {
 
     case .task:
       var effects: [Effect<Action>] = []
+      // Leaving the screen stops a request for the city's routes.
+      if state.reference == nil {
+        state.referenceCity = nil
+      }
       if state.cities.isEmpty {
         effects.append(.cached("transit/cities", policy: .daily) { [apiClient] in
           try await apiClient.transitCities()
@@ -183,6 +187,9 @@ struct TransitStudioFeature: Sendable {
       } else if let owner = state.account?.id, state.draftOwner != owner {
         state.draftOwner = owner
         state.take(studioClient.storedDraft(owner) ?? TransitStudioDraft())
+        effects.append(openLink(&state))
+      } else if state.loadingEdit {
+        // Leaving the screen stopped the link's load.
         effects.append(openLink(&state))
       }
       effects.append(settleCity(&state))
@@ -401,6 +408,7 @@ struct TransitStudioFeature: Sendable {
   /// does on the website. A new route already open there goes on, and an
   /// edit is never moved to another city.
   private func openLink(_ state: inout State) -> Effect<Action> {
+    state.loadingEdit = false
     guard let edit = state.linkedEdit else {
       guard let city = state.linkedCity, state.draft.isEditMode || state.draft.cityID != city else { return .none }
       var draft = TransitStudioDraft()
@@ -420,6 +428,7 @@ struct TransitStudioFeature: Sendable {
     } catch: { error, send in
       await send(.editFailed(StudioFailure(error, fallback: "تعذّر تحميل المسار للتعديل")))
     }
+    .cancellable(id: CancelID.edit, cancelInFlight: true)
   }
 
   /// Opens a draft in place of the one on screen. When that one has work

@@ -421,4 +421,46 @@ struct TransitStudioFeatureTests {
     #expect(store.state.submitted == nil)
     #expect(store.state.draft.nameAr == "خط المزة")
   }
+
+  /// Leaving the screen stops an edit link's load and the city's routes.
+  /// Both load again when the screen appears.
+  @Test
+  @MainActor
+  func aLoadThatLeavingTheScreenStoppedRunsAgain() async throws {
+    var state = TransitStudioFeature.State(city: "aleppo", edit: "route-9")
+    state.$account.withLock { $0 = Self.person }
+    state.draftOwner = Self.person.id
+    state.loadingEdit = true
+    state.referenceCity = "aleppo"
+    state.abandonInFlight()
+    let list = try cities()
+    let map = try emptyMap()
+    let route = StudioPayload(
+      id: "route-9",
+      cityID: "aleppo",
+      nameAr: "خط الجامعة",
+      routeID: "route-9",
+      isPublishedRoute: true,
+      features: [StudioFeature(geometry: .line([[37.1, 36.2], [37.2, 36.21]]))]
+    )
+    let store = TestStore(initialState: state) {
+      TransitStudioFeature()
+    } withDependencies: {
+      $0.date = .constant(Self.now)
+      $0.apiClient.transitCities = { list }
+      $0.apiClient.transitMap = { _ in map }
+      $0.transitStudioClient.storedDraft = { _ in nil }
+      $0.transitStudioClient.storeDraft = { _, _ in }
+      $0.transitStudioClient.draft = { _ in throw ServerMessageError("غير موجود") }
+      $0.transitStudioClient.routeDraft = { _ in route }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.task)
+    await store.finish()
+    await store.skipReceivedActions(strict: false)
+    #expect(store.state.loadingEdit == false)
+    #expect(store.state.draft.editingRouteID == "route-9")
+    #expect(store.state.reference != nil)
+  }
 }

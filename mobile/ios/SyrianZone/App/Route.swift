@@ -199,10 +199,10 @@ extension Route.State {
     case .contributor(var state): state.loading.abandonInFlight(); route = .contributor(state)
     case .cvMovements(var state): state.loading.abandonInFlight(); route = .cvMovements(state)
     case .atlas(var state): state.loading.abandonInFlight(); route = .atlas(state)
-    case .fakeNews, .priorities, .justice, .currency:
+    case .fakeNews, .priorities, .justice, .currency, .officialAccount:
       // Their only request (refreshed content) is asked again when they appear.
       break
-    case .houseMember, .officialAccount, .document:
+    case .houseMember, .document:
       // Shown from data the list already had, or shipped with the app: nothing to load.
       break
     case .board(var state): state.abandonInFlight(); route = .board(state)

@@ -64,6 +64,28 @@ struct SyOfficialDirectoryTests {
     #expect(OfficialDirectory.isFiltered(query: " ", categoryID: "ministries"))
   }
 
+  private struct Ministry: OfficialMinistry {
+    let slug: String
+    let officialEntityId: String?
+    let status: String
+  }
+
+  /// SyOfficialController's `ministrySlugsByEntityId`: a current ministry
+  /// wins over a past one with the same account, else the first one wins.
+  @Test
+  func anAccountLinksToTheMinistryThatNamesIt() {
+    let ministries = [
+      Ministry(slug: "economy-2024", officialEntityId: "min-economy", status: "merged"),
+      Ministry(slug: "economy", officialEntityId: "min-economy", status: "current"),
+      Ministry(slug: "trade-2024", officialEntityId: "min-trade", status: "merged"),
+      Ministry(slug: "trade-2025", officialEntityId: "min-trade", status: "dissolved"),
+      Ministry(slug: "presidency", officialEntityId: nil, status: "current")
+    ]
+    #expect(OfficialDirectory.ministry(of: "min-economy", in: ministries)?.slug == "economy")
+    #expect(OfficialDirectory.ministry(of: "min-trade", in: ministries)?.slug == "trade-2024")
+    #expect(OfficialDirectory.ministry(of: "damascus", in: ministries) == nil)
+  }
+
   @Test
   func theCategoryNarrowsTheSearch() {
     #expect(ids(category: "ministries", query: "الخارجيه") == [["foreign"]])

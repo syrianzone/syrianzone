@@ -22,6 +22,13 @@ extension OfficialDirectoryEntry {
   }
 }
 
+/// A ministry of the website's ministries directory, with the fields that
+/// tie it to an official account.
+protocol OfficialMinistry {
+  var officialEntityId: String? { get }
+  var status: String { get }
+}
+
 enum OfficialDirectory {
   /// The web's `isFiltered` (useDirectory). A query that `matches` reads as
   /// empty, such as spaces only, filters nothing.
@@ -46,5 +53,13 @@ enum OfficialDirectory {
     return categories.compactMap { category in
       byCategory[id(category)].map { (category, $0) }
     }
+  }
+
+  /// The ministry whose profile an account links to, as the website's
+  /// `ministrySlugsByEntityId` (SyOfficialController) picks it: one that
+  /// names the account, the current one when a past one names it too.
+  static func ministry<Ministry: OfficialMinistry>(of accountID: String, in ministries: [Ministry]) -> Ministry? {
+    let naming = ministries.filter { $0.officialEntityId == accountID }
+    return naming.last { $0.status == "current" } ?? naming.first
   }
 }

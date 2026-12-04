@@ -87,6 +87,7 @@ struct SyOfficialFeature: Sendable {
 }
 
 extension OfficialAccount: OfficialDirectoryEntry {}
+extension Ministry: OfficialMinistry {}
 
 struct SyOfficialView: View {
   @Bindable var store: StoreOf<SyOfficialFeature>
@@ -239,19 +240,48 @@ private struct OfficialLists: View {
 
 // MARK: - Account
 
-/// One entity and its verified accounts. Everything comes with the list.
+/// One entity and its verified accounts, which come with the list, and the
+/// link to its ministry's profile, as on the website's card.
 @Reducer
 struct OfficialAccountFeature: Sendable {
+  @Dependency(\.apiClient) private var apiClient
+
   @ObservableState
   struct State: Equatable {
     let account: OfficialAccount
     let categoryLabel: String?
+    var ministry: Ministry?
   }
 
-  enum Action {}
+  enum Action {
+    case task
+    case ministriesLoaded(MinistriesIndex)
+    case ministriesFailed
+  }
 
   var body: some ReducerOf<Self> {
-    EmptyReducer()
+    Reduce<State, Action> { state, action in
+      switch action {
+      case .task:
+        guard state.ministry == nil else { return .none }
+        // The ministries directory's own saved copy, so this rarely asks the server.
+        return .cached("ministries", policy: .daily) { [apiClient] in
+          try await apiClient.ministries()
+        } loaded: {
+          .ministriesLoaded($0)
+        } failed: {
+          .ministriesFailed
+        }
+
+      case .ministriesLoaded(let index):
+        state.ministry = OfficialDirectory.ministry(of: state.account.id, in: index.allMinistries)
+        return .none
+
+      case .ministriesFailed:
+        // The screen shows the accounts without the ministry link.
+        return .none
+      }
+    }
   }
 }
 
@@ -309,9 +339,19 @@ struct OfficialAccountView: View {
       } footer: {
         Text("تأكّد دائماً من الحساب الرسمي قبل التعامل مع أي جهة.")
       }
+
+      if let ministry = store.ministry {
+        Section {
+          NavigationLink(state: Route.State.ministry(MinistryDetailFeature.State(slug: ministry.slug, name: ministry.nameAr))) {
+            Label("ملف الجهة", systemImage: "building.columns")
+          }
+          .accessibilityLabel("ملف \(account.nameAr)")
+        }
+      }
     }
     .navigationTitle(account.nameAr)
     .navigationBarTitleDisplayMode(.inline)
+    .task { await store.send(.task).finish() }
   }
 }
 

@@ -59,7 +59,11 @@ struct TransitFeatureTests {
     let store = TestStore(initialState: state) {
       TransitCityFeature()
     } withDependencies: {
-      $0.location.current = { CLLocationCoordinate2D(latitude: 33.5138, longitude: 36.2765) }
+      $0.location.current = { accuracy in
+        // Stops within 500 m need a fix good to a kilometre.
+        #expect(accuracy == 1000)
+        return CLLocationCoordinate2D(latitude: 33.5138, longitude: 36.2765)
+      }
     }
     store.exhaustivity = .off
 

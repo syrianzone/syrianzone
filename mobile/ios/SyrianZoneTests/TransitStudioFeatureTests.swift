@@ -360,4 +360,41 @@ struct TransitStudioFeatureTests {
     await list.send(.confirmation(.presented(.open(listed))))
     await list.receive(\.delegate)
   }
+
+  /// «إضافة مسار» on a city screen starts a new route there. It never moves
+  /// a stored edit to that city, where a send would update or move the
+  /// earlier submission.
+  @Test
+  @MainActor
+  func aNewRouteLinkStartsANewDraftInItsCity() async throws {
+    let state = TransitStudioFeature.State(city: "aleppo")
+    state.$account.withLock { $0 = Self.person }
+    var sent = readyState().draft
+    sent.editingDraftID = 42
+    let stored = sent
+    let list = try cities()
+    let map = try emptyMap()
+    let store = TestStore(initialState: state) {
+      TransitStudioFeature()
+    } withDependencies: {
+      $0.date = .constant(Self.now)
+      $0.apiClient.transitCities = { list }
+      $0.apiClient.transitMap = { _ in map }
+      $0.transitStudioClient.storedDraft = { _ in stored }
+      $0.transitStudioClient.storeDraft = { _, _ in }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.task)
+    #expect(store.state.confirmation != nil)
+    #expect(store.state.draft == stored)
+    var blank = TransitStudioDraft()
+    blank.cityID = "aleppo"
+    await store.send(.confirmation(.presented(.replace(blank))))
+    await store.finish()
+    await store.skipReceivedActions(strict: false)
+    #expect(store.state.draft.editingDraftID == nil)
+    #expect(store.state.draft.cityID == "aleppo")
+    #expect(store.state.draft.line.isEmpty)
+  }
 }

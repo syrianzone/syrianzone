@@ -389,13 +389,15 @@ struct TransitStudioFeature: Sendable {
 
   /// The website's `?edit=`: a submitted draft, else a published route. A
   /// draft already open for the same id is newer than the server's copy.
-  /// Without it, `?city=` picks the city.
+  /// Without it, `?city=` starts a new route in that city, as a page load
+  /// does on the website. A new route already open there goes on, and an
+  /// edit is never moved to another city.
   private func openLink(_ state: inout State) -> Effect<Action> {
     guard let edit = state.linkedEdit else {
-      if let city = state.linkedCity {
-        state.draft.cityID = city
-      }
-      return .none
+      guard let city = state.linkedCity, state.draft.isEditMode || state.draft.cityID != city else { return .none }
+      var draft = TransitStudioDraft()
+      draft.cityID = city
+      return open(&state, draft)
     }
     guard state.draft.editingDraftID.map(String.init) != edit, state.draft.editingRouteID != edit else { return .none }
     state.loadingEdit = true

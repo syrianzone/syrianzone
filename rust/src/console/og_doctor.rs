@@ -36,6 +36,8 @@ pub async fn handle(renderer: Inject<dyn CardRenderer>, console: &mut Console) -
   {
     Ok(card) => card,
     Err(e) => {
+      // PORT NOTE: `{e}` is the Display of laravel::Error: every context, then the message (core error.rs:518). PHP
+      // printed `getMessage()` alone.
       console.error(format!("Share cards cannot be drawn: {e}"));
       console.line("Record pages will fall back to their section card until this is fixed.");
 
@@ -57,3 +59,4 @@ pub async fn handle(renderer: Inject<dyn CardRenderer>, console: &mut Console) -
 //   confidence: medium
 //   todos:      1
 //   notes:      takes Inject<dyn CardRenderer> as card_renderer.rs says (open conflict with DECISIONS.md, the coordinator settles it); render(&Value, "png") returns the boxed future Rendering, so the temporary json! value lives until the await ends; DrawnCard.bytes is Vec<u8>; {e} prints the Display of laravel::Error where PHP printed getMessage()
+//   review:     0 fixed, 1 rejected

@@ -37,6 +37,9 @@ pub async fn handle(console: &mut Console) -> laravel::Result<u8> {
       Ok(0)
     }
     // PHP `catch (\Exception $e)` lets a PHP `\Error` through, which the service marks with `PhpError`.
+    // `e.is::<PhpError>()` is the form of syria_climate_service.rs:75 (core error.rs:227).
+    // PORT NOTE: `{e}` is the Display of laravel::Error: every context, then the message (core error.rs:518). PHP
+    // printed `getMessage()` alone, so the text differs when the service or the framework added a context.
     Err(e) if !e.is::<PhpError>() => {
       let duration = diff_in_seconds(&start_time);
 
@@ -58,6 +61,9 @@ pub async fn handle(console: &mut Console) -> laravel::Result<u8> {
 
 // PORT NOTE: no PHP source. `$startTime->diffInSeconds(now())` of Carbon 3 is a float with microseconds, and PHP
 // printed it as `(string) $float`.
+// TODO(port): UNVERIFIED: `Timestamp::as_microsecond` (jiff 0.2.46 timestamp.rs, i64) and `%` on a Timestamp in a
+// tracing field are from the sources, and no CI run compiled them. `laravel::time::ZonedDateTime` as a type path
+// is the form of promise_index_cache.rs:22.
 fn diff_in_seconds(start_time: &laravel::time::ZonedDateTime) -> f64 {
   let micros = laravel::now().timestamp().as_microsecond() - start_time.timestamp().as_microsecond();
 
@@ -67,5 +73,6 @@ fn diff_in_seconds(start_time: &laravel::time::ZonedDateTime) -> f64 {
 // PORT STATUS
 //   source:     app/Console/Commands/UpdateSyriaClimate.php (53 lines)
 //   confidence: medium
-//   todos:      0
-//   notes:      handle returns laravel::Result<u8> (PHP returns SUCCESS or FAILURE); SyriaClimateService::new().set_output(&mut *console).update_all_cities() is the form its trailer gives, inside an async block so the console borrow ends before the messages; the handle future is Send only if Console is Sync (same note as the service); PhpError passes through as an Err, as PHP \Error did; not from verified.md: laravel::time::ZonedDateTime as a type path, Timestamp::as_microsecond (jiff), `micros as f64` (clippy cast_precision_loss if pedantic is on), Error::is (core error.rs:227), tracing fields with % on a Timestamp
+//   todos:      1
+//   notes:      handle returns laravel::Result<u8> (PHP returns SUCCESS or FAILURE); SyriaClimateService::new().set_output(&mut *console).update_all_cities() is the form its trailer gives, inside an async block so the console borrow ends before the messages; the handle future is Send only if Console is Sync (same note as the service); PhpError passes through as an Err, as PHP \Error did; not from verified.md: laravel::time::ZonedDateTime as a type path, Timestamp::as_microsecond (jiff), `micros as f64` (clippy cast_precision_loss if pedantic is on), Error::is (core error.rs:227), tracing fields with % on a Timestamp; the failure message prints the context chain of laravel::Error before the message (PORT NOTE)
+//   review:     2 fixed, 0 rejected

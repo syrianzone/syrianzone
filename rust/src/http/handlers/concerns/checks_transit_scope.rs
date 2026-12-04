@@ -17,7 +17,7 @@ use crate::support::permissions::permission_catalogue;
 /// transit capabilities in the given governorate (city). Capabilities are
 /// still enforced by the transit_admin middleware; this adds the
 /// governorate dimension on top.
-pub async fn ensure_transit_city_access(request: &Request, city_id: Option<&str>, permissions: &[impl AsRef<str>]) -> laravel::Result<()> {
+pub async fn ensure_transit_city_access(request: &Request, city_id: Option<&str>, permissions: &[&str]) -> laravel::Result<()> {
   let user = sanctum::optional_user(request).await?;
 
   if !user.is_some_and(|user| user.has_any_permission_in_city(permissions, city_id)) {
@@ -29,7 +29,7 @@ pub async fn ensure_transit_city_access(request: &Request, city_id: Option<&str>
 
 /// Same as ensure_transit_city_access but for every city that must be in
 /// scope (e.g. moving a route requires access to both source and target).
-pub async fn ensure_transit_cities_access(request: &Request, city_ids: &[Option<&str>], permissions: &[impl AsRef<str>]) -> laravel::Result<()> {
+pub async fn ensure_transit_cities_access(request: &Request, city_ids: &[Option<&str>], permissions: &[&str]) -> laravel::Result<()> {
   for city_id in city_ids {
     ensure_transit_city_access(request, *city_id, permissions).await?;
   }
@@ -88,4 +88,5 @@ pub fn can_act_in_transit_city(user: Option<&User>, city_id: Option<&str>) -> bo
 //   source:     app/Http/Controllers/Concerns/ChecksTransitScope.php (101 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      free functions; the four that take &Request are async over sanctum::optional_user and return laravel::Result (callers add .await?; a handler with ValidRequest<T> passes input.request()), the two that take ?User are sync over Option<&User>; a guest in allowed_transit_cities is Some(vec![]) as PHP []; callers pass Some(draft.city_id.as_str()) and &[Some(a.city_id.as_str()), Some(b.city_id.as_str())] (the models hold String); not from verified.md: async fn with an impl AsRef<str> slice argument
+//   notes:      free functions; the four that take &Request are async over sanctum::optional_user and return laravel::Result (callers add .await?; a handler with ValidRequest<T> passes input.request()), the two that take ?User are sync over Option<&User>; a guest in allowed_transit_cities is Some(vec![]) as PHP []; callers pass Some(draft.city_id.as_str()) and &[Some(a.city_id.as_str()), Some(b.city_id.as_str())] (the models hold String); permissions is a plain &[&str] (callers pass &[permission_catalogue::TRANSIT_APPROVE]), so the async fns hold only Sync data across the await
+//   review:     1 fixed, 0 rejected

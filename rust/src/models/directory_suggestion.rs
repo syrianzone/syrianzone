@@ -33,8 +33,6 @@ pub struct DirectorySuggestion {
   // PORT NOTE: the filter is the SoftDeletes scope of `User`: a trashed user or reviewer reads as `None`, as in PHP.
   #[belongs_to(filter = User::not_trashed())]
   pub user: BelongsTo<Option<User>>,
-  // TODO(port): `foreign_key` together with `filter` in one attribute is from models.md sections 5 and 7 and
-  // models/wildlife_species.rs, not from verified.md.
   #[belongs_to(foreign_key = "reviewed_by", filter = User::not_trashed())]
   pub reviewer: BelongsTo<Option<User>>,
 }
@@ -58,5 +56,6 @@ impl DirectorySuggestion {
 // PORT STATUS
 //   source:     app/Models/DirectorySuggestion.php (57 lines)
 //   confidence: high
-//   todos:      1
-//   notes:      i64 key; status has a database default; payload is Option<serde_json::Value> with eloquent::array; reviewed_at prints through eloquent::datetime_opt; MODULES, KINDS and STATUSES are &[&str] slices (Rule::one_of(DirectorySuggestion::MODULES.iter().copied())); scopes are Condition values (.filter(DirectorySuggestion::scope_for_module(module))); scope_for_module passes a borrowed &str to Column::eq, if eq wants an owned value write module.to_owned(); user and reviewer read nullable keys with filter = User::not_trashed() (foreign_key plus filter is not in verified.md); no factory in PHP.
+//   todos:      0
+//   notes:      i64 key; status has a database default; payload is Option<serde_json::Value> with eloquent::array; reviewed_at prints through eloquent::datetime_opt; MODULES, KINDS and STATUSES are &[&str] slices (Rule::one_of(DirectorySuggestion::MODULES.iter().copied())); scopes are Condition values (.filter(DirectorySuggestion::scope_for_module(module))); scope_for_module passes a borrowed &str to Column::eq, as Poll::scope_id_or_slug does; user and reviewer read nullable keys with filter = User::not_trashed() (foreign_key plus filter is the compiled form of models/place_edit_suggestion.rs); no factory in PHP.
+//   review:     1 fixed, 0 rejected

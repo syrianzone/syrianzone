@@ -19,3 +19,4 @@ pub fn done(message: &str, data: impl Serialize, status: u16) -> Envelope {
 //   confidence: high
 //   todos:      0
 //   notes:      free function done(message, data, status) -> Envelope over the ported Envelope builder (make, status, meta); callers pass Value::Null and 200 for the PHP defaults and return the Envelope (it implements IntoResponse)
+//   review:     0 fixed, 0 rejected

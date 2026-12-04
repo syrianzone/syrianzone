@@ -33,21 +33,16 @@ impl Board {
   /// goes out through JsonMap to stay a JSON object.
   pub fn api_document(&self) -> Value {
     let mut document = self.document.clone();
-    // PORT NOTE: PHP walked any array here, a list or a map. The validated shape has lists of objects, and this walks
-    // only those: a `dashboards` or `widgets` that is a map, or a widget that is not an object, stays as stored.
-    if let Some(dashboards) = document.get_mut("dashboards").and_then(Value::as_array_mut) {
-      for dashboard in dashboards {
-        if let Some(widgets) = dashboard.get_mut("widgets").and_then(Value::as_array_mut) {
-          for widget in widgets {
-            if let Some(widget) = widget.as_object_mut() {
-              // `is_array` is true for a JSON list and for a JSON object.
-              let c = match widget.get("c") {
-                Some(c) if c.is_array() || c.is_object() => c.clone(),
-                _ => json!([]),
-              };
-              widget.insert("c".to_owned(), json_map::of(c));
-            }
-          }
+    for dashboard in values_mut(document.get_mut("dashboards")) {
+      for widget in values_mut(dashboard.get_mut("widgets")) {
+        // PORT NOTE: a widget that is not an object stays as stored. The `widgets.*.i` rule keeps one out.
+        if let Some(widget) = widget.as_object_mut() {
+          // `is_array` is true for a JSON list and for a JSON object.
+          let c = match widget.get("c") {
+            Some(c) if c.is_array() || c.is_object() => c.clone(),
+            _ => json!([]),
+          };
+          widget.insert("c".to_owned(), json_map::of(c));
         }
       }
     }
@@ -57,15 +52,26 @@ impl Board {
   }
 }
 
+/// The items of a PHP `foreach`: the items of a JSON list or the values of a JSON object, and nothing for the rest.
+fn values_mut(value: Option<&mut Value>) -> Vec<&mut Value> {
+  match value {
+    Some(Value::Array(list)) => list.iter_mut().collect(),
+    Some(Value::Object(map)) => map.values_mut().collect(),
+    _ => Vec::new(),
+  }
+}
+
 #[factory(Board)]
 pub struct BoardFactory;
 
 impl BoardFactory {
   fn definition(_fake: &mut Faker) -> impl IntoCreate<Board> {
+    // PORT NOTE: PHP `User::factory()->create(['role' => 'user'])->id` created a user even when the caller set
+    // `user_id`, and set only the key. The framework creates the parent only when the row uses it, and
+    // `user: User::factory()` leaves `user` loaded on the created board (verified.md trap 11): a test that prints a
+    // factory board calls `.without_relations()` first. `role` is "user" by the default of `UserFactory`.
     create!(Board {
-      // TODO(port): a nested `create!` of a factory as the parent is from models.md section 9 (model-macros
-      // model.rs:1226), not from verified.md. It leaves `user` loaded on the board (verified.md trap 11).
-      user: create!(User::factory() { role: "user" }),
+      user: User::factory(),
       version: 1_i64,
       document: json!({
         "v": 1,
@@ -83,6 +89,7 @@ impl BoardFactory {
 
 // PORT STATUS
 //   source:     app/Models/Board.php (40 lines), database/factories/BoardFactory.php (30 lines)
-//   confidence: medium
-//   todos:      1
-//   notes:      i64 key; version is i64 on an unsigned small integer with a database default; document is NOT NULL json: serde_json::Value with eloquent::array; api_document returns a serde_json::Value, walks lists of objects only and prints whole floats as integers (two PORT NOTEs); user has no SoftDeletes filter because user_id is NOT NULL (a PHP null check reads board.user.trashed()); the factory creates its user with a nested create!(User::factory() { role: "user" }) (models.md section 9, not verified.md) and leaves user loaded; _fake is unused, rename it if clippy objects to the underscore.
+//   confidence: high
+//   todos:      0
+//   notes:      i64 key; version is i64 on an unsigned small integer with a database default; document is NOT NULL json: serde_json::Value with eloquent::array; api_document returns a serde_json::Value, walks `dashboards` and `widgets` as a list or as a map (values_mut, the PHP foreach), skips a widget that is not an object and prints whole floats as integers (two PORT NOTEs); user has no SoftDeletes filter because user_id is NOT NULL (a PHP null check reads board.user.trashed()); the factory takes user: User::factory() (the form of models/place.rs), which is lazy where PHP always created the user, and leaves user loaded (PORT NOTE); _fake is unused, rename it if clippy objects to the underscore.
+//   review:     4 fixed, 0 rejected

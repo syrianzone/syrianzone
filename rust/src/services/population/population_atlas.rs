@@ -88,8 +88,10 @@ pub async fn master() -> laravel::Result<Value> {
 /// key_water_basins}},
 /// summary: {total_cities_analyzed, data_collection_date, key_findings, recommendations}}`.
 pub async fn environment() -> laravel::Result<Value> {
-  let mut report: Value =
-    cache::remember(population_cache::ENVIRONMENT, REMEMBER_SECONDS.seconds(), async || build_environment().await).await?;
+  let mut report: Value = cache::remember(population_cache::ENVIRONMENT, REMEMBER_SECONDS.seconds(), async || {
+    build_environment().await
+  })
+  .await?;
 
   // A reading with nothing in it is stored as an empty array: send it as
   // the object it is, like a filled one.
@@ -176,6 +178,8 @@ async fn build_master() -> laravel::Result<Value> {
     }
   }
 
+  // TODO(port): `get::<RainfallRow>()`, a `db::FromRow` struct from the table builder with a YEAR column as `i64`
+  // (database db/neutral/row.rs:368) and a FLOAT column as `f64`, is not in verified.md.
   let rainfall = db::table("pop_rainfall")
     .select(["pcode", "year", "rainfall", "rainfall_avg"])
     .order_by("year")
@@ -319,5 +323,6 @@ async fn build_environment() -> laravel::Result<Value> {
 // PORT STATUS
 //   source:     app/Services/Population/PopulationAtlas.php (247 lines)
 //   confidence: medium
-//   todos:      2
+//   todos:      3
 //   notes:      a module of free functions (no state): master() and environment() are async and return laravel::Result<Value>, and the cache holds the same Value; the three column-subset reads are db::table row structs (DemographicRow with Option<Date>, RainfallRow with the YEAR column as i64 and FLOAT as f64, EnvironmentalLogRow with six serde_json::Value fields on JSON columns), none of which verified.md has as a FromRow form; floats go through php::num and the six readings through php::whole_floats_as_integers; not from verified.md: cache::remember with a Value and an i64 `.seconds()` lifetime (the form of feed_service.rs and prayer_times_service.rs), `Value::take` through `get_mut`, IndexMap::into_values, index assignment `source["cities"][name] = ..` on a json! object, laravel::now() (as in tierlist_leaderboard.rs); on MySQL a JSON column returns its keys sorted, as PHP read them in production; no test yet: call each function twice (the cache hit) and compare
+//   review:     1 fixed, 0 rejected

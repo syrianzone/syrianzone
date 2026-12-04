@@ -13,10 +13,14 @@ use crate::support::search_fold;
 #[command("search:backfill-fold")]
 pub async fn handle(
   /// Only this table
+  // PHP `{--table=}` is VALUE_OPTIONAL: a bare `--table` reads null and re-folds every table.
+  // TODO(port): UNVERIFIED: `Option<Option<String>>` is the clap derive form of an option with an optional value
+  // (`num_args = 0..=1`). The macro passes the field to clap as it is (macros src/command.rs:196). Not in verified.md.
   #[arg(long)]
-  table: Option<String>,
+  table: Option<Option<String>>,
   console: &mut Console,
 ) -> laravel::Result<u8> {
+  let table = table.flatten();
   if let Some(table) = &table
     && search_fold::columns_for(table).is_empty()
   {
@@ -39,5 +43,6 @@ pub async fn handle(
 // PORT STATUS
 //   source:     app/Console/Commands/BackfillSearchFold.php (42 lines)
 //   confidence: high
-//   todos:      0
-//   notes:      calls the real search_fold::columns_for(&str) -> &[&str], COLUMNS and backfill(Option<&str>) -> laravel::Result<i64>; the first paragraph of the doc comment is the PHP $description, the rest is the class comment and shows in --help; a let chain (edition 2024)
+//   todos:      1
+//   notes:      calls the real search_fold::columns_for(&str) -> &[&str], COLUMNS and backfill(Option<&str>) -> laravel::Result<i64>; the first paragraph of the doc comment is the PHP $description, the rest is the class comment and shows in --help; a let chain (edition 2024); table is Option<Option<String>> so a bare --table is None as in PHP, flattened in the first line
+//   review:     1 fixed, 0 rejected

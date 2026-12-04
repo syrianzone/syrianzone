@@ -1,13 +1,13 @@
 //! Finding agent API tokens for the token admin page. Minting and revoking
 //! rules live in ApiTokenIssuer and TokenIssuer.
 
-use laravel::prelude::*;
 use serde::Serialize;
 
 use crate::models::personal_access_token::PersonalAccessToken;
 use crate::models::user::User;
 use crate::support::agents::token_abilities;
-use crate::support::auth::sanctum::{self, NewAccessToken};
+use crate::support::agents::token_issuer::Issued;
+use crate::support::auth::sanctum;
 use crate::support::php;
 
 /// Most tokens the page lists.
@@ -25,15 +25,12 @@ pub struct Minted {
 /// A token that was just minted, as the page shows it once: the plaintext
 /// (only its hash is stored), the capabilities it carries, and the
 /// requested ones its owner does not hold (`dropped`).
-///
-/// PORT NOTE: PHP took one array `$issued` with the keys `token`, `abilities` and `dropped`. The file that builds it
-/// (src/support/agents/token_issuer.rs) is not ported yet, so the three values are three arguments here.
-pub fn minted(token: &NewAccessToken, abilities: &[String], dropped: &[String]) -> Minted {
+pub fn minted(issued: &Issued) -> Minted {
   Minted {
-    plain_text_token: token.plain_text_token.clone(),
-    abilities: abilities.to_vec(),
-    dropped: dropped.to_vec(),
-    expires_at: token.access_token.expires_at.as_ref().map(php::to_iso8601_string),
+    plain_text_token: issued.token.plain_text_token.clone(),
+    abilities: issued.abilities.clone(),
+    dropped: issued.dropped.clone(),
+    expires_at: issued.token.access_token.expires_at.as_ref().map(php::to_iso8601_string),
   }
 }
 
@@ -53,6 +50,8 @@ pub async fn list(owner: Option<&User>) -> laravel::Result<Vec<(PersonalAccessTo
 
   // `->with('tokenable:id,name,role,is_banned')`: one query for the owners of the page, before the reject as in PHP.
   // PERF(port): PHP selected four columns of the owner, this loads the whole user.
+  // PORT NOTE: the caller prints only `id`, `name`, `role` and `is_banned` of the owner, as ApiTokenAdminController
+  // does. The whole `User` must not be serialized (DECISIONS.md, Wire format).
   let mut ids: Vec<i64> = tokens.iter().map(|token| token.tokenable_id).collect();
   ids.sort_unstable();
   ids.dedup();
@@ -90,4 +89,5 @@ pub async fn find_manageable_or_fail(actor: &User, id: i64) -> laravel::Result<P
 //   source:     app/Services/Users/ApiTokens.php (73 lines)
 //   confidence: medium
 //   todos:      0
-//   notes:      a module of free functions (no state, DECISIONS "Structure"), so ApiTokenAdminController calls crate::services::users::api_tokens::list(..) with no Inject; minted(&NewAccessToken, &[String], &[String]) takes the three values of the PHP `$issued` array and returns the Serialize struct Minted; list returns Vec<(PersonalAccessToken, Option<User>)>, the owner loaded with one is_in query as auth.md line 175 says; find_manageable_or_fail is a 404 through the framework's ModelNotFound; not from verified.md: `.find_or_fail(id)` on a filtered query (database model/query.rs:381; verified has it on the model), `.filter(bool.then(|| condition))` (Option<C>: IntoCondition, db/builder/expr.rs:1435; verified 11.5 has `option.map`), `.limit(u64 const)`, php::to_iso8601_string through `Option::map` of a fn generic over `&impl PhpDate`
+//   notes:      a module of free functions (no state, DECISIONS "Structure"), so ApiTokenAdminController calls crate::services::users::api_tokens::list(..) with no Inject; minted(&token_issuer::Issued) takes the PHP `$issued` array as the struct of token_issuer.rs and returns the Serialize struct Minted; list returns Vec<(PersonalAccessToken, Option<User>)>, the owner loaded with one is_in query as auth.md line 175 says, and the handler prints only id, name, role and is_banned of it; find_manageable_or_fail is a 404 through the framework's ModelNotFound; no `laravel::prelude` import, as the pilot's query files (poll_directory.rs); not from verified.md: `.find_or_fail(id)` on a filtered query (database model/query.rs:381; verified has it on the model), `.filter(bool.then(|| condition))` (Option<C>: IntoCondition, db/builder/expr.rs:1435; verified 11.5 has `option.map`), `.limit(u64 const)`, php::to_iso8601_string through `Option::map` of a fn generic over `&impl PhpDate`
+//   review:     4 fixed, 0 rejected

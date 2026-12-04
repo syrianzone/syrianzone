@@ -15,9 +15,13 @@ const WEEKDAYS_AR: [&str; 7] = ["الأحد", "الاثنين", "الثلاثا�
 
 /// Fetch Ramadan imsakiya timetable for all Syrian governorates from AlAdhan and write resources/data/imsakiya/{hijriYear}.json
 #[command("prayer:imsakiya")]
+// TODO(port): UNVERIFIED: `default_value_t` on a positional argument. verified.md 14.7 has it on an option only. The
+// macro passes the attribute to clap as it is (macros src/command.rs:196).
 pub async fn handle(#[arg(default_value_t = 1448)] hijri_year: i64, console: &mut Console) -> laravel::Result<u8> {
   // PORT NOTE: PHP `(int)` made a junk argument 0, which the range check refused. clap refuses it with exit 2.
-  if hijri_year < 1400 || hijri_year > 1600 {
+  // A negative value such as `-5` never reached the range check in PHP either: Symfony reads it as a short option
+  // and fails with exit 1 ("The "-5" option does not exist"). clap reads it the same way and exits 2.
+  if !(1400..=1600).contains(&hijri_year) {
     console.error(format!("Invalid Hijri year: {hijri_year}"));
 
     return Ok(1);
@@ -84,6 +88,7 @@ pub async fn handle(#[arg(default_value_t = 1448)] hijri_year: i64, console: &mu
       days_count = rows.len();
     }
 
+    // PORT NOTE: PHP stored the rows before this block. The insert moves them, so it comes last.
     governorates_data.insert(id, Value::Array(rows));
   }
 
@@ -162,8 +167,7 @@ fn normalize_day(day: &Value) -> Option<Value> {
   let maghrib = strip_time(&timings["Maghrib"]);
   let isha = strip_time(&timings["Isha"]);
 
-  let (Some(imsak), Some(fajr), Some(sunrise), Some(dhuhr), Some(asr), Some(maghrib), Some(isha)) =
-    (imsak, fajr, sunrise, dhuhr, asr, maghrib, isha)
+  let (Some(imsak), Some(fajr), Some(sunrise), Some(dhuhr), Some(asr), Some(maghrib), Some(isha)) = (imsak, fajr, sunrise, dhuhr, asr, maghrib, isha)
   else {
     return None;
   };
@@ -223,5 +227,6 @@ fn create_from_format_d_m_y(text: &str) -> Option<civil::Date> {
 // PORT STATUS
 //   source:     app/Console/Commands/PrayerImsakiya.php (190 lines)
 //   confidence: medium
-//   todos:      0
-//   notes:      handle returns laravel::Result<u8>; a day row and the payload are serde_json::Value built with json! (preserve_order keeps the PHP key order), governorates is a Map keyed by the governorate id; the file is written with php::json_encode (PRETTY_PRINT, UNESCAPED_UNICODE, UNESCAPED_SLASHES) plus a line feed, byte for byte as PHP; calls the real facts::prayer(), syria(), governorates() and Services.prayer_url; a connection error of the client goes out through `?` as PHP's uncaught ConnectionException; create_from_format_d_m_y is a copy of the private helper of http/handlers/prayer.rs (a shared helper would remove the copy); not from verified.md, all as prayer_times_service.rs and handlers/prayer.rs: client .query(json!({..})) with a &Value inside, response.json::<Value>(), civil::Date::new, checked_add with ToSpan, weekday().to_sunday_zero_offset(), laravel::config().app.resource_path; tokio::fs::create_dir_all and write with `?` (io::Error into laravel::Error); junk argument exits 2 where PHP printed "Invalid Hijri year: 0"; `hijri_year < 1400 || hijri_year > 1600` may trip clippy manual_range_contains
+//   todos:      1
+//   notes:      handle returns laravel::Result<u8>; a day row and the payload are serde_json::Value built with json! (preserve_order keeps the PHP key order), governorates is a Map keyed by the governorate id; the file is written with php::json_encode (PRETTY_PRINT, UNESCAPED_UNICODE, UNESCAPED_SLASHES) plus a line feed, byte for byte as PHP; calls the real facts::prayer(), syria(), governorates() and Services.prayer_url; a connection error of the client goes out through `?` as PHP's uncaught ConnectionException; create_from_format_d_m_y is a copy of the private helper of http/handlers/prayer.rs (a shared helper would remove the copy); not from verified.md, all as prayer_times_service.rs and handlers/prayer.rs: client .query(json!({..})) with a &Value inside, response.json::<Value>(), civil::Date::new, checked_add with ToSpan, weekday().to_sunday_zero_offset(), laravel::config().app.resource_path; tokio::fs::create_dir_all and write with `?` (io::Error into laravel::Error); junk argument exits 2 where PHP printed "Invalid Hijri year: 0"; a negative argument is an unknown option for clap (exit 2) and for Symfony (exit 1)
+//   review:     1 fixed, 0 rejected

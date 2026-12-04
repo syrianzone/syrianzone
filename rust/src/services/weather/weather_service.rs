@@ -43,6 +43,8 @@ pub async fn current(governorate: &str, lat: f64, lon: f64, cache_key: &str) -> 
   let services = config.section::<Services>();
   // PORT NOTE: Guzzle builds the query with `http_build_query`, which prints a float as `(string) $float` does and
   // leaves a null `appid` out. `.query` also leaves a null out (client pending.rs:636).
+  // PORT NOTE: with `OPENWEATHER_API_KEY=` (present and empty, as .env.example ships it) PHP sent `appid=`. The env
+  // layer reads an empty value as unset (config/services.rs), so the key is `None` and no `appid` goes out.
   // PORT NOTE: PHP `new UpstreamUnavailable('weather', previous: $e)` loses `previous` (upstream_unavailable.rs).
   let url = services.openweather_url.clone();
   let key = services.openweather_key.clone();
@@ -162,7 +164,7 @@ async fn forecast(lat: f64, lon: f64) -> laravel::Result<Value> {
     if date.is_array() || date.is_object() {
       return Err(laravel::Error::msg("Array to string conversion"));
     }
-    for value in [min, max] {
+    for value in [&min, &max] {
       if value.is_array() || value.is_object() || value.as_str().is_some_and(|text| !php::is_numeric(text)) {
         return Err(laravel::Error::msg("round(): Argument #1 ($num) must be of type int|float"));
       }
@@ -170,9 +172,9 @@ async fn forecast(lat: f64, lon: f64) -> laravel::Result<Value> {
 
     days.push(json!({
       "date": php::value_to_string(date),
-      "min": php::float_to_int(php::round(php::value_to_float(min), 0)),
-      "max": php::float_to_int(php::round(php::value_to_float(max), 0)),
-      "code": php::value_to_int(offset(&daily["weather_code"], &i)),
+      "min": php::float_to_int(php::round(php::value_to_float(&min), 0)),
+      "max": php::float_to_int(php::round(php::value_to_float(&max), 0)),
+      "code": php::value_to_int(&offset(&daily["weather_code"], &i)),
     }));
   }
 
@@ -189,16 +191,28 @@ async fn forecast(lat: f64, lon: f64) -> laravel::Result<Value> {
 
 /// PHP `$series[$i] ?? null`, with `$i` a key of the `time` list.
 ///
-/// PORT NOTE: PHP also read one byte of a text series (`"abc"[0]`). Here a series that is not a list or a map gives
-/// null, so that day is skipped where PHP failed in `round()` with a 500.
-fn offset<'a>(series: &'a Value, i: &str) -> &'a Value {
+/// PORT NOTE: the value is owned, because the offset of a text series is a new one-byte string.
+/// PORT NOTE: a text series with a `time` key that is not an int key gives null here. PHP also read a byte for a
+/// key with a leading integer ("01", "+1", " 1", "1x"). `time` from Open-Meteo is a list, so its keys are ints.
+fn offset(series: &Value, i: &str) -> Value {
+  // PHP keeps a JSON key as an int only when its text is the canonical integer: "7" and "-7", not "07", "+7" or
+  // "-0". A list has int keys only.
+  let int_key = i.parse::<i64>().ok().filter(|key| key.to_string() == i);
+
   let value = match series {
-    Value::Array(items) => i.parse::<usize>().ok().and_then(|i| items.get(i)),
-    Value::Object(map) => map.get(i),
+    Value::Array(items) => int_key.and_then(|key| usize::try_from(key).ok()).and_then(|key| items.get(key)).cloned(),
+    Value::Object(map) => map.get(i).cloned(),
+    // PHP `"2345"[1]` is the byte "3", and a negative offset counts from the end. A byte that is not ASCII is not
+    // text here: it becomes U+FFFD, which is not numeric either, so `round()` fails and `(int)` gives 0 as in PHP.
+    Value::String(text) => int_key
+      .map(|key| if key < 0 { key + text.len() as i64 } else { key })
+      .and_then(|key| usize::try_from(key).ok())
+      .and_then(|key| text.as_bytes().get(key))
+      .map(|byte| Value::String(String::from_utf8_lossy(&[*byte]).into_owned())),
     _ => None,
   };
 
-  value.unwrap_or(&Value::Null)
+  value.unwrap_or(Value::Null)
 }
 
 // PORT NOTE: one home for the two `throw new UpstreamUnavailable('weather')` sites, as prayer_times_service.rs has.
@@ -213,4 +227,5 @@ fn upstream_unavailable() -> laravel::Error {
 //   source:     app/Services/Weather/WeatherService.php (143 lines)
 //   confidence: medium
 //   todos:      0
-//   notes:      a module of free functions (no state), same forms as the reviewed prayer_times_service.rs; current(&str, f64, f64, &str) returns the payload as a serde_json::Value, and the handler tests `e.is::<UpstreamUnavailable>()` for the 502; forecast returns a Value list; offset and upstream_unavailable are private helpers with no PHP method; `"appid": Option<String>` in json! is null when the key is unset and `.query` drops it; not from verified.md: `.query(json!({..}))` (client pending.rs:338, text_pairs at 636), `response.successful()` (response.rs:52), `response.json::<Value>()` with a fallback (response.rs:112), `i64.seconds()` as a cache lifetime and `cache::put(&str, &Value, ..)` (services.md section 4, as prayer_times_service.rs), `laravel::Error::msg` (core/error.rs:114), `UpstreamUnavailable {..}.into()` (core/error.rs:452); tests/Feature/WeatherTest.php asserts `lat=35.5317` and `lat=52.5&` in the sent URL, which php::float_str gives
+//   notes:      a module of free functions (no state), same forms as prayer_times_service.rs, which is in the pilot and green in CI: `.query(json!({..}))`, `response.successful()`, `response.json::<Value>()` with a fallback, `i64.seconds()` as a cache lifetime, `cache::put(&str, &Value, ..)`, `laravel::Error::msg`, `UpstreamUnavailable {..}.into()`; current(&str, f64, f64, &str) returns the payload as a serde_json::Value, and the handler tests `e.is::<UpstreamUnavailable>()` for the 502; forecast returns a Value list; offset and upstream_unavailable are private helpers with no PHP method; offset returns an owned Value and ports the PHP int-key rule and the one-byte offset of a text series (checked on PHP 8.4.24), not compiled yet: `String::from_utf8_lossy(&[*byte])`, `text.len() as i64`; `"appid": Option<String>` in json! is null when the key is unset or empty and `.query` drops it (PHP sent `appid=` for an empty key); tests/Feature/WeatherTest.php asserts `lat=35.5317` and `lat=52.5&` in the sent URL, which php::float_str gives; no test yet for a text or map series
+//   review:     3 fixed, 1 rejected

@@ -68,5 +68,5 @@ impl WildlifeSpecies {
 //   source:     app/Models/WildlifeSpecies.php (65 lines)
 //   confidence: medium
 //   todos:      1
-//   notes:      record and draft are Option<serde_json::Value> with eloquent::array; a stored JSON null decodes as Some(Value::Null) (database db/neutral/row.rs:725), so is_public and state treat it as null, as PHP did, and a writer must set None; position and version are i64 on unsigned integer columns; state returns &'static str; draft_author and publisher read nullable keys with filter = User::not_trashed() (foreign_key plus filter on a belongs_to is not in verified.md: probe a with() of publisher with a trashed user); no factory in PHP.
-//   review:     4 fixed, 0 rejected
+//   notes:      record and draft are Option<serde_json::Value> with eloquent::array; a stored JSON null decodes as Some(Value::Null) (database db/neutral/row.rs:725), so is_public and state treat it as null, as PHP did, and a writer must set None; position and version are i64 on unsigned integer columns, and #[default] reads the database default back after create! (verified.md 11.2), so version is 1; state returns &'static str; draft_author and publisher read nullable keys with filter = User::not_trashed() (foreign_key plus filter on a belongs_to is not in verified.md: probe a with() of publisher with a trashed user); no factory in PHP.
+//   review:     4 fixed, 2 rejected

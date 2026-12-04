@@ -331,6 +331,10 @@ pub struct ImportPublishInput {
 /// route it edits, and the GeoJSON.
 ///
 /// PORT NOTE: PHP adds `routeGeoJson()` to `studioDraft()` with `+`. `geojson` is the field of `RouteGeoJsonInput`.
+///
+/// PORT NOTE: PHP has no `string` rule on `city_id` and `route_id`, so a JSON number went to `exists`. Both keys are
+/// UUID text, and here a number fails the type check of `String` with the `invalid` text, which is the `exists`
+/// text: the same 422 body, except for a number that MySQL matched to a UUID by its leading digits.
 #[laravel::input]
 #[validate(anyone)]
 pub struct StudioDraftInput {
@@ -757,6 +761,9 @@ pub struct RouteGeoJsonInputGeojsonFeaturesItem {
   #[validate(required.message("حقل :attribute مطلوب."), invalid = "حقل :attribute يجب أن يكون مصفوفة.")]
   pub geometry: RouteGeoJsonInputGeojsonFeaturesItemGeometry,
   // GeoJSON: an object of the author's own keys, or null.
+  // PORT NOTE: the PHP `array` rule of `properties` and `coordinates` is the item count of `max_items` and
+  // `min_items`: a value that is not a list or a map has no count and fails with the `invalid` text
+  // (http validation/collections.rs:9 to 21 and 165 to 184).
   #[validate(
     Rule::max_items(MAX_FEATURE_PROPERTIES).message("حقل :attribute يجب ألا يحتوي على أكثر من :max من العناصر."),
     invalid = "حقل :attribute يجب أن يكون مصفوفة."
@@ -973,5 +980,5 @@ fn or_report<T: Default>(value: laravel::Result<T>) -> T {
 //   source:     app/Services/Transit/TransitRules.php (490 lines)
 //   confidence: medium
 //   todos:      2
-//   notes:      every rule method is a <Method>Input struct (NearbyStopsInput, SearchInput, PoiSearchInput are #[laravel::query] for strict_query; the rest #[laravel::input] with anyone); routeGeoJson($sometimes) is RouteGeoJsonInput and RouteGeoJsonSometimesInput with nested *Geojson, *GeojsonFeaturesItem, *GeojsonFeaturesItemGeometry structs that the merged structs reuse; the color_index and radius ceilings are Rule::max_value(or_report(..)) from facts::transit(), so a handler that validates one of those structs calls facts::transit()? first to keep PHP's 500 on a broken transit.json (TODO on or_report); an empty geojson on a studio edit is a 422 where PHP stored it (TODO on RouteGeoJsonSometimesInput); the reason message is a literal pinned to rejection_reason::MAX_LENGTH by a const assert; geo_json_problem takes the raw &Value and returns Option<&'static str>, its size checks differ from PHP for three inputs named in its PORT NOTE; STATUS_LABELS is a &[(&str, &str)]; not compiled: Sometimes<nested struct>, required on a struct field and on a Value field, Rule::max_items(CONST) and Rule::max_value(expr) in an attribute, required, between and exists on #[laravel::query] fields, file and invalid on Option<UploadedFile>
-//   review:     7 fixed, 2 rejected
+//   notes:      two review rounds (7 fixed and 2 rejected, then 3 fixed and 0 rejected); every rule method is a <Method>Input struct (NearbyStopsInput, SearchInput, PoiSearchInput are #[laravel::query] for strict_query; the rest #[laravel::input] with anyone); routeGeoJson($sometimes) is RouteGeoJsonInput and RouteGeoJsonSometimesInput with nested *Geojson, *GeojsonFeaturesItem, *GeojsonFeaturesItemGeometry structs that the merged structs reuse; the color_index and radius ceilings are Rule::max_value(or_report(..)) from facts::transit(), so a handler that validates one of those structs calls facts::transit()? first to keep PHP's 500 on a broken transit.json (TODO on or_report); an empty geojson on a studio edit is a 422 where PHP stored it (TODO on RouteGeoJsonSometimesInput); the reason message is a literal pinned to rejection_reason::MAX_LENGTH by a const assert; geo_json_problem takes the raw &Value and returns Option<&'static str>, its size checks differ from PHP for three inputs named in its PORT NOTE; STATUS_LABELS is a &[(&str, &str)]; not compiled: Sometimes<nested struct>, required on a struct field and on a Value field, min_items and max_items on a Value field (a scalar must answer 422 with the array text, read in http validation/collections.rs:9, no test yet), a JSON number for the String ids city_id and route_id (must answer 422 with the exists text), Rule::max_items(CONST) and Rule::max_value(expr) in an attribute, required, between and exists on #[laravel::query] fields, file and invalid on Option<UploadedFile>
+//   review:     10 fixed, 2 rejected

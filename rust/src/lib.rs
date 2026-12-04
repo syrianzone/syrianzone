@@ -2,6 +2,7 @@
 mod app;
 pub mod casts;
 pub mod config;
+pub mod console;
 pub mod events;
 pub mod exceptions;
 pub mod http;

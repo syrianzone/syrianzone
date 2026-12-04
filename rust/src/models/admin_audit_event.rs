@@ -44,3 +44,4 @@ impl AdminAuditEvent {
 //   confidence: high
 //   todos:      0
 //   notes:      i64 key; UPDATED_AT = null is "declare only created_at" (models.md section 4); status is i64 on an unsigned small integer; route_parameters and input are Option<serde_json::Value> with eloquent::array; user reads the nullable user_id with filter = User::not_trashed() (models.md section 7, not verified.md); the table has no foreign key on user_id, so a missing user reads as None; no factory in PHP.
+//   review:     0 fixed, 0 rejected

@@ -30,3 +30,4 @@ pub struct QuranBookmark {
 //   confidence: high
 //   todos:      0
 //   notes:      i64 key; surah, ayah, page and juz are i64 on unsigned tiny and small integers (integer casts); user has no SoftDeletes filter because user_id is NOT NULL (PORT NOTE), the form of models/place_save.rs; no factory in PHP.
+//   review:     0 fixed, 0 rejected

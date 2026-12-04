@@ -43,6 +43,8 @@ impl Hooks for Stop {
     Ok(())
   }
 
+  // TODO(port): `updating` is not probed: verified.md 11.13 has `creating` and `deleting` only. The form is the
+  // framework's own (db/model/lifecycle.rs), as in models/route.rs.
   async fn updating(&mut self, _changes: &Changes<Self>) -> laravel::Result<()> {
     self.name_ar_fold = folds_search_columns::fold(&self.name_ar);
 
@@ -63,6 +65,6 @@ impl Stop {
 // PORT STATUS
 //   source:     app/Models/Stop.php (40 lines)
 //   confidence: medium
-//   todos:      3
-//   notes:      String key that the caller gives; hooks fold name_ar through concerns::folds_search_columns (creating with Column<Stop, Option<String>> is not compiled yet, updating is not probed and is not PHP saving: no hook on a clean update); no field for the spatial geometry, so create! cannot insert a Stop (NOT NULL, no default) and the JSON has no geometry key: inserts are db::table with the spatial value and their own fold; routes names crate::models::route::{Route, RouteStop}, RouteStop is #[join_row(table = "route_stop")] with `order` and prints as join {order}, not pivot {stop_id, route_id, order}; the relation takes no order, so every load of routes needs .query(Stop::routes_order) (no caller in the pilot yet); routes_order orders by RouteStop::order, a bare column (From<Column<M, T>> for Order, model/column.rs:588), not in verified.md; Scout and toSearchableArray dropped (M6).
-//   review:     4 fixed, 3 rejected
+//   todos:      4
+//   notes:      String key that the caller gives; hooks fold name_ar through concerns::folds_search_columns (creating with Column<Stop, Option<String>> is not compiled yet, updating is not probed and is not PHP saving: no hook on a clean update); no field for the spatial geometry, so create! cannot insert a Stop (NOT NULL, no default) and the JSON has no geometry key: inserts are db::table with the spatial value and their own fold, but only where PHP used Stop::create, which is tests only (TransitRouteWithdrawalTest.php:142, SearchFoldTest.php:115, PublicContractTest.php:99, TransitHardeningTest.php:394): the raw INSERT INTO stops of TransitImports.php:115, TransitAdminService.php:632 and StagingTransitSeeder.php:318 ran no saving hook in PHP either and leave name_ar_fold NULL, and TransitAdminService.php:506 folds by hand; routes names crate::models::route::{Route, RouteStop}, RouteStop is #[join_row(table = "route_stop")] with `order` and prints as join {order}, not pivot {stop_id, route_id, order}; the relation takes no order, so every load of routes needs .query(Stop::routes_order) (PHP has no caller of Stop::routes in app/ or database/: TransitNetwork.php:219 is Stop::query() with a whereExists on route_stop); routes_order orders by RouteStop::order, a bare column (From<Column<M, T>> for Order, model/column.rs:588), not in verified.md; Scout and toSearchableArray dropped (M6).
+//   review:     7 fixed, 3 rejected

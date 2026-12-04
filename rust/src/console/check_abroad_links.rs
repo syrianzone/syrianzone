@@ -34,6 +34,8 @@ const USER_AGENT: &str = "Mozilla/5.0 (compatible; SyrianZoneLinkCheck/1.0; +htt
 #[command("abroad:check-links")]
 pub async fn handle(
   /// Check only these resources
+  // PORT NOTE: PHP `{--slug=*}` takes a bare `--slug` and reads `[null]`, so `whereIn('slug', [null])` matched no
+  // resource. clap asks for a value and exits 2.
   #[arg(long)]
   slug: Vec<String>,
   console: &mut Console,
@@ -91,10 +93,14 @@ async fn check(url: &str) -> laravel::Result<(&'static str, Option<i64>)> {
       return Ok(("unreachable", None));
     };
 
-    // PORT NOTE: `resolve_public_http_target` reads the host as PHP `parse_url` does, and the client reads the same
-    // text again with the `url` crate, which can read another host (a `\`, a tab, a percent escape, a non-ASCII
-    // host). Guzzle and curl refused such a URL, and the PHP `catch (\Throwable)` made it unreachable. This is the
-    // check of `SafeRemoteImageFetcher::fetch`, which that file asks of this caller.
+    // PORT NOTE: no PHP counterpart. `resolve_public_http_target` reads the host as PHP `parse_url` does, and the
+    // client reads the same text again with the `url` crate, which can read another host (a `\`, a tab, a percent
+    // escape). The client would then connect to a name that nothing checked or pinned, so such a URL is unreachable
+    // here. This is the check of `SafeRemoteImageFetcher::fetch`, which that file asks of this caller. PHP sent
+    // `target.url` as it was, and Guzzle and curl refused most of these URLs, not all of them.
+    // TODO(port): a non-ASCII host is punycode for the `url` crate and raw text for `parse_url`, so it is unreachable
+    // here. Whether PHP resolved such a host (`dns_get_record` on raw UTF-8) was not run. A host with a last dot and
+    // an uppercase host read the same on both sides.
     let Ok(request_url) = reqwest::Url::parse(&target.url) else {
       return Ok(("unreachable", None));
     };
@@ -103,6 +109,9 @@ async fn check(url: &str) -> laravel::Result<(&'static str, Option<i64>)> {
     };
     let same_host = match (request_host.parse::<IpAddr>(), target.host.parse::<IpAddr>()) {
       (Ok(request_ip), Ok(target_ip)) => request_ip == target_ip,
+      // The `url` crate writes a numeric host (`16843009`, `0x01010101`) as its IPv4 address. PHP kept the text and
+      // the resolver read it as that address, which `target.ips` then holds, checked as public.
+      (Ok(request_ip), Err(_)) => target.ips.iter().any(|ip| ip.parse::<IpAddr>().is_ok_and(|ip| ip == request_ip)),
       _ => request_host == target.host.to_ascii_lowercase(),
     };
     if !same_host || request_url.port_or_known_default() != Some(target.port) {
@@ -126,7 +135,8 @@ async fn check(url: &str) -> laravel::Result<(&'static str, Option<i64>)> {
 
     // TODO(port): `headers` and `configure_transport` are not in verified.md (client pending.rs:274, 515). A request
     // that a fake answers builds no transport, so a test cannot see the pin, the connect timeout or the redirect
-    // policy.
+    // policy. The client itself follows no redirect (no code for it in client pending.rs or service.rs), so a fake
+    // 3xx answer reaches the loop below as it is. No CI run has shown that yet.
     let response = client::get(target.url.as_str())
       .headers([("User-Agent", USER_AGENT), ("Accept-Language", "ar,en;q=0.8")])
       .timeout(20.seconds())
@@ -147,8 +157,17 @@ async fn check(url: &str) -> laravel::Result<(&'static str, Option<i64>)> {
 
     let code = i64::from(response.status().as_u16());
 
-    if code >= 300 && code < 400 && hop < 6 {
-      let location = php::trim(response.header("Location").unwrap_or_default()).to_owned();
+    if (300..400).contains(&code) && hop < 6 {
+      // `response.header(..)` gives None for a value that is not visible ASCII, and only the first value. PHP read
+      // `getHeaderLine`: the raw bytes of every value, joined with ", ".
+      let location = response
+        .headers()
+        .get_all("location")
+        .iter()
+        .map(|value| String::from_utf8_lossy(value.as_bytes()).into_owned())
+        .collect::<Vec<_>>()
+        .join(", ");
+      let location = php::trim(&location).to_owned();
       if location.is_empty() {
         return Ok(("broken", Some(code)));
       }
@@ -203,5 +222,6 @@ fn resolve_redirect_url(base_url: &str, location: &str) -> Option<String> {
 // PORT STATUS
 //   source:     app/Console/Commands/CheckAbroadLinks.php (153 lines)
 //   confidence: medium
-//   todos:      2
-//   notes:      check is async and returns laravel::Result<(&'static str, Option<i64>)> (the Err is only a failed resolve of the singleton); it calls the real SafeRemoteImageFetcher::resolve_public_http_target (async, Option<PublicHttpTarget>) through laravel::resolve, as PHP app(..) inside check, and adds the host comparison that the fetcher's TODO asks of this caller; update! on a `for mut` binding writes link_status from a &str into Option<String>, Option<i64> and laravel::now() into Option<Timestamp> (database model/write.rs FillValue impls) and sets updated_at as forceFill()->save() did; not from verified.md: .scope(fn) then .filter (as abroad_directory.rs:206), is_in(Vec<String>), client .headers([..]), configure_transport with connect_timeout, redirect Policy::none and resolve_to_addrs (as safe_remote_image_fetcher.rs), reqwest::Url, response.header, IndexMap index by &str; `code >= 300 && code < 400` may trip clippy manual_range_contains
+//   todos:      3
+//   notes:      check is async and returns laravel::Result<(&'static str, Option<i64>)> (the Err is only a failed resolve of the singleton); it calls the real SafeRemoteImageFetcher::resolve_public_http_target (async, Option<PublicHttpTarget>) through laravel::resolve, as PHP app(..) inside check, and adds the host comparison that the fetcher's TODO asks of this caller; update! on a `for mut` binding writes link_status from a &str into Option<String>, Option<i64> and laravel::now() into Option<Timestamp> (database model/write.rs FillValue impls) and sets updated_at as forceFill()->save() did; not from verified.md: .scope(fn) then .filter (as abroad_directory.rs:206), is_in(Vec<String>), client .headers([..]), configure_transport with connect_timeout, redirect Policy::none and resolve_to_addrs (as safe_remote_image_fetcher.rs), reqwest::Url, response.header, IndexMap index by &str; the Location is read from response.headers() (client response.rs:84, an http HeaderMap: get_all, HeaderValue::as_bytes), not from verified.md; a numeric IPv4 host passes the host check through target.ips; a bare --slug exits 2 where PHP matched no resource
+//   review:     5 fixed, 0 rejected

@@ -19,6 +19,10 @@ pub struct SyrianSite {
   // PORT NOTE: a stored JSON `null` reads as `Some(Value::Null)`, where the PHP `array` cast gave null: only SQL NULL
   // is `None` (database db/neutral/row.rs:725). `tags_array` tests both. A writer sets `None`, never
   // `Some(Value::Null)`: PHP stored SQL NULL for a null array.
+  // PORT NOTE: the model's own JSON prints `tags` through `eloquent::array`, which only fixes whole floats. A stored
+  // empty JSON object prints as `{}`, and a stored object with the keys 0 to n-1 in order prints as an object, where
+  // the `array` cast made both PHP arrays that printed as lists (`[]`, `["a"]`). `tags_array` and the two payloads
+  // still give a list. A writer stores a list, and PHP never printed the model itself.
   #[serde(serialize_with = "eloquent::array")]
   pub tags: Option<Value>,
   pub icon_url: Option<String>,
@@ -60,12 +64,19 @@ impl SyrianSite {
   /// Shape expected by `resources/js/Pages/Sites/types.ts` (`Website`).
   ///
   /// `{id: string, name: string, url: string, type: string, description: string, tags: list<string>, icon_url: string|null}`.
-  pub fn to_frontend_row(&self) -> Value {
-    // PORT NOTE: `strval` of a nested array was a warning that Laravel turned into an exception. Here it is the text
-    // `Array` (`php::value_to_string`). The validation rules store strings only.
-    let tags: Vec<String> = self.tags_array().into_iter().map(php::value_to_string).collect();
+  pub fn to_frontend_row(&self) -> laravel::Result<Value> {
+    // PORT NOTE: `strval` of a nested array was a warning that Laravel turned into an exception, which the `try` of
+    // ExternalDataController::sites catches to fall back to the external sheet. It is an `Err` here too. The
+    // validation rules store strings only.
+    let mut tags: Vec<String> = Vec::new();
+    for tag in self.tags_array() {
+      if tag.is_array() || tag.is_object() {
+        return Err(laravel::Error::msg("Array to string conversion"));
+      }
+      tags.push(php::value_to_string(tag));
+    }
 
-    json!({
+    Ok(json!({
       "id": self.slug,
       "name": self.name,
       "url": self.url,
@@ -73,7 +84,7 @@ impl SyrianSite {
       "description": self.description.clone().unwrap_or_default(),
       "tags": tags,
       "icon_url": self.icon_url,
-    })
+    }))
   }
 
   pub fn to_public_payload(&self) -> Value {
@@ -108,4 +119,5 @@ impl SyrianSite {
 //   source:     app/Models/SyrianSite.php (89 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      modeled on models/crossing.rs, which compiled; tags is Option<serde_json::Value> with eloquent::array, while civic_rules SiteInput has tags as Option<Vec<String>>, so `fills = SyrianSite` there needs a conversion (serde_json::to_value) or the caller names the columns; to_frontend_row and to_public_payload return a Value; forget_public_cache is async and returns laravel::Result; scope_active is a Condition and scope_ordered takes a Builder, as Crossing; sort_order is i64 on an unsigned integer column; is_active and sort_order are #[default] (database defaults true and 0); tags_array is a private helper with no PHP source; no factory in PHP.
+//   notes:      modeled on models/crossing.rs, which compiled; tags is Option<serde_json::Value> with eloquent::array, while civic_rules SiteInput has tags as Option<Vec<String>>, so `fills = SyrianSite` there needs a conversion (serde_json::to_value) or the caller names the columns; (the TODO for it is at services/civic/civic_rules.rs:445, where the attribute goes); to_public_payload returns a Value; to_frontend_row returns laravel::Result<Value> and is an Err on a list or map tag, as the PHP strval warning was, so the caller (ExternalDataController::sites) keeps its fall back to the external sheet; the model's own JSON prints a stored {} or {"0":"a"} tags object as an object where PHP printed a list (PORT NOTE), tags_array and both payloads give a list; forget_public_cache is async and returns laravel::Result; scope_active is a Condition and scope_ordered takes a Builder, as Crossing; sort_order is i64 on an unsigned integer column; is_active and sort_order are #[default] (database defaults true and 0); tags_array is a private helper with no PHP source; no factory in PHP.
+//   review:     3 fixed, 1 rejected

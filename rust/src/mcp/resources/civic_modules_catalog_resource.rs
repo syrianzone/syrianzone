@@ -9,7 +9,8 @@ use crate::support::facts;
 use crate::support::php::{JsonFlags, json_encode};
 
 // TODO(port): calls crate::mcp::server::Resource, not ported yet (wave 6, unit shared-mcp-server). The fields and the
-// type of `handle` are those of mcp.md A.3 and section 6.
+// type of `handle` are those of mcp.md A.3 and section 6. Not compiled: the coercion of the closure to the `fn` type
+// of `handle` (mcp.md gotcha 8), and that the future of `handle` is `Send` as `BoxFut` needs.
 pub fn resource() -> Resource {
   Resource {
     name: "civic-modules-catalog",
@@ -41,6 +42,8 @@ async fn handle(_args: Args, _context: AgentContext) -> laravel::Result<String> 
   let modules: Vec<Value> = match site_modules.get("modules") {
     Some(Value::Array(items)) => items.iter().map(module).collect(),
     Some(Value::Object(items)) => items.values().map(module).collect(),
+    // PORT NOTE: PHP `?? []` gives the empty list for a missing or null `modules` only. A string, number or bool was
+    // a TypeError of `array_map`. Here it is an empty catalogue. `modules` of `site-modules.json` is a list.
     _ => Vec::new(),
   };
 
@@ -73,4 +76,5 @@ fn first(module: &Value, keys: &[&str]) -> Value {
 //   source:     app/Mcp/Resources/CivicModulesCatalogResource.php (48 lines)
 //   confidence: medium
 //   todos:      1
-//   notes:      Resource (name, title, description, uri, mime_type, handle) is the planned struct of mcp.md A.3 in mcp/server.rs, which does not exist yet; the closure-to-fn coercion of `handle` is mcp.md gotcha 8, not compiled; facts::site and facts::site_modules are read from the ported file
+//   notes:      Resource (name, title, description, uri, mime_type, handle) is the planned struct of mcp.md A.3 in mcp/server.rs, which does not exist yet; the closure-to-fn coercion of `handle` is mcp.md gotcha 8, not compiled, nor is the Send bound of its future; facts::site and facts::site_modules are read from the ported file; a `modules` that is not a list or map gives an empty catalogue where PHP threw (PORT NOTE)
+//   review:     3 fixed, 0 rejected

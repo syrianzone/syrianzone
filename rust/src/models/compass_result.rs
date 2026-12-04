@@ -76,7 +76,7 @@ impl CompassResult {
       spectrum: self.spectrum.clone(),
       consistency: eloquent::float_value(&self.consistency),
       answered: self.answered,
-      created_at: self.created_at.as_ref().map(|created_at| php::to_iso8601_string(created_at)),
+      created_at: self.created_at.as_ref().map(php::to_iso8601_string),
       stats_consent: self.stats_consent,
     }
   }
@@ -99,3 +99,4 @@ fn keyed_map(value: &Value) -> Value {
 //   confidence: high
 //   todos:      0
 //   notes:      i64 key; user_id is hidden with #[serde(skip)]; top_score and consistency are nullable DECIMAL(5,4): Option<Decimal> with eloquent::float_opt, and eloquent::float_value in the payload; answers, scores and align are NOT NULL json: serde_json::Value with eloquent::array; answered and stats_consent have database defaults; to_payload returns the struct CompassResultPayload (camelCase keys by serde rename, PHP key order); createdAt is php::to_iso8601_string; the keyed maps print whole floats as integers (PORT NOTE); user reads the nullable user_id with filter = User::not_trashed() (models.md section 7, not verified.md); no factory in PHP.
+//   review:     1 fixed, 0 rejected

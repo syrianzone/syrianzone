@@ -3,10 +3,16 @@ import { Link } from '@inertiajs/react';
 import { Button } from "@/Components/ui/button";
 import { Badge } from "@/Components/ui/badge";
 import { Card, CardContent } from "@/Components/ui/card";
-import { Smartphone, Globe, MessageSquarePlus, Pencil, PencilLine, Settings } from "lucide-react";
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from "@/Components/ui/accordion";
+import { Smartphone, Globe, HelpCircle, MessageSquarePlus, Pencil, PencilLine, Settings } from "lucide-react";
 import { useCanAny, useCanModule } from '@/Lib/useCan';
 import { trackEvent } from '@/Lib/analyticsConsent';
-import type { GovApp } from '@/Domain/govapps/types';
+import type { GovApp, GovAppFaq } from '@/Domain/govapps/types';
 import type { SuggestionTargetOption } from '@/Domain/suggestions/types';
 import { DEFAULT_GOVAPP_ICON } from '@/Domain/govapps/media';
 import DirectoryEmptyState from '@/Components/directory/DirectoryEmptyState';
@@ -55,6 +61,7 @@ function IosIcon({ className }: { className?: string }) {
 
 interface GovAppsClientProps {
     initialData: GovApp[];
+    faqs?: (GovAppFaq & { id?: string })[];
 }
 
 function AppIcon({ app, className }: {
@@ -104,7 +111,7 @@ function DescriptionText({ description }: { description: string }) {
     );
 }
 
-export default function GovAppsClient({ initialData }: GovAppsClientProps) {
+export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientProps) {
     const directory = useDirectory<GovApp>({
         items: initialData,
         searchText: appSearchText,
@@ -302,6 +309,32 @@ export default function GovAppsClient({ initialData }: GovAppsClientProps) {
                             </Card>
                         ))}
                     </div>
+                )}
+
+                {faqs.length > 0 && (
+                    <section aria-labelledby="govapps-faq-heading" className="mt-10 space-y-4">
+                        <div className="flex items-center gap-2">
+                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                <HelpCircle className="h-4 w-4" aria-hidden="true" />
+                            </span>
+                            <h2 id="govapps-faq-heading" className="text-xl sm:text-2xl font-bold text-foreground">
+                                الأسئلة الشائعة حول التطبيقات الحكومية السورية
+                            </h2>
+                        </div>
+
+                        <Accordion type="single" defaultValue={faqs[0]?.id ?? 'faq-0'}>
+                            {faqs.map((item, idx) => (
+                                <AccordionItem key={item.id ?? `faq-${idx}`} value={item.id ?? `faq-${idx}`}>
+                                    <AccordionTrigger className="text-sm sm:text-base">
+                                        <span>{item.q}</span>
+                                    </AccordionTrigger>
+                                    <AccordionContent className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
+                                        <p className="text-foreground/90">{item.a}</p>
+                                    </AccordionContent>
+                                </AccordionItem>
+                            ))}
+                        </Accordion>
+                    </section>
                 )}
             </PageBody>
 

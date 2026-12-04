@@ -49,16 +49,17 @@ final class SyOfficialPreview implements PreviewResolver
 
             $id = (string) ($entity['id'] ?? '');
             $ministrySlug = $id !== '' ? ($ministrySlugs[$id] ?? null) : null;
-            $url = $ministrySlug !== null
-                ? $base.'/ministries/'.$ministrySlug
-                : $base.'/syofficial?q='.rawurlencode($name);
 
-            $items[] = [
+            $item = [
                 '@type' => 'ListItem',
                 'position' => count($items) + 1,
                 'name' => $name,
-                'url' => $url,
             ];
+            if ($ministrySlug !== null) {
+                $item['url'] = $base.'/ministries/'.$ministrySlug;
+            }
+
+            $items[] = $item;
         }
 
         return new Preview(

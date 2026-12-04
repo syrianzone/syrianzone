@@ -1,9 +1,15 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
-import { Archive, ArrowLeft, BookOpen, Download, ExternalLink, ShieldCheck, Sparkles } from 'lucide-react';
+import { Archive, ArrowLeft, BookOpen, Download, ExternalLink, HelpCircle, ShieldCheck, Sparkles } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { Card, CardContent } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from '@/Components/ui/accordion';
 import { MEDIA_BASE } from '@/Domain/govapps/media';
 import { trackEvent } from '@/Lib/analyticsConsent';
 import { SYID_FACTS, type SyidFacts } from '@/Domain/syid/facts';
@@ -263,6 +269,45 @@ export default function SyidLogoPage({ syid }: SyidLogoPageProps) {
                         ))}
                     </div>
                 </section>
+
+                {logo.faq && logo.faq.length > 0 && (
+                    <section aria-labelledby="logo-faq-heading" className="space-y-4">
+                        <div className="flex items-center gap-2">
+                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                <HelpCircle className="h-4 w-4" aria-hidden="true" />
+                            </span>
+                            <h2 id="logo-faq-heading" className="text-xl sm:text-2xl font-bold text-foreground">
+                                الأسئلة الشائعة حول شعار سوريا الجديد
+                            </h2>
+                        </div>
+
+                        <Accordion type="single" defaultValue={logo.faq[0]?.id}>
+                            {logo.faq.map((item) => (
+                                <AccordionItem key={item.id} value={item.id}>
+                                    <AccordionTrigger className="text-sm sm:text-base">
+                                        <span>{item.question_ar}</span>
+                                    </AccordionTrigger>
+                                    <AccordionContent className="text-xs sm:text-sm leading-relaxed text-muted-foreground space-y-2">
+                                        <p className="text-foreground/90">{item.answer_ar}</p>
+                                        {item.source_url && (
+                                            <p>
+                                                <a
+                                                    href={item.source_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2 hover:no-underline"
+                                                >
+                                                    <span>{item.source_label_ar}</span>
+                                                    <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                                </a>
+                                            </p>
+                                        )}
+                                    </AccordionContent>
+                                </AccordionItem>
+                            ))}
+                        </Accordion>
+                    </section>
+                )}
 
                 <section aria-labelledby="related-syid-heading" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <h2 id="related-syid-heading" className="sr-only">

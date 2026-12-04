@@ -24,6 +24,7 @@ export interface GovAppPublisher {
     name: string;
     image?: string | null;
     category_id?: string | null;
+    ministry_slug?: string | null;
 }
 
 export type GovAppAndroidSource =

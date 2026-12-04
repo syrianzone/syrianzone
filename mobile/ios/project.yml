@@ -62,7 +62,7 @@ targets:
         # From Config/*.xcconfig; empty hides sign-in (see Local.xcconfig.example).
         GoogleClientID: $(GOOGLE_IOS_CLIENT_ID)
         GoogleReversedClientID: $(GOOGLE_REVERSED_CLIENT_ID)
-        NSLocationWhenInUseUsageDescription: "لعرض أماكن مشوار القريبة منك ولحساب مواقيت الصلاة في موقعك. يُستخدم موقعك عند طلبك فقط ولا يُحفظ."
+        NSLocationWhenInUseUsageDescription: "لعرض الأماكن ومواقف النقل القريبة منك ولحساب مواقيت الصلاة في موقعك. يُستخدم موقعك عند طلبك فقط ولا يُحفظ."
 
     settings:
       base:

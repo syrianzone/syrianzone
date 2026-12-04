@@ -4,6 +4,7 @@ namespace App\Services\GovApps;
 
 use App\Models\GovApp;
 use App\Support\ArabicSearch;
+use App\Support\Facts;
 use App\Support\JsonMap;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -87,13 +88,14 @@ class GovAppPresenter
     /**
      * Full payload for the dedicated `/govapps/{id}` guide page.
      *
-     * @return array{id: string, name: string, name_en: string, description: ?string, icon: ?string, images: list<string>, links: array{official: ?string, android: ?string, apple: ?string}, publisher_name: ?string, has_rich_guide: bool, name_ar: ?string, description_ar: ?string, overview_ar: ?string, features: list<string>, requirements: list<string>, faqs: list<array{q: string, a: string}>, notice: array{tone: 'destructive'|'warning'|'info', title: string, body: string, expires_at: ?string}|null, verified_at: ?string, updated_at: ?string, publisher: array{id: string, name_ar: ?string, name: ?string, image: ?string, category_id: ?string}|null, store_identifiers: array{android_package: ?string, android_source: ?string, is_direct_apk: bool, apple_id: ?string, apple_source: ?string, official_host: ?string}}
+     * @return array{id: string, name: string, name_en: string, description: ?string, icon: ?string, images: list<string>, links: array{official: ?string, android: ?string, apple: ?string}, publisher_name: ?string, has_rich_guide: bool, name_ar: ?string, description_ar: ?string, overview_ar: ?string, features: list<string>, requirements: list<string>, faqs: list<array{q: string, a: string}>, notice: array{tone: 'destructive'|'warning'|'info', title: string, body: string, expires_at: ?string}|null, verified_at: ?string, updated_at: ?string, publisher: array{id: string, name_ar: ?string, name: ?string, image: ?string, category_id: ?string, ministry_slug: ?string}|null, store_identifiers: array{android_package: ?string, android_source: ?string, is_direct_apk: bool, apple_id: ?string, apple_source: ?string, official_host: ?string}}
      */
     public function publicDetail(GovApp $app): array
     {
         $app->loadMissing('officialEntity');
         $entity = $app->officialEntity;
         $links = is_array($app->links) ? $app->links : [];
+        $ministrySlug = $entity ? $this->ministrySlugForEntity((string) $entity->id) : null;
 
         return [
             ...$this->publicItem($app),
@@ -112,9 +114,33 @@ class GovAppPresenter
                 'name' => $entity->name,
                 'image' => $entity->image,
                 'category_id' => $entity->category_id === null ? null : (string) $entity->category_id,
+                'ministry_slug' => $ministrySlug,
             ] : null,
             'store_identifiers' => $this->extractStoreIdentifiers($links),
         ];
+    }
+
+    private function ministrySlugForEntity(string $entityId): ?string
+    {
+        if ($entityId === '') {
+            return null;
+        }
+
+        $matched = null;
+        foreach (Facts::ministries()['ministries'] as $ministry) {
+            if (($ministry['official_entity_id'] ?? null) !== $entityId) {
+                continue;
+            }
+            $slug = $ministry['slug'] ?? null;
+            if (! is_string($slug) || $slug === '') {
+                continue;
+            }
+            if ($matched === null || ($ministry['status'] ?? null) === 'current') {
+                $matched = $slug;
+            }
+        }
+
+        return $matched;
     }
 
     /**

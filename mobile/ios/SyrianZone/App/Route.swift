@@ -25,6 +25,7 @@ enum Route {
   case houseMember(HouseMemberFeature)
   case transit(TransitFeature)
   case transitCity(TransitCityFeature)
+  case transitRoute(TransitRouteFeature)
   case tierList(TierListFeature)
   case tierLeaderboard(LeaderboardFeature)
   case compass(CompassFeature)
@@ -115,7 +116,7 @@ extension Route.State {
     case .ministry: "ministries"
     case .governorate: "governorates"
     case .houseMember: "house"
-    case .transitCity: "transit"
+    case .transitCity, .transitRoute: "transit"
     case .tierLeaderboard: "tierlist"
     case .cv: "govtcvs"
     case .officialAccount: "syofficial"
@@ -171,7 +172,8 @@ extension Route.State {
     case .governorate(var state): state.loading.abandonInFlight(); route = .governorate(state)
     case .house(var state): state.loading.abandonInFlight(); route = .house(state)
     case .transit(var state): state.loading.abandonInFlight(); route = .transit(state)
-    case .transitCity(var state): state.loading.abandonInFlight(); route = .transitCity(state)
+    case .transitCity(var state): state.abandonInFlight(); route = .transitCity(state)
+    case .transitRoute(var state): state.abandonInFlight(); route = .transitRoute(state)
     case .tierList(var state): state.loading.abandonInFlight(); route = .tierList(state)
     case .tierLeaderboard(var state): state.loading.abandonInFlight(); route = .tierLeaderboard(state)
     case .cvs(var state): state.loading.abandonInFlight(); route = .cvs(state)

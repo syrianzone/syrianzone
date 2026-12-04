@@ -14,11 +14,14 @@ struct LocationClient: Sendable {
 
 enum LocationError: LocalizedError, Equatable {
   case denied
+  /// Only the approximate location is allowed, and it is coarser than asked.
+  case approximate
   case unavailable
 
   var errorDescription: String? {
     switch self {
     case .denied: "لم تسمح للتطبيق بمعرفة موقعك. يمكنك السماح بذلك من الإعدادات."
+    case .approximate: "يحتاج هذا البحث إلى موقعك الدقيق، والتطبيق يعرف موقعك التقريبي فقط. فعّل «الموقع الدقيق» للتطبيق من الإعدادات."
     case .unavailable: "تعذّر تحديد موقعك الآن. حاول مرة أخرى في مكان مفتوح."
     }
   }
@@ -38,6 +41,11 @@ extension LocationClient: DependencyKey {
             }
             if let location = update.location, location.horizontalAccuracy >= 0, location.horizontalAccuracy < accuracy {
               return location.coordinate
+            }
+            // An approximate fix never gets closer: say so now, not after
+            // the wait, whose advice would not help.
+            if update.accuracyLimited, update.location != nil {
+              throw LocationError.approximate
             }
           }
           throw LocationError.unavailable

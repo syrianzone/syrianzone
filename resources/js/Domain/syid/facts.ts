@@ -106,6 +106,7 @@ export interface SyidFacts {
         variants: readonly SyidLogoVariant[];
         symbolism: readonly SyidSourcedItem[];
         usage_rules: readonly SyidSourcedItem[];
+        faq?: readonly SyidFaqItem[];
     };
     flag: {
         emoji: string;

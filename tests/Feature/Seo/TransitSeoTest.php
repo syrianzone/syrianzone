@@ -47,13 +47,11 @@ test('transit city preview emits CollectionPage with ItemList JSON-LD listing on
                 '@type' => 'ListItem',
                 'position' => 1,
                 'name' => 'خط الجامعة',
-                'url' => 'https://syrian.zone/transit/city/aleppo?route=aleppo-a',
             ],
             [
                 '@type' => 'ListItem',
                 'position' => 2,
                 'name' => 'خط الحمدانية',
-                'url' => 'https://syrian.zone/transit/city/aleppo?route=aleppo-b',
             ],
         ])
         ->and($breadcrumbs['itemListElement'][1])->toBe([

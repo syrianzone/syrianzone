@@ -304,4 +304,20 @@ struct HomeFeatureTests {
     #expect(store.state.showsWeather == false)
     #expect(sent.value == [HomeAccountSettings(showWeather: false)])
   }
+
+  // MARK: - Search entry
+
+  @Test
+  func theSearchEntryOpensAFieldReadyToType() async throws {
+    var state = AppFeature.State()
+    try state.search.path.append(#require(Route.State(url: URL(string: "https://syrian.zone/crossings")!)))
+    let store = TestStore(initialState: state) { AppFeature() }
+    store.exhaustivity = .off
+
+    await store.send(.home(.searchTapped))
+
+    #expect(store.state.selectedTab == .search)
+    #expect(store.state.search.path.isEmpty)
+    #expect(store.state.search.isSearching)
+  }
 }

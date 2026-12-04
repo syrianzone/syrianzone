@@ -195,7 +195,12 @@ struct AppFeature: Sendable {
         return .none
 
       case .home(.searchTapped):
+        // The entry on Home opens a search field ready to type, as the
+        // website's palette does, not the screen a past result pushed.
         state.selectedTab = .search
+        state.search.path = StackState()
+        state.search.detail = nil
+        state.search.isSearching = true
         return .none
 
       case .binding, .home, .sections, .search, .sectionTabs, .web:

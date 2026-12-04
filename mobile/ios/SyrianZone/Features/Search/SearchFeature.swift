@@ -25,6 +25,8 @@ struct SearchFeature: Sendable {
     var detail: RouteDetail.State?
     var path = StackState<Route.State>()
     var query = ""
+    /// The search field is active, with the keyboard up.
+    var isSearching = false
     var results: SearchResults?
     var loading: LoadingState = .idle
 
@@ -160,7 +162,7 @@ struct SearchView: View {
       }
       .readableWidth()
       .overlay { overlay }
-      .searchable(text: $store.query, prompt: "ابحث في المساحة السورية")
+      .searchable(text: $store.query, isPresented: $store.isSearching, prompt: "ابحث في المساحة السورية")
       .navigationTitle("البحث")
     }
   }

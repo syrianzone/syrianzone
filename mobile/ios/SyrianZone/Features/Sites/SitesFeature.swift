@@ -287,6 +287,9 @@ struct SiteIcon: View {
 
   var body: some View {
     RemoteImage(url: SiteRules.iconURL(iconUrl: site.iconUrl, url: site.url), size: size * 0.64, cornerRadius: 4, systemImage: "globe")
+      // Light greys for the placeholder globe, which dark mode would draw
+      // near white on the white tile.
+      .environment(\.colorScheme, .light)
       .frame(width: size, height: size)
       .background(.white, in: RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
       .overlay {

@@ -305,8 +305,12 @@ extension Solitaire {
 
     mutating func undo() {
       guard let previous = history.popLast() else { return }
+      // A step is one move, except `finish`, which counts each card it sent
+      // up. Only a finish sends up more than one card, so the cards it took
+      // back are the moves to take back. The website takes back one move.
+      let sent = deal.foundations.joined().count - previous.foundations.joined().count
       deal = previous
-      moves = max(0, moves - 1)
+      moves = max(0, moves - max(1, sent))
       selection = nil
       hint = nil
     }

@@ -247,6 +247,16 @@ struct SolitaireEngineTests {
   }
 
   @Test
+  func undoingAFinishTakesBackEveryMoveItCounted() {
+    var game = Solitaire.Game(deal: Self.board(PlayingCard.Suit.allCases.map { [Self.card(1, $0)] }))
+    game.finish()
+    #expect(game.moves == 4)
+    game.undo()
+    #expect(game.moves == 0)
+    #expect(game.deal.foundations.allSatisfy(\.isEmpty))
+  }
+
+  @Test
   func finishingIsOfferedOnlyWhenItWouldSendACardUp() {
     // The Ace of hearts can go up, but the black foundations are not level,
     // so it is not sent up for the player.

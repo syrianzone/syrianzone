@@ -64,4 +64,47 @@ struct GovAppsFeatureTests {
       $0.apps = apps
     }
   }
+
+  @MainActor
+  @Test
+  func aWithdrawnAppReplacesItsSavedGuide() async throws {
+    let page = GovAppPage(
+      app: GovAppDetail(
+        id: "civic",
+        name: "تطبيق الشؤون المدنية",
+        nameEn: "Civil Affairs",
+        images: [],
+        links: .init(android: "https://play.google.com/store/apps/details?id=x"),
+        hasRichGuide: true,
+        features: [],
+        requirements: [],
+        faqs: [],
+        storeIdentifiers: .init(isDirectApk: false)
+      ),
+      related: []
+    )
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let saved = try LockIsolated(JSONEncoder().encode(page))
+    let store = TestStore(initialState: GovAppDetailFeature.State(id: "civic")) { GovAppDetailFeature() } withDependencies: {
+      $0.date.now = now
+      // A copy two days old: the screen shows it, then asks the server again.
+      $0.responseCache = ResponseCache(
+        load: { _ in ResponseCache.Entry(data: saved.value, savedAt: now.addingTimeInterval(-2 * 24 * 60 * 60)) },
+        save: { _, data, _ in saved.setValue(data) },
+        removeAll: {},
+        size: { 0 }
+      )
+      // The server answers 404.
+      $0.govAppsClient.page = { _ in nil }
+    }
+    await store.send(.task) { $0.loading = .loading }
+    await store.receive(\.loaded) {
+      $0.loading = .idle
+      $0.page = page
+      $0.name = page.app.name
+    }
+    await store.receive(\.loaded) { $0.page = nil }
+    // The next visit, also offline, reads the withdrawal and not the old guide.
+    #expect(saved.value == Data("null".utf8))
+  }
 }

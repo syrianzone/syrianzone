@@ -36,7 +36,8 @@ struct GovAppDetailFeature: Sendable {
   enum Action {
     case task
     case retryTapped
-    case loaded(GovAppPage)
+    /// Nil: the app is withdrawn.
+    case loaded(GovAppPage?)
     case failed
   }
 
@@ -55,7 +56,9 @@ struct GovAppDetailFeature: Sendable {
       case .loaded(let page):
         state.loading = .idle
         state.page = page
-        state.name = page.app.name
+        if let page {
+          state.name = page.app.name
+        }
         return .none
 
       case .failed:
@@ -83,7 +86,7 @@ struct GovAppDetailView: View {
   let store: StoreOf<GovAppDetailFeature>
 
   var body: some View {
-    LoadingContainer(state: store.loading, isEmpty: store.page == nil) {
+    LoadingContainer(state: store.loading, isEmpty: store.page == nil, emptyTitle: "الصفحة غير موجودة") {
       store.send(.retryTapped)
     } content: {
       if let page = store.page {

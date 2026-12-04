@@ -11,7 +11,9 @@ struct GovAppPage: Codable, Equatable, Sendable {
 
 @DependencyClient
 struct GovAppsClient: Sendable {
-  var page: @Sendable (_ id: String) async throws -> GovAppPage
+  /// Nil when the app is withdrawn (404). The cache then keeps nil in place
+  /// of the old guide, so its download links do not stay on screen.
+  var page: @Sendable (_ id: String) async throws -> GovAppPage?
 }
 
 extension DependencyValues {
@@ -24,7 +26,11 @@ extension DependencyValues {
 extension GovAppsClient: DependencyKey {
   static let liveValue = GovAppsClient(
     page: { id in
-      let page = try await Client.site.v1_govapps_show(path: .init(id: id)).ok.body.json
+      let output = try await Client.site.v1_govapps_show(path: .init(id: id))
+      if case .notFound = output {
+        return nil
+      }
+      let page = try output.ok.body.json
       return try GovAppPage(app: page.data, related: page.meta.related.converted())
     }
   )

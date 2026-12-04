@@ -42,17 +42,15 @@ struct TrixView: View {
           HStack(spacing: 16) {
             table
             VStack(spacing: 12) {
-              scores
-              status
-              Spacer(minLength: 0)
+              header
+                .frame(maxHeight: .infinity, alignment: .top)
               actions
             }
             .frame(width: min(300, proxy.size.width * 0.34))
           }
         } else {
           VStack(spacing: 8) {
-            scores
-            status
+            header
             table
             actions
           }
@@ -106,6 +104,16 @@ struct TrixView: View {
     }
   }
 
+  /// The scores and the contract. At the largest text sizes they scroll,
+  /// so the table keeps its room.
+  private var header: some View {
+    VStack(spacing: 8) {
+      scores
+      status
+    }
+    .scrollsWhenTall()
+  }
+
   private var scores: some View {
     let game = store.table?.game
     var items = (game?.standings.totals ?? [0, 0, 0, 0]).enumerated().map {
@@ -116,7 +124,7 @@ struct TrixView: View {
   }
 
   /// The contract and its king. The line keeps its height between deals,
-  /// so the table does not move.
+  /// so the table does not move. It wraps at large text sizes.
   private var status: some View {
     Group {
       if let game = store.table?.game, !game.isComplete {
@@ -133,7 +141,7 @@ struct TrixView: View {
     }
     .font(.caption.weight(.bold))
     .foregroundStyle(.secondary)
-    .lineLimit(1)
+    .multilineTextAlignment(.center)
   }
 
   @ViewBuilder

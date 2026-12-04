@@ -149,6 +149,16 @@ struct RoznamaDatesTests {
     #expect(PrayerSchedule.countdown(from: now, to: now.addingTimeInterval(5)) == "00:00:05")
   }
 
+  /// The web's `weatherDescriptionAr` and its test: a description the
+  /// table lacks shows in the server's English. It does not disappear.
+  @Test
+  func describesTheWeatherInArabicElseInTheServersWords() {
+    let labels = RoznamaData.WeatherLabels(codes: [:], descriptions: ["clear sky": "سماء صافية"])
+    #expect(labels.text(for: " Clear sky ") == "سماء صافية")
+    #expect(labels.text(for: "light snow") == "light snow")
+    #expect(labels.text(for: " ") == nil)
+  }
+
   @Test
   func countsDaysInArabic() {
     #expect(RoznamaText.days(1) == "يوم واحد")

@@ -164,8 +164,9 @@ private struct BoardWeatherView: View {
         .legibleTint()
       VStack(alignment: .leading, spacing: 0) {
         Text("\(weather.temp)°").font(.system(.title, design: .rounded).weight(.semibold))
-        // The server describes the sky in English; shown when the app has the Arabic for it.
-        if let description = RoznamaData.shared.weather.descriptions[weather.description.lowercased()] {
+        // The server describes the sky in English. The website shows the
+        // Arabic when it has it, else the English.
+        if let description = RoznamaData.shared.weather.text(for: weather.description) {
           Text(description)
             .font(.caption)
             .foregroundStyle(.secondary)

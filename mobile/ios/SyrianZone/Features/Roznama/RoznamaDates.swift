@@ -37,6 +37,13 @@ struct RoznamaData: Decodable, Sendable {
     let codes: [String: String]
     /// Lowercased English description → Arabic.
     let descriptions: [String: String]
+
+    /// The Arabic for the server's English description, else the English
+    /// itself, as the web's `weatherDescriptionAr` shows it. Nil when empty.
+    func text(for description: String) -> String? {
+      let trimmed = description.trimmingCharacters(in: .whitespaces)
+      return descriptions[trimmed.lowercased()] ?? (trimmed.isEmpty ? nil : trimmed)
+    }
   }
 
   /// Year → holiday id → the announced dates: the web's reviewed table.

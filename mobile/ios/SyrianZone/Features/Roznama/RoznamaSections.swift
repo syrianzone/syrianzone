@@ -99,8 +99,7 @@ private struct WeatherRow: View {
         VStack(alignment: .leading, spacing: 2) {
           Text("الطقس في \(place)").font(.caption).foregroundStyle(.secondary)
           Text("\(weather.temp)°C").font(.title2.weight(.semibold))
-          let key = weather.description.trimmingCharacters(in: .whitespaces).lowercased()
-          if let description = labels.descriptions[key] ?? weather.description.nonEmptyArabic {
+          if let description = labels.text(for: weather.description) {
             Text(description).font(.subheadline).foregroundStyle(.secondary)
           }
         }
@@ -154,13 +153,6 @@ private struct WeatherImage: View {
     case "cloud.bolt.rain.fill": .purple
     default: .gray
     }
-  }
-}
-
-extension String {
-  /// The text when it's Arabic; nil for an untranslated English description.
-  fileprivate var nonEmptyArabic: String? {
-    contains { ("\u{0600}"..."\u{06FF}").contains($0) } ? self : nil
   }
 }
 

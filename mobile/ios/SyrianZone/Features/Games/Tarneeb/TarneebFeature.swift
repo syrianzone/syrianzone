@@ -59,12 +59,13 @@ struct TarneebFeature: Sendable {
 
   var body: some ReducerOf<Self> {
     Reduce<State, Action> { state, action in
+      let before = state.table
       // Another open copy of this screen (the Home stack and the Sections
       // stack can each hold one) may have played on since this one looked.
       takeSaved(&state)
       switch action {
       case .task:
-        break
+        return .merge(computerTurn(state), whileShown)
 
       case .computerTurn:
         change(&state) { try $0.playComputer() }
@@ -101,7 +102,19 @@ struct TarneebFeature: Sendable {
       case .newGameTapped:
         deal(&state)
       }
-      return computerTurn(state)
+      // Only a move starts the computer's wait again. A tap that changes
+      // nothing leaves the wait running, so taps cannot hold it back.
+      return state.table == before ? .none : computerTurn(state)
+    }
+  }
+
+  /// Runs while the screen shows, as solitaire's clock does. SwiftUI ends it
+  /// when the screen hides or closes, and the computer's turns stop with it,
+  /// so a hidden copy of the screen never plays the saved match.
+  private var whileShown: Effect<Action> {
+    .run { _ in
+      for await _ in AsyncStream<Never>.never {}
+      Task.cancel(id: CancelID.computer)
     }
   }
 

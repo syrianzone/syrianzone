@@ -58,7 +58,7 @@ struct CardGameFeatureTests {
     let clock = TestClock()
     let store = tarneeb(clock)
 
-    await store.send(.task)
+    let screen = await store.send(.task)
     #expect(store.state.table == dealt)
     for seat in 1...3 {
       #expect(store.state.table?.round.turn == seat)
@@ -68,6 +68,50 @@ struct CardGameFeatureTests {
     #expect(store.state.table?.round.auction.calls.count == 3)
     #expect(store.state.table?.round.turn == Tarneeb.human)
     #expect(store.state.saved == store.state.table)
+    await screen.cancel()
+  }
+
+  @Test
+  func aHiddenTarneebScreenPlaysNoComputerTurn() async {
+    let dealt = Self.tarneebTable(seed: 7)
+    Shared(.tarneebTable).withLock { $0 = dealt }
+    let clock = TestClock()
+    let store = tarneeb(clock)
+    let screen = await store.send(.task)
+
+    // A move starts the next seat's wait outside the screen's task. The
+    // screen then hides (another tab shows): the wait ends with it.
+    await store.send(.computerTurn)
+    await screen.cancel()
+    await clock.advance(by: TarneebFeature.thinking)
+    await store.skipReceivedActions(strict: false)
+    #expect(store.state.saved?.round.auction.calls.count == 1)
+
+    // Shown again, the screen goes on with the computer's turns.
+    let again = await store.send(.task)
+    await clock.advance(by: TarneebFeature.thinking)
+    await store.receive(\.computerTurn)
+    #expect(store.state.saved?.round.auction.calls.count == 2)
+    await again.cancel()
+  }
+
+  @Test
+  func aTarneebTapThatChangesNothingLeavesTheComputersWaitRunning() async throws {
+    let dealt = Self.tarneebTable(seed: 7)
+    let card = try #require(dealt.round.hands[Tarneeb.human].first)
+    Shared(.tarneebTable).withLock { $0 = dealt }
+    let clock = TestClock()
+    let store = tarneeb(clock)
+    let screen = await store.send(.task)
+
+    // The seat on the left bids 750 ms after the screen showed, not 750 ms
+    // after the player's last tap on a card that cannot go.
+    await clock.advance(by: .milliseconds(500))
+    await store.send(.cardTapped(card))
+    await clock.advance(by: .milliseconds(250))
+    await store.receive(\.computerTurn)
+    #expect(store.state.table?.round.auction.calls.count == 1)
+    await screen.cancel()
   }
 
   @Test

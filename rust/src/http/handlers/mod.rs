@@ -3,6 +3,7 @@ pub mod api;
 pub mod contributor;
 pub mod controller;
 pub mod home;
+pub mod place;
 pub mod place_hub;
 pub mod poll;
 pub mod prayer;

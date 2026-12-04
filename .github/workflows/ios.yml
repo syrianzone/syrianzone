@@ -48,10 +48,12 @@ jobs:
 
   # One job per phone: a new simulator takes about 8 minutes to boot, and two
   # on one runner leave no memory for the build. A PR runs both phones.
+  # Every link in screenshot-links.txt is opened, and each ported section adds
+  # some: a PR in December 2026 took 45 minutes on the iPhone Duo.
   build:
     name: ${{ matrix.device }}
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

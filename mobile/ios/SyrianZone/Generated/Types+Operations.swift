@@ -17415,6 +17415,8 @@ internal enum Operations {
                                 internal var image: Swift.String?
                                 /// - Remark: Generated from `#/paths/v1/govapps/{id}/GET/responses/200/content/json/data/publisher/category_id`.
                                 internal var categoryId: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govapps/{id}/GET/responses/200/content/json/data/publisher/ministry_slug`.
+                                internal var ministrySlug: Swift.String?
                                 /// Creates a new `PublisherPayload`.
                                 ///
                                 /// - Parameters:
@@ -17423,18 +17425,21 @@ internal enum Operations {
                                 ///   - name:
                                 ///   - image:
                                 ///   - categoryId:
+                                ///   - ministrySlug:
                                 internal init(
                                     id: Swift.String,
                                     nameAr: Swift.String? = nil,
                                     name: Swift.String? = nil,
                                     image: Swift.String? = nil,
-                                    categoryId: Swift.String? = nil
+                                    categoryId: Swift.String? = nil,
+                                    ministrySlug: Swift.String? = nil
                                 ) {
                                     self.id = id
                                     self.nameAr = nameAr
                                     self.name = name
                                     self.image = image
                                     self.categoryId = categoryId
+                                    self.ministrySlug = ministrySlug
                                 }
                                 internal enum CodingKeys: String, CodingKey {
                                     case id
@@ -17442,6 +17447,7 @@ internal enum Operations {
                                     case name
                                     case image
                                     case categoryId = "category_id"
+                                    case ministrySlug = "ministry_slug"
                                 }
                             }
                             /// - Remark: Generated from `#/paths/v1/govapps/{id}/GET/responses/200/content/json/data/publisher`.

@@ -126,7 +126,7 @@ final class WasfatnaRedirectGenerator
         }
 
         if ($normalizedPath === '/login') {
-            return ['status' => 301, 'location' => self::TARGET_HOST.'/login'];
+            return ['status' => 301, 'location' => self::TARGET_HOST.'/auth/google'];
         }
 
         return ['status' => 301, 'location' => self::TARGET_HOST.'/recipes'];

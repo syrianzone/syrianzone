@@ -62,7 +62,7 @@ food.syrian.zone {
 		redir /my/lists* https://syrian.zone/dashboard?tab=saved 301
 		redir /my/meal-plans* https://syrian.zone/dashboard?tab=saved 301
 		redir /settings* https://syrian.zone/dashboard?tab=account 301
-		redir /login https://syrian.zone/login 301
+		redir /login https://syrian.zone/auth/google 301
 
 		redir /users/* https://syrian.zone/recipes 301
 		redir /* https://syrian.zone/recipes 301

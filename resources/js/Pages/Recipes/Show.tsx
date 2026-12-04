@@ -140,10 +140,10 @@ export default function RecipeShow({
                 </Button>
               ) : (
                 <Button asChild size="sm" variant="default" className="gap-1.5">
-                  <Link href="/login">
+                  <a href="/auth/google">
                     <BookmarkPlus className="h-4 w-4" aria-hidden="true" />
                     سجّل لحفظ الوصفة
-                  </Link>
+                  </a>
                 </Button>
               )}
 

@@ -561,7 +561,7 @@ it('resolves every legacy food.syrian.zone path in a single 301 hop', function (
         ['/my/lists', null, 'https://syrian.zone/dashboard?tab=saved'],
         ['/my/meal-plans/5', null, 'https://syrian.zone/dashboard?tab=saved'],
         ['/settings/profile', null, 'https://syrian.zone/dashboard?tab=account'],
-        ['/login', null, 'https://syrian.zone/login'],
+        ['/login', null, 'https://syrian.zone/auth/google'],
         ['/users/999', null, 'https://syrian.zone/recipes'],
     ];
 

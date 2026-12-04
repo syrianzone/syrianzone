@@ -702,6 +702,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/auth/google/callback` |  | AuthController@handleProviderCallback |  |
 | GET | `/auth/google` | `login` | AuthController@redirectToProvider |  |
 | GET | `/board` |  | BoardController@renderIndex |  |
+| GET | `/changelog` |  | closure |  |
 | GET | `/compass/s/{shareId}` |  | CompassController@shared |  |
 | GET | `/compass/stats` |  | CompassController@stats |  |
 | GET | `/compass` |  | CompassController@index |  |

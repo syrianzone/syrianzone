@@ -262,6 +262,9 @@ Route::get('/wild/{slug}', [\App\Http\Controllers\WildlifeController::class, 'sh
 Route::get('/governorates', [\App\Http\Controllers\GovernorateController::class, 'index']);
 Route::get('/governorates/{id}', [\App\Http\Controllers\GovernorateController::class, 'show'])->where('id', '[a-z0-9-]+');
 Route::get('/about', [AboutController::class, 'index']);
+Route::get('/changelog', function () {
+    return Inertia::render('Changelog');
+});
 Route::get('/stats', function () {
     return Inertia::render('Stats');
 });

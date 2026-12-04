@@ -429,6 +429,8 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                 <div className="mt-12 text-center text-xs text-muted-foreground">
                     <Separator className="my-6" />
                     <div className="flex justify-center gap-6">
+                        <Link href="/changelog" className="hover:text-primary transition-colors">سجلّ التحديثات</Link>
+                        <span>•</span>
                         <Link href="/privacy" className="hover:text-primary transition-colors">سياسة الخصوصية</Link>
                         <span>•</span>
                         <Link href="/terms" className="hover:text-primary transition-colors">الشروط والأحكام</Link>

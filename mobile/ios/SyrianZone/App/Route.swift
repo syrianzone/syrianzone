@@ -58,6 +58,7 @@ enum Route {
   case currency(CurrencyFeature)
   case document(DocumentFeature)
   case board(BoardFeature)
+  case syId(SyIdFeature)
 }
 
 extension Route.State: Equatable {}
@@ -93,6 +94,7 @@ extension Route.State {
     case .justice: "justice"
     case .currency: "currency"
     case .board: "board"
+    case .syId(let state): state.page == .identity ? "syid" : nil
     default: nil
     }
   }
@@ -118,6 +120,7 @@ extension Route.State {
     case .contributor: "contributors"
     case .cvMovements: "govtcvs"
     case .prayer, .ramadan: "muslim"
+    case .syId(let state): state.page == .identity ? nil : "syid"
     default: nil
     }
   }
@@ -206,7 +209,7 @@ extension Route.State {
     case .contributor(var state): state.loading.abandonInFlight(); route = .contributor(state)
     case .cvMovements(var state): state.loading.abandonInFlight(); route = .cvMovements(state)
     case .atlas(var state): state.loading.abandonInFlight(); route = .atlas(state)
-    case .fakeNews, .priorities, .justice, .currency:
+    case .fakeNews, .priorities, .justice, .currency, .syId:
       // Their only request (refreshed content) is asked again when they appear.
       break
     case .houseMember, .officialAccount, .document:

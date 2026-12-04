@@ -239,7 +239,8 @@ private struct PrayerRow: View {
 
 extension PrayerMoment {
   /// The website's icon for each moment (`PrayerIcon`), as an SF Symbol.
-  fileprivate var systemImage: String {
+  /// The Roznama shows it too.
+  var systemImage: String {
     switch key {
     case "Fajr": "moon.stars"
     case "Sunrise": "sunrise"

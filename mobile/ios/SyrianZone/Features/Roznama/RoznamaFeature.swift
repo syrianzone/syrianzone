@@ -1,11 +1,12 @@
 import ComposableArchitecture
 import SwiftUI
 
-/// الروزنامة — the Syrian day at a glance (the web's /roznama): the Gregorian
+/// الروزنامة, the Syrian day at a glance (the web's /roznama): the Gregorian
 /// date in Levantine month names and the Hijri date, prayer times with the
 /// next prayer, the weather, Ramadan and the next official holiday, the
-/// year's holidays and today's events. Holidays and Ramadan are bundled, so
-/// they show offline; the rest is three small requests per governorate.
+/// year's holidays and today's events. Holidays and Ramadan are bundled or
+/// computed, so they show offline. The rest is three small requests per
+/// governorate.
 @Reducer
 struct RoznamaFeature: Sendable {
   // MARK: - Dependencies
@@ -33,6 +34,14 @@ struct RoznamaFeature: Sendable {
     var events: TodayEvents?
     var eventsLoading: LoadingState = .idle
     var allGovernorateEvents = false
+
+    /// The events from `now`'s day on, by date and time.
+    func upcomingEvents(on now: Date) -> [TodayEvent] {
+      let today = SyriaCalendar.isoDay(now)
+      return (events?.events ?? [])
+        .filter { $0.eventDate >= today }
+        .sorted { ($0.eventDate, $0.eventTime ?? "") < ($1.eventDate, $1.eventTime ?? "") }
+    }
   }
 
   // MARK: - Action
@@ -205,12 +214,16 @@ struct RoznamaView: View {
     // countdown; the seconds tick inside their own text views.
     TimelineView(.everyMinute) { context in
       let now = context.date
+      // The web's order: Ramadan, the day, the next occasion, the prayer
+      // times, the holidays, the events and the decree's notes.
       List {
+        RoznamaRamadanSection(now: now)
         RoznamaTodaySection(store: store, now: now)
+        RoznamaNextSection(store: store, now: now)
         RoznamaPrayerSection(store: store, now: now)
-        RoznamaSeasonSection(now: now)
         RoznamaHolidaysSection(store: store, now: now)
         RoznamaEventsSection(store: store, now: now)
+        RoznamaDecreeSection()
       }
       .onChange(of: SyriaCalendar.isoDay(now)) { store.send(.dayCheck) }
     }

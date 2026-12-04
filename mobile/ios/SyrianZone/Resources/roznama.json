@@ -75,702 +75,6 @@
      "day": 2
     }
    ]
-  },
-  "2028": {
-   "eid-fitr": [
-    {
-     "month": 2,
-     "day": 26
-    }
-   ],
-   "eid-adha": [
-    {
-     "month": 5,
-     "day": 5
-    }
-   ],
-   "hijri-new-year": [
-    {
-     "month": 5,
-     "day": 25
-    }
-   ],
-   "mawlid": [
-    {
-     "month": 8,
-     "day": 3
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 4,
-     "day": 16
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 4,
-     "day": 16
-    }
-   ]
-  },
-  "2029": {
-   "eid-fitr": [
-    {
-     "month": 2,
-     "day": 14
-    }
-   ],
-   "eid-adha": [
-    {
-     "month": 4,
-     "day": 24
-    }
-   ],
-   "hijri-new-year": [
-    {
-     "month": 5,
-     "day": 14
-    }
-   ],
-   "mawlid": [
-    {
-     "month": 7,
-     "day": 24
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 4,
-     "day": 1
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 4,
-     "day": 8
-    }
-   ]
-  },
-  "2030": {
-   "eid-fitr": [
-    {
-     "month": 2,
-     "day": 4
-    }
-   ],
-   "eid-adha": [
-    {
-     "month": 4,
-     "day": 13
-    }
-   ],
-   "hijri-new-year": [
-    {
-     "month": 5,
-     "day": 4
-    }
-   ],
-   "mawlid": [
-    {
-     "month": 7,
-     "day": 13
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 4,
-     "day": 21
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 4,
-     "day": 28
-    }
-   ]
-  },
-  "2031": {
-   "eid-fitr": [
-    {
-     "month": 1,
-     "day": 24
-    }
-   ],
-   "eid-adha": [
-    {
-     "month": 4,
-     "day": 2
-    }
-   ],
-   "hijri-new-year": [
-    {
-     "month": 4,
-     "day": 23
-    }
-   ],
-   "mawlid": [
-    {
-     "month": 7,
-     "day": 2
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 4,
-     "day": 13
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 4,
-     "day": 13
-    }
-   ]
-  },
-  "2032": {
-   "eid-fitr": [
-    {
-     "month": 1,
-     "day": 14
-    }
-   ],
-   "eid-adha": [
-    {
-     "month": 3,
-     "day": 22
-    }
-   ],
-   "hijri-new-year": [
-    {
-     "month": 4,
-     "day": 11
-    }
-   ],
-   "mawlid": [
-    {
-     "month": 6,
-     "day": 20
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 3,
-     "day": 28
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 5,
-     "day": 2
-    }
-   ]
-  },
-  "2033": {
-   "eid-fitr": [
-    {
-     "month": 1,
-     "day": 3
-    },
-    {
-     "month": 12,
-     "day": 23
-    }
-   ],
-   "eid-adha": [
-    {
-     "month": 3,
-     "day": 12
-    }
-   ],
-   "hijri-new-year": [
-    {
-     "month": 4,
-     "day": 1
-    }
-   ],
-   "mawlid": [
-    {
-     "month": 6,
-     "day": 10
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 4,
-     "day": 17
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 4,
-     "day": 24
-    }
-   ]
-  },
-  "2034": {
-   "eid-adha": [
-    {
-     "month": 3,
-     "day": 1
-    }
-   ],
-   "hijri-new-year": [
-    {
-     "month": 3,
-     "day": 22
-    }
-   ],
-   "mawlid": [
-    {
-     "month": 5,
-     "day": 30
-    }
-   ],
-   "eid-fitr": [
-    {
-     "month": 12,
-     "day": 12
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 4,
-     "day": 9
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 4,
-     "day": 9
-    }
-   ]
-  },
-  "2035": {
-   "eid-adha": [
-    {
-     "month": 2,
-     "day": 19
-    }
-   ],
-   "hijri-new-year": [
-    {
-     "month": 3,
-     "day": 11
-    }
-   ],
-   "mawlid": [
-    {
-     "month": 5,
-     "day": 20
-    }
-   ],
-   "eid-fitr": [
-    {
-     "month": 12,
-     "day": 1
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 3,
-     "day": 25
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 4,
-     "day": 29
-    }
-   ]
-  },
-  "2036": {
-   "eid-adha": [
-    {
-     "month": 2,
-     "day": 8
-    }
-   ],
-   "hijri-new-year": [
-    {
-     "month": 2,
-     "day": 29
-    }
-   ],
-   "mawlid": [
-    {
-     "month": 5,
-     "day": 9
-    }
-   ],
-   "eid-fitr": [
-    {
-     "month": 11,
-     "day": 19
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 4,
-     "day": 13
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 4,
-     "day": 20
-    }
-   ]
-  },
-  "2037": {
-   "eid-adha": [
-    {
-     "month": 1,
-     "day": 27
-    }
-   ],
-   "hijri-new-year": [
-    {
-     "month": 2,
-     "day": 17
-    }
-   ],
-   "mawlid": [
-    {
-     "month": 4,
-     "day": 28
-    }
-   ],
-   "eid-fitr": [
-    {
-     "month": 11,
-     "day": 9
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 4,
-     "day": 5
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 4,
-     "day": 5
-    }
-   ]
-  },
-  "2038": {
-   "eid-adha": [
-    {
-     "month": 1,
-     "day": 16
-    }
-   ],
-   "hijri-new-year": [
-    {
-     "month": 2,
-     "day": 6
-    }
-   ],
-   "mawlid": [
-    {
-     "month": 4,
-     "day": 17
-    }
-   ],
-   "eid-fitr": [
-    {
-     "month": 10,
-     "day": 29
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 4,
-     "day": 25
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 4,
-     "day": 25
-    }
-   ]
-  },
-  "2039": {
-   "eid-adha": [
-    {
-     "month": 1,
-     "day": 5
-    },
-    {
-     "month": 12,
-     "day": 26
-    }
-   ],
-   "hijri-new-year": [
-    {
-     "month": 1,
-     "day": 26
-    }
-   ],
-   "mawlid": [
-    {
-     "month": 4,
-     "day": 6
-    }
-   ],
-   "eid-fitr": [
-    {
-     "month": 10,
-     "day": 19
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 4,
-     "day": 10
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 4,
-     "day": 17
-    }
-   ]
-  },
-  "2040": {
-   "hijri-new-year": [
-    {
-     "month": 1,
-     "day": 15
-    }
-   ],
-   "mawlid": [
-    {
-     "month": 3,
-     "day": 25
-    }
-   ],
-   "eid-fitr": [
-    {
-     "month": 10,
-     "day": 7
-    }
-   ],
-   "eid-adha": [
-    {
-     "month": 12,
-     "day": 15
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 4,
-     "day": 1
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 5,
-     "day": 6
-    }
-   ]
-  },
-  "2041": {
-   "hijri-new-year": [
-    {
-     "month": 1,
-     "day": 4
-    },
-    {
-     "month": 12,
-     "day": 25
-    }
-   ],
-   "mawlid": [
-    {
-     "month": 3,
-     "day": 15
-    }
-   ],
-   "eid-fitr": [
-    {
-     "month": 9,
-     "day": 27
-    }
-   ],
-   "eid-adha": [
-    {
-     "month": 12,
-     "day": 4
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 4,
-     "day": 21
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 4,
-     "day": 21
-    }
-   ]
-  },
-  "2042": {
-   "mawlid": [
-    {
-     "month": 3,
-     "day": 5
-    }
-   ],
-   "eid-fitr": [
-    {
-     "month": 9,
-     "day": 16
-    }
-   ],
-   "eid-adha": [
-    {
-     "month": 11,
-     "day": 23
-    }
-   ],
-   "hijri-new-year": [
-    {
-     "month": 12,
-     "day": 14
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 4,
-     "day": 6
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 4,
-     "day": 13
-    }
-   ]
-  },
-  "2043": {
-   "mawlid": [
-    {
-     "month": 2,
-     "day": 22
-    }
-   ],
-   "eid-fitr": [
-    {
-     "month": 9,
-     "day": 5
-    }
-   ],
-   "eid-adha": [
-    {
-     "month": 11,
-     "day": 12
-    }
-   ],
-   "hijri-new-year": [
-    {
-     "month": 12,
-     "day": 3
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 3,
-     "day": 29
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 5,
-     "day": 3
-    }
-   ]
-  },
-  "2044": {
-   "mawlid": [
-    {
-     "month": 2,
-     "day": 12
-    }
-   ],
-   "eid-fitr": [
-    {
-     "month": 8,
-     "day": 24
-    }
-   ],
-   "eid-adha": [
-    {
-     "month": 11,
-     "day": 1
-    }
-   ],
-   "hijri-new-year": [
-    {
-     "month": 11,
-     "day": 21
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 4,
-     "day": 17
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 4,
-     "day": 24
-    }
-   ]
-  },
-  "2045": {
-   "mawlid": [
-    {
-     "month": 1,
-     "day": 31
-    }
-   ],
-   "eid-fitr": [
-    {
-     "month": 8,
-     "day": 14
-    }
-   ],
-   "eid-adha": [
-    {
-     "month": 10,
-     "day": 21
-    }
-   ],
-   "hijri-new-year": [
-    {
-     "month": 11,
-     "day": 11
-    }
-   ],
-   "western-easter": [
-    {
-     "month": 4,
-     "day": 9
-    }
-   ],
-   "eastern-easter": [
-    {
-     "month": 4,
-     "day": 9
-    }
-   ]
   }
  },
  "ramadan": [
@@ -785,51 +89,63 @@
   "methods": [
    {
     "id": 3,
-    "name": "رابطة العالم الإسلامي"
+    "name": "رابطة العالم الإسلامي",
+    "detail": "فجر 18° / عشاء 17° — المعتمد في سوريا"
    },
    {
     "id": 5,
-    "name": "الهيئة المصرية للمساحة"
+    "name": "الهيئة المصرية للمساحة",
+    "detail": "فجر 19.5° / عشاء 17.5°"
    },
    {
     "id": 4,
-    "name": "جامعة أم القرى (مكة)"
+    "name": "جامعة أم القرى (مكة)",
+    "detail": "فجر 18.5° / عشاء 90 دقيقة بعد المغرب"
    },
    {
     "id": 1,
-    "name": "جامعة العلوم الإسلامية (كراتشي)"
+    "name": "جامعة العلوم الإسلامية (كراتشي)",
+    "detail": "فجر 18° / عشاء 18°"
    },
    {
     "id": 2,
-    "name": "الجمعية الإسلامية لأمريكا الشمالية"
+    "name": "الجمعية الإسلامية لأمريكا الشمالية",
+    "detail": "فجر 15° / عشاء 15°"
    },
    {
     "id": 8,
-    "name": "الخليج"
+    "name": "الخليج",
+    "detail": "فجر 19.5° / عشاء 90 دقيقة"
    },
    {
     "id": 9,
-    "name": "الكويت"
+    "name": "الكويت",
+    "detail": "فجر 18° / عشاء 17.5°"
    },
    {
     "id": 10,
-    "name": "قطر"
+    "name": "قطر",
+    "detail": "فجر 18° / عشاء 90 دقيقة"
    },
    {
     "id": 11,
-    "name": "سنغافورة"
+    "name": "سنغافورة",
+    "detail": "فجر 20° / عشاء 18°"
    },
    {
     "id": 12,
-    "name": "فرنسا"
+    "name": "فرنسا",
+    "detail": "فجر 12° / عشاء 12°"
    },
    {
     "id": 13,
-    "name": "تركيا (الديانة)"
+    "name": "تركيا (الديانة)",
+    "detail": "فجر 18° / عشاء 17°"
    },
    {
     "id": 0,
-    "name": "جعفري (شيعة)"
+    "name": "جعفري (شيعة)",
+    "detail": "فجر 16° / عشاء 14°"
    }
   ]
  },
@@ -858,6 +174,27 @@
    "99": "عاصفة رعدية"
   },
   "descriptions": {
+   "clear sky": "سماء صافية",
+   "mainly clear": "صافية غالباً",
+   "partly cloudy": "غيوم متفرقة",
+   "overcast": "غائم",
+   "fog": "ضباب كثيف",
+   "depositing rime fog": "ضباب متجمد",
+   "light drizzle": "رذاذ",
+   "moderate drizzle": "رذاذ",
+   "dense drizzle": "رذاذ كثيف",
+   "slight rain": "مطر خفيف",
+   "moderate rain": "مطر متوسط",
+   "heavy rain": "مطر غزير",
+   "slight snow fall": "ثلج خفيف",
+   "moderate snow fall": "ثلج",
+   "heavy snow fall": "ثلج كثيف",
+   "slight rain showers": "زخات",
+   "moderate rain showers": "زخات",
+   "violent rain showers": "زخات غزيرة",
+   "thunderstorm": "عاصفة رعدية",
+   "thunderstorm with slight hail": "عاصفة رعدية",
+   "thunderstorm with heavy hail": "عاصفة رعدية",
    "few clouds": "غيوم قليلة",
    "scattered clouds": "غيوم متفرقة",
    "broken clouds": "غيوم جزئية",

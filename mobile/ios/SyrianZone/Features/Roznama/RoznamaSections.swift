@@ -1,8 +1,45 @@
 import ComposableArchitecture
 import SwiftUI
 
-// The Roznama's sections. Each takes `now` from the screen's once-a-minute
+// The Roznama's top sections. Each takes `now` from the screen's once-a-minute
 // timeline, so the day, the next prayer and the countdowns move together.
+
+// MARK: - Ramadan
+
+/// The web's banner: how long until Ramadan, and the imsakiya.
+struct RoznamaRamadanSection: View {
+  let now: Date
+
+  var body: some View {
+    if let ramadan = RamadanStatus.on(now) {
+      Section {
+        VStack(alignment: .leading, spacing: 4) {
+          Text("كم باقي على رمضان \(String(ramadan.hijriYear))؟")
+            .font(.headline)
+          Text(status(ramadan))
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.tint)
+          Text("الغرة الفلكية المتوقعة: \(SyriaCalendar.label(ramadan.start))، مواعيد الإمساك والفجر والإفطار لجميع المحافظات.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+        NavigationLink(state: Route.State.ramadan(RamadanFeature.State())) {
+          Label("عرض إمساكية رمضان", systemImage: "moon.stars")
+        }
+      }
+    }
+  }
+
+  private func status(_ ramadan: RamadanStatus) -> String {
+    switch ramadan.phase {
+    case .upcoming(let daysLeft): "متبقٍ \(RoznamaText.days(daysLeft))"
+    case .during: "شهر رمضان جارٍ حالياً"
+    case .after: "إمساكية رمضان \(String(ramadan.hijriYear)) هـ / \(String(SyriaCalendar.year(ramadan.start))) م"
+    }
+  }
+}
 
 // MARK: - Today
 
@@ -14,7 +51,7 @@ struct RoznamaTodaySection: View {
     Section {
       VStack(alignment: .leading, spacing: 6) {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-          Text(SyriaCalendar.clock(context.date))
+          Text(RoznamaText.clock(context.date))
             .font(.system(.largeTitle, design: .rounded).weight(.bold))
             .monospacedDigit()
         }
@@ -22,7 +59,7 @@ struct RoznamaTodaySection: View {
           .font(.headline)
         Text(store.prayer?.hijriLabel ?? SyriaCalendar.hijriLabel(now))
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.tint)
       }
       .padding(.vertical, 4)
       .accessibilityElement(children: .combine)
@@ -35,21 +72,22 @@ struct RoznamaTodaySection: View {
           Text(governorate.nameAr).tag(governorate)
         }
       } label: {
-        Label("المحافظة", systemImage: "location")
+        Label("المدينة", systemImage: "mappin.and.ellipse")
       }
       .tint(.primary)
 
       if let weather = store.weather {
-        WeatherRow(weather: weather)
+        WeatherRow(weather: weather, place: store.governorate.nameAr)
       }
     } footer: {
-      Text("بتوقيت دمشق")
+      Text("المدينة للمواقيت والطقس والفعاليات. الوقت بتوقيت دمشق.")
     }
   }
 }
 
 private struct WeatherRow: View {
   let weather: Weather
+  let place: String
 
   var body: some View {
     let labels = RoznamaData.shared.weather
@@ -58,9 +96,12 @@ private struct WeatherRow: View {
         Image(systemName: WeatherSymbols.current(weather.icon))
           .symbolRenderingMode(.multicolor)
           .font(.largeTitle)
-        VStack(alignment: .leading) {
-          Text("\(weather.temp)°").font(.title2.weight(.semibold))
-          if let description = labels.descriptions[weather.description.lowercased()] ?? weather.description.nonEmptyArabic {
+          .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 2) {
+          Text("الطقس في \(place)").font(.caption).foregroundStyle(.secondary)
+          Text("\(weather.temp)°C").font(.title2.weight(.semibold))
+          let key = weather.description.trimmingCharacters(in: .whitespaces).lowercased()
+          if let description = labels.descriptions[key] ?? weather.description.nonEmptyArabic {
             Text(description).font(.subheadline).foregroundStyle(.secondary)
           }
         }
@@ -103,6 +144,67 @@ extension String {
   }
 }
 
+// MARK: - The next occasion
+
+/// The next official holiday with the days left, and the next event.
+struct RoznamaNextSection: View {
+  let store: StoreOf<RoznamaFeature>
+  let now: Date
+
+  var body: some View {
+    Section {
+      if let holiday = Holidays.next(onOrAfter: now) {
+        let daysLeft = SyriaCalendar.days(from: now, to: holiday.date)
+        HStack(spacing: 12) {
+          VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+              Text(holiday.name).font(.headline)
+              if holiday.isNew {
+                Pill(text: "جديد", color: .green)
+              }
+            }
+            Text(holiday.detail).font(.caption).foregroundStyle(.secondary)
+            Label(SyriaCalendar.label(holiday.date, weekday: true), systemImage: "calendar")
+              .font(.caption.weight(.medium))
+              .foregroundStyle(.tint)
+          }
+          Spacer()
+          VStack(spacing: 2) {
+            Text("متبقٍ عليها").font(.caption2)
+            Text("\(daysLeft)")
+              .font(.system(.title, design: .rounded).weight(.heavy))
+              .monospacedDigit()
+            Text(RoznamaText.dayUnit(daysLeft)).font(.caption2)
+          }
+          .foregroundStyle(.tint)
+          .padding(12)
+          .frame(minWidth: 88)
+          .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+      }
+      if let event = store.state.upcomingEvents(on: now).first {
+        Link(destination: event.link) {
+          HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+              Label("الفعالية القادمة: \(event.name)", systemImage: "sparkles")
+                .font(.subheadline.weight(.semibold))
+                .multilineTextAlignment(.leading)
+              Text(event.summary).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Label("التفاصيل", systemImage: "arrow.up.forward").font(.caption.weight(.semibold))
+          }
+        }
+        .accessibilityElement(children: .combine)
+      }
+    } header: {
+      Text("المناسبة القادمة")
+    }
+  }
+}
+
 // MARK: - Prayer
 
 struct RoznamaPrayerSection: View {
@@ -114,28 +216,29 @@ struct RoznamaPrayerSection: View {
       if let prayer = store.prayer {
         let moments = PrayerSchedule.moments(prayer.timings.additionalProperties, on: now)
         let next = PrayerSchedule.next(in: moments, after: now)
+        let active = PrayerSchedule.active(in: moments, at: now)
         if let next {
-          HStack {
-            VStack(alignment: .leading, spacing: 2) {
-              Text(next.isPrayer ? "الصلاة القادمة" : "القادم").font(.caption).foregroundStyle(.secondary)
-              Text(next.name).font(.title3.weight(.semibold))
-            }
+          HStack(spacing: 12) {
+            Image(systemName: next.systemImage)
+              .font(.title2)
+              .legibleTint()
+              .frame(width: 32)
+              .accessibilityHidden(true)
+            Text(next.isPrayer ? "صلاة \(next.name)" : next.name).font(.headline)
             Spacer()
-            Text(timerInterval: now...max(now, next.date), countsDown: true)
-              .font(.title3.monospacedDigit().weight(.semibold))
-              .foregroundStyle(.tint)
+            VStack(alignment: .leading, spacing: 2) {
+              Text("المتبقي").font(.caption).foregroundStyle(.secondary)
+              Text(timerInterval: now...max(now, next.date), countsDown: true)
+                .font(.system(.title3, design: .rounded).weight(.bold))
+                .monospacedDigit()
+                .foregroundStyle(.tint)
+            }
           }
+          .padding(.vertical, 4)
           .accessibilityElement(children: .combine)
         }
         ForEach(moments) { moment in
-          let isNext = moment.key == next?.key
-          LabeledContent {
-            Text(moment.time).monospacedDigit()
-          } label: {
-            Text(moment.name)
-          }
-          .fontWeight(isNext ? .semibold : .regular)
-          .foregroundStyle(moment.isPrayer ? .primary : .secondary)
+          MomentRow(moment: moment, isActive: moment.key == active?.key, isNext: moment.key == next?.key)
         }
       } else {
         switch store.prayerLoading {
@@ -145,237 +248,56 @@ struct RoznamaPrayerSection: View {
           ProgressView().frame(maxWidth: .infinity)
         }
       }
+      Picker(selection: Binding(
+        get: { store.prayerMethod },
+        set: { store.send(.prayerMethodSelected($0)) }
+      )) {
+        ForEach(RoznamaData.shared.prayer.methods) { method in
+          Text(method.name).tag(method.id)
+        }
+      } label: {
+        Label("طريقة الحساب", systemImage: "function")
+      }
+      .tint(.primary)
     } header: {
       Text("مواقيت الصلاة في \(store.governorate.nameAr)")
     } footer: {
-      Menu {
-        Picker("طريقة الحساب", selection: Binding(
-          get: { store.prayerMethod },
-          set: { store.send(.prayerMethodSelected($0)) }
-        )) {
-          ForEach(RoznamaData.shared.prayer.methods) { method in
-            Text(method.name).tag(method.id)
-          }
-        }
-      } label: {
-        Text("طريقة الحساب: \(RoznamaData.shared.methodName(store.prayerMethod) ?? "—")")
-          .font(.footnote)
-      }
+      Text(methodNote)
     }
+  }
+
+  /// The web's line under the times.
+  private var methodNote: String {
+    let data = RoznamaData.shared.prayer
+    guard store.prayerMethod != data.defaultMethod, let method = data.methods.first(where: { $0.id == store.prayerMethod }) else {
+      return "طريقة رابطة العالم الإسلامي (فجر 18° وعشاء 17°)، معتمد من وزارة الأوقاف."
+    }
+    return "طريقة \(method.name) (\(method.detail))، اخترتها أعلاه."
   }
 }
 
-// MARK: - Ramadan and the next holiday
-
-struct RoznamaSeasonSection: View {
-  let now: Date
-
-  var body: some View {
-    Section {
-      if let ramadan = RamadanStatus.on(now) {
-        switch ramadan {
-        case .upcoming(let year, let start, let daysLeft):
-          CountdownRow(
-            systemImage: "moon.stars.fill",
-            title: "رمضان \(year)",
-            subtitle: "يبدأ متوقّعاً في \(SyriaCalendar.label(start))",
-            badge: RoznamaText.daysLeft(daysLeft)
-          )
-        case .during(let year, let day, let daysLeft):
-          CountdownRow(
-            systemImage: "moon.stars.fill",
-            title: "اليوم \(day) من رمضان \(year)",
-            subtitle: daysLeft == 0 ? "آخر أيام الشهر" : "يبقى \(RoznamaText.days(daysLeft))",
-            badge: "رمضان كريم"
-          )
-        }
-      }
-      if let holiday = Holidays.next(onOrAfter: now) {
-        let daysLeft = SyriaCalendar.days(from: now, to: holiday.date)
-        CountdownRow(
-          systemImage: "gift.fill",
-          title: holiday.name,
-          subtitle: SyriaCalendar.label(holiday.date, weekday: true),
-          badge: daysLeft == 0 ? "اليوم" : RoznamaText.daysLeft(daysLeft)
-        )
-      }
-    } header: {
-      Text("المناسبة القادمة")
-    }
-  }
-}
-
-private struct CountdownRow: View {
-  let systemImage: String
-  let title: String
-  let subtitle: String
-  let badge: String
+/// One of the six times: the one it is now says so, the next one is bold.
+private struct MomentRow: View {
+  let moment: PrayerMoment
+  let isActive: Bool
+  let isNext: Bool
 
   var body: some View {
     HStack(spacing: 12) {
-      Image(systemName: systemImage)
-        .font(.title2)
-        .foregroundStyle(.tint)
-        .frame(width: 32)
-      VStack(alignment: .leading, spacing: 2) {
-        Text(title).font(.body.weight(.semibold))
-        Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+      Image(systemName: moment.systemImage)
+        .foregroundStyle(moment.isPrayer ? Color.accentColor : .orange)
+        .frame(width: 24)
+        .accessibilityHidden(true)
+      Text(moment.name)
+      if isActive {
+        Pill(text: "الآن")
       }
       Spacer()
-      Pill(text: badge)
+      Text(moment.time).monospacedDigit()
     }
+    .fontWeight(isActive || isNext ? .semibold : .regular)
+    .foregroundStyle(moment.isPrayer ? .primary : .secondary)
+    .listRowBackground(isActive ? Color.accentColor.opacity(0.15) : nil)
     .accessibilityElement(children: .combine)
-  }
-}
-
-enum RoznamaText {
-  /// `يوم واحد`، `يومان`، `3 أيام`، `11 يوماً`.
-  static func days(_ count: Int) -> String {
-    switch count {
-    case 1: "يوم واحد"
-    case 2: "يومان"
-    case 3...10: "\(count) أيام"
-    default: "\(count) يوماً"
-    }
-  }
-
-  static func daysLeft(_ count: Int) -> String {
-    count == 1 ? "غداً" : "بعد \(days(count))"
-  }
-}
-
-// MARK: - Holidays
-
-struct RoznamaHolidaysSection: View {
-  let store: StoreOf<RoznamaFeature>
-  let now: Date
-
-  var body: some View {
-    let today = SyriaCalendar.startOfDay(now)
-    let holidays = Holidays.forYear(SyriaCalendar.year(now))
-      .filter { !store.hidePassedHolidays || $0.date >= today }
-    Section {
-      Toggle("إخفاء العطل الماضية", isOn: Binding(
-        get: { store.hidePassedHolidays },
-        set: { _ in store.send(.hidePassedHolidaysToggled) }
-      ))
-      ForEach(holidays) { holiday in
-        let passed = holiday.date < today
-        VStack(alignment: .leading, spacing: 4) {
-          HStack {
-            Text(holiday.name).font(.body.weight(.medium))
-            if holiday.isNew {
-              Pill(text: "جديد", color: .green)
-            }
-            Spacer()
-            Text(SyriaCalendar.label(holiday.date, year: false))
-              .font(.subheadline)
-              .foregroundStyle(.secondary)
-          }
-          Text(holiday.detail)
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
-        .opacity(passed ? 0.5 : 1)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(passed ? "مضت" : "")
-      }
-    } header: {
-      Text("العطل الرسمية \(String(SyriaCalendar.year(now)))")
-    } footer: {
-      Text("تواريخ الأعياد الدينية تقريبية وتتبع رؤية الهلال.")
-    }
-  }
-}
-
-// MARK: - Events
-
-struct RoznamaEventsSection: View {
-  let store: StoreOf<RoznamaFeature>
-  let now: Date
-  @Environment(\.openURL) private var openURL
-
-  var body: some View {
-    Section {
-      Toggle("كل المحافظات", isOn: Binding(
-        get: { store.allGovernorateEvents },
-        set: { _ in store.send(.allGovernorateEventsToggled) }
-      ))
-      if let events = store.events {
-        let today = SyriaCalendar.isoDay(now)
-        let upcoming = events.events
-          .filter { $0.eventDate >= today }
-          .sorted { ($0.eventDate, $0.eventTime ?? "") < ($1.eventDate, $1.eventTime ?? "") }
-        if upcoming.isEmpty {
-          Text("لا فعاليات قادمة").foregroundStyle(.secondary)
-        }
-        ForEach(upcoming, id: \.id) { event in
-          Button {
-            if let url = URL(string: event.url), url.scheme == "https" {
-              openURL(url)
-            }
-          } label: {
-            EventRow(event: event, showsProvince: store.allGovernorateEvents || events.isFallback)
-          }
-          .tint(.primary)
-        }
-      } else {
-        switch store.eventsLoading {
-        case .failed:
-          Button("تعذّر تحميل الفعاليات. إعادة المحاولة") { store.send(.retryEventsTapped) }
-        default:
-          ProgressView().frame(maxWidth: .infinity)
-        }
-      }
-    } header: {
-      Text("الفعاليات")
-    } footer: {
-      if store.events?.isFallback == true, !store.allGovernorateEvents {
-        Text("لا فعاليات في \(store.governorate.nameAr)، فهذه من محافظات أخرى.")
-      } else {
-        Text("من منصة فعالية.")
-      }
-    }
-  }
-}
-
-private struct EventRow: View {
-  let event: TodayEvent
-  let showsProvince: Bool
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      Text(event.name).font(.body.weight(.medium)).multilineTextAlignment(.leading)
-      HStack(spacing: 6) {
-        if let category = event.category.nonEmpty {
-          Pill(text: category, color: .secondary)
-        }
-        if event.isFree {
-          Pill(text: "مجاني", color: .green)
-        }
-      }
-      Label(dateLine, systemImage: "calendar")
-        .font(.caption)
-        .foregroundStyle(.secondary)
-      Label(placeLine, systemImage: event.isOnline ? "globe" : "mappin")
-        .font(.caption)
-        .foregroundStyle(.secondary)
-        .lineLimit(2)
-    }
-    .padding(.vertical, 2)
-    .accessibilityElement(children: .combine)
-  }
-
-  private var dateLine: String {
-    let date = SyriaCalendar.parseISODay(event.eventDate).map { SyriaCalendar.label($0, weekday: true) } ?? event.eventDate
-    guard let time = event.eventTime.nonEmpty else { return date }
-    return "\(date) - \(time.prefix(5))"
-  }
-
-  private var placeLine: String {
-    let place = event.isOnline ? "عبر الإنترنت" : event.address
-    guard showsProvince else { return place }
-    let province = SyrianGovernorate.nameAr(forEventProvince: event.province) ?? event.provinceName
-    return [province, place].filter { !$0.isEmpty }.joined(separator: "، ")
   }
 }

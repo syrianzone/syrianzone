@@ -161,11 +161,9 @@ private struct ContributorRow: View {
       VStack(alignment: .leading, spacing: 4) {
         Text(standing.username)
           .font(place <= 3 ? .headline : .body.weight(.medium))
-          .lineLimit(1)
           .environment(\.layoutDirection, .leftToRight)
         if place == 1 {
           Pill(text: "🏆 المتصدر الأول", color: .orange)
-            .fixedSize()
           HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(count)
               .font(.system(size: 28, weight: .bold, design: .rounded).monospacedDigit())

@@ -127,18 +127,6 @@ struct SitesView: View {
           list
         }
       }
-      .overlay {
-        if store.matching.isEmpty {
-          ContentUnavailableView {
-            Label("لا توجد مواقع مطابقة", systemImage: "magnifyingglass")
-          } description: {
-            Text("جرّب تعديل كلمات البحث أو خيارات التصفية.")
-          } actions: {
-            Button("مسح التصفية") { store.send(.clearTapped) }
-              .buttonStyle(.bordered)
-          }
-        }
-      }
       .sensoryFeedback(.selection, trigger: store.category)
       .searchable(text: $store.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "ابحث في المواقع السورية")
       .refreshable { await store.send(.refresh).finish() }
@@ -166,6 +154,9 @@ struct SitesView: View {
       .chipRowSection()
 
       Section {
+        if store.matching.isEmpty {
+          noResults
+        }
         ForEach(store.matching, id: \.id) { site in
           RouteLink(state: .site(SiteDetailFeature.State(site: site))) {
             SiteRow(site: site)
@@ -196,17 +187,19 @@ struct SitesView: View {
       VStack(alignment: .leading, spacing: 12) {
         filters
           .chipRowBleed(16)
-        if !store.matching.isEmpty {
+        if store.matching.isEmpty {
+          noResults
+        } else {
           Text(SiteRules.total(store.matching.count))
             .font(.footnote)
             .foregroundStyle(.secondary)
-        }
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
-          ForEach(store.matching, id: \.id) { site in
-            RouteLink(state: .site(SiteDetailFeature.State(site: site))) {
-              SiteCard(site: site)
+          LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
+            ForEach(store.matching, id: \.id) { site in
+              RouteLink(state: .site(SiteDetailFeature.State(site: site))) {
+                SiteCard(site: site)
+              }
+              .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
           }
         }
         suggestButton
@@ -253,6 +246,19 @@ struct SitesView: View {
         }
       }
       .padding(.vertical, 4)
+    }
+  }
+
+  /// In place of the sites, not over them: the add-site button and the
+  /// about text stay below it.
+  private var noResults: some View {
+    ContentUnavailableView {
+      Label("لا توجد مواقع مطابقة", systemImage: "magnifyingglass")
+    } description: {
+      Text("جرّب تعديل كلمات البحث أو خيارات التصفية.")
+    } actions: {
+      Button("مسح التصفية") { store.send(.clearTapped) }
+        .buttonStyle(.bordered)
     }
   }
 

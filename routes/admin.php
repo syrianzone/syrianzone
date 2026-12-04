@@ -22,6 +22,8 @@ use App\Http\Controllers\PlaceEditSuggestionController;
 use App\Http\Controllers\PlaceReportController;
 use App\Http\Controllers\PollController;
 use App\Http\Controllers\PromisesAdminController;
+use App\Http\Controllers\Recipes\RecipeAdminApiController;
+use App\Http\Controllers\Recipes\RecipeAiAdminController;
 use App\Http\Controllers\SiteNavigationAdminController;
 use App\Http\Controllers\SitePopupAdminController;
 use App\Http\Controllers\SyOfficialAdminController;
@@ -750,4 +752,139 @@ Route::prefix('v1/admin')
         // scopes it to the caller's capabilities.
         Route::get('/suggestions/overview', [IncomingSuggestionsAdminController::class, 'index'])
             ->name('api.v1.admin.suggestions.overview');
+
+        // Recipes (وصفاتنا): moderation, reports, lists, taxonomy, presets,
+        // settings, AI assistant, and bulk JSON import.
+        Route::prefix('recipes')->middleware('recipes_admin')->group(function () {
+            Route::get('/', [RecipeAdminApiController::class, 'index'])
+                ->middleware('recipes_admin:recipes.review')
+                ->name('api.v1.admin.recipes.index');
+
+            Route::post('/bulk', [RecipeAdminApiController::class, 'bulk'])
+                ->middleware('recipes_admin:recipes.approve')
+                ->name('api.v1.admin.recipes.bulk');
+            Route::post('/bulk-import', [RecipeAiAdminController::class, 'bulkImport'])
+                ->middleware('recipes_admin:recipes.import')
+                ->name('api.v1.admin.recipes.bulk-import');
+
+            Route::get('/reports', [RecipeAdminApiController::class, 'reportsIndex'])
+                ->middleware('recipes_admin:recipes.review')
+                ->name('api.v1.admin.recipes.reports.index');
+            Route::post('/reports/bulk', [RecipeAdminApiController::class, 'reportsBulk'])
+                ->middleware('recipes_admin:recipes.approve')
+                ->name('api.v1.admin.recipes.reports.bulk');
+            Route::put('/reports/{report}', [RecipeAdminApiController::class, 'reportsUpdate'])
+                ->whereNumber('report')
+                ->middleware('recipes_admin:recipes.approve')
+                ->name('api.v1.admin.recipes.reports.update');
+            Route::delete('/reports/{report}', [RecipeAdminApiController::class, 'reportsDestroy'])
+                ->whereNumber('report')
+                ->middleware('recipes_admin:recipes.delete')
+                ->name('api.v1.admin.recipes.reports.destroy');
+
+            Route::get('/lists', [RecipeAdminApiController::class, 'listsIndex'])
+                ->middleware('recipes_admin:recipes.review')
+                ->name('api.v1.admin.recipes.lists.index');
+            Route::post('/lists/bulk', [RecipeAdminApiController::class, 'listsBulk'])
+                ->middleware('recipes_admin:recipes.approve')
+                ->name('api.v1.admin.recipes.lists.bulk');
+            Route::post('/lists/{recipeList}/approve', [RecipeAdminApiController::class, 'listsApprove'])
+                ->whereNumber('recipeList')
+                ->middleware('recipes_admin:recipes.approve')
+                ->name('api.v1.admin.recipes.lists.approve');
+            Route::post('/lists/{recipeList}/reject', [RecipeAdminApiController::class, 'listsReject'])
+                ->whereNumber('recipeList')
+                ->middleware('recipes_admin:recipes.approve')
+                ->name('api.v1.admin.recipes.lists.reject');
+
+            Route::get('/cities', [RecipeAdminApiController::class, 'citiesIndex'])
+                ->middleware('recipes_admin:recipes.review')
+                ->name('api.v1.admin.recipes.cities.index');
+            Route::post('/cities', [RecipeAdminApiController::class, 'citiesStore'])
+                ->middleware('recipes_admin:recipes.edit')
+                ->name('api.v1.admin.recipes.cities.store');
+            Route::put('/cities/{city}', [RecipeAdminApiController::class, 'citiesUpdate'])
+                ->whereNumber('city')
+                ->middleware('recipes_admin:recipes.edit')
+                ->name('api.v1.admin.recipes.cities.update');
+            Route::delete('/cities/{city}', [RecipeAdminApiController::class, 'citiesDestroy'])
+                ->whereNumber('city')
+                ->middleware('recipes_admin:recipes.delete')
+                ->name('api.v1.admin.recipes.cities.destroy');
+
+            Route::get('/tags', [RecipeAdminApiController::class, 'tagsIndex'])
+                ->middleware('recipes_admin:recipes.review')
+                ->name('api.v1.admin.recipes.tags.index');
+            Route::post('/tags', [RecipeAdminApiController::class, 'tagsStore'])
+                ->middleware('recipes_admin:recipes.edit')
+                ->name('api.v1.admin.recipes.tags.store');
+            Route::put('/tags/{tag}', [RecipeAdminApiController::class, 'tagsUpdate'])
+                ->whereNumber('tag')
+                ->middleware('recipes_admin:recipes.edit')
+                ->name('api.v1.admin.recipes.tags.update');
+            Route::delete('/tags/{tag}', [RecipeAdminApiController::class, 'tagsDestroy'])
+                ->whereNumber('tag')
+                ->middleware('recipes_admin:recipes.delete')
+                ->name('api.v1.admin.recipes.tags.destroy');
+
+            Route::get('/anonymous-authors', [RecipeAdminApiController::class, 'anonymousAuthorsIndex'])
+                ->middleware('recipes_admin:recipes.review')
+                ->name('api.v1.admin.recipes.anonymous-authors.index');
+            Route::post('/anonymous-authors', [RecipeAdminApiController::class, 'anonymousAuthorsStore'])
+                ->middleware('recipes_admin:recipes.edit')
+                ->name('api.v1.admin.recipes.anonymous-authors.store');
+
+            Route::get('/meal-plan-presets', [RecipeAdminApiController::class, 'presetsIndex'])
+                ->middleware('recipes_admin:recipes.review')
+                ->name('api.v1.admin.recipes.meal-plan-presets.index');
+            Route::post('/meal-plan-presets', [RecipeAdminApiController::class, 'presetsStore'])
+                ->middleware('recipes_admin:recipes.edit')
+                ->name('api.v1.admin.recipes.meal-plan-presets.store');
+            Route::put('/meal-plan-presets/{preset}', [RecipeAdminApiController::class, 'presetsUpdate'])
+                ->whereNumber('preset')
+                ->middleware('recipes_admin:recipes.edit')
+                ->name('api.v1.admin.recipes.meal-plan-presets.update');
+            Route::delete('/meal-plan-presets/{preset}', [RecipeAdminApiController::class, 'presetsDestroy'])
+                ->whereNumber('preset')
+                ->middleware('recipes_admin:recipes.delete')
+                ->name('api.v1.admin.recipes.meal-plan-presets.destroy');
+
+            Route::get('/settings', [RecipeAdminApiController::class, 'settingsShow'])
+                ->middleware('recipes_admin:recipes.review')
+                ->name('api.v1.admin.recipes.settings.show');
+            Route::put('/settings', [RecipeAdminApiController::class, 'settingsUpdate'])
+                ->middleware('recipes_admin:recipes.edit')
+                ->name('api.v1.admin.recipes.settings.update');
+
+            Route::get('/ai/models', [RecipeAiAdminController::class, 'models'])
+                ->middleware('recipes_admin:recipes.ai')
+                ->name('api.v1.admin.recipes.ai.models');
+            Route::post('/ai/process', [RecipeAiAdminController::class, 'process'])
+                ->middleware('recipes_admin:recipes.ai')
+                ->name('api.v1.admin.recipes.ai.process');
+            Route::post('/ai/bulk-tag', [RecipeAiAdminController::class, 'bulkTag'])
+                ->middleware('recipes_admin:recipes.ai')
+                ->name('api.v1.admin.recipes.ai.bulk-tag');
+
+            Route::get('/{recipe}', [RecipeAdminApiController::class, 'show'])
+                ->whereNumber('recipe')
+                ->middleware('recipes_admin:recipes.review')
+                ->name('api.v1.admin.recipes.show');
+            Route::post('/{recipe}/approve', [RecipeAdminApiController::class, 'approve'])
+                ->whereNumber('recipe')
+                ->middleware('recipes_admin:recipes.approve')
+                ->name('api.v1.admin.recipes.approve');
+            Route::post('/{recipe}/reject', [RecipeAdminApiController::class, 'reject'])
+                ->whereNumber('recipe')
+                ->middleware('recipes_admin:recipes.approve')
+                ->name('api.v1.admin.recipes.reject');
+            Route::post('/{recipe}/unpublish', [RecipeAdminApiController::class, 'unpublish'])
+                ->whereNumber('recipe')
+                ->middleware('recipes_admin:recipes.approve')
+                ->name('api.v1.admin.recipes.unpublish');
+            Route::delete('/{recipe}', [RecipeAdminApiController::class, 'destroy'])
+                ->whereNumber('recipe')
+                ->middleware('recipes_admin:recipes.delete')
+                ->name('api.v1.admin.recipes.destroy');
+        });
     });

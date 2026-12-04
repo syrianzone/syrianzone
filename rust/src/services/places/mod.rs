@@ -9,5 +9,6 @@ pub mod place_indexability;
 pub mod place_merge_service;
 pub mod place_moderation_service;
 pub mod place_policy;
+pub mod place_presenter;
 pub mod place_rules;
 pub mod place_urls;

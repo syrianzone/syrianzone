@@ -215,6 +215,7 @@ private struct GovAppRow: View {
         .labelStyle(.titleAndIcon)
         .buttonStyle(.bordered)
         .buttonBorderShape(.capsule)
+        .controlSize(.large)
       }
     }
     .padding(.vertical, 4)

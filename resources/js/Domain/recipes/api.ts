@@ -61,23 +61,26 @@ export function buildRecipeFormData(
   if (payload.name !== undefined) {
     form.append('name', payload.name);
   }
-  if (payload.description !== undefined && payload.description !== null) {
-    form.append('description', payload.description);
+  if (payload.description !== undefined) {
+    form.append('description', payload.description ?? '');
   }
-  if (payload.servings !== undefined && payload.servings !== null) {
-    form.append('servings', payload.servings);
+  if (payload.servings !== undefined) {
+    form.append('servings', payload.servings ?? '');
   }
   if (payload.difficulty !== undefined) {
     form.append('difficulty', payload.difficulty);
   }
-  if (payload.recipe_city_id !== undefined && payload.recipe_city_id !== null) {
-    form.append('recipe_city_id', String(payload.recipe_city_id));
+  if (payload.recipe_city_id !== undefined) {
+    form.append('recipe_city_id', payload.recipe_city_id === null ? '' : String(payload.recipe_city_id));
   }
   if (typeof payload.is_anonymous === 'boolean') {
     form.append('is_anonymous', payload.is_anonymous ? '1' : '0');
   }
-  if (payload.anonymous_author_id !== undefined && payload.anonymous_author_id !== null) {
-    form.append('anonymous_author_id', String(payload.anonymous_author_id));
+  if (payload.anonymous_author_id !== undefined) {
+    form.append(
+      'anonymous_author_id',
+      payload.anonymous_author_id === null ? '' : String(payload.anonymous_author_id),
+    );
   }
   if (payload.status !== undefined) {
     form.append('status', payload.status);

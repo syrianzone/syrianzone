@@ -79,20 +79,6 @@ struct TransitStudioFeature: Sendable {
     }
   }
 
-  enum Mode: Equatable, Sendable {
-    case idle
-    /// A tap adds a point to the line; each point can be dragged or removed.
-    case line
-    /// A tap adds a stop on the line.
-    case stops
-  }
-
-  /// What the success panel says about the draft just sent.
-  struct Submitted: Equatable, Sendable {
-    let id: Int?
-    let wasEdit: Bool
-  }
-
   // MARK: - Action
 
   enum Action: BindableAction {
@@ -230,13 +216,17 @@ struct TransitStudioFeature: Sendable {
       return loadReference(&state)
 
     case .modeTapped(let mode):
-      guard state.mode != mode else { return finishMode(&state) }
+      guard state.mode != mode else {
+        state.finishMode()
+        return .none
+      }
       state.mode = mode
       state.problems[mode == .line ? .line : .stops] = nil
       return .none
 
     case .doneTapped:
-      return finishMode(&state)
+      state.finishMode()
+      return .none
 
     case .mapTapped(let point):
       switch state.mode {
@@ -269,14 +259,7 @@ struct TransitStudioFeature: Sendable {
         state.mode = .line
         return .none
       }
-      state.confirmation = ConfirmationDialogState {
-        TextState("إعادة رسم المسار؟")
-      } actions: {
-        ButtonState(role: .destructive, action: .redraw) { TextState("إعادة الرسم") }
-        ButtonState(role: .cancel) { TextState("إلغاء") }
-      } message: {
-        TextState("سيُحذف الخط المرسوم حالياً وتبدأ الرسم من جديد.")
-      }
+      state.confirmation = .redrawing
       return .none
 
     case .confirmation(.presented(.redraw)):
@@ -344,19 +327,16 @@ struct TransitStudioFeature: Sendable {
       return .none
 
     case .resetTapped:
-      guard state.draft.hasWork else { return reset(&state) }
-      state.confirmation = ConfirmationDialogState {
-        TextState("إعادة ضبط المسودة؟")
-      } actions: {
-        ButtonState(role: .destructive, action: .reset) { TextState("إعادة الضبط") }
-        ButtonState(role: .cancel) { TextState("إلغاء") }
-      } message: {
-        TextState("سيُحذف الخط والمحطات والتفاصيل التي أدخلتها.")
+      if state.draft.hasWork {
+        state.confirmation = .resetting
+      } else {
+        state.reset()
       }
       return .none
 
     case .confirmation(.presented(.reset)), .newRouteTapped:
-      return reset(&state)
+      state.reset()
+      return .none
 
     case .editAgainTapped:
       state.submitted = nil
@@ -421,36 +401,6 @@ struct TransitStudioFeature: Sendable {
     state.overlapsPublished = false
     state.submitted = nil
     return settleCity(&state)
-  }
-
-  /// Ends drawing. A line needs two points; a finished line is checked
-  /// against the published ones, as the website does.
-  private func finishMode(_ state: inout State) -> Effect<Action> {
-    if state.mode == .line {
-      guard state.draft.line.count >= 2 else {
-        state.problems[.line] = "يجب رسم نقطتين على الأقل"
-        return .none
-      }
-      let published = (state.reference?.lines ?? [])
-        .filter { $0.id != state.draft.editingRouteID }
-        .map { $0.paths.joined().map(StudioPoint.init) }
-      state.overlapsPublished = StudioGeometry.overlapsPublished(state.draft.line, routes: published)
-    }
-    state.mode = .idle
-    return .none
-  }
-
-  private func reset(_ state: inout State) -> Effect<Action> {
-    var draft = TransitStudioDraft()
-    draft.cityID = state.draft.cityID
-    state.draft = draft
-    state.mode = .idle
-    state.problems = [:]
-    state.message = nil
-    state.notice = nil
-    state.overlapsPublished = false
-    state.submitted = nil
-    return .none
   }
 
   /// Keeps the draft in a city the studio offers (the first one when it has

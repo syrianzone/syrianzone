@@ -86,6 +86,18 @@ struct PrioritiesFeatureTests {
   }
 
   @Test
+  func anEmptyOrCutShortLinkOpensTheSavedPlan() {
+    let saved = PrioritiesPlan(points: ["digital": 100])
+    // An empty `?state=`, and `economy:5|`: a plan short of the budget.
+    for link in ["", "ZWNvbm9teTo1fA"] {
+      let state = screen(saved: saved, sharedState: link).state
+      #expect(state.sharedPlan == nil)
+      #expect(state.tab == .plan)
+      #expect(state.current == saved)
+    }
+  }
+
+  @Test
   func aSharedPlanReplacesTheSavedOneOnlyWhenKept() async {
     let saved = PrioritiesPlan(points: ["digital": 100])
     let store = screen(saved: saved, sharedState: Self.shared)

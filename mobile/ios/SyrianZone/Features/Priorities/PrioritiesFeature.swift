@@ -33,8 +33,11 @@ struct PrioritiesFeature: Sendable {
     var limitHits = 0
     var notice: String?
 
+    /// The website and the app share only a finished plan. An empty or cut
+    /// short `?state=` opens the person's own plan: the website ignores an
+    /// empty one, and a plan short of the budget has no result to show.
     init(sharedState: String? = nil) {
-      if let sharedState, let plan = PrioritiesPlan(shareState: sharedState, known: data.known) {
+      if let sharedState, let plan = PrioritiesPlan(shareState: sharedState, known: data.known), plan.total == data.budget {
         sharedPlan = plan
         tab = .result
       }

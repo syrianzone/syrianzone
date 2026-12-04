@@ -5,6 +5,7 @@ pub mod config;
 pub mod events;
 pub mod exceptions;
 pub mod http;
+pub mod mcp;
 pub mod models;
 pub mod probe;
 pub mod routes;

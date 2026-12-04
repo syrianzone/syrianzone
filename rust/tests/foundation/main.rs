@@ -6,6 +6,7 @@ mod auth;
 mod dimensions;
 mod eloquent;
 mod http;
+mod mcp;
 mod pagination;
 mod php;
 mod strict_query;

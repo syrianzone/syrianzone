@@ -518,6 +518,7 @@ Rust and CI:
 | `pagination.php` | `pagination.json` | 62 |
 | `dimensions.php` | `dimensions.json` | 102 |
 | `preg.php` | `preg.json` | 101 records: the 75 literal patterns of the app, each on 77 subjects |
+| `json_schema.php` | `json_schema.json` | 98: 88 schema types, 3 `tools/list` entries, 7 `tools/call` results |
 | `gen_tables.php` | `src/support/php/ascii_table.rs`, `entity_table.rs`, `width_table.rs` | 1493 pairs, 2125 names, 122 ranges |
 | `gen_routes.php` | `porting/golden/routes.json`, `src/routes/names.rs` | 448 routes, 318 names |
 | `gen_compass_data.php` | `database/seeders/data/compass_*.json` | 41 and 10 rows |
@@ -630,3 +631,72 @@ Facts:
   `TODO(port)` in the file: as a global middleware it also stamps the files of `public/`, which PHP's nginx served.
 - The tests stop the clock with `app.travel_to(..)`, so `Retry-After` and `X-RateLimit-Reset` are exact, and they read
   the body by key, so they keep passing when `api_error_shape` adds `code`.
+
+## 15. MCP core
+
+Written in wave 4. NOT yet compiled in CI when this section was written: read the files for the real state. Paths:
+`src/mcp/tool.rs`, `src/mcp/json_schema.rs`. Tests: `tests/foundation/mcp.rs`, against `tests/fixtures/golden/json_schema.json`.
+The contract is `mcp.md` section 3.3 and Appendix A.1 and A.2. `server.rs`, `tool_search.rs` and `transport.rs` are not
+written yet: they need `audited_tool.rs` (wave 6) and the servers.
+
+```rust
+use crate::mcp::json_schema::{self, JsonSchema, Props, Type};
+use crate::mcp::tool::{Annotation, Args, AuthorizationException, BoxFut, DeletionWarning, Gate, Handler, PublicRun, Run, Tool, ToolResponse};
+```
+
+`tool.rs`:
+
+| Signature | Usage | PHP |
+|---|---|---|
+| `pub type Args = Map<String, Value>;` | `args.get("limit")`, `args.contains_key("k")` | The `arguments` of `tools/call`, raw: not trimmed, `""` stays `""` |
+| `pub type BoxFut<T> = Pin<Box<dyn Future<Output = T> + Send>>;` | `fn run_boxed(args: Args) -> BoxFut<laravel::Result<ToolResponse>> { Box::pin(run(args)) }` | none: an `async fn` behind a `fn` pointer |
+| `pub type Run = fn(Args, AgentContext) -> BoxFut<laravel::Result<ToolResponse>>;` | `run: \|args, context\| Box::pin(run(args, context))` | `run(Request $request, AgentContext $context)` of an audited tool |
+| `pub type PublicRun = fn(Args) -> BoxFut<laravel::Result<ToolResponse>>;` | `Handler::Public(\|args\| Box::pin(run(args)))` | `handle(Request $request)` of a public tool |
+| `pub type DeletionWarning = fn(Args) -> BoxFut<laravel::Result<String>>;` | `deletion_warning: Some(\|args\| Box::pin(deletion_warning(args)))` | `deletionWarning(array $input)` |
+| `#[derive(Debug, thiserror::Error, Status)] #[error("{0}")] #[status(403)] pub struct AuthorizationException(pub String);` | `return Err(AuthorizationException(text).into());`, `error.downcast_ref::<AuthorizationException>()` | `throw new AuthorizationException($m)` |
+| `#[derive(Clone, Copy)] pub enum Annotation { IsReadOnly(bool), IsIdempotent(bool), IsDestructive(bool), IsOpenWorld(bool) }` | `annotations: &[Annotation::IsReadOnly(true), Annotation::IsIdempotent(true)]` | `#[IsReadOnly]`, `#[IsDestructive(false)]`, in the order of the attributes |
+| `#[derive(Debug, Clone)] pub enum ToolResponse { Text(String), Error(String), Structured(Value) }` | `Ok(ToolResponse::Structured(json!({ "deleted": true })))` | `Response::text`, `Response::error`, `Response::structured` |
+| `pub fn is_error(&self) -> bool` (on `ToolResponse`) | `response.is_error()` | `$response->isError()` |
+| `pub fn text(&self) -> String` | `response.text()` | The text content. Structured: `json_encode($a, JSON_UNESCAPED_SLASHES \| JSON_UNESCAPED_UNICODE)` |
+| `pub fn structured(&self) -> Option<&Value>` | `response.structured()` | `getStructuredContent()`, Pest `toolPayload($r)` |
+| `pub fn to_result(&self) -> Value` | `php::json_encode(&response.to_result(), php::JsonFlags::UNESCAPED_UNICODE)` | The `result` of `tools/call`: `content`, `isError`, then `structuredContent` |
+| `#[derive(Clone, Default)] pub struct Gate { pub permissions: Vec<&'static str>, pub any_permissions: Vec<&'static str>, pub superadmin_only: bool }` | `Gate { permissions: vec![permission_catalogue::CIVIC_CROSSINGS], ..Gate::default() }` | `$permissions`, `$anyPermissions`, `$superadminOnly` |
+| `pub enum Handler { Audited { gate: Gate, deletion_warning: Option<DeletionWarning>, run: Run }, Public(PublicRun), SearchTools, ExecuteTools }` | `handler: Handler::Audited { gate: crossings_tool::gate(), deletion_warning: None, run: \|args, context\| Box::pin(run(args, context)) }` | `extends AuditedTool`, `extends PublicTool`, and the two catalogue tools of laravel/mcp |
+| `pub struct Tool { pub name: &'static str, pub title: &'static str, pub description: &'static str, pub annotations: &'static [Annotation], pub schema: fn(&JsonSchema) -> Props, pub output_schema: fn(&JsonSchema) -> Props, pub handler: Handler }` | `pub fn tool() -> Tool { Tool { name: "delete-crossing", .., schema, output_schema: json_schema::none, handler } }` | A tool class with `#[Name]`, `#[Title]`, `#[Description]` |
+| `pub fn to_array(&self) -> Value` (on `Tool`) | `tool.to_array()` | `Tool::toArray()`, the entry of `tools/list` |
+
+`json_schema.rs`:
+
+| Signature | Usage | PHP |
+|---|---|---|
+| `pub type Props = Vec<(String, Type)>;` | `vec![("id".into(), schema.integer().required())]` | The array that `schema()` returns, in its order |
+| `pub struct JsonSchema;` | `pub fn schema(schema: &JsonSchema) -> Props` | `JsonSchema $schema` |
+| `pub fn none(_schema: &JsonSchema) -> Props` | `output_schema: json_schema::none` | A tool without `schema()` or without `outputSchema()` |
+| `pub fn string(&self) -> Type`, and the same for `integer`, `number`, `boolean`, `array` (on `JsonSchema`) | `schema.string()` | `$schema->string()` |
+| `pub fn object(&self, properties: Props) -> Type` | `schema.object(vec![..])`, `schema.object(Vec::new())` | `$schema->object([..])`, `$schema->object()` |
+| `#[derive(Clone)] pub struct Type` (private fields) | `fn id_field(schema: &JsonSchema) -> Type` | `Illuminate\JsonSchema\Types\Type` and its subclasses |
+| `pub fn required(self) -> Self`, `pub fn nullable(self) -> Self` | `.required()`, `.nullable()` | `->required()`, `->nullable()`. No `false` form |
+| `pub fn title(self, value: impl Into<String>) -> Self`, `pub fn description(self, value: impl Into<String>) -> Self` | `.description("Numeric id.")` | `->title(..)`, `->description(..)` |
+| `pub fn r#enum(self, values: impl IntoIterator<Item: Into<Value>>) -> Self` | `.r#enum(["draft", "published"])`, `.r#enum(CONST.iter().copied())` | `->enum([..])` |
+| `pub fn default(self, value: impl Into<Value>) -> Self` | `.default(50)`, `.default(json!([]))` | `->default(v)` |
+| `pub fn min(self, value: impl Into<Value>) -> Self`, `pub fn max(self, value: impl Into<Value>) -> Self` | `.min(1).max(200)` | `->min(n)`, `->max(n)`: `minLength` on a string, `minimum` on an integer or a number, `minItems` on an array |
+| `pub fn pattern(self, value: impl Into<String>) -> Self`, `pub fn format(self, value: impl Into<String>) -> Self` | `.format("date-time")` | `->pattern(..)`, `->format(..)`, string only |
+| `pub fn items(self, r#type: Type) -> Self`, `pub fn unique(self) -> Self` | `schema.array().items(schema.string()).unique()` | `->items($type)`, `->unique()`, array only |
+| `pub fn without_additional_properties(self) -> Self` | `schema.object(props).without_additional_properties()` | `->withoutAdditionalProperties()`, object only |
+| `pub fn to_value(&self) -> Value` | `schema.object(props).to_value()` | `->toArray()` |
+
+Facts:
+
+- Never print a `to_array`, `to_result` or `to_value` with `serde_json::to_string`. `tools/list` and `tools/call` go out through
+  `php::json_encode(.., JsonFlags::UNESCAPED_UNICODE)` (`mcp.md` gotcha 1).
+- The keys of a type print in the PHP order whatever the order of the calls: `title`, `description`, `default`, `enum`,
+  the minimum, the maximum, `pattern`, `format`, `items`, `uniqueItems`, `additionalProperties`, `properties`, `type`,
+  `required`. A nullable type prints `"type":["string","null"]`.
+- `Tool::to_array` prints `"inputSchema":{"type":"object","properties":{}}` for a tool without arguments, `"annotations":{}`
+  for a tool without annotations, and `outputSchema` only when `output_schema` gives a property.
+- A modifier on the wrong kind (`.pattern(..)` on an integer) was a fatal error in PHP. Here it fails a debug build, so a
+  test, and a release build prints no key for it.
+- `ToolResponse::Structured` does not refuse an empty value, where `Response::structured([])` threw. `TODO(port)` in `tool.rs`.
+- `union`, `anyOf` and `multipleOf` are not ported: no tool calls them.
+- `AuthorizationException` answers 403 when it reaches the HTTP layer. Inside a tool call `audited_tool::handle` (wave 6) and
+  `server::to_error_response` turn it into an error response with its text.

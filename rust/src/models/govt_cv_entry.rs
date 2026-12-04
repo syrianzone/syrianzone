@@ -1,7 +1,6 @@
 use laravel::model::{BelongsTo, Draft, Hooks, model};
 use laravel::time::Timestamp;
 
-// TODO(port): calls crate::models::govt_official::GovtOfficial, not ported yet.
 use crate::models::govt_official::GovtOfficial;
 use crate::support::eloquent;
 
@@ -44,6 +43,6 @@ impl Hooks for GovtCvEntry {
 // PORT STATUS
 //   source:     app/Models/GovtCvEntry.php (44 lines)
 //   confidence: high
-//   todos:      1
+//   todos:      0
 //   notes:      HasUuids key hook (M1); start_year and end_year are i64 on smallint columns (models.md section 4); no factory in PHP.
-//   review:     0 fixed, 0 rejected
+//   review:     2 fixed, 0 rejected

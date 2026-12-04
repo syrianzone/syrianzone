@@ -2,9 +2,7 @@ use laravel::model::{BelongsTo, Draft, Hooks, model};
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 
-// TODO(port): calls crate::models::govt_official::GovtOfficial, not ported yet.
 use crate::models::govt_official::GovtOfficial;
-// TODO(port): calls crate::models::govt_tenure::GovtTenure, not ported yet.
 use crate::models::govt_tenure::GovtTenure;
 use crate::support::eloquent;
 
@@ -51,6 +49,6 @@ impl Hooks for GovtEvidenceLink {
 // PORT STATUS
 //   source:     app/Models/GovtEvidenceLink.php (51 lines)
 //   confidence: high
-//   todos:      2
+//   todos:      0
 //   notes:      HasUuids key hook (M1); paperless ids are i64 on unsigned bigint columns; published_date has the date:Y-m-d cast, so no helper; no factory in PHP.
-//   review:     0 fixed, 0 rejected
+//   review:     2 fixed, 0 rejected

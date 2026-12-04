@@ -12,5 +12,6 @@ pub mod users;
 pub mod wildlife;
 pub mod x_ambiguous_exception;
 pub mod x_api_exception;
+pub mod x_configuration_exception;
 pub mod x_permanent_exception;
 pub mod x_transient_exception;

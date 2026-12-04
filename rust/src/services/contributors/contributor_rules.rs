@@ -54,4 +54,4 @@ pub struct IndexInput {
 //   confidence: medium
 //   todos:      2
 //   notes:      IndexInput is a #[laravel::query] struct for strict_query(&request) in handlers::contributor::index. page is an i64 (validation.md maps `integer` to i64). The private Integer rule is php::filter_int on the raw text, and passes a missing text, which is the #[default] in the decode pass of request.query (PORT NOTE). A custom rule, .message, label and invalid on a query field were never compiled. `?page=` gives one message, PHP gave two.
-//   review:     5 fixed, 0 rejected
+//   review:     5 fixed, 1 rejected

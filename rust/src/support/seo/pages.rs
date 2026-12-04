@@ -183,4 +183,4 @@ fn rows(value: Option<&'static Value>) -> Vec<&'static Value> {
 //   confidence: medium
 //   todos:      0
 //   notes:      every reader is sync and returns laravel::Result; a record is a &'static serde_json::Value; type is pages::r#type; sitemap_pages returns Vec<(String, f64, String)> and parent Option<(String, String)> (tuples print as JSON lists, a whole f64 priority needs php::num before it reaches JSON); the memos live for the process; the first call must be inside the application (facts::json reads config); a record without path (in pages) or without card (in card_paths) is an Err, as PHP threw
-//   review:     3 fixed, 0 rejected
+//   review:     0 fixed, 0 rejected

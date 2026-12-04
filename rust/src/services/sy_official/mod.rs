@@ -2,3 +2,4 @@
 pub mod sy_official_directory_service;
 pub mod sy_official_policy;
 pub mod sy_official_presenter;
+pub mod sy_official_rules;

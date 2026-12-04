@@ -192,4 +192,4 @@ pub fn source_url() -> &'static str {
 //   confidence: medium
 //   todos:      0
 //   notes:      a row is the Serialize struct HouseMember (not a Value); all returns laravel::Result<&'static [HouseMember]>, find Option<&'static HouseMember>, same_governorate Vec<HouseMemberPeer>; the CSV is read through the link rust/database/seeders/data (a symlink in git, not in the list of DECISIONS.md line 102; a release image must follow it) from config.app.base_path, so the first call must be inside the application; the roster memo lives for the process; the raw closure has no return annotation on purpose (it borrows line and header, not key)
-//   review:     1 fixed, 1 rejected
+//   review:     0 fixed, 1 rejected

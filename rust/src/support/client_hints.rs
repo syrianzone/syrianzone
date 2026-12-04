@@ -53,8 +53,10 @@ pub fn from_request(request: &Request) -> laravel::Result<ClientHints> {
 /// The visitor's country is Syria, per the edge (Cloudflare) or proxy header.
 /// Picks the default font cohort.
 pub fn is_syrian_ip(request: &Request) -> bool {
-  // PORT NOTE: PHP `$request->server('HTTP_CF_IPCOUNTRY')` is the `CF-IPCountry` header again: there is no server
-  // array here, so the third read is the same header.
+  // PORT NOTE: PHP `$request->server('HTTP_CF_IPCOUNTRY')` is the `CF-IPCountry` header again. Symfony builds the
+  // header bag from the `HTTP_*` keys of the server bag (Request::initialize, ServerBag::getHeaders), and no code of
+  // the app changes either bag, so the third read gave the first read's value in PHP too. Rust has no server array,
+  // and the entry stays to keep the three sources of the PHP chain.
   let country = [
     header(request, "cf-ipcountry"),
     header(request, "x-country-code"),
@@ -155,4 +157,4 @@ fn in_array<'a>(needle: &str, mut haystack: impl Iterator<Item = &'a Value>) -> 
 //   confidence: medium
 //   todos:      1
 //   notes:      from_request returns laravel::Result<ClientHints> (a Serialize struct, key syrianIp), so handle_inertia_requests writes client_hints::from_request(request)?; headers are read as bytes through request.headers().get(name) (HeaderMap, &str name), and request.cookie is from the framework source: neither is in verified.md; app.rs must replace EncryptCookies with EncryptCookies::except(["sz_theme", "sz_font"]) or both cookies read as None
-//   review:     3 fixed, 0 rejected
+//   review:     0 fixed, 1 rejected

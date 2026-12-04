@@ -10,6 +10,7 @@ pub mod eloquent;
 pub mod errors;
 pub mod facts;
 pub mod google;
+pub mod governorates;
 pub mod house_members;
 pub mod images;
 pub mod json_map;

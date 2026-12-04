@@ -46,7 +46,9 @@ const KML: &str = "http://www.opengis.net/kml/2.2";
 /// answers 422 with the message: `e.downcast_ref::<RuntimeException>()`. Uncaught, it is a 500, as in PHP.
 ///
 /// PORT NOTE: the type derives no `Status`. `.into()`, `downcast_ref` and the 500 come from core/error.rs:452, :238
-/// and :201, not from verified.md (6.5 shows only types that derive `Status`). The controller's 422 test confirms them.
+/// and :201, not from verified.md (6.5 shows only types that derive `Status`). `.into()` compiles in the pilot, and
+/// the framework's tests/container.rs:1519 downcasts a `laravel::Error` to the concrete `io::Error`. The 422 test of
+/// the handler (http/handlers/transit_import.rs, wave 8) is the check for this type.
 #[derive(Debug, thiserror::Error)]
 #[error("{message}")]
 pub struct RuntimeException {
@@ -137,7 +139,8 @@ pub async fn fetch_kml_by_mid(mid: &str) -> laravel::Result<String> {
 
   // PORT NOTE: PHP `->retry(1, 500)` makes one attempt, and with one attempt it returns a 4xx or 5xx answer instead
   // of throwing (PendingRequest.php:1101-1111). Rust `retry` turns that answer into an `Err` (pending.rs:549), which
-  // would take the "cannot reach Google" branch, so the call is left out: one attempt, no throw.
+  // would take the "cannot reach Google" branch, so the call is left out: one attempt, no throw. That a 4xx or 5xx
+  // answer is `Ok` without `retry` is verified.md 14.3; no test of this port fakes a 503 here yet.
   let response = match client::get("https://www.google.com/maps/d/kml")
     .headers([("User-Agent", "Mozilla/5.0")])
     .timeout(15.seconds())
@@ -182,8 +185,8 @@ pub fn parse_kml(kml: &str) -> laravel::Result<Vec<Candidate>> {
   // error. libxml read a DOCTYPE and expanded its internal entities, and LIBXML_NONET kept it off the network.
   // roxmltree refuses a DTD by default; with `allow_dtd` it expands internal entities, never loads an external one,
   // and stops an entity expansion attack itself.
-  // TODO(port): roxmltree is not in Cargo.toml and no probe compiled it (crates.md 3.4, UNVERIFIED). The calls of
-  // this function and of `node_string` were read in roxmltree-0.21.2/src.
+  // PORT NOTE: the roxmltree calls of this function and of `node_string` were read in roxmltree-0.21.2/src. They
+  // compile in the pilot; no test runs them yet.
   // TODO(port): libxml kept a document with a namespace prefix that has no xmlns declaration (`gx:Track`,
   // `xsi:schemaLocation`): a level 2 error, and XPath still found the placemarks (PHP probe). roxmltree refuses it
   // with `UnknownNamespace` (roxmltree-0.21.2/src/parse.rs:1278-1285), so that KML answers the 422 below. Google My
@@ -608,8 +611,8 @@ fn clean_lng_lat_list(list: &[&Value]) -> laravel::Result<Vec<[f64; 2]>> {
 
 async fn extract_kml_from_kmz(path: &Path) -> laravel::Result<Vec<u8>> {
   // PHP `$zip->open($path) !== true`: an unreadable file and a file that is not a ZIP both end here.
-  // TODO(port): zip is not in Cargo.toml and no probe compiled it (crates.md 3.4, UNVERIFIED). The calls of this
-  // function were read in zip-9.9.0/src/read.
+  // PORT NOTE: the zip calls of this function were read in zip-9.9.0/src/read. They compile in the pilot; no test
+  // runs them yet.
   let zip = match tokio::fs::read(path).await {
     Ok(bytes) => zip::ZipArchive::new(Cursor::new(bytes)).ok(),
     Err(_) => None,
@@ -851,6 +854,6 @@ fn serialize_bounds<S: Serializer>(bounds: &Option<[f64; 4]>, serializer: S) -> 
 // PORT STATUS
 //   source:     app/Services/TransitKmlImportService.php (589 lines)
 //   confidence: medium
-//   todos:      4
-//   notes:      needs in Cargo.toml `roxmltree = "0.21"` and `zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }` (crates.md:66, :68; without the feature a deflated KMZ entry does not read); the controller's 422 is a downcast to RuntimeException (core/error.rs:238 and :452, not in verified.md); Candidate has no suggested_city_id, the controller wraps it; todos: the two crates, an undeclared namespace prefix and a KML that is not UTF-8 both answer 422 where PHP imported
-//   review:     9 fixed, 0 rejected
+//   todos:      2
+//   notes:      roxmltree and zip are in Cargo.toml (zip with deflate-flate2-zlib-rs, without it a deflated KMZ entry does not read); their calls compile in the pilot and no test runs them; the controller's 422 is a downcast to RuntimeException (core/error.rs:238 and :452, not in verified.md, the handler test of wave 8 checks it); the dropped retry(1, 500) relies on verified.md 14.3 and has no 503 test yet; Candidate has no suggested_city_id, the controller wraps it; todos: an undeclared namespace prefix and a KML that is not UTF-8 both answer 422 where PHP imported
+//   review:     11 fixed, 2 rejected

@@ -85,6 +85,16 @@ def step_failed(jobs, job_name, step_name):
   return False
 
 
+def read_jobs(run_id):
+  """GitHub can mark a run completed before its failed job names the failed step: read again until it does."""
+  for _ in range(12):
+    jobs = gh_json("run", "view", str(run_id), "--json", "jobs")["jobs"]
+    if all(job["conclusion"] in ("success", "skipped") or any(step["conclusion"] == "failure" for step in job["steps"]) for job in jobs):
+      return jobs
+    time.sleep(10)
+  return jobs
+
+
 def job_state(jobs, job_name):
   return next((job["conclusion"] for job in jobs if job["name"] == job_name), None)
 
@@ -145,7 +155,7 @@ def main():
     return
   shutil.rmtree(OUT, ignore_errors=True)
   OUT.mkdir(parents=True)
-  jobs = gh_json("run", "view", str(run_id), "--json", "jobs")["jobs"]
+  jobs = read_jobs(run_id)
   report = {"sha": sha, "run": run_id, "errors": 0, "units": [], "tests_failed": 0, "test_files": [], "lint_errors": 0, "lint_units": []}
   check_failed = step_failed(jobs, "check and test", "check")
   test_failed = step_failed(jobs, "check and test", "test")

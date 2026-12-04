@@ -71,6 +71,9 @@ LAYERS = [
   ("app/Console/", "console", 3, 3), ("app/Jobs/", "jobs", 3, 3), ("app/Providers/", "providers", 4, 3), ("bootstrap/", "providers", 4, 3),
   ("database/seeders/", "seeders", 4, "seeders"), ("routes/", "routes", 5, "routes"),
 ]
+# Dependencies that the port adds and the PHP source does not have: (target prefix, needed target). A preview resolver
+# took Illuminate\Http\Request. Its Rust form takes SeoRequest from seo_meta.rs (inertia.md section 6).
+RUST_EDGES = [("rust/src/support/seo/preview/resolvers/", "rust/src/support/seo/seo_meta.rs")]
 SHARED_OK = {"rust/src/app.rs"}  # shared targets besides model plus factory; PORTING.md maps every provider and bootstrap/app.php here
 sys.setrecursionlimit(10000)
 
@@ -281,6 +284,8 @@ def build():
     for dep in dependencies(rel, index, by_ns, configs):
       if by_target[dep] != by_target[rel]:
         edges[by_target[rel]].add(by_target[dep])
+  for prefix, need in RUST_EDGES:
+    edges.update({t: edges[t] | {need} for t in nodes if t.startswith(prefix) and t != need})
   first = {t: atoms[t][0] for t in nodes}
   rank = {t: layer(first[t])[2] for t in nodes}
   # deps.tsv keeps every edge: queue.py walks it for the closure of an entry point.

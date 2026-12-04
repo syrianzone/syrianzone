@@ -3134,12 +3134,14 @@ rust/src/support/seo/preview/resolvers/abroad_country_preview.rs	rust/src/suppor
 rust/src/support/seo/preview/resolvers/compass_share_preview.rs	rust/src/support/seo/og/static_cards.rs
 rust/src/support/seo/preview/resolvers/compass_share_preview.rs	rust/src/support/seo/preview/preview.rs
 rust/src/support/seo/preview/resolvers/compass_share_preview.rs	rust/src/support/seo/preview/preview_resolver.rs
+rust/src/support/seo/preview/resolvers/compass_share_preview.rs	rust/src/support/seo/seo_meta.rs
 rust/src/support/seo/preview/resolvers/crossing_preview.rs	rust/src/support/facts.rs
 rust/src/support/seo/preview/resolvers/crossing_preview.rs	rust/src/support/seo/og/card_source.rs
 rust/src/support/seo/preview/resolvers/crossing_preview.rs	rust/src/support/seo/og/record_card.rs
 rust/src/support/seo/preview/resolvers/crossing_preview.rs	rust/src/support/seo/preview/describes_cards.rs
 rust/src/support/seo/preview/resolvers/crossing_preview.rs	rust/src/support/seo/preview/preview.rs
 rust/src/support/seo/preview/resolvers/crossing_preview.rs	rust/src/support/seo/preview/preview_resolver.rs
+rust/src/support/seo/preview/resolvers/crossing_preview.rs	rust/src/support/seo/seo_meta.rs
 rust/src/support/seo/preview/resolvers/currency_preview.rs	rust/src/config/seo.rs
 rust/src/support/seo/preview/resolvers/currency_preview.rs	rust/src/support/facts.rs
 rust/src/support/seo/preview/resolvers/currency_preview.rs	rust/src/support/seo/preview/preview.rs
@@ -3162,6 +3164,7 @@ rust/src/support/seo/preview/resolvers/governorate_preview.rs	rust/src/support/s
 rust/src/support/seo/preview/resolvers/governorate_preview.rs	rust/src/support/seo/preview/describes_cards.rs
 rust/src/support/seo/preview/resolvers/governorate_preview.rs	rust/src/support/seo/preview/preview.rs
 rust/src/support/seo/preview/resolvers/governorate_preview.rs	rust/src/support/seo/preview/preview_resolver.rs
+rust/src/support/seo/preview/resolvers/governorate_preview.rs	rust/src/support/seo/seo_meta.rs
 rust/src/support/seo/preview/resolvers/govt_official_preview.rs	rust/src/models/govt_official.rs
 rust/src/support/seo/preview/resolvers/govt_official_preview.rs	rust/src/services/govt_cvs/govt_cv_vocabulary.rs
 rust/src/support/seo/preview/resolvers/govt_official_preview.rs	rust/src/support/seo/og/card_source.rs
@@ -3174,6 +3177,7 @@ rust/src/support/seo/preview/resolvers/govt_official_preview.rs	rust/src/support
 rust/src/support/seo/preview/resolvers/guess_who_room_preview.rs	rust/src/support/seo/og/static_cards.rs
 rust/src/support/seo/preview/resolvers/guess_who_room_preview.rs	rust/src/support/seo/preview/preview.rs
 rust/src/support/seo/preview/resolvers/guess_who_room_preview.rs	rust/src/support/seo/preview/preview_resolver.rs
+rust/src/support/seo/preview/resolvers/guess_who_room_preview.rs	rust/src/support/seo/seo_meta.rs
 rust/src/support/seo/preview/resolvers/house_member_preview.rs	rust/src/support/house_members.rs
 rust/src/support/seo/preview/resolvers/house_member_preview.rs	rust/src/support/seo/og/card_source.rs
 rust/src/support/seo/preview/resolvers/house_member_preview.rs	rust/src/support/seo/og/record_card.rs
@@ -3181,6 +3185,7 @@ rust/src/support/seo/preview/resolvers/house_member_preview.rs	rust/src/support/
 rust/src/support/seo/preview/resolvers/house_member_preview.rs	rust/src/support/seo/preview/describes_cards.rs
 rust/src/support/seo/preview/resolvers/house_member_preview.rs	rust/src/support/seo/preview/preview.rs
 rust/src/support/seo/preview/resolvers/house_member_preview.rs	rust/src/support/seo/preview/preview_resolver.rs
+rust/src/support/seo/preview/resolvers/house_member_preview.rs	rust/src/support/seo/seo_meta.rs
 rust/src/support/seo/preview/resolvers/ministry_preview.rs	rust/src/config/seo.rs
 rust/src/support/seo/preview/resolvers/ministry_preview.rs	rust/src/services/ministries/ministry_directory_service.rs
 rust/src/support/seo/preview/resolvers/ministry_preview.rs	rust/src/support/seo/og/card_source.rs
@@ -3189,6 +3194,7 @@ rust/src/support/seo/preview/resolvers/ministry_preview.rs	rust/src/support/seo/
 rust/src/support/seo/preview/resolvers/ministry_preview.rs	rust/src/support/seo/preview/describes_cards.rs
 rust/src/support/seo/preview/resolvers/ministry_preview.rs	rust/src/support/seo/preview/preview.rs
 rust/src/support/seo/preview/resolvers/ministry_preview.rs	rust/src/support/seo/preview/preview_resolver.rs
+rust/src/support/seo/preview/resolvers/ministry_preview.rs	rust/src/support/seo/seo_meta.rs
 rust/src/support/seo/preview/resolvers/phonebook_preview.rs	rust/src/config/seo.rs
 rust/src/support/seo/preview/resolvers/phonebook_preview.rs	rust/src/support/seo/preview/preview.rs
 rust/src/support/seo/preview/resolvers/phonebook_preview.rs	rust/src/support/seo/preview/preview_resolver.rs
@@ -3198,6 +3204,7 @@ rust/src/support/seo/preview/resolvers/place_hub_preview.rs	rust/src/services/pl
 rust/src/support/seo/preview/resolvers/place_hub_preview.rs	rust/src/support/seo/og/static_cards.rs
 rust/src/support/seo/preview/resolvers/place_hub_preview.rs	rust/src/support/seo/preview/preview.rs
 rust/src/support/seo/preview/resolvers/place_hub_preview.rs	rust/src/support/seo/preview/preview_resolver.rs
+rust/src/support/seo/preview/resolvers/place_hub_preview.rs	rust/src/support/seo/seo_meta.rs
 rust/src/support/seo/preview/resolvers/place_preview.rs	rust/src/config/seo.rs
 rust/src/support/seo/preview/resolvers/place_preview.rs	rust/src/models/place.rs
 rust/src/support/seo/preview/resolvers/place_preview.rs	rust/src/services/places/place_governorates.rs
@@ -3230,6 +3237,7 @@ rust/src/support/seo/preview/resolvers/prayer_city_preview.rs	rust/src/support/s
 rust/src/support/seo/preview/resolvers/priorities_share_preview.rs	rust/src/support/seo/og/static_cards.rs
 rust/src/support/seo/preview/resolvers/priorities_share_preview.rs	rust/src/support/seo/preview/preview.rs
 rust/src/support/seo/preview/resolvers/priorities_share_preview.rs	rust/src/support/seo/preview/preview_resolver.rs
+rust/src/support/seo/preview/resolvers/priorities_share_preview.rs	rust/src/support/seo/seo_meta.rs
 rust/src/support/seo/preview/resolvers/promise_preview.rs	rust/src/models/promise.rs
 rust/src/support/seo/preview/resolvers/promise_preview.rs	rust/src/support/facts.rs
 rust/src/support/seo/preview/resolvers/promise_preview.rs	rust/src/support/seo/og/card_source.rs
@@ -3252,6 +3260,7 @@ rust/src/support/seo/preview/resolvers/roznama_preview.rs	rust/src/support/seo/o
 rust/src/support/seo/preview/resolvers/roznama_preview.rs	rust/src/support/seo/pages.rs
 rust/src/support/seo/preview/resolvers/roznama_preview.rs	rust/src/support/seo/preview/preview.rs
 rust/src/support/seo/preview/resolvers/roznama_preview.rs	rust/src/support/seo/preview/preview_resolver.rs
+rust/src/support/seo/preview/resolvers/roznama_preview.rs	rust/src/support/seo/seo_meta.rs
 rust/src/support/seo/preview/resolvers/sy_id_preview.rs	rust/src/config/seo.rs
 rust/src/support/seo/preview/resolvers/sy_id_preview.rs	rust/src/support/facts.rs
 rust/src/support/seo/preview/resolvers/sy_id_preview.rs	rust/src/support/seo/preview/preview.rs
@@ -3286,6 +3295,7 @@ rust/src/support/seo/preview/resolvers/transit_route_preview.rs	rust/src/support
 rust/src/support/seo/preview/resolvers/transit_route_preview.rs	rust/src/support/seo/preview/preview.rs
 rust/src/support/seo/preview/resolvers/transit_route_preview.rs	rust/src/support/seo/preview/preview_resolver.rs
 rust/src/support/seo/preview/resolvers/transit_route_preview.rs	rust/src/support/seo/preview/resolvers/transit_city_preview.rs
+rust/src/support/seo/preview/resolvers/transit_route_preview.rs	rust/src/support/seo/seo_meta.rs
 rust/src/support/seo/preview/resolvers/wild_species_preview.rs	rust/src/config/seo.rs
 rust/src/support/seo/preview/resolvers/wild_species_preview.rs	rust/src/services/wildlife/wildlife_data.rs
 rust/src/support/seo/preview/resolvers/wild_species_preview.rs	rust/src/support/facts.rs

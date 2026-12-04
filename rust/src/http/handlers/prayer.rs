@@ -68,7 +68,7 @@ pub fn methods() -> laravel::Result<Vec<i64>> {
 }
 
 pub fn default_method() -> laravel::Result<i64> {
-  Ok(php::value_to_int(&facts::prayer()?["default_method"]))
+  Ok(php::value_to_int(offset(facts::prayer()?, "default_method")?))
 }
 
 /// The governorate ids the endpoint accepts.
@@ -81,7 +81,7 @@ fn coords_for(governorate: &str) -> laravel::Result<(f64, f64)> {
     return Err(laravel::Error::msg(format!("Unknown governorate: {governorate}")));
   };
 
-  Ok((php::value_to_float(&row["lat"]), php::value_to_float(&row["lng"])))
+  Ok((php::value_to_float(offset(row, "lat")?), php::value_to_float(offset(row, "lng")?)))
 }
 
 // Timings are for a calendar day in Syria, so the day boundary that matters is
@@ -168,7 +168,9 @@ pub async fn timings_for_governorate(governorate: &str, method: Option<i64>) -> 
       if timings[prayer].is_array() || timings[prayer].is_object() {
         return Err(laravel::Error::msg("Array to string conversion"));
       }
-      // PORT NOTE: when byte 5 is inside a character, PHP keeps the half character. `php::substr` leaves it out.
+      // PORT NOTE: when byte 5 is inside a character, PHP keeps the half character. `php::substr` leaves it out. The
+      // loop of monthly_calendar_for_governorate does the same, and there PHP cached the cut text to the end of the
+      // month.
       let time = php::value_to_string(&timings[prayer]);
       normalized.insert(prayer.to_owned(), Value::from(php::substr(&time, 0, Some(5))));
     }
@@ -264,9 +266,7 @@ pub async fn monthly_calendar_for_governorate(governorate: &str, method: Option<
       continue;
     };
 
-    // PORT NOTE: Carbon rolls a day past the end of its month into the next month (`31-02-2026` is March 3). jiff
-    // refuses it, so such a row is skipped here. PHP also kept the current time of day, which nothing below reads.
-    let Ok(parsed) = civil::Date::strptime("%d-%m-%Y", greg_date) else {
+    let Some(parsed) = create_from_format_d_m_y(greg_date) else {
       continue;
     };
 
@@ -277,6 +277,7 @@ pub async fn monthly_calendar_for_governorate(governorate: &str, method: Option<
         if timings[prayer].is_array() || timings[prayer].is_object() {
           return Err(laravel::Error::msg("Array to string conversion"));
         }
+        // PORT NOTE: `php::substr` leaves out a half character that PHP keeps (see timings_for_governorate).
         let time = php::value_to_string(&timings[prayer]);
         normalized.insert(prayer.to_owned(), Value::from(php::substr(&time, 0, Some(5))));
       }
@@ -318,13 +319,15 @@ pub async fn monthly_calendar_for_governorate(governorate: &str, method: Option<
 /// Qibla bearing from true north toward the Kaaba (21.4225, 39.8262).
 ///
 /// `{degrees, direction_ar, description_ar}`, or None.
+// PORT NOTE: the first test of the direction keeps the PHP form, which clippy wants as a range.
+#[allow(clippy::manual_range_contains)]
 pub fn qibla_for_governorate(governorate: &str) -> laravel::Result<Option<Value>> {
   let Some(gov) = facts::governorate(governorate)? else {
     return Ok(None);
   };
 
-  let lat1 = deg2rad(php::value_to_float(&gov["lat"]));
-  let lon1 = deg2rad(php::value_to_float(&gov["lng"]));
+  let lat1 = deg2rad(php::value_to_float(offset(gov, "lat")?));
+  let lon1 = deg2rad(php::value_to_float(offset(gov, "lng")?));
   let lat2 = deg2rad(KAABA_LAT);
   let lon2 = deg2rad(KAABA_LNG);
   let d_lon = lon2 - lon1;
@@ -353,10 +356,8 @@ pub fn qibla_for_governorate(governorate: &str) -> laravel::Result<Option<Value>
   };
 
   let formatted_degrees = php::number_format(degrees, 1, ".", "");
-  let description = format!(
-    "يتجه القبلة في {} بزاوية {formatted_degrees}° من الشمال الحقيقي باتجاه {direction} نحو الكعبة المشرفة.",
-    php::value_to_string(&gov["name_ar"])
-  );
+  let name_ar = php::value_to_string(offset(gov, "name_ar")?);
+  let description = format!("يتجه القبلة في {name_ar} بزاوية {formatted_degrees}° من الشمال الحقيقي باتجاه {direction} نحو الكعبة المشرفة.");
 
   Ok(Some(json!({
     "degrees": php::num(degrees),
@@ -395,6 +396,10 @@ pub async fn show(request: Request) -> laravel::Result<Response> {
   // the rules run (prayer_rules.rs).
   facts::governorates()?;
   facts::prayer_method_ids()?;
+  // TODO(port): `strict_query` checks the trimmed query and then decodes the raw one (strict_query.rs:48). A value
+  // with a U+200B or a U+FEFF at its end passes the rules and decodes to `None`: `method` then becomes the default
+  // method without a word, and `latitude`, `longitude` or `governorate` answer the 422 below, where PHP used the
+  // trimmed value. The fix is in strict_query: decode from the normalized input.
   let validated: ShowInput = strict_query(&request).await?;
 
   let method = match validated.method {
@@ -479,6 +484,44 @@ fn month_ar(month: i64) -> &'static str {
     .unwrap_or_default()
 }
 
+// PORT NOTE: no PHP source. PHP `$array[$key]` with no `??`: a missing key was a warning that Laravel raised as an
+// `ErrorException`, a 500. A JSON `null` is a key that exists. The same helper is in support/seo/pages.rs.
+fn offset(array: &'static Value, key: &str) -> laravel::Result<&'static Value> {
+  array
+    .get(key)
+    .ok_or_else(|| laravel::Error::msg(format!("Undefined array key \"{key}\"")))
+}
+
+// PORT NOTE: no PHP source. `Carbon::createFromFormat('d-m-Y', ..)` as PHP 8.4.24 parses it (probed): one or two
+// ASCII digits, `-`, one or two digits, `-`, one to four digits, and nothing before or after. PHP checks no range.
+// The month rolls over first and the day second: `31-02-2026` is March 3, `00-12-2026` is November 30,
+// `01-13-2026` is January 1 of 2027 and `99-99-2026` is June 7 of 2034. `None` is where Carbon threw. jiff has no
+// year above 9999, so `99-99-9999` is `None` here and PHP kept it as the year 10007. PHP also kept the current time
+// of day, which nothing reads.
+fn create_from_format_d_m_y(text: &str) -> Option<civil::Date> {
+  let digits = |part: &str, max: usize| -> Option<i64> {
+    if part.is_empty() || part.len() > max || !part.bytes().all(|byte| byte.is_ascii_digit()) {
+      return None;
+    }
+    part.parse().ok()
+  };
+
+  let mut parts = text.split('-');
+  let (Some(day), Some(month), Some(year), None) = (parts.next(), parts.next(), parts.next(), parts.next()) else {
+    return None;
+  };
+  let day = digits(day, 2)?;
+  let month = digits(month, 2)?;
+  let year = i16::try_from(digits(year, 4)?).ok()?;
+
+  civil::Date::new(year, 1, 1)
+    .ok()?
+    .checked_add((month - 1).months())
+    .ok()?
+    .checked_add((day - 1).days())
+    .ok()
+}
+
 // PORT NOTE: PHP `deg2rad` is `(deg / 180) * M_PI` and `rad2deg` is `(rad / M_PI) * 180`. `f64::to_radians` and
 // `f64::to_degrees` multiply by one constant and can differ in the last bit.
 fn deg2rad(degrees: f64) -> f64 {
@@ -492,5 +535,6 @@ fn rad2deg(radians: f64) -> f64 {
 // PORT STATUS
 //   source:     app/Http/Controllers/PrayerController.php (444 lines)
 //   confidence: medium
-//   todos:      0
-//   notes:      a module of free functions; show(request: Request) reads ShowInput with strict_query and calls the free fn prayer_times_service::today (no Inject); the four static methods return a serde_json::Value payload in laravel::Result<Option<Value>> (today_syria_info: Result<Value>), so their later callers (the /muslim pages) await timings_for_governorate and monthly_calendar_for_governorate; month_ar, deg2rad and rad2deg are private helpers with no PHP source; not from verified.md: cache::has/get::<Value>/put(&str key, bool or &Value, Span) (cache.rs:347, 360, 399), client `.query(json!({..}))`, `response.successful()`, `response.json::<Value>()` (as prayer_times_service.rs), `error.is::<UpstreamUnavailable>()` (core error.rs:227), `Envelope.with_header(..)` through IntoResponse (http into_response.rs:111) with a String value, `civil::Date::strptime` (jiff civil/date.rs:1927), `.weekday().to_sunday_zero_offset()`, `.last_of_month()?.end_of_day()?`, `(lat, lon) = ..` destructuring assignment into deferred `let`s
+//   todos:      1
+//   notes:      a module of free functions; show(request: Request) reads ShowInput with strict_query and calls the free fn prayer_times_service::today (no Inject); the four static methods return a serde_json::Value payload in laravel::Result<Option<Value>> (today_syria_info: Result<Value>), so their later callers (the /muslim pages) await timings_for_governorate and monthly_calendar_for_governorate; month_ar, offset, create_from_format_d_m_y, deg2rad and rad2deg are private helpers with no PHP source; offset(..) takes the `&'static Value` that facts::prayer() and facts::governorate() return; not from verified.md: cache::has/get::<Value>/put(&str key, bool or &Value, Span) (cache.rs:347, 360, 399), client `.query(json!({..}))`, `response.successful()`, `response.json::<Value>()` (as prayer_times_service.rs), `error.is::<UpstreamUnavailable>()` (core error.rs:227), `Envelope.with_header(..)` through IntoResponse (http into_response.rs:111) with a String value, `civil::Date::new(i16, i8, i8)` and `.checked_add(n.months())` / `.checked_add(n.days())` with an i64 through ToSpan of the prelude (jiff civil/date.rs:246, 1342, span.rs:3778), `#[allow(clippy::manual_range_contains)]` on qibla_for_governorate (not confirmed that the lint fires on this operand order), the TODO in show() waits for strict_query to decode the normalized input, `.weekday().to_sunday_zero_offset()`, `.last_of_month()?.end_of_day()?`, `(lat, lon) = ..` destructuring assignment into deferred `let`s
+//   review:     5 fixed, 0 rejected

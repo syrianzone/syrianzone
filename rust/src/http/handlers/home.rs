@@ -9,3 +9,4 @@ pub async fn index() -> Page {
 //   confidence: high
 //   todos:      0
 //   notes:      inertia::render("Home", ()) as inertia.md section 3 and verified.md 13.1; the page gets only the shared props, as in PHP
+//   review:     0 fixed, 0 rejected

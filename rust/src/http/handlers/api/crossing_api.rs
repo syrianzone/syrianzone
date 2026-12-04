@@ -187,7 +187,14 @@ fn source(meta: &Value) -> Map<String, Value> {
 /// PHP `trim((string) ($filters['key'] ?? ''))`.
 ///
 /// PORT NOTE: PHP validated the input after `TrimStrings`. The struct that `strict_query` returns has only the
-/// framework's trim (foundation.md section 7), so the value gets `php::str_trim` first.
+/// framework's trim (foundation.md section 7), so a value that it kept gets `php::str_trim` first.
+///
+/// TODO(port): this does not restore a value that fits its `max_length` only after `Str::trim`. `strict_query`
+/// checks the `php::str_trim` copy, then decodes with `request.query::<T>()`, which runs the rules again on the value
+/// with the framework's trim (white space and NUL only) and makes a failed `Option` field `None`. So `?direction=`
+/// with 32 characters and `%E2%80%8B` arrives here as `None` and the filter is skipped: every crossing is returned
+/// where PHP returned the exact matches. The same holds for `type`, `country`, `governorate`, `status` and `q`. The
+/// fix is in `strict_query`: decode `T` from the normalized map that passed the rules.
 fn filter(value: Option<&str>) -> &str {
   php::trim(php::str_trim(value.unwrap_or("")))
 }
@@ -213,6 +220,7 @@ fn values(value: &Value) -> Vec<&Value> {
 
 // PORT STATUS
 //   source:     app/Http/Controllers/Api/CrossingApiController.php (161 lines)
-//   confidence: high
-//   todos:      0
-//   notes:      a crossing is a &Value from Crossing::public_dataset(); index reads PublicCrossingIndexInput with strict_query after the dataset, as PHP; floats go through php::num; show ends with Err(laravel::abort(404)); the route of show needs constrain::handle("slug", "[a-z0-9-]+")
+//   confidence: medium
+//   todos:      1
+//   notes:      a crossing is a &Value from Crossing::public_dataset(); index reads PublicCrossingIndexInput with strict_query after the dataset, as PHP; filter() trims with php::str_trim only the values that request.query::<T>() kept, so a filter that fits max_length only after Str::trim is dropped until strict_query decodes T from its normalized map (TODO on filter); floats go through php::num; show ends with Err(laravel::abort(404)); the route of show needs constrain::handle("slug", "[a-z0-9-]+")
+//   review:     1 fixed, 0 rejected

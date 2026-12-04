@@ -2,8 +2,10 @@
 //! functions have unit tests next to their code. The handlers and the model that these tests call are in
 //! `src/probe/measures.rs`.
 
+mod auth;
 mod dimensions;
 mod eloquent;
+mod http;
 mod pagination;
 mod php;
 mod strict_query;

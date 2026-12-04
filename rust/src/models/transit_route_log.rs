@@ -28,6 +28,7 @@ pub struct TransitRouteLog {
 
 // PORT STATUS
 //   source:     app/Models/TransitRouteLog.php (25 lines)
-//   confidence: high
+//   confidence: medium
 //   todos:      0
-//   notes:      i64 key; route_id (a string, no foreign key constraint) and user_id are nullable, so both relations are BelongsTo<Option<..>>; user has filter = User::not_trashed(); callers filter with has_where(TransitRouteLog::route, ..) (models.md section 5).
+//   notes:      i64 key; route_id (a string, no foreign key constraint) and user_id are nullable, so both relations are BelongsTo<Option<..>>; user has filter = User::not_trashed(), a filtered belongs_to on an Option that is not in verified.md (models.md section 7, docs/model-relationships.md, the same form as models/poll.rs and models/route.rs); callers filter with has_where(TransitRouteLog::route, ..) (models.md section 5).
+//   review:     1 fixed, 0 rejected

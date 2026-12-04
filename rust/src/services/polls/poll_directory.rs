@@ -5,9 +5,12 @@
 //! Structure). A PHP `int|string` id is a `&str`: the three models have UUID keys (`String`).
 //!
 //! PORT NOTE: the `$columns` parameter of `active`, `findOrFailByIdOrSlug` and `findReadableOrFail` is dropped. A
-//! model query has no column list (queries.md section 2), and the callers read `is_active` and call model methods, so
-//! the whole row is loaded (DECISIONS.md, Database). The one list a caller passes, `POLL_COLUMNS` of
-//! `Api/V1/VotingDataController`, is every column that `Poll` serializes: `user_id` is `#[serde(skip)]`.
+//! model query has no column list (queries.md section 2). The callers of the two finders read `is_active` and call
+//! model methods, so they load the model (DECISIONS.md, Database). The one caller of `active`
+//! (`Api/V1/VotingDataController`) only prints the rows, and DECISIONS.md makes that a `db::table` row struct: the
+//! model is kept against it, because the one list a caller passes, `POLL_COLUMNS` (id, slug, title, timezone,
+//! is_active, created_at, updated_at), is every field that `Poll` serializes (`user_id` is `#[serde(skip)]`), so the
+//! JSON is the same.
 
 use laravel::model::ModelNotFound;
 use laravel::time::Timestamp;
@@ -21,6 +24,7 @@ use crate::services::polls::poll_rules;
 /// Every poll, or only the running ones.
 pub async fn list(include_inactive: bool) -> laravel::Result<Vec<Poll>> {
   if include_inactive {
+    // TODO(port): `Poll::all()` is from the framework docs (responses.md), not from verified.md.
     Poll::all().await
   } else {
     Poll::query().filter(Poll::is_active.eq(true)).get().await
@@ -36,13 +40,13 @@ pub async fn with_candidate_counts(latest: bool) -> laravel::Result<Vec<Poll>> {
 }
 
 /// The running polls, oldest first.
-// PERF(port): column list dropped
+// PERF(port): `get($columns)`, the column list is dropped and the whole row is read
 pub async fn active() -> laravel::Result<Vec<Poll>> {
   Poll::query().filter(Poll::is_active.eq(true)).order_by(Poll::created_at).get().await
 }
 
 /// A poll by its UUID or its slug.
-// PERF(port): column list dropped
+// PERF(port): `firstOrFail($columns)`, the column list is dropped and the whole row is read
 pub async fn find_or_fail_by_id_or_slug(id_or_slug: &str) -> laravel::Result<Poll> {
   Poll::query().filter(Poll::scope_id_or_slug(id_or_slug)).first_or_fail().await
 }
@@ -50,12 +54,16 @@ pub async fn find_or_fail_by_id_or_slug(id_or_slug: &str) -> laravel::Result<Pol
 /// A poll by its UUID or its slug, as the public may read it: a poll that
 /// is not running is not found unless `include_inactive` (a polls editor,
 /// who needs it to switch the poll back on).
+// PERF(port): `firstOrFail($columns)`, the column list is dropped, so `is_active` is always there
 pub async fn find_readable_or_fail(id_or_slug: &str, include_inactive: bool) -> laravel::Result<Poll> {
   let poll = find_or_fail_by_id_or_slug(id_or_slug).await?;
 
   if !poll.is_active && !include_inactive {
-    // PORT NOTE: `(new ModelNotFoundException)->setModel(Poll::class, [$idOrSlug])`. The 404 text names the value
-    // as "the key", where PHP printed it after the class name (verified.md 11.5 and 17).
+    // PORT NOTE: `(new ModelNotFoundException)->setModel(Poll::class, [$idOrSlug])`. PHP answers
+    // "No query results for model [App\Models\Poll] <value>", this answers
+    // "No query results for model `Poll` with the key `<value>`." (the `find_or_fail` text of verified.md 11.5 and 17).
+    // TODO(port): the struct literal (pub fields, database model/mod.rs:327) with `.into()` is not in verified.md, and
+    // "Poll" is written by hand where the framework uses `M::META.name`. Check it against the 404 JSON of 11.5.
     return Err(
       ModelNotFound {
         model: "Poll",
@@ -71,6 +79,7 @@ pub async fn find_readable_or_fail(id_or_slug: &str, include_inactive: bool) -> 
 /// The ids of a poll's disabled categories: their candidates are not
 /// published.
 pub async fn disabled_group_ids(poll: &Poll) -> laravel::Result<Vec<String>> {
+  // TODO(port): `.scope(..)` then `.pluck(..)` on a relation query is not in verified.md (db/builder.rs:703).
   poll
     .groups()
     .filter(CandidateGroup::scope_disabled())
@@ -86,6 +95,7 @@ pub async fn unpublished_candidate_ids(poll: &Poll) -> laravel::Result<Vec<Strin
   if group_ids.is_empty() {
     Ok(group_ids)
   } else {
+    // TODO(port): `is_in(Vec<String>)` on an `Option<String>` column is not in verified.md (model/column.rs:672).
     Candidate::query()
       .filter(Candidate::poll_id.eq(&poll.id))
       .filter(Candidate::candidate_group_id.is_in(group_ids))
@@ -105,10 +115,11 @@ pub async fn find_or_fail(id: &str) -> laravel::Result<Poll> {
 
 /// A poll's scores for one vote day.
 // PORT NOTE: PHP binds the Carbon value as its wall clock text (`Y-m-d H:i:s` in the poll's time zone, no shift to
-// UTC), and the vote writer stores `day` the same way. A `Timestamp` binds as UTC, so the caller passes the instant
-// whose UTC text is that wall clock.
-// TODO(port): the caller (`handlers::poll`) and `services::voting_service` must agree on that `day` value, check
-// both when they land.
+// UTC). The vote writer stored `toDateString()` (`Y-m-d`), which the MySQL TIMESTAMP column reads as midnight of that
+// day. A `Timestamp` binds as UTC, so the caller passes the instant whose UTC text is that wall clock, and
+// `voting_service` stores midnight UTC of the same date.
+// TODO(port): `handlers::poll` must pass the `Timestamp` whose UTC text is the poll's local midnight (the `vote_day`
+// convention of services/voting_service.rs). No type enforces it.
 pub async fn scores_on(poll: &Poll, day: Timestamp) -> laravel::Result<Vec<DailyScore>> {
   DailyScore::query()
     .filter(DailyScore::poll_id.eq(&poll.id))
@@ -169,6 +180,7 @@ pub async fn group_of_poll(group_id: &str, poll_id: &str) -> laravel::Result<Opt
 
 /// A candidate with its poll, or `None`.
 pub async fn find_candidate(id: &str) -> laravel::Result<Option<Candidate>> {
+  // TODO(port): `find` on a query after `with` is not in verified.md (model/query.rs:369).
   Candidate::query().with(Candidate::poll).find(id).await
 }
 
@@ -203,6 +215,7 @@ pub async fn candidates_of(
   if let Some(group_key) = group_key
     && !group_key.is_empty()
   {
+    // TODO(port): `has_where` on a `BelongsTo<Option<_>>` relation is not in verified.md (11.5 has a `HasMany`).
     query = query.has_where(Candidate::group, CandidateGroup::key.eq(group_key));
   }
 
@@ -219,5 +232,6 @@ pub async fn candidates_of(
 // PORT STATUS
 //   source:     app/Services/Polls/PollDirectory.php (257 lines)
 //   confidence: medium
-//   todos:      1
-//   notes:      module of free async fns, not a singleton: ids are &str, the $columns parameters are gone (whole Poll rows), scores_on takes a Timestamp whose UTC text is the poll's local midnight; not from verified.md: ModelNotFound struct literal with .into(), relation query .scope(..).pluck(..), Model::all(), query.find(key) after with, is_in(Vec<String>) on an Option<String> column, has_where on a BelongsTo<Option<_>> relation
+//   todos:      7
+//   notes:      module of free async fns, not a singleton: ids are &str, the $columns parameters are gone (whole Poll rows; active keeps the model against DECISIONS.md because POLL_COLUMNS is every serialized Poll field), scores_on takes a Timestamp whose UTC text is the poll's local midnight (handlers::poll must pass it, voting_service already does); the inactive-poll 404 text differs from PHP as find_or_fail does (verified.md 17); each form that is not from verified.md has a TODO(port) at its call site: ModelNotFound struct literal with .into(), relation query .scope(..).pluck(..), Model::all(), query.find(key) after with, is_in(Vec<String>) on an Option<String> column, has_where on a BelongsTo<Option<_>> relation
+//   review:     7 fixed, 0 rejected

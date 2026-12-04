@@ -7,8 +7,8 @@
 //! PORT NOTE: a per-request value in the request extensions, not a container entry (DECISIONS, Structure and names).
 //! The authorizer is a module of free functions, so the struct has no third field (mcp.md section 8).
 
-// TODO(port): calls crate::mcp::tool::AuthorizationException, not ported yet (mcp.md section 10: a tuple struct of one
-// String that derives Status with 403).
+// TODO(port): calls crate::mcp::tool::AuthorizationException, not ported yet (mcp.md Appendix A.1: a tuple struct of one
+// String that derives Status with 403). It waits on the MCP core spec unit (src/mcp/tool.rs), which is not in the pilot set.
 use crate::mcp::tool::AuthorizationException;
 use crate::models::personal_access_token::PersonalAccessToken;
 use crate::models::user::User;
@@ -167,4 +167,5 @@ impl AgentContext {
 //   source:     app/Support/Agents/AgentContext.php (201 lines)
 //   confidence: medium
 //   todos:      1
-//   notes:      needs crate::mcp::tool::AuthorizationException (src/mcp/tool.rs is not on disk yet); struct of mcp.md section 8, all methods sync, lists are &[&str]; token_name() gives Option<&str>; Clone relies on #[model] deriving Clone for User and PersonalAccessToken
+//   notes:      does not compile until the coordinator adds the MCP core spec unit to the pilot: src/mcp/tool.rs (or at least its AuthorizationException, mcp.md Appendix A.1) with src/mcp/json_schema.rs that it imports; support/auth/actor.rs depends on this file; struct of mcp.md section 8, all methods sync, lists are &[&str]; token_name() gives Option<&str>; Clone relies on #[model] deriving Clone for User and PersonalAccessToken
+//   review:     2 fixed, 0 rejected

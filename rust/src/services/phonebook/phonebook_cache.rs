@@ -8,6 +8,11 @@
 //! (DECISIONS.md, Structure). Every function reads or writes the cache, so each one is async and returns
 //! `laravel::Result`. The PHP array shapes are the structs `Entry` and `PublicCategory`, with the fields in the PHP key
 //! order.
+//!
+//! PORT NOTE: a cached value that does not decode as `Vec<Category>` or `Vec<Entry>` counts as a miss: `remember` runs
+//! the query and overwrites the key (laravel-rust-cache cache/repository.rs:521, framework test
+//! `remember_and_flexible_replace_a_value_cached_as_another_type`). PHP `Cache::remember` returned any non-null value.
+//! The PHP tests only put `['stale']` and assert that `forget()` drops it, so no test reads one back.
 
 use laravel::cache;
 use laravel::prelude::*;
@@ -27,6 +32,9 @@ pub const ENTRIES_KEY: &str = "phonebook:db_entries_v2";
 /// PORT NOTE: PHP cached the Eloquent collection. A model does not read back from the cache (foundation.md section 5,
 /// models.md section 11 item 6), so the cache holds this plain struct with the model's field names. The timestamps are the
 /// `toJSON()` text of the model, so the Inertia prop `categories` prints as PHP printed the collection.
+/// The callers (`PhonebookController::index`, `SearchPhonebookTool`) get `Category` items, not models. The fields copy
+/// the columns of models/phonebook_category.rs in their order: a new column goes in both, or the prop drops it. The
+/// timestamps take the model's own path (`eloquent::timestamp_opt` calls `php::to_json`, support/eloquent.rs:93).
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Category {
   pub id: String,
@@ -183,4 +191,5 @@ pub async fn forget() -> laravel::Result<()> {
 //   source:     app/Services/Phonebook/PhonebookCache.php (119 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      module of async free functions returning laravel::Result; categories() caches and returns Vec<Category> (plain struct with the model's JSON keys, timestamps as php::to_json text) since a model cannot be cached; entries() and search() return Vec<Entry>, public_categories() Vec<PublicCategory>; search takes (&str, &str); forget drops both keys and ignores the bools; not in verified.md: has_where on a BelongsTo (models.md section 2, relation.rs:849) and a remember closure with ? that ends in Ok::<_, laravel::Error>(..) (same form as index_now.rs and site_setting.rs).
+//   notes:      module of async free functions returning laravel::Result; categories() caches and returns Vec<Category> (plain struct with the model's JSON keys, timestamps as php::to_json text) since a model cannot be cached; entries() and search() return Vec<Entry>, public_categories() Vec<PublicCategory>; search takes (&str, &str); forget drops both keys and ignores the bools; a cached value of another shape is a miss (PORT NOTE in the header); not in verified.md but compiled elsewhere: has_where on a #[belongs_to(foreign_key = ..)] BelongsTo is the framework test model_databases.rs:774 (has_where(Member::team, ..)), and the remember closure is the async || form of verified.md 14.2 with ? inside (docs/cache.md: "you may use ? inside it"), its output fixed by Ok::<_, laravel::Error>(..).
+//   review:     2 fixed, 2 rejected

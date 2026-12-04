@@ -56,8 +56,10 @@ pub struct RouteDraft {
 // the work of `eloquent::array`: the coordinates are floats, and PHP prints `36` for 36.0.
 // PORT NOTE: a PHP array is a JSON list or a JSON object, so `is_array` is both arms here. A list has no
 // `properties` key, so only an object feature can change.
+// PORT NOTE: `php_array` is the round trip of the `array` cast, which PHP does before this function. Without it a
+// nested `{}` that the port stored prints `{}`, where PHP prints `[]`.
 fn attributes_to_array<S: Serializer>(geojson: &Value, serializer: S) -> Result<S::Ok, S::Error> {
-  let mut geojson = php::whole_floats_as_integers(geojson.clone());
+  let mut geojson = php::whole_floats_as_integers(php_array(geojson.clone()));
 
   let features: Vec<&mut Value> = match geojson.get_mut("features") {
     Some(Value::Array(features)) => features.iter_mut().collect(),
@@ -76,8 +78,27 @@ fn attributes_to_array<S: Serializer>(geojson: &Value, serializer: S) -> Result<
   geojson.serialize(serializer)
 }
 
+/// PORT NOTE: no PHP source. `json_decode($text, true)` gives PHP arrays, and a PHP array whose keys are
+/// `0..n-1` in order is a list, also the empty one: `{}` is `[]` and `{"0":"a"}` is `["a"]`, at every depth.
+// PORT NOTE: a copy of the private `php_array` of `casts/as_json_map.rs`, which is not a file of this unit. The two
+// must become one shared function.
+fn php_array(value: Value) -> Value {
+  match value {
+    Value::Array(items) => Value::Array(items.into_iter().map(php_array).collect()),
+    Value::Object(map) => {
+      if map.keys().enumerate().all(|(index, key)| *key == index.to_string()) {
+        Value::Array(map.into_iter().map(|(_, item)| php_array(item)).collect())
+      } else {
+        Value::Object(map.into_iter().map(|(key, item)| (key, php_array(item))).collect())
+      }
+    }
+    other => other,
+  }
+}
+
 // PORT STATUS
 //   source:     app/Models/RouteDraft.php (75 lines)
-//   confidence: high
+//   confidence: medium
 //   todos:      0
-//   notes:      i64 key; user_id and route_id are nullable, so user and linked_route are BelongsTo<Option<..>> (linked_route reads route_id); user has filter = User::not_trashed(); geojson is a NOT NULL serde_json::Value whose serialize_with is the private attributes_to_array of this file (whole floats as integers, then json_map::of on each feature's properties); a private serialize_with target and serde's Serializer next to the model derive (laravel::model::__serde) are not in verified.md; status has a database default; no factory in PHP.
+//   notes:      i64 key; user_id and route_id are nullable, so user and linked_route are BelongsTo<Option<..>> (linked_route reads route_id); user has filter = User::not_trashed(), a filtered belongs_to on an Option that is not in verified.md (models.md section 7, docs/model-relationships.md, the same form as models/poll.rs and models/route.rs); geojson is a NOT NULL serde_json::Value whose serialize_with is the private attributes_to_array of this file (php_array for the round trip of the array cast, whole floats as integers, then json_map::of on each feature's properties); php_array is a copy of the private function of casts/as_json_map.rs and the two must become one shared function; a private serialize_with target on a model is not in verified.md (laravel::model::__serde is `pub use serde`, so the Serializer is the one of eloquent::timestamp_opt); the JSON is not checked against PHP in a test, no test reaches the model yet; status has a database default; no factory in PHP.
+//   review:     2 fixed, 1 rejected

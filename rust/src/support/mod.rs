@@ -2,6 +2,7 @@
 pub mod agents;
 pub mod api_docs;
 pub mod arabic_search;
+pub mod auth;
 pub mod client_hints;
 pub mod eloquent;
 pub mod facts;

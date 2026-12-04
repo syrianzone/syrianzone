@@ -46,8 +46,15 @@ pub async fn country(Params(slug): Params<String>, request: Request) -> laravel:
 pub async fn resources(request: Request) -> laravel::Result<Response> {
   let mut filters: PublicResourceIndexInput = strict_query(&request).await?;
   // PORT NOTE: PHP validated the input after `TrimStrings` and `ConvertEmptyStringsToNull`. The struct that
-  // `strict_query` returns has only the framework's trim (foundation.md section 7), so each value gets the PHP
-  // trim here, as the TODO of `abroad_directory::search` asks.
+  // `strict_query` returns has only the framework's trim (foundation.md section 7), so each value that it kept gets
+  // the PHP trim here, as the TODO of `abroad_directory::search` asks.
+  //
+  // TODO(port): this does not restore a value that is valid only after `Str::trim`. `strict_query` checks the
+  // `php::str_trim` copy, then decodes with `request.query::<T>()`, which runs the rules again on the value with the
+  // framework's trim (white space and NUL only) and makes a failed `Option` field `None`. So `?kind=mission%E2%80%8F`
+  // and `?country=sweden%E2%80%8B` (`one_of`, the regex, `max_length`) arrive here as `None` and the filter is lost:
+  // every resource is returned where PHP filtered by the trimmed value. The fix is in `strict_query`: decode `T`
+  // from the normalized map that passed the rules. Then this pass can go.
   let clean = |value: Option<String>| value.map(|text| php::str_trim(&text).to_owned()).filter(|text| !text.is_empty());
   filters.country = clean(filters.country);
   filters.kind = clean(filters.kind);
@@ -64,6 +71,7 @@ pub async fn resources(request: Request) -> laravel::Result<Response> {
 
 // PORT STATUS
 //   source:     app/Http/Controllers/Api/AbroadApiController.php (67 lines)
-//   confidence: high
-//   todos:      0
-//   notes:      three GET handlers, each returns laravel::Result<Response> from cached_json::share; resources reads PublicResourceIndexInput with strict_query and trims its five Option<String> fields with php::str_trim before abroad_directory::search(&filters); the routes need constrain::handle("slug", "[a-z0-9-]+") on country
+//   confidence: medium
+//   todos:      1
+//   notes:      three GET handlers, each returns laravel::Result<Response> from cached_json::share; resources reads PublicResourceIndexInput with strict_query and trims its five Option<String> fields with php::str_trim before abroad_directory::search(&filters); that trim reaches only the values that request.query::<T>() kept, so a filter that is valid only after Str::trim (an invisible character at its edge) is dropped until strict_query decodes T from its normalized map (TODO in resources, and the TODO on abroad_directory::search stays open); the routes need constrain::handle("slug", "[a-z0-9-]+") on country
+//   review:     2 fixed, 0 rejected

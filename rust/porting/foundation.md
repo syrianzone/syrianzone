@@ -528,3 +528,105 @@ Run one from the repository root. Every script writes the same bytes on a rerun:
 docker run --rm --network=none -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/var/www/html -w /var/www/html \
   sz-php-cli php rust/porting/golden/<name>.php
 ```
+
+## 13. Auth
+
+Written in wave 3. NOT yet compiled in CI when this section was written: read the files for the real state. Paths:
+`src/support/auth/sanctum.rs`, `src/support/auth/users.rs`, `src/http/middleware/when_stateful.rs`,
+`src/models/personal_access_token.rs`. Tests: `tests/foundation/auth.rs`. The contract is `auth.md` sections 3, 5.4, 6
+and 7. Where that appendix and this table disagree, this table is right.
+
+```rust
+use crate::http::middleware::when_stateful::WhenStateful;
+use crate::support::auth::sanctum::{self, SanctumGuard};
+use crate::support::auth::users::Users;
+```
+
+| Signature | Usage | PHP |
+|---|---|---|
+| `#[singleton] pub struct SanctumGuard;` with `impl laravel::auth::RequestGuard` (`type User = User`, `async fn user(&self, request: &Request) -> laravel::Result<Option<User>>`) | `route.middleware(Authenticate::via::<SanctumGuard>())`, or `SanctumGuard.user(&request).await?` with `use laravel::auth::RequestGuard;` | `auth:sanctum`, `auth:web,sanctum`. The session user first, then the bearer token |
+| `pub async fn sanctum::resolve(request: &Request) -> laravel::Result<Option<(PersonalAccessToken, User)>>` | `let Some((token, owner)) = sanctum::resolve(&request).await? else { .. };` | The token branch of `Auth::guard('sanctum')->user()`, with `withAccessToken`: it makes the token the one that `current_access_token()` answers. One lookup and one `last_used_at` write for each request |
+| `pub async fn sanctum::optional_user(request: &Request) -> laravel::Result<Option<User>>` | `let user = sanctum::optional_user(&request).await?;` | `$request->user()` on an `/api` route that may be stateless. `None` for a guest, never the 500 of `Auth<User>` |
+| `pub async fn sanctum::current_access_token() -> laravel::Result<Option<PersonalAccessToken>>` | `sanctum::current_access_token().await?.is_some()` | `$user->currentAccessToken()` when it is a `PersonalAccessToken`. `None` for a session user and for `acting_as` |
+| `pub async fn sanctum::create_token(user: &User, name: &str, abilities: &[String], expires_at: Option<Timestamp>) -> laravel::Result<NewAccessToken>` | `sanctum::create_token(&user, name, &[token_abilities::MOBILE.to_owned()], Some(expires_at)).await?` | `$user->createToken($name, $abilities, $expiresAt)`. No default for `abilities` |
+| `pub struct sanctum::NewAccessToken { pub access_token: PersonalAccessToken, pub plain_text_token: String }` | `token.plain_text_token`, `token.access_token.expires_at` | `->plainTextToken`, `->accessToken` |
+| `pub const sanctum::TOKENABLE_TYPE: &str = "App\\Models\\User";` | `PersonalAccessToken::tokenable_type.eq(sanctum::TOKENABLE_TYPE)` | `User::class` in `tokenable_type` |
+| `pub fn sanctum::from_frontend(request: &Request) -> bool` | `if sanctum::from_frontend(&request) { .. }` | `EnsureFrontendRequestsAreStateful::fromFrontend` |
+| `pub struct WhenStateful<M>(pub M);` with `impl<M: Middleware> Middleware` | `api.prepend((WhenStateful(EncryptCookies::except(["sz_theme", "sz_font"])), WhenStateful(StartSession), WhenStateful(csrf)));` | Sanctum `statefulApi()`. Runs `M` only when `Referer` or `Origin` names a stateful host |
+| `#[singleton] pub struct Users;` with `impl laravel::auth::UserProvider` (`type User = User`) | `auth.session::<Users>();` in `app.rs` | The Eloquent provider plus the SoftDeletes scope: `find` does not find a trashed user |
+
+Facts:
+
+- The paths of the models are `crate::models::user::User` and `crate::models::personal_access_token::PersonalAccessToken`
+  (no re-exports). `token.abilities_list()` is `$token->abilities ?? []`.
+- `token_abilities::authenticates(token: &PersonalAccessToken, owner_is_banned: bool, on_mcp: bool)` is the real
+  signature (`auth.md` 5.4 says `owner: &User`). The guard calls it. It refuses a missing or soft-deleted owner first.
+- The guard reads the `Authorization` header as PHP `Request::bearerToken()` does (the text after the last `Bearer `,
+  in any letter case, not trimmed, cut at the first comma), not with the framework's `request.bearer_token()`.
+- A token without `|` is found by the hash of the whole text, as Sanctum does. An agent token (no `mobile` ability)
+  authenticates only on `mcp` and `mcp/*`. A banned owner's token authenticates nowhere.
+- The stateful hosts are `SANCTUM_STATEFUL_DOMAINS`. When it is unset they are `localhost`, `localhost:3000`,
+  `127.0.0.1`, `127.0.0.1:8000`, `::1`, the host of `APP_URL` and the host of the request. An entry
+  `__SANCTUM_CURRENT_REQUEST_HOST__` of the variable is the host of the request. In a test,
+  `.from("/")` makes a request to `/api` stateful.
+- `end_banned_session::handle` and `auto_login_dev_user::handle` take `Auth<User>`: on the api group they go inside
+  `WhenStateful(..)`, never bare.
+- A test that needs its own routes adds them to the application of the tests:
+  `app::testing::configure().with_routing(|routing, _| { routing.api(api_routes); }).create()` with
+  `#[laravel::test(app = auth_app)]` (`tests/foundation/auth.rs`).
+
+## 14. HTTP middleware
+
+Written in wave 3. NOT yet compiled in CI when this section was written: read the files for the real state. Paths:
+`src/http/middleware/throttle.rs`, `constrain.rs`, `default_cache_control.rs`. Tests: `tests/foundation/http.rs`. The
+contract is `core.md` sections 2, 4.2, 7 and 9.
+
+```rust
+use laravel::http::middleware::Throttle;
+
+use crate::http::middleware::{constrain, default_cache_control, throttle};
+```
+
+| Signature | Usage | PHP |
+|---|---|---|
+| `pub fn throttle::handle(max_attempts: u32, decay_minutes: u32) -> Throttle` | `.middleware(throttle::handle(60, 1))`, `.middleware(throttle::handle(20, 1).bucket("account-update"))` | `throttle:60,1`, `throttle:20,1,account-update`. The same counter as `Throttle::per_minute(60)`: either form is right. Over the limit: the framework's 429 `{"message":"Too Many Attempts."}` |
+| `#[middleware] pub async fn throttle::voting(request: Request, next: Next) -> laravel::Result<Response>`, and the same for `promise_voting`, `public_api`, `compass_stats`, `studio_submit`, `places_geocode`, `places_submit`, `mcp` | `.middleware(throttle::public_api)` | `throttle:public-api` and the other named limiters of `AppServiceProvider` |
+| `#[middleware] pub async fn constrain::handle(request: Request, next: Next, name: &'static str, pattern: &'static str) -> laravel::Result<Response>` | `.middleware(constrain::handle("number", "[0-9]{1,9}"))` | `->where('number', '[0-9]{1,9}')`. One call for each parameter. A group `where` goes on the group |
+| `#[middleware] pub async fn default_cache_control::handle(request: Request, next: Next) -> Response` | `middleware.prepend(default_cache_control::handle);` in `app.rs` | Symfony's `Cache-Control: no-cache, private` on a response that sets none |
+
+The named limiters. Each one has `.bucket("<the PHP name>")`, so it never shares a counter with another limit. Over
+the limit each answers 429 `{"message":"<its Arabic text>"}` with `Retry-After`, `X-RateLimit-Limit`,
+`X-RateLimit-Remaining: 0` and `X-RateLimit-Reset`, as PHP's `throttled()` did.
+
+| Rust | Guest | Signed-in user | Counted by |
+|---|---|---|---|
+| `throttle::voting` | 10 a minute | 10 a minute | IP address, signed in or not |
+| `throttle::promise_voting` | 30 a minute | 60 a minute | user id, else IP |
+| `throttle::public_api` | 60 a minute | 60 a minute | IP address, signed in or not |
+| `throttle::compass_stats` | 1 in 10 minutes | 5 in 10 minutes | user id, else IP |
+| `throttle::studio_submit` | 5 a minute and 100 a day | 30 a minute | user id, else IP |
+| `throttle::places_geocode` | 12 a minute | 30 a minute | user id, else IP |
+| `throttle::places_submit` | 10 a minute and 60 an hour | the same | user id, else IP |
+| `throttle::mcp` | 120 a minute | 120 a minute | API token id, else user id, else IP |
+
+Facts:
+
+- A limiter that reads the user (all but `voting` and `public_api`) sees it only when the guard ran first: put
+  `Authenticate::via::<SanctumGuard>()` or `resolve_api_user::handle` before it in the same tuple, or on an outer group
+  (`core.md` gotcha 5). A plain `throttle::handle(..)` counts the user the same way. Without the user it counts the IP.
+- The limit is a token bucket (`core.md` D5): `Retry-After` is the wait for one request, the span divided by the limit
+  (6 seconds for 10 a minute), not the rest of PHP's window. When two limits count a request, the headers report the
+  one with the fewest requests left, as PHP did.
+- `.without_middleware::<Throttle>()` takes `throttle::handle(..)` and every `Throttle` off a route. A named limiter is
+  its own type: `.without_middleware::<throttle::voting>()`.
+- `routes/ai.php` names the limiter from `config('mcp.rate_limiter', 'mcp')`. A middleware is a type, not a name: the
+  route attaches `throttle::mcp`, the default of `config/mcp.rs`.
+- `constrain::handle` matches the decoded value against the whole pattern with the flags of a Laravel route (`s` and
+  `u`: `.` matches a line break, `{1,255}` counts characters). A route without the parameter passes. A value that does
+  not match answers 404 after the middleware that come before it. The pattern goes to the `regex` crate: no
+  lookaround, no backreference. `->where('any', '.*')` is not a constraint: write `{*any}`.
+- `default_cache_control::handle` adds nothing to a response that has `Cache-Control`. A handler that set one in PHP
+  writes the directives Symfony sent, sorted (`core.md` section 7). An error that no route renders gets no header.
+  `TODO(port)` in the file: as a global middleware it also stamps the files of `public/`, which PHP's nginx served.
+- The tests stop the clock with `app.travel_to(..)`, so `Retry-After` and `X-RateLimit-Reset` are exact, and they read
+  the body by key, so they keep passing when `api_error_shape` adds `code`.

@@ -105,7 +105,7 @@ test('ramadan hub and governorate pages render upgraded 1448/2027 metadata and F
 
     $hubResponse = $this->get('/muslim/ramadan')->assertOk();
     $hubResponse->assertSee('rel="canonical" href="'.$base.'/muslim/ramadan"', false);
-    $hubResponse->assertSee('إمساكية رمضان 1448 هـ / 2027 م في سوريا: مواعيد الإمساك والإفطار', false);
+    $hubResponse->assertSee('إمساكية رمضان 1448 هـ / 2027 م في سوريا: الإمساك والإفطار', false);
     $hubResponse->assertSee('FAQPage', false);
     $hubResponse->assertSee($base.'/muslim/ramadan#faq', false);
 

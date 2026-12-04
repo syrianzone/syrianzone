@@ -69,7 +69,9 @@ final class PlacePreview implements CardSource, PreviewResolver
             $place->load('photos');
         }
 
-        return $this->buildPreview($place);
+        $isQueryDeepLink = $path === '/mishwar';
+
+        return $this->buildPreview($place, $isQueryDeepLink);
     }
 
     public function card(string $key): ?RecordCard
@@ -101,7 +103,7 @@ final class PlacePreview implements CardSource, PreviewResolver
         return null;
     }
 
-    private function buildPreview(Place $place): Preview
+    private function buildPreview(Place $place, bool $isQueryDeepLink = false): Preview
     {
         [$category] = self::categories()[$place->category] ?? self::categories()['other'];
 
@@ -140,7 +142,7 @@ final class PlacePreview implements CardSource, PreviewResolver
             canonicalPath: $canonicalPath,
             image: $this->describe($place)->url(),
             type: 'article',
-            noindex: PlaceIndexability::isThin($place),
+            noindex: $isQueryDeepLink || PlaceIndexability::isThin($place),
             schema: 'WebPage',
             sharePath: null,
             published: $place->approved_at ?? $place->created_at,

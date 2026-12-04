@@ -1,6 +1,6 @@
 //! PORT NOTE: the pilot part of bootstrap/app.php is wired: the middleware, the error handling and the head block of
 //! core.md section 3, auth.md section 4 and inertia.md section 2, in the PHP order. The full port of this file comes
-//! later, so it has no PORT STATUS trailer. What is left is in the flags of `configure` and `with_routing` below.
+//! later, so it has no status trailer yet. What is left is in the flags of `configure` and `with_routing` below.
 //!
 //! PORT NOTE: not in this file, each for the reason core.md section 3 gives: `\Sentry\Laravel\Integration::handles`
 //! (errors go out through OTLP, DECISIONS.md), `URL::forceScheme`, the three `prependToPriorityList` calls (a Rust

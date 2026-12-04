@@ -1,6 +1,6 @@
 //! PORT NOTE: the pilot part of routes/api.php is wired: the ten JSON routes behind rust/bench/endpoints.json, and
 //! `/abroad/countries`, the list that gives the benchmark its country slugs. The full port of this file comes later,
-//! so it has no PORT STATUS trailer. A route keeps its PHP place, group and middleware, and its PHP `name` as a
+//! so it has no status trailer yet. A route keeps its PHP place, group and middleware, and its PHP `name` as a
 //! comment at the end of the line (rust/src/routes/names.rs has the table).
 //!
 //! PORT NOTE: the skeleton's `/version` route and the `/probe` group are in `app.rs`, which registers them in the

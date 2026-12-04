@@ -1,5 +1,5 @@
 //! PORT NOTE: the pilot part of routes/web.php is wired: the four pages behind rust/bench/endpoints.json (`/`,
-//! `/polls/{slug}`, `/mishwar` and the place page). The full port of this file comes later, so it has no PORT STATUS
+//! `/polls/{slug}`, `/mishwar` and the place page). The full port of this file comes later, so it has no status
 //! trailer. A route keeps its PHP place in the file, and its PHP `name` as a comment at the end of the line. None of
 //! the four has a name (porting/golden/routes.json).
 //!

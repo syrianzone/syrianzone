@@ -120,7 +120,14 @@ struct TrixView: View {
       (label: units[$0.offset], value: $0.element, isMine: $0.offset == 0)
     }
     items.append((label: "المملكة", value: min((game?.kingdom ?? 0) + 1, Trix.players), isMine: false))
-    return ScoreLine(items: items)
+    let stats = store.scores.stats(TrixFeature.slug)
+    // The record sits with the scores, as in the website's «الإحصائيات».
+    return VStack(spacing: 4) {
+      ScoreLine(items: items)
+      Text("نتائجك: \(stats.wins) فوز · \(stats.losses) خسارة")
+        .font(.caption.weight(.bold))
+        .foregroundStyle(.secondary)
+    }
   }
 
   /// The contract and its king. The line keeps its height between deals,
@@ -243,16 +250,12 @@ struct TrixView: View {
   private func gameOver(_ game: Trix.Game) -> some View {
     let standings = game.standings
     let totals = standings.totals.enumerated().map { "\(units[$0.offset]) \($0.element.signed)" }
-    let stats = store.scores.stats(TrixFeature.slug)
     return VStack(spacing: 8) {
       Text(standings.winner.map { "انتهت اللعبة، الفائز \(units[$0])" } ?? "انتهت اللعبة، تعادل")
         .font(.headline)
         .foregroundStyle(.tint)
       Text(totals.joined(separator: " · "))
         .font(.subheadline)
-      Text("نتائجك: \(stats.wins) فوز · \(stats.losses) خسارة")
-        .font(.caption)
-        .foregroundStyle(.secondary)
       Button("لعبة جديدة") { store.send(.newGameTapped) }
         .buttonStyle(.borderedProminent)
     }

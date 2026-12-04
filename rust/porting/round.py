@@ -23,6 +23,7 @@ never from memory. Run it again after every fix.
 Environment: PORT_CARGO_HOME is the cargo home that holds the fetched crates (for cargo fmt in docker).
 """
 import collections
+import csv
 import json
 import os
 import pathlib
@@ -36,6 +37,7 @@ REPO, BRANCH, WORKFLOW = "syrianzone/syrianzone", "rewrite/laravel-rust", "rust"
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PORTING = ROOT / "rust" / "porting"
 OUT = pathlib.Path("/tmp/sz-port/round")
+WAVES = OUT.parent / "waves"  # the wave that each pushed sha declared, for `--wait` and green.txt
 CARGO_HOME = os.environ.get("PORT_CARGO_HOME", "/home/worker/build/laravel-rust-fetch/cargo-home")
 
 
@@ -144,7 +146,23 @@ def push_round(wave, message):
     sys.exit("nothing changed under rust/, so there is nothing to compile")
   run("git", "commit", "-q", "-m", message)
   run("git", "push", "-q", "origin", BRANCH)
-  return run("git", "rev-parse", "HEAD").stdout.strip()
+  sha = run("git", "rev-parse", "HEAD").stdout.strip()
+  WAVES.mkdir(parents=True, exist_ok=True)
+  (WAVES / sha).write_text(wave, encoding="utf-8")
+  return sha
+
+
+def record_green(sha):
+  """A green round compiled every existing target of its waves: list them in green.txt so modgen.py keeps them declared."""
+  if not (WAVES / sha).exists():
+    return
+  wave = (WAVES / sha).read_text(encoding="utf-8").strip()
+  with open(PORTING / "manifest.tsv", encoding="utf-8", newline="") as handle:
+    rows = list(csv.DictReader(handle, delimiter="\t"))
+  green = PORTING / "green.txt"
+  targets = set(green.read_text(encoding="utf-8").split()) if green.exists() else set()
+  targets |= {row["target"] for row in rows if (wave == "all" or int(row["wave"]) <= int(wave)) and (ROOT / row["target"]).exists()}
+  green.write_text("".join(f"{target}\n" for target in sorted(targets)), encoding="utf-8")
 
 
 def main():
@@ -188,6 +206,8 @@ def main():
     if found.returncode == 0:
       report["lint_errors"], report["lint_units"] = split_diagnostics(OUT / "clippy" / "clippy.json", OUT / "lint")
 
+  if (report["check"], report["test"], report["test_mysql"], report["lint"]) == ("pass", "pass", "pass", "pass"):
+    record_green(sha)
   (OUT / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
   print(json.dumps(report, indent=1))
 

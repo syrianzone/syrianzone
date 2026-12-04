@@ -194,7 +194,7 @@ function roundPrompt(message, waitSha, wave) {
 Command (run it with the Bash tool, timeout 600000 ms, from any directory):
 ${command}
 
-It commits and pushes the port files, waits for the GitHub Actions run, and prints one JSON object on stdout. Three outcomes:
+It declares the modules (modgen.py, which keeps every target of porting/green.txt declared), commits and pushes the port files, waits for the GitHub Actions run, and prints one JSON object on stdout. Three outcomes:
 - It prints a JSON object with "pending": true. The run is still going. Run this command, again with timeout 600000 ms, and repeat until the output has no "pending" key: python3 ${GUIDE}/round.py --wait <the "sha" value from the output>
 - It exits with the message "nothing changed". Return nothing_changed true and leave the other fields at their zero values.
 - It prints the final JSON report. Copy its values into the structured result exactly: sha, run, check, test, test_mysql, lint, errors, tests_failed, lint_errors, and the lists units (unit, errors), test_files (test_file, database, failed, file) and lint_units (unit, errors). Do not round, rename or drop entries.

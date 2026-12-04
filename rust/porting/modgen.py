@@ -14,6 +14,8 @@ Rules:
   day, and a route file names only handlers that exist.
 - A file that is not in the manifest is hand-written (app.rs, testing.rs, the shared support files) and is always declared.
 - A manifest target that still holds the skeleton's code (no PORT STATUS trailer) is always declared too.
+- A target listed in green.txt compiled in a green round (round.py writes the list). It stays declared at every wave,
+  because app.rs, the routes and the probes call it whatever wave is compiling.
 - A directory is declared when something under it is declared.
 - A module with children of its own is left alone: `x.rs` next to a folder `x/`, or a mod.rs that holds more than
   `pub mod` lines (the framework probes). The tool declares it and prints its name, and does not look inside.
@@ -42,6 +44,11 @@ def manifest_waves():
     for row in csv.DictReader(handle, delimiter="\t"):
       waves[(RUST.parent / row["target"]).resolve()] = int(row["wave"])
   return waves
+
+
+def green_targets():
+  path = HERE / "green.txt"
+  return {(RUST.parent / line).resolve() for line in path.read_text(encoding="utf-8").split()} if path.exists() else set()
 
 
 def skeleton(path):
@@ -113,7 +120,9 @@ def generate_tests(kept):
 def main():
   max_wave = 10**9 if sys.argv[1] == "all" else int(sys.argv[1])
   kept = []
-  names = generate(SRC, manifest_waves(), max_wave, kept)
+  waves = manifest_waves()
+  waves.update({path: 0 for path in green_targets()})  # a green target counts as wave 0: declared at any wave
+  names = generate(SRC, waves, max_wave, kept)
   lines = [LIB_FIXED[0]] + [f"pub mod {name};" for name in names] + LIB_FIXED[1:]
   (SRC / "lib.rs").write_text(HEADER + "\n".join(lines) + "\n", encoding="utf-8")
   generate_tests(kept)

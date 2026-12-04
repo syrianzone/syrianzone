@@ -167,4 +167,40 @@ extension TransitStudioFeatureTests {
     #expect(store.state.draft.editingRouteID == "route-9")
     #expect(store.state.reference != nil)
   }
+
+  /// Two copies of the studio in one stack keep one draft for the account.
+  /// A copy that shows again goes on with what the other copy stored, so
+  /// its next change does not write an old draft over it.
+  @Test
+  func aStudioThatShowsAgainTakesTheDraftAnotherCopyStored() async throws {
+    var state = readyState()
+    state.draft.editingDraftID = 42
+    state.submitted = TransitStudioFeature.Submitted(id: 42, wasEdit: false)
+    var other = TransitStudioDraft()
+    other.cityID = "aleppo"
+    other.nameAr = "خط حلب"
+    let stored = other
+    let saved = LockIsolated<[TransitStudioDraft]>([])
+    let list = try cities()
+    let map = try emptyMap()
+    let store = TestStore(initialState: state) {
+      TransitStudioFeature()
+    } withDependencies: {
+      $0.date = .constant(Self.now)
+      $0.apiClient.transitCities = { list }
+      $0.apiClient.transitMap = { _ in map }
+      $0.transitStudioClient.storedDraft = { _ in stored }
+      $0.transitStudioClient.storeDraft = { _, draft in saved.withValue { $0.append(draft) } }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.task)
+    #expect(store.state.draft == stored)
+    #expect(store.state.submitted == nil)
+    await store.send(.newRouteTapped)
+    #expect(store.state.confirmation == nil)
+    await store.finish()
+    await store.skipReceivedActions(strict: false)
+    #expect(saved.value.allSatisfy { $0.editingDraftID != 42 })
+  }
 }

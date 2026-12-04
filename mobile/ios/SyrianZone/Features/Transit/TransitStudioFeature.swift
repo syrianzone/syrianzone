@@ -184,13 +184,24 @@ struct TransitStudioFeature: Sendable {
           state.draft = .sample
         }
         #endif
-      } else if let owner = state.account?.id, state.draftOwner != owner {
-        state.draftOwner = owner
-        state.take(studioClient.storedDraft(owner) ?? TransitStudioDraft())
-        effects.append(openLink(&state))
-      } else if state.loadingEdit {
-        // Leaving the screen stopped the link's load.
-        effects.append(openLink(&state))
+      } else if let owner = state.account?.id {
+        let stored = studioClient.storedDraft(owner)
+        if state.draftOwner != owner {
+          state.draftOwner = owner
+          state.take(stored ?? TransitStudioDraft())
+          effects.append(openLink(&state))
+        } else {
+          // Another copy of this screen in the stack may have changed the
+          // stored draft since this one showed. Go on with that draft, as
+          // Solitaire goes on with a game another copy played.
+          if let stored, stored != state.draft {
+            state.take(stored)
+          }
+          // Leaving the screen stopped the link's load.
+          if state.loadingEdit {
+            effects.append(openLink(&state))
+          }
+        }
       }
       effects.append(settleCity(&state))
       return .merge(effects)

@@ -50,7 +50,7 @@ struct ShawarmaView: View {
       .environment(\.layoutDirection, .leftToRight)
     }
     .background(Color(.systemGroupedBackground))
-    .navigationTitle("Shawarma")
+    .navigationTitle("تير ليست الشاورما")
     .navigationBarTitleDisplayMode(.inline)
   }
 }

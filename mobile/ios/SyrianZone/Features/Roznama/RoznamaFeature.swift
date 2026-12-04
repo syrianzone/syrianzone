@@ -68,6 +68,7 @@ struct RoznamaFeature: Sendable {
     case weatherLoaded(Weather?)
     case eventsLoaded(TodayEvents)
     case eventsFailed
+    case accountSaved
     case accountSaveFailed(AccountError)
   }
 
@@ -103,13 +104,13 @@ struct RoznamaFeature: Sendable {
           loadPrayer(&state),
           loadWeather(state),
           loadEvents(&state),
-          saveToAccount(&state, governorate: governorate)
+          saveToAccount(&state)
         )
 
       case .prayerMethodSelected(let method):
         guard method != state.prayerMethod else { return .none }
         state.$prayerMethod.withLock { $0 = method }
-        return .merge(loadPrayer(&state), saveToAccount(&state, method: method))
+        return .merge(loadPrayer(&state), saveToAccount(&state))
 
       case .hidePassedHolidaysToggled:
         state.$hidePassedHolidays.withLock { $0.toggle() }
@@ -147,6 +148,11 @@ struct RoznamaFeature: Sendable {
 
       case .eventsFailed:
         state.eventsLoading = .failed
+        return .none
+
+      case .accountSaved:
+        // The newest save carries both choices: an older one's error is over.
+        state.accountSaveError = nil
         return .none
 
       case .accountSaveFailed(let error):
@@ -232,13 +238,17 @@ struct RoznamaFeature: Sendable {
     .cancellable(id: CancelID.events, cancelInFlight: true)
   }
 
-  /// A guest's choice stays on the device, as on the web.
-  private func saveToAccount(_ state: inout State, governorate: SyrianGovernorate? = nil, method: Int? = nil) -> Effect<Action> {
+  /// Sends both choices through `RoznamaClient`, which keeps the saves in
+  /// order. A guest's choice stays on the device, as on the web.
+  private func saveToAccount(_ state: inout State) -> Effect<Action> {
     state.accountSaveError = nil
     guard state.account != nil else { return .none }
-    return .run { [roznamaClient] _ in
+    return .run { [roznamaClient, governorate = state.governorate, method = state.prayerMethod] send in
       try await roznamaClient.saveSettings(governorate, method)
+      await send(.accountSaved)
     } catch: { error, send in
+      // A newer choice took this save's place before it was sent.
+      guard !(error is CancellationError) else { return }
       await send(.accountSaveFailed((error as? AccountError) ?? .failed("تعذّر حفظ إعداداتك في حسابك")))
     }
   }

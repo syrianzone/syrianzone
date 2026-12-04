@@ -1,0 +1,538 @@
+<?php
+
+namespace App\Services\Recipes;
+
+use App\Exceptions\ActionNotAllowed;
+use App\Exceptions\Recipes\RecipeActionException;
+use App\Models\Recipe;
+use App\Models\RecipeAnonymousAuthor;
+use App\Models\RecipeCity;
+use App\Models\RecipeTag;
+use App\Support\ArabicSearch;
+use App\Support\Auth\Actor;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * Staff recipe moderation, taxonomy management (cities, tags, anonymous
+ * authors), bulk actions, and runtime settings.
+ */
+final class RecipeAdminService
+{
+    public function __construct(
+        private readonly RecipePolicy $policy,
+        private readonly RecipeImageService $images,
+        private readonly RecipeSettingsService $settings,
+    ) {}
+
+    /**
+     * Filtered admin listing of recipes with counts and relationships.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, Recipe>
+     *
+     * @throws ActionNotAllowed<403>
+     */
+    public function listRecipes(Actor $actor, array $filters = []): LengthAwarePaginator
+    {
+        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+
+        $query = Recipe::query()
+            ->with(['city', 'tags', 'user', 'anonymousAuthor'])
+            ->withCount(['revisions', 'reports']);
+
+        $status = $filters['status'] ?? null;
+        if ($status === 'needs_reapproval') {
+            $query->needsReapproval();
+        } elseif (is_string($status) && $status !== '' && $status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        if (isset($filters['city_id']) && is_numeric($filters['city_id'])) {
+            $query->where('recipe_city_id', (int) $filters['city_id']);
+        }
+
+        if (isset($filters['tag_id']) && is_numeric($filters['tag_id'])) {
+            $tagId = (int) $filters['tag_id'];
+            $query->whereHas('tags', fn ($sub) => $sub->where('recipe_tags.id', $tagId));
+        }
+
+        $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+        if ($q !== '') {
+            $folded = ArabicSearch::fold($q);
+            $foldedLike = '%'.addcslashes($folded, '%_\\').'%';
+            $rawLike = '%'.addcslashes($q, '%_\\').'%';
+
+            $query->where(function ($sub) use ($folded, $foldedLike, $rawLike): void {
+                if ($folded !== '') {
+                    $sub->where('name_fold', 'like', $foldedLike)
+                        ->orWhere('description_fold', 'like', $foldedLike);
+                }
+                $sub->orWhere('slug', 'like', $rawLike);
+            });
+        }
+
+        $perPage = max(1, min(100, (int) ($filters['per_page'] ?? 20)));
+        $page = max(1, (int) ($filters['page'] ?? 1));
+
+        return $query
+            ->latest()
+            ->orderByDesc('id')
+            ->paginate($perPage, ['*'], 'page', $page);
+    }
+
+    /**
+     * Fetch a single recipe with all admin-relevant relations.
+     *
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<404>
+     */
+    public function getRecipe(Actor $actor, int $recipeId): Recipe
+    {
+        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+
+        $recipe = Recipe::query()
+            ->with(['city', 'tags', 'user', 'anonymousAuthor', 'ingredients'])
+            ->withCount(['revisions', 'reports'])
+            ->find($recipeId);
+
+        if ($recipe === null) {
+            throw RecipeActionException::notFound('الوصفة المطلوبة غير موجودة.');
+        }
+
+        return $recipe;
+    }
+
+    /**
+     * Approve and publish a recipe.
+     *
+     * @throws ActionNotAllowed<403>
+     */
+    public function approve(Actor $actor, Recipe $recipe): Recipe
+    {
+        $this->policy->authorize($actor, RecipePolicy::APPROVE);
+
+        $recipe->update([
+            'status' => Recipe::STATUS_APPROVED,
+            'needs_reapproval' => false,
+            'rejection_reason' => null,
+            'approved_by' => $actor->id(),
+            'approved_at' => now(),
+        ]);
+
+        Cache::forget(RecipeService::LLMS_CACHE_KEY);
+
+        return $recipe->fresh(['city', 'tags', 'user', 'anonymousAuthor', 'ingredients']) ?? $recipe;
+    }
+
+    /**
+     * Reject a recipe with a reason visible to the contributor.
+     *
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<422>
+     */
+    public function reject(Actor $actor, Recipe $recipe, string $reason): Recipe
+    {
+        $this->policy->authorize($actor, RecipePolicy::APPROVE);
+
+        $trimmed = trim($reason);
+        if ($trimmed === '') {
+            throw RecipeActionException::invalidInput('يرجى كتابة سبب الرفض.');
+        }
+
+        $recipe->update([
+            'status' => Recipe::STATUS_REJECTED,
+            'needs_reapproval' => false,
+            'rejection_reason' => $trimmed,
+        ]);
+
+        Cache::forget(RecipeService::LLMS_CACHE_KEY);
+
+        return $recipe->fresh(['city', 'tags', 'user', 'anonymousAuthor', 'ingredients']) ?? $recipe;
+    }
+
+    /**
+     * Unpublish an approved recipe without deleting it.
+     *
+     * @throws ActionNotAllowed<403>
+     */
+    public function unpublish(Actor $actor, Recipe $recipe): Recipe
+    {
+        $this->policy->authorize($actor, RecipePolicy::APPROVE);
+
+        $recipe->update([
+            'status' => Recipe::STATUS_UNPUBLISHED,
+            'needs_reapproval' => false,
+        ]);
+
+        Cache::forget(RecipeService::LLMS_CACHE_KEY);
+
+        return $recipe->fresh(['city', 'tags', 'user', 'anonymousAuthor', 'ingredients']) ?? $recipe;
+    }
+
+    /**
+     * Permanently delete a recipe and its stored images.
+     *
+     * @throws ActionNotAllowed<403>
+     */
+    public function delete(Actor $actor, Recipe $recipe): void
+    {
+        $this->policy->authorize($actor, RecipePolicy::DELETE);
+
+        $imagePath = $recipe->image_path;
+        $thumbPath = $recipe->image_thumb_path;
+
+        $recipe->delete();
+
+        $this->images->delete($imagePath, $thumbPath);
+        Cache::forget(RecipeService::LLMS_CACHE_KEY);
+    }
+
+    /**
+     * Apply a moderation or deletion action across multiple recipe IDs.
+     *
+     * @param  array<int, int|string>  $ids
+     * @return array{affected: int, action: string}
+     *
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<422>
+     */
+    public function bulkAction(Actor $actor, array $ids, string $action, ?string $reason = null): array
+    {
+        if ($action === 'delete') {
+            $this->policy->authorize($actor, RecipePolicy::DELETE);
+        } elseif (in_array($action, ['approve', 'reject', 'unpublish'], true)) {
+            $this->policy->authorize($actor, RecipePolicy::APPROVE);
+        } else {
+            throw RecipeActionException::invalidInput('الإجراء الجماعي غير صالح.');
+        }
+
+        $cleanIds = array_values(array_unique(array_map('intval', array_filter($ids, 'is_numeric'))));
+        $trimmedReason = trim((string) $reason);
+        if ($action === 'reject' && $trimmedReason === '') {
+            throw RecipeActionException::invalidInput('يرجى كتابة سبب الرفض.');
+        }
+        $imagesToDelete = [];
+
+        $affected = DB::transaction(function () use ($actor, $cleanIds, $action, $trimmedReason, &$imagesToDelete): int {
+            $recipes = Recipe::query()->whereIn('id', $cleanIds)->get();
+            $count = 0;
+
+            foreach ($recipes as $recipe) {
+                match ($action) {
+                    'approve' => $recipe->update([
+                        'status' => Recipe::STATUS_APPROVED,
+                        'needs_reapproval' => false,
+                        'rejection_reason' => null,
+                        'approved_by' => $actor->id(),
+                        'approved_at' => now(),
+                    ]),
+                    'reject' => $recipe->update([
+                        'status' => Recipe::STATUS_REJECTED,
+                        'needs_reapproval' => false,
+                        'rejection_reason' => $trimmedReason !== '' ? $trimmedReason : null,
+                    ]),
+                    'unpublish' => $recipe->update([
+                        'status' => Recipe::STATUS_UNPUBLISHED,
+                        'needs_reapproval' => false,
+                    ]),
+                    'delete' => (function () use ($recipe, &$imagesToDelete): void {
+                        $imagesToDelete[] = [$recipe->image_path, $recipe->image_thumb_path];
+                        $recipe->delete();
+                    })(),
+                };
+                $count++;
+            }
+
+            return $count;
+        });
+
+        foreach ($imagesToDelete as [$imagePath, $thumbPath]) {
+            $this->images->delete($imagePath, $thumbPath);
+        }
+
+        Cache::forget(RecipeService::LLMS_CACHE_KEY);
+
+        return [
+            'affected' => $affected,
+            'action' => $action,
+        ];
+    }
+
+    /**
+     * @return Collection<int, RecipeCity>
+     *
+     * @throws ActionNotAllowed<403>
+     */
+    public function listCities(Actor $actor): Collection
+    {
+        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+
+        return RecipeCity::query()
+            ->withCount('recipes')
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<409>
+     */
+    public function createCity(Actor $actor, array $data): RecipeCity
+    {
+        $this->policy->authorize($actor, RecipePolicy::EDIT);
+
+        $name = trim((string) $data['name']);
+        $slug = $this->resolveSlug($data['slug'] ?? null, $name);
+
+        if (RecipeCity::query()->where('name', $name)->orWhere('slug', $slug)->exists()) {
+            throw RecipeActionException::conflict('توجد مدينة بنفس الاسم أو المعرّف مسبقاً.');
+        }
+
+        try {
+            $city = RecipeCity::create([
+                'name' => $name,
+                'slug' => $slug,
+                'governorate_id' => $this->nullableTrim($data['governorate_id'] ?? null),
+                'description' => $this->nullableTrim($data['description'] ?? null),
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            throw RecipeActionException::conflict('توجد مدينة بنفس الاسم أو المعرّف مسبقاً.');
+        }
+
+        return $city->loadCount('recipes');
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<409>
+     */
+    public function updateCity(Actor $actor, RecipeCity $city, array $data): RecipeCity
+    {
+        $this->policy->authorize($actor, RecipePolicy::EDIT);
+
+        $name = array_key_exists('name', $data) ? trim((string) $data['name']) : $city->name;
+        $slug = array_key_exists('slug', $data) && trim((string) $data['slug']) !== ''
+            ? strtolower(trim((string) $data['slug']))
+            : $city->slug;
+
+        $conflict = RecipeCity::query()
+            ->where('id', '!=', $city->id)
+            ->where(fn ($q) => $q->where('name', $name)->orWhere('slug', $slug))
+            ->exists();
+
+        if ($conflict) {
+            throw RecipeActionException::conflict('توجد مدينة بنفس الاسم أو المعرّف مسبقاً.');
+        }
+
+        $updates = [
+            'name' => $name,
+            'slug' => $slug,
+        ];
+
+        if (array_key_exists('governorate_id', $data)) {
+            $updates['governorate_id'] = $this->nullableTrim($data['governorate_id']);
+        }
+        if (array_key_exists('description', $data)) {
+            $updates['description'] = $this->nullableTrim($data['description']);
+        }
+
+        try {
+            $city->update($updates);
+        } catch (UniqueConstraintViolationException) {
+            throw RecipeActionException::conflict('توجد مدينة بنفس الاسم أو المعرّف مسبقاً.');
+        }
+
+        return ($city->fresh() ?? $city)->loadCount('recipes');
+    }
+
+    /**
+     * @throws ActionNotAllowed<403>
+     */
+    public function deleteCity(Actor $actor, RecipeCity $city): void
+    {
+        $this->policy->authorize($actor, RecipePolicy::EDIT);
+
+        $city->delete();
+    }
+
+    /**
+     * @return Collection<int, RecipeTag>
+     *
+     * @throws ActionNotAllowed<403>
+     */
+    public function listTags(Actor $actor): Collection
+    {
+        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+
+        return RecipeTag::query()
+            ->withCount('recipes')
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<409>
+     */
+    public function createTag(Actor $actor, array $data): RecipeTag
+    {
+        $this->policy->authorize($actor, RecipePolicy::EDIT);
+
+        $name = trim((string) $data['name']);
+        $slug = $this->resolveSlug($data['slug'] ?? null, $name);
+
+        if (RecipeTag::query()->where('name', $name)->orWhere('slug', $slug)->exists()) {
+            throw RecipeActionException::conflict('يوجد وسم بنفس الاسم أو المعرّف مسبقاً.');
+        }
+
+        try {
+            $tag = RecipeTag::create([
+                'name' => $name,
+                'slug' => $slug,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            throw RecipeActionException::conflict('يوجد وسم بنفس الاسم أو المعرّف مسبقاً.');
+        }
+
+        return $tag->loadCount('recipes');
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<409>
+     */
+    public function updateTag(Actor $actor, RecipeTag $tag, array $data): RecipeTag
+    {
+        $this->policy->authorize($actor, RecipePolicy::EDIT);
+
+        $name = array_key_exists('name', $data) ? trim((string) $data['name']) : $tag->name;
+        $slug = array_key_exists('slug', $data) && trim((string) $data['slug']) !== ''
+            ? strtolower(trim((string) $data['slug']))
+            : $tag->slug;
+
+        $conflict = RecipeTag::query()
+            ->where('id', '!=', $tag->id)
+            ->where(fn ($q) => $q->where('name', $name)->orWhere('slug', $slug))
+            ->exists();
+
+        if ($conflict) {
+            throw RecipeActionException::conflict('يوجد وسم بنفس الاسم أو المعرّف مسبقاً.');
+        }
+
+        try {
+            $tag->update([
+                'name' => $name,
+                'slug' => $slug,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            throw RecipeActionException::conflict('يوجد وسم بنفس الاسم أو المعرّف مسبقاً.');
+        }
+
+        return ($tag->fresh() ?? $tag)->loadCount('recipes');
+    }
+
+    /**
+     * @throws ActionNotAllowed<403>
+     */
+    public function deleteTag(Actor $actor, RecipeTag $tag): void
+    {
+        $this->policy->authorize($actor, RecipePolicy::EDIT);
+
+        $tag->delete();
+    }
+
+    /**
+     * @return Collection<int, RecipeAnonymousAuthor>
+     *
+     * @throws ActionNotAllowed<403>
+     */
+    public function listAnonymousAuthors(Actor $actor): Collection
+    {
+        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+
+        return RecipeAnonymousAuthor::query()
+            ->withCount('recipes')
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403>
+     */
+    public function createAnonymousAuthor(Actor $actor, array $data): RecipeAnonymousAuthor
+    {
+        $this->policy->authorize($actor, RecipePolicy::EDIT);
+
+        $author = RecipeAnonymousAuthor::create([
+            'name' => trim((string) $data['name']),
+            'bio' => $this->nullableTrim($data['bio'] ?? null),
+        ]);
+
+        return $author->loadCount('recipes');
+    }
+
+    /**
+     * @return array{default_city_id: int|null, gemini_model: string, randomizer_tag_ids: list<int>}
+     *
+     * @throws ActionNotAllowed<403>
+     */
+    public function getSettings(Actor $actor): array
+    {
+        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+
+        return $this->settings->get();
+    }
+
+    /**
+     * @param  array{default_city_id?: int|null, gemini_model?: string|null, randomizer_tag_ids?: list<int>}  $data
+     * @return array{default_city_id: int|null, gemini_model: string, randomizer_tag_ids: list<int>}
+     *
+     * @throws ActionNotAllowed<403>
+     */
+    public function updateSettings(Actor $actor, array $data): array
+    {
+        if (! $actor->can(RecipePolicy::EDIT) && ! $actor->can(RecipePolicy::AI)) {
+            $this->policy->authorize($actor, RecipePolicy::EDIT);
+        }
+
+        return $this->settings->update($data, $actor->id());
+    }
+
+    private function resolveSlug(mixed $rawSlug, string $fallbackName): string
+    {
+        $slug = is_string($rawSlug) ? strtolower(trim($rawSlug)) : '';
+        if ($slug !== '') {
+            return $slug;
+        }
+
+        $generated = Str::slug($fallbackName);
+
+        return $generated !== '' ? $generated : Str::lower(Str::random(8));
+    }
+
+    private function nullableTrim(mixed $value): ?string
+    {
+        if (! is_scalar($value)) {
+            return null;
+        }
+
+        $trimmed = trim((string) $value);
+
+        return $trimmed === '' ? null : $trimmed;
+    }
+}

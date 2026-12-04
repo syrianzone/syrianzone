@@ -2,5 +2,7 @@
 pub mod governorate_icon_service;
 pub mod published_routes;
 pub mod transit_cache;
+pub mod transit_cities;
+pub mod transit_network;
 pub mod transit_presenter;
 pub mod transit_rules;

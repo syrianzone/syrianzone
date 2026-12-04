@@ -25,6 +25,7 @@ pub mod personal_access_token;
 pub mod phonebook_category;
 pub mod phonebook_entry;
 pub mod place;
+pub mod place_edit_suggestion;
 pub mod place_photo;
 pub mod place_report;
 pub mod place_save;

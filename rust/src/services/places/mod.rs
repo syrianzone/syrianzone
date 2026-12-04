@@ -2,6 +2,7 @@
 pub mod guide_leaderboard;
 pub mod place_audit_service;
 pub mod place_directory;
+pub mod place_geocoder;
 pub mod place_governorates;
 pub mod place_hub_service;
 pub mod place_indexability;

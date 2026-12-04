@@ -3,10 +3,13 @@ import { Link, usePage } from '@inertiajs/react';
 import {
   ArrowUpLeft,
   Ban,
+  BookMarked,
   BookOpen,
   Bookmark,
+  CalendarDays,
   Compass,
   FileText,
+  Flag,
   LayoutGrid,
   Loader2,
   MapPin,
@@ -17,6 +20,7 @@ import {
   Shield,
   Sparkles,
   Trash2,
+  UtensilsCrossed,
 } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { PageHeader } from '@/Components/layout/PageHeader';
@@ -30,6 +34,21 @@ import { useTabList } from '@/Lib/useTabList';
 import { cn } from '@/Lib/utils';
 import { transitAdminApi } from '@/Domain/transit/api';
 import type { RouteDraftRow } from '@/Domain/transit/types';
+import { recipesApi } from '@/Domain/recipes/api';
+import {
+  formatRecipeCount,
+  LIST_STATUS_META,
+  RECIPE_STATUS_META,
+  REPORT_STATUS_META,
+  REPORT_TYPE_LABELS,
+  toWesternDigits,
+} from '@/Domain/recipes/formatters';
+import type {
+  MealPlan,
+  RecipeList,
+  RecipeReport,
+  RecipeSummary,
+} from '@/Domain/recipes/types';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card';
@@ -117,6 +136,10 @@ interface DashboardProps {
   savedPlaces?: SavedPlaceRow[];
   quranBookmarks?: QuranBookmarkRow[];
   compassResults?: CompassResultRow[];
+  myRecipes?: RecipeSummary[];
+  myRecipeLists?: RecipeList[];
+  myMealPlans?: MealPlan[];
+  myRecipeReports?: RecipeReport[];
 }
 
 const MODULE_LABELS: Record<string, string> = {
@@ -259,6 +282,10 @@ export default function Dashboard({
   savedPlaces = [],
   quranBookmarks = [],
   compassResults = [],
+  myRecipes = [],
+  myRecipeLists = [],
+  myMealPlans = [],
+  myRecipeReports = [],
 }: DashboardProps) {
   const { url: pageUrl } = usePage();
   const [activeTab, setActiveTab] = useState<DashboardTab>(() => resolveInitialTab(pageUrl));
@@ -271,6 +298,9 @@ export default function Dashboard({
   });
 
   const [localMyDrafts, setLocalMyDrafts] = useState<RouteDraftRow[]>(myDrafts);
+  const [localMyRecipes, setLocalMyRecipes] = useState<RecipeSummary[]>(myRecipes);
+  const [localMyRecipeLists, setLocalMyRecipeLists] = useState<RecipeList[]>(myRecipeLists);
+  const [localMyMealPlans, setLocalMyMealPlans] = useState<MealPlan[]>(myMealPlans);
 
   const [profileName, setProfileName] = useState(auth.user.name);
   const [profileLoading, setProfileLoading] = useState(false);
@@ -286,7 +316,8 @@ export default function Dashboard({
   }, [profileFailedSubmit]);
 
   const showAdminWorkspace = hasAdminAccess || role === 'superadmin';
-  const totalContributions = localMyDrafts.length + myPlaces.length + mySuggestions.length;
+  const totalContributions =
+    localMyDrafts.length + myPlaces.length + mySuggestions.length + localMyRecipes.length;
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -350,6 +381,72 @@ export default function Dashboard({
     }
   };
 
+  const handleUnpublishRecipe = async (recipe: RecipeSummary) => {
+    try {
+      const updated = await recipesApi.unpublish(recipe.id);
+      setLocalMyRecipes((prev) =>
+        prev.map((item) => (item.id === recipe.id ? { ...item, status: updated.status } : item)),
+      );
+      notify.success('تم إلغاء نشر الوصفة.');
+    } catch (err) {
+      notify.error(apiErrorMessage(err, 'تعذّر إلغاء نشر الوصفة.'));
+    }
+  };
+
+  const handleDeleteRecipe = async (recipe: RecipeSummary) => {
+    const confirmed = await confirmDialog({
+      title: 'حذف الوصفة؟',
+      description: `سيتم حذف وصفة «${recipe.name}» نهائياً ولا يمكن التراجع.`,
+      destructive: true,
+      confirmText: 'حذف الوصفة',
+    });
+    if (!confirmed) return;
+
+    try {
+      await recipesApi.remove(recipe.id);
+      setLocalMyRecipes((prev) => prev.filter((item) => item.id !== recipe.id));
+      notify.success('تم حذف الوصفة.');
+    } catch (err) {
+      notify.error(apiErrorMessage(err, 'تعذّر حذف الوصفة.'));
+    }
+  };
+
+  const handleDeleteRecipeList = async (list: RecipeList) => {
+    const confirmed = await confirmDialog({
+      title: 'حذف قائمة الوصفات؟',
+      description: `سيتم حذف قائمة «${list.name}» نهائياً.`,
+      destructive: true,
+      confirmText: 'حذف القائمة',
+    });
+    if (!confirmed) return;
+
+    try {
+      await recipesApi.deleteList(list.id);
+      setLocalMyRecipeLists((prev) => prev.filter((item) => item.id !== list.id));
+      notify.success('تم حذف القائمة.');
+    } catch (err) {
+      notify.error(apiErrorMessage(err, 'تعذّر حذف القائمة.'));
+    }
+  };
+
+  const handleDeleteMealPlan = async (plan: MealPlan) => {
+    const confirmed = await confirmDialog({
+      title: 'حذف خطة الوجبات؟',
+      description: `سيتم حذف خطة «${plan.name}» وجميع وجباتها نهائياً.`,
+      destructive: true,
+      confirmText: 'حذف الخطة',
+    });
+    if (!confirmed) return;
+
+    try {
+      await recipesApi.deleteMealPlan(plan.id);
+      setLocalMyMealPlans((prev) => prev.filter((item) => item.id !== plan.id));
+      notify.success('تم حذف خطة الوجبات.');
+    } catch (err) {
+      notify.error(apiErrorMessage(err, 'تعذّر حذف خطة الوجبات.'));
+    }
+  };
+
   const tabItems: Array<{
     id: DashboardTab;
     label: string;
@@ -358,7 +455,17 @@ export default function Dashboard({
   }> = [
     { id: 'overview', label: 'نظرة عامة', icon: LayoutGrid },
     { id: 'contributions', label: 'مساهماتي', icon: FileText, count: totalContributions },
-    { id: 'saved', label: 'محفوظاتي', icon: Bookmark, count: savedPlaces.length + quranBookmarks.length + compassResults.length },
+    {
+      id: 'saved',
+      label: 'محفوظاتي',
+      icon: Bookmark,
+      count:
+        savedPlaces.length +
+        quranBookmarks.length +
+        compassResults.length +
+        localMyRecipeLists.length +
+        localMyMealPlans.length,
+    },
     { id: 'account', label: 'الحساب', icon: Settings },
   ];
 
@@ -451,7 +558,7 @@ export default function Dashboard({
                   </CardHeader>
                   <CardContent>
                     <p className="text-2xl font-bold tabular-nums">{totalContributions}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">خطوط، أماكن، واقتراحات</p>
+                    <p className="mt-1 text-xs text-muted-foreground">خطوط، أماكن، وصفات، واقتراحات</p>
                   </CardContent>
                 </Card>
 
@@ -461,8 +568,10 @@ export default function Dashboard({
                     <Bookmark className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                   </CardHeader>
                   <CardContent>
-                    <p className="text-2xl font-bold tabular-nums">{savedPlaces.length}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">أماكن محفوظة في مشوار</p>
+                    <p className="text-2xl font-bold tabular-nums">
+                      {savedPlaces.length + localMyRecipeLists.length + localMyMealPlans.length}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">أماكن وقوائم وخطط وجبات</p>
                   </CardContent>
                 </Card>
 
@@ -538,6 +647,34 @@ export default function Dashboard({
                       <ArrowUpLeft className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                     </a>
                   )}
+
+                  <Link
+                    href="/recipes/create"
+                    className="group flex items-center justify-between rounded-xl border border-border bg-muted/30 p-4 transition-colors hover:border-primary/40 hover:bg-muted/60"
+                  >
+                    <div className="flex items-center gap-3">
+                      <UtensilsCrossed className="h-5 w-5 text-primary" aria-hidden="true" />
+                      <div>
+                        <p className="text-sm font-semibold text-foreground">أضف وصفة</p>
+                        <p className="text-xs text-muted-foreground">شارك وصفة سورية جديدة</p>
+                      </div>
+                    </div>
+                    <ArrowUpLeft className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  </Link>
+
+                  <Link
+                    href="/recipes/meal-plans/create"
+                    className="group flex items-center justify-between rounded-xl border border-border bg-muted/30 p-4 transition-colors hover:border-primary/40 hover:bg-muted/60"
+                  >
+                    <div className="flex items-center gap-3">
+                      <CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" />
+                      <div>
+                        <p className="text-sm font-semibold text-foreground">خطة وجبات</p>
+                        <p className="text-xs text-muted-foreground">نظّم وجباتك اليومية</p>
+                      </div>
+                    </div>
+                    <ArrowUpLeft className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  </Link>
 
                   {showAdminWorkspace && (
                     <Link
@@ -748,6 +885,148 @@ export default function Dashboard({
                   )}
                 </CardContent>
               </Card>
+
+              <Card>
+                <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <UtensilsCrossed className="h-5 w-5 text-primary" aria-hidden="true" />
+                      وصفاتي
+                    </CardTitle>
+                    <CardDescription>الوصفات التي أضفتها إلى وصفاتنا وحالة مراجعتها.</CardDescription>
+                  </div>
+                  <Button asChild variant="outline" size="sm" className="w-fit">
+                    <Link href="/recipes/create">إضافة وصفة</Link>
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  {localMyRecipes.length === 0 ? (
+                    <p className="py-6 text-center text-sm text-muted-foreground">
+                      لم تضف أي وصفات بعد.
+                    </p>
+                  ) : (
+                    <div className="space-y-3">
+                      {localMyRecipes.map((recipe) => {
+                        const statusMeta = RECIPE_STATUS_META[recipe.status];
+                        return (
+                          <div
+                            key={recipe.id}
+                            className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-muted/30 p-4 md:flex-row md:items-center"
+                          >
+                            <div className="min-w-0 space-y-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Link
+                                  href={recipe.url}
+                                  className="font-bold text-foreground transition-colors hover:text-primary"
+                                >
+                                  {recipe.name}
+                                </Link>
+                                <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+                                {recipe.needs_reapproval && (
+                                  <Badge variant="warning">تعديل قيد المراجعة</Badge>
+                                )}
+                              </div>
+                              <p className="text-xs text-muted-foreground">
+                                {recipe.city ? `${recipe.city.name} · ` : ''}
+                                {recipe.difficulty}
+                                {recipe.created_at ? ` · ${formatGregorianSyrianShort(recipe.created_at)}` : ''}
+                              </p>
+                              {recipe.status === 'rejected' && recipe.rejection_reason && (
+                                <div className="mt-2 rounded-lg border border-destructive/30 bg-destructive/10 p-2 text-xs text-destructive">
+                                  <span className="font-bold">سبب الرفض:</span> {recipe.rejection_reason}
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="flex shrink-0 flex-wrap items-center gap-2">
+                              <Button asChild variant="outline" size="sm">
+                                <Link href={recipe.url}>عرض</Link>
+                              </Button>
+                              <Button asChild variant="outline" size="sm">
+                                <Link href={`/recipes/${recipe.slug}/edit`}>تعديل</Link>
+                              </Button>
+                              {recipe.status === 'approved' && (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleUnpublishRecipe(recipe)}
+                                >
+                                  إلغاء النشر
+                                </Button>
+                              )}
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleDeleteRecipe(recipe)}
+                                className="border-destructive/40 text-destructive hover:text-destructive"
+                              >
+                                حذف
+                              </Button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <Flag className="h-5 w-5 text-primary" aria-hidden="true" />
+                    بلاغاتي على الوصفات
+                  </CardTitle>
+                  <CardDescription>البلاغات والملاحظات التي أرسلتها حول الوصفات أو قوائم الوصفات.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {myRecipeReports.length === 0 ? (
+                    <p className="py-6 text-center text-sm text-muted-foreground">
+                      لم ترسل أي بلاغات على الوصفات بعد.
+                    </p>
+                  ) : (
+                    <div className="space-y-3">
+                      {myRecipeReports.map((report) => {
+                        const statusMeta = REPORT_STATUS_META[report.status];
+                        return (
+                          <div
+                            key={report.id}
+                            className="space-y-1.5 rounded-xl border border-border bg-muted/30 p-4"
+                          >
+                            <div className="flex flex-wrap items-center gap-2">
+                              {report.target_url ? (
+                                <Link
+                                  href={report.target_url}
+                                  className="font-bold text-foreground transition-colors hover:text-primary"
+                                >
+                                  {report.target_name || `بلاغ #${toWesternDigits(report.id)}`}
+                                </Link>
+                              ) : (
+                                <span className="font-bold text-foreground">
+                                  {report.target_name || `بلاغ #${toWesternDigits(report.id)}`}
+                                </span>
+                              )}
+                              <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+                              <Badge variant="outline">
+                                {REPORT_TYPE_LABELS[report.type] ?? report.type}
+                              </Badge>
+                            </div>
+                            <p className="text-xs leading-relaxed text-muted-foreground">{report.message}</p>
+                            {report.admin_reply && (
+                              <div className="mt-2 rounded-lg border border-border bg-background/70 p-2 text-xs text-muted-foreground">
+                                <span className="font-semibold text-foreground">رد الإدارة:</span>{' '}
+                                {report.admin_reply}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             </div>
           )}
 
@@ -892,6 +1171,135 @@ export default function Dashboard({
                           </div>
                           <ArrowUpLeft className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                         </Link>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <BookMarked className="h-5 w-5 text-primary" aria-hidden="true" />
+                      قوائم وصفاتي
+                    </CardTitle>
+                    <CardDescription>قوائم الوصفات الخاصة بك والمحفوظة.</CardDescription>
+                  </div>
+                  <Button asChild variant="outline" size="sm" className="w-fit">
+                    <Link href="/recipes/lists">تصفّح القوائم</Link>
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  {localMyRecipeLists.length === 0 ? (
+                    <p className="py-6 text-center text-sm text-muted-foreground">
+                      لا توجد قوائم وصفات محفوظة بعد.
+                    </p>
+                  ) : (
+                    <div className="space-y-3">
+                      {localMyRecipeLists.map((list) => {
+                        const statusMeta = LIST_STATUS_META[list.status];
+                        return (
+                          <div
+                            key={list.id}
+                            className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-muted/30 p-4 sm:flex-row sm:items-center"
+                          >
+                            <div className="min-w-0 space-y-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Link
+                                  href={`/recipes/lists/${list.id}`}
+                                  className="font-bold text-foreground transition-colors hover:text-primary"
+                                >
+                                  {list.name}
+                                </Link>
+                                <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+                                <Badge variant="secondary">{formatRecipeCount(list.recipes_count)}</Badge>
+                              </div>
+                              {list.description && (
+                                <p className="line-clamp-1 text-xs text-muted-foreground">{list.description}</p>
+                              )}
+                            </div>
+                            <div className="flex shrink-0 items-center gap-2">
+                              <Button asChild variant="outline" size="sm">
+                                <Link href={`/recipes/lists/${list.id}`}>فتح</Link>
+                              </Button>
+                              {!list.is_default && (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleDeleteRecipeList(list)}
+                                  className="border-destructive/40 text-destructive hover:text-destructive"
+                                >
+                                  حذف
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" />
+                      خطط وجباتي
+                    </CardTitle>
+                    <CardDescription>خطط الوجبات اليومية والموسمية الخاصة بك.</CardDescription>
+                  </div>
+                  <Button asChild variant="outline" size="sm" className="w-fit">
+                    <Link href="/recipes/meal-plans/create">خطة جديدة</Link>
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  {localMyMealPlans.length === 0 ? (
+                    <p className="py-6 text-center text-sm text-muted-foreground">
+                      لم تنشئ أي خطة وجبات بعد.
+                    </p>
+                  ) : (
+                    <div className="space-y-3">
+                      {localMyMealPlans.map((plan) => (
+                        <div
+                          key={plan.id}
+                          className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-muted/30 p-4 sm:flex-row sm:items-center"
+                        >
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Link
+                                href={`/recipes/meal-plans/${plan.id}`}
+                                className="font-bold text-foreground transition-colors hover:text-primary"
+                              >
+                                {plan.name}
+                              </Link>
+                              {plan.is_public && <Badge variant="success">عامة</Badge>}
+                              <Badge variant="outline" className="tabular-nums" dir="ltr">
+                                {toWesternDigits(plan.done_count)} / {toWesternDigits(plan.entries_count)}
+                              </Badge>
+                            </div>
+                            <p className="text-xs text-muted-foreground tabular-nums">
+                              {toWesternDigits(plan.start_date.slice(0, 10))} — {toWesternDigits(plan.end_date.slice(0, 10))}
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <Button asChild variant="outline" size="sm">
+                              <Link href={`/recipes/meal-plans/${plan.id}`}>إدارة الخطة</Link>
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleDeleteMealPlan(plan)}
+                              className="border-destructive/40 text-destructive hover:text-destructive"
+                            >
+                              حذف
+                            </Button>
+                          </div>
+                        </div>
                       ))}
                     </div>
                   )}

@@ -201,7 +201,9 @@ private struct GovAppRow: View {
 
       let links = app.platformLinks
       if !links.isEmpty {
-        HStack(spacing: 8) {
+        // Buttons that do not fit move to a new line, as on the website,
+        // instead of breaking their titles at large text sizes.
+        FlowLayout(spacing: 8) {
           ForEach(links, id: \.platform) { link in
             Button(link.platform == .official ? "الموقع" : link.platform.label, systemImage: link.platform.systemImage) {
               openURL(link.url)

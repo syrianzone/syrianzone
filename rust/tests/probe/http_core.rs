@@ -193,21 +193,25 @@ async fn redirects(app: Application) {
 
 #[laravel::test]
 async fn web_errors_are_pages_and_json_on_request(app: Application) {
-  // A browser gets the Inertia `Error` page, with the status and the message as the `error` prop.
+  // A browser gets the framework's own HTML page. A 403 shows its message, another client error the status's reason.
+  // PORT NOTE: the skeleton's `error_page()` rendered the Inertia `Error` page here. The ported HandleInertiaRequests
+  // has none, because the PHP app has no `Error` component and no error views, so Laravel drew its own page
+  // (inertia.md section 2).
   app
     .get("/probe/aborts/message")
     .await
     .assert_forbidden()
-    .assert_header_contains("content-type", "text/html")
-    .assert_inertia()
-    .component("Error")
-    .equals("error", json!({ "status": 403, "message": "Only editors may do this." }));
+    .assert_header("content-type", "text/html; charset=utf-8")
+    .assert_see_html("<title>403 Forbidden</title>")
+    .assert_see_html("<strong>403</strong><span>Only editors may do this.</span>");
+  // TODO(port): when src/app.rs registers `not_found_page::respond` (inertia.md section 10), this 404 becomes the
+  // Inertia page `Errors/NotFound`, as PHP's NotFoundPage rendered it. Assert that page here then.
   app
     .get("/probe/nothing-here")
     .await
     .assert_not_found()
-    .assert_inertia()
-    .equals("error", json!({ "status": 404, "message": "Not Found" }));
+    .assert_header("content-type", "text/html; charset=utf-8")
+    .assert_see_html("<strong>404</strong><span>Not Found</span>");
 
   // The same route answers JSON when the client asks for it.
   assert_eq!(

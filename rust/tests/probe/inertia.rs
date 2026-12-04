@@ -31,8 +31,12 @@ async fn a_page_with_props_and_shared_props(app: Application) -> laravel::Result
     .equals("filters", json!({ "sort": "newest", "perPage": 15 }))
     .has("server_time")
     // Props shared by `HandleInertiaRequests::share`.
-    .has("name")
-    .equals("status", json!(null))
+    // PORT NOTE: the skeleton's share (`name`, `status`) is gone. The ported share of
+    // app/Http/Middleware/HandleInertiaRequests.php has `auth`, `client`, `dev` and no `name` or `status`.
+    .has("client")
+    .equals("auth.user", json!(null))
+    .missing("name")
+    .missing("status")
     .has("errors")
     // Deferred and optional props are not in the first response.
     .missing("comments_count")
@@ -76,7 +80,7 @@ async fn an_inertia_visit_gets_json(app: Application) {
     .assert_header("content-type", "application/json")
     .assert_json_path("component", "Probe/Notes/Create")
     .assert_json_path("url", "/probe/inertia/notes/create")
-    .assert_json_structure(json!({ "props": ["errors", "name", "status"] }));
+    .assert_json_structure(json!({ "props": ["errors", "auth", "client"] }));
 
   // A page registered with `route.inertia` has no handler.
   app
@@ -84,7 +88,7 @@ async fn an_inertia_visit_gets_json(app: Application) {
     .await
     .assert_inertia()
     .component("Probe/About")
-    .has("name");
+    .has("auth");
 }
 
 #[laravel::test]
@@ -149,13 +153,16 @@ async fn a_form_redirects_back_with_flash_data(app: Application) {
     .assert_inertia()
     .flash("toast", "Chained Two");
 
-  // `Redirect::with` is session flash data. It reaches a page only as the shared `status` prop.
+  // `Redirect::with` is session flash data, not Inertia flash data. It reaches a page only when `share` reads it.
+  // PORT NOTE: the skeleton's share read it into a `status` prop. The ported share reads no session flash value, as
+  // the PHP share does not, so the page has neither the prop nor the flash value.
+  let status = app.post("/probe/inertia/status").from("/probe/inertia/notes/create").await;
+  status.assert_found().assert_session_has("status", "Profile updated!");
   app
-    .post("/probe/inertia/status")
-    .from("/probe/inertia/notes/create")
-    .follow_redirects()
+    .get("/probe/inertia/notes/create")
+    .with_cookies_from(&status)
     .await
     .assert_inertia()
-    .equals("status", "Profile updated!")
+    .missing("status")
     .missing_flash("status");
 }

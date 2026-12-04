@@ -110,13 +110,7 @@ pub async fn resolve(request: &SeoRequest, path: &str) -> Option<Preview> {
 /// PORT NOTE: PHP returned the resolver instance. This returns its variant, and the caller calls `card` and
 /// `fallback_card` on it.
 pub fn card_source(card_type: &str) -> Option<Resolver> {
-  for resolver in RESOLVERS {
-    if resolver.card_type() == Some(card_type) {
-      return Some(resolver);
-    }
-  }
-
-  None
+  RESOLVERS.into_iter().find(|resolver| resolver.card_type() == Some(card_type))
 }
 
 impl Resolver {

@@ -153,14 +153,12 @@ impl PlaceMergeService {
       let mut plan = self.build_plan(&source, &target, keep_description).await?;
 
       // 1. Move photos up to the place photo cap, preserving source sort order.
-      let mut next_sort = plan.next_sort;
-      for photo_id in &plan.photos_to_move {
+      for (next_sort, photo_id) in (plan.next_sort..).zip(plan.photos_to_move.iter()) {
         update!(PlacePhoto::query().filter(PlacePhoto::id.eq(*photo_id)) {
           place_id: target.id,
           sort: next_sort,
         })
         .await?;
-        next_sort += 1;
       }
 
       // 2. Move saves without duplicating (place_id, user_id) rows.

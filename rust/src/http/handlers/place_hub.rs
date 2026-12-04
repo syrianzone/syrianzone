@@ -24,7 +24,7 @@ pub async fn category(Params((governorate, category)): Params<(String, String)>,
     // PORT NOTE: `Redirect::to` sends the relative `Location` `/mishwar/{governorate}`, where PHP sent an absolute URL
     // (DECISIONS.md, accepted differences). 302 is its default status.
     CategoryHub::Redirect { to } => Ok(Redirect::to(to).into_response()),
-    CategoryHub::Ok { data } => Ok(inertia::render("Places/Hub", props(data)).into_response()),
+    CategoryHub::Ok { data } => Ok(inertia::render("Places/Hub", props(*data)).into_response()),
   }
 }
 

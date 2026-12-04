@@ -227,7 +227,7 @@ pub async fn nearby(
     })
     .filter(|p| p.distance_m as f64 <= radius_m)
     .collect();
-  nearby.sort_by(|a, b| a.distance_m.cmp(&b.distance_m));
+  nearby.sort_by_key(|a| a.distance_m);
   nearby.truncate(limit as usize);
 
   Ok(nearby)

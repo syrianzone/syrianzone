@@ -116,7 +116,7 @@ pub struct Hub {
 pub enum CategoryHub {
   NotFound,
   Redirect { to: String },
-  Ok { data: Hub },
+  Ok { data: Box<Hub> },
 }
 
 /// The count and the newest timestamp of one sitemap hub. PHP `array{count: int, lastmod: ?Carbon}`.
@@ -255,7 +255,7 @@ impl PlaceHubService {
     }
 
     Ok(CategoryHub::Ok {
-      data: Hub {
+      data: Box::new(Hub {
         governorate: HubGovernorate {
           id: governorate_id.to_owned(),
           name_ar: gov_name_ar.clone(),
@@ -280,7 +280,7 @@ impl PlaceHubService {
         places: formatted_places,
         place_items: self.item_list_entries(&places),
         other_hubs: self.other_indexable_hubs(governorate_id).await?,
-      },
+      }),
     })
   }
 

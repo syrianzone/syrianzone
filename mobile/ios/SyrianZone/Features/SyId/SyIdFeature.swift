@@ -21,6 +21,10 @@ struct SyIdFeature: Sendable {
   /// ids (`/syid/flag#flag-colors-heading`); the app's own (`#fonts`) and the
   /// headings at the top of a page pass through, and an id with no row opens
   /// the top.
+  ///
+  /// NOTE: a row a link opens sits outside any ForEach. The list finds the id
+  /// of a row it has not drawn yet only there; inside a ForEach the link
+  /// opened the top.
   static func anchor(for fragment: String) -> String {
     websiteAnchors[fragment] ?? fragment
   }

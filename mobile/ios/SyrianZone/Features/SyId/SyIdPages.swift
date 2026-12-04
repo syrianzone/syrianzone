@@ -39,34 +39,12 @@ struct SyIdLogoPage: View {
       Text(data.meta.officialSiteNoteAr)
     }
 
-    ForEach(logo.variants) { variant in
-      Section {
-        VStack(alignment: .leading, spacing: 8) {
-          SyIdPicture(path: variant.previewPath, width: variant.previewWidth, height: variant.previewHeight, alt: variant.altAr)
-            .frame(maxHeight: 144)
-            .padding(24)
-            // The web's two stages: the identity's charcoal and its wheat.
-            .background(
-              Color(hex: variant.previewBg == "dark" ? "#161616" : "#edebe0") ?? .clear,
-              in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-            )
-          Text(variant.titleAr).font(.headline)
-          Text(variant.descriptionAr).font(.subheadline).foregroundStyle(.secondary)
-        }
-        .padding(.vertical, 4)
-        .id(variant.id == logo.variants.first?.id ? "variants" : "variant-\(variant.id)")
-        ForEach(variant.downloads) { file in
-          SyIdLinkRow(file)
-        }
-      } header: {
-        if variant.id == logo.variants.first?.id {
-          Text("النسخ اللونية والأحادية للشعار")
-        }
-      } footer: {
-        if variant.id == logo.variants.last?.id {
-          Text("جميع النسخ المتوفرة من الأصول الرسمية للشعار: الذهبية للعرض الأساسي والسوداء للخلفيات الفاتحة والبيضاء للخلفيات الداكنة.")
-        }
-      }
+    // The first part a link can open sits outside the ForEach (see `SyIdFeature.anchor`).
+    if let first = logo.variants.first {
+      variantSection(first, of: logo)
+    }
+    ForEach(logo.variants.dropFirst()) { variant in
+      variantSection(variant, of: logo)
     }
 
     SourcedSection(title: "دلالات الشعار ورمزية العقاب الذهبي", items: logo.symbolism, anchor: "symbolism")
@@ -89,6 +67,36 @@ struct SyIdLogoPage: View {
     // The declaration is about the flag, not the emblem.
     SyIdSources(title: "المصادر الرسمية المرجعية", sources: data.meta.sources.filter { $0.id != "constitutional-declaration" })
   }
+
+  private func variantSection(_ variant: SyIdData.LogoVariant, of logo: SyIdData.Logo) -> some View {
+    Section {
+      VStack(alignment: .leading, spacing: 8) {
+        SyIdPicture(path: variant.previewPath, width: variant.previewWidth, height: variant.previewHeight, alt: variant.altAr)
+          .frame(maxHeight: 144)
+          .padding(24)
+          // The web's two stages: the identity's charcoal and its wheat.
+          .background(
+            Color(hex: variant.previewBg == "dark" ? "#161616" : "#edebe0") ?? .clear,
+            in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+          )
+        Text(variant.titleAr).font(.headline)
+        Text(variant.descriptionAr).font(.subheadline).foregroundStyle(.secondary)
+      }
+      .padding(.vertical, 4)
+      .id(variant.id == logo.variants.first?.id ? "variants" : "variant-\(variant.id)")
+      ForEach(variant.downloads) { file in
+        SyIdLinkRow(file)
+      }
+    } header: {
+      if variant.id == logo.variants.first?.id {
+        Text("النسخ اللونية والأحادية للشعار")
+      }
+    } footer: {
+      if variant.id == logo.variants.last?.id {
+        Text("جميع النسخ المتوفرة من الأصول الرسمية للشعار: الذهبية للعرض الأساسي والسوداء للخلفيات الفاتحة والبيضاء للخلفيات الداكنة.")
+      }
+    }
+  }
 }
 
 /// Statements with their sources: what the emblem means, how to use it.
@@ -100,25 +108,31 @@ private struct SourcedSection: View {
 
   var body: some View {
     Section(title) {
-      ForEach(items) { item in
-        VStack(alignment: .leading, spacing: 4) {
-          Text(item.titleAr).font(.headline)
-          Text(item.bodyAr).font(.subheadline).foregroundStyle(.secondary)
-          if let url = URL(string: item.sourceUrl) {
-            Link(destination: url) {
-              Text(item.sourceLabelAr)
-                .font(.caption)
-                .multilineTextAlignment(.leading)
-                .frame(minHeight: 44)
-            }
-            // Borderless, so the row itself is not the link.
-            .buttonStyle(.borderless)
-          }
-        }
-        .padding(.top, 4)
-        .id(item.id == items.first?.id ? anchor : "\(anchor)-\(item.id)")
+      if let first = items.first {
+        row(first).id(anchor)
+      }
+      ForEach(items.dropFirst()) { item in
+        row(item)
       }
     }
+  }
+
+  private func row(_ item: SyIdData.SourcedItem) -> some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(item.titleAr).font(.headline)
+      Text(item.bodyAr).font(.subheadline).foregroundStyle(.secondary)
+      if let url = URL(string: item.sourceUrl) {
+        Link(destination: url) {
+          Text(item.sourceLabelAr)
+            .font(.caption)
+            .multilineTextAlignment(.leading)
+            .frame(minHeight: 44)
+        }
+        // Borderless, so the row itself is not the link.
+        .buttonStyle(.borderless)
+      }
+    }
+    .padding(.top, 4)
   }
 }
 
@@ -185,9 +199,11 @@ struct SyIdFlagPage: View {
     }
 
     Section {
-      ForEach(flag.downloads) { file in
+      if let first = flag.downloads.first {
+        SyIdLinkRow(first).id("downloads")
+      }
+      ForEach(flag.downloads.dropFirst()) { file in
         SyIdLinkRow(file)
-          .id(file.id == flag.downloads.first?.id ? "downloads" : "download-\(file.id)")
       }
     } header: {
       Text("تحميل علم سوريا بجميع الصيغ والأحجام")
@@ -223,25 +239,11 @@ struct SyIdFlagPage: View {
       }
     }
 
-    ForEach(flag.wallpapers) { wallpaper in
-      Section {
-        VStack(alignment: .leading, spacing: 8) {
-          SyIdPicture(path: wallpaper.previewPath, width: wallpaper.width, height: wallpaper.height, alt: wallpaper.altAr, isFramed: true)
-            .frame(maxHeight: 256)
-          Text(wallpaper.titleAr).font(.headline)
-          Text(wallpaper.descriptionAr).font(.subheadline).foregroundStyle(.secondary)
-          FormatsLine(text: "\(Int(wallpaper.width)) × \(Int(wallpaper.height)) px · PNG 4K · SVG")
-        }
-        .padding(.vertical, 4)
-        .id(wallpaper.id == flag.wallpapers.first?.id ? "wallpapers" : "wallpaper-\(wallpaper.id)")
-        ForEach(wallpaper.downloads) { file in
-          SyIdLinkRow(file)
-        }
-      } header: {
-        if wallpaper.id == flag.wallpapers.first?.id {
-          Text("خلفيات الهوية البصرية السورية")
-        }
-      }
+    if let first = flag.wallpapers.first {
+      wallpaperSection(first, of: flag)
+    }
+    ForEach(flag.wallpapers.dropFirst()) { wallpaper in
+      wallpaperSection(wallpaper, of: flag)
     }
 
     Group {
@@ -266,6 +268,27 @@ struct SyIdFlagPage: View {
       }
 
       SyIdSources(title: "المصادر المرجعية", sources: data.meta.sources)
+    }
+  }
+
+  private func wallpaperSection(_ wallpaper: SyIdData.Wallpaper, of flag: SyIdData.Flag) -> some View {
+    Section {
+      VStack(alignment: .leading, spacing: 8) {
+        SyIdPicture(path: wallpaper.previewPath, width: wallpaper.width, height: wallpaper.height, alt: wallpaper.altAr, isFramed: true)
+          .frame(maxHeight: 256)
+        Text(wallpaper.titleAr).font(.headline)
+        Text(wallpaper.descriptionAr).font(.subheadline).foregroundStyle(.secondary)
+        FormatsLine(text: "\(Int(wallpaper.width)) × \(Int(wallpaper.height)) px · PNG 4K · SVG")
+      }
+      .padding(.vertical, 4)
+      .id(wallpaper.id == flag.wallpapers.first?.id ? "wallpapers" : "wallpaper-\(wallpaper.id)")
+      ForEach(wallpaper.downloads) { file in
+        SyIdLinkRow(file)
+      }
+    } header: {
+      if wallpaper.id == flag.wallpapers.first?.id {
+        Text("خلفيات الهوية البصرية السورية")
+      }
     }
   }
 }

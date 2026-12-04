@@ -211,17 +211,23 @@ struct SyIdQuestions: View {
 
   var body: some View {
     Section(title) {
-      ForEach(questions) { question in
-        DisclosureGroup {
-          Text(question.answerAr).foregroundStyle(.secondary)
-          if showsSources, !question.sourceUrl.hasPrefix(Site.baseURL.absoluteString) {
-            SyIdLinkRow(title: question.sourceLabelAr, systemImage: "arrow.up.forward.square", url: URL(string: question.sourceUrl))
-          }
-        } label: {
-          Text(question.questionAr).font(.body.weight(.medium))
-        }
-        .id(question.id == questions.first?.id ? "faq" : "question-\(question.id)")
+      if let first = questions.first {
+        row(first).id("faq")
       }
+      ForEach(questions.dropFirst()) { question in
+        row(question)
+      }
+    }
+  }
+
+  private func row(_ question: SyIdData.Question) -> some View {
+    DisclosureGroup {
+      Text(question.answerAr).foregroundStyle(.secondary)
+      if showsSources, !question.sourceUrl.hasPrefix(Site.baseURL.absoluteString) {
+        SyIdLinkRow(title: question.sourceLabelAr, systemImage: "arrow.up.forward.square", url: URL(string: question.sourceUrl))
+      }
+    } label: {
+      Text(question.questionAr).font(.body.weight(.medium))
     }
   }
 }

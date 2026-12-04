@@ -107,6 +107,9 @@ struct RoznamaEventsSection: View {
           ProgressView().frame(maxWidth: .infinity)
         }
       }
+      Link(destination: RoznamaLinks.f3alia) {
+        Label("عرض المزيد في المصدر", systemImage: "arrow.up.forward.square")
+      }
     } header: {
       Text("الفعاليات القادمة في \(store.allGovernorateEvents ? "باقي المحافظات" : store.governorate.nameAr)")
     } footer: {
@@ -115,7 +118,6 @@ struct RoznamaEventsSection: View {
           Text("لا فعاليات في \(store.governorate.nameAr)، فهذه من محافظات أخرى.")
         }
         Text("المصدر: منصة فعالية (F3alia) للأحداث والفعاليات.")
-        Link("عرض المزيد في المصدر", destination: RoznamaLinks.f3alia)
       }
     }
   }

@@ -58,9 +58,11 @@ struct ShawarmaView: View {
 /// A tier: its letter in a coloured cell, then its places.
 private struct TierRow: View {
   let tier: ShawarmaTier
+  /// The column grows with the text, so a large text size gets fewer, wider columns.
+  @ScaledMetric(relativeTo: .subheadline) private var tileWidth: CGFloat = 84
 
   var body: some View {
-    LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 12)], spacing: 16) {
+    LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: 12)], spacing: 16) {
       ForEach(tier.spots, id: \.name) { spot in
         SpotTile(spot: spot)
       }
@@ -116,6 +118,7 @@ private struct SpotTile: View {
         Text(spot.network.rawValue)
           .font(.caption2)
           .foregroundStyle(.secondary)
+          .lineLimit(1)
       }
       .frame(maxWidth: .infinity)
     }

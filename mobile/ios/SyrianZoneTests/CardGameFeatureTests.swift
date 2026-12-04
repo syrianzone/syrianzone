@@ -218,7 +218,7 @@ struct CardGameFeatureTests {
     let clock = TestClock()
     let store = trix(clock)
 
-    await store.send(.task)
+    let screen = await store.send(.task)
     await clock.advance(by: TrixFeature.thinking)
     await store.receive(\.computerTurn)
     #expect(store.state.table?.game.deal != nil)
@@ -230,6 +230,55 @@ struct CardGameFeatureTests {
     }
     #expect(store.state.table?.game.deal?.turn == Trix.human)
     #expect(store.state.saved == store.state.table)
+    await screen.cancel()
+  }
+
+  @Test
+  func aTrixTapThatChangesNothingLeavesTheComputersWaitRunning() async throws {
+    // The opposite seat is the first king, and the player sees the dealt hand.
+    var random = WebRandom(seed: 1)
+    let dealt = Trix.Table(using: &random)
+    let card = try #require(dealt.hand.first)
+    Shared(.trixTable).withLock { $0 = dealt }
+    let clock = TestClock()
+    let store = trix(clock)
+    let screen = await store.send(.task)
+
+    // The king names its contract 700 ms after the screen showed, not
+    // 700 ms after the player's last tap on a card that cannot go.
+    await clock.advance(by: .milliseconds(500))
+    await store.send(.cardTapped(card))
+    await clock.advance(by: .milliseconds(200))
+    await store.receive(\.computerTurn)
+    #expect(store.state.table?.game.deal != nil)
+    await screen.cancel()
+  }
+
+  @Test
+  func aHiddenTrixScreenPlaysNoComputerTurn() async {
+    var random = WebRandom(seed: 1)
+    let dealt = Trix.Table(using: &random)
+    Shared(.trixTable).withLock { $0 = dealt }
+    let clock = TestClock()
+    let store = trix(clock)
+    let screen = await store.send(.task)
+
+    // The king's move starts the next seat's wait outside the screen's
+    // task. The screen then hides (another tab shows): the wait ends with it.
+    await store.send(.computerTurn)
+    let named = store.state.table
+    #expect(named?.game.deal != nil)
+    await screen.cancel()
+    await clock.advance(by: TrixFeature.thinking)
+    await store.skipReceivedActions(strict: false)
+    #expect(store.state.saved == named)
+
+    // Shown again, the screen goes on with the computer's turns.
+    let again = await store.send(.task)
+    await clock.advance(by: TrixFeature.thinking)
+    await store.receive(\.computerTurn)
+    #expect(store.state.saved != named)
+    await again.cancel()
   }
 
   @Test

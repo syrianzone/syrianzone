@@ -1,12 +1,15 @@
 import ComposableArchitecture
+import NukeUI
 import SwiftUI
 
-/// One government app: what it does, how to get the official build, and FAQs.
+/// One government app's guide, as the website's `/govapps/<id>` page shows
+/// it: how to get the official build, what it does, how to tell it is the
+/// real one, and other apps.
 @Reducer
 struct GovAppDetailFeature: Sendable {
   // MARK: - Dependencies
 
-  @Dependency(\.apiClient) private var apiClient
+  @Dependency(\.govAppsClient) private var client
 
   // MARK: - State
 
@@ -15,12 +18,16 @@ struct GovAppDetailFeature: Sendable {
     let id: String
     /// Shown as the title while the full app loads.
     var name: String
-    var app: GovAppDetail?
+    var page: GovAppPage?
     var loading: LoadingState = .idle
 
     init(id: String, name: String = "") {
       self.id = id
       self.name = name
+    }
+
+    var cacheKey: String {
+      "govapps/\(id)"
     }
   }
 
@@ -29,7 +36,7 @@ struct GovAppDetailFeature: Sendable {
   enum Action {
     case task
     case retryTapped
-    case loaded(GovAppDetail)
+    case loaded(GovAppPage)
     case failed
   }
 
@@ -39,16 +46,16 @@ struct GovAppDetailFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .task:
-        guard state.app == nil, state.loading != .loading else { return .none }
-        return load(&state)
+        guard state.page == nil, state.loading != .loading else { return .none }
+        return load(&state, force: false)
 
       case .retryTapped:
-        return load(&state)
+        return load(&state, force: true)
 
-      case .loaded(let app):
+      case .loaded(let page):
         state.loading = .idle
-        state.app = app
-        state.name = app.name
+        state.page = page
+        state.name = page.app.name
         return .none
 
       case .failed:
@@ -58,202 +65,289 @@ struct GovAppDetailFeature: Sendable {
     }
   }
 
-  private func load(_ state: inout State) -> Effect<Action> {
+  private func load(_ state: inout State, force: Bool) -> Effect<Action> {
     state.loading = .loading
-    return .run { [apiClient, id = state.id] send in
-      try await send(.loaded(apiClient.govApp(id)))
-    } catch: { _, send in
-      await send(.failed)
+    return .cached(state.cacheKey, policy: .daily, force: force) { [client, id = state.id] in
+      try await client.page(id)
+    } loaded: {
+      .loaded($0)
+    } failed: {
+      .failed
     }
   }
 }
+
+// MARK: - View
 
 struct GovAppDetailView: View {
   let store: StoreOf<GovAppDetailFeature>
 
   var body: some View {
-    LoadingContainer(state: store.loading, isEmpty: store.app == nil) {
+    LoadingContainer(state: store.loading, isEmpty: store.page == nil) {
       store.send(.retryTapped)
     } content: {
-      if let app = store.app {
-        content(app)
+      if let page = store.page {
+        GovAppGuide(app: page.app, related: page.related)
+          .refreshable { await store.send(.retryTapped).finish() }
       }
     }
     .navigationTitle(store.name)
     .navigationBarTitleDisplayMode(.inline)
+    .freshness(store.cacheKey)
     .task { await store.send(.task).finish() }
   }
+}
 
-  private func content(_ app: GovAppDetail) -> some View {
-    let ids = app.storeIdentifiers
-    return List {
-      Section {
-        HStack(alignment: .top, spacing: 12) {
-          RemoteImage(url: app.icon.flatMap(URL.init(string:)), size: 64, cornerRadius: 14, systemImage: "app.fill")
-          VStack(alignment: .leading, spacing: 4) {
-            Text(app.name).font(.title3.bold())
-            if app.nameEn != app.name, let nameEn = Optional(app.nameEn).nonEmpty {
-              Text(nameEn).font(.subheadline).foregroundStyle(.secondary)
-            }
-            if let publisher = (app.publisher?.nameAr ?? app.publisherName).nonEmpty {
-              Text(publisher).font(.subheadline).foregroundStyle(.secondary)
-            }
-          }
-        }
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
-      }
+private struct GovAppGuide: View {
+  let app: GovAppDetail
+  let related: [GovApp]
+  @Environment(\.openWebPage) private var openWebPage
 
-      if let notice = app.notice, !notice.isExpired {
+  private var ids: GovAppDetail.StoreIdentifiersPayload {
+    app.storeIdentifiers
+  }
+
+  private var links: [GovAppLink] {
+    GovAppPlatform.links(android: app.links.android, apple: app.links.apple, official: app.links.official)
+  }
+
+  var body: some View {
+    List {
+      header
+      downloads
+      if let notice = app.notice, GovAppRules.noticeIsActive(expiresAt: notice.expiresAt, today: SyriaCalendar.isoDay(.now)) {
         Section {
-          VStack(alignment: .leading, spacing: 6) {
-            Label(notice.title, systemImage: notice.systemImage)
-              .font(.headline)
-              .foregroundStyle(notice.color)
-            Text(notice.body)
+          VStack(alignment: .leading, spacing: 8) {
+            if let title = Optional(notice.title).nonEmpty {
+              Label(title, systemImage: notice.systemImage)
+                .font(.headline)
+                .foregroundStyle(notice.color)
+            }
+            if let text = Optional(notice.body).nonEmpty {
+              Text(text)
+            }
           }
           .padding(.vertical, 4)
         }
       }
-
-      let links = downloadLinks(app)
-      if !links.isEmpty {
-        Section("التحميل") {
-          ForEach(links, id: \.url) { link in
-            Link(destination: link.url) {
-              Label(link.title, systemImage: link.systemImage)
+      guide
+      screenshots
+      faqs
+      publisher
+      verification
+      if !related.isEmpty {
+        Section("تطبيقات حكومية أخرى") {
+          ForEach(related, id: \.id) { other in
+            NavigationLink(state: Route.State.govApp(GovAppDetailFeature.State(id: other.id, name: other.name))) {
+              ItemRow(title: other.name, detail: other.description, imageURL: GovAppRules.iconURL(other.icon), systemImage: "app.fill")
             }
           }
         }
       }
+    }
+  }
 
-      if let overview = (app.overviewAr ?? app.descriptionAr ?? app.description).nonEmpty {
-        Section("نظرة عامة") {
-          Text(overview)
-        }
-      }
-
-      if !app.features.isEmpty {
-        Section("المزايا") {
-          ForEach(app.features, id: \.self) { feature in
-            Label(feature, systemImage: "checkmark.circle")
+  private var header: some View {
+    Section {
+      HStack(alignment: .top, spacing: 16) {
+        RemoteImage(url: GovAppRules.iconURL(app.icon), size: 72, cornerRadius: 16, systemImage: "app.fill")
+          .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 4) {
+          Text(app.name).font(.title3.bold())
+          if app.nameEn != app.name, let nameEn = Optional(app.nameEn).nonEmpty {
+            Text(nameEn)
+              .font(.subheadline)
+              .foregroundStyle(.secondary)
+              .environment(\.layoutDirection, .leftToRight)
           }
         }
       }
+      .padding(.vertical, 4)
+      .accessibilityElement(children: .combine)
+      if let description = app.description.nonEmpty {
+        Text(description).foregroundStyle(.secondary)
+      }
+    }
+  }
 
-      if !app.requirements.isEmpty {
-        Section("قبل أن تبدأ") {
-          ForEach(app.requirements, id: \.self) { requirement in
-            Label(requirement, systemImage: "info.circle")
+  /// The official links, each named by where it really leads, and a way to
+  /// say one is broken (the website's suggestion form).
+  private var downloads: some View {
+    Section {
+      ForEach(links, id: \.platform) { link in
+        Link(destination: link.url) {
+          switch link.platform {
+          case .android:
+            Label(
+              GovAppRules.androidButton(source: ids.androidSource, isDirectApk: ids.isDirectApk),
+              systemImage: ids.androidSource == "telegram" ? "paperplane" : link.platform.systemImage
+            )
+          case .apple:
+            Label(
+              GovAppRules.appleButton(source: ids.appleSource),
+              systemImage: ids.appleSource == "telegram" ? "paperplane" : link.platform.systemImage
+            )
+          case .official:
+            Label("افتح الموقع الرسمي", systemImage: link.platform.systemImage)
           }
         }
       }
+      if let url = Site.url("/govapps/\(app.id)?suggest=1") {
+        Button("أبلغ عن رابط معطّل أو تحديث", systemImage: "exclamationmark.bubble") { openWebPage(url) }
+          .foregroundStyle(.secondary)
+      }
+    } header: {
+      Text("التحميل")
+    }
+  }
 
-      if !app.faqs.isEmpty {
-        Section("الأسئلة الشائعة") {
-          ForEach(app.faqs, id: \.q) { faq in
-            DisclosureGroup {
-              Text(faq.a).foregroundStyle(.secondary)
-            } label: {
-              Text(faq.q).font(.body.weight(.medium))
+  @ViewBuilder
+  private var guide: some View {
+    let paragraphs = GovAppRules.overview(app.overviewAr, description: app.description)
+    if !paragraphs.isEmpty {
+      Section("نظرة عامة على \(app.name)") {
+        VStack(alignment: .leading, spacing: 12) {
+          ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, paragraph in
+            Text(paragraph)
+          }
+        }
+        .padding(.vertical, 4)
+      }
+    }
+    if !app.features.isEmpty {
+      Section("خدمات \(app.name) وميزاته") {
+        ForEach(Array(app.features.enumerated()), id: \.offset) { _, feature in
+          Label(feature, systemImage: "checkmark.circle")
+        }
+      }
+    }
+    if !app.requirements.isEmpty {
+      Section("متطلبات التشغيل والتحميل الآمن") {
+        ForEach(Array(app.requirements.enumerated()), id: \.offset) { index, requirement in
+          Label {
+            Text(requirement)
+          } icon: {
+            Image(systemName: index < 50 ? "\(index + 1).circle.fill" : "circle.fill")
+          }
+        }
+      }
+    }
+  }
+
+  @ViewBuilder
+  private var screenshots: some View {
+    if !app.images.isEmpty {
+      Section("لقطات من داخل \(app.name)") {
+        ScrollView(.horizontal, showsIndicators: false) {
+          HStack(spacing: 12) {
+            ForEach(Array(app.images.enumerated()), id: \.offset) { index, image in
+              LazyImage(url: URL(string: image)) { state in
+                if let image = state.image {
+                  image.resizable().scaledToFill()
+                } else {
+                  Color(.tertiarySystemFill)
+                }
+              }
+              .frame(width: 148, height: 320)
+              .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+              .accessibilityLabel("لقطة شاشة \(index + 1) من \(app.name)")
             }
           }
+          .padding(.vertical, 4)
         }
       }
+    }
+  }
 
-      Section {
-        InfoRow("مصدر تحميل أندرويد", androidSourceLabel(ids.androidSource, isDirectApk: ids.isDirectApk))
-        InfoRow("معرّف حزمة أندرويد", ids.androidPackage)
-        InfoRow("معرّف App Store", ids.appleId)
-        InfoRow("النطاق الرسمي", ids.officialHost)
-        InfoRow("تاريخ التحقق", formattedDate(app.verifiedAt ?? app.updatedAt))
-      } header: {
-        Text("التحقق من التطبيق الرسمي")
-      } footer: {
-        Text("تأكّد من مطابقة هذه المعرّفات قبل التثبيت لتجنّب النسخ المقلّدة أو غير الرسمية.")
+  @ViewBuilder
+  private var faqs: some View {
+    if !app.faqs.isEmpty {
+      Section("الأسئلة الشائعة حول \(app.name)") {
+        ForEach(Array(app.faqs.enumerated()), id: \.offset) { index, faq in
+          FAQRow(question: faq.q, answer: faq.a, expanded: index == 0)
+        }
       }
     }
   }
 
-  // MARK: - Links
-
-  private struct DownloadLink {
-    let title: String
-    let systemImage: String
-    let url: URL
-  }
-
-  private func downloadLinks(_ app: GovAppDetail) -> [DownloadLink] {
-    let ids = app.storeIdentifiers
-    var links: [DownloadLink] = []
-    if let url = app.links.apple.nonEmpty.flatMap(URL.init(string:)) {
-      links.append(DownloadLink(title: appleLabel(ids.appleSource), systemImage: "apple.logo", url: url))
-    }
-    if let url = app.links.android.nonEmpty.flatMap(URL.init(string:)) {
-      links.append(DownloadLink(
-        title: androidLabel(ids.androidSource, isDirectApk: ids.isDirectApk),
-        systemImage: "arrow.down.app",
-        url: url
-      ))
-    }
-    if let url = app.links.official.nonEmpty.flatMap(URL.init(string:)) {
-      links.append(DownloadLink(title: "افتح الموقع الرسمي", systemImage: "globe", url: url))
-    }
-    return links
-  }
-
-  private func appleLabel(_ source: String?) -> String {
-    switch source {
-    case "app_store": "حمّل من App Store"
-    case "testflight": "حمّل عبر TestFlight"
-    case "telegram": "حمّل لآيفون عبر تيليجرام"
-    case "website": "حمّل لآيفون من الموقع الرسمي"
-    default: "حمّل لآيفون"
+  @ViewBuilder
+  private var publisher: some View {
+    if let publisher = app.publisher, let name = publisher.nameAr.nonEmpty ?? publisher.name.nonEmpty {
+      Section("الجهة المُصدِرة") {
+        NavigationLink(state: Route.State.syOfficial(SyOfficialFeature.State(query: name))) {
+          HStack(spacing: 12) {
+            RemoteImage(url: publisher.image.flatMap(URL.init(string:)), size: 44, cornerRadius: 8, systemImage: "building.columns")
+              .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+              Text(name).font(.body.weight(.medium)).lineLimit(2)
+              Text("تصفّح الحسابات الرسمية في SyOfficial").font(.caption).foregroundStyle(.tint)
+            }
+          }
+          .accessibilityElement(children: .combine)
+        }
+      }
     }
   }
 
-  private func androidLabel(_ source: String?, isDirectApk: Bool) -> String {
-    switch source {
-    case "google_play": "حمّل من Google Play"
-    case "direct_apk": "حمّل ملف APK الرسمي (أندرويد)"
-    case "telegram": "حمّل لأندرويد عبر تيليجرام"
-    case "huawei_appgallery": "حمّل من AppGallery"
-    case "website": "حمّل لأندرويد من الموقع الرسمي"
-    default: isDirectApk ? "حمّل ملف APK الرسمي (أندرويد)" : "حمّل لأندرويد"
+  private var verification: some View {
+    let hasIdentifiers = [ids.androidPackage, ids.androidSource, ids.appleId, ids.appleSource, ids.officialHost]
+      .contains { $0.nonEmpty != nil } || ids.isDirectApk
+    return Section {
+      InfoRow("الأنظمة المدعومة", GovAppRules.supportedSystems(links.map(\.platform)))
+      InfoRow("مصدر تحميل أندرويد", GovAppRules.androidSource(ids.androidSource))
+      identifier("معرّف حزمة أندرويد (Package ID)", ids.androidPackage)
+      identifier("معرّف App Store", ids.appleId)
+      identifier("النطاق الرسمي", ids.officialHost)
+      InfoRow(
+        "تاريخ التحقق",
+        GovAppRules.verifiedLabel(verifiedAt: app.verifiedAt, updatedAt: app.updatedAt, hasIdentifiers: hasIdentifiers)
+      )
+    } header: {
+      Text("التحقق من التطبيق الرسمي")
+    } footer: {
+      Text("تأكّد من مطابقة هذه المعرّفات قبل التثبيت لتجنّب النسخ المقلّدة أو غير الرسمية.")
     }
   }
 
-  private func androidSourceLabel(_ source: String?, isDirectApk: Bool) -> String? {
-    switch source {
-    case "google_play": "متجر Google Play"
-    case "direct_apk": "ملف APK مباشر من الموقع الرسمي"
-    case "telegram": "قناة تيليجرام الرسمية"
-    case "huawei_appgallery": "متجر Huawei AppGallery"
-    case "website": "صفحة التحميل على الموقع الرسمي"
-    default: isDirectApk ? "ملف APK مباشر من الموقع الرسمي" : nil
+  /// A store identifier, in code type and left to right, so it reads and
+  /// copies exactly as the store shows it.
+  @ViewBuilder
+  private func identifier(_ title: String, _ value: String?) -> some View {
+    if let value = value.nonEmpty {
+      LabeledContent(title) {
+        Text(value)
+          .font(.footnote.monospaced())
+          .textSelection(.enabled)
+          .environment(\.layoutDirection, .leftToRight)
+      }
     }
-  }
-
-  /// The API sends `YYYY-MM-DD`; show it with Arabic month names and Western digits.
-  private func formattedDate(_ isoDate: String?) -> String? {
-    guard let isoDate, let date = try? Date(isoDate, strategy: .iso8601.year().month().day()) else {
-      return isoDate
-    }
-    let style = Date.FormatStyle(date: .long, time: .omitted, locale: Locale(identifier: "ar@numbers=latn"), timeZone: .gmt)
-    return date.formatted(style)
   }
 }
 
-private typealias GovAppNotice = Operations.V1_govapps_show.Output.Ok.Body.JsonPayload.DataPayload.NoticePayload
+/// A question that opens in place; the website opens the first one.
+private struct FAQRow: View {
+  let question: String
+  let answer: String
+  @State private var expanded: Bool
 
-extension GovAppNotice {
-  /// `expires_at` is a `YYYY-MM-DD` date; the notice stays up through that day.
-  fileprivate var isExpired: Bool {
-    guard let expiresAt = expiresAt.nonEmpty else { return false }
-    let today = Date.now.formatted(.iso8601.year().month().day())
-    return expiresAt < today
+  init(question: String, answer: String, expanded: Bool) {
+    self.question = question
+    self.answer = answer
+    _expanded = State(initialValue: expanded)
   }
 
+  var body: some View {
+    DisclosureGroup(isExpanded: $expanded) {
+      Text(answer).foregroundStyle(.secondary)
+    } label: {
+      Text(question).font(.body.weight(.medium))
+    }
+  }
+}
+
+private typealias GovAppNotice = GovAppDetail.NoticePayload
+
+extension GovAppNotice {
   fileprivate var color: Color {
     switch tone {
     case .destructive: .red
@@ -264,7 +358,8 @@ extension GovAppNotice {
 
   fileprivate var systemImage: String {
     switch tone {
-    case .destructive, .warning: "exclamationmark.triangle.fill"
+    case .destructive: "exclamationmark.shield.fill"
+    case .warning: "exclamationmark.triangle.fill"
     case .info: "info.circle.fill"
     }
   }

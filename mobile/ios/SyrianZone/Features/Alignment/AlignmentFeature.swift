@@ -39,6 +39,8 @@ struct AlignmentFeature: Sendable {
     case dotColored(Int, String)
     case dotRemoved(Int)
     case allDotsRemoved
+    /// The dots changed, here or in another window that shows the chart.
+    case dotsChanged
     case axisRenamed(AlignmentChart.Axis, String)
     case quadrantColored(AlignmentChart.Quadrant, String)
   }
@@ -68,6 +70,10 @@ struct AlignmentFeature: Sendable {
       case .allDotsRemoved:
         state.$chart.withLock { $0.dots = [] }
         state.editing = nil
+      case .dotsChanged:
+        if let id = state.editing, !state.chart.dots.contains(where: { $0.id == id }) {
+          state.editing = nil
+        }
       case .axisRenamed(let axis, let text):
         state.$chart.withLock { $0.axes[keyPath: axis.field] = text }
       case .quadrantColored(let quadrant, let hex):
@@ -170,6 +176,8 @@ struct AlignmentView: View {
     } message: {
       Text("تبقى المحاور والألوان كما هي.")
     }
+    // On iPad another window can remove the dot whose sheet is open here.
+    .onChange(of: chart.dots.map(\.id)) { store.send(.dotsChanged) }
     .task(id: chart) {
       // Typing in a field changes the chart at every letter: draw the card
       // once the person pauses.

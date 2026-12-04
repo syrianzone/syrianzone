@@ -62,6 +62,22 @@ struct AlignmentFeatureTests {
     }
   }
 
+  /// iPad can show the chart in two windows that share it. A sheet whose
+  /// dot goes in the other window closes, and does not stay open on an id
+  /// that a new dot could take.
+  @Test
+  func theSheetClosesWhenItsDotGoesInAnotherWindow() async {
+    let store = makeStore(AlignmentChart(dots: [Dot(id: 3, x: 0.5, y: 0.5, color: "#f44336", name: "أنا")]))
+    store.exhaustivity = .off
+    await store.send(.dotTapped(3))
+    await store.send(.dotsChanged)
+    #expect(store.state.editing == 3)
+    // The other window removes the dot.
+    Shared(.alignmentChart).withLock { $0.dots = [] }
+    await store.send(.dotsChanged)
+    #expect(store.state.editing == nil)
+  }
+
   @Test
   func clearingRemovesTheDotsAndKeepsAxesAndColours() async {
     let store = makeStore(AlignmentChart(dots: [

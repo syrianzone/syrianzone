@@ -57,7 +57,8 @@ extension Route.State {
     case "transit":
       // `/transit/city/{id}` is a city and `?route={id}` one of its routes. The
       // website redirects its old `/route/{id}` and `/map` pages to these.
-      // Other pages (the studio) have no native screen: they open on the web.
+      // `/transit/studio` takes `?city=` and `?edit=`. Other pages (admin)
+      // open on the web.
       if parts.count >= 3, parts[1] == "city" {
         let routeID: String? = parts.count >= 5 && parts[3] == "route"
           ? parts[4]
@@ -67,6 +68,19 @@ extension Route.State {
         } else {
           self = .transitCity(TransitCityFeature.State(cityID: parts[2], nameAr: ""))
         }
+      } else if parts.count == 2, parts[1] == "studio" {
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        #if DEBUG
+        // Screenshots: the editor with a sample draft, which CI shows signed out.
+        let sample = items.contains { $0.name == "sample" }
+        #else
+        let sample = false
+        #endif
+        self = .transitStudio(TransitStudioFeature.State(
+          city: items.first { $0.name == "city" }?.value.nonEmpty,
+          edit: items.first { $0.name == "edit" }?.value.nonEmpty,
+          sample: sample
+        ))
       } else if parts.count == 1 || parts[1] == "city" {
         self = .transit(TransitFeature.State())
       } else {
@@ -223,6 +237,8 @@ extension Route.State {
     case .transit: "/transit"
     case .transitCity(let state): "/transit/city/\(state.cityID)"
     case .transitRoute(let state): "/transit/city/\(state.cityID)?route=\(state.routeID)"
+    case .transitStudio(let state):
+      "/transit/studio" + (state.linkedEdit.map { "?edit=\($0)" } ?? state.linkedCity.map { "?city=\($0)" } ?? "")
     case .tierList: "/tierlist"
     case .tierLeaderboard: "/tierlist/leaderboard"
     case .compass(let state): state.sharedID.map { "/compass/s/\($0)" } ?? "/compass"

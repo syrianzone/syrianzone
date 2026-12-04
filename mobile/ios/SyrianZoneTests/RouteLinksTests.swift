@@ -31,6 +31,9 @@ struct RouteLinksTests {
     "transit/city/damascus",
     "transit/city/damascus?route=damascus-001",
     "transit/city/damascus/route/damascus-001",
+    "transit/studio",
+    "transit/studio?city=damascus",
+    "transit/studio?city=damascus&edit=damascus-001",
     "tierlist",
     "tierlist/leaderboard",
     "polls/best-ministers",
@@ -115,6 +118,9 @@ struct RouteLinksTests {
       ("transit/city/damascus", .transitCity(TransitCityFeature.State(cityID: "damascus", nameAr: ""))),
       ("transit/city/damascus?route=damascus-001", .transitRoute(TransitRouteFeature.State(cityID: "damascus", routeID: "damascus-001"))),
       ("transit/city/damascus/route/damascus-001", .transitRoute(TransitRouteFeature.State(cityID: "damascus", routeID: "damascus-001"))),
+      ("transit/studio", .transitStudio(TransitStudioFeature.State())),
+      ("transit/studio?city=damascus", .transitStudio(TransitStudioFeature.State(city: "damascus"))),
+      ("transit/studio?city=damascus&edit=damascus-001", .transitStudio(TransitStudioFeature.State(city: "damascus", edit: "damascus-001"))),
       ("tierlist", .tierList(TierListFeature.State())),
       ("tierlist/leaderboard", .tierLeaderboard(LeaderboardFeature.State())),
       ("polls/best-ministers", .tierList(TierListFeature.State())),
@@ -200,7 +206,7 @@ struct RouteLinksTests {
     #expect(Route.State(url: imsakiya) == .ramadan(RamadanFeature.State(city: .ruralDamascus)))
   }
 
-  @Test(arguments: ["no-such-section", "transit/studio", "transit/admin"])
+  @Test(arguments: ["no-such-section", "transit/admin"])
   func unknownPathHasNoNativeScreen(path: String) throws {
     let url = try #require(URL(string: "syrianzone://\(path)"))
     #expect(Route.State(url: url) == nil)

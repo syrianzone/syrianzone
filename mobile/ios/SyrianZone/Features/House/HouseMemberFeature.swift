@@ -19,6 +19,9 @@ struct HouseMemberFeature: Sendable {
     /// Every member, for the peers. The list's own request and saved copy.
     var roster: [HouseMember] = []
     var loading: LoadingState = .idle
+    /// The server itself has sent the roster. Until then, a saved roster
+    /// without the member can be older than the member.
+    var serverAnswered = false
 
     /// From the list, or a member saved by an earlier build: the record shows at once.
     init(member: HouseMember) {
@@ -42,6 +45,8 @@ struct HouseMemberFeature: Sendable {
     case task
     case retryTapped
     case loaded([HouseMember])
+    case loadFinished
+    case answered([HouseMember])
     case failed
   }
 
@@ -51,18 +56,31 @@ struct HouseMemberFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .task:
-        guard state.roster.isEmpty, state.loading != .loading else { return .none }
+        guard state.loading != .loading, state.roster.isEmpty || (state.member == nil && !state.serverAnswered) else { return .none }
         return load(&state)
 
       case .retryTapped:
-        return load(&state, force: true)
+        return state.roster.isEmpty ? load(&state, force: true) : ask(&state)
 
       case .loaded(let members):
-        state.loading = .idle
-        state.roster = members
-        if let number = state.memberNumber, let member = members.first(where: { $0.memberNumber == number }) {
-          state.member = member
+        show(members, &state)
+        // A roster without the member waits for `loadFinished`.
+        if state.member != nil {
+          state.loading = .idle
         }
+        return .none
+
+      case .loadFinished:
+        guard state.member == nil, !state.serverAnswered else {
+          state.loading = .idle
+          return .none
+        }
+        return ask(&state)
+
+      case .answered(let members):
+        state.serverAnswered = true
+        state.loading = .idle
+        show(members, &state)
         return .none
 
       case .failed:
@@ -82,6 +100,28 @@ struct HouseMemberFeature: Sendable {
       .loaded($0)
     } failed: {
       .failed
+    } finished: {
+      .loadFinished
+    }
+  }
+
+  /// A saved roster without the member can be a day older than the member,
+  /// so only the server's own roster can say that the member does not exist.
+  private func ask(_ state: inout State) -> Effect<Action> {
+    state.loading = .loading
+    return .run { [apiClient] send in
+      let members = try await apiClient.houseMembers()
+      await send(.answered(members))
+    } catch: { error, send in
+      guard !(error is CancellationError) else { return }
+      await send(.failed)
+    }
+  }
+
+  private func show(_ members: [HouseMember], _ state: inout State) {
+    state.roster = members
+    if let number = state.memberNumber, let member = members.first(where: { $0.memberNumber == number }) {
+      state.member = member
     }
   }
 }
@@ -92,14 +132,27 @@ struct HouseMemberView: View {
   let store: StoreOf<HouseMemberFeature>
 
   var body: some View {
-    // A link's page has nothing to show until its first answer: that is a
-    // load, not a member that does not exist.
-    let waiting = store.member == nil && store.roster.isEmpty && store.loading == .idle
-    LoadingContainer(state: waiting ? .loading : store.loading, isEmpty: store.member == nil, emptyTitle: "لم يُعثر على هذا العضو") {
-      store.send(.retryTapped)
-    } content: {
-      if let member = store.member {
-        content(member)
+    Group {
+      if store.member == nil, store.serverAnswered, store.loading == .idle {
+        ContentUnavailableView {
+          Label("لم يُعثر على هذا العضو", systemImage: "person.crop.circle.badge.questionmark")
+        } description: {
+          Text("لا يضم سجل مجلس الشعب عضواً بهذا الرقم.")
+        } actions: {
+          Button("إعادة المحاولة", systemImage: "arrow.clockwise") { store.send(.retryTapped) }
+            .buttonStyle(.bordered)
+            .labelStyle(.titleAndIcon)
+        }
+      } else {
+        // Until the server answers, a page without its member is a load,
+        // not a member that does not exist.
+        LoadingContainer(state: store.member == nil && store.loading == .idle ? .loading : store.loading, isEmpty: store.member == nil) {
+          store.send(.retryTapped)
+        } content: {
+          if let member = store.member {
+            content(member)
+          }
+        }
       }
     }
     .navigationTitle(store.member?.nameAr ?? "عضو مجلس الشعب")

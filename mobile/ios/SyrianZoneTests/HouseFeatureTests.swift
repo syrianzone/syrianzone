@@ -63,6 +63,56 @@ struct HouseFeatureTests {
   }
 
   @Test
+  func aMemberMissingFromAFreshSavedListAsksTheServerFirst() async throws {
+    let now = Date(timeIntervalSince1970: 1_796_000_000)
+    let saved = try JSONEncoder().encode([Self.member("73", "مصطفى عبدالوهاب موسى")])
+    let server = [Self.member("73", "مصطفى عبدالوهاب موسى"), Self.member("208", "عضو جديد")]
+    let store = TestStore(initialState: HouseMemberFeature.State(memberNumber: "208")) {
+      HouseMemberFeature()
+    } withDependencies: {
+      $0.date = .constant(now)
+      $0.responseCache.load = { key in key == "house/members" ? ResponseCache.Entry(data: saved, savedAt: now) : nil }
+      $0.apiClient.houseMembers = { server }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.task)
+    await store.receive(\.loaded)
+    // The saved copy is fresh, but it can be older than member 208.
+    #expect(store.state.loading == .loading)
+    await store.receive(\.answered)
+    #expect(store.state.member?.nameAr == "عضو جديد")
+    #expect(store.state.loading == .idle)
+  }
+
+  @Test
+  func aMemberTheServerDoesNotHaveIsNotFoundAndARetryAsksAgain() async throws {
+    let now = Date(timeIntervalSince1970: 1_796_000_000)
+    let roster = [Self.member("73", "مصطفى عبدالوهاب موسى")]
+    let saved = try JSONEncoder().encode(roster)
+    let store = TestStore(initialState: HouseMemberFeature.State(memberNumber: "999")) {
+      HouseMemberFeature()
+    } withDependencies: {
+      $0.date = .constant(now)
+      $0.responseCache.load = { key in key == "house/members" ? ResponseCache.Entry(data: saved, savedAt: now) : nil }
+      $0.apiClient.houseMembers = { roster }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.task)
+    await store.receive(\.answered)
+    #expect(store.state.member == nil)
+    #expect(store.state.serverAnswered)
+    #expect(store.state.loading == .idle)
+
+    // Offline, the retry says so, not "not found".
+    store.dependencies.apiClient.houseMembers = { throw URLError(.notConnectedToInternet) }
+    await store.send(.retryTapped)
+    await store.receive(\.failed)
+    #expect(store.state.loading == .failed)
+  }
+
+  @Test
   func anotherListDropsTheLastListsOwnFiltersAndRows() async throws {
     let now = Date(timeIntervalSince1970: 1_796_000_000)
     let candidates = HouseArchive.parse("Name,Sex,Place,النتيجة\nب,أنثى,حلب,فائز\nأ,ذكر,حمص,خاسر\n", year: 2026)

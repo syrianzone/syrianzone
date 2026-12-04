@@ -160,18 +160,37 @@ struct PhonebookView: View {
 
 private struct PhonebookRow: View {
   let entry: PhonebookEntry
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
-    HStack(spacing: 8) {
-      VStack(alignment: .leading, spacing: 2) {
-        Text(entry.nameAr).font(.body.weight(.medium)).lineLimit(3)
-        Text(entry.categoryAr).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-        Text(PhoneNumber.isolated(entry.number))
-          .font(.subheadline.monospacedDigit().weight(.semibold))
-          .lineLimit(1)
+    // At the accessibility sizes the buttons go under the text, so the
+    // number has the width of the row. It can wrap, and is never cut.
+    if typeSize.isAccessibilitySize {
+      VStack(alignment: .leading, spacing: 8) {
+        text
+        buttons
       }
-      .accessibilityElement(children: .combine)
-      Spacer(minLength: 0)
+    } else {
+      HStack(spacing: 8) {
+        text
+        Spacer(minLength: 0)
+        buttons
+      }
+    }
+  }
+
+  private var text: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(entry.nameAr).font(.body.weight(.medium)).lineLimit(3)
+      Text(entry.categoryAr).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+      Text(PhoneNumber.isolated(entry.number))
+        .font(.subheadline.monospacedDigit().weight(.semibold))
+    }
+    .accessibilityElement(children: .combine)
+  }
+
+  private var buttons: some View {
+    HStack(spacing: 8) {
       ContactButton(
         url: entry.telURL,
         symbol: "phone.fill",
@@ -206,6 +225,8 @@ private struct ContactButton: View {
       } label: {
         Image(systemName: symbol)
           .foregroundStyle(color)
+          // The circle does not grow, so the glyph stops growing inside it.
+          .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
           .frame(width: 44, height: 44)
           .background(color.opacity(0.15), in: Circle())
       }

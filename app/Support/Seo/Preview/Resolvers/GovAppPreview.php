@@ -157,27 +157,40 @@ final class GovAppPreview implements CardSource, PreviewResolver
     }
 
     /**
+     * Verified Arabic FAQs shared between the `/govapps` page and its
+     * `FAQPage` JSON-LD block so search engines and visitors read identical
+     * questions and answers.
+     *
+     * @return list<array{id: string, q: string, a: string}>
+     */
+    public static function hubFaqs(): array
+    {
+        return [
+            [
+                'id' => 'verify-official-link',
+                'q' => 'كيف أتحقق من رابط تحميل تطبيق حكومي سوري رسمي؟',
+                'a' => 'يعرض دليل التطبيقات الحكومية في المساحة السورية الروابط الموثّقة فقط عبر Google Play وApp Store والمواقع الرسمية الحكومية (.gov.sy أو النطاق الرسمي المعتمد)، مع معرّف الحزمة لكل تطبيق للتحقق قبل التثبيت.',
+            ],
+            [
+                'id' => 'sham-civic-links',
+                'q' => 'أين أجد رابط تحميل شام كاش وتطبيق الشؤون المدنية الرسمي؟',
+                'a' => 'يتضمن الدليل صفحة مخصّصة لكل تطبيق مثل شام كاش (/govapps/sham) وتطبيق الشؤون المدنية (/govapps/civic) وتطبيق صوتك وصل (/govapps/sw)، وتشمل روابط التحميل الرسمية وآخر التحديثات ودليل الاستخدام.',
+            ],
+            [
+                'id' => 'apps-free',
+                'q' => 'هل التطبيقات والخدمات الحكومية المدرجة في الدليل مجانية؟',
+                'a' => 'تحميل التطبيقات الحكومية الرسمية مجاني بالكامل عبر متاجر التطبيقات أو المواقع المعتمدة، بينما قد تخضع بعض المعاملات الحكومية لرسومها الرسمية المحددة من الجهة المصدرة.',
+            ],
+        ];
+    }
+
+    /**
      * Build a Schema.org `FAQPage` node for `/govapps` hub queries.
      *
      * @return array<string, mixed>
      */
     private function hubFaqEntity(string $canonicalUrl): array
     {
-        $items = [
-            [
-                'q' => 'كيف أتحقق من رابط تحميل تطبيق حكومي سوري رسمي؟',
-                'a' => 'يعرض دليل التطبيقات الحكومية في المساحة السورية الروابط الموثّقة فقط عبر Google Play وApp Store والمواقع الرسمية الحكومية (.gov.sy أو النطاق الرسمي المعتمد)، مع معرّف الحزمة لكل تطبيق للتحقق قبل التثبيت.',
-            ],
-            [
-                'q' => 'أين أجد رابط تحميل شام كاش وتطبيق الشؤون المدنية الرسمي؟',
-                'a' => 'يتضمن الدليل صفحة مخصّصة لكل تطبيق مثل شام كاش (/govapps/sham) وتطبيق الشؤون المدنية (/govapps/civic) وتطبيق صوتك وصل (/govapps/sw)، وتشمل روابط التحميل الرسمية وآخر التحديثات ودليل الاستخدام.',
-            ],
-            [
-                'q' => 'هل التطبيقات والخدمات الحكومية المدرجة في الدليل مجانية؟',
-                'a' => 'تحميل التطبيقات الحكومية الرسمية مجاني بالكامل عبر متاجر التطبيقات أو المواقع المعتمدة، بينما قد تخضع بعض المعاملات الحكومية لرسومها الرسمية المحددة من الجهة المصدرة.',
-            ],
-        ];
-
         return [
             '@type' => 'FAQPage',
             '@id' => $canonicalUrl.'#faq',
@@ -190,7 +203,7 @@ final class GovAppPreview implements CardSource, PreviewResolver
                         'text' => $item['a'],
                     ],
                 ],
-                $items,
+                self::hubFaqs(),
             ),
         ];
     }

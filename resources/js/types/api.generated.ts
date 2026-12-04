@@ -11965,7 +11965,6 @@ export interface operations {
                                 name: string | null;
                                 image: string | null;
                                 category_id: string | null;
-                                ministry_slug: string | null;
                             } | null;
                             store_identifiers: {
                                 android_package: string | null;

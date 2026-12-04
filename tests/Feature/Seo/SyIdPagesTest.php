@@ -36,7 +36,8 @@ test('syid hub, logo, and flag pages return 200 with expected Inertia components
         ->assertSee('<title inertia>شعار سوريا الجديد: تحميل SVG وPNG وPDF بدقة 4K | Syrian Zone</title>', false)
         ->assertInertia(fn ($page) => $page
             ->component('SyId/Logo')
-            ->has('syid.logo.variants', 3));
+            ->has('syid.logo.variants', 3)
+            ->has('syid.logo.faq', 3));
 
     $this->get('/syid/flag')
         ->assertOk()

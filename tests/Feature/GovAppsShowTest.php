@@ -124,7 +124,12 @@ it('tailors gov app SEO title and meta description to available distribution cha
         ->and($dseHtml)->toContain('"applicationCategory":"FinanceApplication"')
         ->and($dseHtml)->toContain('dse.sy');
 
-    $hubHtml = $this->get('/govapps')->assertOk()->getContent();
+    $hubResponse = $this->get('/govapps')->assertOk();
+    $hubResponse->assertInertia(fn (Assert $page) => $page
+        ->component('GovApps/Index')
+        ->has('faqs', 3)
+    );
+    $hubHtml = $hubResponse->getContent();
     expect($hubHtml)->toContain('تطبيقات الحكومة السورية: روابط التحميل الرسمية | Syrian Zone')
         ->and($hubHtml)->toContain('"@type":"ItemList"')
         ->and($hubHtml)->toContain('https://syrian.zone/govapps/sham')

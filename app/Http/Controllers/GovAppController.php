@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\GovApps\GovAppPresenter;
 use App\Services\GovApps\GovAppService;
+use App\Support\Seo\Preview\Resolvers\GovAppPreview;
 use App\Support\Seo\SeoMeta;
 use Database\Seeders\GovAppsSeeder;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class GovAppController extends Controller
 
         return Inertia::render('GovApps/Index', [
             'initialData' => $apps,
+            'faqs' => GovAppPreview::hubFaqs(),
         ]);
     }
 

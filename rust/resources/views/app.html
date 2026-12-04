@@ -1,22 +1,3 @@
-{#- TODO(port): remove this first branch, and the if around the file, when src/http/middleware/handle_inertia_requests.rs
-   is ported (wave 9, inertia.md 15). Until then the skeleton middleware renders this view without `root`,
-   `vite_tags` and the `client` prop, and the probe tests (tests/probe/inertia.rs) need the skeleton markup. -#}
-{%- if root is not defined -%}
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    {{ vite_react_refresh() }}
-    {{ vite("resources/js/app.tsx") }}
-    {{ inertia_head }}
-  </head>
-  <body class="antialiased">
-    {{ inertia }}
-  </body>
-</html>
-{%- else -%}
 <!DOCTYPE html>
 {# PORT NOTE: app()->getLocale() is the constant ar (core.md 12). #}
 <html lang="ar" dir="rtl" suppressHydrationWarning>
@@ -244,11 +225,10 @@
     {% endif %}
 </body>
 </html>
-{%- endif %}
 {# PORT STATUS
      source:     resources/views/app.blade.php (254 lines)
      confidence: medium
-     todos:      1
-     notes:      needs root_view of inertia.md 15 (data `page`, `root`, markup `inertia`, `inertia_head`, `vite_tags`) and the shared props `client` and `seo`; `root.themes` is the whole themes record, so root_data must call `facts::themes()?` and return laravel::Result<Value> (facts.rs:365 returns a Result, inertia.md 15 omits the `?`), and the `client` prop needs `client_hints::from_request(request)?` for the same reason; app.rs must call `.with_head(|head, _| { head.defaults(Head::new().exact_title("")); head.errors(Head::new().exact_title("")); })` (inertia.md 2), or the `inertia_head` markup prints a second title element; CI renders only the first (skeleton) branch today (tests/probe/inertia.rs); MiniJinja parses the second branch on every render but never runs it before wave 9, so these forms are unverified at runtime, checked only against inertia.md 5 and the minijinja 2.24.0 source: `|tojson`, `selectattr("isDark")|map(attribute="id")|list`, the inline if, `is defined`, `is not none`, `!=` on a string, and the whitespace control dashes on comment and block tags
+     todos:      0
+     notes:      needs root_view of inertia.md 15 (data `page`, `root`, markup `inertia`, `inertia_head`, `vite_tags`) and the shared props `client` and `seo`; `root.themes` is the whole themes record, so root_data must call `facts::themes()?` and return laravel::Result<Value> (facts.rs:365 returns a Result, inertia.md 15 omits the `?`), and the `client` prop needs `client_hints::from_request(request)?` for the same reason; app.rs calls `.with_head(|head, _| { head.defaults(Head::new().exact_title("")); head.errors(Head::new().exact_title("")); })` (inertia.md 2), so the `inertia_head` markup prints no second title element (the_home_page_is_an_html_document_with_the_page_object of tests/foundation/pilot_routes.rs counts the title tags); the skeleton branch (`root is not defined`) is gone: handle_inertia_requests.rs always passes `root` and `vite_tags`; these forms come from inertia.md 5 and the minijinja 2.24.0 source, not from verified.md: `|tojson`, `selectattr("isDark")|map(attribute="id")|list`, the inline if, `is defined`, `is not none`, `!=` on a string, and the whitespace control dashes on comment and block tags
      review:     10 fixed, 0 rejected
 #}

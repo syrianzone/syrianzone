@@ -9,4 +9,5 @@ mod http;
 mod mcp;
 mod pagination;
 mod php;
+mod pilot_routes;
 mod strict_query;

@@ -5,6 +5,7 @@ pub mod arabic_search;
 pub mod auth;
 pub mod client_hints;
 pub mod eloquent;
+pub mod errors;
 pub mod facts;
 pub mod google;
 pub mod house_members;

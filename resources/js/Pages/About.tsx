@@ -404,6 +404,12 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                         المستودع على GitHub
                                     </a>
                                 </Button>
+                                <Button variant="outline" asChild size="sm" className="gap-2">
+                                    <Link href="/changelog">
+                                        <Sparkles className="w-4 h-4" aria-hidden="true" />
+                                        سجلّ التحديثات
+                                    </Link>
+                                </Button>
                             </div>
                         </CardContent>
                     </Card>

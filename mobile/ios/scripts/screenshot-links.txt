@@ -8,6 +8,8 @@ crossings
 crossings/al-salama
 crossings?c=17
 govapps
+govapps/civic
+govapps/sham
 ministries
 governorates
 wild

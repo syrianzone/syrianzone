@@ -129,6 +129,7 @@ extension Route.State {
       // `solitare` is the website's spelling. It redirects the other one.
       case "solitare", "solitaire": self = .solitaire(SolitaireFeature.State())
       case "tarneeb": self = .tarneeb(TarneebFeature.State())
+      case "trix": self = .trix(TrixFeature.State())
       case "fakenews": self = .fakeNews(FakeNewsFeature.State())
       default: return nil
       }
@@ -239,6 +240,7 @@ extension Route.State {
     case .game2048: "/games/2048"
     case .solitaire: "/games/solitare"
     case .tarneeb: "/games/tarneeb"
+    case .trix: "/games/trix"
     }
     return path.flatMap(Site.url)
   }

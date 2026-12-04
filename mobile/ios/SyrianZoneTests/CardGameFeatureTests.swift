@@ -128,4 +128,80 @@ struct CardGameFeatureTests {
     await store.send(.nextRoundTapped)
     #expect(store.state.scores.stats(TarneebFeature.slug).played == before.played + 1)
   }
+
+  // MARK: - Trix
+
+  /// A trix screen over what the device holds.
+  func trix(_ clock: TestClock<Duration> = TestClock()) -> TestStoreOf<TrixFeature> {
+    let store = TestStore(initialState: TrixFeature.State()) {
+      TrixFeature()
+    } withDependencies: {
+      $0.continuousClock = clock
+      $0.withRandomNumberGenerator = WithRandomNumberGenerator(WebRandom(seed: 1))
+    }
+    store.exhaustivity = .off
+    return store
+  }
+
+  @Test
+  func theTrixComputerKingNamesItsContractAndPlaysOnTheClock() async {
+    // The seven of hearts goes to the opposite seat, so it is the first king.
+    var random = WebRandom(seed: 1)
+    let dealt = Trix.Table(using: &random)
+    #expect(dealt.game.king == 2)
+    Shared(.trixTable).withLock { $0 = dealt }
+    let clock = TestClock()
+    let store = trix(clock)
+
+    await store.send(.task)
+    await clock.advance(by: TrixFeature.thinking)
+    await store.receive(\.computerTurn)
+    #expect(store.state.table?.game.deal != nil)
+    #expect(store.state.table?.game.hands == nil)
+    // The king leads, then the seat on its left, then it is the player's turn.
+    for _ in 1...2 {
+      await clock.advance(by: TrixFeature.thinking)
+      await store.receive(\.computerTurn)
+    }
+    #expect(store.state.table?.game.deal?.turn == Trix.human)
+    #expect(store.state.saved == store.state.table)
+  }
+
+  @Test
+  func aTrixTrickIsHeldUntilThePlayerGoesOn() async throws {
+    var random = WebRandom(seed: 3)
+    var table = Trix.Table(game: Trix.Game(firstKing: 1, hands: Trick.deal(using: &random)))
+    try table.game.choose(.queens)
+    for _ in 1...3 {
+      try table.playComputer()
+    }
+    let last = try #require(table.playable.first)
+    Shared(.trixTable).withLock { $0 = table }
+    let store = trix()
+
+    // The player's card ends the trick: it stays on the table, and no
+    // computer seat plays on it.
+    await store.send(.cardPlayed(last))
+    #expect(store.state.table?.isHeld == true)
+    #expect(store.state.table?.game.deal?.round.history.count == 1)
+    #expect(store.state.table?.computerSeat == nil)
+
+    await store.send(.continueTapped).cancel()
+    #expect(store.state.table?.isHeld == false)
+    #expect(store.state.saved?.isHeld == false)
+  }
+
+  @Test
+  func aDamagedTrixSaveDealsANewSession() async {
+    var random = WebRandom(seed: 1)
+    var damaged = Trix.Table(using: &random)
+    damaged.game.hands?[0].removeAll()
+    Shared(.trixTable).withLock { $0 = damaged }
+    let store = trix()
+
+    await store.send(.task).cancel()
+    #expect(store.state.table != damaged)
+    #expect(store.state.table?.isWhole == true)
+    #expect(store.state.saved == store.state.table)
+  }
 }

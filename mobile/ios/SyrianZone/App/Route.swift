@@ -63,6 +63,7 @@ enum Route {
   case game2048(Game2048Feature)
   case solitaire(SolitaireFeature)
   case tarneeb(TarneebFeature)
+  case trix(TrixFeature)
 }
 
 extension Route.State: Equatable {}
@@ -126,7 +127,7 @@ extension Route.State {
     case .cvMovements: "govtcvs"
     case .prayer, .ramadan: "muslim"
     case .syId(let state): state.page == .identity ? nil : "syid"
-    case .game2048, .solitaire, .tarneeb: "games"
+    case .game2048, .solitaire, .tarneeb, .trix: "games"
     default: nil
     }
   }
@@ -225,7 +226,7 @@ extension Route.State {
     case .ramadan:
       // Its tables ship with the app.
       break
-    case .games, .game2048, .solitaire, .tarneeb:
+    case .games, .game2048, .solitaire, .tarneeb, .trix:
       // Played on the device: nothing is requested. Solitaire's clock and
       // the card games' computer turns start again when the screen appears.
       break

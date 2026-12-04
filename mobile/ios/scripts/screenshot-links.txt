@@ -32,6 +32,7 @@ games
 games/2048
 games/solitare
 games/tarneeb
+games/trix
 priorities
 justice
 currency

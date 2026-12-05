@@ -51,6 +51,7 @@ const NAMED_ICONS: Record<string, string> = {
     NewsIcon: 'news',
     AnswersIcon: 'answers',
     CodexCommunityIcon: 'codex',
+    ContributorsIcon: 'contributors',
     CrossingsIcon: 'crossings',
     AbroadIcon: 'abroad',
     FakeNewsTestIcon: 'fakenews',
@@ -98,6 +99,7 @@ const COMPONENTS: Record<string, IconComponent> = {
     NewsIcon: ProjectIconExport.NewsIcon,
     AnswersIcon: ProjectIconExport.AnswersIcon,
     CodexCommunityIcon: ProjectIconExport.CodexCommunityIcon,
+    ContributorsIcon: ProjectIconExport.ContributorsIcon,
     CrossingsIcon: ProjectIconExport.CrossingsIcon,
     AbroadIcon: ProjectIconExport.AbroadIcon,
     FakeNewsTestIcon: ProjectIconExport.FakeNewsTestIcon,
@@ -112,7 +114,7 @@ const COMPONENTS: Record<string, IconComponent> = {
 };
 
 /** Drawings that exist for the administration side only (no React module). */
-const BLADE_ONLY = ['assets', 'atlas', 'contributors', 'places', 'polls', 'site', 'users'];
+const BLADE_ONLY = ['assets', 'atlas', 'places', 'polls', 'site', 'users'];
 
 function bodyOf(markup: string): string {
     return markup.slice(markup.indexOf('>') + 1, markup.lastIndexOf('</svg>'));

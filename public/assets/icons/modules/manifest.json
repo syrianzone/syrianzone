@@ -1,5 +1,5 @@
 {
-  "version": "c651ab11",
+  "version": "91d6ebc1",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -70,8 +70,8 @@
       "dark": "beb5de3c"
     },
     "game_2048": {
-      "light": "dbd88c58",
-      "dark": "082f87c7"
+      "light": "19e48b86",
+      "dark": "28a3090d"
     },
     "games": {
       "light": "f3bb8af4",
@@ -90,8 +90,8 @@
       "dark": "e8fe32a1"
     },
     "guesswho": {
-      "light": "b0ae634b",
-      "dark": "aa3d7a9d"
+      "light": "1d148c43",
+      "dark": "270c108a"
     },
     "house": {
       "light": "ff490348",
@@ -142,16 +142,16 @@
       "dark": "43841bfa"
     },
     "quran": {
-      "light": "a19da5a7",
-      "dark": "1449ca27"
+      "light": "d6a12ef3",
+      "dark": "d3515915"
     },
     "quran_radio": {
-      "light": "ab03f7f9",
-      "dark": "d06d47bd"
+      "light": "b6845997",
+      "dark": "c9db7a00"
     },
     "recipes": {
-      "light": "e7808195",
-      "dark": "7f695f2e"
+      "light": "669b609b",
+      "dark": "94e94bef"
     },
     "roznama": {
       "light": "942c6ffe",
@@ -166,8 +166,8 @@
       "dark": "b357470f"
     },
     "solitaire": {
-      "light": "969aa9b0",
-      "dark": "7a4f5a93"
+      "light": "9fe42f16",
+      "dark": "a436a759"
     },
     "syid": {
       "light": "d4826093",
@@ -178,8 +178,8 @@
       "dark": "c732957d"
     },
     "tarneeb": {
-      "light": "076bf794",
-      "dark": "195145c7"
+      "light": "e09540d2",
+      "dark": "260cde89"
     },
     "tierlist": {
       "light": "6864118e",
@@ -190,8 +190,8 @@
       "dark": "a111d13d"
     },
     "trix": {
-      "light": "8663b207",
-      "dark": "2d66b78a"
+      "light": "ceebb09d",
+      "dark": "bdd6f1ae"
     },
     "users": {
       "light": "629a7e98",

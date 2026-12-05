@@ -37,6 +37,8 @@ The group comes from `resources/data/site-modules.json`. Colours are the nili (l
 | `roznama` | الروزنامة | daily | Wall calendar |
 | `currency` | محوّل الليرة | daily | Banknote between two exchange arrows |
 | `muslim` | الركن الإسلامي | daily | Crescent |
+| `quran` | قارئ القرآن | daily | Open mushaf under the saffron circle |
+| `quran_radio` | إذاعة القرآن | daily | Tabletop radio with antenna and tuning dial |
 | `board` | لوح | daily | Tiled board |
 | `crossings` | المنافذ الحدودية | daily | Border barrier |
 | `abroad` | السوريون في الخارج | daily | Globe with a suitcase |
@@ -55,10 +57,16 @@ The group comes from `resources/data/site-modules.json`. Colours are the nili (l
 | `wild` | الحياة البرية | maps | Gazelle head with lyre horns |
 | `compass` | بوصلة سوريا | interactive | Two-axis political chart |
 | `games` | الألعاب | interactive | Die, the centre pip is the spark |
+| `game_2048` | 2048 | interactive | Sliding tile grid with a glowing merged corner |
+| `solitaire` | سوليتير | interactive | Cascading playing cards |
+| `tarneeb` | طرنيب | interactive | Trump spade emblem |
+| `trix` | تركس | interactive | Kingdom crown with jewel |
+| `guesswho` | من هو؟ | interactive | Mystery silhouette with a question mark |
 | `fakenews` | هل تميّزها؟ | interactive | Magnifier that spots something |
 | `tierlist` | تقييم الحكومة | interactive | Podium |
 | `priorities` | أولويات سوريا | interactive | Target hit by an arrow |
 | `contributors` | المساهمون | community | GitHub-style cat (head, neck, tail) under three stars |
+| `recipes` | وصفاتنا | community | Domed cooking pot with side handles under three stars |
 | `answers` | إجابات سوريا | community | Question and answer bubbles |
 | `sites` | دليل المواقع | community | Chain link |
 | `syid` | الهوية البصرية | community | The identity eagle, solid; its three stars are the saffron accent |
@@ -75,7 +83,7 @@ They hint at GitHub and Discord without using either logo.
 
 ## Own icons
 
-These sections keep their own logos or images and are not part of the set: `news`, `jard`, `joory` (external), `recipes`,
+These sections keep their own logos or images and are not part of the set: `news`, `jard`, `joory` (external),
 `flag_replacer` and `president`.
 
 ## In the code

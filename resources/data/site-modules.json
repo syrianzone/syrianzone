@@ -92,7 +92,7 @@
      "href": "/muslim/quran",
      "type": "native",
      "target": "muslim_quran",
-     "iconKey": "muslim",
+     "iconKey": "quran",
      "iconUrl": null
     },
     {
@@ -102,7 +102,7 @@
      "href": "/muslim/radio",
      "type": "native",
      "target": "muslim_radio",
-     "iconKey": "muslim",
+     "iconKey": "quran_radio",
      "iconUrl": null
     }
    ],
@@ -129,7 +129,7 @@
      "href": "/games/tarneeb",
      "type": "web",
      "target": "/games/tarneeb",
-     "iconKey": "games",
+     "iconKey": "tarneeb",
      "iconUrl": null
     },
     {
@@ -139,7 +139,7 @@
      "href": "/games/trix",
      "type": "web",
      "target": "/games/trix",
-     "iconKey": "games",
+     "iconKey": "trix",
      "iconUrl": null
     },
     {
@@ -149,7 +149,7 @@
      "href": "/guesswho",
      "type": "web",
      "target": "/guesswho",
-     "iconKey": "games",
+     "iconKey": "guesswho",
      "iconUrl": null
     },
     {
@@ -159,7 +159,7 @@
      "href": "/games/solitare",
      "type": "web",
      "target": "/games/solitare",
-     "iconKey": "games",
+     "iconKey": "solitaire",
      "iconUrl": null
     },
     {
@@ -169,7 +169,7 @@
      "href": "/games/2048",
      "type": "web",
      "target": "/games/2048",
-     "iconKey": "games",
+     "iconKey": "game_2048",
      "iconUrl": null
     },
     {
@@ -685,8 +685,8 @@
    "href": "https://news.jard.chat",
    "type": "external",
    "target": "https://news.jard.chat",
-   "iconKey": "news",
-   "iconUrl": null,
+   "iconKey": null,
+   "iconUrl": "https://news.jard.chat/brand/favicon-news.svg",
    "isInternal": false,
    "subCategories": [],
    "description": "متابعة آخر أخبار سوريا من المصادر الموثوقة",

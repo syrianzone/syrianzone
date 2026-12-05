@@ -47,6 +47,8 @@ The Qibla document alone allows the orientation sensor features through Permissi
 
 The project icon adapts [Location Compass 1 by Streamline](https://icones.js.org/collection/streamline?s=location-compass-1) ([source SVG](https://icon-sets.iconify.design/streamline/location-compass-1/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Its original geometry is scaled and recolored to match the daily tools.
 
+The site distributes the [`geomagnetism` Apache-2.0 license](../../public/licenses/geomagnetism.txt) at `/licenses/geomagnetism.txt`.
+
 ### 2.1 Quran Reader (`/muslim/quran`)
 A hyper-optimized complete Quran reading and listening client.
 - **Unified Payload Architecture**: The entire text structure (Ayahs, Surahs, Parts, Page definitions) is heavily compressed into a single 290KB JSON payload (`public/quran-data/mushaf-unified.json`).

@@ -10,7 +10,6 @@ import QiblaDial from './_components/QiblaDial';
 
 const QiblaMap = lazy(() => import('./_components/QiblaMap'));
 const formatDegrees = new Intl.NumberFormat('ar-SY-u-nu-latn', { maximumFractionDigits: 1 });
-const formatDistance = new Intl.NumberFormat('ar-SY-u-nu-latn', { maximumFractionDigits: 0 });
 
 const locationErrors = {
   insecure: 'يتطلّب تحديد الموقع اتصالاً آمناً (HTTPS).',
@@ -22,6 +21,7 @@ const locationErrors = {
 const compassInstructions = {
   waiting: 'جارٍ انتظار قراءة البوصلة…',
   unavailable: 'البوصلة غير متاحة على هذا الجهاز أو المتصفح.',
+  interrupted: 'توقّفت قراءات البوصلة. أعد المحاولة أو اعرض الاتجاه على الخريطة.',
   denied: 'اسمح بالوصول إلى مستشعرات الاتجاه لاستخدام البوصلة.',
   posture: 'ضع الهاتف أفقياً وأبقِ الشاشة بالوضع الطولي.',
   calibration: 'دقّة مستشعر البوصلة غير كافية. جرّب بعيداً عن المعادن والأغطية المغناطيسية.',
@@ -66,13 +66,14 @@ export default function Index() {
   const start = (openMapAfter = false) => {
     stop.current?.();
     setMapOpen(openMapAfter);
+    const hadHeading = state.kind === 'ready' && (state.compass.kind === 'live' || state.compass.kind === 'interrupted');
     stop.current = startQibla((next) => {
       setState(next);
       if (next.kind === 'error') {
         setMapOpen(false);
         notify.error(locationErrors[next.reason]);
       }
-    });
+    }, hadHeading);
   };
 
   const ready = state.kind === 'ready' ? state : null;
@@ -80,7 +81,9 @@ export default function Index() {
   const live = compass?.kind === 'live' ? compass : null;
   const loading = state.kind === 'locating';
   const compassUnavailable = compass?.kind === 'unavailable';
-  const staticDial = Boolean(ready && !live && (compassUnavailable || compass?.kind === 'denied' || compass?.kind === 'unverified'));
+  const staticDial = Boolean(ready && (
+    compassUnavailable || compass?.kind === 'interrupted' || compass?.kind === 'denied' || compass?.kind === 'unverified'
+  ));
   const showDial = !(ready && mapOpen);
   const status = compass ? instruction(compass) : {
     idle: 'وجّه أعلى الهاتف نحو رمز الكعبة بعد تحديد موقعك.',
@@ -106,11 +109,6 @@ export default function Index() {
               <div className="mt-2 space-y-0.5">
                 <p className="text-sm text-muted-foreground">اتجاه القبلة من الشمال الحقيقي</p>
                 <p dir="ltr" className="text-3xl font-bold tabular-nums">{formatDegrees.format(Math.round(ready.bearing.degrees * 10) % 3600 / 10)}°</p>
-                <p className="text-xs text-muted-foreground tabular-nums">
-                  المسافة إلى الكعبة المشرفة: {ready.bearing.distanceKm >= 10
-                    ? formatDistance.format(Math.round(ready.bearing.distanceKm))
-                    : formatDegrees.format(ready.bearing.distanceKm)} كم
-                </p>
               </div>
             )}
             <div role="status" className="mt-3 space-y-1">

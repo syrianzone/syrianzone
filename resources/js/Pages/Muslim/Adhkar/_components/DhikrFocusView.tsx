@@ -5,6 +5,7 @@ import { dhikrId, type AdhkarPeriod, type DhikrEntry } from '@/Domain/adhkar/dat
 import { cn } from '@/Lib/utils';
 
 interface Props {
+  cardRef: React.Ref<HTMLElement>;
   period: AdhkarPeriod;
   entries: readonly DhikrEntry[];
   activeIndex: number;
@@ -19,6 +20,7 @@ const RING_RADIUS = 56;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 export default function DhikrFocusView({
+  cardRef,
   period,
   entries,
   activeIndex,
@@ -79,6 +81,7 @@ export default function DhikrFocusView({
       </div>
 
       <article
+        ref={cardRef}
         data-complete={complete || undefined}
         aria-label={`الذكر ${safeIndex + 1} من ${entries.length}`}
         className={cn(

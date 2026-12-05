@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   Check,
@@ -61,6 +61,9 @@ export default function Index() {
   const [celebratingPeriod, setCelebratingPeriod] = useState<AdhkarPeriod | null>(null);
 
   const cardRefs = useRef<Record<number, HTMLElement | null>>({});
+  const focusCardRef = useRef<HTMLElement>(null);
+  const stickyControlsRef = useRef<HTMLDivElement>(null);
+  const shouldScrollToFocus = useRef(false);
   const autoAdvanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const highlightTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const initializedPeriod = useRef(false);
@@ -145,6 +148,29 @@ export default function Index() {
     }, 1800);
   }, []);
 
+  const selectFocusEntry = useCallback((index: number) => {
+    if (autoAdvanceTimer.current) clearTimeout(autoAdvanceTimer.current);
+    if (index === focusIndex) return;
+    shouldScrollToFocus.current = true;
+    setFocusIndex(index);
+  }, [focusIndex]);
+
+  useLayoutEffect(() => {
+    if (!shouldScrollToFocus.current) return;
+    shouldScrollToFocus.current = false;
+
+    const card = focusCardRef.current;
+    const controls = stickyControlsRef.current;
+    if (!card || !controls) return;
+
+    const stickyTop = Number.parseFloat(window.getComputedStyle(controls).top) || 0;
+    const stickyBottom = stickyTop + controls.getBoundingClientRect().height;
+    window.scrollBy({
+      top: card.getBoundingClientRect().top - stickyBottom - 8,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  }, [focusIndex]);
+
   const handleIncrement = useCallback(
     (entry: DhikrEntry, index: number, step = 1) => {
       const id = dhikrId(activePeriod, entry.order);
@@ -183,7 +209,7 @@ export default function Index() {
             const delay = prefersReducedMotion() ? 60 : 320;
             autoAdvanceTimer.current = setTimeout(() => {
               if (prefs.viewMode === 'focus') {
-                setFocusIndex(nextIdx);
+                selectFocusEntry(nextIdx);
               } else {
                 const target = entries[nextIdx];
                 if (target) scrollToDhikr(target.order);
@@ -195,7 +221,7 @@ export default function Index() {
         vibrateTap(10);
       }
     },
-    [activePeriod, entries, increment, prefs.autoAdvance, prefs.viewMode, progress.counts, scrollToDhikr],
+    [activePeriod, entries, increment, prefs.autoAdvance, prefs.viewMode, progress.counts, scrollToDhikr, selectFocusEntry],
   );
 
   const handleResetOne = useCallback(
@@ -228,12 +254,12 @@ export default function Index() {
     const nextIdx = activeSummary.firstIncompleteIndex;
     if (nextIdx < 0) return;
     if (prefs.viewMode === 'focus') {
-      setFocusIndex(nextIdx);
+      selectFocusEntry(nextIdx);
       return;
     }
     const target = entries[nextIdx];
     if (target) scrollToDhikr(target.order);
-  }, [activeSummary.firstIncompleteIndex, entries, prefs.viewMode, scrollToDhikr]);
+  }, [activeSummary.firstIncompleteIndex, entries, prefs.viewMode, scrollToDhikr, selectFocusEntry]);
 
   const visibleListEntries = useMemo(() => {
     const indexed = entries.map((entry, index) => ({ entry, index }));
@@ -299,7 +325,7 @@ export default function Index() {
           </div>
 
           {/* Sticky Progress & Controls Bar — stays with you as you recite */}
-          <div className="sticky top-[calc(var(--sz-navbar-h)+0.5rem)] z-20 rounded-2xl border border-border/80 bg-background/90 p-3.5 shadow-xs backdrop-blur-md">
+          <div ref={stickyControlsRef} className="sticky top-[calc(var(--sz-navbar-h)+0.5rem)] z-20 rounded-2xl border border-border/80 bg-background/90 p-3.5 shadow-xs backdrop-blur-md">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
@@ -481,11 +507,12 @@ export default function Index() {
 
                 {prefs.viewMode === 'focus' ? (
                   <DhikrFocusView
+                    cardRef={focusCardRef}
                     period={activePeriod}
                     entries={entries}
                     activeIndex={focusIndex}
                     counts={progress.counts}
-                    onSelectIndex={setFocusIndex}
+                    onSelectIndex={selectFocusEntry}
                     onIncrement={(entry, step) => handleIncrement(entry, focusIndex, step)}
                     onReset={handleResetOne}
                     onShowInfo={setInfoEntry}

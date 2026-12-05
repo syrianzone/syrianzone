@@ -1,10 +1,12 @@
 import { forwardRef, useMemo } from 'react';
+import BdiText from '@/Components/BdiText';
 import BrandShareFrame, {
   MADAR_DISPLAY_FONT,
   MADAR_DISPLAY_WEIGHT,
   ShareNode,
 } from '@/Components/share/BrandShareFrame';
-import { AMAN_SHARE_URLS } from '@/Domain/aman/content';
+import { ARABIC_COUNTS, formatArabicCount } from '@/Domain/aman/plural';
+import { AMAN_SHARE_URLS } from '@/Domain/aman/tracks';
 import type { AmanChecklist } from '@/Domain/aman/types';
 import { encodeQrMatrix, qrMatrixToSvgPath } from '@/Lib/qr';
 
@@ -15,11 +17,15 @@ export interface AmanChecklistShareCardProps {
   format?: 'story' | 'square';
 }
 
+/** Al-Madar Nili ink — ensures crisp scannability on white QR quiet zone. */
+const MADAR_QR_INK = '#171A2E';
+
 /**
- * Shareable reference card for one «فحص أمانك بـ 3 دقائق» checklist tab
- * (9:16 story or 1:1 square): lists the checklist's actual steps so family
- * members can read them straight from WhatsApp/social media, paired with a
- * scannable QR code linking straight to the active tab.
+ * Shareable reference card for one «فحص أمانك في 3 دقائق» checklist tab
+ * (9:16 story `360×640` or true 1:1 square `440×440`):
+ * - Clean family-ready numbered steps (1..N), never mixed with partial personal checks
+ * - Optional completion badge only when the user finished 100% of this list
+ * - Scannable Al-Madar QR code with ISO 4-module quiet zone linking to `?list={id}`.
  */
 const AmanChecklistShareCard = forwardRef<HTMLDivElement, AmanChecklistShareCardProps>(
   function AmanChecklistShareCard({ checklist, checked, themeKey, format = 'story' }, ref) {
@@ -27,12 +33,21 @@ const AmanChecklistShareCard = forwardRef<HTMLDivElement, AmanChecklistShareCard
     const isSixItems = checklist.items.length >= 6;
     const deepUrl = `${AMAN_SHARE_URLS.checklist}?list=${checklist.id}`;
 
+    const doneCount = useMemo(
+      () => checklist.items.filter((item) => Boolean(checked?.[item.id])).length,
+      [checked, checklist.items],
+    );
+    const allDone = checklist.items.length > 0 && doneCount === checklist.items.length;
+
     const qr = useMemo(() => {
       const matrix = encodeQrMatrix(deepUrl);
-      return qrMatrixToSvgPath(matrix, 2);
+      // ISO/IEC 18004 standard 4-module quiet zone for fast phone camera scanning
+      return qrMatrixToSvgPath(matrix, 4);
     }, [deepUrl]);
 
-    const qrSize = isStory ? 78 : 72;
+    const qrSize = isStory ? 76 : 64;
+    const stepsLabel = formatArabicCount(checklist.items.length, ARABIC_COUNTS.step);
+    const minutesLabel = formatArabicCount(checklist.estimatedMinutes, ARABIC_COUNTS.minute);
 
     return (
       <BrandShareFrame
@@ -41,7 +56,7 @@ const AmanChecklistShareCard = forwardRef<HTMLDivElement, AmanChecklistShareCard
         themeId={themeKey}
         moduleLabel="فحص الأمان"
         shareUrl="syrian.zone/aman/checklist"
-        footerLabel={`${checklist.items.length} خطوات عملية`}
+        footerLabel={`${stepsLabel} · ${minutesLabel}`}
         format={format}
       >
         {(tokens) => (
@@ -49,72 +64,109 @@ const AmanChecklistShareCard = forwardRef<HTMLDivElement, AmanChecklistShareCard
             style={{
               display: 'flex',
               flexDirection: 'column',
-              justifyContent: isStory ? 'space-between' : 'flex-start',
-              gap: isStory ? (isSixItems ? 14 : 18) : 14,
-              flex: isStory ? '1 1 auto' : undefined,
+              justifyContent: 'space-between',
+              gap: isStory ? (isSixItems ? 10 : 14) : 10,
+              flex: '1 1 auto',
             }}
           >
             {/* Checklist Heading */}
             <div>
               <div
                 style={{
-                  display: 'inline-flex',
+                  display: 'flex',
                   alignItems: 'center',
-                  gap: 7,
-                  fontSize: 12,
-                  fontWeight: 700,
-                  color: tokens.primary,
+                  justifyContent: 'space-between',
+                  gap: 8,
                 }}
               >
-                <ShareNode size={6} color={tokens.node} />
-                <span>قائمة أمان للمشاركة مع العائلة</span>
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    fontSize: isStory ? 11.5 : 11,
+                    fontWeight: 700,
+                    color: tokens.primary,
+                  }}
+                >
+                  <ShareNode size={6} color={tokens.node} />
+                  <span>{checklist.audienceHint}</span>
+                </div>
+
+                {allDone && (
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      padding: '2px 7px',
+                      borderRadius: 999,
+                      backgroundColor: tokens.card,
+                      border: `1px solid ${tokens.success}`,
+                      fontSize: 10,
+                      fontWeight: 700,
+                      color: tokens.success,
+                      flexShrink: 0,
+                    }}
+                  >
+                    <svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path
+                        d="M3.2 8.4L6.4 11.6L12.8 4.6"
+                        stroke={tokens.success}
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <span>مكتملة</span>
+                  </span>
+                )}
               </div>
 
               <div
                 style={{
                   fontFamily: MADAR_DISPLAY_FONT,
                   fontWeight: MADAR_DISPLAY_WEIGHT,
-                  fontSize: isStory ? 25 : 22,
-                  lineHeight: 1.22,
-                  marginTop: 6,
+                  fontSize: isStory ? (isSixItems ? 22 : 24) : 20,
+                  lineHeight: 1.2,
+                  marginTop: isStory ? 5 : 4,
                   color: tokens.ink,
                 }}
               >
-                {checklist.title}
+                <BdiText text={checklist.title} />
               </div>
 
-              <p
-                style={{
-                  fontSize: isStory ? 12 : 11.5,
-                  lineHeight: 1.5,
-                  color: tokens.muted,
-                  margin: '5px 0 0',
-                }}
-              >
-                {checklist.subtitle}
-              </p>
+              {isStory && (
+                <p
+                  style={{
+                    fontSize: isSixItems ? 11 : 11.5,
+                    lineHeight: 1.44,
+                    color: tokens.muted,
+                    margin: '4px 0 0',
+                  }}
+                >
+                  <BdiText text={checklist.subtitle} />
+                </p>
+              )}
             </div>
 
-            {/* Numbered Checklist Steps */}
-            <div
-              style={{
-                borderTop: `1px solid ${tokens.border}`,
-                display: 'flex',
-                flexDirection: 'column',
-              }}
-            >
-              {checklist.items.map((item, idx) => {
-                const isDone = Boolean(checked?.[item.id]);
-                const rowPad = isStory ? (isSixItems ? '7px 0' : '9px 0') : isSixItems ? '6px 0' : '7px 0';
-
-                return (
+            {/* Numbered Checklist Steps: vertical list in story, compact 2-col grid in square */}
+            {isStory ? (
+              <div
+                style={{
+                  borderTop: `1px solid ${tokens.border}`,
+                  display: 'flex',
+                  flexDirection: 'column',
+                }}
+              >
+                {checklist.items.map((item, idx) => (
                   <div
                     key={item.id}
                     style={{
                       display: 'flex',
                       alignItems: 'flex-start',
-                      gap: 10,
-                      padding: rowPad,
+                      gap: 9,
+                      padding: isSixItems ? '5.5px 0' : '7.5px 0',
                       borderBottom:
                         idx < checklist.items.length - 1 ? `1px solid ${tokens.border}` : 'none',
                     }}
@@ -122,41 +174,104 @@ const AmanChecklistShareCard = forwardRef<HTMLDivElement, AmanChecklistShareCard
                     <span
                       dir="ltr"
                       style={{
-                        width: 20,
-                        height: 20,
-                        borderRadius: 6,
+                        width: 19,
+                        height: 19,
+                        borderRadius: 5.5,
                         flexShrink: 0,
                         marginTop: 1,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        fontSize: 11,
+                        fontSize: 10.5,
                         fontWeight: 700,
-                        backgroundColor: isDone ? tokens.success : 'transparent',
-                        border: isDone ? 'none' : `1.5px solid ${tokens.primary}`,
+                        backgroundColor: tokens.card,
+                        border: `1.25px solid ${tokens.primary}`,
                         boxSizing: 'border-box',
-                        color: isDone ? tokens.ground : tokens.primary,
+                        color: tokens.primary,
                       }}
                     >
-                      {isDone ? '✓' : idx + 1}
+                      {idx + 1}
                     </span>
 
                     <span
                       style={{
                         flex: '1 1 0',
                         minWidth: 0,
-                        fontSize: isStory ? (isSixItems ? 12.5 : 13) : isSixItems ? 12 : 12.5,
+                        fontSize: isSixItems ? 11.8 : 12.5,
                         fontWeight: 700,
-                        lineHeight: 1.38,
+                        lineHeight: 1.34,
                         color: tokens.ink,
                       }}
                     >
-                      {item.title}
+                      <BdiText text={item.title} />
                     </span>
                   </div>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: 6,
+                }}
+              >
+                {checklist.items.map((item, idx) => {
+                  const isOddTrailing =
+                    checklist.items.length % 2 === 1 && idx === checklist.items.length - 1;
+                  return (
+                  <div
+                    key={item.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: 6,
+                      padding: '6px 7px',
+                      borderRadius: 9,
+                      backgroundColor: tokens.card,
+                      border: `1px solid ${tokens.border}`,
+                      ...(isOddTrailing ? { gridColumn: '1 / -1' } : {}),
+                    }}
+                  >
+                    <span
+                      dir="ltr"
+                      style={{
+                        width: 17,
+                        height: 17,
+                        borderRadius: 5,
+                        flexShrink: 0,
+                        marginTop: 1,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 10,
+                        fontWeight: 700,
+                        backgroundColor: tokens.ground,
+                        border: `1.2px solid ${tokens.primary}`,
+                        boxSizing: 'border-box',
+                        color: tokens.primary,
+                      }}
+                    >
+                      {idx + 1}
+                    </span>
+
+                    <span
+                      style={{
+                        flex: '1 1 0',
+                        minWidth: 0,
+                        fontSize: 10.4,
+                        fontWeight: 700,
+                        lineHeight: 1.3,
+                        color: tokens.ink,
+                      }}
+                    >
+                      <BdiText text={item.title} />
+                    </span>
+                  </div>
+                  );
+                })}
+              </div>
+            )}
 
             {/* Scannable QR Code Band */}
             <div
@@ -164,8 +279,8 @@ const AmanChecklistShareCard = forwardRef<HTMLDivElement, AmanChecklistShareCard
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: 14,
-                paddingTop: 12,
+                gap: 12,
+                paddingTop: isStory ? 10 : 8,
                 borderTop: `1px solid ${tokens.border}`,
               }}
             >
@@ -174,8 +289,8 @@ const AmanChecklistShareCard = forwardRef<HTMLDivElement, AmanChecklistShareCard
                   style={{
                     fontFamily: MADAR_DISPLAY_FONT,
                     fontWeight: MADAR_DISPLAY_WEIGHT,
-                    fontSize: 15,
-                    lineHeight: 1.25,
+                    fontSize: isStory ? 14.5 : 13.5,
+                    lineHeight: 1.24,
                     color: tokens.ink,
                   }}
                 >
@@ -183,10 +298,10 @@ const AmanChecklistShareCard = forwardRef<HTMLDivElement, AmanChecklistShareCard
                 </div>
                 <p
                   style={{
-                    fontSize: 11.5,
-                    lineHeight: 1.45,
+                    fontSize: isStory ? 11 : 10.5,
+                    lineHeight: 1.42,
                     color: tokens.muted,
-                    margin: '4px 0 0',
+                    margin: '3px 0 0',
                   }}
                 >
                   افتح القائمة التفاعلية مباشرة أو شارك البطاقة مع أهلك لحماية هواتفهم.
@@ -196,8 +311,8 @@ const AmanChecklistShareCard = forwardRef<HTMLDivElement, AmanChecklistShareCard
               <div
                 style={{
                   backgroundColor: '#FFFFFF',
-                  padding: 5,
-                  borderRadius: 10,
+                  padding: 3,
+                  borderRadius: 9,
                   border: `1px solid ${tokens.border}`,
                   flexShrink: 0,
                   lineHeight: 0,
@@ -213,7 +328,7 @@ const AmanChecklistShareCard = forwardRef<HTMLDivElement, AmanChecklistShareCard
                   style={{ display: 'block' }}
                 >
                   <rect width={qr.viewBoxSize} height={qr.viewBoxSize} fill="#FFFFFF" />
-                  <path d={qr.path} fill="#0F172A" />
+                  <path d={qr.path} fill={MADAR_QR_INK} />
                 </svg>
               </div>
             </div>

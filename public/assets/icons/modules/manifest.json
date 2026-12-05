@@ -1,5 +1,5 @@
 {
-  "version": "48941212",
+  "version": "0856ea66",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -12,6 +12,18 @@
     "aman": {
       "light": "e5d33689",
       "dark": "1ef505f0"
+    },
+    "aman_checklist": {
+      "light": "86e9c7ac",
+      "dark": "7a358b2a"
+    },
+    "aman_reels": {
+      "light": "d0d8ec1f",
+      "dark": "a0ded332"
+    },
+    "aman_simulator": {
+      "light": "c66111b2",
+      "dark": "4f9ed560"
     },
     "answers": {
       "light": "c7848b5a",

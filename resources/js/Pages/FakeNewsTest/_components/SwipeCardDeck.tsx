@@ -183,7 +183,7 @@ export default function SwipeCardDeck({
 
   const dragBorderClass =
     rightRatio > 0.15
-      ? 'border-emerald-500'
+      ? 'border-success'
       : leftRatio > 0.15
         ? 'border-destructive'
         : 'border-border';
@@ -213,7 +213,7 @@ export default function SwipeCardDeck({
                   'h-1.5 flex-1 rounded-full transition-colors duration-200',
                   rec
                     ? rec.correct
-                      ? 'bg-emerald-500'
+                      ? 'bg-success'
                       : 'bg-destructive'
                     : isCurrent
                       ? 'bg-primary'
@@ -294,7 +294,7 @@ export default function SwipeCardDeck({
                 opacity: rightRatio,
                 transform: `scale(${0.85 + rightRatio * 0.2}) rotate(-10deg)`,
               }}
-              className="pointer-events-none absolute top-5 end-5 z-20 inline-flex items-center gap-1.5 rounded-lg border-2 border-emerald-500 bg-background px-3 py-1 text-base font-extrabold text-emerald-700 dark:text-emerald-300"
+              className="pointer-events-none absolute top-5 end-5 z-20 inline-flex items-center gap-1.5 rounded-lg border-2 border-success bg-background px-3 py-1 text-base font-extrabold text-success"
             >
               <Check className="h-4 w-4 stroke-[2.5]" />
               <span>صحيح</span>
@@ -371,8 +371,8 @@ export default function SwipeCardDeck({
             aria-label="صحيح"
             title="صحيح"
             className={cn(
-              'h-16 w-16 rounded-full border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-white hover:border-emerald-500 shadow-sm [&_svg]:size-6',
-              rightRatio > 0.2 && 'scale-105 bg-emerald-500 text-white border-emerald-500',
+              'h-16 w-16 rounded-full border-success/40 bg-success/10 text-success hover:bg-success hover:text-success-foreground hover:border-success shadow-sm [&_svg]:size-6',
+              rightRatio > 0.2 && 'scale-105 bg-success text-success-foreground border-success',
             )}
           >
             <Check className="stroke-[2.5]" aria-hidden="true" />

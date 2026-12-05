@@ -1,7 +1,10 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
-import { CheckCircle2, ChevronLeft, RotateCcw, Share2 } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, Clock, RotateCcw, Share2, Users } from 'lucide-react';
+import BdiText from '@/Components/BdiText';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
+import { ARABIC_COUNTS, formatArabicCount } from '@/Domain/aman/plural';
 import type { AmanChecklist } from '@/Domain/aman/types';
 import { cn } from '@/Lib/utils';
 
@@ -31,7 +34,7 @@ export default function ChecklistPanel({
   return (
     <div {...panelProps} className="space-y-4 focus:outline-none">
       {/* Section Title & Concise Context */}
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <div className="flex items-baseline justify-between gap-2">
           <h2 className="font-display text-xl font-extrabold text-foreground">
             {checklist.title}
@@ -43,9 +46,26 @@ export default function ChecklistPanel({
             {completedCount}/{total}
           </span>
         </div>
-        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+        <p
+          className={cn(
+            'text-muted-foreground',
+            comfortMode ? 'text-base leading-7' : 'text-xs leading-relaxed sm:text-sm',
+          )}
+        >
           {checklist.subtitle}
         </p>
+        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+          <Badge variant="secondary" className="gap-1.5 text-[11px] font-semibold">
+            <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span>{formatArabicCount(checklist.estimatedMinutes, ARABIC_COUNTS.minute)}</span>
+          </Badge>
+          {checklist.audienceHint && (
+            <Badge variant="outline" className="gap-1.5 text-[11px] font-medium text-muted-foreground">
+              <Users className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>{checklist.audienceHint}</span>
+            </Badge>
+          )}
+        </div>
       </div>
 
       {/* Flat Standard Syrian Zone Card List */}
@@ -87,7 +107,7 @@ export default function ChecklistPanel({
                     <span className="me-1.5 font-mono text-xs font-bold text-muted-foreground tabular-nums">
                       {index + 1}.
                     </span>
-                    {item.title}
+                    <BdiText text={item.title} />
                   </span>
 
                   <span
@@ -96,7 +116,7 @@ export default function ChecklistPanel({
                       comfortMode ? 'text-base leading-7' : 'text-xs leading-relaxed sm:text-sm',
                     )}
                   >
-                    {item.howTo}
+                    <BdiText text={item.howTo} />
                   </span>
 
                   <span
@@ -105,7 +125,7 @@ export default function ChecklistPanel({
                       comfortMode ? 'text-sm leading-7' : 'text-xs leading-relaxed',
                     )}
                   >
-                    {item.whyItMatters}
+                    <BdiText text={item.whyItMatters} />
                   </span>
                 </span>
               </label>

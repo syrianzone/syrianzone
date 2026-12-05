@@ -1,42 +1,38 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import {
-  Building2,
   ChevronLeft,
-  ClipboardCheck,
-  Coins,
   ExternalLink,
-  Newspaper,
-  Phone,
-  Play,
   Share2,
-  ShieldCheck,
-  Smartphone,
   Type,
 } from 'lucide-react';
+import {
+  AmanChecklistIcon,
+  AmanReelsIcon,
+  AmanSimulatorIcon,
+  CurrencyIcon,
+  FakeNewsTestIcon,
+  GovAppsIcon,
+  PhonebookIcon,
+  SyOfficialIcon,
+} from '@/Components/Icons/ProjectIcons';
 import { SectionHeading } from '@/Components/brand/SectionHeading';
 import { CardGrid, PageBody, PageHeader } from '@/Components/layout';
 import ShareImageDialog from '@/Components/share/ShareImageDialog';
 import { Button } from '@/Components/ui/button';
 import {
-  AMAN_CHECKLISTS,
-  AMAN_REELS,
+  AMAN_CHECKLIST_ITEM_IDS,
+  AMAN_REEL_IDS,
   AMAN_SHARE_URLS,
   AMAN_TRACKS,
   buildWhatsAppShareUrl,
-  readChecklistState,
-  readReelsProgress,
-} from '@/Domain/aman/content';
-import type { AmanStats } from '@/Domain/aman/types';
+} from '@/Domain/aman/tracks';
+import { readChecklistState, readReelsProgress } from '@/Domain/aman/storage';
 import MainLayout from '@/Layouts/MainLayout';
 import { cn } from '@/Lib/utils';
 import AmanShareCard from './_components/AmanShareCard';
 import HubLiveTestCard from './_components/HubLiveTestCard';
 import { useComfortMode } from './_lib/useComfortMode';
-
-interface AmanIndexProps {
-  initialStats?: AmanStats | null;
-}
 
 interface VerifiedDirectoryLink {
   href: string;
@@ -50,25 +46,25 @@ const VERIFIED_DIRECTORIES: readonly VerifiedDirectoryLink[] = [
     href: '/govapps',
     title: 'التطبيقات الحكومية والمالية الرسمية',
     description: 'روابط شام كاش والتطبيقات المعتمدة مباشرةً دون مواقع منتحِلة.',
-    icon: ShieldCheck,
+    icon: GovAppsIcon,
   },
   {
     href: '/syofficial',
     title: 'الحسابات الرسمية الموثّقة',
     description: 'قارن معرّفات الوزارات والهيئات قبل تصديق أي منشور أو إعلان.',
-    icon: Building2,
+    icon: SyOfficialIcon,
   },
   {
     href: '/phonebook',
     title: 'دليل الهاتف والطوارئ',
     description: 'أرقام المؤسسات والخدمات الموثّقة قبل الرد أو تحويل أي مبلغ.',
-    icon: Phone,
+    icon: PhonebookIcon,
   },
   {
     href: '/currency',
     title: 'محوّل الليرة الجديدة والقديمة',
     description: 'تحقّق من الحسبة والفئات الرسمية للعملة أثناء التحويلات اليومية.',
-    icon: Coins,
+    icon: CurrencyIcon,
   },
 ];
 
@@ -78,16 +74,13 @@ const FAMILY_SHARE_TEXT = [
   `تصفّح الريلز والمحاكي وقوائم الفحص: ${AMAN_SHARE_URLS.hub}`,
 ].join('\n');
 
-export default function AmanIndex(_props: AmanIndexProps) {
+export default function AmanIndex() {
   const { comfortMode, toggleComfortMode } = useComfortMode();
   const [answeredReelsCount, setAnsweredReelsCount] = useState(0);
   const [completedChecklistCount, setCompletedChecklistCount] = useState(0);
   const [shareOpen, setShareOpen] = useState(false);
 
-  const totalChecklistItems = useMemo(
-    () => AMAN_CHECKLISTS.reduce((sum, list) => sum + list.items.length, 0),
-    [],
-  );
+  const totalChecklistItems = AMAN_CHECKLIST_ITEM_IDS.length;
 
   // Hydrate local progress counters post-mount so SSR and initial render always match.
   useEffect(() => {
@@ -95,9 +88,7 @@ export default function AmanIndex(_props: AmanIndexProps) {
     setAnsweredReelsCount(Object.keys(reelsProgress.answered).length);
 
     const checklistState = readChecklistState();
-    const validChecklistIds = new Set(
-      AMAN_CHECKLISTS.flatMap((list) => list.items.map((item) => item.id)),
-    );
+    const validChecklistIds = new Set(AMAN_CHECKLIST_ITEM_IDS);
     const done = Object.entries(checklistState).filter(
       ([id, checked]) => checked && validChecklistIds.has(id),
     ).length;
@@ -117,7 +108,7 @@ export default function AmanIndex(_props: AmanIndexProps) {
       title: 'يوم بلا احتيال',
       description:
         'هاتف سوري تفاعلي كامل بالتطبيقات والإشعارات: افتح الرسائل المشبوهة والتقط علامات الخطر مباشرة داخل المتصفح وتيليجرام وواتساب.',
-      icon: Smartphone,
+      icon: AmanSimulatorIcon,
       meta: null as string | null,
     },
     {
@@ -125,23 +116,23 @@ export default function AmanIndex(_props: AmanIndexProps) {
       title: 'ريلز الأمان',
       description:
         'بطاقات سريعة تفاعلية بملء الشاشة لأشهر 20 حيلة احتيال رقمي في سوريا مع القاعدة الذهبية لكل موقف.',
-      icon: Play,
-      meta: answeredReelsCount > 0 ? `${answeredReelsCount}/${AMAN_REELS.length}` : null,
+      icon: AmanReelsIcon,
+      meta: answeredReelsCount > 0 ? `${answeredReelsCount}/${AMAN_REEL_IDS.length}` : null,
     },
     {
       href: '/aman/fakenews',
       title: 'هل تميّزها؟',
       description:
         'اسحب البطاقة للتمييز بين الخبر الحقيقي والشائعة والمراسيم المفبركة — موثّق عبر تأكّد.',
-      icon: Newspaper,
+      icon: FakeNewsTestIcon,
       meta: null as string | null,
     },
     {
       href: '/aman/checklist',
-      title: 'فحص أمانك بـ 3 دقائق',
+      title: 'فحص أمانك في 3 دقائق',
       description:
         'قوائم عملية لتنظيف عادات ما بعد العقوبات وتحصين واتساب وشام كاش وهاتف الوالدين.',
-      icon: ClipboardCheck,
+      icon: AmanChecklistIcon,
       meta: completedChecklistCount > 0 ? `${checklistPct}%` : null,
     },
   ];
@@ -207,13 +198,18 @@ export default function AmanIndex(_props: AmanIndexProps) {
                     <article className="flex h-full items-start gap-3.5 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4 transition-colors group-hover:border-primary/50">
                       <span
                         aria-hidden="true"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-muted/40"
                       >
-                        <Icon className="h-5 w-5" />
+                        <Icon className="h-6 w-6" />
                       </span>
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-display text-lg font-extrabold text-foreground transition-colors group-hover:text-primary">
+                          <h3
+                            className={cn(
+                              'font-display font-extrabold text-foreground transition-colors group-hover:text-primary',
+                              comfortMode ? 'text-xl' : 'text-lg',
+                            )}
+                          >
                             {tool.title}
                           </h3>
                           <div className="flex shrink-0 items-center gap-2">
@@ -231,7 +227,12 @@ export default function AmanIndex(_props: AmanIndexProps) {
                             />
                           </div>
                         </div>
-                        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                        <p
+                          className={cn(
+                            'text-muted-foreground',
+                            comfortMode ? 'text-base leading-7' : 'text-xs leading-relaxed sm:text-sm',
+                          )}
+                        >
                           {tool.description}
                         </p>
                       </div>
@@ -267,10 +268,20 @@ export default function AmanIndex(_props: AmanIndexProps) {
                 >
                   <article className="flex h-full items-start justify-between gap-3 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4 transition-colors group-hover:border-primary/50">
                     <div className="min-w-0 space-y-1">
-                      <h3 className="font-display text-base font-extrabold text-foreground transition-colors group-hover:text-primary">
+                      <h3
+                        className={cn(
+                          'font-display font-extrabold text-foreground transition-colors group-hover:text-primary',
+                          comfortMode ? 'text-lg' : 'text-base',
+                        )}
+                      >
                         {track.title}
                       </h3>
-                      <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                      <p
+                        className={cn(
+                          'text-muted-foreground',
+                          comfortMode ? 'text-base leading-7' : 'text-xs leading-relaxed sm:text-sm',
+                        )}
+                      >
                         {track.description}
                       </p>
                     </div>
@@ -302,18 +313,28 @@ export default function AmanIndex(_props: AmanIndexProps) {
                     <article className="flex h-full flex-col justify-between gap-3 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4 transition-colors group-hover:border-primary/50">
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                            <Icon className="h-4 w-4" aria-hidden="true" />
+                          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border/70 bg-muted/40">
+                            <Icon className="h-5 w-5" aria-hidden="true" />
                           </span>
                           <ChevronLeft
                             className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-primary"
                             aria-hidden="true"
                           />
                         </div>
-                        <h3 className="font-display text-base font-extrabold text-foreground transition-colors group-hover:text-primary">
+                        <h3
+                          className={cn(
+                            'font-display font-extrabold text-foreground transition-colors group-hover:text-primary',
+                            comfortMode ? 'text-lg' : 'text-base',
+                          )}
+                        >
                           {dir.title}
                         </h3>
-                        <p className="text-xs leading-relaxed text-muted-foreground">
+                        <p
+                          className={cn(
+                            'text-muted-foreground',
+                            comfortMode ? 'text-sm leading-7' : 'text-xs leading-relaxed',
+                          )}
+                        >
                           {dir.description}
                         </p>
                       </div>
@@ -375,10 +396,13 @@ export default function AmanIndex(_props: AmanIndexProps) {
               moduleLabel="مركز أمان"
               shareUrl="syrian.zone/aman"
               eyebrow="تذكير سريع لحماية العائلة"
+              contextTag="دليل مجاني"
               headline="لا تشارك رمز التحقق (OTP) أو شاشتك مع أي شخص"
               body="تحقّق دائماً من الروابط الرسمية لشام كاش والتطبيقات الحكومية، وتواصل مع قريبك بالصوت قبل تحويل أي مبلغ."
               highlightLabel="القاعدة الذهبية"
               highlightValue="تحقّق بالصوت قبل أي تحويل"
+              facts={['محاكي الهاتف', '20 ريل توعوي', 'فحص في 3 دقائق']}
+              footerLabel="شاركها مع العائلة"
               badgeTone="primary"
             />
           )}

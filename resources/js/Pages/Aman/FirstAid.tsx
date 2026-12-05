@@ -11,7 +11,7 @@ import {
 import { PageHeader } from '@/Components/layout/PageHeader';
 import { PageBody } from '@/Components/layout/PageShell';
 import { Button } from '@/Components/ui/button';
-import { AMAN_FIRST_AID, getAmanFirstAidById } from '@/Domain/aman/content';
+import { AMAN_FIRST_AID, getAmanFirstAidById } from '@/Domain/aman/firstAid';
 import type { AmanFirstAidId } from '@/Domain/aman/types';
 import MainLayout from '@/Layouts/MainLayout';
 import { cn } from '@/Lib/utils';

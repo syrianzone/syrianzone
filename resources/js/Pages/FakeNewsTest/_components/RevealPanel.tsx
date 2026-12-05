@@ -276,7 +276,7 @@ export default function RevealPanel({
                   'h-1.5 flex-1 rounded-full transition-colors duration-200',
                   rec
                     ? rec.correct
-                      ? 'bg-emerald-500'
+                      ? 'bg-success'
                       : 'bg-destructive'
                     : isCurrent
                       ? 'bg-primary'
@@ -328,7 +328,7 @@ export default function RevealPanel({
             }}
             className={cn(
               'relative z-10 overflow-hidden rounded-2xl shadow-md touch-pan-y select-none cursor-grab active:cursor-grabbing',
-              isCorrect ? 'border-emerald-500/40' : 'border-destructive/40',
+              isCorrect ? 'border-success/40' : 'border-destructive/40',
               dragging
                 ? 'transition-none'
                 : flyVector
@@ -340,14 +340,14 @@ export default function RevealPanel({
               className={cn(
                 'flex-row items-center justify-between space-y-0 px-5 py-3.5',
                 isCorrect
-                  ? 'bg-emerald-500/10 text-emerald-900 dark:text-emerald-100'
+                  ? 'bg-success/10 text-foreground'
                   : 'bg-destructive/10 text-foreground',
               )}
             >
               <div className="flex items-center gap-2">
                 {isCorrect ? (
                   <CheckCircle2
-                    className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                    className="h-5 w-5 shrink-0 text-success"
                     aria-hidden="true"
                   />
                 ) : (
@@ -359,12 +359,8 @@ export default function RevealPanel({
               </div>
 
               <Badge
-                variant={claim.answer ? 'secondary' : 'destructive'}
-                className={cn(
-                  'font-bold',
-                  claim.answer &&
-                    'border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200',
-                )}
+                variant={claim.answer ? 'success' : 'destructive'}
+                className="font-bold"
               >
                 {claim.label}
               </Badge>
@@ -427,7 +423,7 @@ export default function RevealPanel({
                       timerStopped
                         ? 'bg-muted-foreground/40'
                         : isCorrect
-                          ? 'bg-emerald-500'
+                          ? 'bg-success'
                           : 'bg-destructive',
                     )}
                     style={{ width: `${remainingPct}%` }}

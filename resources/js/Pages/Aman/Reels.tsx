@@ -3,17 +3,16 @@ import { ChevronDown, ChevronUp, Share2 } from 'lucide-react';
 import ShareImageDialog from '@/Components/share/ShareImageDialog';
 import { Button } from '@/Components/ui/button';
 import { fetchAmanStats, recordAmanAnswer } from '@/Domain/aman/api';
+import { ARABIC_COUNTS, formatArabicCount } from '@/Domain/aman/plural';
+import { AMAN_REELS, getAmanReelsByTrack } from '@/Domain/aman/reels';
+import { readReelsProgress, saveReelsProgress } from '@/Domain/aman/storage';
 import {
-  AMAN_REELS,
   AMAN_TRACKS,
   buildReelFamilyShareText,
   buildReelsScoreShareText,
-  getAmanReelsByTrack,
   getAmanTrack,
   getSimulatorRank,
-  readReelsProgress,
-  saveReelsProgress,
-} from '@/Domain/aman/content';
+} from '@/Domain/aman/tracks';
 import type {
   AmanReel,
   AmanReelChoice,
@@ -40,6 +39,8 @@ import { useComfortMode } from './_lib/useComfortMode';
 
 interface AmanReelsProps {
   initialStats?: AmanStats | null;
+  initialTrack?: AmanTrackId | null;
+  initialReelId?: string | null;
 }
 
 const VALID_TRACK_IDS = new Set<string>(AMAN_TRACKS.map((t) => t.id));
@@ -93,12 +94,39 @@ function isInteractiveElement(target: EventTarget | null): boolean {
   return false;
 }
 
-export default function AmanReels({ initialStats = null }: AmanReelsProps): React.ReactElement {
+export default function AmanReels({
+  initialStats = null,
+  initialTrack: serverInitialTrack = null,
+  initialReelId = null,
+}: AmanReelsProps): React.ReactElement {
   const { comfortMode, toggleComfortMode } = useComfortMode();
   const [stats, setStats] = useState<AmanStats | null>(initialStats);
-  const [activeTrack, setActiveTrack] = useState<AmanTrackId | 'all'>('all');
+  const initialSelection = useMemo(() => {
+    const requestedTrack: AmanTrackId | 'all' =
+      serverInitialTrack && isValidTrackParam(serverInitialTrack) ? serverInitialTrack : 'all';
+
+    if (!initialReelId) {
+      return { track: requestedTrack, index: 0 };
+    }
+
+    const indexInTrack = getAmanReelsByTrack(requestedTrack).findIndex(
+      (r) => r.id === initialReelId,
+    );
+    if (indexInTrack >= 0) {
+      return { track: requestedTrack, index: indexInTrack };
+    }
+
+    const indexInAll = AMAN_REELS.findIndex((r) => r.id === initialReelId);
+    if (indexInAll >= 0) {
+      return { track: 'all' as const, index: indexInAll };
+    }
+
+    return { track: requestedTrack, index: 0 };
+  }, [initialReelId, serverInitialTrack]);
+
+  const [activeTrack, setActiveTrack] = useState<AmanTrackId | 'all'>(initialSelection.track);
   const [answered, setAnswered] = useState<AmanReelsProgress['answered']>({});
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(initialSelection.index);
   const [enterDirection, setEnterDirection] = useState<'up' | 'down'>('up');
   const [filterOpen, setFilterOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -116,26 +144,47 @@ export default function AmanReels({ initialStats = null }: AmanReelsProps): Reac
   const cardHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const verdictRef = useRef<HTMLDivElement | null>(null);
 
-  // Hydrate saved progress & ?track= query param post-mount so SSR and initial render always match.
+  // Hydrate saved progress & ?track= / ?reel= query params post-mount so SSR and initial render stay aligned.
   useEffect(() => {
     const saved = readReelsProgress();
     setAnswered(saved.answered);
 
-    let initialTrack: AmanTrackId | 'all' = saved.activeTrack;
+    let nextTrack: AmanTrackId | 'all' = serverInitialTrack ?? saved.activeTrack;
+    let reelParam: string | null = initialReelId;
     if (typeof window !== 'undefined') {
-      const param = new URLSearchParams(window.location.search).get('track');
-      if (param === 'all') {
-        initialTrack = 'all';
-      } else if (isValidTrackParam(param)) {
-        initialTrack = param;
+      const params = new URLSearchParams(window.location.search);
+      const trackQuery = params.get('track');
+      if (trackQuery === 'all') {
+        nextTrack = 'all';
+      } else if (isValidTrackParam(trackQuery)) {
+        nextTrack = trackQuery;
+      }
+      const reelQuery = params.get('reel');
+      if (reelQuery) {
+        reelParam = reelQuery;
       }
     }
 
-    setActiveTrack(initialTrack);
-    const initialReels = getAmanReelsByTrack(initialTrack);
+    if (reelParam) {
+      const targetInTrack = getAmanReelsByTrack(nextTrack).findIndex((r) => r.id === reelParam);
+      if (targetInTrack >= 0) {
+        setActiveTrack(nextTrack);
+        setCurrentIndex(targetInTrack);
+        return;
+      }
+      const targetInAll = AMAN_REELS.findIndex((r) => r.id === reelParam);
+      if (targetInAll >= 0) {
+        setActiveTrack('all');
+        setCurrentIndex(targetInAll);
+        return;
+      }
+    }
+
+    setActiveTrack(nextTrack);
+    const initialReels = getAmanReelsByTrack(nextTrack);
     const firstUnansweredIndex = initialReels.findIndex((r) => !saved.answered[r.id]);
     setCurrentIndex(firstUnansweredIndex >= 0 ? firstUnansweredIndex : 0);
-  }, []);
+  }, [initialReelId, serverInitialTrack]);
 
   useEffect(() => {
     if (initialStats !== null) return;
@@ -163,7 +212,6 @@ export default function AmanReels({ initialStats = null }: AmanReelsProps): Reac
   );
 
   const deckTotal = filteredReels.length;
-  const deckPct = deckTotal > 0 ? Math.round((deckSafeCount / deckTotal) * 100) : 0;
   const deckRank = useMemo(
     () => getSimulatorRank(deckSafeCount, deckTotal),
     [deckSafeCount, deckTotal],
@@ -204,24 +252,28 @@ export default function AmanReels({ initialStats = null }: AmanReelsProps): Reac
         : {
             label: 'المسارات',
             value: `${AMAN_TRACKS.length} مسارات`,
-            note: `${deckTotal} بطاقة`,
+            note: formatArabicCount(deckTotal, ARABIC_COUNTS.card),
           };
     } else {
       firstMetric = {
         label: 'المسار',
         value: getAmanTrack(activeTrack).shortTitle,
-        note: `${deckTotal} بطاقات`,
+        note: formatArabicCount(deckTotal, ARABIC_COUNTS.card),
       };
     }
 
+    const missedCount = Math.max(0, deckTotal - deckSafeCount);
     const secondMetric: AmanScoreMetric = {
-      label: 'نسبة الأمان',
-      value: `${deckPct}%`,
-      note: `${deckSafeCount} تصرّف آمن`,
+      label: 'حيل كشفتها',
+      value: formatArabicCount(deckSafeCount, ARABIC_COUNTS.safeSituation),
+      note:
+        missedCount === 0
+          ? 'بدون أي فخ — نتيجة كاملة'
+          : `${formatArabicCount(missedCount, ARABIC_COUNTS.card)} تحتاج انتباهاً`,
     };
 
     return [firstMetric, secondMetric];
-  }, [activeTrack, answered, deckPct, deckSafeCount, deckTotal, filteredReels]);
+  }, [activeTrack, answered, deckSafeCount, deckTotal, filteredReels]);
 
   const deckScoreShareText = useMemo(
     () => buildReelsScoreShareText(deckSafeCount, deckTotal, activeTrackLabel),
@@ -292,6 +344,7 @@ export default function AmanReels({ initialStats = null }: AmanReelsProps): Reac
       } else {
         url.searchParams.set('track', nextTrack);
       }
+      url.searchParams.delete('reel');
       const nextUrl = url.toString();
       if (nextUrl !== window.location.href) {
         window.history.replaceState(null, '', nextUrl);
@@ -300,7 +353,9 @@ export default function AmanReels({ initialStats = null }: AmanReelsProps): Reac
 
     const nextReels = getAmanReelsByTrack(nextTrack);
     const trackLabel = nextTrack === 'all' ? 'الكل' : getAmanTrack(nextTrack).shortTitle;
-    setAnnouncement(`تمت تصفية المسار إلى ${trackLabel} (${nextReels.length} بطاقة)`);
+    setAnnouncement(
+      `تمت تصفية المسار إلى ${trackLabel} (${formatArabicCount(nextReels.length, ARABIC_COUNTS.card)})`,
+    );
   };
 
   const handleAnswer = (reel: AmanReel, choice: AmanReelChoice) => {
@@ -473,13 +528,12 @@ export default function AmanReels({ initialStats = null }: AmanReelsProps): Reac
             )}
 
             <ReelCard
-              key={currentReel.id}
               reel={currentReel}
               deckReels={filteredReels}
               currentIndex={safeIndex}
               activeTrack={activeTrack}
               filterOpen={filterOpen}
-              onToggleFilter={() => setFilterOpen((o) => !o)}
+              onFilterOpenChange={setFilterOpen}
               onSelectTrack={handleSelectTrack}
               answeredMap={answered}
               answeredChoice={currentAnswer}
@@ -565,13 +619,16 @@ export default function AmanReels({ initialStats = null }: AmanReelsProps): Reac
               ref={cardRef}
               themeKey={themeId}
               format={format}
-              moduleLabel="مركز أمان"
+              moduleLabel="ريلز الأمان"
               shareUrl="syrian.zone/aman/reels"
               eyebrow="تنبيه سريع للأهل"
+              contextTag={currentReel.suspiciousBadge}
               headline={currentReel.hookTitle}
               body={currentReel.familyShareText}
               highlightLabel="القاعدة الذهبية"
               highlightValue={currentReel.goldenRule}
+              facts={[getAmanTrack(currentReel.track).shortTitle, 'شاركها في مجموعة العائلة']}
+              footerLabel="تنبيه توعوي"
               badgeTone="warning"
             />
           )}
@@ -595,6 +652,7 @@ export default function AmanReels({ initialStats = null }: AmanReelsProps): Reac
               format={format}
               moduleLabel="ريلز الأمان"
               shareUrl="syrian.zone/aman/reels"
+              footerLabel={formatArabicCount(deckTotal, ARABIC_COUNTS.card)}
               eyebrow={
                 activeTrackLabel
                   ? `نتيجتي في مسار ${activeTrackLabel}`

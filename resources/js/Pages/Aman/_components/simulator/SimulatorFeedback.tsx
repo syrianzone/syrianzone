@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent } from '@/Components/ui/card';
-import { getItemTrapPercentage } from '@/Domain/aman/content';
+import { getItemTrapPercentage } from '@/Domain/aman/tracks';
 import type {
   AmanSimulatorAnswerRecord,
   AmanSimulatorScenario,

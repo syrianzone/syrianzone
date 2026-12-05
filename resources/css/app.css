@@ -473,6 +473,12 @@ html body[data-scroll-locked] {
     --destructive: 356 45.2% 45.1%;
     /* Redwood */
     --destructive-foreground: 0 0% 98%;
+    --success: 156 85.3% 26.7%;
+    --success-foreground: 0 0% 100%;
+    --warning: 37 100% 30.8%;
+    --warning-foreground: 0 0% 100%;
+    --info: 205 67.5% 41%;
+    --info-foreground: 0 0% 100%;
     --border: 0 0% 89.8%;
     --input: 0 0% 89.8%;
     --ring: 105 15.2% 36.1%;
@@ -541,6 +547,12 @@ html body[data-scroll-locked] {
     --accent-foreground: 0 0% 100%;
     --destructive: 356 45.2% 45.1%;
     --destructive-foreground: 0 0% 100%;
+    --success: 148 46.6% 59.6%;
+    --success-foreground: 203 25% 8%;
+    --warning: 34 74.2% 59.0%;
+    --warning-foreground: 203 25% 8%;
+    --info: 207 91.0% 69.6%;
+    --info-foreground: 203 25% 8%;
     --border: 0 0% 100% / 10%;
     --input: 0 0% 100% / 10%;
     --ring: 105 15.2% 36.1%;
@@ -657,6 +669,12 @@ html body[data-scroll-locked] {
     --accent-foreground: 0 0% 100%;
     --destructive: 0 100% 50%;
     --destructive-foreground: 0 0% 100%;
+    --success: 120 100% 50%;
+    --success-foreground: 0 0% 0%;
+    --warning: 50 100% 55%;
+    --warning-foreground: 0 0% 0%;
+    --info: 195 100% 60%;
+    --info-foreground: 0 0% 0%;
     --border: 120 100% 50%;
     --input: 120 100% 50%;
     --ring: 120 100% 50%;

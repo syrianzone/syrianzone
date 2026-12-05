@@ -1,12 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  AMAN_CHECKLIST_IDS,
+  AMAN_CHECKLIST_ITEM_IDS,
   AMAN_CHECKLISTS,
   AMAN_FIRST_AID,
+  AMAN_REEL_IDS,
   AMAN_REELS,
   AMAN_SHARE_URLS,
   AMAN_SIMULATOR_ROUND_SIZE,
   AMAN_SIMULATOR_SCENARIOS,
   AMAN_TRACKS,
+  ARABIC_COUNTS,
   buildReelFamilyShareText,
   buildReelsScoreShareText,
   buildSimulatorShareText,
@@ -14,6 +18,7 @@ import {
   clearSimulatorRun,
   COMFORT_MODE_KEY,
   findSafeReelChoice,
+  formatArabicCount,
   getAmanChecklistById,
   getAmanFirstAidById,
   getAmanReelById,
@@ -657,15 +662,37 @@ describe('aman domain datasets and helpers', () => {
       }),
     ).toBe(false);
 
-    // Even if storage says playing after all answers are recorded, never reopen an answered episode in app phase.
-    expect(
-      resolveSimulatorResumeTarget({
-        ...finalFeedback,
-        phase: 'playing',
-      }),
-    ).toEqual({
+    // Even if storage says playing after all answers are recorded, offer resume and reopen final feedback.
+    const completedPlayingRun: AmanSavedSimulatorRun = {
+      ...finalFeedback,
+      phase: 'playing',
+    };
+    expect(isResumableSimulatorRun(completedPlayingRun)).toBe(true);
+    expect(resolveSimulatorResumeTarget(completedPlayingRun)).toEqual({
       index: AMAN_SIMULATOR_ROUND_SIZE - 1,
       phase: 'feedback',
     });
+  });
+
+  it('keeps lightweight ID indexes in sync with the JSON datasets and formats Arabic counts properly', () => {
+    expect(AMAN_REEL_IDS).toEqual(AMAN_REELS.map((reel) => reel.id));
+    expect(AMAN_CHECKLIST_IDS).toEqual(AMAN_CHECKLISTS.map((list) => list.id));
+    expect(AMAN_CHECKLIST_ITEM_IDS).toEqual(
+      AMAN_CHECKLISTS.flatMap((list) => list.items.map((item) => item.id)),
+    );
+
+    expect(formatArabicCount(1, ARABIC_COUNTS.card)).toBe('بطاقة واحدة');
+    expect(formatArabicCount(2, ARABIC_COUNTS.card)).toBe('بطاقتان');
+    expect(formatArabicCount(5, ARABIC_COUNTS.card)).toBe('5 بطاقات');
+    expect(formatArabicCount(10, ARABIC_COUNTS.card)).toBe('10 بطاقات');
+    expect(formatArabicCount(11, ARABIC_COUNTS.card)).toBe('11 بطاقة');
+    expect(formatArabicCount(20, ARABIC_COUNTS.card)).toBe('20 بطاقة');
+    expect(formatArabicCount(0, ARABIC_COUNTS.card)).toBe('0 بطاقة');
+    // Last-two-digit Arabic agreement for counts above 100 (matches docs/modules/promises.md).
+    expect(formatArabicCount(100, ARABIC_COUNTS.round)).toBe('100 جولة');
+    expect(formatArabicCount(101, ARABIC_COUNTS.round)).toBe('101 جولة');
+    expect(formatArabicCount(103, ARABIC_COUNTS.round)).toBe('103 جولات');
+    expect(formatArabicCount(110, ARABIC_COUNTS.round)).toBe('110 جولات');
+    expect(formatArabicCount(111, ARABIC_COUNTS.round)).toBe('111 جولة');
   });
 });

@@ -27,12 +27,13 @@ import {
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent } from '@/Components/ui/card';
+import { ARABIC_COUNTS, formatArabicCount } from '@/Domain/aman/plural';
+import { AMAN_SIMULATOR_SCENARIOS } from '@/Domain/aman/simulator';
 import {
-  AMAN_SIMULATOR_SCENARIOS,
   buildSimulatorShareText,
   buildWhatsAppShareUrl,
   getSimulatorRank,
-} from '@/Domain/aman/content';
+} from '@/Domain/aman/tracks';
 import type {
   AmanGaugeId,
   AmanSimulatorAnswerRecord,
@@ -128,12 +129,12 @@ export default function SimulatorResults({
       ? {
           label: 'متوسّط المشاركين',
           value: `${Number(stats.average_score).toFixed(1)} من ${total}`,
-          note: `${stats.total_runs} جولة`,
+          note: formatArabicCount(stats.total_runs, ARABIC_COUNTS.round),
         }
       : {
           label: 'نسبة الأمان',
           value: `${pct}%`,
-          note: `${score} موقف آمن`,
+          note: formatArabicCount(score, ARABIC_COUNTS.safeSituation),
         };
 
     return [shieldMetric, contextMetric];
@@ -264,7 +265,14 @@ export default function SimulatorResults({
                       {value}%
                     </span>
                   </div>
-                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
+                  <div
+                    role="progressbar"
+                    aria-label={`درع ${item.label}`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={value}
+                    className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted"
+                  >
                     <div
                       className={cn('h-full rounded-full', gaugeFillClass(value))}
                       style={{ width: `${value}%` }}
@@ -519,11 +527,16 @@ export default function SimulatorResults({
             format={format}
             moduleLabel="يوم بلا احتيال"
             shareUrl="syrian.zone/aman/simulator"
+            footerLabel={`${total} مواقف يومية`}
             eyebrow="نتيجتي في محاكي يوم بلا احتيال"
             score={score}
             total={total}
             rankTitle={rank.title}
             rankSubtitle={rank.subtitle}
+            shields={FINAL_GAUGE_ITEMS.map((item) => ({
+              label: item.label,
+              value: gauges[item.id],
+            }))}
             tiles={shareTiles}
             passLegend="تجنّبت الفخ"
             missLegend="وقع الفخ"

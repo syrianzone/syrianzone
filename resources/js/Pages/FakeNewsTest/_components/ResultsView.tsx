@@ -91,7 +91,7 @@ export default function ResultsView({ summary, stats, onPlayAgain, onOpenStats }
             key={item.claim.id}
             className={cn(
               'h-1.5 flex-1 rounded-full',
-              item.correct ? 'bg-emerald-500' : 'bg-destructive',
+              item.correct ? 'bg-success' : 'bg-destructive',
             )}
           />
         ))}
@@ -113,7 +113,7 @@ export default function ResultsView({ summary, stats, onPlayAgain, onOpenStats }
           <h1
             id="fakenewstest-results-title"
             tabIndex={-1}
-            className="text-2xl font-extrabold text-foreground focus:outline-none"
+            className="font-display text-2xl font-extrabold text-foreground focus:outline-none"
           >
             {summary.rank.title}
           </h1>
@@ -134,7 +134,7 @@ export default function ResultsView({ summary, stats, onPlayAgain, onOpenStats }
                 className={cn(
                   'flex h-8 items-center justify-center rounded-md border',
                   item.correct
-                    ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                    ? 'border-success/35 bg-success/10 text-success'
                     : 'border-destructive/35 bg-destructive/10 text-destructive',
                 )}
               >
@@ -203,7 +203,7 @@ export default function ResultsView({ summary, stats, onPlayAgain, onOpenStats }
                     className={cn(
                       'h-full rounded-full transition-all duration-300',
                       cat.accuracyPct >= 67
-                        ? 'bg-emerald-500'
+                        ? 'bg-success'
                         : cat.accuracyPct >= 34
                           ? 'bg-primary'
                           : 'bg-destructive',
@@ -326,7 +326,7 @@ export default function ResultsView({ summary, stats, onPlayAgain, onOpenStats }
                         className={cn(
                           'inline-flex h-5 w-5 items-center justify-center rounded-full',
                           item.correct
-                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                            ? 'bg-success/15 text-success'
                             : 'bg-destructive/15 text-destructive',
                         )}
                         aria-hidden="true"
@@ -341,12 +341,8 @@ export default function ResultsView({ summary, stats, onPlayAgain, onOpenStats }
                     </div>
 
                     <Badge
-                      variant={item.claim.answer ? 'secondary' : 'destructive'}
-                      className={cn(
-                        'text-[11px] font-bold',
-                        item.claim.answer &&
-                          'border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200',
-                      )}
+                      variant={item.claim.answer ? 'success' : 'destructive'}
+                      className="text-[11px] font-bold"
                     >
                       {item.claim.label}
                     </Badge>

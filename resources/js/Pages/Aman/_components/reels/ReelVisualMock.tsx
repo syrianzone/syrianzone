@@ -6,6 +6,7 @@ import {
   Download,
   FileWarning,
   Globe,
+  KeyRound,
   Lock,
   MessageCircle,
   MessageSquareText,
@@ -16,8 +17,11 @@ import {
   Send,
   Share2,
   ShieldAlert,
+  Smartphone,
   ThumbsUp,
+  UserCog,
   Video,
+  Wrench,
 } from 'lucide-react';
 import type { AmanReel } from '@/Domain/aman/types';
 import { cn } from '@/Lib/utils';
@@ -73,8 +77,12 @@ function useLiveCallClock(active: boolean): string {
   const [seconds, setSeconds] = useState(14);
 
   useEffect(() => {
-    if (!active) return;
+    if (!active || typeof window === 'undefined') return;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) return;
+
     const id = window.setInterval(() => {
+      if (document.hidden) return;
       setSeconds((s) => (s >= 59 ? 14 : s + 1));
     }, 1000);
     return () => window.clearInterval(id);
@@ -88,14 +96,22 @@ export default function ReelVisualMock({
   revealed,
   comfortMode = false,
 }: ReelVisualMockProps): React.ReactElement {
-  const callClock = useLiveCallClock(reel.channel === 'call');
+  const isRepairShop =
+    reel.channel === 'call' &&
+    (reel.senderMeta.includes('صيانة') || reel.sender.includes('صيانة'));
+  const callClock = useLiveCallClock(reel.channel === 'call' && !isRepairShop);
   const senderInitial = reel.sender.trim().charAt(0) || 'أ';
   const bodySize = comfortMode
     ? 'text-base leading-8'
     : 'text-sm leading-relaxed sm:text-[15px]';
   const mentionsScreenShare =
     reel.scenarioText.includes('مشاركة الشاشة') || reel.hookTitle.includes('مشاركة شاشتك');
-  const mentionsApk = /\.apk/i.test(reel.scenarioText) || /APK/i.test(reel.scenarioText);
+  const apkMatch =
+    reel.scenarioText.match(/[A-Za-z0-9_.-]+\.apk/i)?.[0] ??
+    reel.senderMeta.match(/[A-Za-z0-9_.-]+\.apk/i)?.[0] ??
+    null;
+  const mentionsApk = apkMatch !== null || /\bAPK\b/i.test(reel.scenarioText);
+  const apkFilename = apkMatch ?? 'Update_App.apk';
 
   const revealFlagChip =
     revealed && reel.suspiciousBadge ? (
@@ -107,7 +123,59 @@ export default function ReelVisualMock({
       </div>
     ) : null;
 
-  // 1. INCOMING CALL SCENE — Full sonar radar rings + equalizer + live timer
+  // 1a. IN-PERSON DEVICE REPAIR / HANDOFF SCENE (e.g. r14 — repair shop asking for PIN)
+  if (isRepairShop) {
+    return (
+      <div
+        role="group"
+        aria-label={`محاكاة تسليم جهاز لدى ${reel.sender}`}
+        className="flex flex-1 flex-col overflow-hidden rounded-3xl border border-warning/35 bg-card shadow-xs"
+      >
+        <div className="flex items-center gap-3 border-b border-border bg-warning/[0.12] px-4 py-3">
+          <span
+            aria-hidden="true"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-warning/40 bg-card text-warning"
+          >
+            <Wrench className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-extrabold text-foreground">{reel.sender}</p>
+            <p className="truncate text-xs text-muted-foreground">{reel.senderMeta}</p>
+          </div>
+        </div>
+
+        <div className="flex flex-1 flex-col justify-center space-y-3 bg-muted/30 p-4">
+          <div
+            aria-hidden="true"
+            className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-3.5 py-2.5"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Smartphone className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="text-xs font-extrabold text-foreground">طلب رمز القفل وكلمة مرور البريد</p>
+                <p className="text-[11px] font-medium text-muted-foreground">
+                  إيصال استلام صيانة · الشاشة والبطارية
+                </p>
+              </div>
+            </div>
+            <Lock className="h-4 w-4 shrink-0 text-warning" />
+          </div>
+
+          <div className="aman-bubble-pop rounded-2xl border border-border bg-card p-3.5 shadow-2xs">
+            <p className={cn('font-medium text-foreground', bodySize)}>
+              {renderBidiText(reel.scenarioText)}
+            </p>
+          </div>
+
+          {revealFlagChip}
+        </div>
+      </div>
+    );
+  }
+
+  // 1b. INCOMING CALL SCENE — Full sonar radar rings + equalizer + live timer
   if (reel.channel === 'call') {
     return (
       <div
@@ -123,7 +191,11 @@ export default function ReelVisualMock({
             />
             <span>مكالمة جارية</span>
           </span>
-          <bdi dir="ltr" className="font-mono font-extrabold text-foreground tabular-nums">
+          <bdi
+            dir="ltr"
+            translate="no"
+            className="font-mono font-extrabold text-foreground tabular-nums"
+          >
             {callClock}
           </bdi>
         </div>
@@ -143,9 +215,13 @@ export default function ReelVisualMock({
 
           <p className="font-display text-lg font-extrabold text-foreground">{reel.sender}</p>
           <p className="text-xs font-medium text-muted-foreground">
-            <bdi dir="ltr" className="tabular-nums">
-              {reel.senderMeta}
-            </bdi>
+            {isPureLtrMeta(reel.senderMeta) ? (
+              <bdi dir="ltr" className="tabular-nums">
+                {reel.senderMeta}
+              </bdi>
+            ) : (
+              renderBidiText(reel.senderMeta)
+            )}
           </p>
 
           {/* Animated Audio Equalizer */}
@@ -212,8 +288,14 @@ export default function ReelVisualMock({
               </span>
               <div className="min-w-0">
                 <p className="truncate text-sm font-extrabold text-foreground">{reel.sender}</p>
-                <p className="truncate font-mono text-[11px] text-muted-foreground">
-                  <bdi dir="ltr">{reel.senderMeta}</bdi>
+                <p className="truncate text-[11px] text-muted-foreground">
+                  {isPureLtrMeta(reel.senderMeta) ? (
+                    <bdi dir="ltr" className="font-mono">
+                      {reel.senderMeta}
+                    </bdi>
+                  ) : (
+                    renderBidiText(reel.senderMeta)
+                  )}
                 </p>
               </div>
             </div>
@@ -230,17 +312,24 @@ export default function ReelVisualMock({
     );
   }
 
-  // 3. BROWSER PHISHING SCENE — Realistic address bar + promo visual + phishing copy
+  // 3. BROWSER PHISHING OR ACCOUNT PASSWORD SCENE
   if (reel.channel === 'browser') {
+    const isUrlBar = isPureLtrMeta(reel.senderMeta);
+    const isPasswordCard =
+      reel.sender.includes('كلمة مرور') || reel.hookTitle.includes('كلمة مرور');
     return (
       <div
         role="group"
-        aria-label={`محاكاة صفحة ويب من ${reel.sender}`}
+        aria-label={`محاكاة ${isPasswordCard ? 'إعدادات الحساب' : 'صفحة ويب'} من ${reel.sender}`}
         className="flex flex-1 flex-col overflow-hidden rounded-3xl border border-warning/35 bg-card shadow-xs"
       >
-        {/* Realistic Browser Address Bar */}
+        {/* Realistic Browser Address Bar or Account Settings Header */}
         <div className="flex items-center gap-2 border-b border-border bg-muted/75 px-3.5 py-2.5">
-          <Globe className="h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+          {isPasswordCard ? (
+            <KeyRound className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          ) : (
+            <Globe className="h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+          )}
           <div
             className={cn(
               'flex min-w-0 flex-1 items-center gap-1.5 rounded-xl border bg-background px-3 py-1.5 text-xs font-bold transition-colors',
@@ -254,13 +343,17 @@ export default function ReelVisualMock({
               )}
               aria-hidden="true"
             />
-            <span className="truncate font-mono text-foreground">
-              <bdi dir="ltr">{reel.senderMeta}</bdi>
-            </span>
+            {isUrlBar ? (
+              <span className="truncate font-mono text-foreground">
+                <bdi dir="ltr">{reel.senderMeta}</bdi>
+              </span>
+            ) : (
+              <span className="truncate text-foreground">{reel.senderMeta}</span>
+            )}
           </div>
         </div>
 
-        {/* Fake Page Viewport */}
+        {/* Page / Settings Viewport */}
         <div className="flex flex-1 flex-col justify-center space-y-3 bg-gradient-to-b from-warning/[0.08] to-background p-4">
           <div
             aria-hidden="true"
@@ -268,9 +361,15 @@ export default function ReelVisualMock({
           >
             <div className="space-y-0.5">
               <p className="text-xs font-extrabold">{reel.sender}</p>
-              <p className="text-[11px] opacity-85">صفحة متصفح خارجية</p>
+              <p className="text-[11px] opacity-85">
+                {isPasswordCard ? 'إعدادات أمان الحساب وكلمة المرور' : 'صفحة متصفح خارجية'}
+              </p>
             </div>
-            <CreditCard className="h-7 w-7 opacity-90" />
+            {isPasswordCard ? (
+              <KeyRound className="h-7 w-7 opacity-90" />
+            ) : (
+              <CreditCard className="h-7 w-7 opacity-90" />
+            )}
           </div>
 
           <div className="aman-bubble-pop rounded-2xl border border-border bg-card p-3.5 shadow-2xs">
@@ -306,7 +405,15 @@ export default function ReelVisualMock({
               isStore ? 'border-warning/40 text-warning' : 'border-info/40 text-info',
             )}
           >
-            {isStore ? <FileWarning className="h-5 w-5" /> : <Send className="h-5 w-5" />}
+            {isStore ? (
+              mentionsApk ? (
+                <FileWarning className="h-5 w-5" />
+              ) : (
+                <UserCog className="h-5 w-5" />
+              )
+            ) : (
+              <Send className="h-5 w-5" />
+            )}
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-extrabold text-foreground">{reel.sender}</p>
@@ -327,7 +434,7 @@ export default function ReelVisualMock({
             </p>
           </div>
 
-          {(isStore || mentionsApk) && (
+          {mentionsApk ? (
             <div
               aria-hidden="true"
               className="flex items-center justify-between gap-3 rounded-2xl border border-warning/35 bg-warning/[0.10] px-3.5 py-2.5"
@@ -338,7 +445,7 @@ export default function ReelVisualMock({
                 </span>
                 <div>
                   <p dir="ltr" className="font-mono text-xs font-extrabold text-foreground">
-                    Update_App.apk
+                    {apkFilename}
                   </p>
                   <p className="text-[11px] font-semibold text-muted-foreground">
                     مصدر خارجي · صلاحيات حسّاسة
@@ -347,7 +454,27 @@ export default function ReelVisualMock({
               </div>
               <ShieldAlert className="h-5 w-5 text-warning" />
             </div>
-          )}
+          ) : isStore ? (
+            <div
+              aria-hidden="true"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-warning/35 bg-warning/[0.10] px-3.5 py-2.5"
+            >
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-card text-warning shadow-2xs">
+                  <UserCog className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-xs font-extrabold text-foreground">
+                    حساب المتجر المشترك · <bdi dir="ltr">Apple ID / Google</bdi>
+                  </p>
+                  <p className="text-[11px] font-semibold text-muted-foreground">
+                    تنبيه أمان · بريد الاسترداد لا يعود لك
+                  </p>
+                </div>
+              </div>
+              <ShieldAlert className="h-5 w-5 shrink-0 text-warning" />
+            </div>
+          ) : null}
 
           {revealFlagChip}
         </div>

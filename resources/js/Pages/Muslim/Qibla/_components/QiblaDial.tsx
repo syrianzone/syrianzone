@@ -34,9 +34,10 @@ interface QiblaDialProps {
   turn?: number;
   aligned: boolean;
   mode?: 'live' | 'static';
+  className?: string;
 }
 
-export default function QiblaDial({ turn, aligned, mode = 'live' }: QiblaDialProps) {
+export default function QiblaDial({ turn, aligned, mode = 'live', className }: QiblaDialProps) {
   const isStatic = mode === 'static' && turn !== undefined;
   const isLive = mode === 'live' && turn !== undefined;
   const approaching = isLive && !aligned && Math.abs(turn) <= 18;
@@ -44,7 +45,7 @@ export default function QiblaDial({ turn, aligned, mode = 'live' }: QiblaDialPro
   const arcPathValue = isStatic ? northArcPath(turn) : null;
 
   return (
-    <svg viewBox="-16 -16 304 304" aria-hidden="true" className="mx-auto aspect-square w-full max-w-72 overflow-visible">
+    <svg viewBox="-16 -16 304 304" aria-hidden="true" className={cn('mx-auto aspect-square w-full max-w-72 overflow-visible', className)}>
       <circle cx="136" cy="136" r="122"
         className={cn(
           'fill-background stroke-border transition-colors duration-300',

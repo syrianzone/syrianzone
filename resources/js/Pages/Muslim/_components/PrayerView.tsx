@@ -1,14 +1,13 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
-import { AlertCircle, Calendar, Check, ChevronLeft, Compass, HelpCircle, MapPin, MoonStar, Settings } from 'lucide-react';
+import { AlertCircle, Calendar, ChevronLeft, Compass, HelpCircle, MapPin, MoonStar, Settings } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent } from '@/Components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
-import { formatDuration } from '../../../Lib/format';
 import { formatGregorianSyrianShort } from '../../../Lib/syrian-date';
-import { PRAYER_KEYS, PRAYER_LABELS, type PrayerKey } from '../../../Domain/prayer/methods';
+import { PRAYER_KEYS, PRAYER_LABELS, PRAYER_METHODS, type PrayerKey } from '../../../Domain/prayer/methods';
 import { TRACKED_PRAYERS, todayKey, type MuslimPrefs } from '../../../Domain/settings/prefs';
 import { hijriDateLabel } from '../../../Domain/prayer/hijri';
 import { prayerSchedule } from '../../../Domain/prayer/nextPrayer';
@@ -18,9 +17,18 @@ import ResponsiveSettingsDialog from '../../../Domain/prayer/ResponsiveSettingsD
 import { usePrayerTimes, type PrayerHijri } from '../../../Domain/prayer/times';
 import { useNow } from '../../../Domain/prayer/useNow';
 import type { MonthlyPrayerCalendar, QiblaInfo, TodaySyriaInfo } from '../../../Domain/prayer/ramadan';
-import { resolvePlaceLabel, useLocationPreference, type LocationPreference } from '../../../Domain/location/preference';
+import {
+  isDeviceLocation,
+  resolvePlaceLabel,
+  resolveWeatherPoint,
+  useLocationPreference,
+  usesCustomCoordinates,
+  type LocationPreference,
+} from '../../../Domain/location/preference';
+import { qiblaBearing } from '../../../Domain/qibla/bearing';
 import { governoratesByPickerOrder } from '../../../Domain/geography/governorates';
 import { usePageDialog } from '@/Lib/appShell';
+import QiblaDial from '../Qibla/_components/QiblaDial';
 
 interface Props {
   prefs: MuslimPrefs;
@@ -39,6 +47,29 @@ interface Props {
   todayInfo?: TodaySyriaInfo | null;
 }
 
+function formatPrayerClock(hhmm?: string): string {
+  if (!hhmm) return '--:--';
+  const [hStr, mStr] = hhmm.slice(0, 5).split(':');
+  const h = Number(hStr);
+  if (!Number.isFinite(h) || !mStr) return hhmm.slice(0, 5);
+  const suffix = h >= 12 ? 'م' : 'ص';
+  const hour12 = h % 12 || 12;
+  return `${hour12}:${mStr} ${suffix}`;
+}
+
+function compassDirectionAr(degrees: number): string {
+  const dirs = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'];
+  return dirs[Math.round((((degrees % 360) + 360) % 360) / 45) % 8];
+}
+
+function splitRemaining(ms: number): { hours: string; minutes: string; seconds: string } {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+  const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+  const seconds = String(totalSeconds % 60).padStart(2, '0');
+  return { hours, minutes, seconds };
+}
+
 export default function PrayerView({
   prefs,
   setPrefs,
@@ -54,15 +85,19 @@ export default function PrayerView({
   // visitor's clock, never from the server's render.
   const now = useNow();
   const storedLocation = useLocationPreference();
+  const [followPreference, setFollowPreference] = useState(!initialCity);
   const location: LocationPreference = useMemo(
-    () => (initialCity
+    () => (!followPreference && initialCity
       ? { ...storedLocation, city: initialCity, useCustomCoords: false, geo: null }
       : storedLocation),
-    [initialCity, storedLocation],
+    [followPreference, initialCity, storedLocation],
   );
+  const matchesInitialCity = !followPreference
+    || (!initialCity && !isDeviceLocation(storedLocation) && !usesCustomCoordinates(storedLocation)
+      && storedLocation.city === (initialPrayer?.governorate ?? 'damascus'));
   const { timings, hijri, loading, error: prayerError, timeZone, reload } = usePrayerTimes(location, prefs.method, {
     timeoutMs: 12_000,
-    initialData: initialPrayer && initialPrayer.method === prefs.method
+    initialData: matchesInitialCity && initialPrayer && initialPrayer.method === prefs.method
       ? { timings: initialPrayer.timings, hijri: initialPrayer.hijri }
       : null,
   });
@@ -93,11 +128,28 @@ export default function PrayerView({
     });
   };
 
-  const cityLabel = initialCityName ?? resolvePlaceLabel(location);
-  const ramadanHref = initialCity ? `/muslim/ramadan/${initialCity}` : '/muslim/ramadan';
-  const ramadanCtaTitle = initialCityName
-    ? `إمساكية رمضان 1448 هـ / 2027 م في ${initialCityName}`
+  const cityLabel = !followPreference && initialCityName ? initialCityName : resolvePlaceLabel(location);
+  const activeCityId = !followPreference && initialCity
+    ? initialCity
+    : (!usesCustomCoordinates(location) && !isDeviceLocation(location) ? location.city : null);
+  const ramadanHref = activeCityId ? `/muslim/ramadan/${activeCityId}` : '/muslim/ramadan';
+  const ramadanCtaTitle = activeCityId
+    ? `إمساكية رمضان 1448 هـ / 2027 م في ${cityLabel}`
     : 'إمساكية رمضان 1448 هـ / 2027 م في سوريا';
+
+  const resolvedQibla = useMemo<QiblaInfo | null>(() => {
+    if (matchesInitialCity && qibla) return qibla;
+    const point = resolveWeatherPoint(location);
+    const bearing = qiblaBearing({ lat: point.lat, lng: point.lon, accuracy: 0 });
+    if (!bearing) return qibla;
+    const degrees = Math.round(bearing.degrees * 10) / 10;
+    const directionAr = compassDirectionAr(degrees);
+    return {
+      degrees,
+      direction_ar: directionAr,
+      description_ar: `تتجه القبلة من ${cityLabel} بزاوية ${degrees}° (${directionAr}) من الشمال الحقيقي.`,
+    };
+  }, [matchesInitialCity, qibla, location, cityLabel]);
 
   const otherCities = useMemo(() => {
     const all = governoratesByPickerOrder();
@@ -105,6 +157,12 @@ export default function PrayerView({
   }, [initialCity]);
 
   const [prayerSettingsOpen, setPrayerSettingsOpen] = usePageDialog('muslim-prayer-settings');
+  const [methodInfoOpen, setMethodInfoOpen] = useState(false);
+  const [calendarExpanded, setCalendarExpanded] = useState(false);
+  const activeMethod = useMemo(
+    () => PRAYER_METHODS.find((m) => m.id === prefs.method),
+    [prefs.method],
+  );
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -130,9 +188,14 @@ export default function PrayerView({
                 </Link>
               )}
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
-              {apiHijri && <Badge variant="outline" className="hidden text-[10px] sm:inline-flex">{apiHijri} هـ</Badge>}
-              <Badge variant="secondary" dir="ltr" className="text-[10px] tabular-nums lg:hidden">{doneCount}/5</Badge>
+            <div className="flex shrink-0 items-center gap-2">
+              <span
+                dir="ltr"
+                aria-label={`تم إنجاز ${doneCount} من 5 صلوات اليوم`}
+                className="inline-flex h-9 items-center rounded-md border border-border/70 bg-muted/40 px-3 font-mono text-xs font-semibold tabular-nums text-foreground"
+              >
+                5/{doneCount}
+              </span>
               <Button aria-label="إعدادات المواقيت" variant="ghost" size="sm" className="h-9 gap-1.5 px-2.5 text-xs" title="إعدادات المواقيت"
                 onClick={() => setPrayerSettingsOpen(true)}>
                 <Settings className="h-4 w-4" aria-hidden="true" />
@@ -152,82 +215,144 @@ export default function PrayerView({
               method={prefs.method}
               onMethodChange={(method) => setPrefs({ method })}
               methodNote=" — الطريقة رأي فقهي: قارن مع مسجدك، وبدّلها إن خالفته."
-              onLocationChange={setPrefs}
+              onLocationChange={(patch) => {
+                setFollowPreference(true);
+                setPrefs(patch);
+              }}
             />
           </ResponsiveSettingsDialog>
 
           {/* Server-rendered timings get a placeholder box until the clock
               mounts, so the countdown fills in without moving the list. */}
-          {(schedule?.next || (!now && timings)) && (
-            <div className="mb-4 flex items-center justify-between rounded-xl border border-primary/10 bg-primary/5 p-4">
-              <div className="flex items-center gap-3">
-                <div className="rounded-lg bg-primary/10 p-2 text-primary">
-                  {schedule?.next
-                    ? <PrayerIcon prayer={schedule.next.key} className="h-5 w-5" />
-                    : <span className="block h-5 w-5" aria-hidden="true" />}
+          {(schedule?.next || (!now && timings)) && (() => {
+            const next = schedule?.next ?? null;
+            const active = schedule?.active ?? null;
+            const parts = next ? splitRemaining(next.remainingMs) : { hours: '--', minutes: '--', seconds: '--' };
+            const totalMs = next && active ? next.at.getTime() - active.at.getTime() : 0;
+            const progressPct = next && totalMs > 0
+              ? Math.min(100, Math.max(0, ((totalMs - next.remainingMs) / totalMs) * 100))
+              : 0;
+            return (
+              <div className="mb-5 rounded-2xl border border-border/80 bg-background/60 p-5 sm:p-6">
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_auto_1.35fr] md:items-center">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                      <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
+                      <span>الصلاة القادمة</span>
+                    </div>
+                    <div className="mt-2 flex items-center gap-3">
+                      {next && <PrayerIcon prayer={next.key} className="size-7 shrink-0 text-primary" />}
+                      <span className="text-4xl font-bold tracking-tight text-primary sm:text-5xl">
+                        {next ? next.label : 'الصلاة القادمة'}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-base font-semibold text-foreground tabular-nums">
+                      {next ? formatPrayerClock(next.time) : '--:--'}
+                    </p>
+                  </div>
+
+                  <div className="hidden h-24 w-px bg-border/70 md:block" aria-hidden="true" />
+
+                  <div className="text-center">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      متبقّي على الأذان
+                    </p>
+                    <div dir="ltr" className="mt-3 flex items-start justify-center gap-4 sm:gap-6">
+                      <div className="min-w-14 text-center">
+                        <span className="block font-mono text-4xl font-bold leading-none tabular-nums text-foreground sm:text-5xl">{parts.hours}</span>
+                        <span className="mt-2 block text-xs text-muted-foreground">ساعة</span>
+                      </div>
+                      <span className="pt-1 font-mono text-3xl font-bold leading-none text-muted-foreground/50 sm:text-4xl" aria-hidden="true">:</span>
+                      <div className="min-w-14 text-center">
+                        <span className="block font-mono text-4xl font-bold leading-none tabular-nums text-foreground sm:text-5xl">{parts.minutes}</span>
+                        <span className="mt-2 block text-xs text-muted-foreground">دقيقة</span>
+                      </div>
+                      <span className="pt-1 font-mono text-3xl font-bold leading-none text-muted-foreground/50 sm:text-4xl" aria-hidden="true">:</span>
+                      <div className="min-w-14 text-center">
+                        <span className="block font-mono text-4xl font-bold leading-none tabular-nums text-foreground sm:text-5xl">{parts.seconds}</span>
+                        <span className="mt-2 block text-xs text-muted-foreground">ثانية</span>
+                      </div>
+                    </div>
+
+                    <div className="mx-auto mt-5 max-w-md">
+                      <div className="flex items-center justify-between text-xs text-muted-foreground">
+                        <span>{active ? `من ${active.label}` : ''}</span>
+                        <span>{next ? `إلى ${next.label}` : ''}</span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                        <div className="h-full rounded-full bg-primary transition-[width] duration-1000" style={{ width: `${progressPct}%` }} />
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <span className="text-base font-bold text-primary">
-                  {schedule?.next ? `صلاة ${schedule.next.label}` : 'الصلاة القادمة'}
-                </span>
               </div>
-              <div className="text-end font-mono">
-                <span className="block text-start text-xs font-medium text-foreground/70">المتبقي</span>
-                <span dir="ltr" className="text-xl font-bold tracking-wider text-primary">
-                  {schedule?.next ? formatDuration(schedule.next.remainingMs) : '--:--:--'}
-                </span>
-              </div>
-            </div>
-          )}
+            );
+          })()}
 
           {loading ? (
-            <div className="min-h-[348px]" aria-hidden="true" />
+            <div className="min-h-[140px]" aria-hidden="true" />
           ) : error ? (
             <div className="flex flex-col items-center gap-2 py-8 text-sm text-destructive">
               <AlertCircle className="h-8 w-8" aria-hidden="true" /><p role="alert">{error}</p>
               <Button variant="outline" size="sm" onClick={reload}>إعادة المحاولة</Button>
             </div>
           ) : timings ? (
-            <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
               {PRAYER_KEYS.map((key) => {
-                const isActive = schedule?.active?.key === key;
                 const isNext = schedule?.next?.key === key;
                 const trackable = (TRACKED_PRAYERS as readonly string[]).includes(key);
                 const checked = trackable && !!doneToday[key];
+                const cardClass = `flex flex-col items-center justify-between rounded-xl border px-2.5 py-2.5 text-center transition-colors ${
+                  isNext
+                    ? 'border-primary bg-primary/10 ring-1 ring-primary/20'
+                    : checked
+                      ? 'border-border bg-muted/60'
+                      : 'border-border/60 bg-background/50 hover:border-border hover:bg-muted/30'
+                }`;
+                const content = (
+                  <>
+                    <div className="flex items-center justify-center gap-1 text-xs font-medium text-muted-foreground">
+                      <PrayerIcon prayer={key} className={`h-3.5 w-3.5 shrink-0 ${isNext ? 'text-primary' : 'text-muted-foreground'}`} />
+                      <span className={isNext ? 'font-bold text-primary' : checked ? 'text-foreground/75' : undefined}>
+                        {PRAYER_LABELS[key]}
+                      </span>
+                    </div>
+                    <span className={`mt-1 text-sm font-bold tabular-nums sm:text-base ${checked && !isNext ? 'text-foreground/75' : 'text-foreground'}`}>
+                      {formatPrayerClock(timings[key])}
+                    </span>
+                    <div className="mt-1 flex min-h-4 items-center justify-center gap-1">
+                      {isNext && (
+                        <span className="text-[10px] font-semibold text-primary">الصلاة القادمة</span>
+                      )}
+                      {checked && (
+                        <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-[10px] font-semibold text-foreground/80">
+                          تمّت
+                        </span>
+                      )}
+                    </div>
+                  </>
+                );
+
+                if (!trackable) {
+                  return (
+                    <div key={key} className={cardClass}>
+                      {content}
+                    </div>
+                  );
+                }
+
                 return (
-                  <div key={key}
-                    className={`flex items-center justify-between gap-2 rounded-xl border p-3 transition-all ${
-                      isActive ? 'scale-[1.02] border-primary bg-primary text-primary-foreground shadow-sm'
-                      : isNext ? 'border-primary/30 bg-primary/5 ring-1 ring-primary/10'
-                      : 'border-border/50 bg-muted/10 hover:bg-muted/20'
-                    }`}>
-                    <div className="flex min-w-0 items-center gap-3">
-                      <PrayerIcon prayer={key} className={`h-4 w-4 shrink-0 ${isActive ? '' : 'text-primary'}`} />
-                      <span className="text-sm font-semibold">{PRAYER_LABELS[key]}</span>
-                      {isActive && (
-                        <Badge className="h-5 bg-primary-foreground px-1.5 text-[10px] font-bold text-primary">الآن</Badge>
-                      )}
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <span dir="ltr" className="font-mono text-sm font-bold tabular-nums">{timings[key]?.slice(0, 5)}</span>
-                      {trackable && (
-                        <Button aria-label={`أدّيت صلاة ${PRAYER_LABELS[key]}`}
-                          aria-pressed={checked}
-                          variant="ghost" size="icon"
-                          title={checked ? `تمت صلاة ${PRAYER_LABELS[key]} — اضغط للتراجع` : `علّم صلاة ${PRAYER_LABELS[key]} كمنجزة`}
-                          onClick={() => togglePrayer(key)}
-                          className={`h-9 w-9 rounded-full border transition-colors ${
-                            checked
-                              ? 'border-primary bg-primary text-primary-foreground hover:bg-primary/90'
-                              : isActive
-                                ? 'border-primary-foreground/40 text-primary-foreground hover:bg-primary-foreground/15'
-                                : 'border-border text-muted-foreground hover:border-primary hover:text-primary'
-                          }`}
-                        >
-                          <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
-                        </Button>
-                      )}
-                    </div>
-                  </div>
+                  <button
+                    key={key}
+                    type="button"
+                    aria-label={`أدّيت صلاة ${PRAYER_LABELS[key]}`}
+                    aria-pressed={checked}
+                    title={checked ? `تمت صلاة ${PRAYER_LABELS[key]} — اضغط للتراجع` : `اضغط لتسجيل أداء صلاة ${PRAYER_LABELS[key]}`}
+                    onClick={() => togglePrayer(key)}
+                    className={`${cardClass} cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+                  >
+                    {content}
+                  </button>
                 );
               })}
             </div>
@@ -239,55 +364,134 @@ export default function PrayerView({
             </p>
           )}
           <p className="mt-2 text-center text-xs leading-relaxed text-muted-foreground">
-            تُحسب المواقيت وفق طريقة رابطة العالم الإسلامي (فجر 18° وعشاء 17°) بتوقيت دمشق.
+            كيف تحسب المواقيت؟{' '}
+            <button
+              type="button"
+              onClick={() => setMethodInfoOpen(true)}
+              className="cursor-pointer font-semibold text-primary underline underline-offset-4 hover:text-primary/80"
+            >
+              اضغط هنا
+            </button>
           </p>
+
+          <ResponsiveSettingsDialog
+            open={methodInfoOpen}
+            onOpenChange={setMethodInfoOpen}
+            title="كيف تُحسب المواقيت؟"
+            description="تفاصيل الطريقة المعتمدة لحساب مواقيت الصلاة"
+          >
+            <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+              <div className="rounded-xl border border-border/70 bg-muted/30 p-3.5 text-foreground">
+                <p className="font-semibold">
+                  {activeMethod ? activeMethod.nameAr : 'رابطة العالم الإسلامي'}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {activeMethod ? activeMethod.detail : 'فجر 18° وعشاء 17°'}
+                </p>
+              </div>
+              <p>
+                تُحسب المواقيت فلكياً لإحداثيات {cityLabel} وفق الطريقة المختارة أعلاه، وتُعرض بتوقيت {timeZone || 'دمشق (Asia/Damascus)'}.
+              </p>
+              <p>
+                تُعد طريقة الحساب اختياراً فقهياً، ويمكنك مقارنتها مع أذان المسجد القريب وتغييرها في أي وقت من{' '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMethodInfoOpen(false);
+                    setPrayerSettingsOpen(true);
+                  }}
+                  className="cursor-pointer font-semibold text-primary underline underline-offset-4"
+                >
+                  الإعدادات
+                </button>.
+              </p>
+            </div>
+          </ResponsiveSettingsDialog>
         </CardContent>
       </Card>
 
       {/* Dates, Qibla bearing & Ramadan imsakiya link */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {qibla && (
+        {resolvedQibla && (
           <Card className="border-border bg-card/60">
-            <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div>
+            <CardContent className="flex h-full flex-col justify-between gap-4 p-5">
+              <div className="flex items-center justify-between gap-4">
+                <div className="min-w-0 flex-1">
                   <h2 className="flex items-center gap-2 text-base font-bold text-foreground">
-                    <Compass className="h-4 w-4 text-primary" aria-hidden="true" />
-                    <span>اتجاه القبلة في {initialCityName ?? 'دمشق'}</span>
+                    <Compass className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>اتجاه القبلة في {cityLabel}</span>
                   </h2>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    {qibla.description_ar}
+                    {resolvedQibla.description_ar}
                   </p>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                    <span dir="ltr" className="rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-sm font-bold tabular-nums text-primary">
+                      {resolvedQibla.degrees}°
+                    </span>
+                    <span className="text-xs font-medium text-muted-foreground">{resolvedQibla.direction_ar}</span>
+                  </div>
                 </div>
-                <div className="flex shrink-0 flex-col items-center rounded-xl border border-primary/20 bg-primary/5 px-3 py-2 text-center">
-                  <span dir="ltr" className="font-mono text-lg font-bold tabular-nums text-primary">
-                    {qibla.degrees}°
-                  </span>
-                  <span className="text-[11px] font-medium text-muted-foreground">{qibla.direction_ar}</span>
+                <QiblaDial turn={resolvedQibla.degrees} aligned={false} mode="static" className="mx-0 w-24 shrink-0 sm:w-28" />
+              </div>
+
+              <div className="space-y-3">
+                <p className="text-xs text-muted-foreground">
+                  القياس من الشمال الحقيقي باتجاه عقارب الساعة نحو الكعبة المشرفة (<span dir="ltr">21.4225° N, 39.8262° E</span>).
+                </p>
+                <div>
+                  <Link
+                    href="/muslim/qibla"
+                    className="inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary no-underline transition-colors hover:bg-primary/15"
+                  >
+                    <Compass className="h-4 w-4" aria-hidden="true" />
+                    <span>استخدم بوصلة القبلة التفاعلية</span>
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </Link>
                 </div>
               </div>
-              <p className="text-xs text-muted-foreground">
-                القياس من الشمال الحقيقي باتجاه عقارب الساعة نحو الكعبة المشرفة (<span dir="ltr">21.4225° N, 39.8262° E</span>).
-              </p>
             </CardContent>
           </Card>
         )}
 
-        <Card className="border-primary/25 bg-primary/5">
+        <Card className="border-border bg-card/60">
           <CardContent className="flex h-full flex-col justify-between gap-4 p-5">
-            <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-foreground">
-                <MoonStar className="h-4 w-4 text-primary" aria-hidden="true" />
-                <span>{ramadanCtaTitle}</span>
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                جدول الشهر المبارك كاملاً مع مواعيد الإمساك والفجر والإفطار (المغرب) ونسخة جاهزة للطباعة.
-              </p>
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="flex items-center gap-2 text-base font-bold text-foreground">
+                    <MoonStar className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>{ramadanCtaTitle}</span>
+                  </h2>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    جدول الشهر المبارك كاملاً مع مواعيد الإمساك والفجر والإفطار (المغرب) ونسخة جاهزة للطباعة.
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-md border border-primary/25 bg-primary/10 px-2.5 py-1 font-mono text-xs font-bold text-primary">
+                  1448 هـ
+                </span>
+              </div>
+
+              {timings && (
+                <div className="grid grid-cols-2 gap-2 rounded-xl border border-border/70 bg-background/50 p-3 text-center">
+                  <div>
+                    <span className="block text-[11px] text-muted-foreground">الفجر اليوم</span>
+                    <span className="mt-0.5 block text-sm font-bold tabular-nums text-foreground">
+                      {formatPrayerClock(timings.Fajr)}
+                    </span>
+                  </div>
+                  <div className="border-s border-border/60">
+                    <span className="block text-[11px] text-muted-foreground">الإفطار (المغرب) اليوم</span>
+                    <span className="mt-0.5 block text-sm font-bold tabular-nums text-foreground">
+                      {formatPrayerClock(timings.Maghrib)}
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
             <div>
               <Link
                 href={ramadanHref}
-                className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground no-underline transition-colors hover:bg-primary/90"
+                className="inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary no-underline transition-colors hover:bg-primary/15"
               >
                 <span>عرض إمساكية رمضان 1448</span>
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -298,72 +502,95 @@ export default function PrayerView({
       </div>
 
       {/* Monthly Gregorian timetable (rendered from SSR props; gracefully omitted if fetch failed) */}
-      {monthlyCalendar && monthlyCalendar.days.length > 0 && (
-        <section aria-labelledby="monthly-timetable-heading">
-          <Card className="border-border bg-card/60">
-            <CardContent className="p-5 sm:p-6">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 id="monthly-timetable-heading" className="flex items-center gap-2 text-lg font-bold text-foreground">
-                  <Calendar className="h-5 w-5 text-primary" aria-hidden="true" />
-                  <span>جدول مواقيت الصلاة لشهر {monthlyCalendar.month_ar} {monthlyCalendar.year} في {initialCityName ?? 'دمشق'}</span>
-                </h2>
-                <span className="text-xs text-muted-foreground">توقيت دمشق (24 ساعة)</span>
-              </div>
+      {monthlyCalendar && monthlyCalendar.days.length > 0 && (() => {
+        const days = monthlyCalendar.days;
+        const todayIndex = todayInfo?.iso ? days.findIndex((d) => d.date === todayInfo.iso) : -1;
+        const windowStart = todayIndex >= 0 ? Math.max(0, todayIndex - 4) : 0;
+        const windowEnd = todayIndex >= 0 ? Math.min(days.length, todayIndex + 5) : days.length;
+        const hasMore = windowStart > 0 || windowEnd < days.length;
+        const visibleDays = !calendarExpanded && hasMore ? days.slice(windowStart, windowEnd) : days;
 
-              <Table>
-                <caption className="sr-only">
-                  جدول مواقيت الصلاة اليومية لشهر {monthlyCalendar.month_ar} {monthlyCalendar.year} في {initialCityName ?? 'دمشق'}
-                </caption>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead scope="col" className="whitespace-nowrap">التاريخ</TableHead>
-                    <TableHead scope="col" className="whitespace-nowrap">اليوم</TableHead>
-                    <TableHead scope="col" className="whitespace-nowrap">الفجر</TableHead>
-                    <TableHead scope="col" className="whitespace-nowrap">الشروق</TableHead>
-                    <TableHead scope="col" className="whitespace-nowrap">الظهر</TableHead>
-                    <TableHead scope="col" className="whitespace-nowrap">العصر</TableHead>
-                    <TableHead scope="col" className="whitespace-nowrap">المغرب</TableHead>
-                    <TableHead scope="col" className="whitespace-nowrap">العشاء</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {monthlyCalendar.days.map((day) => {
-                    const isToday = todayInfo?.iso === day.date;
-                    return (
-                      <TableRow
-                        key={day.date}
-                        aria-current={isToday ? 'date' : undefined}
-                        className={isToday ? 'bg-primary/10 font-semibold hover:bg-primary/15' : undefined}
-                      >
-                        <TableCell className="whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <span>{formatGregorianSyrianShort(day.date)}</span>
-                            {isToday && (
-                              <Badge variant="secondary" className="text-[10px]">اليوم</Badge>
-                            )}
-                          </div>
-                          {day.hijri_day && day.hijri_month && (
-                            <div className={isToday ? 'text-[11px] text-foreground/80' : 'text-[11px] text-muted-foreground'}>
-                              {day.hijri_day} {day.hijri_month} {day.hijri_year} هـ
+        return (
+          <section aria-labelledby="monthly-timetable-heading">
+            <Card className="border-border bg-card/60">
+              <CardContent className="p-5 sm:p-6">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <h2 id="monthly-timetable-heading" className="flex items-center gap-2 text-lg font-bold text-foreground">
+                    <Calendar className="h-5 w-5 text-primary" aria-hidden="true" />
+                    <span>جدول مواقيت الصلاة لشهر {monthlyCalendar.month_ar} {monthlyCalendar.year} في {initialCityName ?? 'دمشق'}</span>
+                  </h2>
+                  <span className="text-xs text-muted-foreground">توقيت دمشق (24 ساعة)</span>
+                </div>
+
+                <Table>
+                  <caption className="sr-only">
+                    جدول مواقيت الصلاة اليومية لشهر {monthlyCalendar.month_ar} {monthlyCalendar.year} في {initialCityName ?? 'دمشق'}
+                  </caption>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead scope="col" className="whitespace-nowrap">التاريخ</TableHead>
+                      <TableHead scope="col" className="whitespace-nowrap">اليوم</TableHead>
+                      <TableHead scope="col" className="whitespace-nowrap">الفجر</TableHead>
+                      <TableHead scope="col" className="whitespace-nowrap">الشروق</TableHead>
+                      <TableHead scope="col" className="whitespace-nowrap">الظهر</TableHead>
+                      <TableHead scope="col" className="whitespace-nowrap">العصر</TableHead>
+                      <TableHead scope="col" className="whitespace-nowrap">المغرب</TableHead>
+                      <TableHead scope="col" className="whitespace-nowrap">العشاء</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {visibleDays.map((day) => {
+                      const isToday = todayInfo?.iso === day.date;
+                      return (
+                        <TableRow
+                          key={day.date}
+                          aria-current={isToday ? 'date' : undefined}
+                          className={isToday ? 'bg-primary/10 font-semibold hover:bg-primary/15' : undefined}
+                        >
+                          <TableCell className="whitespace-nowrap">
+                            <div className="flex items-center gap-2">
+                              <span>{formatGregorianSyrianShort(day.date)}</span>
+                              {isToday && (
+                                <Badge variant="secondary" className="text-[10px]">اليوم</Badge>
+                              )}
                             </div>
-                          )}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap">{day.weekday_ar}</TableCell>
-                        <TableCell dir="ltr" className="font-mono tabular-nums whitespace-nowrap">{day.timings.Fajr}</TableCell>
-                        <TableCell dir="ltr" className="font-mono tabular-nums whitespace-nowrap">{day.timings.Sunrise}</TableCell>
-                        <TableCell dir="ltr" className="font-mono tabular-nums whitespace-nowrap">{day.timings.Dhuhr}</TableCell>
-                        <TableCell dir="ltr" className="font-mono tabular-nums whitespace-nowrap">{day.timings.Asr}</TableCell>
-                        <TableCell dir="ltr" className="font-mono tabular-nums whitespace-nowrap">{day.timings.Maghrib}</TableCell>
-                        <TableCell dir="ltr" className="font-mono tabular-nums whitespace-nowrap">{day.timings.Isha}</TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </section>
-      )}
+                            {day.hijri_day && day.hijri_month && (
+                              <div className={isToday ? 'text-[11px] text-foreground/80' : 'text-[11px] text-muted-foreground'}>
+                                {day.hijri_day} {day.hijri_month} {day.hijri_year} هـ
+                              </div>
+                            )}
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap">{day.weekday_ar}</TableCell>
+                          <TableCell dir="ltr" className="font-mono tabular-nums whitespace-nowrap">{day.timings.Fajr}</TableCell>
+                          <TableCell dir="ltr" className="font-mono tabular-nums whitespace-nowrap">{day.timings.Sunrise}</TableCell>
+                          <TableCell dir="ltr" className="font-mono tabular-nums whitespace-nowrap">{day.timings.Dhuhr}</TableCell>
+                          <TableCell dir="ltr" className="font-mono tabular-nums whitespace-nowrap">{day.timings.Asr}</TableCell>
+                          <TableCell dir="ltr" className="font-mono tabular-nums whitespace-nowrap">{day.timings.Maghrib}</TableCell>
+                          <TableCell dir="ltr" className="font-mono tabular-nums whitespace-nowrap">{day.timings.Isha}</TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+
+                {hasMore && (
+                  <div className="mt-4 flex justify-center">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-expanded={calendarExpanded}
+                      onClick={() => setCalendarExpanded((prev) => !prev)}
+                    >
+                      {calendarExpanded ? 'عرض أيام أقل' : `عرض المزيد (${days.length - visibleDays.length} يوماً)…`}
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </section>
+        );
+      })()}
 
       {/* Arabic FAQ section */}
       <section aria-labelledby="prayer-faq-heading">

@@ -840,6 +840,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/mishwar` |  | PlaceController@renderIndex |  |
 | GET | `/muslim/prayer/{city}` |  | closure |  |
 | GET | `/muslim/prayer` |  | closure |  |
+| GET | `/muslim/qibla` | `muslim.qibla` | closure |  |
 | GET | `/muslim/quran` |  | closure |  |
 | GET | `/muslim/radio` |  | closure |  |
 | GET | `/muslim/ramadan/{city}` |  | closure |  |

@@ -56,6 +56,7 @@ final class NotFoundPage
         $securityHeaders->beginResponse();
 
         return $securityHeaders->applyHeaders(
+            $request,
             Inertia::render('Errors/NotFound', [
                 'status' => 404,
                 'path' => '/'.ltrim($request->path(), '/'),

@@ -201,6 +201,9 @@ Route::get('/muslim/ramadan/{city}', function (string $city) {
 Route::get('/muslim/quran', function () {
     return Inertia::render('Muslim/Quran/Index');
 });
+Route::get('/muslim/qibla', function () {
+    return Inertia::render('Muslim/Qibla/Index');
+})->name('muslim.qibla');
 Route::get('/muslim/radio', function () {
     return Inertia::render('Muslim/Radio/Index');
 });

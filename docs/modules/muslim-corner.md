@@ -2,7 +2,7 @@
 
 The `/muslim` module provides an integrated suite of Islamic civic/lifestyle tools. It encompasses the **Roznama (Prayer Times / Hijri Calendar)** and the **Quran Reader / Audio Player**.
 
-This module is completely statically built out for speed and entirely offline-capable via the PWA service worker.
+Tools render as server-routed shells. Some tools depend on live audio, location services or map tiles.
 
 Like the games hub, each tool lives at its own **real server route** under
 `/muslim/<slug>`: a tool URL is shareable, survives a reload, and renders on the
@@ -18,13 +18,24 @@ gone, and its shared links 301 to the matching sub-page.
 | GET | `/muslim` | `Muslim/Index` | Hub; renders the tool grid from `TOOLS` |
 | GET | `/muslim/prayer` | `Muslim/Prayer/Index` | Prayer times + Hijri + log |
 | GET | `/muslim/quran` | `Muslim/Quran/Index` | Quran reader / audio |
+| GET | `/muslim/qibla` | `Muslim/Qibla/Index` | Local bearing, live compass and on-demand map |
 | GET | `/muslim/radio` | `Muslim/Radio/Index` | Followed recitation |
 
-All are public closures in `routes/web.php` with no middleware, no throttle and
-no auth gate — they are static shells. `/roznama` is its own top-level page
+All are public closures in `routes/web.php` on the standard web middleware stack.
+`/roznama` is its own top-level page
 (§2.2), not under `/muslim`.
 
 ## 2. Sub-Modules
+
+### Qibla compass
+
+The start button requests device orientation where required and gets one browser position. The page computes the initial great-circle bearing from geographic north using the Kaaba point in `resources/data/kaaba.json`. The prayer pages use the same point. The position, heading, and generated route live in the page's memory.
+
+The compass uses Safari's magnetic heading and absolute orientation on supported Android Chromium browsers. The bundled WMM2025 model corrects declination locally. Green alignment and haptics require a stable reading with a usable sensor accuracy estimate. The page shows approximate guidance or a numeric bearing when readings are limited. Verify real devices before claiming support.
+
+The Qibla document alone allows the orientation sensor features through Permissions Policy. Crossing that document boundary uses a full navigation. The map button lazy-loads the shared MapLibre canvas and the existing CARTO-backed styles; the route and markers are computed in memory, and tile requests reflect the map viewport.
+
+The project icon adapts [Location Compass 1 by Streamline](https://icones.js.org/collection/streamline?s=location-compass-1) ([source SVG](https://icon-sets.iconify.design/streamline/location-compass-1/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Its original geometry is scaled and recolored to match the daily tools.
 
 ### 2.1 Quran Reader (`/muslim/quran`)
 A hyper-optimized complete Quran reading and listening client.

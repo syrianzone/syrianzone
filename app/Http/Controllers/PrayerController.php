@@ -38,10 +38,6 @@ class PrayerController extends Controller
   // the night thirds, which nothing on the board uses.
   private const PRAYERS = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
-  private const KAABA_LAT = 21.4225;
-
-  private const KAABA_LNG = 39.8262;
-
   private const SYRIAN_MONTHS_AR = [
     1 => 'كانون الثاني',
     2 => 'شباط',
@@ -329,8 +325,9 @@ class PrayerController extends Controller
 
     $lat1 = deg2rad((float) $gov['lat']);
     $lon1 = deg2rad((float) $gov['lng']);
-    $lat2 = deg2rad(self::KAABA_LAT);
-    $lon2 = deg2rad(self::KAABA_LNG);
+    $kaaba = Facts::json('kaaba');
+    $lat2 = deg2rad($kaaba['lat']);
+    $lon2 = deg2rad($kaaba['lng']);
     $dLon = $lon2 - $lon1;
 
     $y = sin($dLon) * cos($lat2);

@@ -1,5 +1,5 @@
 {
-  "version": "e4179d13",
+  "version": "c212770d",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -116,6 +116,10 @@
     "promises": {
       "light": "e6e0a726",
       "dark": "d0902b27"
+    },
+    "qibla": {
+      "light": "da0837c1",
+      "dark": "43841bfa"
     },
     "quran": {
       "light": "a19da5a7",

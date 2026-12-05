@@ -14,6 +14,7 @@ test('each muslim tool has its own public route', function (string $path, string
         ->assertInertia(fn (Assert $page) => $page->component($component));
 })->with([
     ['/muslim/prayer', 'Muslim/Prayer/Index'],
+    ['/muslim/qibla', 'Muslim/Qibla/Index'],
     ['/muslim/quran', 'Muslim/Quran/Index'],
     ['/muslim/radio', 'Muslim/Radio/Index'],
 ]);

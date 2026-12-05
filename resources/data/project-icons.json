@@ -118,6 +118,10 @@
    "viewBox": "0 0 32 32",
    "body": "<g stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9.5 4.5C9.5 9.5 12.5 12.3 14.5 14.3c.9.9.9 2.5 0 3.4-2 2-5 4.8-5 9.8h13c0-5-3-7.8-5-9.8-.9-.9-.9-2.5 0-3.4 2-2 5-4.8 5-9.8Z\" stroke-width=\"2\" class=\"fill-[#B24E56]/15 dark:fill-[#F88D92]/15 stroke-[#B24E56] dark:stroke-[#F88D92]\"/><path d=\"M6.5 4.5h19\" stroke-width=\"2\" fill=\"none\" class=\"stroke-[#B24E56] dark:stroke-[#F88D92]\"/><path d=\"M6.5 27.5h19\" stroke-width=\"2\" fill=\"none\" class=\"stroke-[#B24E56] dark:stroke-[#F88D92]\"/><path d=\"M12.9 9.6h6.2c-.7 1.3-1.7 2.4-3.1 3.6-1.4-1.2-2.4-2.3-3.1-3.6Z\" class=\"fill-[#B24E56] dark:fill-[#F88D92]\"/><rect transform=\"translate(16 23.1)\" x=\"-2.4\" y=\"-2.4\" width=\"4.8\" height=\"4.8\" rx=\"1.36\" fill=\"hsl(var(--sz-node))\"/></g>"
   },
+  "qibla": {
+   "viewBox": "0 0 32 32",
+   "body": "<g stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"translate(3.4 3.4) scale(1.8)\" stroke-width=\"1.11\"><path d=\"M7 13.5a6.5 6.5 0 1 0 0-13a6.5 6.5 0 0 0 0 13\" class=\"fill-[#9D6300]/15 dark:fill-[#E2A355]/15 stroke-[#9D6300] dark:stroke-[#E2A355]\"/><path d=\"m7.5 10.5l2-6l-6 2L6 8z\" class=\"fill-[#9C8D37]/35 dark:fill-[#E1D47D]/35 stroke-[#9D6300] dark:stroke-[#E2A355]\"/></g><circle cx=\"16\" cy=\"9\" r=\"1.65\" fill=\"hsl(var(--sz-node))\"/></g>"
+  },
   "quran": {
    "viewBox": "0 0 32 32",
    "body": "<path d=\"M16 8c-2.5-2-5.5-2.8-9-2.5v17c3.5-.3 6.5.5 9 2.5 2.5-2 5.5-2.8 9-2.5v-17c-3.5-.3-6.5.5-9 2.5z\" class=\"fill-[#10B981]/15 dark:fill-[#34D399]/20 stroke-[#059669] dark:stroke-[#34D399]\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M16 8v17\" class=\"stroke-[#D97706] dark:stroke-[#FBBF24]\" stroke-width=\"2\" stroke-linecap=\"round\"></path><circle cx=\"16\" cy=\"6\" r=\"1.6\" fill=\"hsl(var(--primary))\"></circle>"

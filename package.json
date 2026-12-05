@@ -48,6 +48,7 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "fflate": "^0.8.3",
+    "geomagnetism": "0.2.0",
     "html2canvas-pro": "^2.4.0",
     "jszip": "^3.10.1",
     "laravel-echo": "^2.4.0",

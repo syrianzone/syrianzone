@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AboutController;
+use App\Http\Controllers\AmanController;
 use App\Http\Controllers\Api\PopulationAtlasController;
 use App\Http\Controllers\ApiTokenAdminController;
 use App\Http\Controllers\AssetUploadController;
@@ -321,7 +322,14 @@ Route::redirect('/spotify', '/', 301);
 Route::get('/syriafy/{any}', fn () => redirect('/', 301))->where('any', '.*');
 Route::get('/spotify/{any}', fn () => redirect('/', 301))->where('any', '.*');
 
-Route::get('/games/fakenews', [FakeNewsTestController::class, 'index']);
+Route::redirect('/games/fakenews', '/aman/fakenews', 301);
+
+Route::get('/aman', [AmanController::class, 'index']);
+Route::get('/aman/reels', [AmanController::class, 'reels']);
+Route::get('/aman/simulator', [AmanController::class, 'simulator']);
+Route::get('/aman/fakenews', [FakeNewsTestController::class, 'index']);
+// Temporarily disabled: Route::get('/aman/first-aid', [AmanController::class, 'firstAid']);
+Route::get('/aman/checklist', [AmanController::class, 'checklist']);
 
 Route::get('/guesswho', [GuessWhoController::class, 'index']);
 Route::get('/guesswho/room/{roomCode}', [GuessWhoController::class, 'showRoom']);

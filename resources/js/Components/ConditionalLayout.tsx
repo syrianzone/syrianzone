@@ -49,8 +49,8 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
           {children}
         </main>
         {!focus && !fullBleed && <SiteFooter variant={isHome ? 'slim' : 'full'} />}
-        {/* The popup is suppressed for the whole transit section. */}
-        {routeFamily(path) !== 'transit' && <UnblockSyriaNotification />}
+        {/* The popup is suppressed on transit and full-bleed interactive apps so it never blocks controls. */}
+        {routeFamily(path) !== 'transit' && !fullBleed && <UnblockSyriaNotification />}
         {DevRoleSwitcher && (
           <Suspense fallback={null}>
             <DevRoleSwitcher />

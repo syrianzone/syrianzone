@@ -1,5 +1,5 @@
 {
-  "recipe": "e10d4dd1cb7ebd6c",
+  "recipe": "08e2054a65e31b04",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -13,7 +13,11 @@
     "compass": "ca4b9d0720",
     "compass-stats": "283d218d0e",
     "alignment": "787be41006",
-    "games-fakenews": "c12056cd35",
+    "aman": "fe2bfa89d1",
+    "aman-reels": "dc37903408",
+    "aman-simulator": "60b4a90820",
+    "aman-fakenews": "481a13101d",
+    "aman-checklist": "433943e66a",
     "mishwar": "454782bac8",
     "transit": "8f226d2d7c",
     "transit-studio": "433be3a511",

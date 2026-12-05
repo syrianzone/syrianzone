@@ -12,7 +12,13 @@ const EXPECTED_CLAIM_IDS = [
     's15', 's29', 's30', 's31', 's32',
 ];
 
-test('GET /games/fakenews renders the Inertia page with initialStats', function () {
+test('GET /games/fakenews redirects 301 to /aman/fakenews', function () {
+    $this->get('/games/fakenews')
+        ->assertStatus(301)
+        ->assertRedirect('/aman/fakenews');
+});
+
+test('GET /aman/fakenews renders the Inertia page with initialStats', function () {
     if (! file_exists(public_path('build/manifest.json'))) {
         $this->withoutVite();
     }
@@ -21,7 +27,7 @@ test('GET /games/fakenews renders the Inertia page with initialStats', function 
         config()->set('inertia.testing.ensure_pages_exist', false);
     }
 
-    $this->get('/games/fakenews')
+    $this->get('/aman/fakenews')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('FakeNewsTest/Index')

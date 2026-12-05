@@ -53,7 +53,7 @@ export const FACT_CHECK_TIPS: readonly string[] = [
   'تذكّر أن النقل عن حساب رسمي أو وكالة معروفة لا يمنع الخطأ البشري أو الحاجة للتصحيح لاحقاً.',
 ];
 
-export const SHARE_URL = 'https://syrian.zone/games/fakenews';
+export const SHARE_URL = 'https://syrian.zone/aman/fakenews';
 
 const STORAGE_KEY = 'syrianzone.fakenewstest.run.v1';
 

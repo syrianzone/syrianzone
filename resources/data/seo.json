@@ -326,13 +326,56 @@
             "changefreq": "monthly"
         },
         {
-            "path": "/games/fakenews",
+            "path": "/aman",
+            "title": "أمان — دليلك للأمان الرقمي في سوريا",
+            "description": "دليل عملي تفاعلي للأمان الرقمي في سوريا: ريلز توعوية، محاكي هاتف تفاعلي لكشف الاحتيال، اختبار تمييز الشائعات، وفحص حماية الهاتف بـ 3 دقائق.",
+            "card": "aman",
+            "schema": "CollectionPage",
+            "priority": 0.9,
+            "changefreq": "weekly"
+        },
+        {
+            "path": "/aman/reels",
+            "title": "ريلز الأمان | أمان",
+            "description": "بطاقات توعوية سريعة في الأمان الرقمي لحماية حساباتك وهاتفك في سوريا: كشف الروابط المزيفة، تأمين واتساب، وحماية المحافظ الإلكترونية والخصوصية.",
+            "card": "aman-reels",
+            "parent": "/aman",
+            "parentLabel": "أمان",
+            "schema": "WebPage",
+            "priority": 0.8,
+            "changefreq": "weekly"
+        },
+        {
+            "path": "/aman/simulator",
+            "title": "يوم بلا احتيال — محاكي الأمان الرقمي | أمان",
+            "description": "محاكي تفاعلي يضعك في 8 مواقف احتيال واختراق واقعية في سوريا: افحص الرسائل والروابط، واختر التصرف الآمن لتجنّب الفخاخ وحماية بياناتك وأموالك.",
+            "card": "aman-simulator",
+            "parent": "/aman",
+            "parentLabel": "أمان",
+            "schema": "VideoGame",
+            "priority": 0.8,
+            "changefreq": "monthly"
+        },
+        {
+            "path": "/aman/fakenews",
             "title": "هل تميّزها؟ — اختبار الأخبار الكاذبة في سوريا",
             "description": "اختبار تفاعلي سريع من 12 ادّعاءً متداولاً في سوريا: اسحب يميناً للصحيح ويساراً للخطأ، واكتشف نتيجتك مقارنة بالآخرين.",
-            "card": "games-fakenews",
-            "parent": "/games",
+            "card": "aman-fakenews",
+            "parent": "/aman",
+            "parentLabel": "أمان",
             "schema": "Quiz",
             "priority": 0.8,
+            "changefreq": "monthly"
+        },
+        {
+            "path": "/aman/checklist",
+            "title": "فحص أمانك بـ 3 دقائق | أمان",
+            "description": "قائمة فحص عملية من 3 دقائق لتأمين هاتفك وحساباتك في سوريا: تحديثات ما بعد رفع العقوبات، قفل واتساب، حماية المحافظ المالية، وتحصين هواتف العائلة.",
+            "card": "aman-checklist",
+            "parent": "/aman",
+            "parentLabel": "أمان",
+            "schema": "WebPage",
+            "priority": 0.7,
             "changefreq": "monthly"
         },
         {

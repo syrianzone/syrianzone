@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AmanController;
 use App\Http\Controllers\AnswersController;
 use App\Http\Controllers\Api\CompassResultController;
 use App\Http\Controllers\Api\CompassShareController;
@@ -411,6 +412,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/stats', [FakeNewsTestController::class, 'stats'])->middleware('throttle:60,1,fakenews-stats')->name('api.v1.fakenews.stats');
         Route::post('/answer', [FakeNewsTestController::class, 'recordAnswer'])->middleware('throttle:120,1')->name('api.v1.fakenews.answer');
         Route::post('/result', [FakeNewsTestController::class, 'recordResult'])->middleware('throttle:30,1')->name('api.v1.fakenews.result');
+    });
+
+    Route::prefix('aman')->group(function () {
+        Route::get('/stats', [AmanController::class, 'stats'])->middleware('throttle:60,1,aman-stats')->name('api.v1.aman.stats');
+        Route::post('/answer', [AmanController::class, 'recordAnswer'])->middleware('throttle:120,1')->name('api.v1.aman.answer');
+        Route::post('/result', [AmanController::class, 'recordResult'])->middleware('throttle:30,1')->name('api.v1.aman.result');
     });
 
     // Wasfatna (وصفاتنا): public reads + authenticated contributor writes.

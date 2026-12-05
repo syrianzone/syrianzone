@@ -144,6 +144,10 @@ extension Route.State {
       }
     case "fakenews":
       self = .fakeNews(FakeNewsFeature.State())
+    case "aman":
+      // Only the moved fake-news quiz has a native screen; the rest of `/aman` opens on the website.
+      guard parts.count == 2, parts.dropFirst().first == "fakenews" else { return nil }
+      self = .fakeNews(FakeNewsFeature.State())
     case "priorities":
       // `?state=` is a plan someone shared from the web or the app.
       let state = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "state" }?.value
@@ -246,7 +250,7 @@ extension Route.State {
     case .contributors, .contributor: "/syrian-contributors"
     case .cvMovements: "/govtcvs/movements"
     case .atlas: "/atlas"
-    case .fakeNews: "/games/fakenews"
+    case .fakeNews: "/aman/fakenews"
     case .priorities(let state): state.data.shareURL(for: state.current).absoluteString
     case .justice: "/justice"
     case .currency: "/currency"

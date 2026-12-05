@@ -166,6 +166,28 @@ describe('fake news', function () {
     });
 });
 
+describe('aman', function () {
+    it('documents the counters, read and after each write', function () {
+        $answer = $this->postJson('/api/v1/aman/answer', ['item_id' => 'r01', 'outcome' => 'safe'])->assertOk();
+        expect($answer->json('data.items.r01'))->toBe(['safe' => 1, 'trapped' => 0])
+            ->and($answer->json())->not->toHaveKey('ok')
+            ->and($answer->json())->not->toHaveKey('stats');
+        assertMatchesContract($answer, 'POST', '/v1/aman/answer');
+
+        $result = $this->postJson('/api/v1/aman/result', ['score' => 6])->assertOk();
+        expect($result->json('data.simulator_scores.6'))->toBe(1)
+            ->and($result->json('data.average_score'))->toBe(6)
+            ->and($result->json())->not->toHaveKey('stats');
+        assertMatchesContract($result, 'POST', '/v1/aman/result');
+
+        $stats = $this->getJson('/api/v1/aman/stats')->assertOk();
+        expect($stats->json('data.total_runs'))->toBe(1)
+            ->and($stats->json())->not->toHaveKey('items')
+            ->and($stats->json())->not->toHaveKey('total_runs');
+        assertMatchesContract($stats, 'GET', '/v1/aman/stats');
+    });
+});
+
 describe('population atlas', function () {
     beforeEach(function () {
         PopulationDemographic::create([

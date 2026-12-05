@@ -1979,6 +1979,379 @@
                 }
             }
         },
+        "/v1/aman/stats": {
+            "get": {
+                "operationId": "v1.aman.stats",
+                "summary": "The Aman hub's anonymous counters",
+                "tags": [
+                    "Aman"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "items": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "safe": {
+                                                                "type": "integer"
+                                                            },
+                                                            "trapped": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "safe",
+                                                            "trapped"
+                                                        ]
+                                                    }
+                                                },
+                                                "simulator_scores": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "total_runs": {
+                                                    "type": "integer"
+                                                },
+                                                "average_score": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "items",
+                                                "simulator_scores",
+                                                "total_runs",
+                                                "average_score"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/aman/answer": {
+            "post": {
+                "operationId": "v1.aman.answer",
+                "summary": "Count one outcome for a reel or simulator scenario; answers with the refreshed counters",
+                "tags": [
+                    "Aman"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "item_id": {
+                                        "type": "string",
+                                        "enum": [
+                                            "r01",
+                                            "r02",
+                                            "r03",
+                                            "r04",
+                                            "r05",
+                                            "r06",
+                                            "r07",
+                                            "r08",
+                                            "r09",
+                                            "r10",
+                                            "r11",
+                                            "r12",
+                                            "r13",
+                                            "r14",
+                                            "r15",
+                                            "r16",
+                                            "r17",
+                                            "r18",
+                                            "r19",
+                                            "r20",
+                                            "sim01",
+                                            "sim02",
+                                            "sim03",
+                                            "sim04",
+                                            "sim05",
+                                            "sim06",
+                                            "sim07",
+                                            "sim08"
+                                        ]
+                                    },
+                                    "outcome": {
+                                        "type": "string",
+                                        "enum": [
+                                            "safe",
+                                            "trapped"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "item_id",
+                                    "outcome"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "items": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "safe": {
+                                                                "type": "integer"
+                                                            },
+                                                            "trapped": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "safe",
+                                                            "trapped"
+                                                        ]
+                                                    }
+                                                },
+                                                "simulator_scores": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "total_runs": {
+                                                    "type": "integer"
+                                                },
+                                                "average_score": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "items",
+                                                "simulator_scores",
+                                                "total_runs",
+                                                "average_score"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/aman/result": {
+            "post": {
+                "operationId": "v1.aman.result",
+                "summary": "Count one finished simulator run; answers with the refreshed counters",
+                "tags": [
+                    "Aman"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "score": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 8
+                                    }
+                                },
+                                "required": [
+                                    "score"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "items": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "safe": {
+                                                                "type": "integer"
+                                                            },
+                                                            "trapped": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "safe",
+                                                            "trapped"
+                                                        ]
+                                                    }
+                                                },
+                                                "simulator_scores": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "total_runs": {
+                                                    "type": "integer"
+                                                },
+                                                "average_score": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "items",
+                                                "simulator_scores",
+                                                "total_runs",
+                                                "average_score"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/v1/answers": {
             "get": {
                 "operationId": "v1.answers.index",

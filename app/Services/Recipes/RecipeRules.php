@@ -146,6 +146,18 @@ final class RecipeRules
     }
 
     /**
+     * Approving a recipe in moderation, optionally pinned to the reviewed timestamp.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function adminApprove(): array
+    {
+        return [
+            'expected_updated_at' => ['nullable', 'date'],
+        ];
+    }
+
+    /**
      * Rejecting a recipe in moderation.
      *
      * @return array<string, list<mixed>>
@@ -169,6 +181,9 @@ final class RecipeRules
             'ids.*' => ['integer', 'exists:recipes,id'],
             'action' => ['required', 'string', Rule::in(['approve', 'reject', 'unpublish', 'delete'])],
             'reason' => ['nullable', 'string', 'max:'.RejectionReason::MAX_LENGTH],
+            'expected_versions' => ['nullable', 'array', 'max:100'],
+            'expected_versions.*.id' => ['required_with:expected_versions', 'integer', 'min:1'],
+            'expected_versions.*.updated_at' => ['required_with:expected_versions', 'date'],
         ];
     }
 
@@ -327,6 +342,19 @@ final class RecipeRules
     {
         return [
             'recipe_id' => ['required', 'integer', 'min:1'],
+        ];
+    }
+
+    /**
+     * Approve a recipe by ID with optional reviewed timestamp (used by admin MCP tool).
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function adminApproveTool(): array
+    {
+        return [
+            'recipe_id' => ['required', 'integer', 'min:1'],
+            'expected_updated_at' => ['nullable', 'date'],
         ];
     }
 

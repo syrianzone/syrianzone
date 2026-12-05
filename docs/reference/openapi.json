@@ -38598,6 +38598,12 @@
                                             "boolean",
                                             "null"
                                         ]
+                                    },
+                                    "prune_out_of_range": {
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ]
                                     }
                                 }
                             }
@@ -63250,6 +63256,26 @@
                                             "null"
                                         ],
                                         "maxLength": 1000
+                                    },
+                                    "expected_versions": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            }
+                                        },
+                                        "maxItems": 100
                                     }
                                 },
                                 "required": [
@@ -63330,9 +63356,6 @@
                             }
                         }
                     },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    },
                     "429": {
                         "description": "Too many requests",
                         "content": {
@@ -63359,6 +63382,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -64178,6 +64204,17 @@
                             ],
                             "minimum": 1,
                             "maximum": 50
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ],
+                            "minimum": 1
                         }
                     }
                 ],
@@ -67486,6 +67523,12 @@
                                                 "is_anonymous": {
                                                     "type": "boolean"
                                                 },
+                                                "anonymous_author_id": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "author_name": {
                                                     "type": "string"
                                                 },
@@ -67677,6 +67720,7 @@
                                                 "needs_reapproval",
                                                 "rejection_reason",
                                                 "is_anonymous",
+                                                "anonymous_author_id",
                                                 "author_name",
                                                 "author_id",
                                                 "author_avatar_url",
@@ -67921,6 +67965,24 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "expected_updated_at": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "date-time"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "",
@@ -68003,6 +68065,12 @@
                                                 },
                                                 "is_anonymous": {
                                                     "type": "boolean"
+                                                },
+                                                "anonymous_author_id": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
                                                 },
                                                 "author_name": {
                                                     "type": "string"
@@ -68189,6 +68257,7 @@
                                                 "needs_reapproval",
                                                 "rejection_reason",
                                                 "is_anonymous",
+                                                "anonymous_author_id",
                                                 "author_name",
                                                 "author_id",
                                                 "author_avatar_url",
@@ -68248,33 +68317,6 @@
                             }
                         }
                     },
-                    "404": {
-                        "description": "Refused by a rule of the module",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
-                                        },
-                                        "code": {
-                                            "type": "string",
-                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
-                                            "enum": [
-                                                "not_found"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message",
-                                        "code"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "429": {
                         "description": "Too many requests",
                         "content": {
@@ -68301,6 +68343,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -68432,6 +68477,12 @@
                                                 "is_anonymous": {
                                                     "type": "boolean"
                                                 },
+                                                "anonymous_author_id": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "author_name": {
                                                     "type": "string"
                                                 },
@@ -68617,6 +68668,7 @@
                                                 "needs_reapproval",
                                                 "rejection_reason",
                                                 "is_anonymous",
+                                                "anonymous_author_id",
                                                 "author_name",
                                                 "author_id",
                                                 "author_avatar_url",
@@ -68816,6 +68868,12 @@
                                                 "is_anonymous": {
                                                     "type": "boolean"
                                                 },
+                                                "anonymous_author_id": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "author_name": {
                                                     "type": "string"
                                                 },
@@ -69001,6 +69059,7 @@
                                                 "needs_reapproval",
                                                 "rejection_reason",
                                                 "is_anonymous",
+                                                "anonymous_author_id",
                                                 "author_name",
                                                 "author_id",
                                                 "author_avatar_url",
@@ -70378,6 +70437,12 @@
                                                 "is_anonymous": {
                                                     "type": "boolean"
                                                 },
+                                                "anonymous_author_id": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "author_name": {
                                                     "type": "string"
                                                 },
@@ -70563,6 +70628,7 @@
                                                 "needs_reapproval",
                                                 "rejection_reason",
                                                 "is_anonymous",
+                                                "anonymous_author_id",
                                                 "author_name",
                                                 "author_id",
                                                 "author_avatar_url",
@@ -71263,6 +71329,12 @@
                                                         "is_anonymous": {
                                                             "type": "boolean"
                                                         },
+                                                        "anonymous_author_id": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
                                                         "author_name": {
                                                             "type": "string"
                                                         },
@@ -71448,6 +71520,7 @@
                                                         "needs_reapproval",
                                                         "rejection_reason",
                                                         "is_anonymous",
+                                                        "anonymous_author_id",
                                                         "author_name",
                                                         "author_id",
                                                         "author_avatar_url",
@@ -72712,6 +72785,12 @@
                                                 "is_anonymous": {
                                                     "type": "boolean"
                                                 },
+                                                "anonymous_author_id": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "author_name": {
                                                     "type": "string"
                                                 },
@@ -72897,6 +72976,7 @@
                                                 "needs_reapproval",
                                                 "rejection_reason",
                                                 "is_anonymous",
+                                                "anonymous_author_id",
                                                 "author_name",
                                                 "author_id",
                                                 "author_avatar_url",
@@ -73612,6 +73692,12 @@
                                                 "is_anonymous": {
                                                     "type": "boolean"
                                                 },
+                                                "anonymous_author_id": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "author_name": {
                                                     "type": "string"
                                                 },
@@ -73797,6 +73883,7 @@
                                                 "needs_reapproval",
                                                 "rejection_reason",
                                                 "is_anonymous",
+                                                "anonymous_author_id",
                                                 "author_name",
                                                 "author_id",
                                                 "author_avatar_url",
@@ -74114,6 +74201,12 @@
                                                 "is_anonymous": {
                                                     "type": "boolean"
                                                 },
+                                                "anonymous_author_id": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "author_name": {
                                                     "type": "string"
                                                 },
@@ -74299,6 +74392,7 @@
                                                 "needs_reapproval",
                                                 "rejection_reason",
                                                 "is_anonymous",
+                                                "anonymous_author_id",
                                                 "author_name",
                                                 "author_id",
                                                 "author_avatar_url",
@@ -87550,7 +87644,7 @@
                 "type": "apiKey",
                 "description": "The web app's signed-in browser session (with its XSRF-TOKEN cookie echoed as `X-XSRF-TOKEN`). Routes that accept only this refuse every Bearer token.",
                 "in": "cookie",
-                "name": "syrianzone_session"
+                "name": "syrian_zone_session"
             }
         },
         "schemas": {

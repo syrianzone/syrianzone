@@ -95,6 +95,7 @@ final class RecipeBulkImportService
             }
 
             $name = isset($row['name']) && is_string($row['name']) ? trim($row['name']) : '';
+            $storedImage = null;
 
             try {
                 if ($name === '') {
@@ -171,6 +172,9 @@ final class RecipeBulkImportService
 
                 $success++;
             } catch (\Throwable $e) {
+                if ($storedImage !== null) {
+                    $this->imageService->delete($storedImage['image_path'], $storedImage['image_thumb_path']);
+                }
                 $failed++;
                 $errors[] = [
                     'index' => $index,

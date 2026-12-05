@@ -102,6 +102,22 @@ describe('recipesApi endpoints and serialization', () => {
     expect(url).toBe('/api/v1/recipes/11');
     expect(sentBody).toBeInstanceOf(FormData);
     expect((sentBody as FormData).get('_method')).toBe('PUT');
+
+    // Empty arrays during multipart upload serialize explicit '[]' markers so clears persist.
+    const clearForm = buildRecipeFormData({
+      name: 'وصفة بدون وسوم',
+      difficulty: 'سهلة',
+      steps: [{ name: null, items: ['خطوة'] }],
+      ingredients: [],
+      tag_ids: [],
+      time_needed: [],
+      anonymous_author_id: null,
+      image: new File(['img'], 'dish.jpg', { type: 'image/jpeg' }),
+    });
+    expect(clearForm.get('tag_ids')).toBe('[]');
+    expect(clearForm.get('ingredients')).toBe('[]');
+    expect(clearForm.get('time_needed')).toBe('[]');
+    expect(clearForm.get('anonymous_author_id')).toBe('');
   });
 
   it('routes list, meal-plan, report, and admin calls to the expected endpoints', async () => {

@@ -49,6 +49,7 @@ final class MealPlanRules
             'start_date' => ['sometimes', 'required', 'date'],
             'end_date' => ['sometimes', 'required', 'date', 'after_or_equal:start_date'],
             'is_public' => ['sometimes', 'nullable', 'boolean'],
+            'prune_out_of_range' => ['sometimes', 'nullable', 'boolean'],
         ];
     }
 

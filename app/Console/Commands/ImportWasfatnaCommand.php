@@ -772,8 +772,14 @@ class ImportWasfatnaCommand extends Command
                 continue;
             }
 
-            $existing = Recipe::where('legacy_id', $legacyId)->first()
-                ?? Recipe::where('slug', $slug)->first();
+            $existing = Recipe::where('legacy_id', $legacyId)->first();
+
+            if ($existing === null && Recipe::where('slug', $slug)->exists()) {
+                $this->warn("Skipped legacy recipe #{$legacyId}: slug '{$slug}' already belongs to an unrelated recipe.");
+                $this->summary['recipes']['skipped']++;
+
+                continue;
+            }
 
             if ($dryRun) {
                 $map[$legacyId] = $existing ? (int) $existing->id : -$legacyId;
@@ -1241,13 +1247,23 @@ class ImportWasfatnaCommand extends Command
                 continue;
             }
 
-            $existing = $dryRun
-                ? null
-                : (MealPlan::where('legacy_id', $legacyId)->first()
-                    ?? MealPlan::where('slug', $slug)->first());
+            $existing = MealPlan::where('legacy_id', $legacyId)->first();
+            $shareToken = isset($row->share_token) && is_string($row->share_token) && trim($row->share_token) !== ''
+                ? trim($row->share_token)
+                : null;
+
+            if ($existing === null && (
+                MealPlan::where('slug', $slug)->exists()
+                || ($shareToken !== null && MealPlan::where('share_token', $shareToken)->exists())
+            )) {
+                $this->warn("Skipped legacy meal plan #{$legacyId}: slug '{$slug}' or share token already belongs to an unrelated meal plan.");
+                $this->summary['meal_plans']['skipped']++;
+
+                continue;
+            }
 
             if ($dryRun) {
-                $map[$legacyId] = -$legacyId;
+                $map[$legacyId] = $existing ? (int) $existing->id : -$legacyId;
                 $this->summary['meal_plans']['imported']++;
 
                 continue;
@@ -1264,7 +1280,7 @@ class ImportWasfatnaCommand extends Command
                     ? ($presetMap[(int) $row->preset_id] ?? null)
                     : null,
                 'is_public' => (bool) ($row->is_public ?? false),
-                'share_token' => $row->share_token ?? null,
+                'share_token' => $shareToken,
                 'legacy_id' => $legacyId,
             ];
 

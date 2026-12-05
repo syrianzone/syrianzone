@@ -143,7 +143,9 @@ final class RecipeReportService
      */
     public function findForAdmin(Actor $actor, int $reportId): RecipeReport
     {
-        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+        if (! $actor->can(RecipePolicy::REVIEW) && ! $actor->can(RecipePolicy::APPROVE)) {
+            $this->policy->authorize($actor, RecipePolicy::REVIEW);
+        }
 
         $report = RecipeReport::query()->with(['user', 'recipe', 'recipeList'])->find($reportId);
         if ($report === null) {

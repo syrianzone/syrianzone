@@ -122,7 +122,9 @@ export default function RecipeForm({
     initialStepGroups(initialRecipe),
   );
   const [isAnonymous, setIsAnonymous] = useState(initialRecipe?.is_anonymous ?? false);
-  const [anonymousAuthorId, setAnonymousAuthorId] = useState<string>(NONE_OPTION);
+  const [anonymousAuthorId, setAnonymousAuthorId] = useState<string>(
+    initialRecipe?.anonymous_author_id ? String(initialRecipe.anonymous_author_id) : NONE_OPTION,
+  );
   const [changeSummary, setChangeSummary] = useState('');
 
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -276,8 +278,9 @@ export default function RecipeForm({
         : {}),
     };
 
-    if (canManageAnon && anonymousAuthorId !== NONE_OPTION) {
-      payload.anonymous_author_id = Number(anonymousAuthorId);
+    if (canManageAnon) {
+      payload.anonymous_author_id =
+        anonymousAuthorId !== NONE_OPTION ? Number(anonymousAuthorId) : null;
     }
 
     return payload;

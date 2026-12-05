@@ -18942,6 +18942,7 @@ export interface operations {
                     /** Format: date-time */
                     end_date?: string;
                     is_public?: boolean | null;
+                    prune_out_of_range?: boolean | null;
                 };
             };
         };
@@ -28449,6 +28450,11 @@ export interface operations {
                     /** @enum {string} */
                     action: "approve" | "reject" | "unpublish" | "delete";
                     reason?: string | null;
+                    expected_versions?: {
+                        id?: number;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[] | null;
                 };
             };
         };
@@ -28824,6 +28830,7 @@ export interface operations {
                 status?: "all" | "draft" | "review" | "approved" | "rejected" | null;
                 q?: string | null;
                 per_page?: number | null;
+                page?: number | null;
             };
             header?: never;
             path?: never;
@@ -30368,6 +30375,7 @@ export interface operations {
                             needs_reapproval: boolean;
                             rejection_reason: string | null;
                             is_anonymous: boolean;
+                            anonymous_author_id: number | null;
                             author_name: string;
                             author_id: number | null;
                             author_avatar_url: string | null;
@@ -30533,7 +30541,14 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    expected_updated_at?: string | null;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -30559,6 +30574,7 @@ export interface operations {
                             needs_reapproval: boolean;
                             rejection_reason: string | null;
                             is_anonymous: boolean;
+                            anonymous_author_id: number | null;
                             author_name: string;
                             author_id: number | null;
                             author_avatar_url: string | null;
@@ -30617,23 +30633,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused by a rule of the module */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
-                        message: string;
-                        /**
-                         * @description The kind of error, by status. Switch on this, not on `message`.
-                         * @enum {string}
-                         */
-                        code: "not_found";
-                    };
-                };
-            };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -30694,6 +30694,7 @@ export interface operations {
                             needs_reapproval: boolean;
                             rejection_reason: string | null;
                             is_anonymous: boolean;
+                            anonymous_author_id: number | null;
                             author_name: string;
                             author_id: number | null;
                             author_avatar_url: string | null;
@@ -30807,6 +30808,7 @@ export interface operations {
                             needs_reapproval: boolean;
                             rejection_reason: string | null;
                             is_anonymous: boolean;
+                            anonymous_author_id: number | null;
                             author_name: string;
                             author_id: number | null;
                             author_avatar_url: string | null;
@@ -31294,6 +31296,7 @@ export interface operations {
                             needs_reapproval: boolean;
                             rejection_reason: string | null;
                             is_anonymous: boolean;
+                            anonymous_author_id: number | null;
                             author_name: string;
                             author_id: number | null;
                             author_avatar_url: string | null;
@@ -31620,6 +31623,7 @@ export interface operations {
                                 needs_reapproval: boolean;
                                 rejection_reason: string | null;
                                 is_anonymous: boolean;
+                                anonymous_author_id: number | null;
                                 author_name: string;
                                 author_id: number | null;
                                 author_avatar_url: string | null;
@@ -31994,6 +31998,7 @@ export interface operations {
                             needs_reapproval: boolean;
                             rejection_reason: string | null;
                             is_anonymous: boolean;
+                            anonymous_author_id: number | null;
                             author_name: string;
                             author_id: number | null;
                             author_avatar_url: string | null;
@@ -32237,6 +32242,7 @@ export interface operations {
                             needs_reapproval: boolean;
                             rejection_reason: string | null;
                             is_anonymous: boolean;
+                            anonymous_author_id: number | null;
                             author_name: string;
                             author_id: number | null;
                             author_avatar_url: string | null;
@@ -32416,6 +32422,7 @@ export interface operations {
                             needs_reapproval: boolean;
                             rejection_reason: string | null;
                             is_anonymous: boolean;
+                            anonymous_author_id: number | null;
                             author_name: string;
                             author_id: number | null;
                             author_avatar_url: string | null;

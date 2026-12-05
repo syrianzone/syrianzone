@@ -182,6 +182,7 @@ class RecipeApiController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        $this->normalizeMultipartEmptyArrays($request);
         $validated = $request->validate(RecipeRules::store(), RecipeRules::messages());
         $recipe = $this->recipes->create(
             Actor::fromRequest($request),
@@ -196,6 +197,7 @@ class RecipeApiController extends Controller
 
     public function update(Request $request, Recipe $recipe): JsonResponse
     {
+        $this->normalizeMultipartEmptyArrays($request);
         $validated = $request->validate(RecipeRules::update(), RecipeRules::messages());
         $updated = $this->recipes->update(
             Actor::fromRequest($request),
@@ -207,6 +209,25 @@ class RecipeApiController extends Controller
         return Envelope::make($this->presenter->detail($updated), meta: [
             'message' => 'تم تحديث الوصفة بنجاح.',
         ]);
+    }
+
+    /**
+     * Multipart FormData cannot encode an empty array natively; the web client
+     * sends literal `'[]'` to signal an explicit clear on optional array fields.
+     */
+    private function normalizeMultipartEmptyArrays(Request $request): void
+    {
+        $decoded = [];
+        foreach (['time_needed', 'steps', 'ingredients', 'tag_ids'] as $field) {
+            $value = $request->input($field);
+            if (is_string($value) && trim($value) === '[]') {
+                $decoded[$field] = [];
+            }
+        }
+
+        if ($decoded !== []) {
+            $request->merge($decoded);
+        }
     }
 
     public function unpublish(Request $request, Recipe $recipe): JsonResponse

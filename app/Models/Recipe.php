@@ -140,8 +140,8 @@ class Recipe extends Model
 
     public function authorName(): string
     {
-        if ($this->is_anonymous && $this->anonymousAuthor) {
-            return $this->anonymousAuthor->name;
+        if ($this->is_anonymous) {
+            return $this->anonymousAuthor?->name ?? 'مجهول';
         }
 
         if ($this->user) {

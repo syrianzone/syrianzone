@@ -47,6 +47,11 @@ class ListRecipeListsAdminTool extends RecipesTool
                 ->min(1)
                 ->max(50)
                 ->default(20),
+
+            'page' => $schema->integer()
+                ->description('Page number (1-indexed, default 1).')
+                ->min(1)
+                ->default(1),
         ];
     }
 

@@ -102,6 +102,7 @@ export interface RecipeSummary {
 }
 
 export interface RecipeDetail extends RecipeSummary {
+  anonymous_author_id: number | null;
   ingredient_groups: RecipeIngredientGroup[];
   step_groups: RecipeStepGroup[];
 }

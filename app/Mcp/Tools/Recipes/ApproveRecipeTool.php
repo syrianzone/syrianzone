@@ -37,12 +37,15 @@ class ApproveRecipeTool extends RecipesTool
                 ->description('Id of the recipe to approve and publish.')
                 ->min(1)
                 ->required(),
+
+            'expected_updated_at' => $schema->string()
+                ->description('Optional ISO-8601 updated_at timestamp of the version reviewed; returns 409 conflict if the recipe was edited more recently.'),
         ];
     }
 
     protected function inputRules(Request $request): array
     {
-        return RecipeRules::recipeRef();
+        return RecipeRules::adminApproveTool();
     }
 
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
@@ -53,6 +56,7 @@ class ApproveRecipeTool extends RecipesTool
             $recipe = app(RecipeAdminService::class)->approveById(
                 Actor::fromAgent($context),
                 (int) $validated['recipe_id'],
+                isset($validated['expected_updated_at']) ? (string) $validated['expected_updated_at'] : null,
             );
 
             return Response::structured([

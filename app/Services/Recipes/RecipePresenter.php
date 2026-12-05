@@ -199,6 +199,7 @@ final class RecipePresenter
      *     needs_reapproval: bool,
      *     rejection_reason: string|null,
      *     is_anonymous: bool,
+     *     anonymous_author_id: int|null,
      *     author_name: string,
      *     author_id: int|null,
      *     author_avatar_url: string|null,
@@ -214,6 +215,7 @@ final class RecipePresenter
     public function detail(Recipe $recipe): array
     {
         return array_merge($this->summary($recipe), [
+            'anonymous_author_id' => $recipe->anonymous_author_id !== null ? (int) $recipe->anonymous_author_id : null,
             'ingredient_groups' => $this->groupIngredients($recipe),
             'step_groups' => RecipeNormalizer::steps($recipe->steps),
         ]);

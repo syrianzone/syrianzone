@@ -761,7 +761,7 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.recipes.index');
 
             Route::post('/bulk', [RecipeAdminApiController::class, 'bulk'])
-                ->middleware('recipes_admin:recipes.approve')
+                ->middleware('recipes_admin:recipes.approve,recipes.delete')
                 ->name('api.v1.admin.recipes.bulk');
             Route::post('/bulk-import', [RecipeAiAdminController::class, 'bulkImport'])
                 ->middleware('recipes_admin:recipes.import')
@@ -771,7 +771,7 @@ Route::prefix('v1/admin')
                 ->middleware('recipes_admin:recipes.review')
                 ->name('api.v1.admin.recipes.reports.index');
             Route::post('/reports/bulk', [RecipeAdminApiController::class, 'reportsBulk'])
-                ->middleware('recipes_admin:recipes.approve')
+                ->middleware('recipes_admin:recipes.approve,recipes.delete')
                 ->name('api.v1.admin.recipes.reports.bulk');
             Route::put('/reports/{report}', [RecipeAdminApiController::class, 'reportsUpdate'])
                 ->whereNumber('report')
@@ -786,7 +786,7 @@ Route::prefix('v1/admin')
                 ->middleware('recipes_admin:recipes.review')
                 ->name('api.v1.admin.recipes.lists.index');
             Route::post('/lists/bulk', [RecipeAdminApiController::class, 'listsBulk'])
-                ->middleware('recipes_admin:recipes.approve')
+                ->middleware('recipes_admin:recipes.approve,recipes.delete')
                 ->name('api.v1.admin.recipes.lists.bulk');
             Route::post('/lists/{recipeList}/approve', [RecipeAdminApiController::class, 'listsApprove'])
                 ->whereNumber('recipeList')

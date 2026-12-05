@@ -16,9 +16,10 @@ import {
 import FieldError, { fieldA11y } from '@/Components/ui/field-error';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
+import { Switch } from '@/Components/ui/switch';
 import { Textarea } from '@/Components/ui/textarea';
 import { recipesApi } from '@/Domain/recipes/api';
-import { PRESET_TYPE_LABELS } from '@/Domain/recipes/formatters';
+import { PRESET_TYPE_LABELS, toWesternDigits } from '@/Domain/recipes/formatters';
 import type {
   MealPlan,
   MealPlanEntry,
@@ -63,6 +64,7 @@ export default function MealPlansShow({
   const [editDescription, setEditDescription] = useState(plan.description ?? '');
   const [editStart, setEditStart] = useState(plan.start_date.slice(0, 10));
   const [editEnd, setEditEnd] = useState(plan.end_date.slice(0, 10));
+  const [pruneOutOfRange, setPruneOutOfRange] = useState(false);
   const [editErrors, setEditErrors] = useState<Record<string, string>>({});
   const [savingEdit, setSavingEdit] = useState(false);
 
@@ -73,11 +75,17 @@ export default function MealPlansShow({
 
   const formId = useId();
 
+  const outOfRangeCount = localEntries.filter((entry) => {
+    const d = entry.date.slice(0, 10);
+    return (editStart && d < editStart) || (editEnd && d > editEnd);
+  }).length;
+
   const openEditDialog = () => {
     setEditName(localPlan.name);
     setEditDescription(localPlan.description ?? '');
     setEditStart(localPlan.start_date.slice(0, 10));
     setEditEnd(localPlan.end_date.slice(0, 10));
+    setPruneOutOfRange(false);
     setEditErrors({});
     setEditOpen(true);
   };
@@ -97,8 +105,17 @@ export default function MealPlansShow({
         description: editDescription.trim() || null,
         start_date: editStart,
         end_date: editEnd,
+        prune_out_of_range: pruneOutOfRange,
       });
       setLocalPlan(updated);
+      if (pruneOutOfRange) {
+        setLocalEntries((prev) =>
+          prev.filter((entry) => {
+            const d = entry.date.slice(0, 10);
+            return d >= editStart && d <= editEnd;
+          }),
+        );
+      }
       setEditOpen(false);
       notify.success('تم تحديث بيانات الخطة.');
     } catch (err) {
@@ -109,6 +126,23 @@ export default function MealPlansShow({
       notify.error(apiErrorMessage(err, 'تعذّر تحديث الخطة.'));
     } finally {
       setSavingEdit(false);
+    }
+  };
+
+  const handleRandomFilled = async (addedEntries: MealPlanEntry[]) => {
+    try {
+      const fresh = await recipesApi.getMealPlan(localPlan.id);
+      setLocalPlan(fresh.plan);
+      setLocalEntries(fresh.entries);
+    } catch {
+      // Fallback: merge newly added entries without erasing kept ones.
+      setLocalEntries((prev) => {
+        const byId = new Map<number, MealPlanEntry>(prev.map((entry) => [entry.id, entry]));
+        for (const entry of addedEntries) {
+          byId.set(entry.id, entry);
+        }
+        return Array.from(byId.values());
+      });
     }
   };
 
@@ -289,7 +323,7 @@ export default function MealPlansShow({
         mealTypes={mealTypes}
         open={randomOpen}
         onOpenChange={setRandomOpen}
-        onFilled={(updatedEntries) => setLocalEntries(updatedEntries)}
+        onFilled={(addedEntries) => void handleRandomFilled(addedEntries)}
       />
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
@@ -355,6 +389,30 @@ export default function MealPlansShow({
                 <FieldError id={`${formId}-end-error`} message={editErrors.end_date} />
               </div>
             </div>
+
+            {outOfRangeCount > 0 && (
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-warning/40 bg-warning/10 p-3">
+                <div className="space-y-0.5">
+                  <Label htmlFor={`${formId}-prune`} className="text-sm font-medium text-foreground">
+                    {outOfRangeCount === 1
+                      ? 'حذف وجبة واحدة خارج النطاق الجديد'
+                      : outOfRangeCount === 2
+                        ? 'حذف وجبتين خارج النطاق الجديد'
+                        : outOfRangeCount <= 10
+                          ? `حذف ${toWesternDigits(outOfRangeCount)} وجبات خارج النطاق الجديد`
+                          : `حذف ${toWesternDigits(outOfRangeCount)} وجبة خارج النطاق الجديد`}
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    توجد وجبات مسجّلة في أيام خارج النطاق الجديد. فعّل هذا الخيار لحذفها عند الحفظ.
+                  </p>
+                </div>
+                <Switch
+                  id={`${formId}-prune`}
+                  checked={pruneOutOfRange}
+                  onCheckedChange={setPruneOutOfRange}
+                />
+              </div>
+            )}
 
             <DialogFooter className="gap-2 sm:justify-start">
               <Button type="submit" disabled={savingEdit} className="gap-2">

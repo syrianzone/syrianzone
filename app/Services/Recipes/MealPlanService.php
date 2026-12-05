@@ -93,11 +93,14 @@ final class MealPlanService
     {
         $this->planPolicy->authorizeOwner($actor, $plan);
 
-        return $plan->load(['user', 'preset', 'entries.recipe'])
-            ->loadCount([
-                'entries',
-                'entries as done_entries_count' => fn (Builder $query) => $query->where('is_done', true),
-            ]);
+        return $plan->load([
+            'user',
+            'preset',
+            'entries.recipe' => fn ($query) => $this->recipePolicy->constrainViewableRecipes($query, $actor),
+        ])->loadCount([
+            'entries',
+            'entries as done_entries_count' => fn (Builder $query) => $query->where('is_done', true),
+        ]);
     }
 
     public function findSharedByToken(string $token): ?MealPlan
@@ -185,7 +188,7 @@ final class MealPlanService
      * @param  array<string, mixed>  $data
      *
      * @throws ActionNotAllowed<403>
-     * @throws RecipeActionException
+     * @throws RecipeActionException<409|422>
      */
     public function update(Actor $actor, MealPlan $plan, array $data): MealPlan
     {
@@ -218,9 +221,36 @@ final class MealPlanService
             $updates['is_public'] = (bool) $data['is_public'];
         }
 
-        if ($updates !== []) {
-            $plan->update($updates);
-        }
+        $rangeChanged = $start->toDateString() !== $plan->start_date->toDateString()
+            || $end->toDateString() !== $plan->end_date->toDateString();
+        $pruneOutOfRange = ! empty($data['prune_out_of_range']);
+
+        DB::transaction(function () use ($plan, $updates, $rangeChanged, $pruneOutOfRange, $start, $end): void {
+            if ($rangeChanged) {
+                $outOfRangeQuery = MealPlanEntry::query()
+                    ->where('meal_plan_id', $plan->id)
+                    ->where(function (Builder $query) use ($start, $end): void {
+                        $query->whereDate('date', '<', $start->toDateString())
+                            ->orWhereDate('date', '>', $end->toDateString());
+                    });
+
+                $outOfRangeCount = (clone $outOfRangeQuery)->count();
+                if ($outOfRangeCount > 0) {
+                    if (! $pruneOutOfRange) {
+                        throw RecipeActionException::conflict(sprintf(
+                            'توجد %d وجبات محفوظة خارج النطاق الزمني الجديد. احذفها أو انقلها أولاً، أو فعّل خيار حذف الوجبات خارج النطاق.',
+                            $outOfRangeCount,
+                        ));
+                    }
+
+                    $outOfRangeQuery->delete();
+                }
+            }
+
+            if ($updates !== []) {
+                $plan->update($updates);
+            }
+        });
 
         return ($plan->fresh(['user', 'preset']) ?? $plan)->loadCount([
             'entries',
@@ -379,7 +409,9 @@ final class MealPlanService
             $entry->update($updates);
         }
 
-        return $entry->fresh('recipe') ?? $entry;
+        return $entry->fresh([
+            'recipe' => fn ($query) => $this->recipePolicy->constrainViewableRecipes($query, $actor),
+        ]) ?? $entry;
     }
 
     /**
@@ -393,7 +425,9 @@ final class MealPlanService
 
         $entry->update(['is_done' => ! $entry->is_done]);
 
-        return $entry->fresh('recipe') ?? $entry;
+        return $entry->fresh([
+            'recipe' => fn ($query) => $this->recipePolicy->constrainViewableRecipes($query, $actor),
+        ]) ?? $entry;
     }
 
     /**

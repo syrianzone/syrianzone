@@ -62,6 +62,7 @@ final class RecipeListRules
             'status' => ['nullable', 'string', Rule::in(['all', ...RecipeList::STATUSES])],
             'q' => ['nullable', 'string', 'max:120'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'page' => ['nullable', 'integer', 'min:1'],
         ];
     }
 

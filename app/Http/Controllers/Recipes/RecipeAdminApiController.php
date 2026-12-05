@@ -65,7 +65,12 @@ class RecipeAdminApiController extends Controller
 
     public function approve(Request $request, int $recipe): JsonResponse
     {
-        $updated = $this->admin->approveById(Actor::fromRequest($request), $recipe);
+        $validated = $request->validate(RecipeRules::adminApprove(), RecipeRules::messages());
+        $updated = $this->admin->approveById(
+            Actor::fromRequest($request),
+            $recipe,
+            isset($validated['expected_updated_at']) ? (string) $validated['expected_updated_at'] : null,
+        );
 
         return $this->done('تمت الموافقة على الوصفة ونشرها.', $this->presenter->detail($updated));
     }
@@ -100,6 +105,7 @@ class RecipeAdminApiController extends Controller
             $validated['ids'],
             (string) $validated['action'],
             $validated['reason'] ?? null,
+            $validated['expected_versions'] ?? [],
         );
 
         return $this->done('تم تنفيذ الإجراء الجماعي بنجاح.', $result);

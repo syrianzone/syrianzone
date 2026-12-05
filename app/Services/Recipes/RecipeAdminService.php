@@ -12,6 +12,7 @@ use App\Models\RecipeReport;
 use App\Models\RecipeTag;
 use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -142,13 +143,13 @@ final class RecipeAdminService
 
     /**
      * @throws ActionNotAllowed<403>
-     * @throws RecipeActionException<404>
+     * @throws RecipeActionException<404|409>
      */
-    public function approveById(Actor $actor, int $recipeId): Recipe
+    public function approveById(Actor $actor, int $recipeId, ?string $expectedUpdatedAt = null): Recipe
     {
         $this->policy->authorize($actor, RecipePolicy::APPROVE);
 
-        return $this->approve($actor, $this->findRecipeOrFail($recipeId));
+        return $this->approve($actor, $this->findRecipeOrFail($recipeId), $expectedUpdatedAt);
     }
 
     /**
@@ -187,26 +188,42 @@ final class RecipeAdminService
     }
 
     /**
-     * Approve and publish a recipe.
+     * Approve and publish a recipe. When `$expectedUpdatedAt` is supplied, the
+     * approval is rejected with 409 Conflict if a newer edit landed since the
+     * moderator opened the recipe.
      *
      * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<404|409>
      */
-    public function approve(Actor $actor, Recipe $recipe): Recipe
+    public function approve(Actor $actor, Recipe $recipe, ?string $expectedUpdatedAt = null): Recipe
     {
         $this->policy->authorize($actor, RecipePolicy::APPROVE);
 
-        $recipe->update([
-            'status' => Recipe::STATUS_APPROVED,
-            'needs_reapproval' => false,
-            'rejection_reason' => null,
-            'approved_by' => $actor->id(),
-            'approved_at' => now(),
-        ]);
+        $updated = DB::transaction(function () use ($actor, $recipe, $expectedUpdatedAt): Recipe {
+            $locked = Recipe::query()->whereKey($recipe->id)->lockForUpdate()->first();
+            if ($locked === null) {
+                throw RecipeActionException::notFound('الوصفة المطلوبة غير موجودة.');
+            }
+
+            if ($expectedUpdatedAt !== null) {
+                $this->assertExpectedVersion($locked, $expectedUpdatedAt);
+            }
+
+            $locked->update([
+                'status' => Recipe::STATUS_APPROVED,
+                'needs_reapproval' => false,
+                'rejection_reason' => null,
+                'approved_by' => $actor->id(),
+                'approved_at' => now(),
+            ]);
+
+            return $locked;
+        });
 
         RecipeMarkdownService::forgetCache();
         RecipeOfTheDay::forgetForDay();
 
-        return $recipe->fresh(['city', 'tags', 'user', 'anonymousAuthor', 'ingredients']) ?? $recipe;
+        return $updated->fresh(['city', 'tags', 'user', 'anonymousAuthor', 'ingredients']) ?? $updated;
     }
 
     /**
@@ -279,13 +296,19 @@ final class RecipeAdminService
      * Apply a moderation or deletion action across multiple recipe IDs.
      *
      * @param  array<int, int|string>  $ids
+     * @param  list<array{id: int|string, updated_at: string}>  $expectedVersions
      * @return array{affected: int, action: string}
      *
      * @throws ActionNotAllowed<403>
-     * @throws RecipeActionException<422>
+     * @throws RecipeActionException<409|422>
      */
-    public function bulkAction(Actor $actor, array $ids, string $action, ?string $reason = null): array
-    {
+    public function bulkAction(
+        Actor $actor,
+        array $ids,
+        string $action,
+        ?string $reason = null,
+        array $expectedVersions = [],
+    ): array {
         if ($action === 'delete') {
             $this->policy->authorize($actor, RecipePolicy::DELETE);
         } elseif (in_array($action, ['approve', 'reject', 'unpublish'], true)) {
@@ -299,10 +322,28 @@ final class RecipeAdminService
         if ($action === 'reject' && $trimmedReason === '') {
             throw RecipeActionException::invalidInput('يرجى كتابة سبب الرفض.');
         }
+
+        $versionMap = [];
+        foreach ($expectedVersions as $entry) {
+            if (isset($entry['id'], $entry['updated_at']) && is_numeric($entry['id']) && is_string($entry['updated_at'])) {
+                $versionMap[(int) $entry['id']] = $entry['updated_at'];
+            }
+        }
+
         $imagesToDelete = [];
 
-        $affected = DB::transaction(function () use ($actor, $cleanIds, $action, $trimmedReason, &$imagesToDelete): int {
-            $recipes = Recipe::query()->whereIn('id', $cleanIds)->get();
+        $affected = DB::transaction(function () use ($actor, $cleanIds, $action, $trimmedReason, $versionMap, &$imagesToDelete): int {
+            $recipes = Recipe::query()->whereIn('id', $cleanIds)->lockForUpdate()->get();
+
+            if ($action === 'approve' && $versionMap !== []) {
+                foreach ($recipes as $recipe) {
+                    $expected = $versionMap[(int) $recipe->id] ?? null;
+                    if ($expected !== null) {
+                        $this->assertExpectedVersion($recipe, $expected);
+                    }
+                }
+            }
+
             $count = 0;
 
             foreach ($recipes as $recipe) {
@@ -345,6 +386,29 @@ final class RecipeAdminService
             'affected' => $affected,
             'action' => $action,
         ];
+    }
+
+    /**
+     * @throws RecipeActionException<409>
+     */
+    private function assertExpectedVersion(Recipe $recipe, string $expectedUpdatedAt): void
+    {
+        try {
+            $expected = CarbonImmutable::parse($expectedUpdatedAt)->utc()->getTimestamp();
+        } catch (\Throwable) {
+            throw RecipeActionException::conflict('طابع التحديث المرسل للموافقة غير صالح. يرجى إعادة تحميل الصفحة.');
+        }
+
+        $actual = $recipe->updated_at?->toImmutable()->utc()->getTimestamp();
+
+        if ($actual === null || $actual !== $expected) {
+            throw RecipeActionException::conflict(
+                sprintf(
+                    'تم تعديل الوصفة «%s» بعد فتحها للمراجعة. يرجى تحديث القائمة ومراجعة التعديل الأحدث قبل الموافقة.',
+                    $recipe->name,
+                ),
+            );
+        }
     }
 
     /**

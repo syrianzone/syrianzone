@@ -63,8 +63,15 @@ final class RecipeListService
 
         return RecipeList::query()
             ->where('user_id', $actor->user->id)
-            ->withCount('recipes')
-            ->with(['recipes' => fn ($query) => $query->select('recipes.id')])
+            ->withCount([
+                'recipes' => fn (Builder $query) => $this->recipePolicy->constrainViewableRecipes($query, $actor),
+            ])
+            ->with([
+                'recipes' => function ($query) use ($actor): void {
+                    $this->recipePolicy->constrainViewableRecipes($query, $actor);
+                    $query->select('recipes.id');
+                },
+            ])
             ->orderByDesc('is_default')
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
@@ -107,19 +114,15 @@ final class RecipeListService
             throw RecipeActionException::notFound('قائمة الوصفات غير موجودة.');
         }
 
-        $includeAllRecipes = $actor !== null
-            && ($this->listPolicy->owns($actor, $list) || $actor->can(RecipePolicy::REVIEW));
-
         $list->load([
             'user',
-            'recipes' => function ($query) use ($includeAllRecipes): void {
-                if (! $includeAllRecipes) {
-                    $query->where('status', Recipe::STATUS_APPROVED);
-                }
-
+            'recipes' => function ($query) use ($actor): void {
+                $this->recipePolicy->constrainViewableRecipes($query, $actor);
                 $query->with(['city', 'tags', 'user', 'anonymousAuthor']);
             },
         ]);
+
+        $list->setAttribute('recipes_count', $list->recipes->count());
 
         return $list;
     }
@@ -300,20 +303,23 @@ final class RecipeListService
             });
         }
 
-        $perPage = isset($filters['per_page']) ? (int) $filters['per_page'] : 20;
+        $perPage = max(1, min(50, isset($filters['per_page']) ? (int) $filters['per_page'] : 20));
+        $page = max(1, isset($filters['page']) ? (int) $filters['page'] : 1);
 
-        return $query->paginate(max(1, min(50, $perPage)));
+        return $query->paginate($perPage, ['*'], 'page', $page);
     }
 
     /**
-     * Fetch a single list for staff moderation.
+     * Fetch a single list for staff review or moderation.
      *
      * @throws ActionNotAllowed<403>
      * @throws RecipeActionException<404>
      */
     public function findForAdmin(Actor $actor, int $listId): RecipeList
     {
-        $this->recipePolicy->authorize($actor, RecipePolicy::REVIEW);
+        if (! $actor->can(RecipePolicy::REVIEW) && ! $actor->can(RecipePolicy::APPROVE)) {
+            $this->recipePolicy->authorize($actor, RecipePolicy::REVIEW);
+        }
 
         $list = RecipeList::query()->with('user')->withCount('recipes')->find($listId);
         if ($list === null) {

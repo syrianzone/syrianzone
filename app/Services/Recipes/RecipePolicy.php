@@ -6,6 +6,8 @@ use App\Exceptions\ActionNotAllowed;
 use App\Models\Recipe;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
  * Capability rules for the recipes module, plus owner-level write rights for
@@ -86,5 +88,35 @@ final class RecipePolicy
         }
 
         return $this->owns($actor, $recipe) || $actor->can(self::REVIEW);
+    }
+
+    /**
+     * Restrict a recipe query or relation so it yields only recipes `$actor`
+     * is allowed to view under `canView()`.
+     *
+     * @param  Builder<Recipe>|Relation<Recipe, *, *>  $query
+     */
+    public function constrainViewableRecipes(Builder|Relation $query, ?Actor $actor): void
+    {
+        if ($actor !== null && $actor->can(self::REVIEW)) {
+            return;
+        }
+
+        if (
+            $actor !== null
+            && $actor->channel !== Actor::CHANNEL_AGENT
+            && $actor->user !== null
+            && ! $actor->user->is_banned
+        ) {
+            $actorId = (int) $actor->user->id;
+            $query->where(function (Builder $sub) use ($actorId): void {
+                $sub->where('recipes.status', Recipe::STATUS_APPROVED)
+                    ->orWhere('recipes.user_id', $actorId);
+            });
+
+            return;
+        }
+
+        $query->where('recipes.status', Recipe::STATUS_APPROVED);
     }
 }

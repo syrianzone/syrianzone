@@ -92,10 +92,16 @@ export function buildRecipeFormData(
     form.append('remove_image', payload.remove_image ? '1' : '0');
   }
 
-  payload.time_needed?.forEach((entry, index) => {
-    form.append(`time_needed[${index}][label]`, entry.label);
-    form.append(`time_needed[${index}][value]`, entry.value);
-  });
+  if (Array.isArray(payload.time_needed)) {
+    if (payload.time_needed.length === 0) {
+      form.append('time_needed', '[]');
+    } else {
+      payload.time_needed.forEach((entry, index) => {
+        form.append(`time_needed[${index}][label]`, entry.label);
+        form.append(`time_needed[${index}][value]`, entry.value);
+      });
+    }
+  }
 
   payload.steps?.forEach((group, groupIndex) => {
     if (group.name) {
@@ -106,27 +112,39 @@ export function buildRecipeFormData(
     });
   });
 
-  payload.ingredients?.forEach((group, groupIndex) => {
-    if (group.name) {
-      form.append(`ingredients[${groupIndex}][name]`, group.name);
+  if (Array.isArray(payload.ingredients)) {
+    if (payload.ingredients.length === 0) {
+      form.append('ingredients', '[]');
+    } else {
+      payload.ingredients.forEach((group, groupIndex) => {
+        if (group.name) {
+          form.append(`ingredients[${groupIndex}][name]`, group.name);
+        }
+        group.items.forEach((item, itemIndex) => {
+          form.append(`ingredients[${groupIndex}][items][${itemIndex}][name]`, item.name);
+          if (item.amount !== undefined && item.amount !== null && item.amount !== '') {
+            form.append(`ingredients[${groupIndex}][items][${itemIndex}][amount]`, item.amount);
+          }
+          if (item.unit !== undefined && item.unit !== null && item.unit !== '') {
+            form.append(`ingredients[${groupIndex}][items][${itemIndex}][unit]`, item.unit);
+          }
+          if (item.descriptor !== undefined && item.descriptor !== null && item.descriptor !== '') {
+            form.append(`ingredients[${groupIndex}][items][${itemIndex}][descriptor]`, item.descriptor);
+          }
+        });
+      });
     }
-    group.items.forEach((item, itemIndex) => {
-      form.append(`ingredients[${groupIndex}][items][${itemIndex}][name]`, item.name);
-      if (item.amount !== undefined && item.amount !== null && item.amount !== '') {
-        form.append(`ingredients[${groupIndex}][items][${itemIndex}][amount]`, item.amount);
-      }
-      if (item.unit !== undefined && item.unit !== null && item.unit !== '') {
-        form.append(`ingredients[${groupIndex}][items][${itemIndex}][unit]`, item.unit);
-      }
-      if (item.descriptor !== undefined && item.descriptor !== null && item.descriptor !== '') {
-        form.append(`ingredients[${groupIndex}][items][${itemIndex}][descriptor]`, item.descriptor);
-      }
-    });
-  });
+  }
 
-  payload.tag_ids?.forEach((tagId, index) => {
-    form.append(`tag_ids[${index}]`, String(tagId));
-  });
+  if (Array.isArray(payload.tag_ids)) {
+    if (payload.tag_ids.length === 0) {
+      form.append('tag_ids', '[]');
+    } else {
+      payload.tag_ids.forEach((tagId, index) => {
+        form.append(`tag_ids[${index}]`, String(tagId));
+      });
+    }
+  }
 
   if (payload.image instanceof File) {
     form.append('image', payload.image);
@@ -361,6 +379,7 @@ export const recipesApi = {
       start_date: string;
       end_date: string;
       is_public: boolean;
+      prune_out_of_range: boolean;
     }>,
   ): Promise<MealPlan> {
     return (await client.put<ApiEnvelope<MealPlan>>(`${mealPlansBase}/${id}`, input)).data;
@@ -469,8 +488,9 @@ export const recipesApi = {
     return (await client.get<ApiEnvelope<AdminRecipeDetail>>(`${adminBase}/${id}`)).data;
   },
 
-  async adminApproveRecipe(id: number): Promise<RecipeDetail> {
-    return (await client.post<ApiEnvelope<RecipeDetail>>(`${adminBase}/${id}/approve`)).data;
+  async adminApproveRecipe(id: number, expectedUpdatedAt?: string | null): Promise<RecipeDetail> {
+    const body = expectedUpdatedAt ? { expected_updated_at: expectedUpdatedAt } : undefined;
+    return (await client.post<ApiEnvelope<RecipeDetail>>(`${adminBase}/${id}/approve`, body)).data;
   },
 
   async adminRejectRecipe(id: number, reason: string): Promise<RecipeDetail> {
@@ -489,6 +509,7 @@ export const recipesApi = {
     ids: number[];
     action: 'approve' | 'reject' | 'unpublish' | 'delete';
     reason?: string | null;
+    expected_versions?: Array<{ id: number; updated_at: string }>;
   }): Promise<{ affected: number; action: string }> {
     return (
       await client.post<ApiEnvelope<{ affected: number; action: string }>>(`${adminBase}/bulk`, input)

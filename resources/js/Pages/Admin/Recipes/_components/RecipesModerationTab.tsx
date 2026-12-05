@@ -190,22 +190,29 @@ export function RecipesModerationTab({
     key: string,
     fn: () => Promise<unknown>,
     successMsg: string,
-  ) => {
+  ): Promise<boolean> => {
     setBusyKey(key);
     try {
       await fn();
       notify.success(successMsg);
       await fetchRecipes();
       onDataChanged();
+      return true;
     } catch (e) {
       notify.error(apiErrorMessage(e, 'تعذّر تنفيذ الإجراء.'));
+      await fetchRecipes();
+      return false;
     } finally {
       setBusyKey(null);
     }
   };
 
-  const handleApprove = (recipe: AdminRecipeSummary) =>
-    runRowAction(`approve-${recipe.id}`, () => recipesApi.adminApproveRecipe(recipe.id), 'تمت الموافقة على الوصفة ونشرها.');
+  const handleApprove = (recipe: Pick<AdminRecipeSummary, 'id' | 'updated_at'>) =>
+    runRowAction(
+      `approve-${recipe.id}`,
+      () => recipesApi.adminApproveRecipe(recipe.id, recipe.updated_at),
+      'تمت الموافقة على الوصفة ونشرها.',
+    );
 
   const handleUnpublish = (recipe: AdminRecipeSummary) =>
     runRowAction(`unpublish-${recipe.id}`, () => recipesApi.adminUnpublishRecipe(recipe.id), 'تم إلغاء نشر الوصفة.');
@@ -239,7 +246,19 @@ export function RecipesModerationTab({
 
     setBusyKey(`bulk-${action}`);
     try {
-      const res = await recipesApi.adminBulkRecipes({ ids: selectedIds, action });
+      const expectedVersions =
+        action === 'approve'
+          ? items
+              .filter((r) => selectedIds.includes(r.id) && r.updated_at)
+              .map((r) => ({ id: r.id, updated_at: r.updated_at as string }))
+          : undefined;
+      const res = await recipesApi.adminBulkRecipes({
+        ids: selectedIds,
+        action,
+        ...(expectedVersions && expectedVersions.length > 0
+          ? { expected_versions: expectedVersions }
+          : {}),
+      });
       const labelMap = {
         approve: `تمت الموافقة على ${toWesternDigits(res.affected)} وصفة.`,
         unpublish: `تم إلغاء نشر ${toWesternDigits(res.affected)} وصفة.`,
@@ -250,6 +269,7 @@ export function RecipesModerationTab({
       onDataChanged();
     } catch (e) {
       notify.error(apiErrorMessage(e, 'تعذّر تنفيذ الإجراء الجماعي.'));
+      await fetchRecipes();
     } finally {
       setBusyKey(null);
     }
@@ -951,8 +971,10 @@ export function RecipesModerationTab({
                 type="button"
                 disabled={busyKey === `approve-${previewRecipe.id}`}
                 onClick={async () => {
-                  await handleApprove(previewRecipe);
-                  setPreviewOpen(false);
+                  const ok = await handleApprove(previewRecipe);
+                  if (ok) {
+                    setPreviewOpen(false);
+                  }
                 }}
               >
                 <Check className="me-1.5 h-4 w-4" aria-hidden="true" />

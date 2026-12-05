@@ -49,6 +49,7 @@ struct SyIdLogoPage: View {
 
     SourcedSection(title: "دلالات الشعار ورمزية العقاب الذهبي", items: logo.symbolism, anchor: "symbolism")
     SourcedSection(title: "ضوابط الاستخدام الرسمي للشعار", items: logo.usageRules, anchor: "usage-rules")
+    SyIdQuestions(title: "الأسئلة الشائعة حول شعار سوريا الجديد", questions: logo.faq, showsSources: true)
 
     Section {
       SyIdPageRow(

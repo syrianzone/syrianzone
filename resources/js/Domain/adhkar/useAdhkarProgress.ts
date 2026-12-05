@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { adhkarDateKey, dhikrId, type AdhkarPeriod } from './data';
+import { adhkarDateKey, dhikrId, type AdhkarPeriod } from './meta';
 import {
   ADHKAR_PREFS_KEY,
   ADHKAR_PROGRESS_KEY,
@@ -65,7 +65,9 @@ export function useAdhkarProgress(options?: { onDayChange?: () => void }): UseAd
       }
     };
 
-    const timer = window.setInterval(checkDayRollover, 1000);
+    const timer = window.setInterval(() => {
+      if (!document.hidden) checkDayRollover();
+    }, 60_000);
     document.addEventListener('visibilitychange', checkDayRollover);
     window.addEventListener('focus', checkDayRollover);
     window.addEventListener('storage', handleStorage);

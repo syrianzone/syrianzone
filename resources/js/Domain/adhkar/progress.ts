@@ -1,4 +1,4 @@
-import { adhkarDateKey, type AdhkarPeriod } from './data';
+import { adhkarDateKey, type AdhkarPeriod } from './meta';
 
 export interface DailyAdhkarProgress {
   date: string;

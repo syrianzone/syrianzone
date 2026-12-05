@@ -49,7 +49,7 @@ export default function DhikrFocusView({
     <div className="space-y-4">
       {/* Compact step pills so the user can see their journey and jump anywhere */}
       <div
-        className="flex flex-wrap items-center justify-center gap-1.5"
+        className="flex flex-wrap items-center justify-center gap-0.5"
         role="group"
         aria-label="التنقّل بين الأذكار"
       >
@@ -64,18 +64,23 @@ export default function DhikrFocusView({
               onClick={() => onSelectIndex(idx)}
               aria-label={`الذكر ${idx + 1}${itemDone ? '، مكتمل' : ''}`}
               aria-current={isCurrent ? 'step' : undefined}
-              className={cn(
-                'h-2.5 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
-                isCurrent ? 'w-7' : 'w-2.5 hover:opacity-80',
-                itemDone
-                  ? 'bg-success'
-                  : isCurrent
-                    ? 'bg-primary'
-                    : itemCount > 0
-                      ? 'bg-primary/45'
-                      : 'bg-muted-foreground/25',
-              )}
-            />
+              className="group inline-flex h-8 min-w-6 cursor-pointer items-center justify-center rounded-full px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'h-2.5 rounded-full transition-all',
+                  isCurrent ? 'w-7' : 'w-2.5 group-hover:opacity-80',
+                  itemDone
+                    ? 'bg-success'
+                    : isCurrent
+                      ? 'bg-primary'
+                      : itemCount > 0
+                        ? 'bg-primary/45'
+                        : 'bg-muted-foreground/25',
+                )}
+              />
+            </button>
           );
         })}
       </div>

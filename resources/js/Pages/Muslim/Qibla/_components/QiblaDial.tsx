@@ -1,7 +1,16 @@
+import { memo } from 'react';
 import { cn } from '@/Lib/utils';
 import KaabaIcon from './KaabaIcon';
 
 const ticks = Array.from({ length: 36 }, (_, index) => index * 10);
+const STATIC_TICKS = (
+  <g className="stroke-muted-foreground">
+    {ticks.map((angle) => (
+      <line key={angle} x1="136" x2="136" y1="21" y2={angle % 90 === 0 ? 34 : 27}
+        strokeWidth={angle % 90 === 0 ? 2 : 1} transform={`rotate(${angle} 136 136)`} />
+    ))}
+  </g>
+);
 const ARC_RADIUS = 44;
 const WAVE_RADII = [130, 138, 146] as const;
 const WAVE_OPACITY = ['opacity-85', 'opacity-55', 'opacity-30'] as const;
@@ -37,7 +46,7 @@ interface QiblaDialProps {
   className?: string;
 }
 
-export default function QiblaDial({ turn, aligned, mode = 'live', className }: QiblaDialProps) {
+function QiblaDial({ turn, aligned, mode = 'live', className }: QiblaDialProps) {
   const isStatic = mode === 'static' && turn !== undefined;
   const isLive = mode === 'live' && turn !== undefined;
   const approaching = isLive && !aligned && Math.abs(turn) <= 18;
@@ -87,12 +96,7 @@ export default function QiblaDial({ turn, aligned, mode = 'live', className }: Q
           ))}
         </g>
       )}
-      <g className="stroke-muted-foreground">
-        {ticks.map((angle) => (
-          <line key={angle} x1="136" x2="136" y1="21" y2={angle % 90 === 0 ? 34 : 27}
-            strokeWidth={angle % 90 === 0 ? 2 : 1} transform={`rotate(${angle} 136 136)`} />
-        ))}
-      </g>
+      {STATIC_TICKS}
       {isStatic ? (
         <>
           <g className="text-[12px] font-semibold select-none">
@@ -129,3 +133,5 @@ export default function QiblaDial({ turn, aligned, mode = 'live', className }: Q
     </svg>
   );
 }
+
+export default memo(QiblaDial);

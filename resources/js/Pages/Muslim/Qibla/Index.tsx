@@ -60,19 +60,56 @@ export default function Index() {
   const [state, setState] = useState<QiblaState>({ kind: 'idle' });
   const [mapOpen, setMapOpen] = useState(false);
   const stop = useRef<(() => void) | null>(null);
+  const mapOpenRef = useRef(false);
+  const latestStateRef = useRef<QiblaState>({ kind: 'idle' });
+  const rafRef = useRef<number | null>(null);
 
-  useEffect(() => () => stop.current?.(), []);
+  useEffect(() => () => {
+    stop.current?.();
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+  }, []);
+
+  const setMapVisibility = (nextOpen: boolean) => {
+    mapOpenRef.current = nextOpen;
+    setMapOpen(nextOpen);
+    if (!nextOpen) {
+      setState(latestStateRef.current);
+    }
+  };
 
   const start = (openMapAfter = false) => {
     stop.current?.();
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    mapOpenRef.current = openMapAfter;
     setMapOpen(openMapAfter);
-    const hadHeading = state.kind === 'ready' && (state.compass.kind === 'live' || state.compass.kind === 'interrupted');
+    const current = latestStateRef.current;
+    const hadHeading = current.kind === 'ready' && (current.compass.kind === 'live' || current.compass.kind === 'interrupted');
     stop.current = startQibla((next) => {
-      setState(next);
+      latestStateRef.current = next;
       if (next.kind === 'error') {
+        mapOpenRef.current = false;
         setMapOpen(false);
         notify.error(locationErrors[next.reason]);
       }
+      const isLiveCompass = next.kind === 'ready' && next.compass.kind === 'live';
+      if (isLiveCompass) {
+        if (mapOpenRef.current) return;
+        if (rafRef.current === null) {
+          rafRef.current = requestAnimationFrame(() => {
+            rafRef.current = null;
+            if (!mapOpenRef.current) setState(latestStateRef.current);
+          });
+        }
+        return;
+      }
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      setState(next);
     }, hadHeading);
   };
 
@@ -123,18 +160,16 @@ export default function Index() {
               )}
             </div>
             <div className="mx-auto mt-5 flex max-w-sm flex-col justify-center gap-2 sm:flex-row">
-              {!compassUnavailable && (
-                <Button type="button" size="lg" disabled={loading} onClick={() => start(false)}>
-                  {loading && <Loader2 aria-hidden="true" className="motion-safe:animate-spin" />}
-                  {state.kind === 'idle' ? 'ابدأ تحديد اتجاه القبلة' : loading ? 'جارٍ تحديد موقعك…' : 'أعد تحديد اتجاه القبلة'}
-                </Button>
-              )}
+              <Button type="button" size="lg" disabled={loading} onClick={() => start(false)}>
+                {loading && <Loader2 aria-hidden="true" className="motion-safe:animate-spin" />}
+                {state.kind === 'idle' ? 'ابدأ تحديد اتجاه القبلة' : loading ? 'جارٍ تحديد موقعك…' : 'أعد تحديد اتجاه القبلة'}
+              </Button>
               <Button
                 type="button"
                 size="lg"
                 variant="outline"
                 disabled={loading}
-                onClick={() => (ready ? setMapOpen(!mapOpen) : start(true))}
+                onClick={() => (ready ? setMapVisibility(!mapOpen) : start(true))}
                 aria-expanded={Boolean(ready && mapOpen)}
               >
                 <Map aria-hidden="true" />{ready && mapOpen ? 'إخفاء الخريطة' : 'عرض على الخريطة'}

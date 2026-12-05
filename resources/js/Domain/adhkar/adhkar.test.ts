@@ -7,6 +7,7 @@ import {
   dhikrId,
   getAdhkarForPeriod,
 } from './data';
+import { ADHKAR_PERIOD_SPECS } from './meta';
 import {
   ADHKAR_PREFS_KEY,
   ADHKAR_PROGRESS_KEY,
@@ -192,5 +193,12 @@ describe('adhkar daily progress persistence', () => {
     window.localStorage.setItem(ADHKAR_PREFS_KEY, JSON.stringify({ viewMode: 'invalid' }));
     expect(readAdhkarPrefs()).toEqual(DEFAULT_ADHKAR_PREFS);
     expect(window.localStorage.getItem(ADHKAR_PROGRESS_KEY)).toBeNull();
+  });
+
+  it('keeps lightweight ADHKAR_PERIOD_SPECS in sync with adhkar.json', () => {
+    for (const period of ['morning', 'evening'] as const) {
+      const fromJson = getAdhkarForPeriod(period).map((entry) => [entry.order, entry.count] as const);
+      expect(ADHKAR_PERIOD_SPECS[period]).toEqual(fromJson);
+    }
   });
 });

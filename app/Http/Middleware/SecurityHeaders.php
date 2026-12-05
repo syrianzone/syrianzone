@@ -71,7 +71,7 @@ class SecurityHeaders
 
             $location = Inertia::location($request->fullUrl());
             $location->headers->set('Cache-Control', 'no-store, private');
-            $location->setVary('X-Inertia');
+            $location->setVary('X-Inertia, X-Qibla-Document');
 
             return $location;
         }

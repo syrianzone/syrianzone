@@ -13,7 +13,7 @@ import { useNow } from '../../Domain/prayer/useNow';
 import { useLocationPreference } from '../../Domain/location/preference';
 import { useMuslimPrefs } from '../../Domain/settings/prefs';
 import { TOOLS, toolHref } from '../../Domain/muslim/tools';
-import { computePeriodProgress } from '@/Domain/adhkar/data';
+import { computePeriodProgress } from '@/Domain/adhkar/meta';
 import { useAdhkarProgress } from '@/Domain/adhkar/useAdhkarProgress';
 import { useQuranTarget } from '@/Domain/quran/targetAyah';
 
@@ -63,7 +63,7 @@ function NextPrayerLink({ timings, timeZone, hijriLabel }: {
       className="mb-4 flex w-full items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-start no-underline transition-colors hover:bg-primary/10"
     >
       <span className="flex min-w-0 items-center gap-2.5">
-        <MoonStar className="h-5 w-5 shrink-0 text-primary" />
+        <MoonStar className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
         <span className="min-w-0">
           <span className="block truncate text-sm font-bold">
             {upcoming ? `صلاة ${upcoming.label}` : 'مواقيت الصلاة'}
@@ -231,7 +231,7 @@ export default function Index() {
                 {...(t.slug === 'quran' ? quranWarmProps : {})}
                 className="group flex flex-col items-center gap-2 py-1 text-center no-underline"
               >
-                <t.icon className="h-12 w-12 shrink-0 text-foreground transition-all group-hover:scale-110 group-hover:text-primary" />
+                <t.icon className="h-12 w-12 shrink-0 text-foreground transition-all group-hover:scale-110 group-hover:text-primary" aria-hidden="true" />
                 <span className="text-xs font-medium text-foreground transition-colors group-hover:text-primary">
                   {t.title}
                 </span>

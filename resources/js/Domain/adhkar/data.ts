@@ -1,7 +1,14 @@
 import rawAdhkar from '../../../data/adhkar.json';
 import { SYRIA_TIMEZONE } from '@/Domain/geography/syria';
+import {
+  adhkarDateKey,
+  computePeriodProgress,
+  dhikrId,
+  type AdhkarPeriod,
+  type PeriodProgressSummary,
+} from './meta';
 
-export type AdhkarPeriod = 'morning' | 'evening';
+export { adhkarDateKey, computePeriodProgress, dhikrId, type AdhkarPeriod, type PeriodProgressSummary };
 
 /** 0 = both morning and evening, 1 = morning only, 2 = evening only. */
 export type DhikrType = 0 | 1 | 2;
@@ -66,20 +73,11 @@ export function getAdhkarForPeriod(period: AdhkarPeriod): readonly DhikrEntry[] 
   return PERIOD_ENTRIES[period];
 }
 
-export function dhikrId(period: AdhkarPeriod, order: number): string {
-  return `${period}:${order}`;
-}
-
-/** Calendar day in Asia/Damascus (YYYY-MM-DD), matching prayer timings and logs. */
-export function adhkarDateKey(now: Date | number = new Date()): string {
-  const date = typeof now === 'number' ? new Date(now) : now;
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: SYRIA_TIMEZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date);
-}
+const DAMASCUS_HOUR_FORMATTER = new Intl.DateTimeFormat('en-GB', {
+  timeZone: SYRIA_TIMEZONE,
+  hour: '2-digit',
+  hourCycle: 'h23',
+});
 
 /**
  * Picks morning before 15:00 Damascus time and evening from 15:00 onward,
@@ -87,63 +85,7 @@ export function adhkarDateKey(now: Date | number = new Date()): string {
  */
 export function defaultPeriodForNow(now: Date | number = new Date()): AdhkarPeriod {
   const date = typeof now === 'number' ? new Date(now) : now;
-  const hourStr = new Intl.DateTimeFormat('en-GB', {
-    timeZone: SYRIA_TIMEZONE,
-    hour: '2-digit',
-    hourCycle: 'h23',
-  }).format(date);
+  const hourStr = DAMASCUS_HOUR_FORMATTER.format(date);
   const hour = Number(hourStr);
   return Number.isFinite(hour) && hour >= 15 ? 'evening' : 'morning';
-}
-
-export interface PeriodProgressSummary {
-  completedItems: number;
-  totalItems: number;
-  completedReps: number;
-  totalReps: number;
-  /** Completion percentage across dhikr items (0–100). */
-  percent: number;
-  isComplete: boolean;
-  hasAnyProgress: boolean;
-  /** Index of the first incomplete dhikr in the period, or -1 if all are complete. */
-  firstIncompleteIndex: number;
-}
-
-export function computePeriodProgress(
-  period: AdhkarPeriod,
-  counts: Readonly<Record<string, number>>,
-): PeriodProgressSummary {
-  const entries = getAdhkarForPeriod(period);
-  let completedItems = 0;
-  let completedReps = 0;
-  let totalReps = 0;
-  let firstIncompleteIndex = -1;
-
-  for (let i = 0; i < entries.length; i++) {
-    const entry = entries[i];
-    const id = dhikrId(period, entry.order);
-    const raw = counts[id] ?? 0;
-    const clamped = Math.max(0, Math.min(entry.count, Math.floor(raw)));
-    totalReps += entry.count;
-    completedReps += clamped;
-    if (clamped >= entry.count) {
-      completedItems += 1;
-    } else if (firstIncompleteIndex === -1) {
-      firstIncompleteIndex = i;
-    }
-  }
-
-  const totalItems = entries.length;
-  const percent = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
-
-  return {
-    completedItems,
-    totalItems,
-    completedReps,
-    totalReps,
-    percent,
-    isComplete: totalItems > 0 && completedItems === totalItems,
-    hasAnyProgress: completedReps > 0,
-    firstIncompleteIndex,
-  };
 }

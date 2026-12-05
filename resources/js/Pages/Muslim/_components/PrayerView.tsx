@@ -71,6 +71,90 @@ function splitRemaining(ms: number): { hours: string; minutes: string; seconds: 
   return { hours, minutes, seconds };
 }
 
+/**
+ * Owns the one-second tick so only the countdown hero re-renders every second,
+ * not the surrounding Qibla dial, monthly table, FAQ accordion, and city nav.
+ */
+function PrayerCountdownHero({
+  timings,
+  timeZone,
+}: {
+  timings: Record<string, string> | null;
+  timeZone: string | undefined;
+}) {
+  const now = useNow(1000);
+  const schedule = useMemo(
+    () => (now ? prayerSchedule(timings, now, { timeZone }) : null),
+    [timings, now, timeZone],
+  );
+
+  if (!schedule?.next && (now || !timings)) return null;
+
+  const next = schedule?.next ?? null;
+  const active = schedule?.active ?? null;
+  const parts = next ? splitRemaining(next.remainingMs) : { hours: '--', minutes: '--', seconds: '--' };
+  const totalMs = next && active ? next.at.getTime() - active.at.getTime() : 0;
+  const progressPct = next && totalMs > 0
+    ? Math.min(100, Math.max(0, ((totalMs - next.remainingMs) / totalMs) * 100))
+    : 0;
+
+  return (
+    <div className="mb-5 rounded-2xl border border-border/80 bg-background/60 p-5 sm:p-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_auto_1.35fr] md:items-center">
+        <div>
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
+            <span>الصلاة القادمة</span>
+          </div>
+          <div className="mt-2 flex items-center gap-3">
+            {next && <PrayerIcon prayer={next.key} className="size-7 shrink-0 text-primary" />}
+            <span className="text-4xl font-bold tracking-tight text-primary sm:text-5xl">
+              {next ? next.label : 'الصلاة القادمة'}
+            </span>
+          </div>
+          <p className="mt-2 text-base font-semibold text-foreground tabular-nums">
+            {next ? formatPrayerClock(next.time) : '--:--'}
+          </p>
+        </div>
+
+        <div className="hidden h-24 w-px bg-border/70 md:block" aria-hidden="true" />
+
+        <div className="text-center">
+          <p className="text-xs font-medium text-muted-foreground">
+            متبقّي على الأذان
+          </p>
+          <div dir="ltr" className="mt-3 flex items-start justify-center gap-4 sm:gap-6">
+            <div className="min-w-14 text-center">
+              <span className="block font-mono text-4xl font-bold leading-none tabular-nums text-foreground sm:text-5xl">{parts.hours}</span>
+              <span className="mt-2 block text-xs text-muted-foreground">ساعة</span>
+            </div>
+            <span className="pt-1 font-mono text-3xl font-bold leading-none text-muted-foreground/50 sm:text-4xl" aria-hidden="true">:</span>
+            <div className="min-w-14 text-center">
+              <span className="block font-mono text-4xl font-bold leading-none tabular-nums text-foreground sm:text-5xl">{parts.minutes}</span>
+              <span className="mt-2 block text-xs text-muted-foreground">دقيقة</span>
+            </div>
+            <span className="pt-1 font-mono text-3xl font-bold leading-none text-muted-foreground/50 sm:text-4xl" aria-hidden="true">:</span>
+            <div className="min-w-14 text-center">
+              <span className="block font-mono text-4xl font-bold leading-none tabular-nums text-foreground sm:text-5xl">{parts.seconds}</span>
+              <span className="mt-2 block text-xs text-muted-foreground">ثانية</span>
+            </div>
+          </div>
+
+          <div className="mx-auto mt-5 max-w-md">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>{active ? `من ${active.label}` : ''}</span>
+              <span>{next ? `إلى ${next.label}` : ''}</span>
+            </div>
+            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full bg-primary transition-[width] duration-1000" style={{ width: `${progressPct}%` }} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function PrayerView({
   prefs,
   setPrefs,
@@ -82,9 +166,9 @@ export default function PrayerView({
   qibla = null,
   todayInfo = null,
 }: Props) {
-  // Null until mounted: the countdown and the active row come from the
-  // visitor's clock, never from the server's render.
-  const now = useNow();
+  // Coarse 30s clock for highlighting the active row and tracking day rollover;
+  // the 1s countdown is isolated inside PrayerCountdownHero.
+  const now = useNow(30_000);
   const storedLocation = useLocationPreference();
   const [followPreference, setFollowPreference] = useState(!initialCity);
   const location: LocationPreference = useMemo(
@@ -226,70 +310,7 @@ export default function PrayerView({
 
           {/* Server-rendered timings get a placeholder box until the clock
               mounts, so the countdown fills in without moving the list. */}
-          {(schedule?.next || (!now && timings)) && (() => {
-            const next = schedule?.next ?? null;
-            const active = schedule?.active ?? null;
-            const parts = next ? splitRemaining(next.remainingMs) : { hours: '--', minutes: '--', seconds: '--' };
-            const totalMs = next && active ? next.at.getTime() - active.at.getTime() : 0;
-            const progressPct = next && totalMs > 0
-              ? Math.min(100, Math.max(0, ((totalMs - next.remainingMs) / totalMs) * 100))
-              : 0;
-            return (
-              <div className="mb-5 rounded-2xl border border-border/80 bg-background/60 p-5 sm:p-6">
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_auto_1.35fr] md:items-center">
-                  <div>
-                    <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                      <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
-                      <span>الصلاة القادمة</span>
-                    </div>
-                    <div className="mt-2 flex items-center gap-3">
-                      {next && <PrayerIcon prayer={next.key} className="size-7 shrink-0 text-primary" />}
-                      <span className="text-4xl font-bold tracking-tight text-primary sm:text-5xl">
-                        {next ? next.label : 'الصلاة القادمة'}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-base font-semibold text-foreground tabular-nums">
-                      {next ? formatPrayerClock(next.time) : '--:--'}
-                    </p>
-                  </div>
-
-                  <div className="hidden h-24 w-px bg-border/70 md:block" aria-hidden="true" />
-
-                  <div className="text-center">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      متبقّي على الأذان
-                    </p>
-                    <div dir="ltr" className="mt-3 flex items-start justify-center gap-4 sm:gap-6">
-                      <div className="min-w-14 text-center">
-                        <span className="block font-mono text-4xl font-bold leading-none tabular-nums text-foreground sm:text-5xl">{parts.hours}</span>
-                        <span className="mt-2 block text-xs text-muted-foreground">ساعة</span>
-                      </div>
-                      <span className="pt-1 font-mono text-3xl font-bold leading-none text-muted-foreground/50 sm:text-4xl" aria-hidden="true">:</span>
-                      <div className="min-w-14 text-center">
-                        <span className="block font-mono text-4xl font-bold leading-none tabular-nums text-foreground sm:text-5xl">{parts.minutes}</span>
-                        <span className="mt-2 block text-xs text-muted-foreground">دقيقة</span>
-                      </div>
-                      <span className="pt-1 font-mono text-3xl font-bold leading-none text-muted-foreground/50 sm:text-4xl" aria-hidden="true">:</span>
-                      <div className="min-w-14 text-center">
-                        <span className="block font-mono text-4xl font-bold leading-none tabular-nums text-foreground sm:text-5xl">{parts.seconds}</span>
-                        <span className="mt-2 block text-xs text-muted-foreground">ثانية</span>
-                      </div>
-                    </div>
-
-                    <div className="mx-auto mt-5 max-w-md">
-                      <div className="flex items-center justify-between text-xs text-muted-foreground">
-                        <span>{active ? `من ${active.label}` : ''}</span>
-                        <span>{next ? `إلى ${next.label}` : ''}</span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                        <div className="h-full rounded-full bg-primary transition-[width] duration-1000" style={{ width: `${progressPct}%` }} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })()}
+          <PrayerCountdownHero timings={timings} timeZone={timeZone} />
 
           {loading ? (
             <div className="min-h-[140px]" aria-hidden="true" />

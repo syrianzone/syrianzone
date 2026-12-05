@@ -12,7 +12,6 @@ import {
   Sparkles,
   Sun,
 } from 'lucide-react';
-import { AdhkarIcon } from '@/Components/Icons/ProjectIcons';
 import { Button } from '@/Components/ui/button';
 import {
   ADHKAR_PERIODS,
@@ -271,7 +270,7 @@ export default function Index() {
 
   return (
     <MainLayout>
-      <MuslimShell title="أذكار الصباح والمساء" icon={AdhkarIcon} width="narrow">
+      <MuslimShell title="أذكار الصباح والمساء" width="narrow">
         <div className="space-y-4 pb-10">
           {/* Period Switcher Tabs (Morning / Evening) */}
           <div
@@ -376,7 +375,7 @@ export default function Index() {
             </div>
 
             {/* Overall period progress bar */}
-            <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
               <div
                 className={cn(
                   'h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none',
@@ -385,9 +384,10 @@ export default function Index() {
                 style={{ width: `${activeSummary.percent}%` }}
               />
             </div>
+          </div>
 
-            {/* Compact reader mode & helper toggles */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5">
+          {/* Reader mode & helper toggles (kept outside sticky bar to preserve mobile viewport) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border/70 bg-card/50 px-3.5 py-2.5">
               <div className="inline-flex rounded-lg border border-border/70 bg-muted/40 p-0.5" role="group" aria-label="طريقة العرض">
                 <button
                   type="button"
@@ -461,7 +461,6 @@ export default function Index() {
                   </button>
                 )}
               </div>
-            </div>
           </div>
 
           {storageError && (

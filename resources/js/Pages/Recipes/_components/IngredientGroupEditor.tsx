@@ -142,7 +142,7 @@ export default function IngredientGroupEditor({
     <div className={cn('space-y-4', className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">المكونات</h3>
+          <h2 className="text-sm font-semibold text-foreground">المكونات</h2>
           <p className="text-xs text-muted-foreground">
             يمكنك تقسيم المكونات إلى مجموعات (مثل: العجينة، الحشوة، الصلصة) أو ترك عنوان المجموعة فارغاً.
           </p>

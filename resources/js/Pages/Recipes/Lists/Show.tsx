@@ -257,6 +257,8 @@ export default function ListsShow({ list, recipes, isOwner }: ListsShowProps) {
             <Badge variant="secondary">{formatRecipeCount(localRecipes.length)}</Badge>
           </div>
 
+          <h2 className="sr-only">وصفات القائمة</h2>
+
           <RecipeGrid
             recipes={localRecipes}
             emptyTitle="القائمة فارغة حالياً"

@@ -245,7 +245,9 @@ export default function RecipeShow({
               <>
                 <Card>
                   <CardHeader className="pb-3">
-                    <CardTitle className="text-base">بطاقة الوصفة</CardTitle>
+                    <CardTitle className="text-base">
+                      <h2>بطاقة الوصفة</h2>
+                    </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3 text-sm">
                     <div className="flex flex-wrap items-center gap-2">
@@ -369,7 +371,9 @@ export default function RecipeShow({
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
-                <CardTitle className="text-lg">المكوّنات</CardTitle>
+                <CardTitle className="text-lg">
+                  <h2>المكوّنات</h2>
+                </CardTitle>
                 {checkedCount > 0 && (
                   <Button
                     type="button"
@@ -430,7 +434,9 @@ export default function RecipeShow({
 
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg">طريقة التحضير</CardTitle>
+                <CardTitle className="text-lg">
+                  <h2>طريقة التحضير</h2>
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
                 {recipe.step_groups.length === 0 ? (

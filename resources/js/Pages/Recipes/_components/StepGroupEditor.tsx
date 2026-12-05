@@ -93,7 +93,7 @@ export default function StepGroupEditor({
     <div className={cn('space-y-4', className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">خطوات التحضير</h3>
+          <h2 className="text-sm font-semibold text-foreground">خطوات التحضير</h2>
           <p className="text-xs text-muted-foreground">
             أضف خطوات التحضير بالترتيب، مع إمكانية تقسيمها إلى مراحل (مثل: التحضير، الطهي، التقديم).
           </p>

@@ -116,6 +116,8 @@ export default function RecipeCityShow({
               : `عرض ${toWesternDigits(recipes.data.length)} من أصل ${formatRecipeCount(recipes.total)}`}
           </DirectoryResultCount>
 
+          <h2 className="sr-only">قائمة وصفات {city.name}</h2>
+
           <RecipeGrid
             recipes={recipes.data}
             isFiltered={hasActiveFilters}

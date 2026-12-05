@@ -16617,6 +16617,57 @@ internal enum Operations {
                             internal typealias GovtcvsPayload = [Operations.V1_search_global.Output.Ok.Body.JsonPayload.DataPayload.GovtcvsPayloadPayload]
                             /// - Remark: Generated from `#/paths/v1/search/global/GET/responses/200/content/json/data/govtcvs`.
                             internal var govtcvs: Operations.V1_search_global.Output.Ok.Body.JsonPayload.DataPayload.GovtcvsPayload
+                            /// - Remark: Generated from `#/paths/v1/search/global/GET/responses/200/content/json/data/RecipesPayload`.
+                            internal struct RecipesPayloadPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/search/global/GET/responses/200/content/json/data/RecipesPayload/id`.
+                                internal var id: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/search/global/GET/responses/200/content/json/data/RecipesPayload/slug`.
+                                internal var slug: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/search/global/GET/responses/200/content/json/data/RecipesPayload/name`.
+                                internal var name: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/search/global/GET/responses/200/content/json/data/RecipesPayload/difficulty`.
+                                internal var difficulty: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/search/global/GET/responses/200/content/json/data/RecipesPayload/cityName`.
+                                internal var cityName: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/search/global/GET/responses/200/content/json/data/RecipesPayload/imageThumbUrl`.
+                                internal var imageThumbUrl: Swift.String?
+                                /// Creates a new `RecipesPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - id:
+                                ///   - slug:
+                                ///   - name:
+                                ///   - difficulty:
+                                ///   - cityName:
+                                ///   - imageThumbUrl:
+                                internal init(
+                                    id: Swift.Int,
+                                    slug: Swift.String,
+                                    name: Swift.String,
+                                    difficulty: Swift.String,
+                                    cityName: Swift.String? = nil,
+                                    imageThumbUrl: Swift.String? = nil
+                                ) {
+                                    self.id = id
+                                    self.slug = slug
+                                    self.name = name
+                                    self.difficulty = difficulty
+                                    self.cityName = cityName
+                                    self.imageThumbUrl = imageThumbUrl
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case id
+                                    case slug
+                                    case name
+                                    case difficulty
+                                    case cityName
+                                    case imageThumbUrl
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/search/global/GET/responses/200/content/json/data/recipes`.
+                            internal typealias RecipesPayload = [Operations.V1_search_global.Output.Ok.Body.JsonPayload.DataPayload.RecipesPayloadPayload]
+                            /// - Remark: Generated from `#/paths/v1/search/global/GET/responses/200/content/json/data/recipes`.
+                            internal var recipes: Operations.V1_search_global.Output.Ok.Body.JsonPayload.DataPayload.RecipesPayload
                             /// Creates a new `DataPayload`.
                             ///
                             /// - Parameters:
@@ -16626,13 +16677,15 @@ internal enum Operations {
                             ///   - officials:
                             ///   - govapps:
                             ///   - govtcvs:
+                            ///   - recipes:
                             internal init(
                                 routes: Operations.V1_search_global.Output.Ok.Body.JsonPayload.DataPayload.RoutesPayload,
                                 places: Operations.V1_search_global.Output.Ok.Body.JsonPayload.DataPayload.PlacesPayload,
                                 phonebook: Operations.V1_search_global.Output.Ok.Body.JsonPayload.DataPayload.PhonebookPayload,
                                 officials: Operations.V1_search_global.Output.Ok.Body.JsonPayload.DataPayload.OfficialsPayload,
                                 govapps: Operations.V1_search_global.Output.Ok.Body.JsonPayload.DataPayload.GovappsPayload,
-                                govtcvs: Operations.V1_search_global.Output.Ok.Body.JsonPayload.DataPayload.GovtcvsPayload
+                                govtcvs: Operations.V1_search_global.Output.Ok.Body.JsonPayload.DataPayload.GovtcvsPayload,
+                                recipes: Operations.V1_search_global.Output.Ok.Body.JsonPayload.DataPayload.RecipesPayload
                             ) {
                                 self.routes = routes
                                 self.places = places
@@ -16640,6 +16693,7 @@ internal enum Operations {
                                 self.officials = officials
                                 self.govapps = govapps
                                 self.govtcvs = govtcvs
+                                self.recipes = recipes
                             }
                             internal enum CodingKeys: String, CodingKey {
                                 case routes
@@ -16648,6 +16702,7 @@ internal enum Operations {
                                 case officials
                                 case govapps
                                 case govtcvs
+                                case recipes
                             }
                         }
                         /// - Remark: Generated from `#/paths/v1/search/global/GET/responses/200/content/json/data`.

@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Recipe;
+use App\Models\RecipeCity;
+use App\Models\RecipeTag;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
 
@@ -38,7 +41,6 @@ const SWEEP_SKIPS = [
     '/v1/prayer-times' => 'Needs its upstream fixture: covered in PrayerTest.',
     '/v1/feed' => 'Needs its upstream fixture: covered in the feed tests.',
     '/v1/answers' => 'Needs its upstream fixture.',
-    '/v1/recipes/today' => 'Needs its upstream fixture.',
     '/v1/events/today' => 'Needs its upstream fixture.',
     '/v1/app-icon' => 'Needs a store id and its upstream fixture: covered in AppIconTest.',
 ];
@@ -62,6 +64,19 @@ function sweptOperations(): array
 it('answers each public read with its documented shape', function () {
     Http::fake(['*' => Http::response([], 200)]);
     $user = User::factory()->create();
+    $recipeCity = RecipeCity::create(['name' => 'دمشق', 'slug' => 'damascus', 'governorate_id' => 'damascus']);
+    $recipeTag = RecipeTag::create(['name' => 'مقبلات', 'slug' => 'appetizers']);
+    $sweepRecipe = Recipe::create([
+        'name' => 'تبولة دمشقية',
+        'slug' => 'tabbouleh-sweep',
+        'difficulty' => 'سهلة',
+        'time_needed' => [['label' => 'التحضير', 'value' => '15 دقيقة']],
+        'steps' => [['name' => null, 'items' => ['افرم البقدونس ناعماً']]],
+        'recipe_city_id' => $recipeCity->id,
+        'status' => Recipe::STATUS_APPROVED,
+        'approved_at' => now(),
+    ]);
+    $sweepRecipe->tags()->sync([$recipeTag->id]);
     $broken = [];
     $swept = 0;
 

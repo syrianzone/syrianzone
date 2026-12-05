@@ -5,6 +5,7 @@
         "sitemap.xml",
         "sitemap-images.xml",
         "llms.txt",
+        "recipes/llms-full.txt",
         "broadcasting/auth",
         "sanctum/csrf-cookie",
         "places"
@@ -484,6 +485,73 @@
             "schema": "CollectionPage",
             "priority": 0.9,
             "changefreq": "weekly"
+        },
+        {
+            "path": "/recipes",
+            "title": "وصفاتنا — موسوعة المطبخ السوري",
+            "description": "موسوعة وصفات المطبخ السوري التقليدي والأصيل: تصفّح المئات من الوصفات الحلبية والشامية والحمصية والساحلية بالمكونات والخطوات والمقادير.",
+            "card": "recipes",
+            "schema": "CollectionPage",
+            "priority": 0.9,
+            "changefreq": "daily"
+        },
+        {
+            "path": "/recipes/cities",
+            "title": "وصفات المدن السورية | وصفاتنا",
+            "description": "تصفّح وصفات المطبخ السوري مصنّفة حسب المدن والمحافظات: وصفات حلبية وشامية وحمصية وحموية وساحلية وجزراوية مع المكونات وطرق التحضير.",
+            "card": "recipes-cities",
+            "schema": "CollectionPage",
+            "parent": "/recipes",
+            "parentLabel": "وصفاتنا",
+            "breadcrumbLabel": "المدن",
+            "priority": 0.8,
+            "changefreq": "weekly"
+        },
+        {
+            "path": "/recipes/lists",
+            "title": "قوائم الوصفات المختارة | وصفاتنا",
+            "description": "قوائم وصفات سورية مختارة ومنسّقة من المساهمين: وصفات رمضان، حلويات شامية، وأكلات سريعة وصحية جاهزة للتصفّح والحفظ في حسابك.",
+            "card": "recipes-lists",
+            "schema": "CollectionPage",
+            "parent": "/recipes",
+            "parentLabel": "وصفاتنا",
+            "breadcrumbLabel": "قوائم الوصفات",
+            "priority": 0.7,
+            "changefreq": "weekly"
+        },
+        {
+            "path": "/recipes/meal-plans",
+            "title": "تخطيط الوجبات الأسبوعية | وصفاتنا",
+            "description": "نظّم جدول وجباتك الأسبوعية ورمضان بسهولة من وصفات المطبخ السوري: أضف وصفاتك المفضلة لكل يوم، وتابع التحضير وشارك خطتك مع العائلة.",
+            "card": "recipes-meal-plans",
+            "schema": "CollectionPage",
+            "parent": "/recipes",
+            "parentLabel": "وصفاتنا",
+            "breadcrumbLabel": "خطط الوجبات",
+            "priority": 0.7,
+            "changefreq": "weekly"
+        },
+        {
+            "path": "/recipes/randomizer",
+            "title": "شو نطبخ اليوم؟ — مقترح الوصفات | وصفاتنا",
+            "description": "محتار شو تطبخ اليوم؟ جرّب أداة اختيار وصفة سورية عشوائية من وصفاتنا مع إمكانية التصفية حسب المدينة أو الصعوبة أو المكونات المتوفرة.",
+            "card": "recipes-randomizer",
+            "parent": "/recipes",
+            "parentLabel": "وصفاتنا",
+            "breadcrumbLabel": "شو نطبخ اليوم؟",
+            "priority": 0.7,
+            "changefreq": "monthly"
+        },
+        {
+            "path": "/recipes/about",
+            "title": "عن وصفاتنا — موسوعة المطبخ السوري",
+            "description": "تعرّف على مشروع وصفاتنا التابع للمساحة السورية: مبادرة مجتمعية مفتوحة لحفظ وتوثيق وصفات المطبخ السوري التراثي واليومي بمكونات واضحة.",
+            "card": "recipes-about",
+            "parent": "/recipes",
+            "parentLabel": "وصفاتنا",
+            "breadcrumbLabel": "عن وصفاتنا",
+            "priority": 0.5,
+            "changefreq": "monthly"
         }
     ]
 }

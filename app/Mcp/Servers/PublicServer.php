@@ -3,12 +3,15 @@
 namespace App\Mcp\Servers;
 
 use App\Mcp\Resources\CivicModulesCatalogResource;
+use App\Mcp\Tools\Public\GetRecipePublicTool;
 use App\Mcp\Tools\Public\ListAbroadResourcesTool;
 use App\Mcp\Tools\Public\ListCrossingsTool;
 use App\Mcp\Tools\Public\ListGovernoratesTool;
 use App\Mcp\Tools\Public\ListMinistriesTool;
 use App\Mcp\Tools\Public\ListPromisesTool;
+use App\Mcp\Tools\Public\ListRecipesPublicTool;
 use App\Mcp\Tools\Public\ListWildlifeTool;
+use App\Mcp\Tools\Public\RandomRecipePublicTool;
 use App\Mcp\Tools\Public\SearchOfficialAccountsTool;
 use App\Mcp\Tools\Public\SearchOfficialsTool;
 use App\Mcp\Tools\Public\SearchPhonebookTool;
@@ -37,6 +40,9 @@ publicly published, non-personal Syrian civic information:
 - `list-wildlife`: documented Syrian wildlife species guide.
 - `list-governorates`: the 14 Syrian governorates and their key civic metadata.
 - `list-crossings`: Syrian border crossings, operating hours, and contact info.
+- `list-recipes`: published Syrian recipes from Wasfatna (/recipes) with city, tag, difficulty, and ingredient filters.
+- `get-recipe`: full details, ingredients, and steps for a published recipe by slug.
+- `random-recipe`: random published recipe picker ("شو نطبخ اليوم؟") with optional filters.
 
 Read `syrianzone://catalog/modules` for an overview of all public modules.
 MARKDOWN)]
@@ -55,6 +61,9 @@ class PublicServer extends Server
         ListGovernoratesTool::class,
         ListCrossingsTool::class,
         ListAbroadResourcesTool::class,
+        ListRecipesPublicTool::class,
+        GetRecipePublicTool::class,
+        RandomRecipePublicTool::class,
     ];
 
     /**

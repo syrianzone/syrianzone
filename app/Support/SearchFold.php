@@ -34,6 +34,10 @@ final class SearchFold
         'govt_official_aliases' => ['alias_ar'],
         'govt_office_slots' => ['title_ar'],
         'govt_tenures' => ['role_title_ar'],
+        'recipes' => ['name', 'description'],
+        'recipe_cities' => ['name'],
+        'recipe_tags' => ['name'],
+        'recipe_anonymous_authors' => ['name'],
     ];
 
     /** The fold column that stores `$column`. */

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from '@inertiajs/react';
 import { ChefHat, Clock, MapPin } from 'lucide-react';
 import { WidgetShell } from '../../_components/WidgetShell';
 import { useWidgetQuery } from '../../_lib/query';
@@ -28,10 +29,8 @@ export default function RecipeView({}: WidgetProps) {
       emptyText="لا توجد وصفة اليوم"
     >
       {recipe && (
-        <a
+        <Link
           href={recipe.url}
-          target="_blank"
-          rel="noreferrer"
           dir="rtl"
           className="flex h-full flex-col gap-2 p-3 hover:bg-accent/50"
         >
@@ -75,10 +74,10 @@ export default function RecipeView({}: WidgetProps) {
             )}
           </div>
 
-          <span dir="ltr" className="shrink-0 text-xs text-muted-foreground">
-            food.syrian.zone
+          <span className="shrink-0 text-xs text-muted-foreground">
+            وصفاتنا
           </span>
-        </a>
+        </Link>
       )}
     </WidgetShell>
   );

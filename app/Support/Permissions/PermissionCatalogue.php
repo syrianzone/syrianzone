@@ -128,6 +128,18 @@ final class PermissionCatalogue
 
     public const WILDLIFE_DELETE = 'wildlife.delete';
 
+    public const RECIPES_REVIEW = 'recipes.review';
+
+    public const RECIPES_APPROVE = 'recipes.approve';
+
+    public const RECIPES_EDIT = 'recipes.edit';
+
+    public const RECIPES_DELETE = 'recipes.delete';
+
+    public const RECIPES_AI = 'recipes.ai';
+
+    public const RECIPES_IMPORT = 'recipes.import';
+
     public const USERS_BAN = 'users.ban';
 
     public const GUESSWHO_MANAGE = 'guesswho.manage';
@@ -228,6 +240,14 @@ final class PermissionCatalogue
                 self::WILDLIFE_PUBLISH => 'مراجعة مسودّات الحياة البرية ونشرها أو إخفاؤها',
                 self::WILDLIFE_DELETE => 'حذف الأنواع من دليل الحياة البرية',
             ],
+            'recipes' => [
+                self::RECIPES_REVIEW => 'مراجعة الوصفات والبلاغات والقوائم قيد الانتظار',
+                self::RECIPES_APPROVE => 'الموافقة على الوصفات والقوائم ونشرها أو رفضها ومعالجة البلاغات',
+                self::RECIPES_EDIT => 'تعديل الوصفات والمناطق والوسوم والمؤلفين المجهولين وخطط الوجبات',
+                self::RECIPES_DELETE => 'حذف الوصفات والقوائم والبلاغات نهائياً',
+                self::RECIPES_AI => 'استخدام مساعد الذكاء الاصطناعي لتنظيم الوصفات وتصنيفها وإعداد نماذجه',
+                self::RECIPES_IMPORT => 'استيراد الوصفات الجماعي بصيغة JSON',
+            ],
             'users' => [
                 self::USERS_BAN => 'حظر المستخدمين ومنعهم من تقديم مسارات',
             ],
@@ -268,6 +288,7 @@ final class PermissionCatalogue
             'promises' => ['label' => 'عداد الوعود', 'icon' => 'promises'],
             'govtcvs' => ['label' => 'السير الذاتية للمسؤولين', 'icon' => 'govtcvs'],
             'wildlife' => ['label' => 'الحياة البرية', 'icon' => 'wild'],
+            'recipes' => ['label' => 'وصفاتنا', 'icon' => 'recipes'],
             'users' => ['label' => 'المستخدمون', 'icon' => 'users'],
             'guesswho' => ['label' => 'لعبة مَنْ هُوَ؟', 'icon' => 'games'],
             'assets' => ['label' => 'ملفات الاستضافة', 'icon' => 'assets'],

@@ -32,7 +32,10 @@ use App\Http\Controllers\PrayerController;
 use App\Http\Controllers\PromiseController;
 use App\Http\Controllers\QuranBookmarkController;
 use App\Http\Controllers\RadioUsageController;
-use App\Http\Controllers\RecipeController;
+use App\Http\Controllers\Recipes\MealPlanApiController;
+use App\Http\Controllers\Recipes\RecipeApiController;
+use App\Http\Controllers\Recipes\RecipeListApiController;
+use App\Http\Controllers\Recipes\RecipeReportApiController;
 use App\Http\Controllers\SiteNavigationAdminController;
 use App\Http\Controllers\TransitStudioController;
 use App\Http\Controllers\UserSettingsController;
@@ -387,7 +390,6 @@ Route::prefix('v1')->group(function () {
             ->name('api.v1.contributors.show');
         Route::get('/weather', [WeatherController::class, 'show'])->name('api.v1.weather.show');
         Route::get('/answers', [AnswersController::class, 'index'])->name('api.v1.answers.index');
-        Route::get('/recipes/today', [RecipeController::class, 'ofTheDay'])->name('api.v1.recipes.today');
         Route::get('/events/today', [EventsController::class, 'today'])->name('api.v1.events.today');
         Route::get('/feed', [FeedController::class, 'show'])->name('api.v1.feed.show');
         Route::get('/prayer-times', [PrayerController::class, 'show'])->name('api.v1.prayer-times.show');
@@ -409,6 +411,119 @@ Route::prefix('v1')->group(function () {
         Route::get('/stats', [FakeNewsTestController::class, 'stats'])->middleware('throttle:60,1,fakenews-stats')->name('api.v1.fakenews.stats');
         Route::post('/answer', [FakeNewsTestController::class, 'recordAnswer'])->middleware('throttle:120,1')->name('api.v1.fakenews.answer');
         Route::post('/result', [FakeNewsTestController::class, 'recordResult'])->middleware('throttle:30,1')->name('api.v1.fakenews.result');
+    });
+
+    // Wasfatna (وصفاتنا): public reads + authenticated contributor writes.
+    // Static /recipes/* routes register before /recipes/{slug}.
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::get('/recipes', [RecipeApiController::class, 'index'])->name('api.v1.recipes.index');
+        Route::get('/recipes/today', [RecipeApiController::class, 'ofTheDay'])->name('api.v1.recipes.today');
+        Route::get('/recipes/cities', [RecipeApiController::class, 'cities'])->name('api.v1.recipes.cities');
+        Route::get('/recipes/tags', [RecipeApiController::class, 'tags'])->name('api.v1.recipes.tags');
+        Route::get('/recipes/ingredients', [RecipeApiController::class, 'ingredients'])->name('api.v1.recipes.ingredients');
+        Route::post('/recipes/random', [RecipeApiController::class, 'random'])->name('api.v1.recipes.random');
+        Route::get('/recipes/authors/{userId}', [RecipeApiController::class, 'author'])
+            ->whereNumber('userId')
+            ->name('api.v1.recipes.author');
+        Route::get('/recipes/{slug}/variations', [RecipeApiController::class, 'variations'])
+            ->name('api.v1.recipes.variations');
+        Route::get('/recipes/{slug}', [RecipeApiController::class, 'show'])
+            ->middleware('api_user')
+            ->name('api.v1.recipes.show');
+
+        Route::get('/recipe-lists', [RecipeListApiController::class, 'publicIndex'])
+            ->name('api.v1.recipe-lists.index');
+        Route::get('/recipe-lists/{id}', [RecipeListApiController::class, 'show'])
+            ->whereNumber('id')
+            ->middleware('api_user')
+            ->name('api.v1.recipe-lists.show');
+
+        Route::get('/meal-plans/presets', [MealPlanApiController::class, 'presets'])
+            ->name('api.v1.meal-plans.presets');
+        Route::get('/meal-plans/public', [MealPlanApiController::class, 'publicIndex'])
+            ->name('api.v1.meal-plans.public');
+        Route::get('/meal-plans/shared/{token}', [MealPlanApiController::class, 'shared'])
+            ->name('api.v1.meal-plans.shared');
+    });
+
+    Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
+        Route::get('/me/recipes', [RecipeApiController::class, 'mine'])->name('api.v1.me.recipes.index');
+        Route::post('/recipes', [RecipeApiController::class, 'store'])->name('api.v1.recipes.store');
+        Route::put('/recipes/{recipe}', [RecipeApiController::class, 'update'])
+            ->whereNumber('recipe')
+            ->name('api.v1.recipes.update');
+        Route::post('/recipes/{recipe}/unpublish', [RecipeApiController::class, 'unpublish'])
+            ->whereNumber('recipe')
+            ->name('api.v1.recipes.unpublish');
+        Route::delete('/recipes/{recipe}', [RecipeApiController::class, 'destroy'])
+            ->whereNumber('recipe')
+            ->name('api.v1.recipes.destroy');
+        Route::get('/recipes/{recipe}/revisions', [RecipeApiController::class, 'revisions'])
+            ->whereNumber('recipe')
+            ->name('api.v1.recipes.revisions.index');
+        Route::delete('/recipes/{recipe}/revisions', [RecipeApiController::class, 'clearRevisions'])
+            ->whereNumber('recipe')
+            ->name('api.v1.recipes.revisions.clear');
+
+        Route::get('/me/recipe-lists', [RecipeListApiController::class, 'mine'])
+            ->name('api.v1.me.recipe-lists.index');
+        Route::post('/recipe-lists', [RecipeListApiController::class, 'store'])
+            ->name('api.v1.recipe-lists.store');
+        Route::put('/recipe-lists/{recipeList}', [RecipeListApiController::class, 'update'])
+            ->whereNumber('recipeList')
+            ->name('api.v1.recipe-lists.update');
+        Route::delete('/recipe-lists/{recipeList}', [RecipeListApiController::class, 'destroy'])
+            ->whereNumber('recipeList')
+            ->name('api.v1.recipe-lists.destroy');
+        Route::post('/recipe-lists/{recipeList}/toggle-recipe', [RecipeListApiController::class, 'toggleRecipe'])
+            ->whereNumber('recipeList')
+            ->name('api.v1.recipe-lists.toggle-recipe');
+        Route::post('/recipe-lists/{recipeList}/publish', [RecipeListApiController::class, 'requestPublish'])
+            ->whereNumber('recipeList')
+            ->name('api.v1.recipe-lists.publish');
+        Route::post('/recipe-lists/{recipeList}/unpublish', [RecipeListApiController::class, 'unpublish'])
+            ->whereNumber('recipeList')
+            ->name('api.v1.recipe-lists.unpublish');
+
+        Route::get('/me/meal-plans', [MealPlanApiController::class, 'mine'])
+            ->name('api.v1.me.meal-plans.index');
+        Route::post('/meal-plans', [MealPlanApiController::class, 'store'])
+            ->name('api.v1.meal-plans.store');
+        Route::get('/meal-plans/{mealPlan}', [MealPlanApiController::class, 'show'])
+            ->whereNumber('mealPlan')
+            ->name('api.v1.meal-plans.show');
+        Route::put('/meal-plans/{mealPlan}', [MealPlanApiController::class, 'update'])
+            ->whereNumber('mealPlan')
+            ->name('api.v1.meal-plans.update');
+        Route::delete('/meal-plans/{mealPlan}', [MealPlanApiController::class, 'destroy'])
+            ->whereNumber('mealPlan')
+            ->name('api.v1.meal-plans.destroy');
+        Route::post('/meal-plans/{mealPlan}/toggle-public', [MealPlanApiController::class, 'togglePublic'])
+            ->whereNumber('mealPlan')
+            ->name('api.v1.meal-plans.toggle-public');
+        Route::post('/meal-plans/{mealPlan}/entries', [MealPlanApiController::class, 'storeEntry'])
+            ->whereNumber('mealPlan')
+            ->name('api.v1.meal-plans.entries.store');
+        Route::put('/meal-plans/{mealPlan}/entries/{entry}', [MealPlanApiController::class, 'updateEntry'])
+            ->whereNumber('mealPlan')
+            ->whereNumber('entry')
+            ->name('api.v1.meal-plans.entries.update');
+        Route::post('/meal-plans/{mealPlan}/entries/{entry}/toggle', [MealPlanApiController::class, 'toggleEntry'])
+            ->whereNumber('mealPlan')
+            ->whereNumber('entry')
+            ->name('api.v1.meal-plans.entries.toggle');
+        Route::delete('/meal-plans/{mealPlan}/entries/{entry}', [MealPlanApiController::class, 'destroyEntry'])
+            ->whereNumber('mealPlan')
+            ->whereNumber('entry')
+            ->name('api.v1.meal-plans.entries.destroy');
+        Route::post('/meal-plans/{mealPlan}/random-fill', [MealPlanApiController::class, 'randomFill'])
+            ->whereNumber('mealPlan')
+            ->name('api.v1.meal-plans.random-fill');
+
+        Route::get('/me/recipe-reports', [RecipeReportApiController::class, 'mine'])
+            ->name('api.v1.me.recipe-reports.index');
+        Route::post('/recipe-reports', [RecipeReportApiController::class, 'store'])
+            ->name('api.v1.recipe-reports.store');
     });
 
     require __DIR__.'/api-public-civic.php';

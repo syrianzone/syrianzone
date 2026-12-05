@@ -89,6 +89,12 @@ it('pins the migration catalogue to the capabilities that existed when it ran', 
         PermissionCatalogue::ABROAD_CREATE,
         PermissionCatalogue::ABROAD_EDIT,
         PermissionCatalogue::ABROAD_TOGGLE,
+        PermissionCatalogue::RECIPES_REVIEW,
+        PermissionCatalogue::RECIPES_APPROVE,
+        PermissionCatalogue::RECIPES_EDIT,
+        PermissionCatalogue::RECIPES_DELETE,
+        PermissionCatalogue::RECIPES_AI,
+        PermissionCatalogue::RECIPES_IMPORT,
     ];
 
     expect(roleGrantsMigrationCatalogue())

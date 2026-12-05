@@ -72,14 +72,20 @@ it('never tags a mutating route with the any sentinel', function () use ($guarde
         }
 
         foreach ($guarded as $alias => $module) {
-            $tag = $alias.':'.ModuleCapabilityGuard::ANY;
+            foreach ($route->gatherMiddleware() as $m) {
+                if (! str_starts_with($m, $alias.':')) {
+                    continue;
+                }
 
-            if (in_array($tag, $route->gatherMiddleware(), true)) {
-                $offenders[] = sprintf(
-                    '%s %s is tagged "any" but mutates data',
-                    implode('|', $route->methods()),
-                    $route->uri()
-                );
+                $capabilities = explode(',', substr($m, strlen($alias) + 1));
+
+                if (in_array(ModuleCapabilityGuard::ANY, $capabilities, true)) {
+                    $offenders[] = sprintf(
+                        '%s %s is tagged "any" but mutates data',
+                        implode('|', $route->methods()),
+                        $route->uri()
+                    );
+                }
             }
         }
     }
@@ -97,34 +103,34 @@ it('only ever tags routes with real capabilities', function () use ($guarded) {
                     continue;
                 }
 
-                $capability = substr($m, strlen($alias) + 1);
+                foreach (explode(',', substr($m, strlen($alias) + 1)) as $capability) {
+                    // `any` is the sentinel, not a capability.
+                    if ($capability === ModuleCapabilityGuard::ANY) {
+                        continue;
+                    }
 
-                // `any` is the sentinel, not a capability.
-                if ($capability === ModuleCapabilityGuard::ANY) {
-                    continue;
-                }
+                    if (! PermissionCatalogue::isKnown($capability)) {
+                        $offenders[] = sprintf(
+                            '%s %s tags unknown capability "%s"',
+                            implode('|', $route->methods()),
+                            $route->uri(),
+                            $capability
+                        );
+                    }
 
-                if (! PermissionCatalogue::isKnown($capability)) {
-                    $offenders[] = sprintf(
-                        '%s %s tags unknown capability "%s"',
-                        implode('|', $route->methods()),
-                        $route->uri(),
-                        $capability
-                    );
-                }
-
-                // A tag must also belong to the module whose middleware is
-                // being used, otherwise `polls_admin:phonebook.delete` would
-                // grant access to the wrong capability entirely.
-                if (PermissionCatalogue::isKnown($capability)
-                    && ! str_starts_with($capability, $module.'.')) {
-                    $offenders[] = sprintf(
-                        '%s %s uses %s to require "%s", which belongs to another module',
-                        implode('|', $route->methods()),
-                        $route->uri(),
-                        $alias,
-                        $capability
-                    );
+                    // A tag must also belong to the module whose middleware is
+                    // being used, otherwise `polls_admin:phonebook.delete` would
+                    // grant access to the wrong capability entirely.
+                    if (PermissionCatalogue::isKnown($capability)
+                        && ! str_starts_with($capability, $module.'.')) {
+                        $offenders[] = sprintf(
+                            '%s %s uses %s to require "%s", which belongs to another module',
+                            implode('|', $route->methods()),
+                            $route->uri(),
+                            $alias,
+                            $capability
+                        );
+                    }
                 }
             }
         }

@@ -53,7 +53,7 @@ class AssetUploadController extends Controller
     /** @var list<string> */
     private const ALLOWED_FOLDERS = [
         'uploads', 'downloads', 'tierlist', 'syofficial', 'govapps',
-        'avatars', 'guesswho', 'places', 'compass',
+        'avatars', 'guesswho', 'places', 'compass', 'recipes',
         // Poll candidate portraits (the polls editor's image upload).
         'candidates',
     ];

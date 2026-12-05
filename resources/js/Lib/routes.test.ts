@@ -104,7 +104,9 @@ describe('isActive', () => {
     });
 
     it('never marks an external link current', () => {
-        expect(isActive('https://food.syrian.zone', '/mishwar')).toBe(false);
+        expect(isActive('https://example.com', '/mishwar')).toBe(false);
+        expect(isActive('/recipes', '/recipes')).toBe(true);
+        expect(isActive('/recipes', '/mishwar')).toBe(false);
     });
 });
 

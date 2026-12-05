@@ -7,6 +7,7 @@ use App\Models\GovtOfficial;
 use App\Models\OfficialEntity;
 use App\Models\PhonebookEntry;
 use App\Models\Place;
+use App\Models\Recipe;
 use App\Models\Route;
 use App\Support\ArabicSearch;
 use Illuminate\Database\Eloquent\Collection;
@@ -39,14 +40,15 @@ final class GlobalSearch
      *     phonebook: list<array{id: string, nameAr: string, nameEn: string|null, number: string}>,
      *     officials: list<array{id: string, nameAr: string, nameEn: string, categoryId: string}>,
      *     govapps: list<array{id: string, nameAr: string, nameEn: string}>,
-     *     govtcvs: list<array{id: string, slug: string, nameAr: string, honorificAr: string|null, roleTitleAr: string|null, institutionNameAr: string|null, officeStatus: string}>
+     *     govtcvs: list<array{id: string, slug: string, nameAr: string, honorificAr: string|null, roleTitleAr: string|null, institutionNameAr: string|null, officeStatus: string}>,
+     *     recipes: list<array{id: int, slug: string, name: string, difficulty: string, cityName: string|null, imageThumbUrl: string|null}>
      * }
      */
     public function results(string $query): array
     {
         $q = trim($query);
         if (mb_strlen($q) < self::MIN_LENGTH) {
-            return ['routes' => [], 'places' => [], 'phonebook' => [], 'officials' => [], 'govapps' => [], 'govtcvs' => []];
+            return ['routes' => [], 'places' => [], 'phonebook' => [], 'officials' => [], 'govapps' => [], 'govtcvs' => [], 'recipes' => []];
         }
 
         $q = mb_substr($q, 0, self::MAX_LENGTH);
@@ -113,6 +115,23 @@ final class GlobalSearch
                         'roleTitleAr' => $primaryTenure?->role_title_ar,
                         'institutionNameAr' => $primaryTenure?->institution_name_ar,
                         'officeStatus' => $official->office_status,
+                    ];
+                })
+                ->values()
+                ->all(),
+            'recipes' => $this->recipes($foldLike)
+                ->map(function (Recipe $recipe): array {
+                    $cityName = ($recipe->city && $recipe->city->slug !== 'general' && $recipe->city->name !== 'غير محدد')
+                        ? $recipe->city->name
+                        : null;
+
+                    return [
+                        'id' => (int) $recipe->id,
+                        'slug' => $recipe->slug,
+                        'name' => $recipe->name,
+                        'difficulty' => $recipe->difficulty,
+                        'cityName' => $cityName,
+                        'imageThumbUrl' => $recipe->image_thumb_url,
                     ];
                 })
                 ->values()
@@ -223,5 +242,25 @@ final class GlobalSearch
             ->orderBy('display_name_ar')
             ->limit(6)
             ->get(['id', 'slug', 'display_name_ar', 'full_name_ar', 'honorific_ar', 'office_status']);
+    }
+
+    /**
+     * Approved recipes matching folded name, description, or normalized ingredient.
+     *
+     * @return Collection<int, Recipe>
+     */
+    public function recipes(string $foldLike): Collection
+    {
+        return Recipe::approved()
+            ->with('city:id,name,slug')
+            ->where(function ($query) use ($foldLike): void {
+                $query->where('name_fold', 'like', $foldLike)
+                    ->orWhere('description_fold', 'like', $foldLike)
+                    ->orWhereHas('ingredients', fn ($iq) => $iq->where('normalized_name', 'like', $foldLike));
+            })
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->limit(5)
+            ->get(['id', 'slug', 'name', 'difficulty', 'recipe_city_id', 'image_path', 'image_thumb_path']);
     }
 }

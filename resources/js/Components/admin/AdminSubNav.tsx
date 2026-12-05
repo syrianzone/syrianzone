@@ -21,6 +21,7 @@ import {
     MishwarIcon,
     PhonebookIcon,
     PromisesIcon,
+    RecipesIcon,
     SitesIcon,
     SyOfficialIcon,
     TierlistIcon,
@@ -54,6 +55,7 @@ export const ADMIN_GROUP_LABELS: Record<AdminSectionGroup, string> = {
 export const ADMIN_SECTION_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
     suggestions: Inbox,
     places: MishwarIcon,
+    recipes: RecipesIcon,
     transit: TransitIcon,
     promises: PromisesIcon,
     govtcvs: GovtCvsIcon,

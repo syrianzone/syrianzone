@@ -12,6 +12,7 @@ use App\Models\Place;
 use App\Models\Population\PopulationDemographic;
 use App\Models\Population\PopulationEnvironmentalLog;
 use App\Models\Population\PopulationRainfall;
+use App\Models\Recipe;
 use App\Models\Stop;
 use App\Services\Population\SyriaClimateService;
 use Illuminate\Support\Facades\Cache;
@@ -75,10 +76,18 @@ describe('search', function () {
         $official->tenures()->create([
             'role_title_ar' => 'وزير', 'institution_name_ar' => 'وزارة', 'tier' => 'minister', 'status' => 'current', 'started_at' => '2025-03-29',
         ]);
+        Recipe::create([
+            'name' => 'فتة الشام',
+            'slug' => 'fattet-al-sham',
+            'difficulty' => 'متوسطة',
+            'steps' => [['name' => null, 'items' => ['جهّز الفتة']]],
+            'status' => Recipe::STATUS_APPROVED,
+            'approved_at' => now(),
+        ]);
 
         $res = $this->getJson('/api/v1/search/global?q='.urlencode('الشام'))->assertOk();
 
-        foreach (['routes', 'places', 'phonebook', 'officials', 'govapps', 'govtcvs'] as $module) {
+        foreach (['routes', 'places', 'phonebook', 'officials', 'govapps', 'govtcvs', 'recipes'] as $module) {
             expect($res->json("data.{$module}"))->toHaveCount(1, $module)
                 ->and($res->json())->not->toHaveKey($module);
         }
@@ -86,7 +95,7 @@ describe('search', function () {
 
         // Too short to search: the same shape, every module empty.
         $short = $this->getJson('/api/v1/search/global?q=a')->assertOk();
-        expect($short->json('data'))->toBe(['routes' => [], 'places' => [], 'phonebook' => [], 'officials' => [], 'govapps' => [], 'govtcvs' => []]);
+        expect($short->json('data'))->toBe(['routes' => [], 'places' => [], 'phonebook' => [], 'officials' => [], 'govapps' => [], 'govtcvs' => [], 'recipes' => []]);
         assertMatchesContract($short, 'GET', '/v1/search/global');
     });
 

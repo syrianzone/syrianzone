@@ -101,16 +101,32 @@ export default function AmanReels({
 }: AmanReelsProps): React.ReactElement {
   const { comfortMode, toggleComfortMode } = useComfortMode();
   const [stats, setStats] = useState<AmanStats | null>(initialStats);
-  const resolvedInitialTrack: AmanTrackId | 'all' =
-    serverInitialTrack && isValidTrackParam(serverInitialTrack) ? serverInitialTrack : 'all';
-  const [activeTrack, setActiveTrack] = useState<AmanTrackId | 'all'>(resolvedInitialTrack);
+  const initialSelection = useMemo(() => {
+    const requestedTrack: AmanTrackId | 'all' =
+      serverInitialTrack && isValidTrackParam(serverInitialTrack) ? serverInitialTrack : 'all';
+
+    if (!initialReelId) {
+      return { track: requestedTrack, index: 0 };
+    }
+
+    const indexInTrack = getAmanReelsByTrack(requestedTrack).findIndex(
+      (r) => r.id === initialReelId,
+    );
+    if (indexInTrack >= 0) {
+      return { track: requestedTrack, index: indexInTrack };
+    }
+
+    const indexInAll = AMAN_REELS.findIndex((r) => r.id === initialReelId);
+    if (indexInAll >= 0) {
+      return { track: 'all' as const, index: indexInAll };
+    }
+
+    return { track: requestedTrack, index: 0 };
+  }, [initialReelId, serverInitialTrack]);
+
+  const [activeTrack, setActiveTrack] = useState<AmanTrackId | 'all'>(initialSelection.track);
   const [answered, setAnswered] = useState<AmanReelsProgress['answered']>({});
-  const [currentIndex, setCurrentIndex] = useState(() => {
-    if (!initialReelId) return 0;
-    const deck = getAmanReelsByTrack(resolvedInitialTrack);
-    const idx = deck.findIndex((r) => r.id === initialReelId);
-    return idx >= 0 ? idx : 0;
-  });
+  const [currentIndex, setCurrentIndex] = useState(initialSelection.index);
   const [enterDirection, setEnterDirection] = useState<'up' | 'down'>('up');
   const [filterOpen, setFilterOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);

@@ -37,11 +37,14 @@ class AmanController extends Controller
         $reelId = trim((string) $request->query('reel', ''));
         $initialReelId = null;
         if ($reelId !== '') {
-            /** @var list<array{id: string}> $reels */
+            /** @var list<array{id: string, track?: string}> $reels */
             $reels = Facts::json('aman-reels');
             foreach ($reels as $reel) {
                 if (($reel['id'] ?? null) === $reelId) {
                     $initialReelId = $reelId;
+                    if ($initialTrack !== null && ($reel['track'] ?? null) !== $initialTrack) {
+                        $initialTrack = null;
+                    }
                     break;
                 }
             }

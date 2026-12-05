@@ -1260,6 +1260,28 @@ describe('pages render their content on the server', () => {
         );
         expect(deepReel.replace(/<!-- -->/g, '')).toContain('حساب المتجر الذي أنشأه لك صاحب المحل');
 
+        // Conflicting track/reel pair lets the requested reel win on SSR too (matching hydration)
+        const conflictingReel = await renderOnServer(
+            'Aman/Reels',
+            { initialStats: null, initialTrack: 'fintech', initialReelId: 'r06' },
+            '/aman/reels?track=fintech&reel=r06',
+        );
+        expect(conflictingReel.replace(/<!-- -->/g, '')).toContain('حساب المتجر الذي أنشأه لك صاحب المحل');
+
+        // r07 (VPN browser ad) renders as a web page mock, whereas r13 renders as account password settings
+        const vpnReel = await renderOnServer(
+            'Aman/Reels',
+            { initialStats: null, initialReelId: 'r07' },
+            '/aman/reels?reel=r07',
+        );
+        expect(vpnReel.replace(/<!-- -->/g, '')).toContain('محاكاة صفحة ويب من تطبيق «Turbo Free VPN»');
+        const passwordReel = await renderOnServer(
+            'Aman/Reels',
+            { initialStats: null, initialReelId: 'r13' },
+            '/aman/reels?reel=r13',
+        );
+        expect(passwordReel.replace(/<!-- -->/g, '')).toContain('محاكاة إعدادات الحساب من نموذج إنشاء كلمة مرور');
+
         const amanSimulator = await renderOnServer('Aman/Simulator', { initialStats: null }, '/aman/simulator');
         const cleanSimulator = amanSimulator.replace(/<!-- -->/g, '');
         expect(cleanSimulator.match(/<h1[\s>]/g)).toHaveLength(1);

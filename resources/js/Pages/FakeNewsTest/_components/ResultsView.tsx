@@ -341,12 +341,8 @@ export default function ResultsView({ summary, stats, onPlayAgain, onOpenStats }
                     </div>
 
                     <Badge
-                      variant={item.claim.answer ? 'secondary' : 'destructive'}
-                      className={cn(
-                        'text-[11px] font-bold',
-                        item.claim.answer &&
-                          'border-success/30 bg-success/15 text-success',
-                      )}
+                      variant={item.claim.answer ? 'success' : 'destructive'}
+                      className="text-[11px] font-bold"
                     >
                       {item.claim.label}
                     </Badge>

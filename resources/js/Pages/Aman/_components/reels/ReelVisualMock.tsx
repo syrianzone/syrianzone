@@ -316,7 +316,7 @@ export default function ReelVisualMock({
   if (reel.channel === 'browser') {
     const isUrlBar = isPureLtrMeta(reel.senderMeta);
     const isPasswordCard =
-      !isUrlBar || reel.sender.includes('كلمة مرور') || reel.hookTitle.includes('كلمة مرور');
+      reel.sender.includes('كلمة مرور') || reel.hookTitle.includes('كلمة مرور');
     return (
       <div
         role="group"

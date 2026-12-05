@@ -172,6 +172,7 @@ export default function ReelCard({
               <PopoverContent
                 align="end"
                 sideOffset={8}
+                aria-label="اختر موضوع الريلز"
                 className="w-[min(21rem,calc(100vw-2rem))] rounded-2xl p-3.5"
               >
                 <div className="mb-2.5 flex items-center justify-between">

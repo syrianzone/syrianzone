@@ -126,7 +126,7 @@ export default function Simulator({ initialStats = null }: SimulatorPageProps) {
   };
 
   const handleRequestRestart = async () => {
-    if (answers.length > 0 && phase !== 'results') {
+    if ((answers.length > 0 || isResumableSimulatorRun(savedRun)) && phase !== 'results') {
       const confirmed = await confirmDialog({
         title: 'إعادة جولة «يوم بلا احتيال»؟',
         description: 'سيتم مسح تقدّمك الحالي في هذه الجولة والبدء من الموقف الأول.',

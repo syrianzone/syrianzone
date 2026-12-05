@@ -359,12 +359,8 @@ export default function RevealPanel({
               </div>
 
               <Badge
-                variant={claim.answer ? 'secondary' : 'destructive'}
-                className={cn(
-                  'font-bold',
-                  claim.answer &&
-                    'border-success/30 bg-success/15 text-success',
-                )}
+                variant={claim.answer ? 'success' : 'destructive'}
+                className="font-bold"
               >
                 {claim.label}
               </Badge>

@@ -3,15 +3,16 @@ export interface ArabicCountForms {
   one: string;
   /** Used for 2 (e.g. "بطاقتان"). */
   two: string;
-  /** Used for 3..10 (e.g. "بطاقات"). */
+  /** Used when n % 100 is in 3..10 (e.g. 3–10, 103–110 → "بطاقات"). */
   few: string;
-  /** Used for 0 and 11+ (e.g. "بطاقة"). */
+  /** Used for 0 and counts whose last two digits are not 3..10 (e.g. 11–102, 111+ → "بطاقة"). */
   many: string;
 }
 
 /**
- * Formats an Arabic counted noun with Western digits and proper tamyīz
- * agreement (1, 2, 3–10 plural, 0 / 11+ singular).
+ * Formats an Arabic counted noun with Western digits and last-two-digit
+ * tamyīz agreement (1, 2, n % 100 in 3–10 plural, otherwise singular; matches
+ * docs/modules/promises.md).
  */
 export function formatArabicCount(count: number, forms: ArabicCountForms): string {
   const n = Math.max(0, Math.trunc(count));

@@ -391,7 +391,7 @@ const AmanScoreShareCard = forwardRef<HTMLDivElement, AmanScoreShareCardProps>(
                     direction: 'rtl',
                   }}
                 >
-                  {tiles.map((item) => {
+                  {tiles.map((item, idx) => {
                     const isPass = item.state === 'pass';
                     const isPending = item.state === 'pending';
                     const glyphColor = isPass
@@ -399,10 +399,15 @@ const AmanScoreShareCard = forwardRef<HTMLDivElement, AmanScoreShareCardProps>(
                       : isPending
                         ? tokens.muted
                         : tokens.destructive;
+                    const stateLabel = isPass
+                      ? passLegend
+                      : (missLegend ?? (isPending ? 'قيد الانتظار' : 'خطأ'));
 
                     return (
                       <div
                         key={item.id}
+                        role="img"
+                        aria-label={`الموقف ${idx + 1}: ${stateLabel}`}
                         style={{
                           height: layout.tileHeight,
                           borderRadius: layout.radius,

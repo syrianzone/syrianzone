@@ -71,8 +71,7 @@ export function readSimulatorRun(): AmanSavedSimulatorRun | null {
 export function isResumableSimulatorRun(saved: AmanSavedSimulatorRun | null): boolean {
   if (!saved || saved.answers.length === 0) return false;
   if (saved.resultSubmitted || saved.phase === 'results') return false;
-  if (saved.answers.length < AMAN_SIMULATOR_ROUND_SIZE) return true;
-  return saved.answers.length === AMAN_SIMULATOR_ROUND_SIZE && saved.phase === 'feedback';
+  return saved.answers.length <= AMAN_SIMULATOR_ROUND_SIZE;
 }
 
 export function resolveSimulatorResumeTarget(saved: AmanSavedSimulatorRun): {

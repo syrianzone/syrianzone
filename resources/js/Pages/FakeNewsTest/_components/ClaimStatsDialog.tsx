@@ -15,7 +15,6 @@ import { Separator } from '@/Components/ui/separator';
 import { fetchFakeNewsStats } from '@/Domain/fakenewstest/api';
 import { FAKE_NEWS_CLAIMS, getAllClaimOutcomeStats, ROUND_SIZE } from '@/Domain/fakenewstest/claims';
 import type { FakeNewsStats } from '@/Domain/fakenewstest/types';
-import { cn } from '@/Lib/utils';
 import BdiText from './BdiText';
 import KindBadge from './KindBadge';
 
@@ -141,12 +140,8 @@ export default function ClaimStatsDialog({
                     <div className="flex items-center gap-2">
                       <KindBadge kind={claim.kind} />
                       <Badge
-                        variant={claim.answer ? 'secondary' : 'destructive'}
-                        className={cn(
-                          'text-[11px] font-bold',
-                          claim.answer &&
-                            'border-success/30 bg-success/15 text-success',
-                        )}
+                        variant={claim.answer ? 'success' : 'destructive'}
+                        className="text-[11px] font-bold"
                       >
                         {claim.label}
                       </Badge>

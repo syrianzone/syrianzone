@@ -662,13 +662,13 @@ describe('aman domain datasets and helpers', () => {
       }),
     ).toBe(false);
 
-    // Even if storage says playing after all answers are recorded, never reopen an answered episode in app phase.
-    expect(
-      resolveSimulatorResumeTarget({
-        ...finalFeedback,
-        phase: 'playing',
-      }),
-    ).toEqual({
+    // Even if storage says playing after all answers are recorded, offer resume and reopen final feedback.
+    const completedPlayingRun: AmanSavedSimulatorRun = {
+      ...finalFeedback,
+      phase: 'playing',
+    };
+    expect(isResumableSimulatorRun(completedPlayingRun)).toBe(true);
+    expect(resolveSimulatorResumeTarget(completedPlayingRun)).toEqual({
       index: AMAN_SIMULATOR_ROUND_SIZE - 1,
       phase: 'feedback',
     });
@@ -688,5 +688,11 @@ describe('aman domain datasets and helpers', () => {
     expect(formatArabicCount(11, ARABIC_COUNTS.card)).toBe('11 بطاقة');
     expect(formatArabicCount(20, ARABIC_COUNTS.card)).toBe('20 بطاقة');
     expect(formatArabicCount(0, ARABIC_COUNTS.card)).toBe('0 بطاقة');
+    // Last-two-digit Arabic agreement for counts above 100 (matches docs/modules/promises.md).
+    expect(formatArabicCount(100, ARABIC_COUNTS.round)).toBe('100 جولة');
+    expect(formatArabicCount(101, ARABIC_COUNTS.round)).toBe('101 جولة');
+    expect(formatArabicCount(103, ARABIC_COUNTS.round)).toBe('103 جولات');
+    expect(formatArabicCount(110, ARABIC_COUNTS.round)).toBe('110 جولات');
+    expect(formatArabicCount(111, ARABIC_COUNTS.round)).toBe('111 جولة');
   });
 });

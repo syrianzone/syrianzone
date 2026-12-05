@@ -220,11 +220,19 @@ test('AmanController passes validated deep-link props for reels and checklists',
         $this->withoutVite();
     }
 
+    $this->get('/aman/reels?track=post_sanctions&reel=r06')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Aman/Reels')
+            ->where('initialTrack', 'post_sanctions')
+            ->where('initialReelId', 'r06'));
+
+    // When track and reel conflict, the requested reel wins and falls back to the full deck.
     $this->get('/aman/reels?track=fintech&reel=r06')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Aman/Reels')
-            ->where('initialTrack', 'fintech')
+            ->where('initialTrack', null)
             ->where('initialReelId', 'r06'));
 
     $this->get('/aman/reels?track=invalid&reel=nonexistent')

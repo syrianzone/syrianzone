@@ -138,7 +138,6 @@ final class AmanPreview implements CardSource, PreviewResolver
                 parent: $fixed->parent,
                 sharePath: '/aman/checklist?list='.$listId,
                 shareTitle: "{$title} — فحص أمانك",
-                extraGraph: [$this->howToNode($list, $base.'/aman/checklist?list='.$listId)],
                 breadcrumbLabel: $fixed->breadcrumbLabel,
                 parents: $fixed->parents,
             );

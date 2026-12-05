@@ -39,10 +39,22 @@ export function useAdhkarProgress(options?: { onDayChange?: () => void }): UseAd
     let activeDay = adhkarDateKey(Date.now());
 
     const syncFromStorage = () => {
-      const { progress: saved, storageAvailable } = readAdhkarProgress(Date.now());
+      const now = Date.now();
+      const today = adhkarDateKey(now);
+      const { progress: saved, storageAvailable } = readAdhkarProgress(now);
+      if (!storageAvailable) {
+        const next = progressRef.current.date === today
+          ? progressRef.current
+          : { date: today, counts: {} };
+        progressRef.current = next;
+        setProgress(next);
+        setStorageError(true);
+        setReady(true);
+        return;
+      }
       progressRef.current = saved;
       setProgress(saved);
-      setStorageError(!storageAvailable);
+      setStorageError(false);
       setReady(true);
     };
 
@@ -88,30 +100,38 @@ export function useAdhkarProgress(options?: { onDayChange?: () => void }): UseAd
     return next;
   }, []);
 
+  const latestState = useCallback((now: number): DailyAdhkarProgress => {
+    const { progress: saved, storageAvailable } = readAdhkarProgress(now);
+    return storageAvailable ? saved : progressRef.current;
+  }, []);
+
   const increment = useCallback(
     (period: AdhkarPeriod, order: number, maximum: number, step = 1): DailyAdhkarProgress => {
+      const now = Date.now();
       const id = dhikrId(period, order);
-      const next = applyDhikrIncrement(progressRef.current, id, maximum, Date.now(), step);
+      const next = applyDhikrIncrement(latestState(now), id, maximum, now, step);
       return commit(next);
     },
-    [commit],
+    [commit, latestState],
   );
 
   const resetOne = useCallback(
     (period: AdhkarPeriod, order: number): DailyAdhkarProgress => {
+      const now = Date.now();
       const id = dhikrId(period, order);
-      const next = applyDhikrReset(progressRef.current, id, Date.now());
+      const next = applyDhikrReset(latestState(now), id, now);
       return commit(next);
     },
-    [commit],
+    [commit, latestState],
   );
 
   const resetAll = useCallback(
     (period: AdhkarPeriod): DailyAdhkarProgress => {
-      const next = applyPeriodReset(progressRef.current, period, Date.now());
+      const now = Date.now();
+      const next = applyPeriodReset(latestState(now), period, now);
       return commit(next);
     },
-    [commit],
+    [commit, latestState],
   );
 
   const updatePrefs = useCallback((patch: Partial<AdhkarReaderPrefs>) => {

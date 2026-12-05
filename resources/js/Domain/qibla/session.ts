@@ -132,7 +132,11 @@ function watchCompass(
   };
 }
 
-export function startQibla(onState: (state: QiblaState) => void, hadHeading = false): () => void {
+export function startQibla(
+  onState: (state: QiblaState) => void,
+  hadHeading = false,
+  options?: { locationOnly?: boolean },
+): () => void {
   if (!window.isSecureContext) {
     onState({ kind: 'error', reason: 'insecure' });
     return () => {};
@@ -141,10 +145,10 @@ export function startQibla(onState: (state: QiblaState) => void, hadHeading = fa
   let cancelled = false;
   let stopCompass: (() => void) | undefined;
   onState({ kind: 'locating' });
-  const permission = requestOrientation();
+  const permission = options?.locationOnly ? null : requestOrientation();
 
   void (async () => {
-    const access = await permission;
+    const access = permission ? await permission : null;
     if (cancelled) return;
     const position = await locate().catch(() => 'unavailable' as const);
     if (cancelled) return;
@@ -159,8 +163,12 @@ export function startQibla(onState: (state: QiblaState) => void, hadHeading = fa
     }
 
     const updateCompass = (compass: CompassState) => onState({ kind: 'ready', position, bearing, compass });
+    if (options?.locationOnly) {
+      updateCompass({ kind: 'paused' });
+      return;
+    }
     if (access !== 'granted') {
-      updateCompass({ kind: access });
+      updateCompass({ kind: access ?? 'unavailable' });
       return;
     }
     updateCompass({ kind: 'waiting' });

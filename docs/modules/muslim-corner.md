@@ -30,7 +30,7 @@ All are public closures in `routes/web.php` on the standard web middleware stack
 
 ### Morning & Evening Adhkar (`/muslim/adhkar`)
 
-Bundled offline dataset (`resources/data/adhkar.json`, 34 authentic entries from Hisn al-Muslim with tashkeel, repetition counts, fadl, source citations, full hadith text, and vocabulary explanations) served with zero network dependency through `Domain/adhkar/data.ts` and `Domain/adhkar/progress.ts`.
+Bundled offline dataset (`resources/data/adhkar.json`, 34 authentic entries from Hisn al-Muslim with tashkil, repetition counts, fadl, source citations, full hadith text, and vocabulary explanations) served with zero network dependency through `Domain/adhkar/data.ts` and `Domain/adhkar/progress.ts`.
 
 - **Smart Period Default**: Opens to Morning Adhkar before 15:00 Damascus time (`Asia/Damascus`) and Evening Adhkar from 15:00 onward, with an accessible RTL tab switcher (`useTabList`) showing live completion counts for both periods.
 - **Sticky Progress & Dual Reading Modes**: A sticky header bar tracks progress as the visitor scrolls. Supports both a full scrollable list mode (with optional "hide completed" filter and "continue" jump) and a distraction-free single-dhikr focus mode with a circular progress ring. Auto-advance smoothly scrolls or advances to the next incomplete dhikr once a repetition target is reached.
@@ -41,7 +41,7 @@ Bundled offline dataset (`resources/data/adhkar.json`, 34 authentic entries from
 
 The start button requests device orientation where required and gets one browser position. The page computes the initial great-circle bearing from geographic north using the Kaaba point in `resources/data/kaaba.json`. The prayer pages use the same point. The position, heading, and generated route live in the page's memory.
 
-The compass uses Safari's magnetic heading and absolute orientation on supported Android Chromium browsers. The bundled WMM2025 model corrects declination locally. Green alignment and haptics require a stable reading with a usable sensor accuracy estimate. The page shows approximate guidance or a numeric bearing when readings are limited. Verify real devices before claiming support.
+The compass uses Safari's magnetic heading and absolute orientation on supported Android Chromium browsers. The bundled WMM2025 model corrects declination locally. Green alignment and haptics require a stable reading within the bearing uncertainty threshold (and an acceptable accuracy estimate whenever the browser exposes one, as Safari does via `webkitCompassAccuracy`; Android Chromium does not report accuracy, so guidance is labelled approximate while still confirming alignment once stable). The page shows approximate guidance or a numeric bearing when readings are limited. Verify real devices before claiming support.
 
 The Qibla document alone allows the orientation sensor features through Permissions Policy. Crossing that document boundary uses a full navigation. The map button lazy-loads the shared MapLibre canvas and the existing CARTO-backed styles; the route and markers are computed in memory, and tile requests reflect the map viewport.
 
@@ -133,4 +133,5 @@ All functionality is heavily front-end and statically bundled; minimal dynamic b
 - **Followed recitation**: MP3Quran v4 on-demand surah files from `cdn.mp3quran.net` (no live streams).
 - **Prayer times**: Aladhan timings API via the server proxy (`GET /api/prayer-times`), cached per day.
 - **Weather**: Open-Meteo + OpenWeatherMap via the server proxy (`GET /api/weather`), cached 10 min server-side and 15 min in the browser; Home and Roznama read the user's point through `Domain/weather/weather.ts` (`useWeather`).
+- **Morning & Evening Adhkar**: [`Seen-Arabic/Morning-And-Evening-Adhkar-DB`](https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB) (MIT License), derived from *Hisn al-Muslim* (حصن المسلم) by Sheikh Sa'id ibn Ali ibn Wahf al-Qahtani, vendored at `resources/data/adhkar.json`.
 - **Approximate geolocation**: `ipwho.is` (see `Domain/location/location.ts` for the GPS/IP requests and `Domain/location/preference.ts` for the GPS → IP → manual coordinates → city order).

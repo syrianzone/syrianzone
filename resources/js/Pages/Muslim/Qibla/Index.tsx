@@ -110,7 +110,7 @@ export default function Index() {
         rafRef.current = null;
       }
       setState(next);
-    }, hadHeading);
+    }, hadHeading, { locationOnly: openMapAfter });
   };
 
   const ready = state.kind === 'ready' ? state : null;
@@ -121,14 +121,19 @@ export default function Index() {
   const staticDial = Boolean(ready && (
     compassUnavailable || compass?.kind === 'interrupted' || compass?.kind === 'denied' || compass?.kind === 'unverified'
   ));
-  const showDial = !(ready && mapOpen);
-  const status = compass ? instruction(compass) : {
-    idle: 'وجّه أعلى الهاتف نحو رمز الكعبة بعد تحديد موقعك.',
-    locating: 'اسمح بالوصول إلى الموقع والمستشعرات إذا طُلب منك.',
-    ambiguous: 'تعذّر تحديد زاوية موثوقة من هذا الموقع.',
-    error: state.kind === 'error' ? locationErrors[state.reason] : '',
-    ready: '',
-  }[state.kind];
+  const showingMap = Boolean(ready && mapOpen);
+  const showDial = !showingMap;
+  const status = showingMap
+    ? 'خط الاتجاه على الخريطة يشير مباشرة نحو الكعبة المشرفة.'
+    : compass
+      ? instruction(compass)
+      : {
+          idle: 'وجّه أعلى الهاتف نحو رمز الكعبة بعد تحديد موقعك.',
+          locating: 'اسمح بالوصول إلى الموقع والمستشعرات إذا طُلب منك.',
+          ambiguous: 'تعذّر تحديد زاوية موثوقة من هذا الموقع.',
+          error: state.kind === 'error' ? locationErrors[state.reason] : '',
+          ready: '',
+        }[state.kind];
 
   return (
     <MainLayout>
@@ -149,12 +154,12 @@ export default function Index() {
               </div>
             )}
             <div role="status" className="mt-3 space-y-1">
-              <p className={live?.aligned
+              <p className={!showingMap && live?.aligned
                 ? 'inline-block rounded-full border border-success/30 bg-success/10 px-3 py-1 font-semibold text-success transition-colors duration-300'
                 : 'font-medium'}>
                 {status}
               </p>
-              {live?.approximate && <p className="text-sm text-muted-foreground">قراءة البوصلة تقريبية.</p>}
+              {!showingMap && live?.approximate && <p className="text-sm text-muted-foreground">قراءة البوصلة تقريبية.</p>}
               {ready && ready.bearing.uncertainty > MAX_BEARING_UNCERTAINTY && (
                 <p className="text-sm text-muted-foreground">الموقع التقريبي قد يؤثّر على الزاوية.</p>
               )}

@@ -205,10 +205,12 @@ export default function PrayerView({
   const doneCount = (TRACKED_PRAYERS as readonly string[]).filter((k) => doneToday[k]).length;
 
   const togglePrayer = (key: PrayerKey) => {
+    const currentDayKey = todayKey();
+    const currentDoneToday = prefs.prayerLog[currentDayKey] ?? {};
     setPrefs({
       prayerLog: {
         ...prefs.prayerLog,
-        [dayKey]: { ...doneToday, [key]: !doneToday[key] },
+        [currentDayKey]: { ...currentDoneToday, [key]: !currentDoneToday[key] },
       },
     });
   };
@@ -280,7 +282,7 @@ export default function PrayerView({
                 aria-label={`تم إنجاز ${doneCount} من 5 صلوات اليوم`}
                 className="inline-flex h-9 items-center rounded-md border border-border/70 bg-muted/40 px-3 font-mono text-xs font-semibold tabular-nums text-foreground"
               >
-                5/{doneCount}
+                {doneCount}/5
               </span>
               <Button aria-label="إعدادات المواقيت" variant="ghost" size="sm" className="h-9 gap-1.5 px-2.5 text-xs" title="إعدادات المواقيت"
                 onClick={() => setPrayerSettingsOpen(true)}>
@@ -368,7 +370,7 @@ export default function PrayerView({
                   <button
                     key={key}
                     type="button"
-                    aria-label={`أدّيت صلاة ${PRAYER_LABELS[key]}`}
+                    aria-label={`أدّيت صلاة ${PRAYER_LABELS[key]}، الساعة ${formatPrayerClock(timings[key])}`}
                     aria-pressed={checked}
                     title={checked ? `تمت صلاة ${PRAYER_LABELS[key]} — اضغط للتراجع` : `اضغط لتسجيل أداء صلاة ${PRAYER_LABELS[key]}`}
                     onClick={() => togglePrayer(key)}

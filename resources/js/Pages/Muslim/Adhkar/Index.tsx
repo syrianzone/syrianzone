@@ -224,7 +224,15 @@ export default function Index() {
   );
 
   const handleResetOne = useCallback(
-    (entry: DhikrEntry) => {
+    async (entry: DhikrEntry) => {
+      const confirmed = await confirmDialog({
+        title: 'تصفير عدّاد هذا الذكر؟',
+        description: 'سيُعاد ضبط عدّاد هذا الذكر إلى الصفر.',
+        confirmText: 'تصفير العدّاد',
+        cancelText: 'إلغاء',
+        destructive: true,
+      });
+      if (!confirmed) return;
       resetOne(activePeriod, entry.order);
       if (celebratingPeriod === activePeriod) {
         setCelebratingPeriod(null);

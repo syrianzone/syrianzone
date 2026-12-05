@@ -189,9 +189,12 @@ describe('Qibla session', () => {
     mockDevice();
     const update = vi.fn<(state: QiblaState) => void>();
     const stop = startQibla(update, hadHeading);
-    await vi.waitFor(() => expect(update).toHaveBeenLastCalledWith(expect.objectContaining({
-      compass: { kind: 'waiting' },
-    })));
+    await vi.waitFor(() => {
+      expect(update).toHaveBeenLastCalledWith(expect.objectContaining({
+        compass: { kind: 'waiting' },
+      }));
+      expect(vi.getTimerCount()).toBeGreaterThan(0);
+    });
     await vi.advanceTimersByTimeAsync(4_000);
     expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ compass: { kind } }));
     stop();

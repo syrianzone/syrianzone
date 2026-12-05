@@ -74,7 +74,7 @@ export default function MealPlansBrowse({ plans, presets, filters }: MealPlansBr
   return (
     <MainLayout>
       <Head title="خطط الوجبات — وصفاتنا" />
-      <div className="min-h-screen bg-background font-sans text-foreground antialiased" dir="rtl">
+      <div className="bg-background font-sans text-foreground antialiased" dir="rtl">
         <PageHeader
           width="default"
           divider

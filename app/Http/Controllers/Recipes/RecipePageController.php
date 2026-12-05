@@ -77,7 +77,7 @@ class RecipePageController extends Controller
                 ->all(),
             'difficulties' => Recipe::DIFFICULTIES,
             'stats' => $this->directory->stats(),
-            'filters' => $filters,
+            'filters' => (object) $filters,
             'recipeOfTheDay' => $today,
         ]);
     }
@@ -112,7 +112,7 @@ class RecipePageController extends Controller
                 ->values()
                 ->all(),
             'difficulties' => Recipe::DIFFICULTIES,
-            'filters' => $filters,
+            'filters' => (object) $filters,
         ]);
     }
 

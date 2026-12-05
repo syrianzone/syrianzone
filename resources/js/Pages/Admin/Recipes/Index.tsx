@@ -171,12 +171,15 @@ export default function Index({
 
       {canReview && (
         <section aria-label="ملخص حالة وصفاتنا" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {kpiItems.map((item) => {
+          {kpiItems.map((item, idx) => {
             const count = overviewCounts[item.key] ?? 0;
             return (
               <div
                 key={item.key}
-                className="rounded-[calc(var(--radius)+2px)] border border-border bg-card p-3.5"
+                className={cn(
+                  'rounded-[calc(var(--radius)+2px)] border border-border bg-card p-3.5',
+                  idx === kpiItems.length - 1 && 'col-span-2 sm:col-span-1',
+                )}
               >
                 <p className="text-xs text-muted-foreground">{item.label}</p>
                 <p

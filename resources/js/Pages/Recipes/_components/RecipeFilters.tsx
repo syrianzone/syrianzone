@@ -1,9 +1,16 @@
-import { RotateCcw } from 'lucide-react';
+import { ArrowUpDown, RotateCcw } from 'lucide-react';
 import { DirectoryFacetFilter } from '@/Components/directory/DirectoryFacetFilter';
 import DirectoryFilterChips from '@/Components/directory/DirectoryFilterChips';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import type { DirectoryFacetOption } from '@/Components/directory/useDirectory';
 import { Button } from '@/Components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
 import { isDisplayableCity, RECIPE_DIFFICULTIES } from '@/Domain/recipes/formatters';
 import type {
   RecipeBrowseFilters,
@@ -55,13 +62,19 @@ export default function RecipeFilters({
     label: tag.name,
   }));
 
+  const activeSort: RecipeSortOption =
+    typeof filters.sort === 'string' &&
+    SORT_OPTIONS.some((option) => option.value === filters.sort)
+      ? (filters.sort as RecipeSortOption)
+      : 'latest';
+
   const hasActiveFilters = Boolean(
     filters.q ||
       (!hideCityFilter && filters.city) ||
       filters.tag ||
       filters.difficulty ||
       filters.ingredient ||
-      (filters.sort && filters.sort !== 'latest'),
+      activeSort !== 'latest',
   );
 
   const handleClear = () => {
@@ -109,18 +122,31 @@ export default function RecipeFilters({
             }
           />
 
-          <DirectoryFacetFilter
-            label="الترتيب"
-            options={SORT_OPTIONS}
-            value={filters.sort ? [filters.sort] : ['latest']}
-            onChange={(next) =>
+          <Select
+            value={activeSort}
+            onValueChange={(value) =>
               onChange({
                 ...filters,
-                sort: (next[0] as RecipeSortOption | undefined) ?? 'latest',
+                sort: value as RecipeSortOption,
                 page: 1,
               })
             }
-          />
+          >
+            <SelectTrigger
+              aria-label="ترتيب الوصفات"
+              className="h-9 w-auto min-w-[7.5rem] gap-1.5 bg-card text-xs font-medium shadow-none"
+            >
+              <ArrowUpDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SORT_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
           {hasActiveFilters && (
             <Button

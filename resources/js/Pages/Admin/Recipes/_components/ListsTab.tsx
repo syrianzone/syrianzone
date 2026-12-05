@@ -187,7 +187,7 @@ export function ListsTab({
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-44" aria-label="تصفية حسب حالة القائمة">
+            <SelectTrigger className="w-full sm:w-44" aria-label="تصفية حسب حالة القائمة">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

@@ -98,7 +98,7 @@ export default function MealPlansCreate({ presets }: MealPlansCreateProps) {
   return (
     <MainLayout>
       <Head title="إنشاء خطة وجبات — وصفاتنا" />
-      <div className="min-h-screen bg-background font-sans text-foreground antialiased" dir="rtl">
+      <div className="bg-background font-sans text-foreground antialiased" dir="rtl">
         <PageHeader
           width="narrow"
           divider

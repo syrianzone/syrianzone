@@ -69,7 +69,7 @@ export default function ListsIndex({ lists, filters }: ListsIndexProps) {
   return (
     <MainLayout>
       <Head title="قوائم الوصفات — وصفاتنا" />
-      <div className="min-h-screen bg-background font-sans text-foreground antialiased" dir="rtl">
+      <div className="bg-background font-sans text-foreground antialiased" dir="rtl">
         <PageHeader
           width="default"
           divider

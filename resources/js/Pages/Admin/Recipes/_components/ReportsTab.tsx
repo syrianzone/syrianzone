@@ -227,8 +227,8 @@ export function ReportsTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 sm:p-4">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-4">
+        <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <Select
             value={status}
             onValueChange={(v) => {
@@ -236,7 +236,7 @@ export function ReportsTab({
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-44" aria-label="تصفية حسب حالة البلاغ">
+            <SelectTrigger className="w-full sm:w-44" aria-label="تصفية حسب حالة البلاغ">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -255,7 +255,7 @@ export function ReportsTab({
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-48" aria-label="تصفية حسب نوع البلاغ">
+            <SelectTrigger className="w-full sm:w-48" aria-label="تصفية حسب نوع البلاغ">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

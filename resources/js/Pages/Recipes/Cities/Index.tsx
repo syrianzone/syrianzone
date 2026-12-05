@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
-import { ArrowRight, ChevronLeft, MapPin } from 'lucide-react';
+import { ChevronLeft, MapPin, UtensilsCrossed } from 'lucide-react';
 import DirectoryEmptyState from '@/Components/directory/DirectoryEmptyState';
 import DirectoryResultCount from '@/Components/directory/DirectoryResultCount';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
@@ -43,7 +43,7 @@ export default function RecipeCitiesIndex({ cities, stats }: RecipeCitiesIndexPr
       <div dir="rtl">
         <PageHeader
           title="وصفات المدن السورية"
-          description={`استكشف تنوّع المطبخ السوري عبر ${toWesternDigits(stats.cities_count)} مدينة ومنطقة، ولكل مدينة نكهاتها وأطباقها التراثية.`}
+          description={`استكشف تنوّع المطبخ السوري عبر ${toWesternDigits(displayableCities.length || stats.cities_count)} مدينة ومنطقة، ولكل مدينة نكهاتها وأطباقها التراثية.`}
           breadcrumbs={[
             { label: 'الرئيسية', href: '/' },
             { label: 'وصفاتنا', href: '/recipes' },
@@ -52,7 +52,7 @@ export default function RecipeCitiesIndex({ cities, stats }: RecipeCitiesIndexPr
           actions={
             <Button asChild variant="outline" size="sm" className="gap-1.5">
               <Link href="/recipes">
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <UtensilsCrossed className="h-4 w-4" aria-hidden="true" />
                 كل الوصفات
               </Link>
             </Button>

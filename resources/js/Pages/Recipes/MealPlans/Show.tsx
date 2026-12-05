@@ -184,7 +184,7 @@ export default function MealPlansShow({
   return (
     <MainLayout>
       <Head title={`${localPlan.name} — خطط الوجبات`} />
-      <div className="min-h-screen bg-background font-sans text-foreground antialiased" dir="rtl">
+      <div className="bg-background font-sans text-foreground antialiased" dir="rtl">
         <PageHeader
           width="default"
           divider

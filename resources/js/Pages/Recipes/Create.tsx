@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { PageBody, PageHeader } from '@/Components/layout';
 import type {
   RecipeAnonymousAuthor,
@@ -26,6 +26,7 @@ export default function RecipeCreate({
 }: RecipeCreateProps) {
   return (
     <MainLayout>
+      <Head title="إضافة وصفة جديدة — وصفاتنا" />
       <div dir="rtl">
         <PageHeader
           title="إضافة وصفة جديدة"

@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { ImagePlus, Loader2, Plus, Sparkles, Trash2, X } from 'lucide-react';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card';
 import FieldError, { fieldA11y } from '@/Components/ui/field-error';
@@ -338,9 +339,12 @@ export default function RecipeForm({
           <CardHeader className="pb-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-1">
-                <CardTitle className="flex items-center gap-2 text-base">
+                <CardTitle className="flex flex-wrap items-center gap-2 text-base">
                   <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
-                  مساعد الذكاء الاصطناعي لتنظيم الوصفة
+                  <span>مساعد الذكاء الاصطناعي لتنظيم الوصفة</span>
+                  <Badge variant="secondary" className="text-xs font-medium">
+                    للمشرفين فقط
+                  </Badge>
                 </CardTitle>
                 <CardDescription>
                   الصق المكونات وخطوات التحضير كنص حر ليتم تحويلها تلقائياً إلى حقول منظمة واقتراح وسوم مناسبة.

@@ -56,7 +56,7 @@ function buildQueryParams(filters: RecipeBrowseFilters): Record<string, string |
   if (filters.tag) params.tag = filters.tag;
   if (filters.difficulty) params.difficulty = filters.difficulty;
   if (filters.ingredient?.trim()) params.ingredient = filters.ingredient.trim();
-  if (filters.sort && filters.sort !== 'latest') params.sort = filters.sort;
+  if (typeof filters.sort === 'string' && filters.sort !== 'latest') params.sort = filters.sort;
   if (filters.page && filters.page > 1) params.page = filters.page;
   return params;
 }
@@ -101,7 +101,7 @@ export default function RecipesIndex({
       filters.tag ||
       filters.difficulty ||
       filters.ingredient ||
-      (filters.sort && filters.sort !== 'latest'),
+      (typeof filters.sort === 'string' && filters.sort !== 'latest'),
   );
 
   const todayTime = recipeOfTheDay ? formatTimeNeeded(recipeOfTheDay.time_needed) : '';

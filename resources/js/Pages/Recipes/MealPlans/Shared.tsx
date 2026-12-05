@@ -32,7 +32,7 @@ export default function MealPlansShared({ plan, entries, preset }: MealPlansShar
   return (
     <MainLayout>
       <Head title={`${plan.name} — خطط الوجبات`} />
-      <div className="min-h-screen bg-background font-sans text-foreground antialiased" dir="rtl">
+      <div className="bg-background font-sans text-foreground antialiased" dir="rtl">
         <PageHeader
           width="default"
           divider

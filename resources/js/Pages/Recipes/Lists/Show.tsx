@@ -158,7 +158,7 @@ export default function ListsShow({ list, recipes, isOwner }: ListsShowProps) {
   return (
     <MainLayout>
       <Head title={`${localList.name} — قوائم الوصفات`} />
-      <div className="min-h-screen bg-background font-sans text-foreground antialiased" dir="rtl">
+      <div className="bg-background font-sans text-foreground antialiased" dir="rtl">
         <PageHeader
           width="default"
           divider

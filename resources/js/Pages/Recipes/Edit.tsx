@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { router } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { History } from 'lucide-react';
 import { PageBody, PageHeader } from '@/Components/layout';
 import { Button } from '@/Components/ui/button';
@@ -35,6 +35,7 @@ export default function RecipeEdit({
 
   return (
     <MainLayout>
+      <Head title={`تعديل ${recipe.name} — وصفاتنا`} />
       <div dir="rtl">
         <PageHeader
           title="تعديل الوصفة"

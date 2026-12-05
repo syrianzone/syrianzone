@@ -1,5 +1,5 @@
 {
-  "version": "0db65350",
+  "version": "2cb1a006",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -12,6 +12,10 @@
     "adhkar": {
       "light": "98b837a9",
       "dark": "6e96b42e"
+    },
+    "aman": {
+      "light": "e5d33689",
+      "dark": "1ef505f0"
     },
     "answers": {
       "light": "c7848b5a",

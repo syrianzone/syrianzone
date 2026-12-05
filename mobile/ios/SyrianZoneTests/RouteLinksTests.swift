@@ -56,6 +56,7 @@ struct RouteLinksTests {
     "atlas",
     "population",
     "fakenews",
+    "aman/fakenews",
     "games",
     "games/fakenews",
     "games/2048",
@@ -140,6 +141,7 @@ struct RouteLinksTests {
       ("atlas", .atlas(AtlasFeature.State())),
       ("population", .atlas(AtlasFeature.State())),
       ("fakenews", .fakeNews(FakeNewsFeature.State())),
+      ("aman/fakenews", .fakeNews(FakeNewsFeature.State())),
       ("games/fakenews", .fakeNews(FakeNewsFeature.State())),
       ("games", .games(GamesFeature.State())),
       ("games/2048", .game2048(Game2048Feature.State())),
@@ -200,7 +202,7 @@ struct RouteLinksTests {
     #expect(Route.State(url: imsakiya) == .ramadan(RamadanFeature.State(city: .ruralDamascus)))
   }
 
-  @Test(arguments: ["no-such-section", "transit/studio", "transit/admin"])
+  @Test(arguments: ["no-such-section", "transit/studio", "transit/admin", "aman", "aman/reels"])
   func unknownPathHasNoNativeScreen(path: String) throws {
     let url = try #require(URL(string: "syrianzone://\(path)"))
     #expect(Route.State(url: url) == nil)

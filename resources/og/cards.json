@@ -14,7 +14,11 @@
     { "slug": "compass", "title": "بوصلة سوريا", "subtitle": "اكتشف موقعك السياسي على أحد عشر محوراً", "icon": "compass" },
     { "slug": "compass-stats", "title": "إحصاءات البوصلة", "subtitle": "نتائج مجمّعة ومجهولة الهوية لاختبار بوصلة سوريا", "icon": "compass" },
     { "slug": "alignment", "title": "مولّد البوصلة السياسية", "subtitle": "أنشئ بوصلتك وخصّص محاورها وألوانها ونقاطها", "icon": "compass" },
-    { "slug": "games-fakenews", "title": "هل تميّزها؟", "subtitle": "اختبر قدرتك على التمييز بين الأخبار الحقيقية والشائعات في سوريا", "icon": "fakenews" },
+    { "slug": "aman", "title": "أمان", "subtitle": "دليلك العملي للأمان الرقمي وكشف الاحتيال والشائعات في سوريا", "icon": "aman" },
+    { "slug": "aman-reels", "title": "ريلز الأمان", "subtitle": "بطاقات سريعة للوعي الرقمي وحماية الهاتف والحسابات", "icon": "aman" },
+    { "slug": "aman-simulator", "title": "يوم بلا احتيال", "subtitle": "محاكي تفاعلي لاختبار تصرّفك أمام 8 فخاخ احتيال واقعية", "icon": "aman" },
+    { "slug": "aman-fakenews", "title": "هل تميّزها؟", "subtitle": "اختبر قدرتك على التمييز بين الأخبار الحقيقية والشائعات في سوريا", "icon": "fakenews" },
+    { "slug": "aman-checklist", "title": "فحص أمانك بـ 3 دقائق", "subtitle": "قائمة عملية لتأمين واتساب والمحافظ والهاتف خطوة بخطوة", "icon": "aman" },
 
     { "slug": "mishwar", "title": "مشوار", "subtitle": "دليل وخريطة الأماكن والمطاعم والمقاهي في سوريا", "icon": "mishwar" },
     { "slug": "transit", "title": "ترانزيت سوريا", "subtitle": "خرائط وخطوط النقل العام في المدن السورية", "icon": "transit" },

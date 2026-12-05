@@ -176,9 +176,9 @@
      "id": "game_fakenews",
      "title": "هل تميّزها؟",
      "subtitle": "اختبار تمييز الأخبار الحقيقية من الشائعات",
-     "href": "/games/fakenews",
+     "href": "/aman/fakenews",
      "type": "web",
-     "target": "/games/fakenews",
+     "target": "/aman/fakenews",
      "iconKey": "fakenews",
      "iconUrl": null
     }
@@ -266,19 +266,79 @@
    "groupOrder": 1
   },
   {
+   "id": "aman",
+   "title": "أمان",
+   "subtitle": "الوعي الرقمي والحماية من الاحتيال الإلكتروني والشائعات",
+   "href": "/aman",
+   "type": "web",
+   "target": "/aman",
+   "iconKey": "aman",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [
+    {
+     "id": "aman_reels",
+     "title": "ريلز الأمان",
+     "subtitle": "بطاقات سريعة للوعي الرقمي والحماية اليومية",
+     "href": "/aman/reels",
+     "type": "web",
+     "target": "/aman/reels",
+     "iconKey": "aman",
+     "iconUrl": null
+    },
+    {
+     "id": "aman_simulator",
+     "title": "يوم بلا احتيال",
+     "subtitle": "محاكي تفاعلي لاختبار تصرّفك أمام محاولات الاحتيال",
+     "href": "/aman/simulator",
+     "type": "web",
+     "target": "/aman/simulator",
+     "iconKey": "aman",
+     "iconUrl": null
+    },
+    {
+     "id": "aman_fakenews",
+     "title": "هل تميّزها؟",
+     "subtitle": "اختبار تمييز الأخبار الحقيقية من الشائعات",
+     "href": "/aman/fakenews",
+     "type": "web",
+     "target": "/aman/fakenews",
+     "iconKey": "fakenews",
+     "iconUrl": null
+    },
+    {
+     "id": "aman_checklist",
+     "title": "فحص الأمان السريع",
+     "subtitle": "قائمة فحص عملية من 3 دقائق لحماية هاتفك وحساباتك",
+     "href": "/aman/checklist",
+     "type": "web",
+     "target": "/aman/checklist",
+     "iconKey": "aman",
+     "iconUrl": null
+    }
+   ],
+   "description": "منصة أمان للوعي الرقمي في سوريا: ريلز توعوية، محاكي هاتف لكشف الاحتيال، اختبار تمييز الشائعات، وفحص الأمان",
+   "fullBleedPrefixes": [
+    "/aman/reels",
+    "/aman/simulator"
+   ],
+   "group": "interactive",
+   "groupOrder": 4
+  },
+  {
    "id": "fakenews",
    "title": "هل تميّزها؟",
    "subtitle": "اختبار تفاعلي للتمييز بين الأخبار الحقيقية والشائعات المتداولة في سوريا",
-   "href": "/games/fakenews",
+   "href": "/aman/fakenews",
    "type": "web",
-   "target": "/games/fakenews",
+   "target": "/aman/fakenews",
    "iconKey": "fakenews",
    "iconUrl": null,
    "isInternal": true,
    "subCategories": [],
    "description": "اختبار الأخبار الكاذبة والشائعات في سوريا: اسحب يميناً أو يساراً للحكم على 12 ادّعاءً موثّقاً بالمصادر",
    "group": "interactive",
-   "groupOrder": 4
+   "groupOrder": 5
   },
   {
    "id": "tierlist",
@@ -646,7 +706,7 @@
    "subCategories": [],
    "description": "محاكي رئيس الجمهورية: لعبة سياسية تفاعلية",
    "group": "interactive",
-   "groupOrder": 5
+   "groupOrder": 6
   },
   {
    "id": "currency",

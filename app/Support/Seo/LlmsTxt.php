@@ -23,7 +23,10 @@ class LlmsTxt
             '/promises', '/govtcvs', '/ministries', '/syofficial', '/phonebook', '/govapps', '/sites',
             '/house', '/justice', '/crossings', '/atlas', '/governorates', '/wild', '/abroad',
         ],
-        'خدمات يومية' => ['/recipes', '/transit', '/mishwar', '/currency', '/roznama', '/muslim/prayer', '/muslim/ramadan'],
+        'خدمات يومية' => [
+            '/recipes', '/transit', '/mishwar', '/currency', '/roznama', '/muslim/prayer', '/muslim/ramadan',
+            '/aman', '/aman/reels', '/aman/simulator', '/aman/fakenews', '/aman/checklist',
+        ],
         'رأي ومشاركة' => [
             '/tierlist', '/tierlist/leaderboard', '/polls', '/compass',
             '/compass/stats', '/priorities',

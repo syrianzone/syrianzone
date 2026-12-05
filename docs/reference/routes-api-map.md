@@ -21,6 +21,14 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | PATCH | `/api/v1/account` | `api.v1.account.update` | DashboardController@updateAccount | `auth:sanctum`, `throttle:20,1,account-update` |
 | POST | `/api/v1/account/avatar` | `api.v1.account.avatar.store` | DashboardController@updateAvatar | `auth:sanctum`, `throttle:10,1` |
 
+## API: /api/v1/aman
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/aman/stats` | `api.v1.aman.stats` | AmanController@stats | `throttle:60,1,aman-stats` |
+| POST | `/api/v1/aman/answer` | `api.v1.aman.answer` | AmanController@recordAnswer | `throttle:120,1` |
+| POST | `/api/v1/aman/result` | `api.v1.aman.result` | AmanController@recordResult | `throttle:30,1` |
+
 ## API: /api/v1/answers
 
 | Method | Path | Name | Handler | Guards |
@@ -799,6 +807,11 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/abroad/{slug}` |  | AbroadController@show |  |
 | GET | `/abroad` |  | AbroadController@index |  |
 | GET | `/alignment` |  | ExternalDataController@alignment |  |
+| GET | `/aman/checklist` |  | AmanController@checklist |  |
+| GET | `/aman/fakenews` |  | FakeNewsTestController@index |  |
+| GET | `/aman/reels` |  | AmanController@reels |  |
+| GET | `/aman/simulator` |  | AmanController@simulator |  |
+| GET | `/aman` |  | AmanController@index |  |
 | GET | `/atlas` |  | PopulationAtlasController@renderIndex |  |
 | GET | `/auth/google/callback` |  | AuthController@handleProviderCallback |  |
 | GET | `/auth/google` | `login` | AuthController@redirectToProvider |  |
@@ -813,7 +826,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/dashboard` | `dashboard` | DashboardController@index | `auth:web,sanctum` |
 | GET | `/dev/impersonate/{role}` | `dev.impersonate` | DevController@impersonate |  |
 | GET | `/games/2048` |  | closure |  |
-| GET | `/games/fakenews` |  | FakeNewsTestController@index |  |
 | GET | `/games/solitare` |  | closure |  |
 | GET | `/games/tarneeb` |  | closure |  |
 | GET | `/games/trix` |  | closure |  |
@@ -906,6 +918,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/{key}.txt` |  | IndexNowController@key |  |
 | GET\|POST | `/broadcasting/auth` |  | BroadcastController@authenticate |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/bingo` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/games/fakenews` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/games/solitaire` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/leaderboard` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/party` |  | RedirectController |  |

@@ -16,6 +16,7 @@ const PRECACHE_PAGES = [
     '/crossings',
     '/games',
     '/roznama',
+    '/aman',
 ];
 
 // Static files precached with them.
@@ -81,6 +82,7 @@ const SECTION_SHELLS = [
     { prefix: '/muslim', shell: '/muslim' },
     { prefix: '/transit', shell: '/transit' },
     { prefix: '/games', shell: '/games' },
+    { prefix: '/aman', shell: '/aman' },
 ];
 
 function isOfflineReadableApi(pathname) {

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Check, Play, RotateCcw, X } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { ArrowRight, Check, Play, RotateCcw, X } from 'lucide-react';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent } from '@/Components/ui/card';
@@ -27,6 +28,16 @@ export default function OpeningView({
       className="mx-auto flex min-h-[calc(100svh-var(--sz-navbar-h,4rem)-2rem)] max-w-md flex-col items-center justify-center px-4 py-8 text-center"
       aria-labelledby="fakenewstest-hero-title"
     >
+      <div className="mb-6">
+        <Link
+          href="/aman"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>العودة إلى مركز أمان</span>
+        </Link>
+      </div>
+
       {/* Clean stacked shadcn Cards previewing the swipe mechanic */}
       <div className="relative mb-8 flex h-40 w-60 items-center justify-center select-none" aria-hidden="true">
         <Card className="absolute h-32 w-48 -rotate-6 bg-muted/60" />

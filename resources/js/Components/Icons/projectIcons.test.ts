@@ -56,6 +56,7 @@ const NAMED_ICONS: Record<string, string> = {
     GovernoratesIcon: 'governorates',
     MinistriesIcon: 'ministries',
     WildIcon: 'wild',
+    AmanIcon: 'aman',
 };
 
 const COMPONENTS: Record<string, IconComponent> = {
@@ -97,6 +98,7 @@ const COMPONENTS: Record<string, IconComponent> = {
     GovernoratesIcon: ProjectIconExport.GovernoratesIcon,
     MinistriesIcon: ProjectIconExport.MinistriesIcon,
     WildIcon: ProjectIconExport.WildIcon,
+    AmanIcon: ProjectIconExport.AmanIcon,
 };
 
 /** Drawings that exist for the administration side only (no React module). */

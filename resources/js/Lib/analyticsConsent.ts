@@ -76,6 +76,11 @@ export interface AnalyticsEventMap {
         step: 'start' | 'complete' | 'replay';
         score?: number;
     };
+    aman_activity_milestone: {
+        section: 'reels' | 'simulator' | 'first_aid' | 'checklist';
+        step: 'start' | 'answer' | 'complete' | 'share';
+        score?: number;
+    };
     phonebook_contact_action: {
         action: 'call' | 'whatsapp' | 'copy';
         category?: string;

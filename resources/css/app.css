@@ -1341,6 +1341,141 @@ html[data-font="ibm-plex"] body {
     font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', sans-serif !important;
 }
 
+/* Aman interactive Reels & Smartphone OS motion primitives */
+@keyframes aman-reel-enter-up {
+    from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes aman-reel-enter-down {
+    from {
+        opacity: 0;
+        transform: translateY(-28px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes aman-bubble-pop {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes aman-sheet-up {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes aman-sonar {
+    0% {
+        transform: scale(1);
+        opacity: 0.55;
+    }
+    100% {
+        transform: scale(1.85);
+        opacity: 0;
+    }
+}
+
+@keyframes aman-eq {
+    0%, 100% {
+        transform: scaleY(0.35);
+    }
+    50% {
+        transform: scaleY(1);
+    }
+}
+
+@keyframes aman-app-open {
+    from {
+        opacity: 0;
+        transform: scale(0.93);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes aman-notif-drop {
+    from {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes aman-stamp {
+    0% {
+        opacity: 0;
+        transform: scale(1.16);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.aman-reel-up {
+    animation: aman-reel-enter-up 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aman-reel-down {
+    animation: aman-reel-enter-down 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aman-bubble-pop {
+    animation: aman-bubble-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aman-sheet-up {
+    animation: aman-sheet-up 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aman-sonar {
+    animation: aman-sonar 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.aman-eq-bar {
+    animation: aman-eq 0.9s ease-in-out infinite;
+    transform-origin: bottom;
+}
+
+.aman-app-open {
+    animation: aman-app-open 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aman-notif-drop {
+    animation: aman-notif-drop 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aman-stamp {
+    animation: aman-stamp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* ---------------------------------------------------------------------------
    Motion accessibility.
 

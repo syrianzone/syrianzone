@@ -24,7 +24,7 @@ const FakeNewsShareCard = forwardRef<HTMLDivElement, FakeNewsShareCardProps>(fun
   const tile = isStory ? 38 : 26;
 
   return (
-    <BrandShareFrame ref={ref} id="fakenewstest-card-canvas" themeId={themeKey} moduleLabel="هل تميّزها؟" shareUrl="syrian.zone/games/fakenews" format={format}>
+    <BrandShareFrame ref={ref} id="fakenewstest-card-canvas" themeId={themeKey} moduleLabel="هل تميّزها؟" shareUrl="syrian.zone/aman/fakenews" format={format}>
       {(tokens) => {
         const metric = (label: string, value: string, note: string) => (
           <div style={{ flex: '1 1 0', minWidth: 0 }}>

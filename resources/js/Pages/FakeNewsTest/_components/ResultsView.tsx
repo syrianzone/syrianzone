@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from '@inertiajs/react';
 import {
+  ArrowLeft,
   BarChart3,
   Check,
   Copy,
@@ -400,21 +402,33 @@ export default function ResultsView({ summary, stats, onPlayAgain, onOpenStats }
         </AccordionItem>
       </Accordion>
 
-      {/* Credit */}
-      <footer className="px-2 pb-2 text-center text-xs text-muted-foreground leading-relaxed">
-        <span className="inline-flex items-center gap-1 align-middle text-primary me-1">
-          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-        </span>
-        تستند غالبية البطاقات إلى مواد تحقّق عبر{' '}
-        <a
-          href="https://www.verify-sy.com/ar"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-semibold text-primary hover:underline underline-offset-4"
-        >
-          منصة تأكد
-        </a>{' '}
-        ومصادر رسمية.
+      {/* Credit & Aman Hub Return */}
+      <footer className="space-y-2 px-2 pb-2 text-center text-xs text-muted-foreground leading-relaxed">
+        <p>
+          <span className="inline-flex items-center gap-1 align-middle text-primary me-1">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+          تستند غالبية البطاقات إلى مواد تحقّق عبر{' '}
+          <a
+            href="https://www.verify-sy.com/ar"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-primary hover:underline underline-offset-4"
+          >
+            منصة تأكد
+          </a>{' '}
+          ومصادر رسمية.
+        </p>
+
+        <div>
+          <Link
+            href="/aman"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 text-xs font-semibold text-primary hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span>استكشف بقية أدوات مركز أمان</span>
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </Link>
+        </div>
       </footer>
 
       <ShareImageDialog

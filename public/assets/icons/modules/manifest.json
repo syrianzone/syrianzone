@@ -1,5 +1,5 @@
 {
-  "version": "e4179d13",
+  "version": "48941212",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -8,6 +8,10 @@
     "abroad": {
       "light": "557522f3",
       "dark": "f723c529"
+    },
+    "aman": {
+      "light": "e5d33689",
+      "dark": "1ef505f0"
     },
     "answers": {
       "light": "c7848b5a",

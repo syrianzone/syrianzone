@@ -1,0 +1,529 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, ChevronUp, Share2 } from 'lucide-react';
+import ShareImageDialog from '@/Components/share/ShareImageDialog';
+import { Button } from '@/Components/ui/button';
+import { fetchAmanStats, recordAmanAnswer } from '@/Domain/aman/api';
+import {
+  AMAN_REELS,
+  AMAN_TRACKS,
+  buildReelFamilyShareText,
+  buildReelsScoreShareText,
+  getAmanReelsByTrack,
+  getAmanTrack,
+  getSimulatorRank,
+  readReelsProgress,
+  saveReelsProgress,
+} from '@/Domain/aman/content';
+import type {
+  AmanReel,
+  AmanReelChoice,
+  AmanReelsProgress,
+  AmanStats,
+  AmanTrackId,
+} from '@/Domain/aman/types';
+import MainLayout from '@/Layouts/MainLayout';
+import { trackEvent } from '@/Lib/analyticsConsent';
+import { cn } from '@/Lib/utils';
+import AmanScoreShareCard, {
+  type AmanScoreMetric,
+  type AmanScoreTile,
+} from './_components/AmanScoreShareCard';
+import AmanShareCard from './_components/AmanShareCard';
+import ReelCard from './_components/reels/ReelCard';
+import { useComfortMode } from './_lib/useComfortMode';
+
+interface AmanReelsProps {
+  initialStats?: AmanStats | null;
+}
+
+const VALID_TRACK_IDS = new Set<string>(AMAN_TRACKS.map((t) => t.id));
+const SWIPE_THRESHOLD_PX = 55;
+const WHEEL_DEBOUNCE_MS = 450;
+
+function isValidTrackParam(value: string | null): value is AmanTrackId {
+  return value !== null && VALID_TRACK_IDS.has(value);
+}
+
+function isInteractiveElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'OPTION') {
+    return true;
+  }
+  if (target.isContentEditable) return true;
+  if (target.closest('button, a, [role="button"], [role="link"], [role="dialog"]')) {
+    return true;
+  }
+  return false;
+}
+
+export default function AmanReels({ initialStats = null }: AmanReelsProps): React.ReactElement {
+  const { comfortMode, toggleComfortMode } = useComfortMode();
+  const [stats, setStats] = useState<AmanStats | null>(initialStats);
+  const [activeTrack, setActiveTrack] = useState<AmanTrackId | 'all'>('all');
+  const [answered, setAnswered] = useState<AmanReelsProgress['answered']>({});
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [enterDirection, setEnterDirection] = useState<'up' | 'down'>('up');
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [scoreShareOpen, setScoreShareOpen] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
+
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const lastWheelRef = useRef(0);
+  const cardHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const verdictRef = useRef<HTMLDivElement | null>(null);
+
+  // Hydrate saved progress & ?track= query param post-mount so SSR and initial render always match.
+  useEffect(() => {
+    const saved = readReelsProgress();
+    setAnswered(saved.answered);
+
+    let initialTrack: AmanTrackId | 'all' = saved.activeTrack;
+    if (typeof window !== 'undefined') {
+      const param = new URLSearchParams(window.location.search).get('track');
+      if (param === 'all') {
+        initialTrack = 'all';
+      } else if (isValidTrackParam(param)) {
+        initialTrack = param;
+      }
+    }
+
+    setActiveTrack(initialTrack);
+    const initialReels = getAmanReelsByTrack(initialTrack);
+    const firstUnansweredIndex = initialReels.findIndex((r) => !saved.answered[r.id]);
+    setCurrentIndex(firstUnansweredIndex >= 0 ? firstUnansweredIndex : 0);
+  }, []);
+
+  useEffect(() => {
+    if (initialStats !== null) return;
+    const controller = new AbortController();
+    fetchAmanStats(controller.signal)
+      .then((fresh) => setStats(fresh))
+      .catch(() => {
+        /* non-blocking: reels remain completely usable offline */
+      });
+    return () => controller.abort();
+  }, [initialStats]);
+
+  const filteredReels = useMemo(() => getAmanReelsByTrack(activeTrack), [activeTrack]);
+  const safeIndex = Math.min(Math.max(0, currentIndex), Math.max(0, filteredReels.length - 1));
+  const currentReel = filteredReels[safeIndex] ?? AMAN_REELS[0];
+
+  const allAnsweredInDeck = useMemo(
+    () => filteredReels.length > 0 && filteredReels.every((r) => Boolean(answered[r.id])),
+    [filteredReels, answered],
+  );
+
+  const deckSafeCount = useMemo(
+    () => filteredReels.filter((r) => answered[r.id]?.isSafe).length,
+    [filteredReels, answered],
+  );
+
+  const deckTotal = filteredReels.length;
+  const deckPct = deckTotal > 0 ? Math.round((deckSafeCount / deckTotal) * 100) : 0;
+  const deckRank = useMemo(
+    () => getSimulatorRank(deckSafeCount, deckTotal),
+    [deckSafeCount, deckTotal],
+  );
+  const activeTrackLabel =
+    activeTrack === 'all' ? undefined : getAmanTrack(activeTrack).shortTitle;
+
+  const deckScoreTiles = useMemo<AmanScoreTile[]>(
+    () =>
+      filteredReels.map((r) => ({
+        id: r.id,
+        state: answered[r.id]?.isSafe ? 'pass' : 'fail',
+      })),
+    [filteredReels, answered],
+  );
+
+  const deckScoreMetrics = useMemo<[AmanScoreMetric, AmanScoreMetric]>(() => {
+    let firstMetric: AmanScoreMetric;
+
+    if (activeTrack === 'all') {
+      const trackSummaries = AMAN_TRACKS.map((track) => {
+        const items = filteredReels.filter((r) => r.track === track.id);
+        const safe = items.filter((r) => answered[r.id]?.isSafe).length;
+        const acc = items.length > 0 ? safe / items.length : 0;
+        return { shortTitle: track.shortTitle, safe, total: items.length, acc };
+      }).filter((t) => t.total > 0);
+
+      const bestTrack = [...trackSummaries].sort(
+        (a, b) => b.acc - a.acc || b.safe - a.safe,
+      )[0];
+
+      firstMetric = bestTrack
+        ? {
+            label: 'أقوى مسار',
+            value: bestTrack.shortTitle,
+            note: `${bestTrack.safe} من ${bestTrack.total}`,
+          }
+        : {
+            label: 'المسارات',
+            value: `${AMAN_TRACKS.length} مسارات`,
+            note: `${deckTotal} بطاقة`,
+          };
+    } else {
+      firstMetric = {
+        label: 'المسار',
+        value: getAmanTrack(activeTrack).shortTitle,
+        note: `${deckTotal} بطاقات`,
+      };
+    }
+
+    const secondMetric: AmanScoreMetric = {
+      label: 'نسبة الأمان',
+      value: `${deckPct}%`,
+      note: `${deckSafeCount} تصرّف آمن`,
+    };
+
+    return [firstMetric, secondMetric];
+  }, [activeTrack, answered, deckPct, deckSafeCount, deckTotal, filteredReels]);
+
+  const deckScoreShareText = useMemo(
+    () => buildReelsScoreShareText(deckSafeCount, deckTotal, activeTrackLabel),
+    [activeTrackLabel, deckSafeCount, deckTotal],
+  );
+
+  const goToIndex = useCallback(
+    (nextIndex: number) => {
+      const clamped = Math.min(Math.max(0, nextIndex), Math.max(0, filteredReels.length - 1));
+      if (clamped === safeIndex) return;
+
+      setEnterDirection(clamped > safeIndex ? 'up' : 'down');
+      setCurrentIndex(clamped);
+      setFilterOpen(false);
+
+      const targetReel = filteredReels[clamped];
+      if (targetReel) {
+        setAnnouncement(
+          `البطاقة ${clamped + 1} من ${filteredReels.length}: ${targetReel.hookTitle}`,
+        );
+      }
+
+      requestAnimationFrame(() => {
+        cardHeadingRef.current?.focus({ preventScroll: false });
+      });
+    },
+    [filteredReels, safeIndex],
+  );
+
+  const handlePrev = useCallback(() => goToIndex(safeIndex - 1), [goToIndex, safeIndex]);
+  const handleNext = useCallback(() => goToIndex(safeIndex + 1), [goToIndex, safeIndex]);
+  const handleRestartDeck = useCallback(() => goToIndex(0), [goToIndex]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      if (document.querySelector('[role="dialog"]')) return;
+      if (isInteractiveElement(event.target) || isInteractiveElement(document.activeElement)) {
+        return;
+      }
+
+      if (event.key === 'ArrowDown' && safeIndex < filteredReels.length - 1) {
+        event.preventDefault();
+        goToIndex(safeIndex + 1);
+      } else if (event.key === 'ArrowUp' && safeIndex > 0) {
+        event.preventDefault();
+        goToIndex(safeIndex - 1);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [filteredReels.length, goToIndex, safeIndex]);
+
+  const handleSelectTrack = (nextTrack: AmanTrackId | 'all') => {
+    setActiveTrack(nextTrack);
+    setCurrentIndex(0);
+    setEnterDirection('up');
+    setFilterOpen(false);
+
+    saveReelsProgress({ answered, activeTrack: nextTrack });
+
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (nextTrack === 'all') {
+        url.searchParams.delete('track');
+      } else {
+        url.searchParams.set('track', nextTrack);
+      }
+      const nextUrl = url.toString();
+      if (nextUrl !== window.location.href) {
+        window.history.replaceState(null, '', nextUrl);
+      }
+    }
+
+    const nextReels = getAmanReelsByTrack(nextTrack);
+    const trackLabel = nextTrack === 'all' ? 'الكل' : getAmanTrack(nextTrack).shortTitle;
+    setAnnouncement(`تمت تصفية المسار إلى ${trackLabel} (${nextReels.length} بطاقة)`);
+  };
+
+  const handleAnswer = (reel: AmanReel, choice: AmanReelChoice) => {
+    const isFirstTime = !answered[reel.id];
+    const nextAnswered: AmanReelsProgress['answered'] = {
+      ...answered,
+      [reel.id]: { choiceId: choice.id, isSafe: choice.isSafe },
+    };
+
+    setAnswered(nextAnswered);
+    saveReelsProgress({ answered: nextAnswered, activeTrack });
+
+    const verdictText = choice.isSafe
+      ? 'تصرّف آمن! أحسنت.'
+      : 'حيلة شائعة — إليك كيف تنكشف.';
+    setAnnouncement(`${verdictText} القاعدة الذهبية: ${reel.goldenRule}`);
+    requestAnimationFrame(() => {
+      verdictRef.current?.focus({ preventScroll: false });
+    });
+
+    if (isFirstTime) {
+      trackEvent('aman_activity_milestone', { section: 'reels', step: 'answer' });
+
+      if (Object.keys(nextAnswered).length === AMAN_REELS.length) {
+        trackEvent('aman_activity_milestone', {
+          section: 'reels',
+          step: 'complete',
+          score: Object.values(nextAnswered).filter((a) => a.isSafe).length,
+        });
+      }
+
+      recordAmanAnswer(reel.id, choice.isSafe ? 'safe' : 'trapped')
+        .then((fresh) => setStats(fresh))
+        .catch(() => {
+          /* ignore offline failure: local progress is already saved */
+        });
+    }
+  };
+
+  const handleOpenShare = () => {
+    trackEvent('aman_activity_milestone', { section: 'reels', step: 'share' });
+    setShareOpen(true);
+  };
+
+  const handleOpenScoreShare = () => {
+    trackEvent('aman_activity_milestone', {
+      section: 'reels',
+      step: 'share',
+      score: deckSafeCount,
+    });
+    setScoreShareOpen(true);
+  };
+
+  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || event.changedTouches.length === 0) return;
+
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+
+    if (Math.abs(deltaY) < SWIPE_THRESHOLD_PX || Math.abs(deltaY) <= Math.abs(deltaX)) {
+      return;
+    }
+
+    if (deltaY < 0 && safeIndex < filteredReels.length - 1) {
+      goToIndex(safeIndex + 1);
+    } else if (deltaY > 0 && safeIndex > 0) {
+      goToIndex(safeIndex - 1);
+    }
+  };
+
+  const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    if (Math.abs(event.deltaY) < 42) return;
+    // Allow internal scroll inside revealed card without hijacking
+    if (answered[currentReel.id]) return;
+    const now = performance.now();
+    if (now - lastWheelRef.current < WHEEL_DEBOUNCE_MS) return;
+    lastWheelRef.current = now;
+
+    if (event.deltaY > 0 && safeIndex < filteredReels.length - 1) {
+      goToIndex(safeIndex + 1);
+    } else if (event.deltaY < 0 && safeIndex > 0) {
+      goToIndex(safeIndex - 1);
+    }
+  };
+
+  const currentAnswer = answered[currentReel.id] ?? null;
+  const familyShareMessage = useMemo(() => buildReelFamilyShareText(currentReel), [currentReel]);
+
+  return (
+    <MainLayout>
+      {/* Full-Viewport Immersive Reels Theater */}
+      <div
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onWheel={handleWheel}
+        className={cn(
+          'relative flex h-full w-full items-center justify-center overflow-hidden bg-background text-foreground sm:px-6 sm:py-3',
+          comfortMode && 'text-[17px] leading-8',
+        )}
+      >
+        <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {announcement}
+        </p>
+
+        {/* Full-Screen Vertical 9:16 Reel Stage + Floating Side Rail */}
+        <div className="relative z-10 flex h-full w-full items-center justify-center gap-5 sm:max-h-[840px]">
+          {/* Vertical Reel Frame */}
+          <div className="relative h-full w-full sm:w-[440px]">
+            {/* Peeking Next-Card Stack Edge on Desktop */}
+            {safeIndex < filteredReels.length - 1 && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-4 -bottom-2 hidden h-10 rounded-b-[2rem] border border-t-0 border-border/80 bg-card/70 shadow-sm sm:block"
+              />
+            )}
+
+            <ReelCard
+              key={currentReel.id}
+              reel={currentReel}
+              deckReels={filteredReels}
+              currentIndex={safeIndex}
+              activeTrack={activeTrack}
+              filterOpen={filterOpen}
+              onToggleFilter={() => setFilterOpen((o) => !o)}
+              onSelectTrack={handleSelectTrack}
+              answeredMap={answered}
+              answeredChoice={currentAnswer}
+              stats={stats}
+              comfortMode={comfortMode}
+              onToggleComfortMode={toggleComfortMode}
+              isLastInDeck={safeIndex >= filteredReels.length - 1}
+              allAnsweredInDeck={allAnsweredInDeck}
+              deckSafeCount={deckSafeCount}
+              enterDirection={enterDirection}
+              onAnswer={handleAnswer}
+              onNext={handleNext}
+              onRestartDeck={handleRestartDeck}
+              onOpenShare={handleOpenShare}
+              onOpenScoreShare={handleOpenScoreShare}
+              headingRef={cardHeadingRef}
+              verdictRef={verdictRef}
+            />
+          </div>
+
+          {/* Floating Desktop Vertical Controls Rail */}
+          <div
+            role="group"
+            aria-label="التنقل بين الريلز"
+            className="hidden shrink-0 flex-col items-center gap-3 sm:flex"
+          >
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={handlePrev}
+              disabled={safeIndex <= 0}
+              aria-label="البطاقة السابقة"
+              className="h-12 w-12 rounded-full bg-card/95 shadow-md backdrop-blur"
+            >
+              <ChevronUp className="h-5 w-5" aria-hidden="true" />
+            </Button>
+
+            <span className="text-xs font-extrabold text-foreground tabular-nums">
+              <bdi dir="ltr">
+                {safeIndex + 1}/{filteredReels.length}
+              </bdi>
+            </span>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={handleNext}
+              disabled={safeIndex >= filteredReels.length - 1}
+              aria-label="البطاقة التالية"
+              className="h-12 w-12 rounded-full bg-card/95 shadow-md backdrop-blur"
+            >
+              <ChevronDown className="h-5 w-5" aria-hidden="true" />
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={handleOpenShare}
+              aria-label="مشاركة البطاقة مع العائلة"
+              className="mt-2 h-12 w-12 rounded-full bg-card/95 shadow-md backdrop-blur"
+            >
+              <Share2 className="h-4 w-4 text-primary" aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+
+        <ShareImageDialog
+          open={shareOpen}
+          onOpenChange={setShareOpen}
+          title="مشاركة التنبيه مع العائلة"
+          description="احفظ البطاقة أو أرسلها مباشرة إلى مجموعة العائلة لحمايتهم من هذه الحيلة."
+          filename={`syrianzone-aman-${currentReel.id}.png`}
+          shareTitle={currentReel.hookTitle}
+          shareText={familyShareMessage}
+          allowFormatToggle
+          defaultFormat="square"
+          analyticsModule="aman-reels"
+          renderCard={({ themeId, format, cardRef }) => (
+            <AmanShareCard
+              ref={cardRef}
+              themeKey={themeId}
+              format={format}
+              moduleLabel="مركز أمان"
+              shareUrl="syrian.zone/aman/reels"
+              eyebrow="تنبيه سريع للأهل"
+              headline={currentReel.hookTitle}
+              body={currentReel.familyShareText}
+              highlightLabel="القاعدة الذهبية"
+              highlightValue={currentReel.goldenRule}
+              badgeTone="warning"
+            />
+          )}
+        />
+        <ShareImageDialog
+          open={scoreShareOpen}
+          onOpenChange={setScoreShareOpen}
+          title="مشاركة بطاقة النتيجة"
+          description="معاينة بطاقة نتيجتك في ريلز الأمان."
+          filename={`syrianzone-aman-reels-${deckSafeCount}-of-${deckTotal}.png`}
+          shareTitle={`ريلز الأمان — ${deckRank.title}`}
+          shareText={deckScoreShareText}
+          allowFormatToggle
+          defaultFormat="story"
+          analyticsModule="aman-reels-score"
+          renderCard={({ themeId, format, cardRef }) => (
+            <AmanScoreShareCard
+              ref={cardRef}
+              canvasId="aman-reels-score-card-canvas"
+              themeKey={themeId}
+              format={format}
+              moduleLabel="ريلز الأمان"
+              shareUrl="syrian.zone/aman/reels"
+              eyebrow={
+                activeTrackLabel
+                  ? `نتيجتي في مسار ${activeTrackLabel}`
+                  : 'نتيجتي في ريلز الأمان الرقمي'
+              }
+              score={deckSafeCount}
+              total={deckTotal}
+              rankTitle={deckRank.title}
+              rankSubtitle={deckRank.subtitle}
+              tiles={deckScoreTiles}
+              passLegend="تصرّف آمن"
+              missLegend="انطلت الحيلة"
+              metrics={deckScoreMetrics}
+            />
+          )}
+        />
+      </div>
+    </MainLayout>
+  );
+}

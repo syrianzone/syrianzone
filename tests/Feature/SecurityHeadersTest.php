@@ -55,6 +55,34 @@ test('html pages also send a permissions policy', function () {
         ->toContain('camera=()');
 });
 
+test('only the qibla document permits the orientation sensors', function () {
+    $direct = $this->get('/muslim/qibla')->assertOk();
+    $other = $this->get('/muslim')->assertOk();
+    foreach (['magnetometer', 'gyroscope', 'accelerometer'] as $sensor) {
+        expect($direct->headers->get('Permissions-Policy'))->toContain($sensor.'=(self)')
+            ->and($other->headers->get('Permissions-Policy'))->toContain($sensor.'=()');
+    }
+});
+
+test('inertia navigation reloads the document across the qibla boundary', function () {
+    $headers = [
+        'X-Inertia' => 'true',
+        'X-Inertia-Version' => app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request()),
+    ];
+
+    $this->get('/muslim/qibla', $headers)
+        ->assertStatus(409)->assertHeader('X-Inertia-Location', url('/muslim/qibla'));
+
+    $fromQibla = [...$headers, 'X-Qibla-Document' => '1'];
+    $this->get('/muslim', $fromQibla)
+        ->assertStatus(409)->assertHeader('X-Inertia-Location', url('/muslim'));
+    $this->get('/missing-after-qibla', $fromQibla)
+        ->assertStatus(409)->assertHeader('X-Inertia-Location', url('/missing-after-qibla'));
+
+    $this->get('/muslim/qibla', $fromQibla)->assertOk()->assertHeaderMissing('Permissions-Policy');
+    $this->get('/muslim', $headers)->assertOk()->assertHeaderMissing('Permissions-Policy');
+});
+
 test('the report-only policy can be switched off without a code deploy', function () {
     config(['security.csp_report_only' => false]);
 

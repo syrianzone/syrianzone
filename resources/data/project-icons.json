@@ -4,6 +4,10 @@
    "viewBox": "0 0 32 32",
    "body": "<g stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5,12.5c0,-4.97 4.03,-9 9,-9c4.1,0 7.57,2.75 8.65,6.5l-0.65,0c-0.91,0.11 -2.44,0.7 -3.18,1.32c-0.62,0.74 -1.2,2.13 -1.31,3.04l0,0.45c-0.8,0.26 -1.55,0.67 -2.04,1.16c-0.79,0.79 -1.38,2.3 -1.46,3.54v2c-4.97,0 -9,-4.03 -9,-9zM21.28,14.5c-0.04,0.17 -0.08,0.34 -0.13,0.51c-0.05,-0.17 -0.07,-0.35 -0.09,-0.51z\" stroke-width=\"2\" class=\"fill-[#9D6300]/15 dark:fill-[#E2A355]/15 stroke-[#9D6300] dark:stroke-[#E2A355]\"/><path d=\"M17.5 16.5H25.5A3 3 0 0 1 28.5 19.5V25.5A3 3 0 0 1 25.5 28.5H17.5A3 3 0 0 1 14.5 25.5V19.5A3 3 0 0 1 17.5 16.5Z\" stroke-width=\"2\" class=\"fill-[#9C8D37]/35 dark:fill-[#E1D47D]/35 stroke-[#9D6300] dark:stroke-[#E2A355]\"/><path d=\"M12.5,3.5c-2.82,2.43 -4.14,5.4 -4.14,9c0,3.6 1.32,6.57 4.14,9\" stroke-width=\"2\" fill=\"none\" class=\"stroke-[#9D6300] dark:stroke-[#E2A355]\"/><path d=\"M12.5,3.5c2.79,2.41 4.12,5.35 4.14,8.9\" stroke-width=\"2\" fill=\"none\" class=\"stroke-[#9D6300] dark:stroke-[#E2A355]\"/><path d=\"M3.5,12.5h13.09\" stroke-width=\"2\" fill=\"none\" class=\"stroke-[#9D6300] dark:stroke-[#E2A355]\"/><path d=\"M19 16.5V14.5A1.5 1.5 0 0 1 20.5 13h2A1.5 1.5 0 0 1 24 14.5v2\" stroke-width=\"2\" fill=\"none\" class=\"stroke-[#9D6300] dark:stroke-[#E2A355]\"/><circle transform=\"translate(21.5 22.5)\" r=\"2.6\" fill=\"hsl(var(--sz-node))\"/></g>"
   },
+  "adhkar": {
+   "viewBox": "0 0 32 32",
+   "body": "<g stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"translate(0.88 2.09) scale(1.21)\" stroke-width=\"1.65\"><circle cx=\"12\" cy=\"12\" r=\"4\" class=\"fill-[#9C8D37]/35 dark:fill-[#E1D47D]/35\" stroke=\"none\"/><path d=\"M16 12a4 4 0 0 0-4-4\" fill=\"none\" class=\"stroke-[#9D6300] dark:stroke-[#E2A355]\"/><path d=\"M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715\" class=\"fill-[#9D6300]/15 dark:fill-[#E2A355]/15 stroke-[#9D6300] dark:stroke-[#E2A355]\"/><path d=\"M12 2v2m7 1-1.256 1.256M20 12h2\" fill=\"none\" class=\"stroke-[#9D6300] dark:stroke-[#E2A355]\"/></g><circle cx=\"15.4\" cy=\"16.6\" r=\"1.85\" fill=\"hsl(var(--sz-node))\"/></g>"
+  },
   "aman": {
    "viewBox": "0 0 32 32",
    "body": "<g stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 3.5L6 7.5v7c0 6.6 4.3 11.6 10 13.5 5.7-1.9 10-6.9 10-13.5v-7Z\" stroke-width=\"2\" class=\"fill-[#53781C]/15 dark:fill-[#9FC95E]/15 stroke-[#53781C] dark:stroke-[#9FC95E]\"/><path d=\"M16 7.5L9.5 10.1v4.4c0 4.3 2.8 7.6 6.5 9 3.7-1.4 6.5-4.7 6.5-9v-4.4Z\" stroke-width=\"2\" class=\"fill-[#67974E]/35 dark:fill-[#A3CC8E]/35 stroke-[#53781C] dark:stroke-[#9FC95E]\"/><path transform=\"translate(16 15.5)\" d=\"M0-3.5C.5-.5.5-.5 3.5 0 .5.5.5.5 0 3.5-.5.5-.5.5-3.5 0-.5-.5-.5-.5 0-3.5Z\" fill=\"hsl(var(--sz-node))\"/></g>"
@@ -133,6 +137,10 @@
   "promises": {
    "viewBox": "0 0 32 32",
    "body": "<g stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9.5 4.5C9.5 9.5 12.5 12.3 14.5 14.3c.9.9.9 2.5 0 3.4-2 2-5 4.8-5 9.8h13c0-5-3-7.8-5-9.8-.9-.9-.9-2.5 0-3.4 2-2 5-4.8 5-9.8Z\" stroke-width=\"2\" class=\"fill-[#B24E56]/15 dark:fill-[#F88D92]/15 stroke-[#B24E56] dark:stroke-[#F88D92]\"/><path d=\"M6.5 4.5h19\" stroke-width=\"2\" fill=\"none\" class=\"stroke-[#B24E56] dark:stroke-[#F88D92]\"/><path d=\"M6.5 27.5h19\" stroke-width=\"2\" fill=\"none\" class=\"stroke-[#B24E56] dark:stroke-[#F88D92]\"/><path d=\"M12.9 9.6h6.2c-.7 1.3-1.7 2.4-3.1 3.6-1.4-1.2-2.4-2.3-3.1-3.6Z\" class=\"fill-[#B24E56] dark:fill-[#F88D92]\"/><rect transform=\"translate(16 23.1)\" x=\"-2.4\" y=\"-2.4\" width=\"4.8\" height=\"4.8\" rx=\"1.36\" fill=\"hsl(var(--sz-node))\"/></g>"
+  },
+  "qibla": {
+   "viewBox": "0 0 32 32",
+   "body": "<g stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"translate(3.4 3.4) scale(1.8)\" stroke-width=\"1.11\"><path d=\"M7 13.5a6.5 6.5 0 1 0 0-13a6.5 6.5 0 0 0 0 13\" class=\"fill-[#9D6300]/15 dark:fill-[#E2A355]/15 stroke-[#9D6300] dark:stroke-[#E2A355]\"/><path d=\"m7.5 10.5l2-6l-6 2L6 8z\" class=\"fill-[#9C8D37]/35 dark:fill-[#E1D47D]/35 stroke-[#9D6300] dark:stroke-[#E2A355]\"/></g><circle cx=\"16\" cy=\"9\" r=\"1.65\" fill=\"hsl(var(--sz-node))\"/></g>"
   },
   "quran": {
    "viewBox": "0 0 32 32",

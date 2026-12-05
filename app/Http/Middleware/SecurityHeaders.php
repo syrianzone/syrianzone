@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
+use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -30,8 +31,7 @@ class SecurityHeaders
      * recognise either token and logs "Unrecognized feature" on every page.
      */
     private const PERMISSIONS_POLICY = 'geolocation=(self), clipboard-write=(self), '
-        .'camera=(), microphone=(), payment=(), usb=(), serial=(), midi=(), '
-        .'display-capture=(), magnetometer=(), gyroscope=(), accelerometer=()';
+        .'camera=(), microphone=(), payment=(), usb=(), serial=(), midi=(), display-capture=()';
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -40,7 +40,7 @@ class SecurityHeaders
         // Every page load gets a fresh one.
         $this->beginResponse();
 
-        return $this->applyHeaders($next($request));
+        return $this->applyHeaders($request, $next($request));
     }
 
     /**
@@ -59,8 +59,27 @@ class SecurityHeaders
     /**
      * Adds the security headers to a rendered HTML response.
      */
-    public function applyHeaders(Response $response): Response
+    public function applyHeaders(Request $request, Response $response): Response
     {
+        $qiblaDocument = $request->routeIs('muslim.qibla') && $response->isSuccessful();
+
+        // An Inertia visit keeps the original document's sensor policy.
+        if ($response->headers->has('X-Inertia') && $qiblaDocument !== ($request->header('X-Qibla-Document') === '1')) {
+            if ($request->hasSession()) {
+                $request->session()->reflash();
+            }
+
+            $location = Inertia::location($request->fullUrl());
+            $location->headers->set('Cache-Control', 'no-store, private');
+            $location->setVary('X-Inertia, X-Qibla-Document');
+
+            return $location;
+        }
+
+        if ($qiblaDocument && $response->headers->has('X-Inertia')) {
+            $response->setVary('X-Qibla-Document', false);
+        }
+
         if (! $response->headers->has('X-Content-Type-Options')) {
             $response->headers->set('X-Content-Type-Options', 'nosniff');
         }
@@ -81,7 +100,11 @@ class SecurityHeaders
             $response->headers->set('Content-Language', str_replace('_', '-', app()->getLocale()));
         }
 
-        // Someone else already owns the policy on this response; do not fight it.
+        $allow = $qiblaDocument ? 'self' : '';
+        $response->headers->set('Permissions-Policy', self::PERMISSIONS_POLICY
+            .", magnetometer=({$allow}), gyroscope=({$allow}), accelerometer=({$allow})");
+
+        // Someone else already owns the CSP on this response; do not fight it.
         if ($response->headers->has('Content-Security-Policy')
             || $response->headers->has('Content-Security-Policy-Report-Only')) {
             return $response;
@@ -92,8 +115,6 @@ class SecurityHeaders
         } elseif (config('security.csp_report_only', true)) {
             $response->headers->set('Content-Security-Policy-Report-Only', $this->policy($this->registerNonce()));
         }
-
-        $response->headers->set('Permissions-Policy', self::PERMISSIONS_POLICY);
 
         return $response;
     }

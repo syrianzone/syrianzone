@@ -167,6 +167,16 @@ describe('pages render their content on the server', () => {
         expect(html).toContain('مواقيت الصلاة في محافظات أخرى');
     });
 
+    it('renders Morning and Evening Adhkar on the server with one h1, one main, and authentic entries', async () => {
+        const html = await renderOnServer('Muslim/Adhkar/Index', {}, '/muslim/adhkar');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('أذكار الصباح');
+        expect(html).toContain('أذكار المساء');
+        expect(html).toContain('الْحَمْدُ لِلَّهِ وَحْدَهُ');
+    });
+
     it('renders only the first 30 govtcvs cards on SSR while keeping every official link in the index', async () => {
         const officials = Array.from({ length: 45 }, (_, idx) => ({
             id: `off-${idx + 1}`,

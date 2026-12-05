@@ -103,6 +103,8 @@ export interface SiteNavigationConfig {
 export const SITE_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
     roznama: projectIcon('roznama'),
     muslim: projectIcon('muslim'),
+    adhkar: projectIcon('adhkar'),
+    qibla: projectIcon('qibla'),
     quran: projectIcon('quran'),
     quran_radio: projectIcon('quran_radio'),
     games: projectIcon('games'),
@@ -158,6 +160,8 @@ export const SITE_ICON_MAP: Record<string, React.ComponentType<{ className?: str
 export const SITE_ICON_OPTIONS: Array<{ key: string; label: string }> = [
     { key: 'roznama', label: 'الروزنامة' },
     { key: 'muslim', label: 'الركن الإسلامي' },
+    { key: 'adhkar', label: 'أذكار الصباح والمساء' },
+    { key: 'qibla', label: 'بوصلة القبلة' },
     { key: 'quran', label: 'القرآن الكريم' },
     { key: 'quran_radio', label: 'إذاعة القرآن' },
     { key: 'games', label: 'الألعاب' },

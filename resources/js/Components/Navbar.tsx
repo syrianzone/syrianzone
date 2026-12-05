@@ -18,6 +18,8 @@ import {
   BookOpen,
   Radio,
   Calendar,
+  Compass,
+  SunMoon,
 } from 'lucide-react';
 
 import { useAuth } from '@/Contexts/AuthContext';
@@ -572,6 +574,8 @@ const MUSLIM_HUB_LINKS = [
   { href: '/muslim/prayer', label: 'المواقيت', icon: Clock },
   { href: '/muslim/quran', label: 'القرآن', icon: BookOpen },
   { href: '/muslim/ramadan', label: 'رمضان', icon: Calendar },
+  { href: '/muslim/qibla', label: 'القبلة', icon: Compass },
+  { href: '/muslim/adhkar', label: 'الأذكار', icon: SunMoon },
   { href: '/muslim/radio', label: 'الإذاعة', icon: Radio },
 ] as const;
 

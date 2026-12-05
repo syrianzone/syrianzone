@@ -76,6 +76,16 @@
      "iconUrl": null
     },
     {
+     "id": "muslim_adhkar",
+     "title": "أذكار الصباح والمساء",
+     "subtitle": "أذكار الصباح والمساء مع عدّاد يومي وحفظ التقدّم",
+     "href": "/muslim/adhkar",
+     "type": "native",
+     "target": "muslim_adhkar",
+     "iconKey": "adhkar",
+     "iconUrl": null
+    },
+    {
      "id": "muslim_quran",
      "title": "القرآن الكريم",
      "subtitle": "قارئ القرآن بالرسم العثماني والتلاوة",

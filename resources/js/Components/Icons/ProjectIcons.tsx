@@ -14,6 +14,8 @@ interface ProjectIconProps {
 export const SyOfficialIcon = projectIcon('syofficial');
 export const RoznamaIcon = projectIcon('roznama');
 export const MuslimIcon = projectIcon('muslim');
+export const AdhkarIcon = projectIcon('adhkar');
+export const QiblaIcon = projectIcon('qibla');
 export const QuranIcon = projectIcon('quran');
 export const QuranRadioIcon = projectIcon('quran_radio');
 export const GamesIcon = projectIcon('games');

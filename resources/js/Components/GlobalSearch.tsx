@@ -274,8 +274,16 @@ export function useGlobalSearchData(query: string, scope: FilterScope, enabled =
 
     const matchedMuslimTools = useMemo(() => {
         if (scope !== 'all' && scope !== 'muslim') return [];
+        const toolAliases: Record<string, string> = {
+            prayer: 'صلاة مواقيت أذان',
+            ramadan: 'رمضان إمساكية سحور إفطار',
+            qibla: 'قبلة بوصلة كعبة',
+            adhkar: 'أذكار صباح مساء تسبيح',
+            quran: 'قرآن مصحف سورة تلاوة',
+            radio: 'إذاعة اذاعة راديو تلاوة',
+        };
         return MUSLIM_TOOLS.filter((t) =>
-            matchesSearch(trimmedQuery, t.title, t.slug, 'صلاة قرآن اذاعة قبلة'),
+            matchesSearch(trimmedQuery, t.title, t.slug, toolAliases[t.slug] ?? ''),
         );
     }, [trimmedQuery, scope]);
 

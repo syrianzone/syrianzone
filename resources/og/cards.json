@@ -79,6 +79,8 @@
 
     { "slug": "muslim", "title": "الركن الإسلامي", "subtitle": "مواقيت الصلاة، القرآن الكريم، وإذاعة القرآن", "icon": "muslim" },
     { "slug": "muslim-prayer", "title": "مواقيت الصلاة", "subtitle": "بحسب مدينتك، مع عدّاد للصلاة القادمة", "icon": "muslim" },
+    { "slug": "muslim-qibla", "title": "بوصلة القبلة", "subtitle": "اتجاه القبلة من موقعك وخريطة المسار إلى الكعبة", "icon": "qibla" },
+    { "slug": "muslim-adhkar", "title": "أذكار الصباح والمساء", "subtitle": "الأذكار المأثورة مع عدّاد يومي", "icon": "adhkar" },
     { "slug": "ramadan", "title": "إمساكية رمضان 1448 هـ", "subtitle": "مواقيت الإمساك والفجر والإفطار لجميع المحافظات السورية", "icon": "muslim" },
     { "slug": "muslim-quran", "title": "قارئ القرآن", "subtitle": "بالرسم العثماني مع التلاوة، ويعمل دون اتصال", "icon": "quran" },
     { "slug": "muslim-radio", "title": "إذاعة القرآن", "subtitle": "تلاوة مستمرة مع اختيار القارئ ومؤقّت للنوم", "icon": "quran_radio" },

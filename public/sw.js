@@ -195,7 +195,8 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (event.request.headers.get('X-Inertia')) {
-        if (!url.pathname.startsWith('/api/')) {
+        const qiblaVisit = url.pathname === '/muslim/qibla' || event.request.headers.has('X-Qibla-Document');
+        if (!qiblaVisit && !url.pathname.startsWith('/api/')) {
             event.respondWith(runtimeNetworkFirst(event.request));
         }
         return;

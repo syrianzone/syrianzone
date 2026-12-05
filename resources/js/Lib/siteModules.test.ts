@@ -73,6 +73,7 @@ describe('the client fallback', () => {
         expect(muslim?.subCategories?.map((sub) => sub.id)).toEqual([
             'muslim_prayer',
             'muslim_ramadan',
+            'muslim_adhkar',
             'muslim_quran',
             'muslim_radio',
         ]);

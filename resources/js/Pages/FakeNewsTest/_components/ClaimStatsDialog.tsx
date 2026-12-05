@@ -15,7 +15,6 @@ import { Separator } from '@/Components/ui/separator';
 import { fetchFakeNewsStats } from '@/Domain/fakenewstest/api';
 import { FAKE_NEWS_CLAIMS, getAllClaimOutcomeStats, ROUND_SIZE } from '@/Domain/fakenewstest/claims';
 import type { FakeNewsStats } from '@/Domain/fakenewstest/types';
-import { cn } from '@/Lib/utils';
 import BdiText from './BdiText';
 import KindBadge from './KindBadge';
 
@@ -141,12 +140,8 @@ export default function ClaimStatsDialog({
                     <div className="flex items-center gap-2">
                       <KindBadge kind={claim.kind} />
                       <Badge
-                        variant={claim.answer ? 'secondary' : 'destructive'}
-                        className={cn(
-                          'text-[11px] font-bold',
-                          claim.answer &&
-                            'border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200',
-                        )}
+                        variant={claim.answer ? 'success' : 'destructive'}
+                        className="text-[11px] font-bold"
                       >
                         {claim.label}
                       </Badge>
@@ -169,7 +164,7 @@ export default function ClaimStatsDialog({
                         aria-label={`أصاب ${wonPct}% وأخطأ ${failedPct}%`}
                       >
                         {wonPct > 0 && (
-                          <div className="h-full bg-emerald-500" style={{ width: `${wonPct}%` }} />
+                          <div className="h-full bg-success" style={{ width: `${wonPct}%` }} />
                         )}
                         {failedPct > 0 && (
                           <div className="h-full bg-destructive" style={{ width: `${failedPct}%` }} />
@@ -177,7 +172,7 @@ export default function ClaimStatsDialog({
                       </div>
 
                       <div className="flex items-center justify-between text-xs font-semibold">
-                        <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300">
+                        <span className="inline-flex items-center gap-1 text-success">
                           <Check className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>أصاب:</span>
                           <bdi dir="ltr" className="tabular-nums">

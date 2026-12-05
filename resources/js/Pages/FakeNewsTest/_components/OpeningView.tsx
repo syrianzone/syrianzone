@@ -54,7 +54,7 @@ export default function OpeningView({
         <div className="absolute -end-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-destructive/40 bg-background text-destructive shadow-sm">
           <X className="h-5 w-5" />
         </div>
-        <div className="absolute -start-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-emerald-500/40 bg-background text-emerald-600 dark:text-emerald-400 shadow-sm">
+        <div className="absolute -start-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-success/40 bg-background text-success shadow-sm">
           <Check className="h-5 w-5" />
         </div>
       </div>
@@ -65,7 +65,7 @@ export default function OpeningView({
 
       <h1
         id="fakenewstest-hero-title"
-        className="text-3xl font-extrabold tracking-tight text-foreground"
+        className="font-display text-3xl font-extrabold tracking-tight text-foreground"
       >
         هل تميّزها؟
       </h1>

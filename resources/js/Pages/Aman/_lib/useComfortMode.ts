@@ -3,7 +3,7 @@ import {
   COMFORT_MODE_KEY,
   readComfortMode,
   writeComfortMode,
-} from '@/Domain/aman/content';
+} from '@/Domain/aman/storage';
 
 const COMFORT_CHANGE_EVENT = 'sz-aman-comfort-change';
 

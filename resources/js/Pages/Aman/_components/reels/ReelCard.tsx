@@ -17,15 +17,18 @@ import {
   X,
 } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
+import { FilterChip } from '@/Components/ui/filter-chip';
+import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
+import BdiText from '@/Components/BdiText';
+import { findSafeReelChoice } from '@/Domain/aman/reels';
 import {
   AMAN_TRACKS,
   buildReelFamilyShareText,
   buildWhatsAppShareUrl,
-  findSafeReelChoice,
   getAmanTrack,
   getItemTrapPercentage,
   getSimulatorRank,
-} from '@/Domain/aman/content';
+} from '@/Domain/aman/tracks';
 import type {
   AmanReel,
   AmanReelChoice,
@@ -43,7 +46,7 @@ export interface ReelCardProps {
   currentIndex: number;
   activeTrack: AmanTrackId | 'all';
   filterOpen: boolean;
-  onToggleFilter: () => void;
+  onFilterOpenChange: (open: boolean) => void;
   onSelectTrack: (track: AmanTrackId | 'all') => void;
   answeredMap: AmanReelsProgress['answered'];
   answeredChoice: { choiceId: 'a' | 'b'; isSafe: boolean } | null;
@@ -69,7 +72,7 @@ export default function ReelCard({
   currentIndex,
   activeTrack,
   filterOpen,
-  onToggleFilter,
+  onFilterOpenChange,
   onSelectTrack,
   answeredMap,
   answeredChoice,
@@ -111,13 +114,8 @@ export default function ReelCard({
   };
 
   return (
-    <article
-      className={cn(
-        'relative flex h-full w-full flex-col overflow-hidden bg-card shadow-xl sm:rounded-[2.25rem] sm:border-2 sm:border-foreground/15',
-        enterDirection === 'up' ? 'aman-reel-up' : 'aman-reel-down',
-      )}
-    >
-      {/* Top Stories-Style Progress Bar + Clean Floating Controls */}
+    <article className="relative flex h-full w-full flex-col overflow-hidden bg-card shadow-xl sm:rounded-[2.25rem] sm:border-2 sm:border-foreground/15">
+      {/* Top Stories-Style Progress Bar + Persistent Header Controls */}
       <div className="shrink-0 space-y-2 border-b border-border/60 bg-card/95 px-4 pt-3 pb-2.5">
         <div aria-hidden="true" className="flex items-center gap-1">
           {deckReels.map((item, idx) => {
@@ -156,20 +154,59 @@ export default function ReelCard({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              aria-expanded={filterOpen}
-              onClick={onToggleFilter}
-              className={cn(
-                'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                activeTrack !== 'all' || filterOpen
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-border bg-background text-foreground hover:bg-muted',
-              )}
-            >
-              <Filter className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{activeTrackLabel}</span>
-            </button>
+            <Popover open={filterOpen} onOpenChange={onFilterOpenChange}>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className={cn(
+                    'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    activeTrack !== 'all' || filterOpen
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border bg-background text-foreground hover:bg-muted',
+                  )}
+                >
+                  <Filter className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{activeTrackLabel}</span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                sideOffset={8}
+                aria-label="اختر موضوع الريلز"
+                className="w-[min(21rem,calc(100vw-2rem))] rounded-2xl p-3.5"
+              >
+                <div className="mb-2.5 flex items-center justify-between">
+                  <span className="text-xs font-extrabold text-foreground">اختر موضوع الريلز</span>
+                  <button
+                    type="button"
+                    aria-label="إغلاق التصفية"
+                    onClick={() => onFilterOpenChange(false)}
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="تصفية ريلز الأمان حسب الموضوع">
+                  <FilterChip
+                    active={activeTrack === 'all'}
+                    onClick={() => onSelectTrack('all')}
+                    className="min-h-10 rounded-full px-3 text-xs font-bold"
+                  >
+                    الكل
+                  </FilterChip>
+                  {AMAN_TRACKS.map((track) => (
+                    <FilterChip
+                      key={track.id}
+                      active={activeTrack === track.id}
+                      onClick={() => onSelectTrack(track.id)}
+                      className="min-h-10 rounded-full px-3 text-xs font-bold"
+                    >
+                      {track.shortTitle}
+                    </FilterChip>
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
 
             <button
               type="button"
@@ -189,60 +226,14 @@ export default function ReelCard({
         </div>
       </div>
 
-      {/* On-Demand Track Filter Overlay Sheet (Zero Permanent Pill Clutter) */}
-      {filterOpen && (
-        <div
-          role="region"
-          aria-label="تصفية ريلز الأمان حسب الموضوع"
-          className="aman-notif-drop absolute inset-x-3 top-[74px] z-30 rounded-2xl border border-border bg-card p-3.5 shadow-xl"
-        >
-          <div className="mb-2.5 flex items-center justify-between">
-            <span className="text-xs font-extrabold text-foreground">اختر موضوع الريلز</span>
-            <button
-              type="button"
-              aria-label="إغلاق التصفية"
-              onClick={onToggleFilter}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              aria-pressed={activeTrack === 'all'}
-              onClick={() => onSelectTrack('all')}
-              className={cn(
-                'min-h-10 rounded-full border px-3 text-xs font-bold transition-colors',
-                activeTrack === 'all'
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border bg-background text-foreground hover:bg-muted',
-              )}
-            >
-              الكل
-            </button>
-            {AMAN_TRACKS.map((track) => (
-              <button
-                key={track.id}
-                type="button"
-                aria-pressed={activeTrack === track.id}
-                onClick={() => onSelectTrack(track.id)}
-                className={cn(
-                  'min-h-10 rounded-full border px-3 text-xs font-bold transition-colors',
-                  activeTrack === track.id
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border bg-background text-foreground hover:bg-muted',
-                )}
-              >
-                {track.shortTitle}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Main Scrollable-Safe Full-Canvas Stage */}
-      <div className="flex min-h-0 flex-1 flex-col justify-between gap-3.5 overflow-y-auto p-4">
+      {/* Main Scrollable-Safe Full-Canvas Stage (keyed here so <h1> stays mounted) */}
+      <div
+        key={reel.id}
+        className={cn(
+          'flex min-h-0 flex-1 flex-col justify-between gap-3.5 overflow-y-auto p-4',
+          enterDirection === 'up' ? 'aman-reel-up' : 'aman-reel-down',
+        )}
+      >
         {/* Hook Headline */}
         <h2
           ref={headingRef}
@@ -326,19 +317,29 @@ export default function ReelCard({
               </div>
             </div>
 
-            {/* Clue + Golden Rule */}
+            {/* Clue + Explanation + Golden Rule */}
             <div className="space-y-2 rounded-2xl border border-border bg-muted/35 p-3.5">
               <div className="flex items-start gap-2">
                 <SearchCheck className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
                 <p className={cn('text-foreground', comfortMode ? 'text-base leading-7' : 'text-xs leading-relaxed sm:text-sm')}>
                   <span className="font-extrabold">العلامة الكاشفة: </span>
-                  {reel.clueHighlight}
+                  <BdiText text={reel.clueHighlight} />
                 </p>
               </div>
+              {reel.explanation && (
+                <p
+                  className={cn(
+                    'border-t border-border/60 pt-2 text-muted-foreground',
+                    comfortMode ? 'text-sm leading-7' : 'text-xs leading-relaxed',
+                  )}
+                >
+                  <BdiText text={reel.explanation} />
+                </p>
+              )}
               <div className="flex items-start gap-2 border-t border-border/70 pt-2">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <p className={cn('font-bold text-foreground', comfortMode ? 'text-base leading-7' : 'text-xs leading-relaxed sm:text-sm')}>
-                  {reel.goldenRule}
+                  <BdiText text={reel.goldenRule} />
                 </p>
               </div>
             </div>

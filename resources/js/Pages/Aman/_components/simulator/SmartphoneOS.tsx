@@ -24,15 +24,18 @@ import {
   Newspaper,
   PhoneIncoming,
   Play,
+  RotateCcw,
   Send,
   Shield,
   ShieldAlert,
   ShieldCheck,
   Signal,
+  Type,
   Video,
   Wallet,
   Wifi,
 } from 'lucide-react';
+import BdiText from '@/Components/BdiText';
 import { Button } from '@/Components/ui/button';
 import type {
   AmanGaugeId,
@@ -210,6 +213,8 @@ export interface SmartphoneOSProps {
   stats: AmanStats | null;
   comfortMode?: boolean;
   resumableCount: number;
+  onToggleComfortMode?: () => void;
+  onRequestRestart?: () => void;
   onStartOrOpenActiveApp: () => void;
   onResumeRun?: () => void;
   onBackToHomescreen: () => void;
@@ -233,6 +238,8 @@ export default function SmartphoneOS({
   stats,
   comfortMode = false,
   resumableCount,
+  onToggleComfortMode,
+  onRequestRestart,
   onStartOrOpenActiveApp,
   onResumeRun,
   onBackToHomescreen,
@@ -370,28 +377,52 @@ export default function SmartphoneOS({
             {/* Homescreen Clock + Live 3-Shield OS Widget */}
             <div className="rounded-3xl border border-border/80 bg-card/85 p-3.5 shadow-xs backdrop-blur">
               <div className="mb-3 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <Link
                     href="/aman"
                     aria-label="العودة إلى مركز أمان"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-foreground lg:hidden"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
                   >
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                   <span dir="ltr" className="font-display text-3xl font-extrabold text-foreground tabular-nums">
                     {clockNumbers}
                   </span>
                 </div>
-                <span className="text-xs font-bold text-muted-foreground">
-                  دمشق · الموقف{' '}
-                  <bdi dir="ltr" className="text-foreground tabular-nums">
-                    {index + 1}
-                  </bdi>{' '}
-                  من{' '}
-                  <bdi dir="ltr" className="text-foreground tabular-nums">
-                    {total}
-                  </bdi>
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-muted-foreground">
+                    دمشق ·{' '}
+                    <bdi dir="ltr" className="text-foreground tabular-nums">
+                      {index + 1}/{total}
+                    </bdi>
+                  </span>
+                  {onToggleComfortMode && (
+                    <button
+                      type="button"
+                      aria-pressed={comfortMode}
+                      aria-label="تبديل خط كبير"
+                      onClick={onToggleComfortMode}
+                      className={cn(
+                        'inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden',
+                        comfortMode
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-background text-foreground hover:bg-muted',
+                      )}
+                    >
+                      <Type className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                  {onRequestRestart && (
+                    <button
+                      type="button"
+                      aria-label="إعادة الجولة"
+                      onClick={onRequestRestart}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-3 gap-2" aria-label="دروع الهاتف">
@@ -413,7 +444,14 @@ export default function SmartphoneOS({
                         </span>
                       </div>
                       <div className="mt-1.5 flex items-center gap-1.5">
-                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                        <div
+                          role="progressbar"
+                          aria-label={`درع ${g.label}`}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={val}
+                          className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+                        >
                           <div
                             className={cn('h-full rounded-full transition-all duration-300', gaugeBarColor(val))}
                             style={{ width: `${val}%` }}
@@ -552,7 +590,7 @@ export default function SmartphoneOS({
                   {scenario.mockData.headerTitle}
                 </h2>
                 <p className="truncate text-[11px] text-muted-foreground">
-                  {scenario.mockData.headerSubtitle}
+                  <BdiText text={scenario.mockData.headerSubtitle} />
                 </p>
               </div>
             </div>
@@ -582,13 +620,15 @@ export default function SmartphoneOS({
                             comfortMode ? 'text-base leading-8' : 'text-sm leading-relaxed',
                           )}
                         >
-                          «{scenario.mockData.messageText}»
+                          «<BdiText text={scenario.mockData.messageText} />»
                         </p>
                       )}
                       {scenario.mockData.secondaryText && (
                         <div className="flex items-center gap-2 rounded-xl border border-destructive/35 bg-destructive/15 px-3 py-2 text-start text-xs font-extrabold text-foreground">
                           <MonitorUp className="h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
-                          <span>{scenario.mockData.secondaryText}</span>
+                          <span>
+                            <BdiText text={scenario.mockData.secondaryText} />
+                          </span>
                         </div>
                       )}
                     </div>
@@ -616,13 +656,13 @@ export default function SmartphoneOS({
                               comfortMode ? 'text-base leading-8' : 'text-sm leading-relaxed',
                             )}
                           >
-                            {scenario.mockData.messageText}
+                            <BdiText text={scenario.mockData.messageText} />
                           </p>
                         </div>
                       )}
                       {scenario.mockData.secondaryText && (
                         <p className="rounded-xl border border-border bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
-                          {scenario.mockData.secondaryText}
+                          <BdiText text={scenario.mockData.secondaryText} />
                         </p>
                       )}
                     </div>
@@ -638,7 +678,7 @@ export default function SmartphoneOS({
                               comfortMode ? 'text-base leading-8' : 'text-sm leading-relaxed',
                             )}
                           >
-                            {scenario.mockData.messageText}
+                            <BdiText text={scenario.mockData.messageText} />
                           </p>
                           <div className="flex items-center justify-end gap-1 text-[11px] text-muted-foreground">
                             <span className="tabular-nums">{scenario.timeLabel}</span>
@@ -650,7 +690,9 @@ export default function SmartphoneOS({
                       {scenario.mockData.secondaryText && (
                         <div className="flex items-start gap-2 rounded-xl border border-border bg-muted/60 px-3 py-2 text-xs text-foreground/85">
                           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                          <span>{scenario.mockData.secondaryText}</span>
+                          <span>
+                            <BdiText text={scenario.mockData.secondaryText} />
+                          </span>
                         </div>
                       )}
                     </div>
@@ -779,21 +821,36 @@ export default function SmartphoneOS({
                               </bdi>
                             </span>
                           ) : (
-                            <span className="block text-xs font-semibold leading-relaxed text-foreground sm:text-sm">
-                              {element.value}
+                            <span
+                              className={cn(
+                                'block font-semibold text-foreground',
+                                comfortMode ? 'text-sm leading-7' : 'text-xs leading-relaxed sm:text-sm',
+                              )}
+                            >
+                              <BdiText text={element.value} />
                             </span>
                           )}
                         </button>
 
                         {showExplanation && element.flagExplanation && (
-                          <div className="aman-sheet-up rounded-lg border border-destructive/30 bg-destructive/5 px-2.5 py-1.5 text-xs leading-relaxed text-foreground">
+                          <div
+                            className={cn(
+                              'aman-sheet-up rounded-lg border border-destructive/30 bg-destructive/5 px-2.5 py-1.5 text-foreground',
+                              comfortMode ? 'text-sm leading-7' : 'text-xs leading-relaxed',
+                            )}
+                          >
                             <span className="font-extrabold text-destructive">السبب: </span>
-                            {element.flagExplanation}
+                            <BdiText text={element.flagExplanation} />
                           </div>
                         )}
                         {isBenign && element.benignNote && (
-                          <div className="rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground">
-                            {element.benignNote}
+                          <div
+                            className={cn(
+                              'rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-muted-foreground',
+                              comfortMode ? 'text-sm leading-7' : 'text-xs leading-relaxed',
+                            )}
+                          >
+                            <BdiText text={element.benignNote} />
                           </div>
                         )}
                       </div>
@@ -850,12 +907,12 @@ export default function SmartphoneOS({
       )}
 
       {/* Bottom Interactive Home Gesture Bar */}
-      <div className="flex shrink-0 items-center justify-center border-t border-border/60 bg-card py-2">
+      <div className="flex shrink-0 items-center justify-center border-t border-border/60 bg-card py-1">
         <button
           type="button"
           aria-label="الشاشة الرئيسية للهاتف"
           onClick={onBackToHomescreen}
-          className="flex h-6 w-28 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-9 w-32 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="h-1.5 w-24 rounded-full bg-foreground/25 transition-colors hover:bg-foreground/45" />
         </button>

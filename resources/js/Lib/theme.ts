@@ -136,9 +136,13 @@ export interface ShareBrandTokens {
   primaryRgb: string;
   primaryForeground: string;
   node: string;
+  nodeSoft: string;
+  nodeInk: string;
   orbit: string;
   bowl: string;
   success: string;
+  warning: string;
+  info: string;
   destructive: string;
 }
 
@@ -161,9 +165,13 @@ function shareTokensFrom(c: OgColourway, themeId: 'nili' | 'nili-night', isDark:
     primaryRgb: hexToRgbTriplet(c.primary),
     primaryForeground: c.primaryForeground,
     node: c.node,
+    nodeSoft: c.nodeSoft,
+    nodeInk: c.nodeInk,
     orbit: c.orbit,
     bowl: c.bowl,
     success: c.success,
+    warning: c.warning,
+    info: c.info,
     destructive: c.destructive,
   };
 }

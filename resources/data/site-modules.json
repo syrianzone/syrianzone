@@ -283,7 +283,7 @@
      "href": "/aman/reels",
      "type": "web",
      "target": "/aman/reels",
-     "iconKey": "aman",
+     "iconKey": "aman_reels",
      "iconUrl": null
     },
     {
@@ -293,7 +293,7 @@
      "href": "/aman/simulator",
      "type": "web",
      "target": "/aman/simulator",
-     "iconKey": "aman",
+     "iconKey": "aman_simulator",
      "iconUrl": null
     },
     {
@@ -309,11 +309,11 @@
     {
      "id": "aman_checklist",
      "title": "فحص الأمان السريع",
-     "subtitle": "قائمة فحص عملية من 3 دقائق لحماية هاتفك وحساباتك",
+     "subtitle": "قائمة فحص عملية في 3 دقائق لحماية هاتفك وحساباتك",
      "href": "/aman/checklist",
      "type": "web",
      "target": "/aman/checklist",
-     "iconKey": "aman",
+     "iconKey": "aman_checklist",
      "iconUrl": null
     }
    ],

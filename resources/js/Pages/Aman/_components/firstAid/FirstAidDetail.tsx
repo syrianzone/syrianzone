@@ -15,7 +15,7 @@ import {
 import ShareImageDialog from '@/Components/share/ShareImageDialog';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent } from '@/Components/ui/card';
-import { AMAN_SHARE_URLS } from '@/Domain/aman/content';
+import { AMAN_SHARE_URLS } from '@/Domain/aman/tracks';
 import type { AmanFirstAidContact, AmanFirstAidScenario } from '@/Domain/aman/types';
 import { copyText } from '@/Lib/copy';
 import { cn } from '@/Lib/utils';
@@ -332,7 +332,7 @@ export default function FirstAidDetail({
         onOpenChange={setShareOpen}
         title="مشاركة بطاقة طوارئ الحساب"
         description="احفظ خطوات الطوارئ كصورة واضحة أو شاركها مع العائلة عبر واتساب."
-        filename={`aman-first-aid-${scenario.id}.png`}
+        filename={`syrianzone-aman-first-aid-${scenario.id}.png`}
         shareTitle={scenario.title}
         shareText={shareText}
         allowFormatToggle
@@ -350,6 +350,7 @@ export default function FirstAidDetail({
             body={scenario.calmReassurance}
             highlightLabel="الخطوة الأولى الآن"
             highlightValue={scenario.immediateSteps[0]?.title}
+            footerLabel="خطة إنقاذ فورية"
             badgeTone="destructive"
           />
         )}

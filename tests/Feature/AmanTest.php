@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\User;
+use App\Support\Seo\Preview\Previews;
+use App\Support\Seo\SeoMeta;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -11,7 +14,23 @@ const EXPECTED_AMAN_ITEM_IDS = [
     'sim01', 'sim02', 'sim03', 'sim04', 'sim05', 'sim06', 'sim07', 'sim08',
 ];
 
-test('GET /aman, /aman/reels, and /aman/simulator render Inertia pages with initialStats', function (string $uri, string $component) {
+test('GET /aman renders the hub without fetching unused stats', function () {
+    if (! file_exists(public_path('build/manifest.json'))) {
+        $this->withoutVite();
+    }
+
+    if (! file_exists(resource_path('js/Pages/Aman/Index.tsx'))) {
+        config()->set('inertia.testing.ensure_pages_exist', false);
+    }
+
+    $this->get('/aman')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Aman/Index')
+            ->missing('initialStats'));
+});
+
+test('GET /aman/reels and /aman/simulator render Inertia pages with initialStats', function (string $uri, string $component) {
     if (! file_exists(public_path('build/manifest.json'))) {
         $this->withoutVite();
     }
@@ -32,7 +51,6 @@ test('GET /aman, /aman/reels, and /aman/simulator render Inertia pages with init
             ->where('initialStats.total_runs', 0)
             ->where('initialStats.average_score', null));
 })->with([
-    'hub' => ['/aman', 'Aman/Index'],
     'reels' => ['/aman/reels', 'Aman/Reels'],
     'simulator' => ['/aman/simulator', 'Aman/Simulator'],
 ]);
@@ -195,4 +213,84 @@ test('the public aman stats read is rate limited on its own counter', function (
     $this->getJson('/api/v1/aman/stats')->assertStatus(429);
     // Reading the stats does not use up a player's simulator result submission.
     $this->postJson('/api/v1/aman/result', ['score' => 3])->assertOk();
+});
+
+test('AmanController passes validated deep-link props for reels and checklists', function () {
+    if (! file_exists(public_path('build/manifest.json'))) {
+        $this->withoutVite();
+    }
+
+    $this->get('/aman/reels?track=post_sanctions&reel=r06')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Aman/Reels')
+            ->where('initialTrack', 'post_sanctions')
+            ->where('initialReelId', 'r06'));
+
+    // When track and reel conflict, the requested reel wins and falls back to the full deck.
+    $this->get('/aman/reels?track=fintech&reel=r06')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Aman/Reels')
+            ->where('initialTrack', null)
+            ->where('initialReelId', 'r06'));
+
+    $this->get('/aman/reels?track=invalid&reel=nonexistent')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Aman/Reels')
+            ->where('initialTrack', null)
+            ->where('initialReelId', null));
+
+    $this->get('/aman/checklist?list=wallet_card_safety')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Aman/Checklist')
+            ->where('initialListId', 'wallet_card_safety'));
+});
+
+test('AmanPreview resolves dynamic OG cards and structured data for checklists, reels, and tracks', function () {
+    $base = rtrim((string) config('seo.base_url'), '/');
+
+    // Canonical pages emit ItemList + HowTo structured data
+    $baseChecklistMeta = SeoMeta::resolve(Request::create('/aman/checklist', 'GET'));
+    $baseChecklistGraph = json_decode($baseChecklistMeta['json_ld'], true, flags: JSON_THROW_ON_ERROR)['@graph'];
+    $checklistList = collect($baseChecklistGraph)->firstWhere('@type', 'ItemList');
+    $howTos = collect($baseChecklistGraph)->where('@type', 'HowTo')->values();
+
+    expect($checklistList)->not->toBeNull()
+        ->and($checklistList['numberOfItems'])->toBe(4)
+        ->and($howTos)->toHaveCount(4);
+
+    $baseReelsMeta = SeoMeta::resolve(Request::create('/aman/reels', 'GET'));
+    $baseReelsGraph = json_decode($baseReelsMeta['json_ld'], true, flags: JSON_THROW_ON_ERROR)['@graph'];
+    $reelsList = collect($baseReelsGraph)->firstWhere('@type', 'ItemList');
+    expect($reelsList)->not->toBeNull()
+        ->and($reelsList['numberOfItems'])->toBe(20);
+
+    // Query-string deep links resolve per-record OG titles, share URLs, and dynamic RecordCard URLs
+    $checklistMeta = SeoMeta::resolve(Request::create('/aman/checklist?list=wallet_card_safety', 'GET'));
+    expect($checklistMeta['title'])->toContain('حماية شام كاش والبطاقات')
+        ->and($checklistMeta['canonical'])->toBe($base.'/aman/checklist')
+        ->and($checklistMeta['url'])->toBe($base.'/aman/checklist?list=wallet_card_safety')
+        ->and($checklistMeta['image'])->toContain('/og/r/aman/checklist-wallet_card_safety.png');
+
+    $reelMeta = SeoMeta::resolve(Request::create('/aman/reels?reel=r01', 'GET'));
+    expect($reelMeta['title'])->toContain('مكالمة «دعم فني» تطلب مشاركة شاشتك')
+        ->and($reelMeta['canonical'])->toBe($base.'/aman/reels')
+        ->and($reelMeta['url'])->toBe($base.'/aman/reels?reel=r01')
+        ->and($reelMeta['image'])->toContain('/og/r/aman/reel-r01.png');
+
+    $trackMeta = SeoMeta::resolve(Request::create('/aman/reels?track=fintech', 'GET'));
+    expect($trackMeta['title'])->toContain('المال والمحافظ والبطاقات')
+        ->and($trackMeta['canonical'])->toBe($base.'/aman/reels')
+        ->and($trackMeta['url'])->toBe($base.'/aman/reels?track=fintech')
+        ->and($trackMeta['image'])->toContain('/og/r/aman/track-fintech.png');
+
+    $source = Previews::cardSource('aman');
+    expect($source)->not->toBeNull()
+        ->and($source->card('checklist-wallet_card_safety'))->not->toBeNull()
+        ->and($source->card('reel-r01'))->not->toBeNull()
+        ->and($source->card('track-fintech'))->not->toBeNull()
+        ->and($source->card('unknown-key'))->toBeNull();
 });

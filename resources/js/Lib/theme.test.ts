@@ -118,6 +118,27 @@ describe('the single theme record', () => {
           `${theme.id}: ${markToken} vs --card`,
         ).toBeGreaterThanOrEqual(3.0);
       }
+
+      for (const sem of ['--success', '--warning', '--info'] as const) {
+        const fg = `${sem}-foreground` as const;
+        expect(tokens[sem], `${theme.id}: ${sem} defined`).toBeDefined();
+        expect(tokens[fg], `${theme.id}: ${fg} defined`).toBeDefined();
+
+        expect(
+          contrastRatio(tokens[sem], tokens[fg]),
+          `${theme.id}: ${sem} vs ${fg}`,
+        ).toBeGreaterThanOrEqual(4.5);
+
+        expect(
+          contrastRatio(tokens[sem], tokens['--background']),
+          `${theme.id}: ${sem} vs --background`,
+        ).toBeGreaterThanOrEqual(3.0);
+
+        expect(
+          contrastRatio(tokens[sem], tokens['--card']),
+          `${theme.id}: ${sem} vs --card`,
+        ).toBeGreaterThanOrEqual(3.0);
+      }
     }
   });
 });

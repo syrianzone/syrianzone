@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Copy, Download, Loader2, Moon, Share2, Sun } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import {
@@ -35,7 +35,7 @@ export interface ShareImageDialogProps {
   renderCard?: (ctx: {
     themeId: ShareThemeChoice;
     format: ShareFormatChoice;
-    cardRef: React.RefObject<HTMLDivElement | null>;
+    cardRef: React.Ref<HTMLDivElement>;
   }) => React.ReactNode;
   /** Canvas/blob-based share image producer (e.g. TierBoard, Alignment). */
   renderImage?: (ctx: {
@@ -97,12 +97,17 @@ export default function ShareImageDialog({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
 
-  const cardRef = useRef<HTMLDivElement>(null);
+  const [cardNode, setCardNode] = useState<HTMLDivElement | null>(null);
+  const cardRef = useCallback((node: HTMLDivElement | null) => {
+    setCardNode(node);
+  }, []);
   const previewWrapRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const [scaledHeight, setScaledHeight] = useState<number | null>(null);
   const generation = useRef(0);
   const exporting = useRef(false);
+  const cardPending = Boolean(renderCard) && cardNode === null;
+  const actionsDisabled = busy !== null || previewLoading || cardPending;
 
   const supportsShare = useCanShare(() => ({ files: [new File([], filename, { type: 'image/png' })] }));
   const supportsCopy = useCanCopyImage();
@@ -166,22 +171,21 @@ export default function ShareImageDialog({
 
   // Scale DOM card preview cleanly to fit dialog width without clipping or empty vertical gap.
   useEffect(() => {
-    if (!open || !renderCard) return;
+    if (!open || !renderCard || !cardNode) return;
     const updateScale = () => {
       const wrap = previewWrapRef.current;
-      const card = cardRef.current;
-      if (!wrap || !card) return;
+      if (!wrap || !cardNode) return;
       const innerWidth = Math.max(wrap.clientWidth - 24, 0);
       const available = Math.min(innerWidth || wrap.clientWidth, previewMaxWidth);
-      const naturalWidth = card.offsetWidth || available;
-      const naturalHeight = card.offsetHeight || 0;
+      const naturalWidth = cardNode.offsetWidth || available;
+      const naturalHeight = cardNode.offsetHeight || 0;
       const nextScale = naturalWidth > 0 ? Math.min(1, available / naturalWidth) : 1;
       setScale(nextScale);
       setScaledHeight(naturalHeight > 0 ? Math.round(naturalHeight * nextScale) : null);
     };
     const id = requestAnimationFrame(updateScale);
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateScale) : null;
-    if (observer && cardRef.current) observer.observe(cardRef.current);
+    if (observer) observer.observe(cardNode);
     if (observer && previewWrapRef.current) observer.observe(previewWrapRef.current);
     window.addEventListener('resize', updateScale);
     return () => {
@@ -189,7 +193,7 @@ export default function ShareImageDialog({
       observer?.disconnect();
       window.removeEventListener('resize', updateScale);
     };
-  }, [open, renderCard, themeId, format, previewMaxWidth]);
+  }, [open, renderCard, cardNode, themeId, format, previewMaxWidth]);
 
   const produceFile = async (expectedGeneration: number): Promise<File | null> => {
     if (preparedFile) return preparedFile;
@@ -199,19 +203,21 @@ export default function ShareImageDialog({
       setPreparedFile(file);
       return file;
     }
-    const card = cardRef.current;
-    if (!card) return null;
+    if (!cardNode) {
+      notify.info('البطاقة قيد التجهيز، حاول مجدداً بعد لحظة.');
+      return null;
+    }
     // html2canvas measures the live bounding box, so capturing a scaled preview
     // (`transform: scale(...)`) squishes text and clips the right edge. When
     // scaled down, clone the card into an unscaled off-dialog host for capture.
     let host: HTMLDivElement | null = null;
     try {
-      let target: HTMLElement = card;
+      let target: HTMLElement = cardNode;
       if (scale < 1) {
         host = document.createElement('div');
         host.setAttribute('aria-hidden', 'true');
         host.style.cssText = 'position:absolute;top:0;left:0;z-index:-9999;pointer-events:none;';
-        const clone = card.cloneNode(true) as HTMLElement;
+        const clone = cardNode.cloneNode(true) as HTMLElement;
         clone.removeAttribute('id');
         host.appendChild(clone);
         document.body.appendChild(host);
@@ -413,7 +419,7 @@ export default function ShareImageDialog({
             <Button
               type="button"
               onClick={() => runAction('share')}
-              disabled={busy !== null || previewLoading}
+              disabled={actionsDisabled}
               aria-busy={busy === 'share'}
               className="gap-2"
             >
@@ -429,7 +435,7 @@ export default function ShareImageDialog({
             type="button"
             variant={supportsShare ? 'outline' : 'default'}
             onClick={() => runAction('download')}
-            disabled={busy !== null || previewLoading}
+            disabled={actionsDisabled}
             aria-busy={busy === 'download'}
             className="gap-2"
           >
@@ -445,7 +451,7 @@ export default function ShareImageDialog({
               type="button"
               variant="outline"
               onClick={() => runAction('copy')}
-              disabled={busy !== null || previewLoading}
+              disabled={actionsDisabled}
               aria-busy={busy === 'copy'}
               className="gap-2"
             >

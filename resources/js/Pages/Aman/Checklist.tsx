@@ -1,24 +1,23 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Share2, Type } from 'lucide-react';
 import { Node } from '@/Components/brand/Node';
 import { PageBody, PageHeader } from '@/Components/layout';
 import ShareImageDialog from '@/Components/share/ShareImageDialog';
 import { Button } from '@/Components/ui/button';
-import {
-  AMAN_CHECKLISTS,
-  AMAN_SHARE_URLS,
-  getAmanChecklistById,
-  readChecklistState,
-  writeChecklistState,
-} from '@/Domain/aman/content';
+import { AMAN_CHECKLISTS, getAmanChecklistById } from '@/Domain/aman/checklists';
+import { ARABIC_COUNTS, formatArabicCount } from '@/Domain/aman/plural';
+import { readChecklistState, writeChecklistState } from '@/Domain/aman/storage';
+import { AMAN_SHARE_URLS } from '@/Domain/aman/tracks';
 import type { AmanChecklistId } from '@/Domain/aman/types';
 import MainLayout from '@/Layouts/MainLayout';
+import { confirmDialog } from '@/Lib/confirm';
 import { notify } from '@/Lib/notify';
 import { useTabList } from '@/Lib/useTabList';
 import { cn } from '@/Lib/utils';
-import AmanChecklistShareCard from './_components/AmanChecklistShareCard';
 import ChecklistPanel from './_components/checklist/ChecklistPanel';
 import { useComfortMode } from './_lib/useComfortMode';
+
+const AmanChecklistShareCard = lazy(() => import('./_components/AmanChecklistShareCard'));
 
 const SHORT_TAB_LABELS: Record<AmanChecklistId, string> = {
   post_sanctions_cleanup: 'ما بعد العقوبات',
@@ -34,10 +33,16 @@ function getShieldHint(pct: number): string {
   return 'خطوات عملية سريعة لتنظيف هاتفك وتحصين واتساب وشام كاش وهاتف العائلة.';
 }
 
-export default function Checklist() {
+interface ChecklistPageProps {
+  initialListId?: AmanChecklistId | null;
+}
+
+export default function Checklist({ initialListId = null }: ChecklistPageProps) {
   const { comfortMode, toggleComfortMode } = useComfortMode();
   const [checked, setChecked] = useState<Record<string, boolean>>({});
-  const [activeTab, setActiveTab] = useState<AmanChecklistId>(AMAN_CHECKLISTS[0].id);
+  const [activeTab, setActiveTab] = useState<AmanChecklistId>(() =>
+    initialListId && getAmanChecklistById(initialListId) ? initialListId : AMAN_CHECKLISTS[0].id,
+  );
   const [shareOpen, setShareOpen] = useState(false);
   const activeTabRef = useRef<HTMLButtonElement | null>(null);
 
@@ -106,7 +111,16 @@ export default function Checklist() {
     });
   };
 
-  const handleResetActiveChecklist = () => {
+  const handleResetActiveChecklist = async () => {
+    const confirmed = await confirmDialog({
+      title: `إعادة ضبط قائمة «${activeChecklist.title}»؟`,
+      description: 'سيتم إلغاء تحديد جميع الخطوات المنجزة في هذه القائمة فقط.',
+      confirmText: 'نعم، أعد الضبط',
+      cancelText: 'إلغاء',
+      destructive: true,
+    });
+    if (!confirmed) return;
+
     setChecked((prev) => {
       const next = { ...prev };
       for (const item of activeChecklist.items) {
@@ -136,7 +150,7 @@ export default function Checklist() {
       >
         <PageHeader
           width="narrow"
-          title="فحص أمانك بـ 3 دقائق"
+          title="فحص أمانك في 3 دقائق"
           description={getShieldHint(overallPct)}
           breadcrumbs={[{ label: 'أمان', href: '/aman' }, { label: 'فحص أمانك' }]}
           divider
@@ -179,7 +193,7 @@ export default function Checklist() {
                 <strong dir="ltr" className="font-mono font-bold text-foreground tabular-nums">
                   {checkedTotal}/{allItemsTotal}
                 </strong>{' '}
-                خطوة
+                ({formatArabicCount(checkedTotal, ARABIC_COUNTS.step)})
               </span>
               <span
                 dir="ltr"
@@ -262,7 +276,9 @@ export default function Checklist() {
             checklist={activeChecklist}
             checked={checked}
             onToggleItem={handleToggleItem}
-            onResetChecklist={handleResetActiveChecklist}
+            onResetChecklist={() => {
+              void handleResetActiveChecklist();
+            }}
             onOpenShare={() => setShareOpen(true)}
             panelProps={tabs.panelProps(activeChecklist.id)}
             comfortMode={comfortMode}
@@ -280,13 +296,24 @@ export default function Checklist() {
             defaultFormat="story"
             analyticsModule="aman-checklist"
             renderCard={({ themeId, format, cardRef }) => (
-              <AmanChecklistShareCard
-                ref={cardRef}
-                checklist={activeChecklist}
-                checked={checked}
-                themeKey={themeId}
-                format={format}
-              />
+              <Suspense
+                fallback={
+                  <div
+                    aria-busy="true"
+                    className="flex h-[360px] w-[360px] items-center justify-center rounded-xl border border-border bg-card text-xs text-muted-foreground"
+                  >
+                    جاري تجهيز البطاقة...
+                  </div>
+                }
+              >
+                <AmanChecklistShareCard
+                  ref={cardRef}
+                  checklist={activeChecklist}
+                  checked={checked}
+                  themeKey={themeId}
+                  format={format}
+                />
+              </Suspense>
             )}
           />
         </PageBody>

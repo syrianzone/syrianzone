@@ -9,6 +9,7 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
+import BdiText from '@/Components/BdiText';
 import { Button } from '@/Components/ui/button';
 import { cn } from '@/Lib/utils';
 
@@ -123,9 +124,13 @@ export default function HubLiveTestCard({
               <span aria-hidden="true" className="text-border">
                 ·
               </span>
-              <bdi dir="ltr" className="font-mono font-normal text-muted-foreground tabular-nums">
-                {item.senderSub}
-              </bdi>
+              {/^\+?\d/.test(item.senderSub) ? (
+                <bdi dir="ltr" className="font-mono font-normal text-muted-foreground tabular-nums">
+                  {item.senderSub}
+                </bdi>
+              ) : (
+                <span className="font-normal text-muted-foreground">{item.senderSub}</span>
+              )}
             </span>
 
             <span className="tabular-nums">{item.time}</span>
@@ -141,25 +146,23 @@ export default function HubLiveTestCard({
                 comfortMode ? 'text-base leading-8' : 'text-sm leading-relaxed',
               )}
             >
-              {parts.length === 2 ? (
+              {isRevealed && parts.length === 2 ? (
                 <>
-                  {parts[0]}
+                  <BdiText text={parts[0]} />
                   <span
                     className={cn(
                       'rounded px-1 py-0.5 font-bold transition-colors',
-                      isRevealed && item.isScam
+                      item.isScam
                         ? 'bg-destructive/15 text-foreground underline decoration-destructive decoration-2 underline-offset-4'
-                        : isRevealed && !item.isScam
-                          ? 'bg-success/15 text-foreground underline decoration-success decoration-2 underline-offset-4'
-                          : 'font-semibold text-primary',
+                        : 'bg-success/15 text-foreground underline decoration-success decoration-2 underline-offset-4',
                     )}
                   >
-                    {item.highlightToken}
+                    <BdiText text={item.highlightToken} />
                   </span>
-                  {parts[1]}
+                  <BdiText text={parts[1]} />
                 </>
               ) : (
-                item.message
+                <BdiText text={item.message} />
               )}
             </p>
           </blockquote>
@@ -215,7 +218,9 @@ export default function HubLiveTestCard({
               </span>
             </span>
 
-            <p className="text-xs leading-relaxed text-foreground/90">{item.clue}</p>
+            <p className="text-xs leading-relaxed text-foreground/90">
+              <BdiText text={item.clue} />
+            </p>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
               <Button

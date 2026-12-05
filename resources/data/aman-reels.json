@@ -27,7 +27,7 @@
     "familyShareText": "تنبيه لأهلي: لا يوجد لشام كاش دعم فني على واتساب، وأي شخص يطلب «مشاركة الشاشة» لحل مشكلة راتب أو حوالة هو محتال يريد رؤية رمز التحقق وسرقة المحفظة.",
     "relatedLink": {
       "label": "القنوات الرسمية لتطبيق شام كاش",
-      "href": "/govapps"
+      "href": "/govapps/sham"
     }
   },
   {
@@ -53,12 +53,12 @@
       }
     ],
     "clueHighlight": "النطاق shamcashpay.com مزيّف، بينما الموقع الرسمي الوحيد داخل سوريا هو www.shamcash.sy.",
-    "explanation": "حذّرت وزارة الاتصالات وتقانة المعلومات رسمياً من نطاقات منتحِلة مثل shamcashpay.com وshamcash.org تروّج لبطاقات فيزا وهمية. بمجرّد إدخال رقمك وكلمة المرور هناك تُسرق بيانات المحفظة فوراً.",
+    "explanation": "حذّرت وزارة الاتصالات وتقانة المعلومات رسمياً من نطاقات منتحِلة مثل shamcashpay.com و shamcash.org تروّج لبطاقات فيزا وهمية. بمجرّد إدخال رقمك وكلمة المرور هناك تُسرق بيانات المحفظة فوراً.",
     "goldenRule": "تحقّق من نهاية الرابط دائماً: الرسمي ينتهي بـ shamcash.sy وليس .com أو .org.",
     "familyShareText": "انتبهوا من رسائل «فيزا شام كاش» عبر روابط مثل shamcashpay.com أو shamcash.org؛ هذه مواقع احتيالية حذّرت منها وزارة الاتصالات لسرقة الحسابات.",
     "relatedLink": {
       "label": "تحذيرات شام كاش الرسمية",
-      "href": "/govapps"
+      "href": "/govapps/sham"
     }
   },
   {
@@ -89,7 +89,7 @@
     "familyShareText": "معلومة مهمة مع انتشار البطاقات البنكية: لا تصوّر بطاقتك ولا ترسل الأرقام الثلاثة خلفها (CVV) أو رمز الرسالة لأي بائع على واتساب.",
     "relatedLink": {
       "label": "قائمة التحقق لحماية البطاقات",
-      "href": "/aman/checklist"
+      "href": "/aman/checklist?list=wallet_card_safety"
     }
   },
   {
@@ -129,7 +129,7 @@
     "audioUrl": null,
     "channel": "telegram",
     "sender": "مجموعة برامج وألعاب مجانية",
-    "senderMeta": "ملف WhatsApp_Plus_2026.apk",
+    "senderMeta": "ملف WhatsApp_Gold_2026.apk",
     "hookTitle": "واتساب المعدّل وملفات APK من المجموعات",
     "scenarioText": "أرسل لك صديق ملفاً باسم WhatsApp_Gold_2026.apk على تيليجرام قائلاً: «هذه النسخة فيها ميزات إضافية وتفتح الرسائل المحذوفة، ثبّتها مكان الرسمي».",
     "suspiciousBadge": "ملف APK خارج المتجر",
@@ -151,7 +151,7 @@
     "familyShareText": "نصيحة مهمة: احذفوا نسخ واتساب المعدّلة مثل الذهبي أو الأزرق، وثبّتوا التطبيق الرسمي من Google Play أو App Store لحماية رسائلكم ومحافظكم.",
     "relatedLink": {
       "label": "خطة تنظيف عادات ما بعد العقوبات",
-      "href": "/aman/checklist"
+      "href": "/aman/checklist?list=post_sanctions_cleanup"
     }
   },
   {
@@ -182,7 +182,7 @@
     "familyShareText": "إذا كان هاتفكم أو هاتف الوالدين ما زال يعمل بحساب Apple ID أو متجر أنشأه محل موبايلات قديماً، حوّلوه فوراً لحساب شخصي برقمكم لحماية الصور والبيانات.",
     "relatedLink": {
       "label": "خطوات استعادة ملكية حسابك",
-      "href": "/aman/checklist"
+      "href": "/aman/checklist?list=post_sanctions_cleanup"
     }
   },
   {
@@ -213,7 +213,7 @@
     "familyShareText": "معلومة مفيدة: احذفوا تطبيقات الـ VPN المجانية القديمة من هواتفكم إذا لم تعودوا بحاجتها؛ بعضها يسرق البيانات ويعطّل فتح التطبيقات السورية الرسمية.",
     "relatedLink": {
       "label": "تنظيف الهاتف من التطبيقات الخطرة",
-      "href": "/aman/checklist"
+      "href": "/aman/checklist?list=post_sanctions_cleanup"
     }
   },
   {
@@ -275,7 +275,7 @@
     "familyShareText": "تحذير مهم للجميع: إذا طلب منكم أي قريب أو صديق على واتساب إرسال رمز من 6 أرقام وصلكم في رسالة SMS «بالخطأ»، لا ترسلوه أبداً؛ حسابه مسروق والمحتال يريد سرقة حسابكم.",
     "relatedLink": {
       "label": "تأمين واتساب برمز الحماية",
-      "href": "/aman/checklist"
+      "href": "/aman/checklist?list=whatsapp_lockdown"
     }
   },
   {
@@ -306,7 +306,7 @@
     "familyShareText": "اتفاق عائلي يحمينا جميعاً: أي طلب مال أو سلفة يصل من أحدنا على واتساب أو فيسبوك لا يُنفّذ قبل مكالمة صوتية نسمع فيها صوته الحقيقي.",
     "relatedLink": {
       "label": "قائمة تحصين واتساب والمحافظ",
-      "href": "/aman/checklist"
+      "href": "/aman/checklist?list=whatsapp_lockdown"
     }
   },
   {
@@ -368,7 +368,7 @@
     "familyShareText": "نبّهوا الوالدين بلطف: إذا اتصل غريب يدّعي أن أحد الأبناء في حادث أو مأزق ويطلب مالاً ويمنعكم من الاتصال به، أغلقوا الخط واتصلوا بنا فوراً.",
     "relatedLink": {
       "label": "تجهيز هاتف الوالدين والأهل",
-      "href": "/aman/checklist"
+      "href": "/aman/checklist?list=parents_phone_setup"
     }
   },
   {
@@ -399,7 +399,7 @@
     "familyShareText": "خطوة تحمي حساباتكم في دقيقتين: لا تجعلوا كلمة مرور شام كاش أو البريد هي نفسها كلمة مرور فيسبوك أو المواقع العادية.",
     "relatedLink": {
       "label": "دليل تأمين الحسابات",
-      "href": "/aman/checklist"
+      "href": "/aman/checklist?list=wallet_card_safety"
     }
   },
   {
@@ -430,7 +430,7 @@
     "familyShareText": "قبل تسليم أي هاتف للتصليح: لا تترك كلمة مرور حسابك، وتأكّد من حماية صورك ومحافظك أو استخدام وضع الصيانة.",
     "relatedLink": {
       "label": "دليل حماية الخصوصية",
-      "href": "/aman/checklist"
+      "href": "/aman/checklist?list=whatsapp_lockdown"
     }
   },
   {
@@ -460,7 +460,7 @@
     "goldenRule": "المبتزّ لا يشبع بالمال؛ وثّق التهديد ولا تدفع، واطلب المساعدة المختصة بهدوء.",
     "familyShareText": "إذا تعرّض أي شخص لابتزاز إلكتروني: الدفع يزيد الضغط ولا ينهيه. وثّقوا الرسائل ولا ترضخوا، وتصفّحوا إرشادات الأمان في syrian.zone/aman.",
     "relatedLink": {
-      "label": "قوائم فحص أمانك بـ 3 دقائق",
+      "label": "قوائم فحص أمانك في 3 دقائق",
       "href": "/aman/checklist"
     }
   },
@@ -584,8 +584,8 @@
     "goldenRule": "إذا وقعت في رابط مشبوه: لا ترتبك، غيّر كلمات المرور فوراً وأغلق جميع الجلسات النشطة.",
     "familyShareText": "إذا فتح أحدنا رابطاً مشبوهاً وأدخل بياناته بالخطأ: لا تخجل ولا تنتظر! غيّر كلمة المرور من التطبيق الرسمي فوراً وتفقّد قائمة الحماية في syrian.zone/aman/checklist.",
     "relatedLink": {
-      "label": "قائمة فحص أمانك بـ 3 دقائق",
-      "href": "/aman/checklist"
+      "label": "قائمة فحص أمانك في 3 دقائق",
+      "href": "/aman/checklist?list=whatsapp_lockdown"
     }
   },
   {
@@ -616,7 +616,7 @@
     "familyShareText": "معلومة إنقاذ سريعة: إذا ثبّت أحدنا تطبيقاً غريباً وبدأ الهاتف يتصرّف بغرابة، فعّلوا «وضع الطيران» فوراً لقطع الإنترنت قبل الحذف وتغيير كلمات المرور.",
     "relatedLink": {
       "label": "قائمة تنظيف الهاتف وحمايته",
-      "href": "/aman/checklist"
+      "href": "/aman/checklist?list=post_sanctions_cleanup"
     }
   }
 ]

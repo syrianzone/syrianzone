@@ -65,9 +65,9 @@ async function renderElementToCanvas(el: HTMLElement, options: ElementPngOptions
     allowTaint: true,
     backgroundColor,
     logging: false,
-    onclone: (clonedDoc: Document) => {
+    onclone: (clonedDoc: Document, clonedEl?: HTMLElement) => {
       const win = clonedDoc.defaultView || window;
-      const clonedTarget = el.id ? (clonedDoc.getElementById(el.id) as HTMLElement | null) : null;
+      const clonedTarget = clonedEl ?? (el.id ? (clonedDoc.getElementById(el.id) as HTMLElement | null) : null);
 
       const selectorsToStrip = Array.from(new Set(['[data-share-exclude]', ...removeSelectors]));
 

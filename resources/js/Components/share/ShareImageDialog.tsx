@@ -201,11 +201,30 @@ export default function ShareImageDialog({
     }
     const card = cardRef.current;
     if (!card) return null;
-    const { renderElementAsPngFile } = await import('@/Lib/exportElementAsPng');
-    const file = await renderElementAsPngFile(card, filename, exportOptions);
-    if (generation.current !== expectedGeneration) return null;
-    setPreparedFile(file);
-    return file;
+    // html2canvas measures the live bounding box, so capturing a scaled preview
+    // (`transform: scale(...)`) squishes text and clips the right edge. When
+    // scaled down, clone the card into an unscaled off-dialog host for capture.
+    let host: HTMLDivElement | null = null;
+    try {
+      let target: HTMLElement = card;
+      if (scale < 1) {
+        host = document.createElement('div');
+        host.setAttribute('aria-hidden', 'true');
+        host.style.cssText = 'position:absolute;top:0;left:0;z-index:-9999;pointer-events:none;';
+        const clone = card.cloneNode(true) as HTMLElement;
+        clone.removeAttribute('id');
+        host.appendChild(clone);
+        document.body.appendChild(host);
+        target = clone;
+      }
+      const { renderElementAsPngFile } = await import('@/Lib/exportElementAsPng');
+      const file = await renderElementAsPngFile(target, filename, exportOptions);
+      if (generation.current !== expectedGeneration) return null;
+      setPreparedFile(file);
+      return file;
+    } finally {
+      host?.remove();
+    }
   };
 
   const runAction = async (action: 'share' | 'download' | 'copy') => {

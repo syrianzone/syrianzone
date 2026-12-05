@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
-import { AlertCircle, Calendar, ChevronLeft, Compass, HelpCircle, MapPin, MoonStar, Settings } from 'lucide-react';
+import { AlertCircle, Calendar, ChevronLeft, Compass, HelpCircle, Image as ImageIcon, MapPin, MoonStar, Settings } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -29,6 +29,7 @@ import { qiblaBearing } from '../../../Domain/qibla/bearing';
 import { governoratesByPickerOrder } from '../../../Domain/geography/governorates';
 import { usePageDialog } from '@/Lib/appShell';
 import QiblaDial from '../Qibla/_components/QiblaDial';
+import SharePrayerCalendarDialog from './SharePrayerCalendarDialog';
 
 interface Props {
   prefs: MuslimPrefs;
@@ -159,6 +160,7 @@ export default function PrayerView({
   const [prayerSettingsOpen, setPrayerSettingsOpen] = usePageDialog('muslim-prayer-settings');
   const [methodInfoOpen, setMethodInfoOpen] = useState(false);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
+  const [calendarShareOpen, setCalendarShareOpen] = useState(false);
   const activeMethod = useMemo(
     () => PRAYER_METHODS.find((m) => m.id === prefs.method),
     [prefs.method],
@@ -519,7 +521,19 @@ export default function PrayerView({
                     <Calendar className="h-5 w-5 text-primary" aria-hidden="true" />
                     <span>جدول مواقيت الصلاة لشهر {monthlyCalendar.month_ar} {monthlyCalendar.year} في {initialCityName ?? 'دمشق'}</span>
                   </h2>
-                  <span className="text-xs text-muted-foreground">توقيت دمشق (24 ساعة)</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-muted-foreground">توقيت دمشق (24 ساعة)</span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 gap-1.5 text-xs"
+                      onClick={() => setCalendarShareOpen(true)}
+                    >
+                      <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>تصدير صورة</span>
+                    </Button>
+                  </div>
                 </div>
 
                 <Table>
@@ -588,6 +602,14 @@ export default function PrayerView({
                 )}
               </CardContent>
             </Card>
+            <SharePrayerCalendarDialog
+              calendar={monthlyCalendar}
+              citySlug={initialCity}
+              cityName={initialCityName ?? 'دمشق'}
+              todayIso={todayInfo?.iso ?? null}
+              open={calendarShareOpen}
+              onOpenChange={setCalendarShareOpen}
+            />
           </section>
         );
       })()}

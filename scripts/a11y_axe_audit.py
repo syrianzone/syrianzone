@@ -38,7 +38,7 @@ PUBLIC_ROUTES = [
     "/crossings", "/governorates", "/shawarma", "/roznama", "/priorities", "/alignment",
     "/compass", "/compass/stats", "/tierlist", "/tierlist/leaderboard",
     "/polls", "/guesswho", "/muslim",
-    "/muslim/prayer", "/muslim/ramadan", "/muslim/quran", "/muslim/radio", "/muslim/qibla",
+    "/muslim/prayer", "/muslim/ramadan", "/muslim/quran", "/muslim/radio", "/muslim/qibla", "/muslim/adhkar",
     "/games", "/games/2048", "/games/solitare", "/games/tarneeb", "/games/trix", "/games/fakenews", "/board",
     "/mishwar", "/transit", "/transit/studio", "/currency",
     "/promises", "/promises/suggest",

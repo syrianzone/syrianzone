@@ -1,5 +1,5 @@
 {
-  "recipe": "b08c060f51faf82e",
+  "recipe": "9c7a0000fadfe9f7",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -33,6 +33,7 @@
     "muslim": "abe3ce834c",
     "muslim-prayer": "e4c1081060",
     "muslim-qibla": "74c51f1e31",
+    "muslim-adhkar": "6a4cf30cd5",
     "ramadan": "bcfd7bf4f6",
     "muslim-quran": "8c75f9f6b5",
     "muslim-radio": "6758ff11dc",

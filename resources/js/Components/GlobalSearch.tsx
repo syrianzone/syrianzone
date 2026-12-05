@@ -275,7 +275,7 @@ export function useGlobalSearchData(query: string, scope: FilterScope, enabled =
     const matchedMuslimTools = useMemo(() => {
         if (scope !== 'all' && scope !== 'muslim') return [];
         return MUSLIM_TOOLS.filter((t) =>
-            matchesSearch(trimmedQuery, t.title, t.slug, 'صلاة قرآن اذاعة قبلة'),
+            matchesSearch(trimmedQuery, t.title, t.slug, 'صلاة قرآن اذاعة قبلة أذكار صباح مساء تسبيح'),
         );
     }, [trimmedQuery, scope]);
 

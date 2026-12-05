@@ -19,6 +19,7 @@ gone, and its shared links 301 to the matching sub-page.
 | GET | `/muslim/prayer` | `Muslim/Prayer/Index` | Prayer times + Hijri + log |
 | GET | `/muslim/quran` | `Muslim/Quran/Index` | Quran reader / audio |
 | GET | `/muslim/qibla` | `Muslim/Qibla/Index` | Local bearing, live compass and on-demand map |
+| GET | `/muslim/adhkar` | `Muslim/Adhkar/Index` | Morning & Evening Adhkar with daily counters |
 | GET | `/muslim/radio` | `Muslim/Radio/Index` | Followed recitation |
 
 All are public closures in `routes/web.php` on the standard web middleware stack.
@@ -26,6 +27,15 @@ All are public closures in `routes/web.php` on the standard web middleware stack
 (§2.2), not under `/muslim`.
 
 ## 2. Sub-Modules
+
+### Morning & Evening Adhkar (`/muslim/adhkar`)
+
+Bundled offline dataset (`resources/data/adhkar.json`, 34 authentic entries from Hisn al-Muslim with tashkeel, repetition counts, fadl, source citations, full hadith text, and vocabulary explanations) served with zero network dependency through `Domain/adhkar/data.ts` and `Domain/adhkar/progress.ts`.
+
+- **Smart Period Default**: Opens to Morning Adhkar before 15:00 Damascus time (`Asia/Damascus`) and Evening Adhkar from 15:00 onward, with an accessible RTL tab switcher (`useTabList`) showing live completion counts for both periods.
+- **Sticky Progress & Dual Reading Modes**: A sticky header bar tracks progress as the visitor scrolls. Supports both a full scrollable list mode (with optional "hide completed" filter and "continue" jump) and a distraction-free single-dhikr focus mode with a circular progress ring. Auto-advance smoothly scrolls or advances to the next incomplete dhikr once a repetition target is reached.
+- **Daily Device Persistence**: Counts live in `localStorage` (`sz-muslim-adhkar-progress`) per period (`morning:<order>`, `evening:<order>`), sync across tabs, and automatically reset at Damascus midnight (`Asia/Damascus`).
+- **Completion State & Details**: Completing the last remaining dhikr in a period displays a serene completion message ("تقبّل الله منك") that does not replay on reload. Each entry's source, fadl, hadith text, and vocabulary notes open in `ResponsiveSettingsDialog`.
 
 ### Qibla compass
 

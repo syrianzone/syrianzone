@@ -838,6 +838,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/mishwar/{governorate}` |  | PlaceHubController@governorate |  |
 | GET | `/mishwar/{place}` |  | PlaceController@renderShow |  |
 | GET | `/mishwar` |  | PlaceController@renderIndex |  |
+| GET | `/muslim/adhkar` | `muslim.adhkar` | closure |  |
 | GET | `/muslim/prayer/{city}` |  | closure |  |
 | GET | `/muslim/prayer` |  | closure |  |
 | GET | `/muslim/qibla` | `muslim.qibla` | closure |  |

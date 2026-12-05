@@ -9,6 +9,7 @@ const FOOTER_COLUMNS = [
         links: [
             { href: '/roznama', label: 'الروزنامة' },
             { href: '/muslim', label: 'الركن الإسلامي' },
+            { href: '/aman', label: 'أمان الرقمي' },
             { href: '/currency', label: 'محوّل الليرة' },
             { href: '/phonebook', label: 'دليل الهاتف' },
             { href: '/crossings', label: 'المنافذ الحدودية' },

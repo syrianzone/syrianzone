@@ -1232,14 +1232,14 @@ describe('pages render their content on the server', () => {
     });
 
     it('renders every /aman page and /aman/fakenews cleanly on SSR with one h1, one main, and meaningful Arabic copy', async () => {
-        const amanHub = await renderOnServer('Aman/Index', { initialStats: null }, '/aman');
+        const amanHub = await renderOnServer('Aman/Index', {}, '/aman');
         const cleanHub = amanHub.replace(/<!-- -->/g, '');
         expect(cleanHub.match(/<h1[\s>]/g)).toHaveLength(1);
         expect(cleanHub.match(/<main[\s>]/g)).toHaveLength(1);
         expect(cleanHub).toContain('أمان — دليلك للأمان الرقمي في سوريا');
         expect(cleanHub).toContain('ريلز الأمان');
         expect(cleanHub).toContain('يوم بلا احتيال');
-        expect(cleanHub).toContain('فحص أمانك بـ 3 دقائق');
+        expect(cleanHub).toContain('فحص أمانك في 3 دقائق');
         expect(cleanHub).not.toContain('href="/aman/first-aid"');
         expect(cleanHub).toContain('href="/govapps"');
         expect(cleanHub).toContain('href="/aman/fakenews"');
@@ -1251,6 +1251,14 @@ describe('pages render their content on the server', () => {
         expect(cleanReels).toContain('ريلز الأمان');
         expect(cleanReels).toContain(AMAN_REELS[0].hookTitle);
         expect(cleanReels).not.toContain('جاري تحميل');
+
+        // Deep-linked reel renders directly on SSR without hydration flash
+        const deepReel = await renderOnServer(
+            'Aman/Reels',
+            { initialStats: null, initialReelId: 'r06' },
+            '/aman/reels?reel=r06',
+        );
+        expect(deepReel.replace(/<!-- -->/g, '')).toContain('حساب المتجر الذي أنشأه لك صاحب المحل');
 
         const amanSimulator = await renderOnServer('Aman/Simulator', { initialStats: null }, '/aman/simulator');
         const cleanSimulator = amanSimulator.replace(/<!-- -->/g, '');
@@ -1275,13 +1283,22 @@ describe('pages render their content on the server', () => {
 
         const amanChecklist = await renderOnServer('Aman/Checklist', {}, '/aman/checklist');
         const cleanChecklist = amanChecklist.replace(/<!-- -->/g, '');
+        const checklistText = cleanChecklist.replace(/<\/?bdi[^>]*>/g, '');
         expect(cleanChecklist.match(/<h1[\s>]/g)).toHaveLength(1);
         expect(cleanChecklist.match(/<main[\s>]/g)).toHaveLength(1);
-        expect(cleanChecklist).toContain('فحص أمانك بـ 3 دقائق');
+        expect(cleanChecklist).toContain('فحص أمانك في 3 دقائق');
         expect(cleanChecklist).toContain(AMAN_CHECKLISTS[0].title);
         for (const item of AMAN_CHECKLISTS[0].items) {
-            expect(cleanChecklist).toContain(item.title);
+            expect(checklistText).toContain(item.title);
         }
+
+        // Deep-linked checklist renders the requested tab on SSR
+        const deepChecklist = await renderOnServer(
+            'Aman/Checklist',
+            { initialListId: 'wallet_card_safety' },
+            '/aman/checklist?list=wallet_card_safety',
+        );
+        expect(deepChecklist.replace(/<!-- -->/g, '')).toContain('حماية شام كاش والبطاقات');
 
         const fakeNews = await renderOnServer('FakeNewsTest/Index', { initialStats: null }, '/aman/fakenews');
         const cleanFakeNews = fakeNews.replace(/<!-- -->/g, '');

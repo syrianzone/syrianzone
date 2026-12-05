@@ -1,12 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  AMAN_CHECKLIST_IDS,
+  AMAN_CHECKLIST_ITEM_IDS,
   AMAN_CHECKLISTS,
   AMAN_FIRST_AID,
+  AMAN_REEL_IDS,
   AMAN_REELS,
   AMAN_SHARE_URLS,
   AMAN_SIMULATOR_ROUND_SIZE,
   AMAN_SIMULATOR_SCENARIOS,
   AMAN_TRACKS,
+  ARABIC_COUNTS,
   buildReelFamilyShareText,
   buildReelsScoreShareText,
   buildSimulatorShareText,
@@ -14,6 +18,7 @@ import {
   clearSimulatorRun,
   COMFORT_MODE_KEY,
   findSafeReelChoice,
+  formatArabicCount,
   getAmanChecklistById,
   getAmanFirstAidById,
   getAmanReelById,
@@ -667,5 +672,21 @@ describe('aman domain datasets and helpers', () => {
       index: AMAN_SIMULATOR_ROUND_SIZE - 1,
       phase: 'feedback',
     });
+  });
+
+  it('keeps lightweight ID indexes in sync with the JSON datasets and formats Arabic counts properly', () => {
+    expect(AMAN_REEL_IDS).toEqual(AMAN_REELS.map((reel) => reel.id));
+    expect(AMAN_CHECKLIST_IDS).toEqual(AMAN_CHECKLISTS.map((list) => list.id));
+    expect(AMAN_CHECKLIST_ITEM_IDS).toEqual(
+      AMAN_CHECKLISTS.flatMap((list) => list.items.map((item) => item.id)),
+    );
+
+    expect(formatArabicCount(1, ARABIC_COUNTS.card)).toBe('بطاقة واحدة');
+    expect(formatArabicCount(2, ARABIC_COUNTS.card)).toBe('بطاقتان');
+    expect(formatArabicCount(5, ARABIC_COUNTS.card)).toBe('5 بطاقات');
+    expect(formatArabicCount(10, ARABIC_COUNTS.card)).toBe('10 بطاقات');
+    expect(formatArabicCount(11, ARABIC_COUNTS.card)).toBe('11 بطاقة');
+    expect(formatArabicCount(20, ARABIC_COUNTS.card)).toBe('20 بطاقة');
+    expect(formatArabicCount(0, ARABIC_COUNTS.card)).toBe('0 بطاقة');
   });
 });

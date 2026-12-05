@@ -36,6 +36,9 @@ export function pageModel(entry, theme = 'light') {
     title: entry.title,
     subtitle: entry.subtitle,
     art: entry.emblem ? { type: 'emblem' } : { type: 'icon', icon: entry.icon },
+    ...(entry.kicker ? { kicker: entry.kicker } : {}),
+    ...(entry.pills ? { pills: entry.pills } : {}),
+    ...(entry.meta ? { meta: entry.meta } : {}),
     cta: entry.cta,
   }
 }

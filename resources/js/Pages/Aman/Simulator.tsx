@@ -15,13 +15,12 @@ import {
 } from '@/Domain/aman/api';
 import {
   AMAN_SIMULATOR_SCENARIOS,
-  clearSimulatorRun,
   getAmanSimulatorScenarioById,
   isResumableSimulatorRun,
   readSimulatorRun,
   resolveSimulatorResumeTarget,
-  saveSimulatorRun,
-} from '@/Domain/aman/content';
+} from '@/Domain/aman/simulator';
+import { clearSimulatorRun, saveSimulatorRun } from '@/Domain/aman/storage';
 import type {
   AmanGaugeId,
   AmanSavedSimulatorRun,
@@ -31,6 +30,8 @@ import type {
 } from '@/Domain/aman/types';
 import MainLayout from '@/Layouts/MainLayout';
 import { trackEvent } from '@/Lib/analyticsConsent';
+import { confirmDialog } from '@/Lib/confirm';
+import { notify } from '@/Lib/notify';
 import { cn } from '@/Lib/utils';
 import SimulatorResults from './_components/simulator/SimulatorResults';
 import SmartphoneOS, { type RedFlagCompletion } from './_components/simulator/SmartphoneOS';
@@ -122,6 +123,21 @@ export default function Simulator({ initialStats = null }: SimulatorPageProps) {
     setHasStarted(false);
     setPhase('homescreen');
     setAnnouncement('تمت إعادة الجولة إلى بداية اليوم.');
+  };
+
+  const handleRequestRestart = async () => {
+    if (answers.length > 0 && phase !== 'results') {
+      const confirmed = await confirmDialog({
+        title: 'إعادة جولة «يوم بلا احتيال»؟',
+        description: 'سيتم مسح تقدّمك الحالي في هذه الجولة والبدء من الموقف الأول.',
+        confirmText: 'نعم، ابدأ من جديد',
+        cancelText: 'إلغاء',
+        destructive: true,
+      });
+      if (!confirmed) return;
+      notify.info('تمت إعادة الجولة إلى بداية اليوم.');
+    }
+    handleRestart();
   };
 
   const handleOpenActiveApp = () => {
@@ -305,6 +321,21 @@ export default function Simulator({ initialStats = null }: SimulatorPageProps) {
                     يوم بلا احتيال
                   </p>
                 </div>
+
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={comfortMode ? 'secondary' : 'outline'}
+                  aria-pressed={comfortMode}
+                  onClick={toggleComfortMode}
+                  className={cn(
+                    'h-9 gap-1.5 bg-card',
+                    comfortMode && 'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15',
+                  )}
+                >
+                  <Type className="h-4 w-4" aria-hidden="true" />
+                  <span>{comfortMode ? 'الوضع المريح' : 'خط كبير'}</span>
+                </Button>
               </div>
 
               <SimulatorResults
@@ -354,7 +385,9 @@ export default function Simulator({ initialStats = null }: SimulatorPageProps) {
                       size="icon"
                       variant="outline"
                       aria-label="إعادة الجولة"
-                      onClick={handleRestart}
+                      onClick={() => {
+                        void handleRequestRestart();
+                      }}
                       className="h-10 w-10 rounded-full"
                     >
                       <RotateCcw className="h-4 w-4" aria-hidden="true" />
@@ -426,6 +459,10 @@ export default function Simulator({ initialStats = null }: SimulatorPageProps) {
                 stats={stats}
                 comfortMode={comfortMode}
                 resumableCount={savedRun?.answers.length ?? 0}
+                onToggleComfortMode={toggleComfortMode}
+                onRequestRestart={() => {
+                  void handleRequestRestart();
+                }}
                 onStartOrOpenActiveApp={handleOpenActiveApp}
                 onResumeRun={handleResumeRun}
                 onBackToHomescreen={() => setPhase('homescreen')}

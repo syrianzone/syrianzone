@@ -57,6 +57,9 @@ const NAMED_ICONS: Record<string, string> = {
     MinistriesIcon: 'ministries',
     WildIcon: 'wild',
     AmanIcon: 'aman',
+    AmanChecklistIcon: 'aman_checklist',
+    AmanReelsIcon: 'aman_reels',
+    AmanSimulatorIcon: 'aman_simulator',
 };
 
 const COMPONENTS: Record<string, IconComponent> = {
@@ -99,6 +102,9 @@ const COMPONENTS: Record<string, IconComponent> = {
     MinistriesIcon: ProjectIconExport.MinistriesIcon,
     WildIcon: ProjectIconExport.WildIcon,
     AmanIcon: ProjectIconExport.AmanIcon,
+    AmanChecklistIcon: ProjectIconExport.AmanChecklistIcon,
+    AmanReelsIcon: ProjectIconExport.AmanReelsIcon,
+    AmanSimulatorIcon: ProjectIconExport.AmanSimulatorIcon,
 };
 
 /** Drawings that exist for the administration side only (no React module). */

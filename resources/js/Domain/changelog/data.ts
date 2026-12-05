@@ -200,7 +200,7 @@ export const CHANGELOG_MONTHS: ChangelogMonth[] = [
                 title: 'لعبة «هل تميّزها؟» لكشف الأخبار المضلّلة',
                 summary:
                     'لعبة تفاعلية جديدة تختبر قدرتك على التفريق بين الخبر الصحيح والشائعة عبر 32 حالة حقيقية مستندة إلى تقارير منصة «تأكد»، مع إحصائيات بعد كل جولة.',
-                href: '/games/fakenews',
+                href: '/aman/fakenews',
                 ctaLabel: 'العب «هل تميّزها؟»',
                 prNumbers: [160, 162],
             },

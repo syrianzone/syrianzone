@@ -40,12 +40,12 @@
         "feedback": "التحقق بالكتابة لا يكفي؛ المحتال يردّ دائماً بحجة مقنعة ليأخذ ولو جزءاً من المال."
       }
     ],
-    "safeFeedback": "حميت محفظتك لأنك لم تعتمد على الرسالة المكتوبة وحدها، وتحققّت بالصوت قبل تحريك أي ليرة.",
+    "safeFeedback": "حميت محفظتك لأنك لم تعتمد على الرسالة المكتوبة وحدها، وتحقّقت بالصوت قبل تحريك أي ليرة.",
     "trappedFeedback": "المحتال يسرق حساب قريبك ثم يتعذّر عن المكالمة الصوتية ويطلب التحويل إلى حساب غريب بسرعة.",
     "takeaway": "أي طلب مال يصل كتابةً من قريب أو صديق لا يُنفّذ قبل مكالمة صوتية تسمع فيها صوته.",
     "relatedLink": {
       "label": "قائمة حماية شام كاش والمحافظ",
-      "href": "/aman/checklist"
+      "href": "/aman/checklist?list=wallet_card_safety"
     }
   },
   {
@@ -109,10 +109,10 @@
     },
     "safeFeedback": "عين فاحصة! التقطت النطاق المزيّف shamcashpay.com وخدعة البطاقة الوهمية وطلب كلمة المرور مع رمز OTP.",
     "trappedFeedback": "فاتتك بعض علامات التصيّد؛ راجع عنوان الموقع الرسمي www.shamcash.sy ولا تدخل بياناتك في نطاقات مشابهة.",
-    "takeaway": "احفظ النطاق الرسمي www.shamcash.sy واحذر من shamcashpay.com وshamcash.org.",
+    "takeaway": "احفظ النطاق الرسمي www.shamcash.sy واحذر من shamcashpay.com و shamcash.org.",
     "relatedLink": {
       "label": "تحذيرات شام كاش في دليل التطبيقات",
-      "href": "/govapps"
+      "href": "/govapps/sham"
     }
   },
   {
@@ -161,7 +161,7 @@
     "takeaway": "لا مشاركة شاشة أبداً أثناء فتح أي تطبيق مالي، ولا دعم فني رسمي عبر أرقام واتساب.",
     "relatedLink": {
       "label": "قائمة تجهيز هاتف الوالدين",
-      "href": "/aman/checklist"
+      "href": "/aman/checklist?list=parents_phone_setup"
     }
   },
   {
@@ -210,7 +210,7 @@
     "takeaway": "رمز التحقق المكون من 6 أرقام لا يُرسل لأي شخص مهما كان قريباً؛ فعّل رمز الحماية بخطوتين (PIN) أيضاً.",
     "relatedLink": {
       "label": "تحصين واتساب بدقيقة",
-      "href": "/aman/checklist"
+      "href": "/aman/checklist?list=whatsapp_lockdown"
     }
   },
   {
@@ -274,10 +274,10 @@
     },
     "safeFeedback": "دقّة عالية! كشفت القناة المنتحِلة وملف APK المشبوه وصلاحيات التجسّس الخطرة.",
     "trappedFeedback": "ملفات APK غير الرسمية التي تطلب قراءة SMS أو Accessibility تسرق المحافظ المالية بصمت تام.",
-    "takeaway": "بعد رفع الحجب عن المتاجر، اعتمد Google Play وApp Store والروابط الموثّقة في /govapps فقط.",
+    "takeaway": "بعد رفع الحجب عن المتاجر، اعتمد Google Play و App Store والروابط الموثّقة في /govapps فقط.",
     "relatedLink": {
       "label": "تنظيف الهاتف من ملفات APK",
-      "href": "/aman/checklist"
+      "href": "/aman/checklist?list=post_sanctions_cleanup"
     }
   },
   {
@@ -323,10 +323,10 @@
     ],
     "safeFeedback": "بدأت استخدام البطاقات البنكية بعقلية آمنة تحفظ رصيدك من الاستغلال.",
     "trappedFeedback": "التاجر الحقيقي لا يطلب صورة البطاقة ولا رمز CVV ولا رمز البنك؛ الدفع الآمن يتم عبر بوابة دفع موثوقة فقط.",
-    "takeaway": "رقم بطاقتك وCVV ورسالة البنك لا تُرسل في أي محادثة أبداً.",
+    "takeaway": "رقم بطاقتك و CVV ورسالة البنك لا تُرسل في أي محادثة أبداً.",
     "relatedLink": {
       "label": "قائمة حماية البطاقات والمحافظ",
-      "href": "/aman/checklist"
+      "href": "/aman/checklist?list=wallet_card_safety"
     }
   },
   {
@@ -442,7 +442,7 @@
     "takeaway": "كل هاتف في البيت يجب أن يعمل بحساب شخصي مملوك لصاحبه برقم هاتفه وبريده.",
     "relatedLink": {
       "label": "خطوات تنظيف عادات ما بعد العقوبات",
-      "href": "/aman/checklist"
+      "href": "/aman/checklist?list=post_sanctions_cleanup"
     }
   }
 ]

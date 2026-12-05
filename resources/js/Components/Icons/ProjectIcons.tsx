@@ -50,6 +50,9 @@ export const GovernoratesIcon = projectIcon('governorates');
 export const MinistriesIcon = projectIcon('ministries');
 export const WildIcon = projectIcon('wild');
 export const AmanIcon = projectIcon('aman');
+export const AmanChecklistIcon = projectIcon('aman_checklist');
+export const AmanReelsIcon = projectIcon('aman_reels');
+export const AmanSimulatorIcon = projectIcon('aman_simulator');
 
 /**
  * رئيس الجمهورية (external game): its own mark, shipped from `public/` rather

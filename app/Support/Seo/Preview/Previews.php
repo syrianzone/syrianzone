@@ -4,6 +4,7 @@ namespace App\Support\Seo\Preview;
 
 use App\Support\Seo\Og\CardSource;
 use App\Support\Seo\Preview\Resolvers\AbroadCountryPreview;
+use App\Support\Seo\Preview\Resolvers\AmanPreview;
 use App\Support\Seo\Preview\Resolvers\CompassSharePreview;
 use App\Support\Seo\Preview\Resolvers\CrossingPreview;
 use App\Support\Seo\Preview\Resolvers\CurrencyPreview;
@@ -68,6 +69,7 @@ final class Previews
         CurrencyPreview::class,
         PhonebookPreview::class,
         AbroadCountryPreview::class,
+        AmanPreview::class,
         RecipeCityPreview::class,
         RecipeListPreview::class,
         RecipeAuthorPreview::class,

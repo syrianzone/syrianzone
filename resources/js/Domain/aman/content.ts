@@ -310,13 +310,22 @@ export function readSimulatorRun(): AmanSavedSimulatorRun | null {
     const parsed = JSON.parse(raw) as Partial<AmanSavedSimulatorRun>;
     if (!Array.isArray(parsed.answers)) return null;
 
+    const seenScenarios = new Set<string>();
     const validAnswers = parsed.answers.filter(
-      (a): a is AmanSimulatorAnswerRecord =>
-        Boolean(a) &&
-        typeof a.scenarioId === 'string' &&
-        SIMULATOR_MAP.has(a.scenarioId) &&
-        typeof a.isSafe === 'boolean' &&
-        typeof a.riskImpact === 'number',
+      (a): a is AmanSimulatorAnswerRecord => {
+        if (
+          !a ||
+          typeof a.scenarioId !== 'string' ||
+          !SIMULATOR_MAP.has(a.scenarioId) ||
+          seenScenarios.has(a.scenarioId) ||
+          typeof a.isSafe !== 'boolean' ||
+          typeof a.riskImpact !== 'number'
+        ) {
+          return false;
+        }
+        seenScenarios.add(a.scenarioId);
+        return true;
+      },
     );
 
     const maxIndex = Math.max(0, AMAN_SIMULATOR_SCENARIOS.length - 1);
@@ -338,6 +347,39 @@ export function readSimulatorRun(): AmanSavedSimulatorRun | null {
   } catch {
     return null;
   }
+}
+
+export function isResumableSimulatorRun(saved: AmanSavedSimulatorRun | null): boolean {
+  if (!saved || saved.answers.length === 0) return false;
+  if (saved.resultSubmitted || saved.phase === 'results') return false;
+  if (saved.answers.length < AMAN_SIMULATOR_ROUND_SIZE) return true;
+  return saved.answers.length === AMAN_SIMULATOR_ROUND_SIZE && saved.phase === 'feedback';
+}
+
+export function resolveSimulatorResumeTarget(saved: AmanSavedSimulatorRun): {
+  index: number;
+  phase: 'app' | 'feedback';
+} {
+  const maxIndex = Math.max(0, AMAN_SIMULATOR_SCENARIOS.length - 1);
+  const clampedSavedIndex = Math.max(0, Math.min(maxIndex, saved.currentIndex));
+  const scenarioAtSavedIndex = AMAN_SIMULATOR_SCENARIOS[clampedSavedIndex];
+  const hasAnswerForSavedIndex =
+    scenarioAtSavedIndex !== undefined &&
+    saved.answers.some((entry) => entry.scenarioId === scenarioAtSavedIndex.id);
+
+  if (saved.phase === 'feedback' && hasAnswerForSavedIndex) {
+    return { index: clampedSavedIndex, phase: 'feedback' };
+  }
+
+  const firstUnansweredIndex = AMAN_SIMULATOR_SCENARIOS.findIndex(
+    (scenario) => !saved.answers.some((entry) => entry.scenarioId === scenario.id),
+  );
+
+  if (firstUnansweredIndex >= 0) {
+    return { index: firstUnansweredIndex, phase: 'app' };
+  }
+
+  return { index: maxIndex, phase: 'feedback' };
 }
 
 export function saveSimulatorRun(state: AmanSavedSimulatorRun): void {

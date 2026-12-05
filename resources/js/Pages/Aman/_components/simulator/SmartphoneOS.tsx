@@ -357,7 +357,9 @@ export default function SmartphoneOS({
                   <span className="truncate text-xs font-extrabold text-foreground sm:text-sm">
                     {scenario.mockData.headerTitle}
                   </span>
-                  <span className="shrink-0 text-[11px] font-bold text-primary">افتح الآن ←</span>
+                  <span className="shrink-0 text-[11px] font-bold text-primary">
+                    {activeAnswer ? 'عرض النتيجة ←' : 'افتح الآن ←'}
+                  </span>
                 </span>
                 <span className="line-clamp-2 block text-xs leading-relaxed text-muted-foreground">
                   {scenario.mockData.messageText ?? scenario.prompt}
@@ -487,7 +489,11 @@ export default function SmartphoneOS({
             >
               <Play className="h-4 w-4 fill-current" aria-hidden="true" />
               <span>
-                {isFirstOpening ? 'ابدأ يوم بلا احتيال' : `افتح ${meta.label} (${scenario.timeLabel})`}
+                {isFirstOpening
+                  ? 'ابدأ يوم بلا احتيال'
+                  : activeAnswer
+                    ? `عرض نتيجة الموقف (${scenario.timeLabel})`
+                    : `افتح ${meta.label} (${scenario.timeLabel})`}
               </span>
             </Button>
 
@@ -498,7 +504,9 @@ export default function SmartphoneOS({
                 onClick={onResumeRun}
                 className="min-h-11 w-full rounded-2xl bg-card text-xs font-bold"
               >
-                أكمل جولتك السابقة ({resumableCount}/{total})
+                {resumableCount >= total
+                  ? `عرض نتيجة جولتك السابقة (${resumableCount}/${total})`
+                  : `أكمل جولتك السابقة (${resumableCount}/${total})`}
               </Button>
             )}
           </div>

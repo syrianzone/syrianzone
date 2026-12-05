@@ -23,16 +23,24 @@ import {
   getChecklistRank,
   getItemTrapPercentage,
   getSimulatorRank,
+  isResumableSimulatorRun,
   readChecklistState,
   readComfortMode,
   readReelsProgress,
   readSimulatorRun,
+  resolveSimulatorResumeTarget,
   saveReelsProgress,
   saveSimulatorRun,
   writeChecklistState,
   writeComfortMode,
 } from './content';
-import type { AmanReel, AmanStats, AmanTrackId } from './types';
+import type {
+  AmanReel,
+  AmanSavedSimulatorRun,
+  AmanSimulatorAnswerRecord,
+  AmanStats,
+  AmanTrackId,
+} from './types';
 
 function stubLocalStorage(initial: Record<string, string> = {}): Map<string, string> {
   const store = new Map<string, string>(Object.entries(initial));
@@ -577,5 +585,87 @@ describe('aman domain datasets and helpers', () => {
       expect(href.startsWith('/') || href.startsWith('https://')).toBe(true);
       expect(href).not.toContain('/games/fakenews');
     }
+  });
+
+  it('deduplicates repeated scenario answers when reading a saved simulator run', () => {
+    stubLocalStorage({
+      'sz-aman-simulator-run-v1': JSON.stringify({
+        currentIndex: 1,
+        phase: 'feedback',
+        resultSubmitted: false,
+        answers: [
+          { scenarioId: 'sim01', isSafe: false, riskImpact: 25, choiceId: 'c1' },
+          { scenarioId: 'sim01', isSafe: true, riskImpact: 0, choiceId: 'c2' },
+        ],
+      }),
+    });
+
+    expect(readSimulatorRun()?.answers).toEqual([
+      { scenarioId: 'sim01', isSafe: false, riskImpact: 25, choiceId: 'c1' },
+    ]);
+  });
+
+  it('treats saved final-episode feedback as resumable until the final result is shown/submitted', () => {
+    const makeAnswers = (count: number): AmanSimulatorAnswerRecord[] =>
+      AMAN_SIMULATOR_SCENARIOS.slice(0, count).map((scenario) => ({
+        scenarioId: scenario.id,
+        isSafe: true,
+        riskImpact: 0,
+      }));
+
+    expect(isResumableSimulatorRun(null)).toBe(false);
+    expect(
+      isResumableSimulatorRun({
+        currentIndex: 0,
+        answers: [],
+        phase: 'playing',
+        resultSubmitted: false,
+      }),
+    ).toBe(false);
+
+    const midRun: AmanSavedSimulatorRun = {
+      currentIndex: 3,
+      answers: makeAnswers(3),
+      phase: 'playing',
+      resultSubmitted: false,
+    };
+    expect(isResumableSimulatorRun(midRun)).toBe(true);
+    expect(resolveSimulatorResumeTarget(midRun)).toEqual({ index: 3, phase: 'app' });
+
+    const finalFeedback: AmanSavedSimulatorRun = {
+      currentIndex: AMAN_SIMULATOR_ROUND_SIZE - 1,
+      answers: makeAnswers(AMAN_SIMULATOR_ROUND_SIZE),
+      phase: 'feedback',
+      resultSubmitted: false,
+    };
+    expect(isResumableSimulatorRun(finalFeedback)).toBe(true);
+    expect(resolveSimulatorResumeTarget(finalFeedback)).toEqual({
+      index: AMAN_SIMULATOR_ROUND_SIZE - 1,
+      phase: 'feedback',
+    });
+
+    expect(
+      isResumableSimulatorRun({
+        ...finalFeedback,
+        resultSubmitted: true,
+      }),
+    ).toBe(false);
+    expect(
+      isResumableSimulatorRun({
+        ...finalFeedback,
+        phase: 'results',
+      }),
+    ).toBe(false);
+
+    // Even if storage says playing after all answers are recorded, never reopen an answered episode in app phase.
+    expect(
+      resolveSimulatorResumeTarget({
+        ...finalFeedback,
+        phase: 'playing',
+      }),
+    ).toEqual({
+      index: AMAN_SIMULATOR_ROUND_SIZE - 1,
+      phase: 'feedback',
+    });
   });
 });

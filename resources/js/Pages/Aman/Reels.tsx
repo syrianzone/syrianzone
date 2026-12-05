@@ -30,6 +30,12 @@ import AmanScoreShareCard, {
 } from './_components/AmanScoreShareCard';
 import AmanShareCard from './_components/AmanShareCard';
 import ReelCard from './_components/reels/ReelCard';
+import {
+  clampScrollTop,
+  resolveVerticalSwipeNavigation,
+  shouldIgnoreWheelForInnerScroll,
+  type ScrollMetrics,
+} from './_lib/reelSwipe';
 import { useComfortMode } from './_lib/useComfortMode';
 
 interface AmanReelsProps {
@@ -37,8 +43,38 @@ interface AmanReelsProps {
 }
 
 const VALID_TRACK_IDS = new Set<string>(AMAN_TRACKS.map((t) => t.id));
-const SWIPE_THRESHOLD_PX = 55;
 const WHEEL_DEBOUNCE_MS = 450;
+
+function readScrollMetrics(element: HTMLElement): ScrollMetrics {
+  return {
+    scrollTop: element.scrollTop,
+    scrollHeight: element.scrollHeight,
+    clientHeight: element.clientHeight,
+  };
+}
+
+function targetElement(target: EventTarget | null): HTMLElement | null {
+  if (target instanceof HTMLElement) return target;
+  if (target instanceof Node) return target.parentElement;
+  return null;
+}
+
+function findScrollableAncestor(
+  target: EventTarget | null,
+  boundary: HTMLElement | null,
+): HTMLElement | null {
+  let node = targetElement(target);
+  while (node && node !== boundary) {
+    if (node.scrollHeight > node.clientHeight + 1) {
+      const overflowY = window.getComputedStyle(node).overflowY;
+      if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') {
+        return node;
+      }
+    }
+    node = node.parentElement;
+  }
+  return null;
+}
 
 function isValidTrackParam(value: string | null): value is AmanTrackId {
   return value !== null && VALID_TRACK_IDS.has(value);
@@ -69,7 +105,13 @@ export default function AmanReels({ initialStats = null }: AmanReelsProps): Reac
   const [scoreShareOpen, setScoreShareOpen] = useState(false);
   const [announcement, setAnnouncement] = useState('');
 
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const touchStartRef = useRef<{
+    x: number;
+    y: number;
+    scrollContainer: HTMLElement | null;
+    startScroll: ScrollMetrics | null;
+    scrolledDuringGesture: boolean;
+  } | null>(null);
   const lastWheelRef = useRef(0);
   const cardHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const verdictRef = useRef<HTMLDivElement | null>(null);
@@ -313,9 +355,41 @@ export default function AmanReels({ initialStats = null }: AmanReelsProps): Reac
   };
 
   const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
-    if (event.touches.length !== 1) return;
+    if (
+      event.touches.length !== 1 ||
+      filterOpen ||
+      shareOpen ||
+      scoreShareOpen ||
+      Boolean(targetElement(event.target)?.closest('[role="dialog"]'))
+    ) {
+      touchStartRef.current = null;
+      return;
+    }
+
     const touch = event.touches[0];
-    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    const scrollContainer = findScrollableAncestor(event.target, event.currentTarget);
+    touchStartRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      scrollContainer,
+      startScroll: scrollContainer ? readScrollMetrics(scrollContainer) : null,
+      scrolledDuringGesture: false,
+    };
+  };
+
+  const handleTouchMove = () => {
+    const start = touchStartRef.current;
+    if (!start?.scrollContainer || !start.startScroll) return;
+
+    const startClamped = clampScrollTop(start.startScroll);
+    const currentClamped = clampScrollTop(readScrollMetrics(start.scrollContainer));
+    if (Math.abs(currentClamped - startClamped) > 1) {
+      start.scrolledDuringGesture = true;
+    }
+  };
+
+  const handleTouchCancel = () => {
+    touchStartRef.current = null;
   };
 
   const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
@@ -324,24 +398,36 @@ export default function AmanReels({ initialStats = null }: AmanReelsProps): Reac
     if (!start || event.changedTouches.length === 0) return;
 
     const touch = event.changedTouches[0];
-    const deltaX = touch.clientX - start.x;
-    const deltaY = touch.clientY - start.y;
+    const direction = resolveVerticalSwipeNavigation({
+      deltaX: touch.clientX - start.x,
+      deltaY: touch.clientY - start.y,
+      isRevealed: Boolean(answered[currentReel.id]),
+      startScroll: start.startScroll,
+      endScroll: start.scrollContainer ? readScrollMetrics(start.scrollContainer) : null,
+      scrolledDuringGesture: start.scrolledDuringGesture,
+    });
 
-    if (Math.abs(deltaY) < SWIPE_THRESHOLD_PX || Math.abs(deltaY) <= Math.abs(deltaX)) {
-      return;
-    }
-
-    if (deltaY < 0 && safeIndex < filteredReels.length - 1) {
+    if (direction === 'next' && safeIndex < filteredReels.length - 1) {
       goToIndex(safeIndex + 1);
-    } else if (deltaY > 0 && safeIndex > 0) {
+    } else if (direction === 'prev' && safeIndex > 0) {
       goToIndex(safeIndex - 1);
     }
   };
 
   const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
     if (Math.abs(event.deltaY) < 42) return;
+    if (filterOpen || shareOpen || scoreShareOpen) return;
     // Allow internal scroll inside revealed card without hijacking
     if (answered[currentReel.id]) return;
+
+    const scrollContainer = findScrollableAncestor(event.target, event.currentTarget);
+    if (
+      scrollContainer &&
+      shouldIgnoreWheelForInnerScroll(event.deltaY, readScrollMetrics(scrollContainer))
+    ) {
+      return;
+    }
+
     const now = performance.now();
     if (now - lastWheelRef.current < WHEEL_DEBOUNCE_MS) return;
     lastWheelRef.current = now;
@@ -361,7 +447,9 @@ export default function AmanReels({ initialStats = null }: AmanReelsProps): Reac
       {/* Full-Viewport Immersive Reels Theater */}
       <div
         onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchCancel}
         onWheel={handleWheel}
         className={cn(
           'relative flex h-full w-full items-center justify-center overflow-hidden bg-background text-foreground sm:px-6 sm:py-3',

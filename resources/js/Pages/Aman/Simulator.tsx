@@ -14,11 +14,12 @@ import {
   recordAmanResult,
 } from '@/Domain/aman/api';
 import {
-  AMAN_SIMULATOR_ROUND_SIZE,
   AMAN_SIMULATOR_SCENARIOS,
   clearSimulatorRun,
   getAmanSimulatorScenarioById,
+  isResumableSimulatorRun,
   readSimulatorRun,
+  resolveSimulatorResumeTarget,
   saveSimulatorRun,
 } from '@/Domain/aman/content';
 import type {
@@ -84,11 +85,7 @@ export default function Simulator({ initialStats = null }: SimulatorPageProps) {
 
   useEffect(() => {
     const saved = readSimulatorRun();
-    if (
-      saved &&
-      saved.answers.length > 0 &&
-      saved.answers.length < AMAN_SIMULATOR_ROUND_SIZE
-    ) {
+    if (isResumableSimulatorRun(saved)) {
       setSavedRun(saved);
     }
   }, []);
@@ -136,7 +133,23 @@ export default function Simulator({ initialStats = null }: SimulatorPageProps) {
       setCurrentIndex(0);
       setHasStarted(true);
       trackEvent('aman_activity_milestone', { section: 'simulator', step: 'start' });
+      setPhase('app');
+      setAnnouncement(
+        `الموقف 1 من ${totalEpisodes}: ${scenarios[0].title}`,
+      );
+      focusRefSoon(playHeadingRef);
+      return;
     }
+
+    if (activeAnswer) {
+      setPhase('feedback');
+      setAnnouncement(
+        `مراجعة الموقف ${currentIndex + 1} من ${totalEpisodes}: ${activeScenario.title}`,
+      );
+      focusRefSoon(feedbackHeadingRef);
+      return;
+    }
+
     setPhase('app');
     setAnnouncement(
       `الموقف ${currentIndex + 1} من ${totalEpisodes}: ${activeScenario.title}`,
@@ -146,17 +159,7 @@ export default function Simulator({ initialStats = null }: SimulatorPageProps) {
 
   const handleResumeRun = () => {
     if (!savedRun) return;
-    const resumeIndex =
-      savedRun.phase === 'feedback' &&
-      savedRun.answers[savedRun.currentIndex] !== undefined
-        ? savedRun.currentIndex
-        : Math.min(savedRun.answers.length, totalEpisodes - 1);
-
-    const resumePhase: SimulatorPhase =
-      savedRun.phase === 'feedback' &&
-      savedRun.answers[savedRun.currentIndex] !== undefined
-        ? 'feedback'
-        : 'app';
+    const { index: resumeIndex, phase: resumePhase } = resolveSimulatorResumeTarget(savedRun);
 
     submittedRef.current = Boolean(savedRun.resultSubmitted);
     setAnswers(savedRun.answers);
@@ -170,13 +173,14 @@ export default function Simulator({ initialStats = null }: SimulatorPageProps) {
   };
 
   const completeEpisode = (record: AmanSimulatorAnswerRecord) => {
-    const existingIndex = answers.findIndex(
-      (entry) => entry.scenarioId === record.scenarioId,
-    );
-    const nextAnswers =
-      existingIndex >= 0
-        ? answers.map((entry, idx) => (idx === existingIndex ? record : entry))
-        : [...answers, record];
+    const existingAnswer = answers.find((entry) => entry.scenarioId === record.scenarioId);
+    if (existingAnswer) {
+      setPhase('feedback');
+      focusRefSoon(feedbackHeadingRef);
+      return;
+    }
+
+    const nextAnswers = [...answers, record];
 
     setAnswers(nextAnswers);
     setPhase('feedback');

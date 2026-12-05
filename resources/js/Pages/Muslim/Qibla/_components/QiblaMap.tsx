@@ -1,4 +1,5 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { Button } from '@/Components/ui/button';
 import { MapCanvas } from '@/Components/map/MapCanvas';
 import { MAP_COLOR_TOKENS, useMapColors } from '@/Components/map/mapColors';
 import { useMapLayer, type MapLayerAttach } from '@/Components/map/useMapLayer';
@@ -106,7 +107,17 @@ function QiblaLayer({ data }: { data: FeatureCollection<MultiLineString | Point>
   return null;
 }
 
-export default function QiblaMap({ position, distanceKm }: { position: Coordinates; distanceKm?: number }) {
+export default function QiblaMap({
+  position,
+  distanceKm,
+  onClose,
+}: {
+  position: Coordinates;
+  distanceKm?: number;
+  onClose?: () => void;
+}) {
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
   const route = useMemo(() => qiblaRoute(position), [position]);
   const data = useMemo<FeatureCollection<MultiLineString | Point>>(() => ({
     type: 'FeatureCollection',
@@ -125,9 +136,45 @@ export default function QiblaMap({ position, distanceKm }: { position: Coordinat
     ? `${distanceKm >= 10 ? formatDistance.format(Math.round(distanceKm)) : formatShortDistance.format(distanceKm)} كم`
     : null;
 
+  if (loadFailed) {
+    return (
+      <div
+        role="status"
+        className="flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-muted/40 px-4 py-10 text-center"
+      >
+        <p className="text-sm text-muted-foreground">
+          تعذّر تحميل الخريطة. تحقّق من الاتصال بالإنترنت أو أعد المحاولة.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => {
+              setLoadFailed(false);
+              setRetryKey((k) => k + 1);
+            }}
+          >
+            إعادة المحاولة
+          </Button>
+          {onClose && (
+            <Button type="button" size="sm" variant="outline" onClick={onClose}>
+              العودة إلى البوصلة
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <figure dir="ltr">
-      <MapCanvas bounds={route.bounds} maxZoom={9} className="h-80 overflow-hidden rounded-xl border border-border bg-muted shadow-sm sm:h-96">
+      <MapCanvas
+        key={retryKey}
+        bounds={route.bounds}
+        maxZoom={9}
+        onInitialLoadError={() => setLoadFailed(true)}
+        className="h-80 overflow-hidden rounded-xl border border-border bg-muted shadow-sm sm:h-96"
+      >
         <QiblaLayer data={data} />
       </MapCanvas>
       <figcaption dir="rtl" className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/70 bg-muted/40 px-3 py-2 text-xs text-muted-foreground sm:text-sm">

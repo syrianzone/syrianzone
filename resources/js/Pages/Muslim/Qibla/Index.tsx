@@ -184,7 +184,11 @@ export default function Index() {
               <div className="mt-4">
                 <MapBoundary>
                   <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">جارٍ تحميل الخريطة…</p>}>
-                    <QiblaMap position={ready.position} distanceKm={ready.bearing.distanceKm} />
+                    <QiblaMap
+                      position={ready.position}
+                      distanceKm={ready.bearing.distanceKm}
+                      onClose={() => setMapVisibility(false)}
+                    />
                   </Suspense>
                 </MapBoundary>
               </div>

@@ -18,6 +18,7 @@ import {
   BookOpen,
   Radio,
   Calendar,
+  Compass,
 } from 'lucide-react';
 
 import { useAuth } from '@/Contexts/AuthContext';
@@ -45,7 +46,6 @@ import { groupSiteLinks, useSiteNavigation, type SiteLink } from '@/Lib/siteLink
 import { isActive, pathnameOf, routeFamily, routeSegment } from '@/Lib/routes';
 import { trackEvent } from '@/Lib/analyticsConsent';
 import { siteModule, type SiteModuleGroup } from '@/Lib/siteModules';
-import { QiblaIcon } from '@/Components/Icons/ProjectIcons';
 
 function navModuleFromHref(href: string, id?: string): string {
   if (id) return id;
@@ -573,7 +573,7 @@ const MUSLIM_HUB_LINKS = [
   { href: '/muslim/prayer', label: 'المواقيت', icon: Clock },
   { href: '/muslim/quran', label: 'القرآن', icon: BookOpen },
   { href: '/muslim/ramadan', label: 'رمضان', icon: Calendar },
-  { href: '/muslim/qibla', label: 'القبلة', icon: QiblaIcon },
+  { href: '/muslim/qibla', label: 'القبلة', icon: Compass },
   { href: '/muslim/radio', label: 'الإذاعة', icon: Radio },
 ] as const;
 

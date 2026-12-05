@@ -11,7 +11,9 @@ use App\Models\Candidate;
 use App\Models\CandidateGroup;
 use App\Models\Poll;
 use App\Models\User;
+use App\Services\Directories\SquareWebpImageService;
 use App\Support\Agents\TokenIssuer;
+use App\Support\Security\SafeRemoteImageFetcher;
 
 test('list-poll-groups and list-poll-candidates read poll structure and enforce permissions', function () {
     $poll = Poll::factory()->create(['slug' => 'best-ministers', 'title' => 'Best Ministers', 'is_active' => true]);
@@ -170,6 +172,47 @@ test('poll candidate write tools create, update, archive, restore, and delete wi
     expect($deleted['deleted'])->toBeTrue()
         ->and(Candidate::find($oldMinister->id))->toBeNull();
 });
+
+test('a candidate image on a host of the media store is kept as it is', function () {
+    config(['filesystems.disks.r2.url' => 'https://new-media.example.test', 'filesystems.media_bases' => ['https://old-media.example.test']]);
+    $fetcher = Mockery::mock(SafeRemoteImageFetcher::class);
+    $fetcher->shouldNotReceive('fetch');
+    app()->instance(SafeRemoteImageFetcher::class, $fetcher);
+    Poll::factory()->create(['slug' => 'best-ministers', 'title' => 'Best Ministers', 'is_active' => true]);
+    agentToken(agentUser(['permissions' => ['polls.create']]), ['polls.create']);
+
+    $stored = fn (string $name, string $url) => toolPayload(callTool(CreatePollCandidateTool::class, [
+        'poll' => 'best-ministers', 'name' => $name, 'image_url' => $url,
+    ]))['candidate']['image_url'];
+
+    // the host of R2_URL, and the host of a row written before the base moved
+    expect($stored('أول', 'https://new-media.example.test/tierlist/candidates/a.webp'))->toBe('https://new-media.example.test/tierlist/candidates/a.webp')
+        ->and($stored('ثان', 'https://OLD-media.example.test/tierlist/candidates/b.webp'))->toBe('https://OLD-media.example.test/tierlist/candidates/b.webp');
+});
+
+test('a candidate image on any other host is fetched and stored on the media store', function (string $url) {
+    config(['filesystems.disks.r2.url' => 'https://new-media.example.test', 'filesystems.media_bases' => ['https://old-media.example.test']]);
+    $fetcher = Mockery::mock(SafeRemoteImageFetcher::class);
+    $fetcher->shouldReceive('fetch')->once()->with($url)->andReturn('image-bytes');
+    app()->instance(SafeRemoteImageFetcher::class, $fetcher);
+    $images = Mockery::mock(SquareWebpImageService::class);
+    $images->shouldReceive('storeSquareWebpFromBytes')->once()
+        ->with('image-bytes', 'tierlist/candidates', Mockery::type('string'))
+        ->andReturn('https://new-media.example.test/tierlist/candidates/stored.webp');
+    app()->instance(SquareWebpImageService::class, $images);
+    Poll::factory()->create(['slug' => 'best-ministers', 'title' => 'Best Ministers', 'is_active' => true]);
+    agentToken(agentUser(['permissions' => ['polls.create']]), ['polls.create']);
+
+    $created = toolPayload(callTool(CreatePollCandidateTool::class, ['poll' => 'best-ministers', 'name' => 'مرشح', 'image_url' => $url]));
+
+    expect($created['candidate']['image_url'])->toBe('https://new-media.example.test/tierlist/candidates/stored.webp');
+})->with([
+    'another bucket on r2.dev' => 'https://pub-another-bucket.r2.dev/c.jpg',
+    'a host that starts with an own host' => 'https://new-media.example.test.attacker.example.net/c.jpg',
+    'a host that ends with an own host' => 'https://attacker-new-media.example.test/c.jpg',
+    'an own host in the path' => 'https://attacker.example.net/new-media.example.test/c.jpg',
+    'an own base in the query' => 'https://attacker.example.net/c.jpg?u=https://new-media.example.test/',
+]);
 
 test('poll read tools are advertised only when the token holds a polls capability', function () {
     $pollsUser = User::factory()->create(['role' => 'user', 'permissions' => ['polls.edit']]);

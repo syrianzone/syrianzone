@@ -2,7 +2,6 @@ import React, { useMemo } from 'react';
 import { usePage } from '@inertiajs/react';
 import {
     BarChart3,
-    Code2,
     Flag,
     Gift,
     Globe,
@@ -135,7 +134,7 @@ export const SITE_ICON_MAP: Record<string, React.ComponentType<{ className?: str
     syofficial: projectIcon('syofficial'),
     phonebook: projectIcon('phonebook'),
     sites: projectIcon('sites'),
-    contributors: Code2,
+    contributors: projectIcon('contributors'),
     govapps: projectIcon('govapps'),
     govtcvs: projectIcon('govtcvs'),
     ministries: projectIcon('ministries'),

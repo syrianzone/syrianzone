@@ -335,6 +335,33 @@ export default function JisrGame() {
   const [legendOpen, setLegendOpen] = useState(false);
   const [routeTour, setRouteTour] = useState<RouteTour | null>(null);
   const openSummaryAfterTourRef = useRef(false);
+  const summaryTimerRef = useRef<number | null>(null);
+  const shareRequestSeqRef = useRef(0);
+
+  const cancelPendingSummary = useCallback(() => {
+    if (summaryTimerRef.current !== null) {
+      window.clearTimeout(summaryTimerRef.current);
+      summaryTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleSummaryOpen = useCallback(
+    (delayMs: number) => {
+      cancelPendingSummary();
+      summaryTimerRef.current = window.setTimeout(() => {
+        summaryTimerRef.current = null;
+        setSummaryOpen(true);
+      }, delayMs);
+    },
+    [cancelPendingSummary],
+  );
+
+  useEffect(() => {
+    return () => {
+      cancelPendingSummary();
+      shareRequestSeqRef.current += 1;
+    };
+  }, [cancelPendingSummary]);
 
   const [lastFocusedEntityId, setLastFocusedEntityId] = useState<string | null>(null);
   const [justConnectedIds, setJustConnectedIds] = useState<string[]>([]);
@@ -382,6 +409,7 @@ export default function JisrGame() {
   const startRouteTour = useCallback(
     (path: readonly string[], mode: 'win' | 'surrender', openSummaryWhenDone: boolean) => {
       if (path.length === 0) return;
+      cancelPendingSummary();
       setSummaryOpen(false);
       setTrayOpen(false);
       setLegendOpen(false);
@@ -400,7 +428,7 @@ export default function JisrGame() {
       openSummaryAfterTourRef.current = openSummaryWhenDone;
       setRouteTour({ path, stepIndex: 0, mode, active: true });
     },
-    [],
+    [cancelPendingSummary],
   );
 
   const skipRouteTour = useCallback(() => {
@@ -409,9 +437,9 @@ export default function JisrGame() {
     );
     if (openSummaryAfterTourRef.current) {
       openSummaryAfterTourRef.current = false;
-      window.setTimeout(() => setSummaryOpen(true), 250);
+      scheduleSummaryOpen(250);
     }
-  }, []);
+  }, [scheduleSummaryOpen]);
 
   useEffect(() => {
     if (!routeTour || !routeTour.active) return;
@@ -435,15 +463,17 @@ export default function JisrGame() {
         setRouteTour((prev) => (prev ? { ...prev, active: false } : null));
         if (openSummaryAfterTourRef.current) {
           openSummaryAfterTourRef.current = false;
-          window.setTimeout(() => setSummaryOpen(true), 700);
+          scheduleSummaryOpen(700);
         }
       }
     }, stepMs);
 
     return () => window.clearTimeout(timer);
-  }, [routeTour]);
+  }, [routeTour, scheduleSummaryOpen]);
 
   const startNewRound = useCallback((difficulty: Difficulty) => {
+    cancelPendingSummary();
+    shareRequestSeqRef.current += 1;
     const nextPrefs = writePrefs({ difficulty });
     setPrefs(nextPrefs);
     setSelectedDifficulty(difficulty);
@@ -460,13 +490,15 @@ export default function JisrGame() {
     setJustConnectedIds([]);
     setShowOptimalSample(false);
     setSummaryOpen(false);
+    setShareDialog(null);
+    setShareLoading(false);
     setNewRoundOpen(false);
     setFeedbackBanner(null);
     setRouteTour(null);
     openSummaryAfterTourRef.current = false;
     writeActiveView('play');
     setView('play');
-  }, []);
+  }, [cancelPendingSummary]);
 
   const requestNewRound = useCallback(async (difficulty: Difficulty) => {
     setNewRoundOpen(false);
@@ -485,16 +517,25 @@ export default function JisrGame() {
 
   const handleResumeRound = useCallback(() => {
     if (!round || round.won || round.gaveUp) return;
+    cancelPendingSummary();
+    shareRequestSeqRef.current += 1;
+    setShareDialog(null);
+    setShareLoading(false);
     setLastFocusedEntityId(null);
     setJustConnectedIds([]);
     setFeedbackBanner(null);
     setRouteTour(null);
+    openSummaryAfterTourRef.current = false;
     writeActiveView('play');
     setView('play');
-  }, [round]);
+  }, [round, cancelPendingSummary]);
 
   const handleReturnToLobby = useCallback(() => {
+    cancelPendingSummary();
+    shareRequestSeqRef.current += 1;
     setSummaryOpen(false);
+    setShareDialog(null);
+    setShareLoading(false);
     setNewRoundOpen(false);
     setTrayOpen(false);
     setLegendOpen(false);
@@ -502,7 +543,7 @@ export default function JisrGame() {
     openSummaryAfterTourRef.current = false;
     writeActiveView('lobby');
     setView('lobby');
-  }, []);
+  }, [cancelPendingSummary]);
 
   const handleMapModeChange = useCallback((mode: MapMode) => {
     setPrefs(writePrefs({ mapMode: mode }));
@@ -546,7 +587,7 @@ export default function JisrGame() {
         if (nextRound.winningPath) {
           startRouteTour(nextRound.winningPath, 'win', true);
         } else {
-          window.setTimeout(() => setSummaryOpen(true), 650);
+          scheduleSummaryOpen(650);
         }
         return;
       }
@@ -561,7 +602,7 @@ export default function JisrGame() {
         pushFeedback(`«${entName}» بعيدة عن المسار (−${outcome.guess.penalty})`, 'unrelated');
       }
     },
-    [round, pushFeedback, startRouteTour],
+    [round, pushFeedback, startRouteTour, scheduleSummaryOpen],
   );
 
   const handleUseHint = useCallback(() => {
@@ -585,12 +626,12 @@ export default function JisrGame() {
       if (nextRound.winningPath) {
         startRouteTour(nextRound.winningPath, 'win', true);
       } else {
-        window.setTimeout(() => setSummaryOpen(true), 650);
+        scheduleSummaryOpen(650);
       }
     } else {
       pushFeedback(`مساعدة: تم كشف «${entName}» ضمن المسار المثالي`, 'optimal');
     }
-  }, [round, pushFeedback, startRouteTour]);
+  }, [round, pushFeedback, startRouteTour, scheduleSummaryOpen]);
 
   const handleGiveUp = useCallback(async () => {
     if (!round || round.won || round.gaveUp) return;
@@ -1366,15 +1407,22 @@ export default function JisrGame() {
               variant={round.won ? 'default' : 'outline'}
               disabled={shareLoading}
               onClick={async () => {
+                const reqId = shareRequestSeqRef.current + 1;
+                shareRequestSeqRef.current = reqId;
                 setShareLoading(true);
                 try {
                   const { default: DialogComponent } = await import('./JisrShareCard');
+                  if (shareRequestSeqRef.current !== reqId) return;
                   setShareDialog(() => DialogComponent);
                   setSummaryOpen(false);
                 } catch {
-                  notify.error('تعذّر تحميل بطاقة المشاركة. أعد المحاولة.');
+                  if (shareRequestSeqRef.current === reqId) {
+                    notify.error('تعذّر تحميل بطاقة المشاركة. أعد المحاولة.');
+                  }
                 } finally {
-                  setShareLoading(false);
+                  if (shareRequestSeqRef.current === reqId) {
+                    setShareLoading(false);
+                  }
                 }
               }}
               className="gap-2"

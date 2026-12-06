@@ -39,5 +39,10 @@
   "title": "هل تميّزها؟",
   "href": "/aman/fakenews",
   "icon": "fakenews"
+ },
+ {
+  "slug": "jisr",
+  "title": "جسر",
+  "icon": "jisr"
  }
 ]

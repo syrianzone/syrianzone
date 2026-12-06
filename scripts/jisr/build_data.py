@@ -38,7 +38,6 @@ OUT_GRAPH = ROOT / "resources" / "js" / "Pages" / "Games" / "_data" / "jisr-grap
 NE_BASE = f"https://raw.githubusercontent.com/nvkelso/natural-earth-vector/{NE_REVISION}/geojson/"
 NE_FILES = [
     "ne_50m_admin_0_map_units.geojson",
-    "ne_50m_admin_0_boundary_lines_disputed_areas.geojson",
     "ne_50m_admin_0_breakaway_disputed_areas.geojson",
     "ne_10m_admin_0_map_units.geojson",
 ]
@@ -93,6 +92,24 @@ def drop_sliver_holes(geom: Any, min_hole_area: float = 0.001) -> Any:
     return geom
 
 
+def _extract_lines(geom: Any) -> Any:
+    """Keep linear components if a boundary intersection yields a GeometryCollection."""
+    if isinstance(geom, (LineString, MultiLineString)):
+        return geom
+    if hasattr(geom, "geoms"):
+        lines: list[LineString] = []
+        for part in geom.geoms:
+            if isinstance(part, LineString) and not part.is_empty:
+                lines.append(part)
+            elif isinstance(part, MultiLineString) and not part.is_empty:
+                lines.extend(part.geoms)
+        if len(lines) == 1:
+            return lines[0]
+        if lines:
+            return MultiLineString(lines)
+    return geom
+
+
 def clean_geometry(geom: Any, simplify_tol: float = 0.0, decimals: int = 4) -> dict[str, Any]:
     """
     Serialize geometry preserving exact shared vertices (no per-polygon simplify
@@ -100,13 +117,15 @@ def clean_geometry(geom: Any, simplify_tol: float = 0.0, decimals: int = 4) -> d
     Deterministic coordinate rounding maps identical shared border points on
     neighboring countries to the exact same coordinates.
     """
-    g = drop_sliver_holes(geom.buffer(0))
+    is_polygonal = isinstance(geom, (Polygon, MultiPolygon))
+    g = drop_sliver_holes(geom.buffer(0)) if is_polygonal else _extract_lines(geom)
     if simplify_tol > 0:
         g = g.simplify(simplify_tol, preserve_topology=True)
     if g.is_empty:
-        g = geom.buffer(0)
+        g = geom.buffer(0) if is_polygonal else _extract_lines(geom)
     m = mapping(g)
-    m["coordinates"] = round_coords(m["coordinates"], decimals)
+    if "coordinates" in m:
+        m["coordinates"] = round_coords(m["coordinates"], decimals)
     return m
 
 
@@ -249,22 +268,19 @@ def code_from_ne_feature(props: dict[str, Any], allowed_codes: set[str]) -> str 
     return None
 
 
-def load_geometries(meta: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
+def load_geometries(meta: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     allowed = set(meta.keys())
 
     with open(RAW_DIR / "ne_50m_admin_0_map_units.geojson", encoding="utf-8") as f:
         u50 = json.load(f)["features"]
     with open(RAW_DIR / "ne_10m_admin_0_map_units.geojson", encoding="utf-8") as f:
         u10 = json.load(f)["features"]
-    with open(RAW_DIR / "ne_50m_admin_0_boundary_lines_disputed_areas.geojson", encoding="utf-8") as f:
-        disp_lines_raw = json.load(f)["features"]
     with open(RAW_DIR / "ne_50m_admin_0_breakaway_disputed_areas.geojson", encoding="utf-8") as f:
         breakaway_50 = json.load(f)["features"]
 
     geoms_50: dict[str, list[Any]] = {}
     geoms_10: dict[str, list[Any]] = {}
     disputed_fills: list[dict[str, Any]] = []
-    disputed_lines: list[dict[str, Any]] = []
 
     cyn_geom = None
     sol_geom = None
@@ -333,40 +349,7 @@ def load_geometries(meta: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str
             "geometry": clean_geometry(cyn_geom, 0.0, 4),
         })
 
-    # Disputed boundary lines (unsimplified 50m)
-    for ft in disp_lines_raw:
-        props = ft["properties"]
-        name = (props.get("NAME") or "").lower()
-        brk = (props.get("BRK_NAME") or "").lower()
-        if any(k in name or k in brk for k in ("israel", "gaza", "west bank", "golan", "syria")):
-            continue
-        g = shape(ft["geometry"])
-        if g.is_empty:
-            continue
-        disputed_lines.append({
-            "type": "Feature",
-            "properties": {"kind": "disputed_line"},
-            "geometry": clean_geometry(g, 0.0, 4),
-        })
-
-    if cyn_geom is not None:
-        cyn_inner = cyn_geom.boundary.intersection(entities["CY"].buffer(-0.005))
-        if not cyn_inner.is_empty:
-            disputed_lines.append({
-                "type": "Feature",
-                "properties": {"kind": "disputed_line", "region": "CY"},
-                "geometry": clean_geometry(cyn_inner, 0.0, 4),
-            })
-    if sol_geom is not None:
-        sol_inner = sol_geom.boundary.intersection(entities["SO"].buffer(-0.02))
-        if not sol_inner.is_empty:
-            disputed_lines.append({
-                "type": "Feature",
-                "properties": {"kind": "disputed_line", "region": "SO"},
-                "geometry": clean_geometry(sol_inner, 0.0, 4),
-            })
-
-    return entities, disputed_fills, disputed_lines
+    return entities, disputed_fills
 
 
 def compute_edges(
@@ -726,7 +709,7 @@ def main() -> None:
     with open(OVERRIDES_DIR / "edges.json", encoding="utf-8") as f:
         edges_cfg = json.load(f)
 
-    entities, disputed_fills, disputed_lines = load_geometries(meta)
+    entities, disputed_fills = load_geometries(meta)
     edges = compute_edges(entities, meta, edges_cfg)
     codes = sorted(entities.keys())
     anchors = {c: representative_anchor(entities[c]) for c in codes}
@@ -845,7 +828,6 @@ def main() -> None:
         "countries": {"type": "FeatureCollection", "features": country_features},
         "microstates": {"type": "FeatureCollection", "features": microstate_features},
         "disputedFills": {"type": "FeatureCollection", "features": disputed_fills},
-        "disputedLines": {"type": "FeatureCollection", "features": disputed_lines},
         "seaBridges": {"type": "FeatureCollection", "features": sea_bridge_features},
         "bridgeAnchors": {"type": "FeatureCollection", "features": bridge_anchor_features},
     }

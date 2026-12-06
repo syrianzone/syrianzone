@@ -21,6 +21,8 @@ export interface BrandShareFrameProps {
   footerLabel?: string;
   /** Layout preset controlling dimensions and safe-zone padding. */
   format?: ShareFrameFormat;
+  /** Lock `square` format to an exact 1:1 viewport (`height === width`) with compact chrome. */
+  fixedSquare?: boolean;
   /** Override frame width in CSS pixels. */
   width?: number;
   /** Optional DOM id used by exportElementAsPng for isolated capture. */
@@ -75,25 +77,36 @@ export function ShareFacts({ items, tokens, fontSize = 12.5 }: { items: React.Re
  * All colours are inline hex/rgb so `html2canvas-pro` reproduces them faithfully.
  */
 const BrandShareFrame = forwardRef<HTMLDivElement, BrandShareFrameProps>(function BrandShareFrame(
-  { themeId, moduleLabel, shareUrl, footerLabel, format = 'square', width, id, children },
+  { themeId, moduleLabel, shareUrl, footerLabel, format = 'square', fixedSquare = false, width, id, children },
   ref,
 ) {
   const tokens = resolveShareBrandTokens(themeId);
   const isStory = format === 'story';
   const isLandscape = format === 'landscape';
+  const isFixedSquare = format === 'square' && fixedSquare;
 
   const frameWidth = width ?? (isStory ? 360 : isLandscape ? 680 : format === 'square' ? 440 : 480);
-  const inset = isStory ? 26 : 26;
+  const inset = isFixedSquare ? 22 : 26;
 
   const frameStyle: React.CSSProperties = {
     width: frameWidth,
-    ...(isStory ? { height: 640 } : format === 'square' ? { minHeight: 440 } : {}),
+    ...(isStory
+      ? { height: 640 }
+      : isFixedSquare
+        ? { height: frameWidth }
+        : format === 'square'
+          ? { minHeight: 440 }
+          : {}),
     position: 'relative',
     overflow: 'hidden',
     display: 'flex',
     flexDirection: 'column',
-    gap: isStory ? 24 : 22,
-    padding: isStory ? `30px ${inset}px 24px` : `24px ${inset}px 20px`,
+    gap: isStory ? 24 : isFixedSquare ? 12 : 22,
+    padding: isStory
+      ? `30px ${inset}px 24px`
+      : isFixedSquare
+        ? `18px ${inset}px 16px`
+        : `24px ${inset}px 20px`,
     backgroundColor: tokens.ground,
     color: tokens.ink,
     fontFamily: MADAR_BODY_FONT,
@@ -110,7 +123,7 @@ const BrandShareFrame = forwardRef<HTMLDivElement, BrandShareFrameProps>(functio
           variant="lockup"
           title=""
           colors={{ ink: tokens.ink, orbit: tokens.orbit, bowl: tokens.bowl, node: tokens.node }}
-          style={{ height: isStory ? 30 : 30, width: 'auto', display: 'block', flexShrink: 0 }}
+          style={{ height: isFixedSquare ? 26 : 30, width: 'auto', display: 'block', flexShrink: 0 }}
         />
         <span aria-hidden="true" style={{ width: 1, height: 20, backgroundColor: tokens.border, flexShrink: 0 }} />
         <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.3, color: tokens.muted, whiteSpace: 'nowrap' }}>
@@ -128,7 +141,7 @@ const BrandShareFrame = forwardRef<HTMLDivElement, BrandShareFrameProps>(functio
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 10,
-          paddingTop: 12,
+          paddingTop: isFixedSquare ? 10 : 12,
           borderTop: `1px solid ${tokens.border}`,
           fontSize: 12,
           color: tokens.muted,

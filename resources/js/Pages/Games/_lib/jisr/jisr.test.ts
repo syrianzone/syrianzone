@@ -21,12 +21,15 @@ import {
 } from './engine';
 import { searchEntities } from './search';
 import {
+  JISR_STATS_KEY,
   createEmptyStats,
   readActiveView,
   readPrefs,
   readSavedRound,
   readStats,
   recordCompletedRound,
+  rememberTargetSeen,
+  resetSessionStorageCache,
   writeActiveView,
   writePrefs,
   writeSavedRound,
@@ -297,10 +300,12 @@ describe('Jisr local storage', () => {
 
   beforeEach(() => {
     mem.clear();
+    resetSessionStorageCache();
     vi.stubGlobal('window', { localStorage: mockStorage });
   });
 
   afterEach(() => {
+    resetSessionStorageCache();
     vi.unstubAllGlobals();
   });
 
@@ -335,5 +340,95 @@ describe('Jisr local storage', () => {
     expect(readActiveView()).toBe('play');
     writeActiveView('lobby');
     expect(readActiveView()).toBe('lobby');
+  });
+
+  it('discards corrupt recentHistory entries while preserving valid ones and recovers from getItem errors', () => {
+    const validEntry = {
+      id: 'round-valid-1',
+      difficulty: 'medium',
+      targetId: 'DE',
+      score: 200,
+      guessesCount: 4,
+      optimalSteps: 3,
+      hintsUsed: 0,
+      perfectBridge: false,
+      finishedAt: 1700000000000,
+    };
+    mem.set(
+      JISR_STATS_KEY,
+      JSON.stringify({
+        v: 1,
+        recentHistory: [
+          null,
+          { ...validEntry, id: 'bad-diff', difficulty: 'impossible' },
+          { ...validEntry, id: 'bad-target', targetId: 'ZZ' },
+          { ...validEntry, id: 'bad-score', score: -5 },
+          validEntry,
+        ],
+      }),
+    );
+
+    const stats = readStats();
+    expect(stats.recentHistory).toEqual([validEntry]);
+
+    vi.stubGlobal('window', {
+      localStorage: {
+        ...mockStorage,
+        getItem: () => {
+          throw new Error('SecurityError');
+        },
+      },
+    });
+    expect(readStats()).toEqual(createEmptyStats());
+    expect(readPrefs().mapMode).toBe('2d');
+    expect(readSavedRound()).toBeNull();
+    expect(readActiveView()).toBe('lobby');
+  });
+
+  it('retains session preferences and statistics in memory when storage writes fail or storage is unavailable', () => {
+    // Seed initial persisted state before writes start failing (e.g. full quota).
+    writePrefs({ mapMode: '2d', colorBlindMode: false, difficulty: 'easy' });
+    writeStats(createEmptyStats());
+
+    vi.stubGlobal('window', {
+      localStorage: {
+        ...mockStorage,
+        setItem: () => {
+          throw new Error('QuotaExceededError');
+        },
+      },
+    });
+
+    const p1 = writePrefs({ colorBlindMode: true });
+    expect(p1.colorBlindMode).toBe(true);
+    const p2 = writePrefs({ mapMode: '3d' });
+    expect(p2.mapMode).toBe('3d');
+    expect(p2.colorBlindMode).toBe(true);
+    expect(readPrefs()).toMatchObject({ mapMode: '3d', colorBlindMode: true });
+
+    const won = applyGuess(createRound('easy', 'EG'), 'PS').round;
+    const afterWin = recordCompletedRound(won);
+    expect(afterWin.roundsCompleted).toBe(1);
+    expect(afterWin.totalPoints).toBe(125);
+
+    // Starting another round reads stats and updates recentTargets without losing the unpersisted win.
+    const afterNextStart = rememberTargetSeen('easy', 'GR');
+    expect(afterNextStart.roundsCompleted).toBe(1);
+    expect(afterNextStart.totalPoints).toBe(125);
+    expect(afterNextStart.reachedTargets).toContain('EG');
+    expect(afterNextStart.recentTargets.easy[0]).toBe('GR');
+
+    // Unavailable localStorage (private mode getter throwing) also keeps session state coherent.
+    resetSessionStorageCache();
+    vi.stubGlobal('window', {
+      get localStorage() {
+        throw new Error('SecurityError');
+      },
+    });
+    writePrefs({ colorBlindMode: true });
+    expect(writePrefs({ difficulty: 'hard' })).toMatchObject({
+      colorBlindMode: true,
+      difficulty: 'hard',
+    });
   });
 });

@@ -4,7 +4,6 @@ export interface WorldBundle {
   countries: GeoJSON.FeatureCollection;
   microstates: GeoJSON.FeatureCollection;
   disputedFills: GeoJSON.FeatureCollection;
-  disputedLines: GeoJSON.FeatureCollection;
   seaBridges: GeoJSON.FeatureCollection;
   bridgeAnchors?: GeoJSON.FeatureCollection;
 }

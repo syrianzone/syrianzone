@@ -372,24 +372,6 @@ export default function JisrMap({
         },
       });
 
-      map.addSource('disputed-lines', {
-        type: 'geojson',
-        data: world.disputedLines,
-        tolerance: 0,
-        buffer: 128,
-      });
-      map.addLayer({
-        id: 'jisr-disputed-lines',
-        type: 'line',
-        source: 'disputed-lines',
-        paint: {
-          'line-color': paletteRef.current.disputedLine,
-          'line-width': 1.1,
-          'line-dasharray': [3, 2],
-          'line-opacity': 0.85,
-        },
-      });
-
       // Add bridge layers from the outer glow to the anchor dots.
       map.addSource('sea-bridges', { type: 'geojson', data: world.seaBridges });
 
@@ -460,16 +442,21 @@ export default function JisrMap({
           ],
           'line-dasharray': [2.2, 2.4],
           'line-opacity': [
-            'case',
-            ['==', ['feature-state', 'bridgeState'], 'idle'],
-            [
-              'interpolate',
-              ['linear'],
-              ['zoom'],
-              1, ['case', ['==', ['get', 'isTerritoryBridge'], true], 0.42, 0.85],
-              4, ['case', ['==', ['get', 'isTerritoryBridge'], true], 0.78, 0.92],
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            1, [
+              'case',
+              ['==', ['feature-state', 'bridgeState'], 'idle'],
+              ['case', ['==', ['get', 'isTerritoryBridge'], true], 0.42, 0.85],
+              0,
             ],
-            0,
+            4, [
+              'case',
+              ['==', ['feature-state', 'bridgeState'], 'idle'],
+              ['case', ['==', ['get', 'isTerritoryBridge'], true], 0.78, 0.92],
+              0,
+            ],
           ],
         },
       });
@@ -575,16 +562,38 @@ export default function JisrMap({
           'circle-stroke-color': paletteRef.current.microRing,
           'circle-stroke-width': 1.3,
           'circle-opacity': [
-            'case',
-            ['!=', ['feature-state', 'bridgeState'], 'idle'],
-            1,
-            ['interpolate', ['linear'], ['zoom'], 1, ['case', ['==', ['get', 'isTerritoryBridge'], true], 0.35, 0.82], 4, 0.92],
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            1, [
+              'case',
+              ['!=', ['feature-state', 'bridgeState'], 'idle'],
+              1,
+              ['case', ['==', ['get', 'isTerritoryBridge'], true], 0.35, 0.82],
+            ],
+            4, [
+              'case',
+              ['!=', ['feature-state', 'bridgeState'], 'idle'],
+              1,
+              0.92,
+            ],
           ],
           'circle-stroke-opacity': [
-            'case',
-            ['!=', ['feature-state', 'bridgeState'], 'idle'],
-            1,
-            ['interpolate', ['linear'], ['zoom'], 1, ['case', ['==', ['get', 'isTerritoryBridge'], true], 0.35, 0.82], 4, 0.92],
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            1, [
+              'case',
+              ['!=', ['feature-state', 'bridgeState'], 'idle'],
+              1,
+              ['case', ['==', ['get', 'isTerritoryBridge'], true], 0.35, 0.82],
+            ],
+            4, [
+              'case',
+              ['!=', ['feature-state', 'bridgeState'], 'idle'],
+              1,
+              0.92,
+            ],
           ],
         },
       });
@@ -685,20 +694,44 @@ export default function JisrMap({
 
       const showMap = () => {
         if (!map.isSourceLoaded('countries')) return;
+        countriesLoaded = true;
         map.off('render', showMap);
         setHasRendered(true);
       };
-      map.on('render', showMap);
+      if (map.isSourceLoaded('countries')) {
+        countriesLoaded = true;
+        setHasRendered(true);
+      } else {
+        map.on('render', showMap);
+      }
       setMapReady(true);
     };
 
-    map.once('error', onLoadError);
+    let disposed = false;
+    let countriesLoaded = false;
+    let loadFailed = false;
+
+    const handleMapError = (event: maplibregl.ErrorEvent & { sourceId?: string }) => {
+      if (disposed || loadFailed) return;
+      // Keep failures routed to the panel Retry UI until the countries source
+      // finishes initial setup, and for any later countries-source errors.
+      if (!countriesLoaded || event?.sourceId === 'countries') {
+        loadFailed = true;
+        map.off('error', handleMapError);
+        onLoadError();
+      }
+    };
+
+    map.on('error', handleMapError);
     map.once('load', () => {
-      map.off('error', onLoadError);
       try {
         setupSourcesAndLayers();
       } catch {
-        onLoadError();
+        if (!disposed && !loadFailed) {
+          loadFailed = true;
+          map.off('error', handleMapError);
+          onLoadError();
+        }
       }
     });
 
@@ -709,6 +742,8 @@ export default function JisrMap({
     resizeObserver?.observe(containerRef.current);
 
     return () => {
+      disposed = true;
+      map.off('error', handleMapError);
       resizeObserver?.disconnect();
       map.remove();
       mapRef.current = null;
@@ -732,9 +767,7 @@ export default function JisrMap({
 
     map.setPaintProperty('jisr-ocean', 'background-color', palette.ocean);
     map.setPaintProperty('jisr-graticule', 'line-color', palette.graticule);
-    map.setPaintProperty('jisr-disputed-lines', 'line-color', palette.disputedLine);
     map.setPaintProperty('jisr-disputed-fills', 'fill-opacity', isHard ? 0 : 0.7);
-    map.setPaintProperty('jisr-disputed-lines', 'line-opacity', isHard ? 0 : 0.85);
 
     map.setPaintProperty('jisr-bridges-glow', 'line-color', [
       'match',

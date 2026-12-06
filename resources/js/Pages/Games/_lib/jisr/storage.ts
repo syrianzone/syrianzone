@@ -20,6 +20,21 @@ export type JisrView = 'lobby' | 'play';
 const MAX_RECENT_HISTORY = 30;
 const MAX_RECENT_TARGETS = 30;
 
+// Session-authoritative fallbacks populated only when browser storage is
+// unavailable or rejects a write (e.g. private mode or full quota). Cleared as
+// soon as a subsequent write persists cleanly so storage remains authoritative.
+let inMemoryStats: JisrStats | null = null;
+let inMemoryPrefs: JisrPrefs | null = null;
+let inMemoryRound: RoundState | null = null;
+let inMemoryView: JisrView | null = null;
+
+export function resetSessionStorageCache(): void {
+  inMemoryStats = null;
+  inMemoryPrefs = null;
+  inMemoryRound = null;
+  inMemoryView = null;
+}
+
 function getStorage(): Storage | null {
   if (typeof window === 'undefined') return null;
   try {
@@ -54,15 +69,60 @@ export function createDefaultPrefs(): JisrPrefs {
   };
 }
 
+function safeGetItem(key: string): string | null {
+  try {
+    return getStorage()?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function isDifficulty(val: unknown): val is Difficulty {
   return val === 'easy' || val === 'medium' || val === 'hard';
 }
 
+function isFiniteNonNeg(val: unknown): val is number {
+  return typeof val === 'number' && Number.isFinite(val) && val >= 0;
+}
+
+function parseCompletedRoundSummary(entry: unknown): CompletedRoundSummary | null {
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
+  const item = entry as Record<string, unknown>;
+  if (typeof item.id !== 'string' || item.id.length === 0) return null;
+  if (!isDifficulty(item.difficulty)) return null;
+  if (typeof item.targetId !== 'string' || !ENTITY_BY_ID.has(item.targetId)) return null;
+  if (
+    !isFiniteNonNeg(item.score) ||
+    !isFiniteNonNeg(item.guessesCount) ||
+    !isFiniteNonNeg(item.optimalSteps) ||
+    !isFiniteNonNeg(item.hintsUsed) ||
+    !isFiniteNonNeg(item.finishedAt)
+  ) {
+    return null;
+  }
+  return {
+    id: item.id,
+    difficulty: item.difficulty,
+    targetId: item.targetId,
+    score: item.score,
+    guessesCount: item.guessesCount,
+    optimalSteps: item.optimalSteps,
+    hintsUsed: item.hintsUsed,
+    perfectBridge: Boolean(item.perfectBridge),
+    finishedAt: item.finishedAt,
+  };
+}
+
 export function readStats(): JisrStats {
-  const raw = getStorage()?.getItem(JISR_STATS_KEY);
+  if (inMemoryStats !== null) return inMemoryStats;
+  const raw = safeGetItem(JISR_STATS_KEY);
   if (!raw) return createEmptyStats();
   try {
-    const parsed = JSON.parse(raw) as Partial<JisrStats>;
+    const parsedRaw: unknown = JSON.parse(raw);
+    if (!parsedRaw || typeof parsedRaw !== 'object' || Array.isArray(parsedRaw)) {
+      return createEmptyStats();
+    }
+    const parsed = parsedRaw as Partial<JisrStats>;
     const empty = createEmptyStats();
     return {
       v: 1,
@@ -95,7 +155,10 @@ export function readStats(): JisrStats {
           : [],
       },
       recentHistory: Array.isArray(parsed.recentHistory)
-        ? parsed.recentHistory.slice(0, MAX_RECENT_HISTORY)
+        ? parsed.recentHistory
+            .map(parseCompletedRoundSummary)
+            .filter((item): item is CompletedRoundSummary => item !== null)
+            .slice(0, MAX_RECENT_HISTORY)
         : [],
     };
   } catch {
@@ -104,10 +167,17 @@ export function readStats(): JisrStats {
 }
 
 export function writeStats(stats: JisrStats): void {
+  const storage = getStorage();
+  if (!storage) {
+    inMemoryStats = stats;
+    return;
+  }
   try {
-    getStorage()?.setItem(JISR_STATS_KEY, JSON.stringify(stats));
+    storage.setItem(JISR_STATS_KEY, JSON.stringify(stats));
+    inMemoryStats = null;
   } catch {
-    // Private browsing or full quota: session keeps running in memory
+    // Private browsing or full quota: retain session-authoritative copy in memory
+    inMemoryStats = stats;
   }
 }
 
@@ -188,10 +258,15 @@ export function rememberTargetSeen(difficulty: Difficulty, targetId: string): Ji
 }
 
 export function readPrefs(): JisrPrefs {
-  const raw = getStorage()?.getItem(JISR_PREFS_KEY);
+  if (inMemoryPrefs !== null) return inMemoryPrefs;
+  const raw = safeGetItem(JISR_PREFS_KEY);
   if (!raw) return createDefaultPrefs();
   try {
-    const parsed = JSON.parse(raw) as Partial<JisrPrefs>;
+    const parsedRaw: unknown = JSON.parse(raw);
+    if (!parsedRaw || typeof parsedRaw !== 'object' || Array.isArray(parsedRaw)) {
+      return createDefaultPrefs();
+    }
+    const parsed = parsedRaw as Partial<JisrPrefs>;
     return {
       v: 1,
       updatedAt: Number(parsed.updatedAt) || 0,
@@ -211,19 +286,29 @@ export function writePrefs(patch: Partial<Omit<JisrPrefs, 'v' | 'updatedAt'>>): 
     v: 1,
     updatedAt: Date.now(),
   };
+  const storage = getStorage();
+  if (!storage) {
+    inMemoryPrefs = next;
+    return next;
+  }
   try {
-    getStorage()?.setItem(JISR_PREFS_KEY, JSON.stringify(next));
+    storage.setItem(JISR_PREFS_KEY, JSON.stringify(next));
+    inMemoryPrefs = null;
   } catch {
-    // Private mode: keep in-memory preference
+    // Private browsing or full quota: retain session-authoritative preference
+    inMemoryPrefs = next;
   }
   return next;
 }
 
 export function readSavedRound(): RoundState | null {
-  const raw = getStorage()?.getItem(JISR_ROUND_KEY);
+  if (inMemoryRound !== null) return inMemoryRound;
+  const raw = safeGetItem(JISR_ROUND_KEY);
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw) as { v?: number; round?: Partial<RoundState> };
+    const parsedRaw: unknown = JSON.parse(raw);
+    if (!parsedRaw || typeof parsedRaw !== 'object' || Array.isArray(parsedRaw)) return null;
+    const parsed = parsedRaw as { v?: number; round?: Partial<RoundState> };
     const r = parsed?.round;
     if (!r || typeof r.id !== 'string' || !isDifficulty(r.difficulty)) return null;
     if (typeof r.targetId !== 'string' || !TARGETS[r.targetId]) return null;
@@ -259,22 +344,37 @@ export function readSavedRound(): RoundState | null {
 }
 
 export function writeSavedRound(round: RoundState): void {
+  const storage = getStorage();
+  if (!storage) {
+    inMemoryRound = round;
+    return;
+  }
   try {
-    getStorage()?.setItem(JISR_ROUND_KEY, JSON.stringify({ v: 1, round }));
+    storage.setItem(JISR_ROUND_KEY, JSON.stringify({ v: 1, round }));
+    inMemoryRound = null;
   } catch {
-    // Private mode: session continues without persistence
+    // Private browsing or full quota: retain in-memory round for this session
+    inMemoryRound = round;
   }
 }
 
 export function readActiveView(): JisrView {
-  const raw = getStorage()?.getItem(JISR_VIEW_KEY);
+  if (inMemoryView !== null) return inMemoryView;
+  const raw = safeGetItem(JISR_VIEW_KEY);
   return raw === 'play' ? 'play' : 'lobby';
 }
 
 export function writeActiveView(view: JisrView): void {
+  const storage = getStorage();
+  if (!storage) {
+    inMemoryView = view;
+    return;
+  }
   try {
-    getStorage()?.setItem(JISR_VIEW_KEY, view);
+    storage.setItem(JISR_VIEW_KEY, view);
+    inMemoryView = null;
   } catch {
-    // Private mode: keep in-memory view only
+    // Private browsing or full quota: retain in-memory view only
+    inMemoryView = view;
   }
 }

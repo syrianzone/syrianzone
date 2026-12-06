@@ -299,27 +299,26 @@ export default function JisrMap({
         },
       });
 
-      map.addLayer({
-        id: 'jisr-countries-hatch',
-        type: 'fill',
-        source: 'countries',
-        paint: {
-          'fill-pattern': [
-            'match',
-            ['feature-state', 'hatchKind'],
-            'optimal', 'hatch-optimal',
-            'alternative', 'hatch-alternative',
-            'unrelated', 'hatch-unrelated',
-            'hatch-disputed',
-          ],
-          'fill-opacity': [
-            'case',
-            ['==', ['feature-state', 'isDisconnected'], true],
-            0.92,
-            0,
-          ],
-        },
-      });
+      for (const kind of ['optimal', 'alternative', 'unrelated'] as const) {
+        map.addLayer({
+          id: `jisr-countries-hatch-${kind}`,
+          type: 'fill',
+          source: 'countries',
+          paint: {
+            'fill-pattern': `hatch-${kind}`,
+            'fill-opacity': [
+              'case',
+              [
+                'all',
+                ['==', ['feature-state', 'isDisconnected'], true],
+                ['==', ['feature-state', 'hatchKind'], kind],
+              ],
+              0.92,
+              0,
+            ],
+          },
+        });
+      }
 
       map.addSource('disputed-fills', {
         type: 'geojson',

@@ -82,6 +82,7 @@ import CountryFlag from './CountryFlag';
 import CountrySearchBox from './CountrySearchBox';
 import JisrLobby from './JisrLobby';
 import JisrMapPanel from './JisrMapPanel';
+import { useJisrMapPalette } from './mapPalette';
 
 const TOTAL_TARGETS = Object.keys(TARGETS).length;
 
@@ -322,6 +323,7 @@ export default function JisrGame() {
   const [hydrated, setHydrated] = useState(false);
   const [view, setView] = useState<'lobby' | 'play'>('lobby');
   const [prefs, setPrefs] = useState<JisrPrefs>(createDefaultPrefs);
+  const mapPalette = useJisrMapPalette(prefs.colorBlindMode);
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('easy');
   const [stats, setStats] = useState<JisrStats>(createEmptyStats);
   const [round, setRound] = useState<RoundState | null>(null);
@@ -1091,15 +1093,27 @@ export default function JisrGame() {
               <div className="mb-2 font-bold text-foreground">دليل الخريطة</div>
               <div className="space-y-1.5 text-[11px] text-muted-foreground">
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 shrink-0 rounded-xs bg-success" aria-hidden="true" />
+                  <span
+                    className="h-3 w-3 shrink-0 rounded-xs"
+                    style={{ backgroundColor: mapPalette.optimalFill }}
+                    aria-hidden="true"
+                  />
                   <span>مسار مثالي (0 خصم)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 shrink-0 rounded-xs bg-warning" aria-hidden="true" />
+                  <span
+                    className="h-3 w-3 shrink-0 rounded-xs"
+                    style={{ backgroundColor: mapPalette.alternativeFill }}
+                    aria-hidden="true"
+                  />
                   <span>مسار بديل (−{diffCfg.yellowPenalty})</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 shrink-0 rounded-xs bg-destructive" aria-hidden="true" />
+                  <span
+                    className="h-3 w-3 shrink-0 rounded-xs"
+                    style={{ backgroundColor: mapPalette.unrelatedFill }}
+                    aria-hidden="true"
+                  />
                   <span>غير ذي صلة (−{diffCfg.redPenalty})</span>
                 </div>
                 <div className="mt-1.5 border-t border-border/60 pt-1.5">

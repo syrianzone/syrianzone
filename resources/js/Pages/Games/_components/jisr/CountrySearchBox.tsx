@@ -26,6 +26,7 @@ export default function CountrySearchBox({
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const keyboardNavRef = useRef(false);
   const listId = useId();
 
   const results: SearchResult[] = useMemo(() => {
@@ -73,11 +74,13 @@ export default function CountrySearchBox({
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       if (results.length > 0) {
+        keyboardNavRef.current = true;
         setActiveIndex((prev) => (prev + 1) % results.length);
       }
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       if (results.length > 0) {
+        keyboardNavRef.current = true;
         setActiveIndex((prev) => (prev - 1 + results.length) % results.length);
       }
     } else if (event.key === 'Enter') {
@@ -95,6 +98,12 @@ export default function CountrySearchBox({
     showDropdown && results[activeIndex]
       ? `${listId}-opt-${results[activeIndex].entity.id}`
       : undefined;
+
+  useEffect(() => {
+    if (!showDropdown || !activeOptionId || !keyboardNavRef.current) return;
+    keyboardNavRef.current = false;
+    document.getElementById(activeOptionId)?.scrollIntoView({ block: 'nearest' });
+  }, [showDropdown, activeOptionId, activeIndex]);
 
   return (
     <div ref={wrapRef} className={cn('relative w-full', className)}>
@@ -166,7 +175,10 @@ export default function CountrySearchBox({
                   id={`${listId}-opt-${entity.id}`}
                   role="option"
                   aria-selected={isActive}
-                  onMouseEnter={() => setActiveIndex(index)}
+                  onMouseEnter={() => {
+                    keyboardNavRef.current = false;
+                    setActiveIndex(index);
+                  }}
                   onMouseDown={(e) => {
                     // Prevent input blur before click commits on touch/mouse
                     e.preventDefault();

@@ -241,7 +241,7 @@ export function applyGuess(
 
   const won = nextConn.reachedTarget;
   const targetMeta = TARGETS[round.targetId];
-  const minIntermediateSteps = targetMeta ? targetMeta.optimalSov - 1 : nextGuesses.length;
+  const minIntermediateSteps = targetMeta ? targetMeta.optimalAll - 1 : nextGuesses.length;
 
   // Extra guesses on parallel optimal paths disqualify the bonus too.
   const perfectBridge =

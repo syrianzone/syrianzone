@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowLeft,
   BarChart3,
@@ -56,6 +56,7 @@ export default function JisrLobby({
   onColorBlindChange,
 }: JisrLobbyProps) {
   const [difficultyModalOpen, setDifficultyModalOpen] = useState(false);
+  const difficultyOpenerRef = useRef<HTMLButtonElement>(null);
 
   const resumeTarget = savedActiveRound ? ENTITY_BY_ID.get(savedActiveRound.targetId) : null;
   const explorationPct = Math.min(100, Math.round((stats.reachedTargets.length / TOTAL_TARGETS) * 100));
@@ -179,6 +180,7 @@ export default function JisrLobby({
             )}
 
             <Button
+              ref={difficultyOpenerRef}
               type="button"
               size="lg"
               variant={savedActiveRound && !savedActiveRound.won && !savedActiveRound.gaveUp ? 'outline' : 'default'}
@@ -390,7 +392,14 @@ export default function JisrLobby({
       </div>
 
       <Dialog open={difficultyModalOpen} onOpenChange={setDifficultyModalOpen}>
-        <DialogContent dir="rtl" className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+        <DialogContent
+          dir="rtl"
+          className="max-h-[90dvh] overflow-y-auto sm:max-w-lg"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            difficultyOpenerRef.current?.focus();
+          }}
+        >
           <DialogHeader className="text-start sm:text-start">
             <DialogTitle>اختر مستوى الصعوبة</DialogTitle>
             <DialogDescription>

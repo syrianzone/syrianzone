@@ -104,6 +104,8 @@ describe('Jisr geographic dataset & graph invariants', () => {
     expect(getEdge('YE', 'DJ')?.type).toBe('sea_short');
     expect(getEdge('IT', 'MC')).toBeUndefined();
     expect(getEdge('FR', 'MC')?.type).toBe('land');
+    expect(getEdge('NA', 'ZW')).toBeUndefined();
+    expect(getEdge('BW', 'ZM')?.type).toBe('land');
 
     expect(getEdge('IR', 'AE')).toBeUndefined();
     expect(getEdge('IR', 'OM')).toBeUndefined();
@@ -205,6 +207,20 @@ describe('Jisr gameplay engine, connectivity, scoring & hints', () => {
       'optimal', 'optimal', 'optimal', 'optimal',
     ]);
     expect(round).toMatchObject({ won: true, perfectBridge: false, score: 100 });
+
+    // Iceland's shortest playable route uses 6 intermediates via Greenland (optimalAll = 7);
+    // an extra green branch guess (GE) must forfeit the Perfect Bridge bonus.
+    let icelandClean = createRound('medium', 'IS');
+    for (const country of ['TR', 'AZ', 'RU', 'US', 'CA', 'GL']) {
+      icelandClean = applyGuess(icelandClean, country).round;
+    }
+    expect(icelandClean).toMatchObject({ won: true, perfectBridge: true, score: 250 });
+
+    let icelandExtra = createRound('medium', 'IS');
+    for (const country of ['TR', 'AZ', 'RU', 'US', 'CA', 'GE', 'GL']) {
+      icelandExtra = applyGuess(icelandExtra, country).round;
+    }
+    expect(icelandExtra).toMatchObject({ won: true, perfectBridge: false, score: 200 });
   });
 
   it('never drops score below 0 and still allows winning & hints at score 0', () => {
@@ -278,6 +294,14 @@ describe('Jisr Arabic & English smart search', () => {
     expect(searchEntities('غرينلاند', opts)[0]?.entity.id).toBe('GL');
     expect(searchEntities('سوريا', opts).some((r) => r.entity.id === 'SY')).toBe(false);
     expect(searchEntities('اليابان', opts).some((r) => r.entity.id === 'JP')).toBe(false);
+
+    // Exact match for the excluded target must not fall back to another prefix-matched country.
+    const nigerOpts = { targetId: 'NE', guessedIds: new Set<string>() };
+    expect(searchEntities('Niger', nigerOpts)).toEqual([]);
+    expect(searchEntities('Nigeria', nigerOpts)[0]?.entity.id).toBe('NG');
+    const maliOpts = { targetId: 'ML', guessedIds: new Set<string>() };
+    expect(searchEntities('مالي', maliOpts)).toEqual([]);
+    expect(searchEntities('ماليزيا', maliOpts)[0]?.entity.id).toBe('MY');
   });
 });
 

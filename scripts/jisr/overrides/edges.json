@@ -115,6 +115,7 @@
     { "from": "VE", "to": "CW", "type": "sea_short", "label": "كوراساو" }
   ],
   "blockedEdges": [
-    ["IT", "MC"]
+    ["IT", "MC"],
+    ["NA", "ZW"]
   ]
 }

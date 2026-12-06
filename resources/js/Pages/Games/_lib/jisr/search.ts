@@ -118,6 +118,20 @@ export function searchEntities(
 
   for (const entry of SEARCH_INDEX) {
     const id = entry.entity.id;
+    if (id !== START_ID && id !== options.targetId) continue;
+    if (
+      entry.primaryAr === q ||
+      entry.primaryArBare === qBare ||
+      entry.primaryEn === q ||
+      entry.aliases.includes(q) ||
+      entry.aliasesBare.includes(qBare)
+    ) {
+      return [];
+    }
+  }
+
+  for (const entry of SEARCH_INDEX) {
+    const id = entry.entity.id;
     if (id === START_ID || id === options.targetId) continue;
 
     let best = 0;

@@ -19,6 +19,7 @@ renders on the server like any other Inertia page.
 | GET | `/games/solitare` | `Games/Solitare/Index` | Playable (Klondike) |
 | GET | `/games/tarneeb` | `Games/Tarneeb/Index` | Playable (Tarneeb vs three AI) |
 | GET | `/games/trix` | `Games/Trix/Index` | Playable (Trix vs three AI; single or coop) |
+| GET | `/games/jisr` | `Games/Jisr/Index` | Playable (Jisr geographic bridge game from Syria to the world; MapLibre 2D/3D + precomputed graph) |
 | GET | `/aman/fakenews` | `FakeNewsTest/Index` | Moved under [Aman](aman.md) (`/games/fakenews` 301-redirects here); media-literacy & fake-news verification quiz (`FakeNewsTestController`, backed by `resources/data/fake-news-claims.json` and `/api/v1/fakenews/{stats,answer,result}`) |
 
 The four classic arcade routes (`2048`, `solitare`, `tarneeb`, `trix`) are public closures in `routes/web.php` with no middleware, no throttle and no auth gate — they are static shells, exactly like `/muslim`. `/aman/fakenews` (with `/games/fakenews` permanently redirecting) is served by `FakeNewsTestController@index` and records anonymous aggregate claim statistics via `/api/v1/fakenews/*`.
@@ -32,6 +33,22 @@ in `GAMES`, so the hub shows an inert card and nothing else in the UI links to
 it. Its route, API and admin surface stay live for direct access. Its record in
 `resources/data/seo.json` sets `"sitemap": false`; drop that when the hub card
 links to the game again.
+
+Jisr uses a precomputed graph and a separate world bundle. The lobby defers
+MapLibre until a round starts or resumes, and the result card loads when the
+player opens sharing. The world URL contains a content hash and is shared by
+the map and the result card.
+
+Rebuild Jisr data with Python 3 and Shapely 2.1.2 using
+`python scripts/jisr/build_data.py`. The builder adapts public-domain
+[Natural Earth vectors](https://github.com/nvkelso/natural-earth-vector/tree/ca96624a56bd078437bca8184e78163e5039ad19/geojson)
+using Jisr's country and connection overrides. The game rules credit the data
+source and link to `/about` (which lists all map, library, and font
+attributions alongside the rest of the site), while the site distributes the
+full [third-party notices](../../public/licenses/jisr.txt) at
+`/licenses/jisr.txt`.
+Commit the generated graph and hashed world bundle together. Raw downloads
+are a local cache under `scripts/jisr/raw/`.
 
 ## 2. Layout
 

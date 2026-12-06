@@ -1,5 +1,5 @@
 {
-  "version": "91d6ebc1",
+  "version": "6e134fb1",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -96,6 +96,10 @@
     "house": {
       "light": "ff490348",
       "dark": "b1e8fcd2"
+    },
+    "jisr": {
+      "light": "b27301d0",
+      "dark": "32814fb6"
     },
     "justice": {
       "light": "4879a218",

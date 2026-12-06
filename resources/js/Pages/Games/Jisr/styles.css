@@ -1,0 +1,20 @@
+@keyframes jisrPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.jisr-toast-pop {
+  animation: jisrPopIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jisr-toast-pop {
+    animation: none;
+  }
+}

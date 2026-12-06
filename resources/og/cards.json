@@ -92,6 +92,7 @@
     { "slug": "games-solitaire", "title": "سوليتير", "subtitle": "رتّب أوراق اللعب على الأسس الأربعة", "icon": "solitaire" },
     { "slug": "games-tarneeb", "title": "طرنيب", "subtitle": "العب مع شريكك ضد فريق الخصوم", "icon": "tarneeb" },
     { "slug": "games-trix", "title": "تركس", "subtitle": "لعبة الورق الشهيرة بالذكاء والتخطيط", "icon": "trix" },
+    { "slug": "games-jisr", "title": "جسر", "subtitle": "مدّ جسراً جغرافياً من سوريا إلى دول العالم", "icon": "jisr" },
     { "slug": "guesswho", "title": "من هو؟", "subtitle": "تحدَّ صديقك في لعبة التخمين المباشرة", "icon": "guesswho" },
     { "slug": "guesswho-invite", "url": "syrian.zone/guesswho", "title": "دعوة للعب «من هو؟»", "subtitle": "صديقك ينتظرك في الغرفة لبدء التحدّي", "icon": "guesswho", "cta": "ادخل الغرفة" },
 

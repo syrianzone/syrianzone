@@ -39,70 +39,128 @@ function buildGraticule(): GeoJSON.FeatureCollection {
 
 const GRATICULE_GEOJSON = buildGraticule();
 
+interface SeaBridgeGeometry {
+  from: string;
+  to: string;
+  coords: [number, number][];
+}
+
+function sampleGreatCircle(
+  from: readonly [number, number],
+  to: readonly [number, number],
+): [number, number][] {
+  const [lon1, lat1] = from;
+  const [lon2, lat2] = to;
+
+  const toXyz = (lon: number, lat: number): [number, number, number] => {
+    const rl = (lon * Math.PI) / 180;
+    const rp = (lat * Math.PI) / 180;
+    return [Math.cos(rp) * Math.cos(rl), Math.cos(rp) * Math.sin(rl), Math.sin(rp)];
+  };
+
+  const [x1, y1, z1] = toXyz(lon1, lat1);
+  const [x2, y2, z2] = toXyz(lon2, lat2);
+  const dot = Math.max(-1, Math.min(1, x1 * x2 + y1 * y2 + z1 * z2));
+  const omega = Math.acos(dot);
+  const steps = Math.max(16, Math.min(64, Math.ceil(((omega * 180) / Math.PI) / 2)));
+
+  const pts: [number, number][] = [];
+  for (let s = 0; s <= steps; s += 1) {
+    const t = s / steps;
+    let x = x1;
+    let y = y1;
+    let z = z1;
+    if (omega > 1e-5) {
+      const sinO = Math.sin(omega);
+      const wa = Math.sin((1 - t) * omega) / sinO;
+      const wb = Math.sin(t * omega) / sinO;
+      x = wa * x1 + wb * x2;
+      y = wa * y1 + wb * y2;
+      z = wa * z1 + wb * z2;
+    }
+    const lat = (Math.atan2(z, Math.hypot(x, y)) * 180) / Math.PI;
+    const lon = (Math.atan2(y, x) * 180) / Math.PI;
+    pts.push([lon, lat]);
+  }
+  return pts;
+}
+
+function splitAntimeridian(pts: readonly [number, number][]): [number, number][][] {
+  if (pts.length < 2) return [];
+  const segments: [number, number][][] = [];
+  let seg: [number, number][] = [pts[0]];
+
+  for (let p = 1; p < pts.length; p += 1) {
+    const [lon1, lat1] = pts[p - 1];
+    const [lon2, lat2] = pts[p];
+    if (Math.abs(lon2 - lon1) > 180) {
+      const goingEast = lon2 < lon1;
+      const unwrappedLon2 = goingEast ? lon2 + 360 : lon2 - 360;
+      const boundary1 = goingEast ? 180 : -180;
+      const boundary2 = -boundary1;
+      const denom = unwrappedLon2 - lon1;
+      const t = Math.abs(denom) < 1e-9 ? 0.5 : (boundary1 - lon1) / denom;
+      const latCross = lat1 + t * (lat2 - lat1);
+
+      if (Math.abs(lon1 - boundary1) > 1e-6) {
+        seg.push([boundary1, latCross]);
+      }
+      if (seg.length >= 2) {
+        segments.push(seg);
+      }
+      seg = Math.abs(lon2 - boundary2) > 1e-6
+        ? [[boundary2, latCross], [lon2, lat2]]
+        : [[lon2, lat2]];
+    } else {
+      seg.push([lon2, lat2]);
+    }
+  }
+
+  if (seg.length >= 2) {
+    segments.push(seg);
+  }
+  return segments;
+}
+
 /**
  * Build curved great-circle LineString segments (antimeridian-safe) along the
- * animated route tour from `path[0]` up to `path[stepIndex]`.
+ * animated route tour from `path[0]` up to `path[stepIndex]`, routing maritime
+ * legs through their actual sea-bridge crossings instead of polar shortcuts.
  */
 function buildTourRibbon(
   path: readonly string[],
   stepIndex: number,
+  seaBridgeLookup: ReadonlyMap<string, SeaBridgeGeometry>,
 ): GeoJSON.FeatureCollection {
   const features: GeoJSON.Feature[] = [];
   const limit = Math.min(stepIndex, path.length - 1);
   for (let i = 0; i < limit; i += 1) {
-    const a = ENTITY_BY_ID.get(path[i]);
-    const b = ENTITY_BY_ID.get(path[i + 1]);
+    const fromId = path[i];
+    const toId = path[i + 1];
+    const a = ENTITY_BY_ID.get(fromId);
+    const b = ENTITY_BY_ID.get(toId);
     if (!a || !b) continue;
-    const [lon1, lat1] = a.anchor;
-    const [lon2, lat2] = b.anchor;
-    const steps = 16;
 
-    const toXyz = (lon: number, lat: number): [number, number, number] => {
-      const rl = (lon * Math.PI) / 180;
-      const rp = (lat * Math.PI) / 180;
-      return [Math.cos(rp) * Math.cos(rl), Math.cos(rp) * Math.sin(rl), Math.sin(rp)];
-    };
-    const [x1, y1, z1] = toXyz(lon1, lat1);
-    const [x2, y2, z2] = toXyz(lon2, lat2);
-    const dot = Math.max(-1, Math.min(1, x1 * x2 + y1 * y2 + z1 * z2));
-    const omega = Math.acos(dot);
-
-    const pts: [number, number][] = [];
-    for (let s = 0; s <= steps; s += 1) {
-      const t = s / steps;
-      let x = x1;
-      let y = y1;
-      let z = z1;
-      if (omega > 1e-5) {
-        const sinO = Math.sin(omega);
-        const wa = Math.sin((1 - t) * omega) / sinO;
-        const wb = Math.sin(t * omega) / sinO;
-        x = wa * x1 + wb * x2;
-        y = wa * y1 + wb * y2;
-        z = wa * z1 + wb * z2;
-      }
-      const lat = (Math.atan2(z, Math.hypot(x, y)) * 180) / Math.PI;
-      const lon = (Math.atan2(y, x) * 180) / Math.PI;
-      pts.push([lon, lat]);
+    const bridge = seaBridgeLookup.get(edgeKey(fromId, toId));
+    let pts: [number, number][];
+    if (bridge && bridge.coords.length >= 2) {
+      const bridgeCoords =
+        bridge.from === fromId ? bridge.coords : [...bridge.coords].reverse();
+      const legToBridge = sampleGreatCircle(a.anchor, bridgeCoords[0]);
+      const legFromBridge = sampleGreatCircle(
+        bridgeCoords[bridgeCoords.length - 1],
+        b.anchor,
+      );
+      pts = [
+        ...legToBridge,
+        ...bridgeCoords.slice(1),
+        ...legFromBridge.slice(1),
+      ];
+    } else {
+      pts = sampleGreatCircle(a.anchor, b.anchor);
     }
 
-    // Split across +-180 if segment crosses the antimeridian
-    let seg: [number, number][] = [pts[0]];
-    for (let p = 1; p < pts.length; p += 1) {
-      if (Math.abs(pts[p][0] - pts[p - 1][0]) > 180) {
-        if (seg.length >= 2) {
-          features.push({
-            type: 'Feature',
-            properties: {},
-            geometry: { type: 'LineString', coordinates: seg },
-          });
-        }
-        seg = [pts[p]];
-      } else {
-        seg.push(pts[p]);
-      }
-    }
-    if (seg.length >= 2) {
+    for (const seg of splitAntimeridian(pts)) {
       features.push({
         type: 'Feature',
         properties: {},
@@ -226,6 +284,24 @@ export default function JisrMap({
     }
     return set;
   }, [activePath, revealedLimit]);
+
+  const seaBridgeLookup = useMemo(() => {
+    const map = new Map<string, SeaBridgeGeometry>();
+    for (const feat of world.seaBridges.features) {
+      const props = feat.properties as { from?: string; to?: string } | null;
+      if (!props?.from || !props?.to) continue;
+      if (feat.geometry.type !== 'LineString' || feat.geometry.coordinates.length < 2) continue;
+      const coords = feat.geometry.coordinates.map(
+        (coord): [number, number] => [coord[0], coord[1]],
+      );
+      map.set(edgeKey(props.from, props.to), {
+        from: props.from,
+        to: props.to,
+        coords,
+      });
+    }
+    return map;
+  }, [world.seaBridges]);
 
   const winningEdgeSet = useMemo(() => {
     const set = new Set<string>();
@@ -972,9 +1048,9 @@ export default function JisrMap({
     if (!mapReady) return;
     const ribbonSource = mapRef.current?.getSource<maplibregl.GeoJSONSource>('tour-ribbon');
     ribbonSource?.setData(activePath && revealedLimit >= 1
-      ? buildTourRibbon(activePath, revealedLimit)
+      ? buildTourRibbon(activePath, revealedLimit, seaBridgeLookup)
       : { type: 'FeatureCollection', features: [] });
-  }, [activePath, revealedLimit, mapReady]);
+  }, [activePath, revealedLimit, mapReady, seaBridgeLookup]);
 
   const { guesses, targetId, gaveUp } = round;
   useEffect(() => {

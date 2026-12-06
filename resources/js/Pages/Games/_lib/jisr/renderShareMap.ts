@@ -214,6 +214,21 @@ export function renderShareMapDataUrl({
 
   if (pathAnchors.length === 0) return null;
 
+  const seaBridgeGeoms = new Map<string, { from: string; to: string; lines: number[][][] }>();
+  for (const feat of world.seaBridges.features) {
+    const props = feat.properties as { from?: string; to?: string } | null;
+    if (!props?.from || !props?.to) continue;
+    const key = edgeKey(props.from, props.to);
+    const lines = extractLines(feat.geometry);
+    if (lines.length === 0) continue;
+    const existing = seaBridgeGeoms.get(key);
+    if (existing) {
+      existing.lines.push(...lines);
+    } else {
+      seaBridgeGeoms.set(key, { from: props.from, to: props.to, lines: [...lines] });
+    }
+  }
+
   let aMinX = Infinity;
   let aMaxX = -Infinity;
   let aMinY = Infinity;
@@ -223,6 +238,25 @@ export function renderShareMapDataUrl({
     if (p.x > aMaxX) aMaxX = p.x;
     if (p.y < aMinY) aMinY = p.y;
     if (p.y > aMaxY) aMaxY = p.y;
+  }
+  for (let i = 0; i < pathAnchors.length - 1; i += 1) {
+    const from = pathAnchors[i];
+    const to = pathAnchors[i + 1];
+    const entry = seaBridgeGeoms.get(edgeKey(from.id, to.id));
+    if (!entry) continue;
+    const midRef = (from.x + to.x) / 2;
+    for (const line of entry.lines) {
+      if (line.length < 2) continue;
+      let pLon = wrapNear(line[0][0], midRef);
+      for (let j = 0; j < line.length; j += 1) {
+        if (j > 0) pLon = wrapNear(line[j][0], pLon);
+        const py = mercatorY(line[j][1]);
+        if (pLon < aMinX) aMinX = pLon;
+        if (pLon > aMaxX) aMaxX = pLon;
+        if (py < aMinY) aMinY = py;
+        if (py > aMaxY) aMaxY = py;
+      }
+    }
   }
   const centerLon = (aMinX + aMaxX) / 2;
 
@@ -290,9 +324,9 @@ export function renderShareMapDataUrl({
 
   const rawSpanX = Math.max(22, bMaxX - bMinX);
   const rawSpanY = Math.max(14, bMaxY - bMinY);
-  const padX = rawSpanX * 0.22;
-  const padY = rawSpanY * 0.24;
-  const fitSpanX = rawSpanX + padX * 2;
+  const padX = rawSpanX > 180 ? Math.min(rawSpanX * 0.08, 16) : rawSpanX * 0.22;
+  const padY = rawSpanY * 0.22;
+  const fitSpanX = Math.min(350, rawSpanX + padX * 2);
   const fitSpanY = rawSpanY + padY * 2;
 
   const scale = Math.min(width / fitSpanX, height / fitSpanY);
@@ -470,17 +504,31 @@ export function renderShareMapDataUrl({
   }
   ctx.restore();
 
-  const seaBridgeGeoms = new Map<string, number[][][]>();
-  for (const feat of world.seaBridges.features) {
-    const props = feat.properties as { from?: string; to?: string } | null;
-    if (!props?.from || !props?.to) continue;
-    const key = edgeKey(props.from, props.to);
-    const lines = extractLines(feat.geometry);
-    if (lines.length === 0) continue;
-    const existing = seaBridgeGeoms.get(key) ?? [];
-    existing.push(...lines);
-    seaBridgeGeoms.set(key, existing);
-  }
+  const drawLandConnector = (ax: number, ay: number, bx: number, by: number) => {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 2.5) return;
+    const curveOffset = Math.min(10, dist * 0.1);
+    const cx = (ax + bx) / 2;
+    const cy = (ay + by) / 2 - curveOffset;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.quadraticCurveTo(cx, cy, bx, by);
+    ctx.strokeStyle = pal.landRouteHalo;
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.quadraticCurveTo(cx, cy, bx, by);
+    ctx.strokeStyle = pal.landRouteCore;
+    ctx.lineWidth = 1.65;
+    ctx.stroke();
+    ctx.restore();
+  };
 
   for (let i = 0; i < pathAnchors.length - 1; i += 1) {
     const from = pathAnchors[i];
@@ -495,19 +543,41 @@ export function renderShareMapDataUrl({
 
     if (isSea) {
       const k = edgeKey(from.id, to.id);
-      const rawLines = seaBridgeGeoms.get(k);
+      const entry = seaBridgeGeoms.get(k);
+      const primaryLine = entry?.lines.find((line) => line.length >= 2);
+      const orientedLine =
+        primaryLine && entry
+          ? entry.from === from.id
+            ? primaryLine
+            : [...primaryLine].reverse()
+          : null;
+
+      let bridgePts: Array<[number, number]> | null = null;
+      if (orientedLine && orientedLine.length >= 2) {
+        const midRef = (from.x + to.x) / 2;
+        let pLon = wrapNear(orientedLine[0][0], midRef);
+        bridgePts = [[projectX(pLon), projectY(mercatorY(orientedLine[0][1]))]];
+        for (let j = 1; j < orientedLine.length; j += 1) {
+          pLon = wrapNear(orientedLine[j][0], pLon);
+          bridgePts.push([projectX(pLon), projectY(mercatorY(orientedLine[j][1]))]);
+        }
+
+        // Connect each country anchor to its coast end of the sea bridge.
+        drawLandConnector(x1, y1, bridgePts[0][0], bridgePts[0][1]);
+        drawLandConnector(
+          bridgePts[bridgePts.length - 1][0],
+          bridgePts[bridgePts.length - 1][1],
+          x2,
+          y2,
+        );
+      }
+
       const drawSeaPath = () => {
         ctx.beginPath();
-        if (rawLines && rawLines.length > 0) {
-          const midRef = (from.x + to.x) / 2;
-          for (const line of rawLines) {
-            if (line.length < 2) continue;
-            let pLon = wrapNear(line[0][0], midRef);
-            ctx.moveTo(projectX(pLon), projectY(mercatorY(line[0][1])));
-            for (let j = 1; j < line.length; j += 1) {
-              pLon = wrapNear(line[j][0], pLon);
-              ctx.lineTo(projectX(pLon), projectY(mercatorY(line[j][1])));
-            }
+        if (bridgePts && bridgePts.length >= 2) {
+          ctx.moveTo(bridgePts[0][0], bridgePts[0][1]);
+          for (let j = 1; j < bridgePts.length; j += 1) {
+            ctx.lineTo(bridgePts[j][0], bridgePts[j][1]);
           }
         } else {
           const dx = x2 - x1;
@@ -534,29 +604,28 @@ export function renderShareMapDataUrl({
       ctx.setLineDash([4.5, 3.5]);
       ctx.stroke();
       ctx.restore();
-    } else {
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      const dist = Math.hypot(dx, dy) || 1;
-      const curveOffset = Math.min(10, dist * 0.1);
-      const cx = (x1 + x2) / 2;
-      const cy = (y1 + y2) / 2 - curveOffset;
 
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.quadraticCurveTo(cx, cy, x2, y2);
-      ctx.strokeStyle = pal.landRouteHalo;
-      ctx.lineWidth = 3.2;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.quadraticCurveTo(cx, cy, x2, y2);
-      ctx.strokeStyle = pal.landRouteCore;
-      ctx.lineWidth = 1.65;
-      ctx.stroke();
-      ctx.restore();
+      // Keep short straits (e.g. Bering Strait) legible at continental zoom.
+      if (bridgePts && bridgePts.length >= 2) {
+        const bStart = bridgePts[0];
+        const bEnd = bridgePts[bridgePts.length - 1];
+        if (Math.hypot(bEnd[0] - bStart[0], bEnd[1] - bStart[1]) < 8) {
+          const mx = (bStart[0] + bEnd[0]) / 2;
+          const my = (bStart[1] + bEnd[1]) / 2;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(mx, my, 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = pal.seaBridgeGlow;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(mx, my, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = pal.seaBridgeCore;
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    } else {
+      drawLandConnector(x1, y1, x2, y2);
     }
   }
 

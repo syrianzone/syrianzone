@@ -29,6 +29,8 @@ test('syid hub, logo, and flag pages return 200 with expected Inertia components
             ->has('syid.palettes')
             ->has('syid.logo')
             ->has('syid.flag')
+            ->has('syid.meayar.platforms', 4)
+            ->has('syid.meayar.volunteers', 7)
             ->has('syid.faq', 3));
 
     $this->get('/syid/logo')

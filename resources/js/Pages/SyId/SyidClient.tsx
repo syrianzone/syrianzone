@@ -11,6 +11,7 @@ import { copyText } from '@/Lib/copy';
 import { MEDIA_BASE } from '@/Domain/govapps/media';
 import { SYID_FACTS, type SyidFacts } from '@/Domain/syid/facts';
 import { FlagProportionsDiagram } from './_components/FlagProportionsDiagram';
+import { MeayarDesignSystemSection } from './_components/MeayarDesignSystemSection';
 import { Card, CardContent } from "@/Components/ui/card";
 import {
     Accordion,
@@ -1015,6 +1016,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
 
                 </section>
 
+                <MeayarDesignSystemSection meayar={facts.meayar} />
 
                 <section>
 

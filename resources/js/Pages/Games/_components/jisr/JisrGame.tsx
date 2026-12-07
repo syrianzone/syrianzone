@@ -710,7 +710,7 @@ export default function JisrGame() {
   const diffCfg = DIFFICULTY_CONFIG[round.difficulty];
   const roundEnded = round.won || round.gaveUp;
   const hintCost = Math.min(round.score, diffCfg.hintPenalty);
-  const optimalMinGuesses = targetMeta ? Math.max(1, targetMeta.optimalSov - 1) : 1;
+  const optimalMinGuesses = targetMeta ? Math.max(1, targetMeta.optimalAll - 1) : 1;
   const activeRoutePath = round.won ? round.winningPath : round.revealedPath;
 
   return (

@@ -28,6 +28,7 @@ interface JisrShareCardProps {
   cardRef: React.Ref<HTMLDivElement>;
   world: WorldBundle | null;
   mapStatus: ShareCardStatus;
+  onMapRenderFailedChange?: (failed: boolean) => void;
 }
 
 function classificationDotColor(cls: Classification, isDark: boolean): string {
@@ -102,6 +103,7 @@ function JisrShareCard({
   cardRef,
   world,
   mapStatus,
+  onMapRenderFailedChange,
 }: JisrShareCardProps) {
 
   const target = ENTITY_BY_ID.get(round.targetId);
@@ -112,7 +114,7 @@ function JisrShareCard({
   const squareTitleSize = targetLabel.length > 18 ? 16.5 : targetLabel.length > 12 ? 18.5 : 21;
   const path = round.winningPath ?? round.revealedPath ?? [START_ID, round.targetId];
   const playerBridgeSteps = Math.max(1, path.length - 1);
-  const optimalSteps = targetMeta ? targetMeta.optimalSov : playerBridgeSteps;
+  const optimalSteps = targetMeta ? targetMeta.optimalAll : playerBridgeSteps;
   const optimalGuesses = Math.max(1, optimalSteps - 1);
 
   const resolvedTokens = resolveShareBrandTokens(themeId);
@@ -134,6 +136,15 @@ function JisrShareCard({
       dpr: 3,
     });
   }, [world, round, mapW, mapH, resolvedTokens.isDark]);
+
+  useEffect(() => {
+    if (!onMapRenderFailedChange) return;
+    if (!world) {
+      onMapRenderFailedChange(false);
+      return;
+    }
+    onMapRenderFailedChange(mapDataUrl === null);
+  }, [world, mapDataUrl, onMapRenderFailedChange]);
 
   return (
     <BrandShareFrame
@@ -495,6 +506,7 @@ export default function JisrShareDialog({ round, onClose }: {
   const [mapStatus, setMapStatus] = useState<ShareCardStatus>(() =>
     getCachedWorldGeoJson() ? 'ready' : 'loading',
   );
+  const [mapRenderFailed, setMapRenderFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -523,15 +535,19 @@ export default function JisrShareDialog({ round, onClose }: {
 
   const handleRetryMap = useCallback(() => {
     setWorld(null);
+    setMapRenderFailed(false);
     setMapStatus('loading');
     setAttempt((n) => n + 1);
   }, []);
 
+  const effectiveCardStatus: ShareCardStatus =
+    mapStatus === 'ready' && mapRenderFailed ? 'error' : mapStatus;
+
   const targetName = ENTITY_BY_ID.get(round.targetId)?.nameAr ?? round.targetId;
   const cardStatusMessage =
-    mapStatus === 'loading'
+    effectiveCardStatus === 'loading'
       ? 'جارٍ تجهيز خريطة المسار قبل التصدير…'
-      : mapStatus === 'error'
+      : effectiveCardStatus === 'error'
         ? 'تعذّر تحميل خريطة المسار. أعد المحاولة لتفعيل التصدير.'
         : 'خريطة المسار جاهزة للتصدير.';
 
@@ -549,10 +565,10 @@ export default function JisrShareDialog({ round, onClose }: {
       allowFormatToggle
       defaultFormat="square"
       analyticsModule="games-jisr"
-      cardStatus={mapStatus}
+      cardStatus={effectiveCardStatus}
       cardStatusMessage={cardStatusMessage}
       onRetryCard={handleRetryMap}
-      cardRevision={`${round.id}-${mapStatus}-${attempt}`}
+      cardRevision={`${round.id}-${effectiveCardStatus}-${attempt}`}
       renderCard={({ themeId, format, cardRef }) => (
         <JisrShareCard
           round={round}
@@ -560,7 +576,8 @@ export default function JisrShareDialog({ round, onClose }: {
           format={format}
           cardRef={cardRef}
           world={world}
-          mapStatus={mapStatus}
+          mapStatus={effectiveCardStatus}
+          onMapRenderFailedChange={setMapRenderFailed}
         />
       )}
     />

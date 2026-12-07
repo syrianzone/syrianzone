@@ -194,7 +194,7 @@ export function recordCompletedRound(round: RoundState): JisrStats {
 
   const diff = round.difficulty;
   const targetMeta = TARGETS[round.targetId];
-  const optimalSteps = targetMeta ? targetMeta.optimalSov - 1 : round.guesses.length;
+  const optimalSteps = targetMeta ? targetMeta.optimalAll - 1 : round.guesses.length;
   const now = round.finishedAt ?? Date.now();
 
   const reachedSet = new Set(current.reachedTargets);
@@ -322,6 +322,18 @@ export function readSavedRound(): RoundState | null {
           g.classification === 'alternative' ||
           g.classification === 'unrelated'),
     );
+    const won = Boolean(r.won);
+    const gaveUp = Boolean(r.gaveUp);
+    // If completion stats persisted while the terminal round snapshot write failed,
+    // never resume the stale in-progress snapshot on reload.
+    if (!won && !gaveUp && readStats().recentHistory.some((item) => item.id === r.id)) {
+      try {
+        getStorage()?.removeItem(JISR_ROUND_KEY);
+      } catch {
+        // Best-effort cleanup of stale active snapshot
+      }
+      return null;
+    }
     return {
       id: r.id,
       difficulty: r.difficulty,
@@ -330,8 +342,8 @@ export function readSavedRound(): RoundState | null {
       hintsUsed: Math.max(0, Number(r.hintsUsed) || 0),
       baseScore: Math.max(0, Number(r.baseScore) || 100),
       score: Math.max(0, Number(r.score) || 0),
-      won: Boolean(r.won),
-      gaveUp: Boolean(r.gaveUp),
+      won,
+      gaveUp,
       perfectBridge: Boolean(r.perfectBridge),
       winningPath: Array.isArray(r.winningPath) ? r.winningPath : null,
       revealedPath: Array.isArray(r.revealedPath) ? r.revealedPath : null,

@@ -20,6 +20,8 @@ import {
   selectTarget,
 } from './engine';
 import { searchEntities } from './search';
+import { renderShareMapDataUrl, unwrapSeaCrossingPoints } from './renderShareMap';
+import type { WorldBundle } from './worldData';
 import {
   JISR_STATS_KEY,
   createEmptyStats,
@@ -454,5 +456,145 @@ describe('Jisr local storage', () => {
       colorBlindMode: true,
       difficulty: 'hard',
     });
+  });
+
+  it('records optimalAll-based minimum steps for Iceland and ignores stale active rounds after completion', () => {
+    writeStats(createEmptyStats());
+    let round = createRound('medium', 'IS');
+    writeSavedRound(round);
+    for (const country of ['TR', 'AZ', 'RU', 'US', 'CA', 'GL']) {
+      round = applyGuess(round, country).round;
+    }
+    expect(round.won).toBe(true);
+    expect(round.perfectBridge).toBe(true);
+
+    // Simulate terminal round write failing while stats persistence succeeds.
+    const stats = recordCompletedRound(round);
+    expect(stats.recentHistory[0]).toMatchObject({
+      id: round.id,
+      targetId: 'IS',
+      guessesCount: 6,
+      optimalSteps: TARGETS.IS.optimalAll - 1,
+      perfectBridge: true,
+    });
+
+    // Reloading must not resume the stale in-progress snapshot of an already-completed round.
+    resetSessionStorageCache();
+    expect(readSavedRound()).toBeNull();
+  });
+});
+
+describe('Jisr share map projection & antimeridian sea crossings', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('fits wide wrap-around routes inside the canvas without clipping endpoints', () => {
+    const path = [
+      'SY', 'TR', 'GE', 'RU', 'US', 'MX', 'GT', 'HN', 'NI', 'CR', 'PA',
+      'CO', 'BR', 'CV', 'SN', 'MR', 'DZ', 'LY', 'EG',
+    ];
+    let round = createRound('medium', 'EG');
+    round = {
+      ...round,
+      won: true,
+      winningPath: path,
+      guesses: path.slice(1, -1).map((id, idx) => ({
+        id,
+        classification: 'alternative',
+        viaHint: false,
+        penalty: 0,
+        step: idx + 1,
+      })),
+    };
+
+    const pinArcs: Array<{ x: number; y: number; r: number }> = [];
+    const mockCtx = {
+      scale: vi.fn(),
+      createRadialGradient: () => ({ addColorStop: vi.fn() }),
+      fillRect: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      quadraticCurveTo: vi.fn(),
+      closePath: vi.fn(),
+      stroke: vi.fn(),
+      fill: vi.fn(),
+      setLineDash: vi.fn(),
+      strokeRect: vi.fn(),
+      arc: vi.fn((x: number, y: number, r: number) => {
+        if (Math.abs(r - 4.4) < 0.05) {
+          pinArcs.push({ x, y, r });
+        }
+      }),
+    };
+    const mockCanvas = {
+      width: 0,
+      height: 0,
+      getContext: () => mockCtx,
+      toDataURL: () => 'data:image/png;base64,ok',
+    };
+    vi.stubGlobal('document', {
+      createElement: () => mockCanvas,
+    });
+
+    const emptyWorld: WorldBundle = {
+      countries: { type: 'FeatureCollection', features: [] },
+      microstates: { type: 'FeatureCollection', features: [] },
+      disputedFills: { type: 'FeatureCollection', features: [] },
+      seaBridges: { type: 'FeatureCollection', features: [] },
+      bridgeAnchors: { type: 'FeatureCollection', features: [] },
+    };
+
+    const width = 308;
+    const height = 196;
+    const url = renderShareMapDataUrl({
+      world: emptyWorld,
+      round,
+      width,
+      height,
+      isDark: false,
+      dpr: 1,
+    });
+
+    expect(url).toBe('data:image/png;base64,ok');
+    expect(pinArcs).toHaveLength(2);
+    for (const pin of pinArcs) {
+      expect(pin.x).toBeGreaterThan(0);
+      expect(pin.x).toBeLessThan(width);
+      expect(pin.y).toBeGreaterThan(0);
+      expect(pin.y).toBeLessThan(height);
+    }
+  });
+
+  it('stitches and unwraps every piece of an antimeridian MultiLineString sea crossing in both directions', () => {
+    const entry = {
+      from: 'FJ',
+      to: 'WS',
+      lines: [
+        [[178.5, -16.5], [179.4, -15.9], [180.0, -15.5]],
+        [[-180.0, -15.5], [-176.0, -14.8], [-172.4, -13.9]],
+      ],
+    };
+
+    const forward = unwrapSeaCrossingPoints(entry, { id: 'FJ', x: 178.0 }, { id: 'WS', x: 187.6 });
+    expect(forward).not.toBeNull();
+    expect(forward!.length).toBe(5);
+    expect(forward![0][0]).toBeCloseTo(178.5, 5);
+    expect(forward![forward!.length - 1][0]).toBeCloseTo(187.6, 5);
+    for (let i = 1; i < forward!.length; i += 1) {
+      expect(Math.abs(forward![i][0] - forward![i - 1][0])).toBeLessThan(10);
+    }
+
+    const reversed = unwrapSeaCrossingPoints(entry, { id: 'WS', x: -172.4 }, { id: 'FJ', x: -182.0 });
+    expect(reversed).not.toBeNull();
+    expect(reversed!.length).toBe(5);
+    expect(reversed![0][0]).toBeCloseTo(-172.4, 5);
+    expect(reversed![reversed!.length - 1][0]).toBeCloseTo(-181.5, 5);
+    for (let i = 1; i < reversed!.length; i += 1) {
+      expect(Math.abs(reversed![i][0] - reversed![i - 1][0])).toBeLessThan(10);
+    }
   });
 });

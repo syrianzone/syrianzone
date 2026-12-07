@@ -83,6 +83,66 @@ function extractLines(geometry: GeoJSON.Geometry | null | undefined): number[][]
   return [];
 }
 
+export interface SeaBridgeGeomEntry {
+  from: string;
+  to: string;
+  lines: number[][][];
+}
+
+/**
+ * Stitch and unwrap every segment of a sea-bridge geometry (including
+ * antimeridian-split MultiLineStrings) in travel order from `from` to `to`,
+ * returning continuous `[unwrappedLon, mercatorY]` coordinates.
+ */
+export function unwrapSeaCrossingPoints(
+  entry: SeaBridgeGeomEntry,
+  from: { id: string; x: number },
+  to: { id: string; x: number },
+): Array<[number, number]> | null {
+  const validLines = entry.lines.filter((line) => line.length >= 2);
+  if (validLines.length === 0) return null;
+
+  const orientedLines =
+    entry.from === from.id
+      ? validLines
+      : [...validLines].reverse().map((line) => [...line].reverse());
+
+  const points: Array<[number, number]> = [];
+  let prevLon: number | null = null;
+  let prevLat: number | null = null;
+
+  for (const line of orientedLines) {
+    for (let j = 0; j < line.length; j += 1) {
+      const rawLon = line[j][0];
+      const rawLat = line[j][1];
+      const lon: number = prevLon === null ? wrapNear(rawLon, from.x) : wrapNear(rawLon, prevLon);
+      if (
+        prevLon !== null &&
+        prevLat !== null &&
+        Math.abs(lon - prevLon) < 1e-6 &&
+        Math.abs(rawLat - prevLat) < 1e-6
+      ) {
+        continue;
+      }
+      points.push([lon, mercatorY(rawLat)]);
+      prevLon = lon;
+      prevLat = rawLat;
+    }
+  }
+
+  if (points.length < 2) return null;
+
+  const midRef = (from.x + to.x) / 2;
+  const crossingMid = (points[0][0] + points[points.length - 1][0]) / 2;
+  const shift = Math.round((midRef - crossingMid) / 360) * 360;
+  if (shift !== 0) {
+    for (const pt of points) {
+      pt[0] += shift;
+    }
+  }
+  return points;
+}
+
 interface ShareMapPalette {
   oceanInner: string;
   oceanOuter: string;
@@ -214,7 +274,7 @@ export function renderShareMapDataUrl({
 
   if (pathAnchors.length === 0) return null;
 
-  const seaBridgeGeoms = new Map<string, { from: string; to: string; lines: number[][][] }>();
+  const seaBridgeGeoms = new Map<string, SeaBridgeGeomEntry>();
   for (const feat of world.seaBridges.features) {
     const props = feat.properties as { from?: string; to?: string } | null;
     if (!props?.from || !props?.to) continue;
@@ -244,18 +304,13 @@ export function renderShareMapDataUrl({
     const to = pathAnchors[i + 1];
     const entry = seaBridgeGeoms.get(edgeKey(from.id, to.id));
     if (!entry) continue;
-    const midRef = (from.x + to.x) / 2;
-    for (const line of entry.lines) {
-      if (line.length < 2) continue;
-      let pLon = wrapNear(line[0][0], midRef);
-      for (let j = 0; j < line.length; j += 1) {
-        if (j > 0) pLon = wrapNear(line[j][0], pLon);
-        const py = mercatorY(line[j][1]);
-        if (pLon < aMinX) aMinX = pLon;
-        if (pLon > aMaxX) aMaxX = pLon;
-        if (py < aMinY) aMinY = py;
-        if (py > aMaxY) aMaxY = py;
-      }
+    const unwrapped = unwrapSeaCrossingPoints(entry, from, to);
+    if (!unwrapped) continue;
+    for (const [pLon, py] of unwrapped) {
+      if (pLon < aMinX) aMinX = pLon;
+      if (pLon > aMaxX) aMaxX = pLon;
+      if (py < aMinY) aMinY = py;
+      if (py > aMaxY) aMaxY = py;
     }
   }
   const centerLon = (aMinX + aMaxX) / 2;
@@ -326,7 +381,7 @@ export function renderShareMapDataUrl({
   const rawSpanY = Math.max(14, bMaxY - bMinY);
   const padX = rawSpanX > 180 ? Math.min(rawSpanX * 0.08, 16) : rawSpanX * 0.22;
   const padY = rawSpanY * 0.22;
-  const fitSpanX = Math.min(350, rawSpanX + padX * 2);
+  const fitSpanX = rawSpanX + padX * 2;
   const fitSpanY = rawSpanY + padY * 2;
 
   const scale = Math.min(width / fitSpanX, height / fitSpanY);
@@ -382,7 +437,10 @@ export function renderShareMapDataUrl({
       const outer = poly[0];
       if (outer.maxY < viewMinY - 2 || outer.minY > viewMaxY + 2) continue;
 
-      for (const shift of [-360, 0, 360]) {
+      const minShiftK = Math.floor((viewMinX - 2 - outer.maxX) / 360);
+      const maxShiftK = Math.ceil((viewMaxX + 2 - outer.minX) / 360);
+      for (let k = minShiftK; k <= maxShiftK; k += 1) {
+        const shift = k * 360;
         if (outer.maxX + shift < viewMinX - 2 || outer.minX + shift > viewMaxX + 2) continue;
 
         const extentW = (outer.maxX - outer.minX) * scale;
@@ -544,23 +602,11 @@ export function renderShareMapDataUrl({
     if (isSea) {
       const k = edgeKey(from.id, to.id);
       const entry = seaBridgeGeoms.get(k);
-      const primaryLine = entry?.lines.find((line) => line.length >= 2);
-      const orientedLine =
-        primaryLine && entry
-          ? entry.from === from.id
-            ? primaryLine
-            : [...primaryLine].reverse()
-          : null;
+      const unwrapped = entry ? unwrapSeaCrossingPoints(entry, from, to) : null;
 
       let bridgePts: Array<[number, number]> | null = null;
-      if (orientedLine && orientedLine.length >= 2) {
-        const midRef = (from.x + to.x) / 2;
-        let pLon = wrapNear(orientedLine[0][0], midRef);
-        bridgePts = [[projectX(pLon), projectY(mercatorY(orientedLine[0][1]))]];
-        for (let j = 1; j < orientedLine.length; j += 1) {
-          pLon = wrapNear(orientedLine[j][0], pLon);
-          bridgePts.push([projectX(pLon), projectY(mercatorY(orientedLine[j][1]))]);
-        }
+      if (unwrapped && unwrapped.length >= 2) {
+        bridgePts = unwrapped.map(([lon, my]) => [projectX(lon), projectY(my)]);
 
         // Connect each country anchor to its coast end of the sea bridge.
         drawLandConnector(x1, y1, bridgePts[0][0], bridgePts[0][1]);

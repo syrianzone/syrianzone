@@ -826,6 +826,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/dashboard` | `dashboard` | DashboardController@index | `auth:web,sanctum` |
 | GET | `/dev/impersonate/{role}` | `dev.impersonate` | DevController@impersonate |  |
 | GET | `/games/2048` |  | closure |  |
+| GET | `/games/jisr` |  | closure |  |
 | GET | `/games/solitare` |  | closure |  |
 | GET | `/games/tarneeb` |  | closure |  |
 | GET | `/games/trix` |  | closure |  |

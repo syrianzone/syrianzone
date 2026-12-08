@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خريطة اتصالات سوريا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a planning office's field report — sober, exact, sourced.
+   IDEA: an engineer's network status board pinned over a survey map.
+   PICTURE: the 14 governorates shaded by reported service state, with cables and routes drawn on top.
+   COLOUR and TYPE: stone ground, black ink, brick severity ramp; IBM Plex Sans Arabic.
+   LAYOUT: finding as title, key figures, then map + side panel, then routes table, timeline, sources. */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141210,#ece8e2);--mute:light-dark(#5f5a53,#a39d94);--rule:light-dark(#cfc9bf,#3a3530);--brick:#c8371e;
+--s1:light-dark(#f3d9cf,#5a3a30);--s2:light-dark(#e6a08a,#8c4a35);--s3:light-dark(#c8371e,#c8371e);--s4:light-dark(#6e1a0c,#f08a6e);--s0:light-dark(#d3cec6,#3a3631);--t1:light-dark(#2f5d8a,#5b8cc0);--t2:light-dark(#93b3cf,#3d5f80);--t3:light-dark(#e3ebf2,#26313b);--hub:#2e8b57;--sea:light-dark(#d6dde0,#1d2428);--line:light-dark(#141210,#ece8e2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1340px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,46px);line-height:1.15;margin:0 0 10px;text-wrap:balance;font-weight:700}
+h2{font-size:24px;margin:0 0 14px}
+.lede{max-width:70ch;color:var(--mute);margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:22px}
+.kpi{background:var(--panel);padding:14px 16px}
+.kpi b{display:block;font-size:clamp(24px,3vw,32px);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mute)}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:20px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.mapbox{background:var(--panel);border:1px solid var(--rule);padding:10px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.ctrl button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:3px}
+.ctrl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctrl button:focus-visible,.gov:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+svg#map{width:100%;height:auto;display:block;touch-action:manipulation}
+.gov{stroke:var(--panel);stroke-width:1.2;cursor:pointer;transition:opacity .2s}
+.gov:hover{opacity:.82}.seg{cursor:pointer}.seg:hover path:last-child{stroke-width:5.5}.seg:focus-visible{outline:none}.seg:focus-visible path:last-child{stroke:var(--brick)}.gov.sel{stroke:var(--ink);stroke-width:2.6}
+.gl{font-size:15px;font-weight:700}.sm{font-size:12.5px}#map{--z:1}#map path:not(.gov){vector-effect:non-scaling-stroke}#map .city{r:calc(3.4px / var(--z))}#map .twd{r:calc(2.2px / var(--z))}#map .twx{r:calc(3.4px / var(--z))}#map .xp{r:calc(6px / var(--z));stroke-width:calc(3px / var(--z))}.tw{font-size:calc(11px / var(--z));stroke-width:calc(2.5px / var(--z))}.ct{font-size:calc(13px / var(--z));font-weight:700;stroke-width:calc(3px / var(--z))}.gl{font-size:calc(15px / var(--z))!important}.sm{font-size:calc(12.5px / var(--z))}#zoom button{min-height:36px;font-size:13px}.lbl{fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px;pointer-events:none;font-weight:500}
+.city{fill:var(--ink)}
+.route{fill:none;stroke-width:2.6;stroke-linecap:round}
+.mode{display:flex;gap:0;margin-bottom:10px;border:1px solid var(--ink);border-radius:4px;overflow:hidden;width:max-content;max-width:100%}.mode button{font:inherit;font-size:14px;min-height:42px;padding:6px 14px;border:0;background:var(--panel);color:var(--ink);cursor:pointer}.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}body[data-mode=ed] #layers{display:none}body[data-view=main] .ed-only,body[data-view=main] .mode,body[data-view=main] .edonly{display:none!important}body[data-view=ed] .tel-only,body[data-view=ed] .mode,body[data-view=ed] .kpi-tel{display:none!important}.edonly{display:none}body[data-mode=ed] .edonly{display:block}.verdict{display:inline-block;font-size:12.5px;padding:2px 8px;border-radius:12px;white-space:nowrap;color:#fff}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 22px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
+.lg h4{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--ink);display:flex;justify-content:space-between;gap:8px}
+.lg h4 small{font-weight:400;color:var(--mute)}
+.lg.off{opacity:.45}
+.lg ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.lg li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:13.5px;line-height:1.35}
+.lg li b{font-weight:500;color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
+.lg li span small{display:block;color:var(--mute);font-size:12px}
+.sw{width:40px;height:16px;display:block}
+.side{background:var(--panel);border:1px solid var(--rule);padding:18px;align-self:start}
+@media(min-width:901px){.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.side h3{margin:0;font-size:26px}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:20px;margin:6px 0 10px;color:#fff}
+.side dl{margin:0}.side dt{font-weight:700;font-size:14px;margin-top:12px}.side dd{margin:2px 0 0;font-size:15px}
+.side ul{margin:4px 0 0;padding-inline-start:18px;font-size:15px}
+.src{font-size:13px;color:var(--mute)}
+.src a{color:inherit}
+table{width:100%;border-collapse:collapse;background:var(--panel);font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--rule);text-align:start;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n{text-align:left;direction:ltr;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tl{list-style:none;margin:0;padding:0;border-inline-start:2px solid var(--ink)}
+.tl li{position:relative;padding:0 18px 16px}
+.tl li::before{content:"";position:absolute;inset-inline-start:-7px;top:8px;width:12px;height:12px;background:var(--brick);border-radius:50%}
+.tl time{font-weight:700;display:block;font-size:14px}
+.note{font-size:13px;color:var(--mute);max-width:80ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}.gl{font-size:calc(27px / var(--z))!important}.sm{display:none}.tw{font-size:calc(22px / var(--z))}.ct{font-size:calc(24px / var(--z))}#map:not([data-zoomed]) .tw{display:none}.city{r:5px}}
+@media(prefers-reduced-motion:reduce){.gov{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+<h1>الاتصالات في سوريا نهاية 2026: شبكة تتعافى في المركز وتتعثر في الشرق والجنوب</h1>
+<p class="lede">خريطة تفاعلية تجمع ما نشرته مصادر عربية وإنجليزية وتركية عن التغطية الخلوية والإنترنت والكابلات في المحافظات الأربع عشرة. اضغط على أي محافظة لرؤية التفاصيل والمصادر.</p>
+<div class="kpis">
+<div class="kpi"><b>21.2 مليون</b><span>اتصال خلوي نشط أواخر 2026 (79.5% من السكان) — GSMA عبر DataReportal</span></div>
+<div class="kpi"><b>35.8%</b><span>نسبة مستخدمي الإنترنت نهاية 2026 (9.54 مليون)</span></div>
+<div class="kpi"><b>24.7 / 3.35</b><span>ميغابت/ث: متوسط تنزيل الموبايل / الثابت نهاية 2025 (Ookla)</span></div>
+<div class="kpi"><b>25%</b><span>من أبراج الاتصالات فقط مربوطة بالألياف الضوئية، بحسب الوزير (تموز 2026)</span></div>
+<div class="kpi"><b>~3 سنوات</b><span>المدة التي قدّرها وزير الاتصالات للوصول إلى تغطية كاملة (أيلول 2026)</span></div>
+</div>
+</header>
+
+<section class="band">
+<div class="main">
+<div class="mapbox">
+<div class="mode" role="group" aria-label="نوع العرض"><button type="button" id="m-tel" aria-pressed="true">حالة الاتصالات</button><button type="button" id="m-ed" aria-pressed="false">ملاءمة مراكز التعليم</button></div>
+<p class="note edonly" style="margin:0 0 8px">عرض مبني على «استراتيجية نظم المعلومات الجغرافية لمستثمري تكنولوجيا التعليم»: الطلب، والواقع التشغيلي، والطريق إلى النمو. اضغط على محافظة أو على مركز مرشّح.</p>
+<div class="ctrl" id="layers" role="group" aria-label="طبقات الخريطة">
+<button id="b-status" aria-pressed="true">حالة الخدمة</button>
+<button id="b-bb" aria-pressed="true">العمود الفقري (الفايبر)</button>
+<button id="b-itu" aria-pressed="false">بيانات الاتحاد الدولي (ITU)</button>
+<button id="b-sl" aria-pressed="true">سيلك لينك (مخطط)</button>
+<button id="b-routes" aria-pressed="true">الكابلات الدولية</button>
+<button id="b-star" aria-pressed="true">ستارلينك</button>
+<button id="b-alt" aria-pressed="false">الشبكات البديلة</button>
+<button id="b-towns" aria-pressed="true">المدن والبلدات</button>
+<button id="b-labels" aria-pressed="false">أسماء المحافظات</button>
+</div>
+<div class="ctrl" role="group" aria-label="تكبير منطقة" id="zoom"></div>
+<svg id="map" viewBox="0 0 800 640" role="img" aria-label="خريطة محافظات سوريا حسب حالة خدمة الاتصالات"></svg>
+<div class="legend" id="legend"></div>
+<p class="note" style="margin:8px 0 0">التصنيف تقدير تحريري مبني على التقارير المنشورة (شكاوى، انقطاعات، غياب مشغلين)، وليس قياسًا ميدانيًا للتغطية. لا توجد خرائط تغطية رسمية منشورة لكل محافظة.</p>
+</div>
+<aside class="side" id="side" aria-live="polite"></aside>
+</div>
+</section>
+
+<section class="band ed-only">
+<h2>معلومات البنية التحتية بصيغتها الدقيقة</h2>
+<p class="note">كل معلومة عن الاتصالات وردت في عروض «نون» ووثيقة استراتيجية GIS، بعد مراجعتها مقابل مصادر منشورة وتصحيح ما لم يكن دقيقًا. حُذفت المعلومات التي لم نجد ما يثبتها.</p>
+<div class="scroll"><table class="stack" id="check"><thead><tr><th>البند</th><th>الصيغة الدقيقة</th><th>الحالة</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="band tel-only">
+<h2>شبكة الألياف الضوئية الأساسية</h2>
+<p class="note">أوثق مصدر عام هو طبقة شبكات النقل في خرائط الاتحاد الدولي للاتصالات (BBmaps)، وقد استخرجنا منها مقاطع سوريا مباشرة: 10 مقاطع داخل البلاد وعلى حدودها، 7 منها «في الخدمة» (درعا–دمشق–حمص–حلب، ومن حلب إلى معبري باب السلامة وباب الهوى، ووصلتان من درعا إلى الأردن) و3 «مخطط» (حلب–اللاذقية–طرطوس–حمص). هذه البيانات قديمة وناقصة: أرسلتها السورية للاتصالات نحو 2013، ولا تشمل الشرق إطلاقًا، وتصنّف حمص–طرطوس «مخططًا» مع أنه كان عاملًا منذ 2012. لذلك تجمع الخريطة ثلاثة مستويات: مقطع مؤكد بالاتحاد الدولي أو بتقارير أعطال وإصلاحات، ومقطع مفترض على الطرق الرئيسية بين المدن والبلدات، وطبقة ITU الخام يمكن تشغيلها للمقارنة. لم نعثر على وثيقة منشورة من السورية للاتصالات تبيّن مسارات شبكتها. أما سيلك لينك فقد أعلنت الوزارة عقده فقط: دمشق وحلب ومركز تبديل في تدمر والمنطقتان الشرقية والجنوبية ومحطة إنزال طرطوس، ونقاط ربط مع الأردن ولبنان وتركيا والعراق، بطول نحو 4,500 كم وحلقات حضرية في المدن الكبرى؛ والممرات المرسومة بينها تخطيطية. اضغط على أي خط في الخريطة لعرض تفاصيله.</p>
+<div class="scroll"><table class="stack" id="segs"><thead><tr><th>المقطع</th><th>الحالة</th><th>ITU (نحو 2013)</th><th>ما نعرفه</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="band tel-only">
+<h2>ستارلينك في سوريا</h2>
+<p class="note">لا توجد خدمة ستارلينك رسمية في سوريا حتى الآن. الأجهزة موجودة وتُستخدم على نطاق ملحوظ باشتراكات مسجلة في دول أخرى عبر وسطاء، والحيازة دون ترخيص مخالفة منذ شباط 2025، بينما تفاوض الهيئة الناظمة SpaceX على تشغيل رسمي. على الخريطة: نقاط الاستخدام الموثّق (حلب، درعا، دير الزور). في المنطقة: رخّصت العراق والإمارات والكويت لستارلينك خلال 2026.</p>
+<div class="scroll"><table class="stack" id="stl"><thead><tr><th>التاريخ</th><th>ما حدث</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="band tel-only">
+<h2>مسارات الإنترنت الدولية</h2>
+<div class="scroll"><table class="stack" id="routes"><thead><tr><th>المسار</th><th>النوع</th><th>السعة</th><th>الحالة</th></tr></thead><tbody></tbody></table></div>
+<p class="note">تتعارض المصادر حول المسار التركي: تقول الشركة السورية للاتصالات (حزيران 2026) إنه أُعيد تأهيله لسعة حتى 1 تيرابت/ث، بينما يصفه تقرير لتلفزيون سوريا (أيلول 2026) بأنه قيد التجهيز بسعة أولية 200 غيغابت/ث قابلة للرفع إلى 800.</p>
+</section>
+
+<section class="band cols tel-only">
+<div>
+<h2>المشغلون والسوق</h2>
+<div class="scroll"><table class="stack" id="ops"><thead><tr><th>المشغل</th><th>الوضع نهاية 2026</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div>
+<h2>محطات 2025–2026</h2>
+<ol class="tl" id="tl"></ol>
+</div>
+</section>
+
+<section class="band tel-only">
+<h2>من الأرشيف الرسمي السوري</h2>
+<p class="note">بنود من منشورات وزارة الاتصالات ووزارات أخرى كما أعادتها أداة البحث «جرد». بنود كانون الأول 2024 مؤرخة من نص المنشورات الأصلية؛ بقية البنود بلا تاريخ دقيق، ولا روابط لأي منها. الأرشيف لا يحدد أي مناطق أفضل تغطية من غيرها، ولا يذكر شيئًا عن «إنترنت فايبر تركي»، رغم أن الشركة السورية للاتصالات أعلنت في حزيران 2026 أن جزءًا من الحركة الدولية يمر عبر مسار بري تركي.</p>
+<div class="scroll"><table class="stack" id="arch"><thead><tr><th>التاريخ</th><th>البند</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="band">
+<h2>المصادر</h2>
+<p class="note">بُحث بالعربية والإنجليزية والتركية. الأرقام كما وردت في المصدر، والتاريخ هو تاريخ النشر.</p>
+<ol class="src" id="srcs"></ol>
+</section>
+
+<script>
+{
+const GOV=[{"en":"UNDOF","ar":"قوة الأمم المتحدة لمراقبة فض الاشتباك","iso":"SY-X01~","rings":[[[35.758,32.744],[35.834,32.828],[35.85,32.896],[35.888,32.945],[35.859,32.99],[35.849,33.099],[35.811,33.112],[35.83,33.19],[35.808,33.202],[35.804,33.248],[35.769,33.273],[35.802,33.312],[35.764,33.334],[35.81,33.36],[35.821,33.407],[35.87,33.431],[35.873,33.416],[35.83,33.365],[35.846,33.313],[35.826,33.28],[35.854,33.273],[35.885,33.179],[35.911,33.166],[35.911,33.135],[35.892,33.124],[35.903,33.11],[35.868,33.107],[35.865,33.082],[35.877,32.993],[35.924,32.968],[35.861,32.88],[35.843,32.822],[35.758,32.744]]]},{"en":"Homs (Hims)","ar":"محافظة حمص","iso":"SY-HI","rings":[[[36.391,34.622],[36.309,34.688],[36.262,34.627],[36.112,34.63],[36.118,34.667],[36.187,34.769],[36.273,34.843],[36.287,34.894],[36.313,34.901],[36.309,34.875],[36.34,34.85],[36.368,34.87],[36.419,34.852],[36.495,34.953],[36.52,34.95],[36.515,34.926],[36.56,34.902],[36.874,34.978],[36.917,34.958],[36.973,34.861],[37.107,34.928],[37.145,34.914],[37.188,34.945],[37.254,34.91],[37.292,34.964],[37.33,34.965],[37.346,34.985],[37.456,34.987],[37.497,34.963],[37.505,35.047],[37.575,35.085],[37.744,35.118],[37.819,35.087],[37.852,35.012],[37.999,34.901],[38.057,35.007],[38.243,35.096],[38.242,35.155],[38.3,35.254],[38.302,35.382],[38.684,35.372],[39.242,35.249],[39.374,35.149],[39.441,35.029],[39.445,34.936],[40.173,34.072],[38.316,33.131],[37.908,33.405],[37.648,33.528],[37.58,33.604],[37.547,33.675],[37.321,33.846],[37.256,33.942],[37.185,33.953],[37.069,34.01],[36.87,34.228],[36.79,34.202],[36.664,34.219],[36.604,34.2],[36.563,34.263],[36.582,34.3],[36.519,34.354],[36.525,34.423],[36.45,34.465],[36.433,34.494],[36.335,34.493],[36.32,34.514],[36.384,34.554],[36.389,34.596],[36.436,34.598],[36.44,34.629],[36.391,34.622]]]},{"en":"Tartus","ar":"محافظة طرطوس","iso":"SY-TA","rings":[[[36.061,34.628],[35.97,34.65],[35.867,34.924],[35.901,35.022],[35.888,35.109],[35.962,35.198],[35.931,35.261],[36.026,35.22],[36.201,35.24],[36.253,35.223],[36.265,35.071],[36.233,35.025],[36.137,35.002],[36.144,34.975],[36.26,34.966],[36.313,34.901],[36.28,34.888],[36.273,34.843],[36.187,34.769],[36.118,34.667],[36.112,34.63],[36.061,34.628]]]},{"en":"Rif Dimashq","ar":"محافظة ريف دمشق","iso":"SY-RD","rings":[[[36.445,34.046],[36.475,34.054],[36.488,34.089],[36.604,34.2],[36.664,34.219],[36.79,34.202],[36.87,34.228],[37.069,34.01],[37.185,33.953],[37.256,33.942],[37.321,33.846],[37.547,33.675],[37.58,33.604],[37.648,33.528],[37.908,33.405],[38.316,33.131],[37.495,32.69],[37.284,32.863],[37.257,32.946],[37.183,32.95],[37.133,32.975],[37.078,33.047],[36.961,33.078],[36.9,33.174],[36.826,33.224],[36.571,33.194],[36.518,33.288],[36.424,33.248],[36.382,33.198],[36.28,33.24],[36.235,33.291],[36.213,33.226],[36.006,33.178],[35.962,33.205],[35.961,33.25],[35.907,33.257],[35.887,33.243],[35.895,33.299],[35.843,33.323],[35.83,33.351],[35.87,33.431],[35.919,33.462],[35.933,33.528],[36.035,33.568],[36.03,33.598],[35.922,33.64],[35.956,33.718],[36.05,33.816],[36.138,33.851],[36.166,33.83],[36.232,33.853],[36.358,33.824],[36.368,33.858],[36.311,33.872],[36.267,33.91],[36.391,34.045],[36.445,34.046]]]},{"en":"Hasaka (Al Haksa)","ar":"محافظة الحسكة","iso":"SY-HA","rings":[[[42.211,37.325],[42.223,37.288],[42.292,37.285],[42.347,37.24],[42.335,37.171],[42.377,37.062],[41.817,36.6],[41.385,36.516],[41.277,36.355],[41.237,36.06],[41.355,35.826],[41.364,35.655],[41.308,35.552],[41.196,35.565],[40.999,35.569],[40.775,35.626],[39.901,36.324],[39.783,36.501],[39.628,36.56],[39.538,36.557],[39.474,36.619],[39.442,36.692],[39.765,36.742],[39.98,36.807],[40.19,36.884],[40.414,37.004],[40.526,37.026],[40.709,37.1],[40.896,37.123],[41.201,37.065],[41.48,37.076],[42.009,37.176],[42.211,37.325]]]},{"en":"Ar Raqqah","ar":"محافظة الرقة","iso":"SY-RA","rings":[[[39.186,36.66],[39.442,36.692],[39.474,36.619],[39.538,36.557],[39.623,36.561],[39.72,36.529],[39.783,36.501],[39.805,36.464],[39.641,35.864],[39.631,35.792],[39.675,35.771],[39.242,35.249],[38.684,35.372],[38.302,35.382],[38.023,35.626],[38.052,35.769],[38.18,35.963],[38.085,36.054],[38.06,36.134],[38.131,36.235],[38.222,36.269],[38.425,36.292],[38.572,36.366],[38.631,36.429],[38.665,36.53],[38.67,36.629],[38.65,36.641],[38.592,36.612],[38.572,36.655],[38.641,36.675],[38.635,36.744],[38.725,36.694],[39.032,36.701],[39.186,36.66]]]},{"en":"Aleppo","ar":"محافظة حلب","iso":"SY-HL","rings":[[[38.224,36.908],[38.529,36.834],[38.635,36.744],[38.648,36.699],[38.636,36.672],[38.573,36.661],[38.585,36.616],[38.654,36.642],[38.671,36.625],[38.65,36.466],[38.584,36.375],[38.425,36.292],[38.153,36.246],[38.062,36.141],[38.085,36.054],[38.18,35.963],[38.052,35.769],[38.021,35.633],[38.235,35.436],[37.809,35.435],[37.679,35.456],[37.576,35.511],[37.346,35.504],[37.129,35.592],[37.092,35.629],[37.056,35.714],[37.096,35.742],[37.098,35.768],[37.001,35.822],[36.889,35.969],[36.881,36.031],[36.773,36.077],[36.726,36.126],[36.843,36.234],[36.769,36.33],[36.649,36.306],[36.578,36.333],[36.593,36.373],[36.553,36.408],[36.531,36.479],[36.565,36.532],[36.569,36.62],[36.64,36.828],[36.965,36.754],[37.018,36.707],[37.015,36.642],[37.053,36.62],[37.104,36.651],[37.242,36.659],[37.446,36.634],[37.654,36.732],[37.82,36.761],[38.123,36.885],[38.224,36.908]]]},{"en":"Idlib","ar":"محافظة إدلب","iso":"SY-ID","rings":[[[36.593,36.218],[36.67,36.237],[36.649,36.306],[36.769,36.33],[36.843,36.234],[36.726,36.126],[36.773,36.077],[36.881,36.031],[36.889,35.969],[36.993,35.831],[37.101,35.764],[37.056,35.714],[37.092,35.629],[37.129,35.592],[37.216,35.551],[37.15,35.472],[37.104,35.45],[37.077,35.401],[37.093,35.383],[37.138,35.404],[37.141,35.346],[37.083,35.319],[37.025,35.317],[37.002,35.363],[37.015,35.4],[36.998,35.426],[36.941,35.366],[36.904,35.358],[36.829,35.417],[36.648,35.392],[36.537,35.408],[36.487,35.446],[36.426,35.437],[36.393,35.5],[36.412,35.711],[36.348,35.719],[36.326,35.747],[36.266,35.744],[36.255,35.756],[36.288,35.778],[36.279,35.796],[36.151,35.795],[36.175,35.923],[36.197,35.952],[36.269,35.959],[36.278,35.994],[36.297,36.001],[36.358,35.994],[36.359,36.167],[36.376,36.205],[36.361,36.218],[36.445,36.2],[36.499,36.228],[36.593,36.218]]]},{"en":"Lattakia","ar":"محافظة اللاذقية","iso":"SY-LA","rings":[[[36.138,35.82],[36.155,35.822],[36.162,35.79],[36.288,35.786],[36.239,35.744],[36.231,35.704],[36.199,35.673],[36.224,35.602],[36.201,35.425],[36.253,35.223],[36.201,35.24],[36.026,35.22],[35.931,35.261],[35.915,35.288],[35.929,35.321],[35.919,35.418],[35.818,35.509],[35.771,35.504],[35.778,35.541],[35.737,35.562],[35.743,35.582],[35.723,35.576],[35.778,35.613],[35.771,35.668],[35.8,35.681],[35.84,35.747],[35.836,35.79],[35.799,35.85],[35.871,35.852],[35.911,35.918],[35.98,35.927],[36.004,35.869],[36.051,35.865],[36.138,35.82]]]},{"en":"As Suwayda'","ar":"محافظة السويداء","iso":"SY-SU","rings":[[[37.495,32.69],[36.819,32.317],[36.69,32.32],[36.654,32.343],[36.517,32.357],[36.527,32.479],[36.495,32.52],[36.507,32.551],[36.458,32.576],[36.401,32.579],[36.4,32.627],[36.451,32.667],[36.356,32.707],[36.364,32.829],[36.336,32.899],[36.343,32.947],[36.419,32.997],[36.544,33.002],[36.536,33.027],[36.53,33.058],[36.488,33.061],[36.471,33.149],[36.488,33.175],[36.824,33.225],[36.9,33.174],[36.961,33.078],[37.078,33.047],[37.133,32.975],[37.183,32.95],[37.257,32.946],[37.284,32.863],[37.495,32.69]]]},{"en":"Dar`a","ar":"محافظة درعا","iso":"SY-DR","rings":[[[35.927,32.692],[35.77,32.748],[35.942,32.913],[35.934,32.958],[35.987,32.951],[35.947,33.025],[35.98,33.126],[35.953,33.156],[35.962,33.205],[36.025,33.178],[36.147,33.204],[36.213,33.226],[36.235,33.291],[36.28,33.24],[36.382,33.198],[36.424,33.248],[36.511,33.295],[36.566,33.226],[36.571,33.194],[36.505,33.186],[36.474,33.14],[36.488,33.061],[36.531,33.057],[36.545,33.004],[36.419,32.997],[36.343,32.947],[36.336,32.899],[36.364,32.829],[36.356,32.707],[36.451,32.667],[36.4,32.627],[36.401,32.579],[36.458,32.576],[36.507,32.551],[36.495,32.52],[36.527,32.479],[36.517,32.357],[36.373,32.386],[36.177,32.527],[36.066,32.517],[36.006,32.608],[36.004,32.655],[35.955,32.657],[35.944,32.691],[35.927,32.692]]]},{"en":"Dayr Az Zawr","ar":"محافظة دير الزور","iso":"SY-DY","rings":[[[41.308,35.552],[41.261,35.494],[41.192,35.182],[41.204,34.793],[40.988,34.429],[40.936,34.386],[40.69,34.331],[40.173,34.072],[39.436,34.952],[39.441,35.029],[39.374,35.149],[39.242,35.249],[39.675,35.771],[39.631,35.792],[39.641,35.864],[39.805,36.464],[39.901,36.324],[40.775,35.626],[40.999,35.569],[41.308,35.552]]]},{"en":"Quneitra","ar":"محافظة القنيطرة","iso":"SY-QU","rings":[[[35.847,32.836],[35.924,32.968],[35.877,32.993],[35.865,33.082],[35.868,33.107],[35.903,33.11],[35.892,33.124],[35.911,33.135],[35.911,33.166],[35.885,33.179],[35.851,33.276],[35.819,33.284],[35.84,33.295],[35.843,33.323],[35.895,33.299],[35.879,33.264],[35.89,33.241],[35.898,33.252],[35.963,33.248],[35.953,33.156],[35.98,33.126],[35.947,33.025],[35.987,32.951],[35.934,32.958],[35.942,32.913],[35.847,32.836]]]},{"en":"Hamah","ar":"محافظة حماة","iso":"SY-HM","rings":[[[37.216,35.551],[37.353,35.502],[37.576,35.511],[37.679,35.456],[37.809,35.435],[38.235,35.436],[38.286,35.401],[38.303,35.365],[38.3,35.254],[38.242,35.155],[38.24,35.091],[38.057,35.007],[38.021,34.921],[37.989,34.898],[37.852,35.012],[37.819,35.087],[37.741,35.119],[37.575,35.085],[37.511,35.052],[37.497,34.963],[37.456,34.987],[37.346,34.985],[37.33,34.965],[37.292,34.964],[37.254,34.91],[37.188,34.945],[37.145,34.914],[37.107,34.928],[36.973,34.861],[36.917,34.958],[36.884,34.977],[36.649,34.913],[36.555,34.902],[36.515,34.932],[36.52,34.95],[36.491,34.95],[36.428,34.854],[36.368,34.87],[36.34,34.85],[36.26,34.966],[36.144,34.975],[36.137,35.002],[36.233,35.025],[36.265,35.071],[36.25,35.262],[36.201,35.425],[36.224,35.602],[36.2,35.677],[36.231,35.704],[36.239,35.744],[36.326,35.747],[36.348,35.719],[36.412,35.711],[36.393,35.5],[36.426,35.437],[36.487,35.446],[36.537,35.408],[36.699,35.39],[36.829,35.417],[36.904,35.358],[36.941,35.366],[36.998,35.426],[37.014,35.408],[37.01,35.323],[37.083,35.319],[37.142,35.349],[37.136,35.406],[37.078,35.39],[37.099,35.442],[37.15,35.472],[37.216,35.551]]]},{"en":"Damascus","ar":"محافظة دمشق","iso":"SY-DI","rings":[[[36.307,33.564],[36.351,33.544],[36.343,33.492],[36.317,33.461],[36.237,33.489],[36.214,33.476],[36.23,33.505],[36.191,33.513],[36.183,33.531],[36.307,33.564]]]}];
+const S={
+ s1:{t:'جيدة نسبيًا مع أعطال',c:'var(--s1)',k:'#c08a75'},
+ s2:{t:'متذبذبة',c:'var(--s2)',k:'#b5684f'},
+ s3:{t:'ضعيفة / انقطاعات متكررة',c:'var(--s3)',k:'#c8371e'},
+ s4:{t:'حرجة / مشغلون وطنيون غائبون',c:'var(--s4)',k:'#6e1a0c'},
+ s0:{t:'بيانات محدودة',c:'var(--s0)',k:'#8a847b'}};
+const SRC=[
+ ['DataReportal — Digital 2027: Syria','https://datareportal.com/reports/digital-2027-syria'],
+ ['DataReportal — Digital 2026: Syria (Ookla)','https://datareportal.com/reports/digital-2026-syria'],
+ ['Enab Baladi — Haykal: Full Telecom Coverage Needs Three Years (أيلول 2026)','https://english.enabbaladi.net/archives/2026/09/haykal-full-telecom-coverage-in-syria-needs-three-years/'],
+ ['Developing Telecoms — MTN formalises its exit; Zain to take over (تشرين الثاني 2026)','https://developingtelecoms.com/telecom-business/telecom-regulation/21139-mtn-formalises-its-exit-from-syria-zain-to-take-over-soon.html'],
+ ['Oxford Business Group — Syria 2026 ICT','https://oxfordbusinessgroup.com/reports/syria/2026-report/ict/wired-for-recovery-sector-positioned-for-growth-driven-by-reconstruction-investment-and-expanding-private-participation-overview/'],
+ ['Zawya — stc awarded $800m Silklink project','https://www.zawya.com/projects/utilities/saudi-telecom-company-awarded-800mln-telecom-infrastructure-project-in-syria-hebz4gz4'],
+ ['المدن — مسار رديف عبر الأردن لتعزيز الإنترنت (حزيران 2026)','https://www.almodon.com/economy/2026/06/16/%D8%A7%D9%84%D8%B3%D9%88%D8%B1%D9%8A%D8%A9-%D9%84%D9%84%D8%A7%D8%AA%D8%B5%D8%A7%D9%84%D8%A7%D8%AA-%D9%85%D8%B3%D8%A7%D8%B1-%D8%B1%D8%AF%D9%8A%D9%81-%D8%B9%D8%A8%D8%B1-%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86-%D9%84%D8%AA%D8%B9%D8%B2%D9%8A%D8%B2-%D8%A7%D9%84%D8%A5%D9%86%D8%AA%D8%B1%D9%86%D8%AA'],
+ ['تلفزيون سوريا — تخريب كبل طرطوس البحري: ماذا كشفت الأزمة؟','https://www.syria.tv/%D8%AA%D8%AE%D8%B1%D9%8A%D8%A8-%D9%83%D8%A8%D9%84-%D8%B7%D8%B1%D8%B7%D9%88%D8%B3-%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D9%8A-%D9%85%D8%A7%D8%B0%D8%A7-%D9%83%D8%B4%D9%81%D8%AA-%D8%A7%D9%84%D8%A3%D8%B2%D9%85%D8%A9-%D8%B9%D9%86-%D8%B4%D8%A8%D9%83%D8%A9-%D8%A7%D9%84%D8%A5%D9%86%D8%AA%D8%B1%D9%86%D8%AA-%D8%A7%D9%84%D8%B3%D9%88%D8%B1%D9%8A%D8%A9%D8%9F'],
+ ['Aydınlık — Ugarit-2 kablosu (Ekim 2026)','https://www.aydinlik.com.tr/haber/sami-gkry-uzerinden-batiya-baglama-cabasi-586981'],
+ ['Rûdaw Türkçe — Bakan Heykel ile röportaj: Haseke (Nisan 2026)','https://www.rudaw.net/turkish/middleeast/syria/290420261'],
+ ['Deir Ezzor 24 — Decline in communications services in Raqqa (شباط 2026)','https://deirezzor24.net/en/decline-in-communications-services-in-raqqa-and-demands-to-improve-infrastructure/'],
+ ['Deir Ezzor 24 — Frequent communications outages in Deir ez-Zor','https://deirezzor24.net/en/frequent-communications-outages-in-deir-ezzor-force-residents-to-use-other-operators/'],
+ ['عنب بلدي — الرقة.. عودة سيريتل لا تنهي أزمة الاتصالات (تموز 2026)','https://www.enabbaladi.net/?p=822971'],
+ ['عنب بلدي — ما تفاصيل عودة شبكة سيريتل إلى إدلب (كانون الثاني 2025)','https://www.enabbaladi.net/733691/'],
+ ['عنب بلدي — سكان ريف حلب مشتتون بين 4G وأيلوكس والتركية (2024)','https://english.enabbaladi.net/archives/2024/10/residents-of-aleppo-countryside-torn-between-4g-e-lux-and-turkish-networks/'],
+ ['عنب بلدي — انقطاع الإنترنت في درعا يدفع إلى ستارلينك (تشرين الثاني 2025)','https://www.enabbaladi.net/782791/'],
+ ['تلفزيون سوريا — تخريب الكبل الضوئي يقطع التواصل بين درعا والسويداء ودمشق (تشرين الأول 2025)','https://www.syria.tv/%D8%AA%D8%AE%D8%B1%D9%8A%D8%A8-%D8%A7%D9%84%D9%83%D8%A8%D9%84-%D8%A7%D9%84%D8%B6%D9%88%D8%A6%D9%8A-%D9%8A%D9%82%D8%B7%D8%B9-%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84-%D8%A8%D9%8A%D9%86-%D8%AF%D8%B1%D8%B9%D8%A7-%D9%88%D8%A7%D9%84%D8%B3%D9%88%D9%8A%D8%AF%D8%A7%D8%A1-%D9%88%D8%AF%D9%85%D8%B4%D9%82'],
+ ['سانا — وسم الشركة السورية للاتصالات (انقطاعات وإصلاحات 2026)','https://sana.sy/tag/%D8%A7%D9%84%D8%B4%D8%B1%D9%83%D8%A9-%D8%A7%D9%84%D8%B3%D9%88%D8%B1%D9%8A%D8%A9-%D9%84%D9%84%D8%A7%D8%AA%D8%B5%D8%A7%D9%84%D8%A7%D8%AA/'],
+ ['تلفزيون سوريا — وسم الاتصالات في سوريا','https://www.syria.tv/tag/%D8%A7%D9%84%D8%A7%D8%AA%D8%B5%D8%A7%D9%84%D8%A7%D8%AA-%D9%81%D9%8A-%D8%B3%D9%88%D8%B1%D9%8A%D8%A7'],
+ ['SANA (Kurdî) — Starlink Syria talks (آب 2026)','https://sana.sy/ku/locals/2317614/'],
+ ['Yeni Şafak / AA — Turkcell activates roaming in Syria (كانون الأول 2025)','https://en.yenisafak.com/world/turkcell-activates-mobile-roaming-in-syria-a-key-connectivity-move-3712235'],
+ ['Ekonomim — TÜRKSAT Suriye uydu tabanlı internet','https://www.ekonomim.com/ekonomi/turksattan-suriyeye-destek-uydu-tabanli-internet-ve-e-devlet-hizmeti-basladi-haberi-829716'],
+ ['الجزيرة نت — كيف تعيد وزارة الاتصالات السورية بناء القطاع؟ (أيار 2025)','https://www.aljazeera.net/ebusiness/2025/5/12/%d9%85%d9%86-%d8%a7%d9%84%d8%a8%d9%8a%d8%b1%d9%88%d9%82%d8%b1%d8%a7%d8%b7%d9%8a%d8%a9-%d8%a5%d9%84%d9%89-%d8%a7%d9%84%d8%aa%d8%ad%d9%88%d9%84-%d8%a7%d9%84%d8%b1%d9%82%d9%85%d9%8a-%d9%83%d9%8a%d9%81'],
+ ['Noon Post — Hasakah and Qamishli (شباط 2026)','https://www.noonpost.com/en/363126/'],
+ ['Wikipedia — Wafa Telecom','https://en.wikipedia.org/wiki/Wafa_Telecom'],
+ ['Natural Earth — حدود المحافظات (admin-1)','https://www.naturalearthdata.com/'],
+ ['Noon Post — Silk Link وEbla وMedusa: سوريا ممرًا للبيانات (2026)','https://www.noonpost.com/en/386223/'],
+ ['Oxford Business Group — مقابلة الوزير هيكل: العمود الفقري وسيلك لينك','https://oxfordbusinessgroup.com/articles-interviews/abdul-salam-haykal-minister-of-communications-and-information-technology-fibre-backbone-and-market-reopening-drive-syrias-digital-growth-economic-viewpoint'],
+ ['Enab Baladi — إطلاق مشروع SilkLink (أيار 2025)','https://english.enabbaladi.net/archives/2025/05/syrian-ministry-of-communications-launches-silklink-project-to-develop-internet/'],
+ ['ITU — خرائط شبكات النقل التفاعلية (بيانات السورية للاتصالات منذ 2013)','https://www.itu.int/itu-d/tnd-map-public/'],
+ ['الأرشيف الرسمي السوري عبر أداة «جرد» — منشورات وزارة الاتصالات ووزارات أخرى (نصوص مرفقة من المستخدم، بلا روابط)',''],
+ ['ITU BBmaps — طبقة شبكات النقل trx_geocatalogue (استعلام WFS لنطاق سوريا، 29 تشرين الثاني 2026)','https://bbmaps.itu.int/geonetwork/srv/api/records/f9af598b-da16-4a7a-a757-6cffc02e9565'],
+ ['Syria Untold / Doug Madory — Keeping Syria connected during war (كانون الأول 2025)','https://syriauntold.com/2025/12/27/keeping-syria-connected-during-war/'],
+ ['CircleID — War-torn Aleppo gets new fiber link (تشرين الأول 2016)','https://circleid.com/posts/20161012_war_torn_syrian_city_aleppo_gets_new_fiber_link'],
+ ['SANA — إصلاح كبل دير الزور – معدان عتيق (تشرين الثاني 2025)','https://sana.sy/en/syria/2275895/'],
+ ['World Bank — Appraisal of a Telecommunication Project, Syria (1975)','https://documents1.worldbank.org/curated/en/139621468341930097/pdf/multi-page.pdf'],
+ ['CNBC عربية — وزير الاتصالات: 5 مليارات دولار استثمارات مطلوبة لتطوير القطاع (تموز 2026)','https://www.cnbcarabia.com/159416/2026/07/11/'],
+ ['SANA — Syria joins Digital Cooperation Organization (5 أيلول 2026)','https://sana.sy/en/syria/2340604/'],
+ ['سانا — مسودة «الكود السوري للاتصالات» للمباني (آب 2026)','https://sana.sy/locals/2557226/'],
+ ['عنب بلدي — مشروع «برق نت» للألياف إلى المنازل (حزيران 2025)','https://www.enabbaladi.net/759348/'],
+ ['SubTel Forum / DCD — Medusa Subsea Cable to Land in Syria (تشرين الأول 2025)','https://subtelforum.com/medusa-subsea-cable-to-land-in-syria/'],
+ ['سانا — مدير الهيئة الناظمة خالد الحمصي: خدمة ستارلينك في سوريا قريبًا (28 آب 2026)','https://sana.sy/video/2564607/'],
+ ['عنب بلدي — قيود محتملة تثير تساؤلات حول مستقبل ستارلينك في سوريا (تموز 2026)','https://www.enabbaladi.net/817895/'],
+ ['EUAA COI Syria Country Focus (تموز 2025) — تقديرات IOM لسكان المحافظات، آذار 2025','https://www.euaa.europa.eu/coi/syria/2025/country-focus/58-security-situation-and-conflict-impact-civilians-governorate/581-aleppo-governorate'],
+ ['OCHA — Syria HNRP 2026: قطاع التعليم','https://humanitarianaction.info/plan/1518/document/syria-humanitarian-needs-and-response-plan-2026/article/33-education-6'],
+ ['Intelligent CIO — Syria launches telecoms recovery drive (تشرين الأول 2026)','https://www.intelligentcio.com/me/2026/10/28/syria-launches-telecoms-recovery-drive-to-restore-connectivity-and-attract-foreign-technology-investment/'],
+ ['Arab News — Deir Ezzor to regain landline services after 14-year interruption','https://www.arabnews.pk/middle-east/deir-ezzor-to-regain-landline-services-after-14-year-interruption-3007854'],
+ ['Saudipedia — Riyadh Province (المساحة)','https://saudipedia.com/en/riyadh-province'],
+ ['عنب بلدي — «الاتصالات» تحذر من ستارلينك وتقترح حلولًا بديلة (2 شباط 2025)','https://www.enabbaladi.net/737077/'],
+ ['تلفزيون سوريا — سوريا تحظر حيازة «ستارلينك» والدرون دون ترخيص مسبق (9 آذار 2025)','https://www.syria.tv/%D8%B3%D9%88%D8%B1%D9%8A%D8%A7-%D8%AA%D8%AD%D8%B8%D8%B1-%D8%AD%D9%8A%D8%A7%D8%B2%D8%A9-%D8%B3%D8%AA%D8%A7%D8%B1%D9%84%D9%8A%D9%86%D9%83-%D9%88%D8%B7%D8%A7%D8%A6%D8%B1%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D8%B1%D9%88%D9%86-%D9%85%D9%86-%D8%AF%D9%88%D9%86-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D9%85%D8%B3%D8%A8%D9%82'],
+ ['عنب بلدي — حملة أمنية تصادر أجهزة ستارلينك في دير الزور (15 كانون الثاني 2026)','https://www.enabbaladi.net/791825/'],
+ ['Enab Baladi — Despite its ban, satellite internet spreads in Aleppo (شباط 2025)','https://english.enabbaladi.net/archives/2025/02/despite-its-ban-satellite-internet-spreads-in-aleppo/'],
+ ['تلفزيون سوريا — الهيئة الناظمة: اتفاق مرتقب لتشغيل «ستارلينك» في سوريا (28 آب 2026)','https://www.syria.tv/%D8%A7%D9%84%D9%87%D9%8A%D8%A6%D8%A9-%D8%A7%D9%84%D9%86%D8%A7%D8%B8%D9%85%D8%A9-%D9%84%D9%84%D8%A7%D8%AA%D8%B5%D8%A7%D9%84%D8%A7%D8%AA-%D8%A7%D8%AA%D9%81%D8%A7%D9%82-%D9%85%D8%B1%D8%AA%D9%82%D8%A8-%D9%84%D8%AA%D8%B4%D8%BA%D9%8A%D9%84-%D8%B3%D8%AA%D8%A7%D8%B1%D9%84%D9%8A%D9%86%D9%83-%D9%81%D9%8A-%D8%B3%D9%88%D8%B1%D9%8A%D8%A7'],
+ ['RV Mobile Internet — Starlink restricts Roam Unlimited to 30 days abroad (2026)','https://www.rvmobileinternet.com/starlink-restricts-international-roaming-rules-roam-unlimited-now-limited-to-30-days-abroad/'],
+ ['intellinews — Iraq grants Starlink licence (تموز 2026)','https://www.intellinews.com/iraq-grants-starlink-licence-as-washington-summit-yields-60bn-in-us-deals-455371/'],
+ ['WAM — TDRA grants Starlink licence in UAE (28 آب 2026)','https://www.wam.ae/en/article/c1ympym-tdra-grants-starlink-license-provide-satellite']];
+const ARCH=[
+ ['8 كانون الأول 2024','وزارة الاتصالات تدعو العاملين في كل فروعها بالمحافظات للعودة خلال يومين لاستئناف الخدمات، وتطلب الحد من استخدام آليات الخدمة إلا للضرورة.'],
+ ['11 كانون الأول 2024','بدء عودة عمل الهواتف غير المسجلة على الشبكة السورية دون الحاجة للجمركة (منشور محافظة حلب).'],
+ ['12 كانون الأول 2024','الوزير حسين المصري: إلغاء جمركة الأجهزة الخلوية للأفراد من ذلك اليوم حتى 1 حزيران 2025، وتفعيل كل الأجهزة المتوقفة تدريجيًا خلال 10 ساعات كحد أقصى، وعروض على شبكتي سيريتل وMTN.'],
+ ['15 كانون الأول 2024','رفع الحجب الذي فرضه النظام السابق عن المواقع الداعمة للثورة، مع النظر تباعًا في بقية المواقع المحجوبة.'],
+ ['2026 (دون تاريخ دقيق)','معرض «سيريا هايتك»: الوزارة تضع تحديث البنية التحتية الرقمية وتحسين جودة الإنترنت في رأس أولوياتها، وتبحث استثمار مشاريع البنية الجارية في حلول رقمية للسوق السورية.'],
+ ['2026','المشاركة في معرض LEAP 2026 بالرياض لجذب مستثمرين وشراكات؛ والأرشيف يصف مشروع «سيلك لينك» بأنه قيد التنفيذ.'],
+ ['2026','انطلاق أعمال شركة «علم» السعودية في سوريا لدعم التحول الرقمي والخدمات الحكومية.'],
+ ['غير محدد','توقيع اتفاقية مع منظمة التعاون الرقمي (DCO) لتبادل الخبرات في التحول الرقمي والبنية التحتية.'],
+ ['غير محدد','مباحثات سورية يابانية حول تطوير البنية التحتية للاتصالات، واستعداد ياباني للمساهمة عبر شركات متخصصة.'],
+ ['غير محدد','إطلاق مشروع «مجتمع ذكاء» لتنظيم المبادرات والجمعيات التقنية في المحافظات.'],
+ ['غير محدد','الربط الكهربائي مع تركيا: خط 400 ك.ف يُدخل نحو 500 ميغاواط إلى حلب وريفها، وترتفع صادرات تركيا الكهربائية إلى 800–900 ميغاواط؛ وهذا يمسّ الاتصالات لأن انقطاع الكهرباء يُضعف عمل الأبراج.']];
+const D={
+ 'SY-DI':{s:'s1',ar:'دمشق',ops:'سيريتل، MTN (تنتقل إلى زين)، السورية للاتصالات (ثابت)',f:['من أولويات تغطية 4G؛ ومع حلب وحمص تولّد أكثر من 65% من حركة إنترنت الموبايل.','أول مكالمة VoLTE في سوريا أُجريت في دمشق عبر منصة MTN التجريبية (نيسان 2026).','حزيران 2026: خروج آلاف الخطوط في باب شرقي وباب توما بسبب سرقة كابلات، وانقطاع عن آلاف المشتركين في الإخلاص ومحيط جامعة دمشق.'],alt:'—',src:[5,18,19]},
+ 'SY-RD':{s:'s2',ar:'ريف دمشق',ops:'سيريتل، MTN، السورية للاتصالات',f:['حزيران 2026: إعادة الخدمات إلى مناطق عدة بعد إصلاح الكبل الضوئي.','من المحافظات التي رصدت فيها عنب بلدي شكاوى من ضعف التغطية وبطء الإنترنت (أيلول 2026).'],alt:'—',src:[3,18]},
+ 'SY-HL':{s:'s2',ar:'حلب',ops:'سيريتل، MTN، تراسل؛ وفي الريف الشمالي شبكات تركية ومحلية',f:['مدينة حلب من أولويات تغطية 4G.','مطلع حزيران 2026 حُوّلت حركة الإنترنت لمشتركي تراسل وسيريتل في حلب عبر المسار التركي.','الريف الشمالي (اعزاز وغيرها) يعتمد منذ سنوات على مزوّدين أتراك وخطوط Turkcell وTürk Telekom وشبكتي 4G وأيلوكس؛ تفعيل الخط التركي يحتاج غالبًا بطاقة الحماية المؤقتة.','بحسب الأرشيف الرسمي: خط كهرباء 400 ك.ف من تركيا يُدخل نحو 500 ميغاواط إلى حلب وريفها، ما يخفف اعتماد الأبراج على المولدات.'],alt:'Turkcell، Türk Telekom، أيلوكس، شبكة 4G المحلية',src:[5,7,15,31]},
+ 'SY-ID':{s:'s2',ar:'إدلب',ops:'سيريتل (عائدة منذ 2025)، شبكات وخطوط تركية',f:['غابت شبكة سيريتل منذ 2015، وبدأت تركيب أبراج 4G في كانون الثاني 2025.','اعتمد السكان طوال سنوات على إنترنت مزوّدين من تركيا وخطوط تركية قرب الحدود.','قال صاحب شركة إنترنت للجزيرة (2025) إن خدمة الشمال أفضل بعشرات المرات بفضل المصادر التركية المباشرة والكابلات الضوئية.'],alt:'خطوط تركية، مزوّدو إنترنت محليون عبر تركيا',src:[14,23]},
+ 'SY-HI':{s:'s1',ar:'حمص',ops:'سيريتل، MTN، السورية للاتصالات',f:['من مدن أولوية 4G الثلاث.','31 أيار 2026: عودة الخدمات بعد إصلاح أضرار الكابلات الضوئية بين دمشق وحمص.'],alt:'—',src:[5,18]},
+ 'SY-HM':{s:'s0',ar:'حماة',ops:'سيريتل، MTN، السورية للاتصالات',f:['لم نعثر على تقارير محددة حديثة عن تغطية حماة في المصادر التي راجعناها.'],alt:'—',src:[]},
+ 'SY-LA':{s:'s2',ar:'اللاذقية',ops:'سيريتل، MTN، السورية للاتصالات',f:['من المحافظات التي رصدت فيها عنب بلدي شكاوى من تفاوت الجودة وانقطاع الإنترنت (أيلول 2026).'],alt:'—',src:[3]},
+ 'SY-TA':{s:'s2',ar:'طرطوس',ops:'سيريتل، MTN، السورية للاتصالات',f:['نقطة إنزال الكبلين البحريين: أوغاريت (إلى قبرص) وأليتار (إلى الإسكندرية)، ومستقبلًا أوغاريت 2.','15 حزيران 2026: عمل تخريبي على كبل طرطوس–الإسكندرية أثّر على جودة الإنترنت وطنيًا، وأُعيد تشغيله في 17 حزيران.','انقطاعات في بعض أحياء مدينة طرطوس وشكاوى من الإنترنت في بانياس (آب 2026).'],alt:'—',src:[7,8,9,18]},
+ 'SY-DR':{s:'s3',ar:'درعا',ops:'سيريتل، MTN، السورية للاتصالات',f:['انقطاعات الإنترنت دفعت سكانًا إلى ستارلينك عبر وسطاء (تشرين الثاني 2025).','تشرين الأول 2025: تخريب الكبل الضوئي قطع التواصل بين درعا والسويداء ودمشق.','مسار دولي رديف عبر الأردن إلى خليج العقبة قيد التشغيل (أُعلن حزيران 2026).'],alt:'ستارلينك (غير رسمي)',src:[16,17,7]},
+ 'SY-SU':{s:'s3',ar:'السويداء',ops:'سيريتل، MTN، السورية للاتصالات',f:['انقطاع متكرر للإنترنت عطّل الطلبة والتواصل (نيسان 2025).','تقرير لمنظمة سوريون من أجل الحقيقة والعدالة يتناول قطع الإنترنت خلال أحداث تموز 2025.','تشرين الأول 2025: انقطاع بسبب تخريب الكبل الضوئي الرابط مع درعا ودمشق.'],alt:'—',src:[17]},
+ 'SY-QU':{s:'s3',ar:'القنيطرة',ops:'سيريتل، MTN، السورية للاتصالات',f:['آب 2026: توقف خدمات الاتصالات والإنترنت بعد قطع الكابل الضوئي بين دمشق والقنيطرة، مع صيانة في قرية القصيبة.'],alt:'—',src:[19]},
+ 'SY-RA':{s:'s3',ar:'الرقة',ops:'سيريتل (عائدة، تغطية ضعيفة)، MTN جزئيًا',f:['تخريب أبراج MTN وسيريتل خلال فترة سيطرة قسد أوقف الخدمة أشهرًا؛ أعيدت جزئيًا على أبراج قديمة.','الإنترنت عبر خدمة «مترو» قادمة من العراق مرورًا بالقامشلي، بسرعات محدودة.','تموز 2026: توقف «آرسيل» في معظم المحافظة، وضعف سيريتل في أحياء مثل الأندلس.'],alt:'آرسيل (متوقفة في معظم المناطق)، إنترنت عبر العراق',src:[11,13]},
+ 'SY-DY':{s:'s3',ar:'دير الزور',ops:'سيريتل، MTN (انقطاعات كاملة متكررة)',f:['شهدت انقطاعًا كاملًا لسيريتل وMTN وإنترنت البريد، فلجأ سكان قرب الفرات إلى شرائح «آرسيل» من أبراج في مناطق قسد.','أعلنت الوزارة نتائج استجابة طارئة لدعم الشبكة في المنطقة الشرقية (أيار 2026).'],alt:'آرسيل، إنترنت فضائي',src:[12,18]},
+ 'SY-HA':{s:'s4',ar:'الحسكة',ops:'شبكات محلية؛ خطوط سيريتل مغلقة منذ سنوات',f:['قال الوزير (نيسان 2026) إن خطوط الدولة وسيريتل مغلقة في الحسكة منذ سنوات وإعادتها جارية تدريجيًا دون موعد محدد.','الإنترنت متاح في الشرق لكن المكالمات الصوتية لا؛ وأكد عدم إزالة الشبكة القائمة دون بديل مباشر.','شباط 2026: قطع الإنترنت الفضائي وشبكة Rcell المحلية في المحافظة خلال دخول القوات الحكومية.'],alt:'Rcell، إنترنت فضائي',src:[10,24]},
+ 'SY-X01~':{s:'s0',ar:'منطقة فض الاشتباك (UNDOF)',ops:'—',f:['منطقة فاصلة تشرف عليها الأمم المتحدة، لا تتوفر عنها بيانات اتصالات.'],alt:'—',src:[]}};
+const ROUTES=[
+ ['أوغاريت: طرطوس ← قبرص (1995، 239 كم)','بحري','نحو 1.2 تيرابت/ث','المسار الرئيسي حاليًا',[8]],
+ ['أليتار: طرطوس ← الإسكندرية (1997، 787 كم)','بحري','نحو 200 غيغابت/ث','تخريب 15 حزيران 2026، أعيد 17 حزيران',[8,18]],
+ ['المسار البري عبر تركيا','بري','200–800 غيغابت/ث أو حتى 1 تيرابت/ث (مصادر متعارضة)','عامل؛ حلب تمر عبره منذ حزيران 2026',[7,8]],
+ ['المسار الرديف عبر الأردن إلى العقبة','بري','غير معلنة','قيد التشغيل (أُعلن حزيران 2026)',[7]],
+ ['أوغاريت 2: طرطوس ← بنتاسخينوس (قبرص)، ~240 كم، 24 زوج ألياف','بحري','31 تيرابت/ث قابلة إلى 370','وُقّع 28 تموز 2026؛ الخدمة مطلع 2028',[9]],
+ ['سيلك لينك: شبكة ألياف وطنية 4,500 كم + مراكز بيانات ومحطات إنزال','عمود فقري','حتى 100 تيرابت/ث','stc ‏75% والصندوق السيادي 25%، ‏800 مليون دولار، مرحلتان خلال 18–24 شهرًا',[5,6]],
+ ['ميدوسا: إنزال في طرطوس (AFR-IX)','بحري','غير معلنة','اتفاق إنزال مع السورية للاتصالات في تشرين الأول 2025؛ ذكر الوزير ربط طرطوس بالبرتغال بحلول 2028',[41,37]],
+ ['البوابة الدولية','تجميع','ترقية إلى 5 تيرابت/ث','قيد التطوير',[8]]];
+const OPS=[
+ ['سيريتل','المشغل الأكبر؛ تحت إشراف الدولة. عادت إلى إدلب (2025) والرقة (2026)، ولم تعد بعد بالكامل إلى الحسكة.'],
+ ['MTN سوريا ← زين','زين فازت بالرخصة (تموز 2026، عرض 747 مليون دولار، 20+5 سنوات، استثمار مخطط يتجاوز 1.5 مليار). تسوية خروج MTN في تشرين الثاني 2026، والتشغيل التجاري لزين في الربع الأول 2027 دون تغيير الشرائح.'],
+ ['وفا تيليكوم','المشغل الثالث المرخص في 2022، أُغلق في كانون الأول 2024. السوق يبقى بمشغلين اثنين لخمس سنوات.'],
+ ['السورية للاتصالات','الهاتف الثابت والإنترنت الأرضي والبوابة الدولية؛ مشروع «برق نت» للألياف إلى المشتركين.'],
+ ['ستارلينك','لا خدمة رسمية: الحيازة دون ترخيص مخالفة منذ 2025، والمستخدمون يعتمدون على اشتراكات عبر وسطاء. الهيئة الناظمة أعلنت في آب 2026 مفاوضات «متقدمة جدًا» مع SpaceX. التفاصيل في قسم ستارلينك.'],
+ ['Türksat / Turkcell','Türksat توفر إنترنت فضائيًا (Ka-band) لمؤسسات عامة؛ Turkcell فعّلت التجوال الدولي في سوريا منذ 23 كانون الأول 2025.']];
+const TL=[
+ ['كانون الأول 2024','8: دعوة موظفي الاتصالات للعودة · 12: إلغاء جمركة الهواتف للأفراد حتى 1 حزيران 2025 وتفعيل الأجهزة المتوقفة خلال 10 ساعات · 15: رفع الحجب عن مواقع داعمة للثورة (الأرشيف الرسمي).'],
+ ['كانون الثاني 2025','سيريتل تبدأ تركيب أبراج 4G في إدلب بعد غياب عشر سنوات.'],
+ ['أيار 2025','أول تجارب 5G في سوريا (سيريتل وMTN)، وإطلاق مشروع سيلك لينك.'],
+ ['كانون الأول 2025','Turkcell تفعّل التجوال الدولي في سوريا.'],
+ ['شباط 2026','stc تفوز بمشروع سيلك لينك (800 مليون دولار).'],
+ ['آذار 2026','طرح رخصة مشغل جديد بديل لـ MTN في MWC برشلونة.'],
+ ['نيسان 2026','أول مكالمة VoLTE في دمشق.'],
+ ['حزيران 2026','تخريب كبل طرطوس–الإسكندرية ثم إصلاحه؛ إعلان مسار رديف عبر الأردن.'],
+ ['تموز 2026','منح زين رخصة المشغل الثاني؛ توقيع أوغاريت 2 في 28 تموز.'],
+ ['آب 2026','نشر مسودة «الكود السوري للاتصالات» للمباني للتشاور العام: الألياف أساس المباني الجديدة والجاهزية لـ 5G.'],
+ ['آب 2026','الهيئة الناظمة: المفاوضات مع SpaceX لتشغيل ستارلينك رسميًا «متقدمة جدًا»، والأمل باتفاق خلال أسابيع (28 آب).'],
+ ['أيلول 2026','انضمام سوريا رسميًا إلى منظمة التعاون الرقمي (5 أيلول) بعد اتفاقية تعاون في الرياض (1 أيلول).'],
+ ['أيلول 2026','الوزير: التغطية الكاملة تحتاج نحو ثلاث سنوات؛ مشروع أنظمة الهوائيات الموزعة (DAS) للتغطية الداخلية.'],
+ ['تشرين الثاني 2026','اكتمال التسوية القانونية مع MTN؛ زين تبدأ تجاريًا في الربع الأول 2027.']];
+const N={dam:[36.29,33.51],qut:[36.6,33.74],nbk:[36.73,34.02],hom:[36.72,34.73],rst:[36.73,34.92],ham:[36.75,35.13],maa:[36.67,35.65],srq:[36.8,35.86],alp:[37.16,36.2],idl:[36.63,35.93],ari:[36.61,35.81],jsr:[36.32,35.81],lat:[35.78,35.52],jab:[35.93,35.36],ban:[35.94,35.18],tar:[35.89,34.89],tlk:[36.26,34.67],raq:[39.01,35.95],tbq:[38.55,35.84],msk:[38.08,35.96],mdn:[39.65,35.74],dez:[40.14,35.33],myd:[40.45,35.02],buk:[40.92,34.45],shd:[40.73,36.05],has:[40.75,36.5],qam:[41.23,37.05],dar:[36.1,32.62],snm:[36.18,33.07],suw:[36.57,32.71],shb:[36.63,32.85],qun:[35.88,33.17],qat:[36.08,33.44],pal:[38.27,34.55],bab:[37.52,36.37],mnb:[37.95,36.53],nas:[36.21,32.52],mas:[36.06,33.64],bas:[37.08,36.63],bhw:[36.68,36.24],irq:[42.0,36.95]};
+const TOWNS=[['القطيفة','qut'],['النبك','nbk'],['الرستن','rst'],['معرة النعمان','maa'],['سراقب','srq'],['أريحا','ari'],['جسر الشغور','jsr'],['جبلة','jab'],['بانياس','ban'],['تلكلخ','tlk'],['الطبقة','tbq'],['مسكنة','msk'],['معدان','mdn'],['الميادين','myd'],['البوكمال','buk'],['الشدادي','shd'],['الصنمين','snm'],['شهبا','shb'],['قطنا','qat'],['تدمر','pal'],['الباب','bab'],['منبج','mnb'],['معبر باب السلامة','bas'],['معبر باب الهوى','bhw'],['معبر درعا–الرمثا','nas'],['معبر جديدة يابوس','mas']];
+const SEG=[
+ {id:'dam-hom',p:['dam','qut','nbk','hom'],ar:'دمشق – القطيفة – النبك – حمص',k:'c',itu:1,n:'محور الشبكة الرئيسي. مسجّل «في الخدمة» في بيانات الاتحاد الدولي للاتصالات، وكان جزءًا من مسار DWDM الوحيد (دمشق–حمص–طرطوس، 400 كم) الذي حمل كل إنترنت سوريا في تشرين الثاني 2012. أُعيدت الخدمة عليه بعد إصلاح أضرار في 31 أيار 2026.',src:[32,33,18]},
+ {id:'hom-tar',p:['hom','tlk','tar'],ar:'حمص – تلكلخ – طرطوس',k:'c',itu:2,n:'يربط محطة الإنزال البحري في طرطوس بالداخل. جزء من مسار DWDM دمشق–حمص–طرطوس العامل منذ 2012 على الأقل. بيانات الاتحاد الدولي تصنّفه «مخططًا»، وهي بيانات قديمة أرسلتها السورية للاتصالات نحو 2013.',src:[33,32]},
+ {id:'hom-alp',p:['hom','rst','ham','maa','srq','alp'],ar:'حمص – الرستن – حماة – معرة النعمان – سراقب – حلب',k:'c',itu:1,n:'مسجّل «في الخدمة» لدى الاتحاد الدولي. ضمّت سراقب منشأة اتصالات حيوية دُمّرت في آب 2013 فانقطع الشمال. وفي تشرين الأول 2016 أعلنت الوزارة إنجاز خط ألياف يربط حلب بالشبكة المركزية في دمشق.',src:[32,33,34]},
+ {id:'alp-lat',p:['alp','srq','ari','jsr','lat'],ar:'حلب – أريحا – جسر الشغور – اللاذقية',k:'c',itu:2,n:'في تشرين الأول 2016 حلّ كبل ألياف محل وصلة الميكروويف بين حلب واللاذقية. الاتحاد الدولي يصنّف الربط «مخططًا». المسار الدقيق غير منشور، والمرسوم هنا على الطريق M4.',src:[33,32]},
+ {id:'lat-tar',p:['lat','jab','ban','tar'],ar:'اللاذقية – جبلة – بانياس – طرطوس',k:'i',itu:2,n:'الاتحاد الدولي يصنّف الربط الساحلي «مخططًا». لم نجد تقريرًا يؤكد تشغيله؛ المسار مفترض على الطريق الساحلي.',src:[32]},
+ {id:'alp-idl',p:['srq','idl'],ar:'سراقب – إدلب',k:'i',n:'وصلة مفترضة. في 2013 وصل خط ألياف مستعجل حلب بشبكة Türk Telekom عبر إدلب وبقي حتى آذار 2015.',src:[33]},
+ {id:'alp-raq',p:['alp','msk','tbq','raq'],ar:'حلب – مسكنة – الطبقة – الرقة',k:'i',n:'مسار مفترض على محور الفرات. في الرقة يصل الإنترنت حاليًا عبر خدمة «مترو» من العراق.',src:[11]},
+ {id:'raq-mdn',p:['raq','mdn'],ar:'الرقة – معدان',k:'i',n:'مسار مفترض يصل الرقة بريف دير الزور الغربي.',src:[]},
+ {id:'mdn-dez',p:['mdn','dez'],ar:'معدان عتيق – دير الزور',k:'c',n:'تشرين الثاني 2025: بدأت السورية للاتصالات إصلاح كبل الألياف الذي يربط مدينة دير الزور بالريف الغربي حتى معدان عتيق قرب حدود الرقة، واستبدال الأجزاء التالفة وتدعيم نقاط الربط مع الشبكة الوطنية.',src:[35]},
+ {id:'dez-buk',p:['dez','myd','buk'],ar:'دير الزور – الميادين – البوكمال',k:'i',n:'مسار مفترض على الفرات نحو الحدود العراقية، حيث يضع مخطط سيلك لينك نقطة ربط مع العراق.',src:[5]},
+ {id:'dez-qam',p:['dez','shd','has','qam'],ar:'دير الزور – الشدادي – الحسكة – القامشلي',k:'i',n:'مسار مفترض. وثيقة البنك الدولي (1975) تذكر محور حمص–الرقة–دير الزور–الحسكة لشبكة الميكروويف. خطوط الدولة في الحسكة مغلقة منذ سنوات، وإعادتها جارية تدريجيًا (نيسان 2026).',src:[36,10]},
+ {id:'hom-dez',p:['hom','pal','dez'],ar:'حمص – تدمر – دير الزور',k:'i',n:'مسار صحراوي مفترض. تدمر مدرجة كمركز تبديل في سيلك لينك، ووثيقة البنك الدولي (1975) تذكر نظامًا محوريًا بين دمشق وحلب واللاذقية وتدمر.',src:[29,36]},
+ {id:'alp-mnb',p:['alp','bab','mnb'],ar:'حلب – الباب – منبج',k:'i',n:'مسار مفترض لا تتوفر عنه بيانات منشورة.',src:[]},
+ {id:'dam-dar',p:['dam','snm','dar'],ar:'دمشق – الصنمين – درعا',k:'c',itu:1,n:'مسجّل «في الخدمة» لدى الاتحاد الدولي. في تشرين الأول 2025 قطع تخريب الكبل الضوئي التواصل بين درعا والسويداء ودمشق.',src:[32,17]},
+ {id:'dam-suw',p:['dam','shb','suw'],ar:'دمشق – شهبا – السويداء',k:'c',n:'تضرر في حادثة تخريب تشرين الأول 2025.',src:[17]},
+ {id:'suw-dar',p:['suw','dar'],ar:'السويداء – درعا',k:'c',n:'جزء من الربط الجنوبي الذي انقطع في تشرين الأول 2025.',src:[17]},
+ {id:'dam-qun',p:['dam','qat','qun'],ar:'دمشق – قطنا – القنيطرة',k:'c',n:'آب 2026: توقف الاتصالات والإنترنت في القنيطرة بعد قطع هذا الكابل، مع صيانة في قرية القصيبة.',src:[19]},
+ {id:'x-bas',p:['alp','bas'],ar:'حلب – معبر باب السلامة (تركيا)',k:'x',itu:1,n:'مسجّل «في الخدمة» لدى الاتحاد الدولي ويتصل من الجانب التركي بغازي عنتاب. حُوّلت حركة حلب إلى المسار التركي في حزيران 2026.',src:[32,7]},
+ {id:'x-bhw',p:['alp','bhw'],ar:'حلب – معبر باب الهوى (تركيا)',k:'x',itu:1,n:'مسجّل «في الخدمة» لدى الاتحاد الدولي ويتصل من الجانب التركي بأنطاكيا. ربط مستعجل عبر إدلب إلى Türk Telekom عمل بين 2013 و2015.',src:[32,33]},
+ {id:'x-jor',p:['dar','nas'],ar:'درعا – معبر الرمثا (الأردن)',k:'x',itu:1,n:'مسجّل «في الخدمة» لدى الاتحاد الدولي. المسار الرديف عبر الأردن إلى العقبة أُعلن في حزيران 2026.',src:[32,7]},
+ {id:'x-irq',p:['irq','qam'],ar:'العراق – القامشلي',k:'x',n:'خدمة إنترنت «مترو» من العراق عبر القامشلي إلى الرقة؛ تشغيل محلي خارج الشبكة الوطنية.',src:[11]}];
+// ITU BBmaps raw segments (uid, status O/P, coords) — Syria + immediate cross-border
+const TWB=['mas','qut','rst','ari','ban','tlk','myd','snm','qat','bab','bhw','nas','mdn'];
+const ITU=[[6397,'O',[[36.105221,32.6245],[36.31345,33.519299]]],[6398,'O',[[36.31345,33.519299],[36.71817,34.733879]]],[6399,'O',[[36.71817,34.733879],[37.159279,36.215549]]],[6400,'O',[[37.159279,36.215549],[37.084119,36.62721]]],[6401,'O',[[37.159279,36.215549],[36.68203555,36.23541062]]],[6402,'P',[[37.159279,36.215549],[35.7924,35.52145]]],[6403,'P',[[35.7924,35.52145],[35.897831,34.891788]]],[6404,'P',[[35.897831,34.891788],[36.71817,34.733879]]],[6396,'O',[[36.20975361,32.52275194],[36.105221,32.6245]]],[6405,'O',[[36.105221,32.6245],[36.009908,32.568071]]],[22835,'O',[[37.084119,36.62721],[37.38958,37.068771]]],[22837,'O',[[36.14897755,36.21160097],[36.682035,36.235411]]]];
+const SL=[['tar','hom','dam'],['dam','dar','nas'],['dam','mas'],['hom','ham','alp','bas'],['dam','pal'],['hom','pal'],['pal','dez','buk']];
+const SLNODES=[['dam','دمشق'],['alp','حلب'],['pal','مركز تدمر'],['dez','المنطقة الشرقية'],['dar','المنطقة الجنوبية'],['tar','محطة الإنزال']];
+const XP=[['nas','الأردن'],['mas','لبنان'],['bas','تركيا'],['buk','العراق']];
+const POP={'SY-HL':[5184674,18917],'SY-ID':[2848168,5636],'SY-HM':[1718829,10204],'SY-LA':[1455135,2407],'SY-TA':[1216889,1878],'SY-HI':[1438401,50100],'SY-HA':[1329876,22370],'SY-RA':[843596,18289],'SY-DY':[1408656,26718],'SY-DI':[1881146,116],'SY-RD':[5120422,18154],'SY-DR':[1268536,3957],'SY-SU':[482982,6634],'SY-QU':[111706,307]};
+const TIER=iso=>{const p=POP[iso];if(!p)return 0;const d=p[0]/p[1];return d>=450?1:d>=150?2:3};
+const TI={1:['سوق الفئة 1: تجمعات حضرية ناضجة','طلب مرتفع وكثافة تسمح بتجميع المراكز بكفاءة','var(--t1)'],2:['سوق الفئة 2: عقد إقليمية متوسعة','كثافة ثابتة؛ مرشحة لمراكز توسع','var(--t2)'],3:['سوق الفئة 3: أسواق مجزأة','فرصة ناشئة تتطلب نماذج خارج الشبكة','var(--t3)']};
+const HUBS=[
+ {id:'srm',ar:'سرمدا / الدانا (إدلب الكبرى)',p:[36.74,36.19],n:'كثافة عالية للنازحين؛ شركات الإنترنت في الشمال الغربي تعتمد على مزوّدين أتراك. وصلة الألياف حلب–باب الهوى مسجّلة «في الخدمة» لدى الاتحاد الدولي.',src:[15,32]},
+ {id:'aza',ar:'اعزاز',p:[37.05,36.59],n:'قرب معبر باب السلامة حيث تسجّل بيانات الاتحاد الدولي وصلة ألياف «في الخدمة» إلى غازي عنتاب؛ شبكات تركية (Turkcell وTürk Telekom) وشبكة أيلوكس على أبراج Turkcell.',src:[32,15]},
+ {id:'bab',ar:'الباب',p:[37.52,36.37],n:'شركات خاصة توفر الإنترنت في ريف حلب الشمالي اعتمادًا على مزوّدين أتراك. لا تتوفر بيانات منشورة عن مسار الألياف داخل المدينة.',src:[15]},
+ {id:'eal',ar:'شرق حلب',p:[37.22,36.2],n:'على المحور المؤكد حمص–حلب؛ حُوّلت حركة إنترنت حلب عبر المسار التركي في حزيران 2026. انقطاع الكهرباء يبقى القيد الرئيسي.',src:[7,32]},
+ {id:'dpu',ar:'أطراف دمشق',p:[36.42,33.56],n:'على العمود الفقري المؤكد دمشق–حمص ودمشق–درعا؛ أول تجربة 5G كانت في دمشق. لكن سرقة الكابلات وانقطاعات حزيران 2026 طالت أحياء في المدينة.',src:[18,32]}];
+const SAT_OLD=[[36.1,32.62,'درعا','انقطاعات الإنترنت دفعت سكانًا إلى ستارلينك عبر وسطاء (2025).',[16,43]],[40.14,35.33,'دير الزور','شرائح آرسيل وإنترنت فضائي بديلًا عن الانقطاعات. الخدمة تتحسن منذ آب 2026 والهاتف الأرضي يعود بعد 14 عامًا.',[12,46,47]],[40.75,36.5,'الحسكة','شبكة Rcell المحلية وإنترنت فضائي؛ خطوط الدولة تعود تدريجيًا.',[10,24]]];
+const BOT=['SY-DR','SY-SU','SY-QU','SY-RA','SY-DY','SY-HA'];
+const CAP={'SY-DR':[36.1,32.62],'SY-SU':[36.57,32.71],'SY-QU':[35.88,33.17],'SY-RA':[39.01,35.95],'SY-DY':[40.14,35.33],'SY-HA':[40.75,36.5]};
+const CHECK=[
+ ['الاستثمار المطلوب','يحتاج قطاع الاتصالات إلى استثمارات تقدّر بنحو 5 مليارات دولار، بحسب وزير الاتصالات (تموز 2026). هذا تقدير احتياج، لا خطة إنفاق حكومية ملتزمة، ولا توزيع منشورًا له حسب المحافظات.','مصحَّح',[37]],
+ ['سيلك لينك','عمود فقري وطني من الألياف بطول نحو 4,500 كم ومسار عبور للبيانات بين أوروبا وآسيا، يتضمن محطات إنزال بحرية ونقاط ربط مع العراق والأردن ولبنان وتركيا؛ فهو مكمّل للكبلات البحرية لا بديل عنها. المسار الرسمي غير منشور.','مصحَّح',[5,28,29]],
+ ['برق نت','مشروع لإيصال الألياف الضوئية مباشرة إلى المنازل والمكاتب في كل مناطق سوريا، أُطلق كطلب معلومات في حزيران 2025 بنموذج شراكة بين القطاعين العام والخاص. هو شبكة وصول للمنازل، لا ممر بين مدن.','مصحَّح',[40]],
+ ['كود البناء والجيل الخامس','نُشرت في آب 2026 مسودة «الكود السوري للاتصالات» للتشاور العام: الألياف أساس المباني الجديدة، والمباني جاهزة لخدمات الجيل الخامس والتغطية الداخلية. المسودة غير ملزمة حتى صدورها.','مصحَّح',[39]],
+ ['كبل ميدوسا','وُقّع اتفاق إنزال الكبل في طرطوس في تشرين الأول 2025، وذكر الوزير في تموز 2026 كبلًا يربط طرطوس بالبرتغال بحلول 2028.','مصحَّح',[41,37]],
+ ['منظمة التعاون الرقمي','اتفاقية تعاون في الرياض في 1 أيلول 2026، ثم انضمام سوريا رسميًا في 5 أيلول 2026.','مصحَّح',[38]],
+ ['ستارلينك','لا خدمة رسمية حتى الآن؛ الأجهزة تعمل باشتراكات عبر وسطاء، والحيازة دون ترخيص مخالفة. الهيئة الناظمة أعلنت في 28 آب 2026 مفاوضات متقدمة مع SpaceX.','مصحَّح',[43,42,49]],
+ ['شمال حلب','شركات الإنترنت تعتمد على مزوّدين أتراك، وشبكة أيلوكس تعمل على أبراج Turkcell، وبيانات الاتحاد الدولي تسجّل وصلتي ألياف «في الخدمة» من حلب إلى باب السلامة وباب الهوى.','مؤكد',[15,32]],
+ ['إدلب الكبرى','الإنترنت يأتي من مزوّدين أتراك، ووصلة حلب–باب الهوى مسجّلة «في الخدمة» لدى الاتحاد الدولي.','مصحَّح',[15,32]],
+ ['الرقة ودير الزور','الخدمة ضعيفة لكنها ليست منعدمة: السكان يستخدمون آرسيل وإنترنت «مترو» من العراق وسيريتل العائدة وستارلينك عبر وسطاء، والخدمة تتحسن منذ آب 2026، والهاتف الأرضي يعود إلى دير الزور.','مصحَّح',[11,12,13,46,47,51]]];
+const STAR=[
+ {p:[37.16,36.2],ar:'حلب',n:'رغم الحظر انتشر الإنترنت الفضائي في حلب مطلع 2025، وكان المستخدمون يجلبون الأجهزة من محافظات أخرى بأسعار متفاوتة.',src:[52]},
+ {p:[36.1,32.62],ar:'درعا',n:'بعد تخريب الكبل الضوئي بين درعا ودمشق وتكرار الانقطاعات، لجأ سكان إلى ستارلينك وتشارك بعضهم اشتراكًا واحدًا (تشرين الثاني 2025).',src:[16]},
+ {p:[40.14,35.33],ar:'دير الزور',n:'كانون الثاني 2026: حملة تفتيش للهيئة الناظمة مع قوى الأمن الداخلي صادرت أجهزة ستارلينك من محال تقدم خدمة الإنترنت؛ وقال مسؤول محلي إن الأجهزة غير مرخصة في المناطق التي تصلها خدمات السورية للاتصالات.',src:[51]}];
+const STL=[
+ ['2 شباط 2025','الهيئة الناظمة: حيازة أجهزة ستارلينك أو توزيع الإنترنت الفضائي دون ترخيص يعرّض للمساءلة القانونية؛ ودعوة القطاع الخاص إلى تغطية المناطق النائية بشبكات لاسلكية على تردد 5 غيغاهرتز.',[49]],
+ ['شباط 2025','انتشار الأجهزة في حلب رغم الحظر، بأسعار متفاوتة بين البائعين.',[52]],
+ ['9 آذار 2025','إعلان حظر حيازة ستارلينك وطائرات الدرون دون ترخيص مسبق.',[50]],
+ ['تشرين الثاني 2025','انقطاعات درعا تدفع السكان إلى ستارلينك وتقاسم الاشتراكات.',[16]],
+ ['كانون الثاني 2026','مصادرة أجهزة ستارلينك من محال الإنترنت في دير الزور.',[51]],
+ ['تموز 2026','إشعارات للمستخدمين بتقييد باقات Roam Unlimited إلى 30 يومًا خارج بلد التسجيل اعتبارًا من 17 آب 2026؛ المستخدمون في سوريا يعتمدون على اشتراكات مسجلة في دول أخرى عبر وسطاء، وحصل بعضهم على موافقات خطية استثنائية من الهيئة.',[43,54]],
+ ['28 آب 2026','المدير العام للهيئة الناظمة خالد الحمصي: المفاوضات مع SpaceX «متقدمة جدًا» وتتركز على تفاصيل اقتصادية وفنية، والأمل باتفاق خلال أسابيع، على أن يبدأ التشغيل الرسمي بعده. وأضاف أن ستارلينك أعلى كلفة من الألياف الضوئية التي تبقى أكثر موثوقية.',[42,53]],
+ ['حتى 7 كانون الأول 2026','لم نعثر على إعلان رسمي عن توقيع الاتفاق أو بدء الخدمة الرسمية.',[]]];
+const SAT=STAR.map(t=>[t.p[0],t.p[1],t.ar,t.n,t.src]);
+const CITIES=[['دمشق',36.29,33.51],['حلب',37.16,36.2],['حمص',36.72,34.73],['حماة',36.75,35.13],['اللاذقية',35.78,35.52],['طرطوس',35.89,34.89],['إدلب',36.63,35.93],['الرقة',39.01,35.95],['دير الزور',40.14,35.33],['الحسكة',40.75,36.5],['القامشلي',41.23,37.05],['درعا',36.1,32.62],['السويداء',36.57,32.71],['اعزاز',37.05,36.59],['القنيطرة',35.88,33.17]];
+// projection
+const X0=34.6,X1=42.6,Y0=32.2,Y1=37.5,K=Math.cos(35*Math.PI/180);
+const sc=Math.min(800/((X1-X0)*K),640/(Y1-Y0));
+const P=(lo,la)=>[(800-((lo-X0)*K*sc))*0+((lo-X0)*K*sc),(Y1-la)*sc];
+const pt=(lo,la)=>P(lo,la).map(v=>v.toFixed(1)).join(',');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const svg=document.getElementById('map');
+let sel='SY-HA',selSeg=null,layers={status:true,bb:true,itu:false,sl:true,routes:true,star:true,towns:true,alt:false,labels:false};
+function centroid(g){let big=g.rings.reduce((a,r)=>r.length>a.length?r:a,[]);let sx=0,sy=0;big.forEach(([x,y])=>{sx+=x;sy+=y});return [sx/big.length,sy/big.length]}
+const LBLFIX={'SY-DR':[-0.12,-0.1],'SY-SU':[0.3,-0.05],'SY-QU':[-0.12,0.2],'SY-TA':[0.08,0],'SY-RD':[0.55,0.05],'SY-HM':[0.2,0]};
+function route(pts,col,dash,lab,lp){const d='M'+pts.map(p=>pt(...p)).join(' L');const [lx,ly]=P(...lp);return `<path class="route" d="${d}" stroke="${col}" ${dash?'stroke-dasharray="7 5"':''}/><text class="lbl sm" x="${lx.toFixed(0)}" y="${ly.toFixed(0)}" text-anchor="middle">${esc(lab)}</text>`}
+function draw(){
+ const SEA=[[34.4,37.6],[34.4,36.9],[35.6,36.75],[36.1,36.75],[36.15,36.6],[35.8,36.25],[35.92,35.92],[35.75,35.5],[35.9,35.0],[35.97,34.65],[35.84,34.44],[35.5,33.9],[35.2,33.27],[34.98,32.8],[34.75,32.1],[34.4,32.1]];
+ let h=`<path d="M${SEA.map(p=>pt(...p)).join('L')}Z" fill="var(--sea)"/><text class="lbl sm" x="${P(35.1,34.2)[0]}" y="${P(35.1,34.2)[1]}" text-anchor="middle" fill="var(--mute)">البحر المتوسط</text>`;
+ h+=GOV.map(g=>{const st=D[g.iso]||{s:'s0'};const fill=MODE==='ed'?(TIER(g.iso)?TI[TIER(g.iso)][2]:'var(--s0)'):layers.status?S[st.s].c:'var(--s0)';const d=g.rings.map(r=>'M'+r.map(p=>pt(...p)).join('L')+'Z').join('');return `<path class="gov${g.iso===sel?' sel':''}" data-iso="${esc(g.iso)}" tabindex="0" role="button" aria-label="${esc(st.ar||g.ar)}" d="${d}" fill="${fill}"/>`}).join('');
+ if(MODE==='ed'){h+=edOverlay();}
+ if(MODE!=='ed'&&layers.alt){
+  const A=[[37.0,36.4,'شبكات تركية'],[36.65,35.75,'خطوط تركية'],[39.6,35.7,'آرسيل'],[40.4,35.1,'آرسيل'],[41.1,36.7,'Rcell'],[36.3,32.8,'ستارلينك']];
+  h+=A.map(([lo,la,t])=>{const[x,y]=P(lo,la);return `<g><rect x="${(x-34).toFixed(0)}" y="${(y-11).toFixed(0)}" width="68" height="20" rx="10" fill="var(--panel)" stroke="var(--ink)"/><text x="${x.toFixed(0)}" y="${(y+4).toFixed(0)}" text-anchor="middle" font-size="11" fill="var(--ink)">${esc(t)}</text></g>`}).join('');
+ }
+ const line=ids=>'M'+ids.map(i=>pt(...N[i])).join(' L');
+ if(MODE!=='ed'&&layers.sl){
+  h+=SL.map(r=>`<path d="${line(r)}" fill="none" stroke="#c9952b" stroke-opacity=".45" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+ }
+ if(MODE!=='ed'&&layers.routes){
+  h+=route([[35.89,34.89],[34.75,34.75]],'var(--line)',false,'أوغاريت 1 و2 ← قبرص',[35.3,34.62]);
+  h+=route([[35.89,34.89],[35.5,34.3],[34.75,33.6]],'var(--line)',true,'أليتار ← الإسكندرية',[35.05,33.45]);
+  h+=route([[35.89,34.89],[35.3,35.3],[34.75,35.6]],'var(--line)',true,'ميدوسا',[35.2,35.62]);
+ }
+ if(MODE!=='ed'&&layers.bb){
+  h+=SEG.map(g=>{const col=g.k==='x'?'#2e6f8e':'var(--line)';const dash=g.k==='i'?'stroke-dasharray="2 5"':'';const w=g.k==='i'?2.6:3.2;
+   return `<g class="seg${selSeg===g.id?' on':''}" data-seg="${g.id}" tabindex="0" role="button" aria-label="${esc(g.ar)}"><path d="${line(g.p)}" fill="none" stroke="transparent" stroke-width="16"/><path d="${line(g.p)}" fill="none" stroke="var(--panel)" stroke-opacity=".75" stroke-width="${w+3}" stroke-linecap="round"/><path d="${line(g.p)}" fill="none" stroke="${col}" stroke-width="${selSeg===g.id?w+2.5:w}" ${dash} stroke-linecap="round" stroke-linejoin="round"/></g>`}).join('');
+ }
+ if(MODE!=='ed'&&layers.itu){
+  h+=ITU.map(([u,st,c])=>`<path d="M${c.map(p=>pt(...p)).join(' L')}" fill="none" stroke="#7b3fa0" stroke-width="${st==='O'?4:3}" ${st==='P'?'stroke-dasharray="9 5"':''} stroke-opacity=".85" stroke-linecap="round"><title>ITU uid ${u}: ${st==='O'?'في الخدمة نحو 2013 (Operational)':'مخطط نحو 2013 (Planned)'}</title></path>`).join('');
+ }
+ if(MODE!=='ed'&&layers.sl){
+  h+=SLNODES.map(([i,t])=>{const[x,y]=P(...N[i]);return `<rect x="${(x-6).toFixed(1)}" y="${(y-6).toFixed(1)}" width="12" height="12" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="#c9952b" stroke="var(--panel)" stroke-width="2"/>`+(i==='pal'&&!layers.towns?`<text class="lbl sm" x="${x.toFixed(0)}" y="${(y+22).toFixed(0)}" text-anchor="middle">${esc(t)}</text>`:'')}).join('');
+  h+=XP.map(([i,t])=>{const[x,y]=P(...N[i]);return `<circle class="xp" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="var(--panel)" stroke="#c9952b" stroke-width="3"/>`+(layers.towns?'':`<text class="lbl sm" x="${x.toFixed(0)}" x2="" y="${(y+(i==='bas'?-10:i==='mas'?4:20)).toFixed(0)}" dx="${i==='mas'?-22:0}" text-anchor="middle">${esc(t)}</text>`)}).join('');
+ }
+ if(MODE!=='ed'&&layers.routes){const [tx,ty]=P(35.89,34.89);h+=`<circle cx="${tx}" cy="${ty}" r="6" fill="var(--brick)" stroke="var(--panel)" stroke-width="2"/>`;}
+ if(layers.towns){
+  h+=TOWNS.map(([n,i])=>{const[x,y]=P(...N[i]);const xing=n.startsWith('معبر');return `<circle class="${xing?'twx':'twd'}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${xing?3.2:2}" fill="${xing?'#2e6f8e':'var(--ink)'}" stroke="var(--panel)" stroke-width="1"/><text class="lbl tw" x="${(x-4).toFixed(0)}" y="${(y+(TWB.includes(i)?13:-4)).toFixed(0)}" text-anchor="start">${esc(n)}</text>`}).join('');
+ }
+ h+=CITIES.map(([n,lo,la])=>{const[x,y]=P(lo,la);return `<circle class="city" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${layers.towns?3.4:2.5}"/>`+(layers.towns?`<text class="lbl ct" x="${(x-6).toFixed(0)}" y="${(y+(['اعزاز','إدلب'].includes(n)?15:-6)).toFixed(0)}" text-anchor="start">${esc(n)}</text>`:'')+(!layers.towns&&layers.labels&&['القامشلي','اعزاز','دمشق'].includes(n)?`<text class="lbl sm" x="${(x-5).toFixed(0)}" y="${(y-5).toFixed(0)}" text-anchor="start">${esc(n)}</text>`:'')}).join('');
+ if(MODE!=='ed'&&layers.star) h+=STAR.map((t,k)=>{const[x,y]=P(...t.p);return `<g class="star" data-star="${k}" tabindex="0" role="button" aria-label="ستارلينك: ${esc(t.ar)}">${icoSat(x-16,y+14)}</g>`}).join('');
+ if(MODE==='ed') h+=edMarkers();
+ if(layers.labels&&!layers.alt) h+=GOV.filter(g=>g.iso!=='SY-X01~'&&g.iso!=='SY-DI').map(g=>{let[c0,c1]=centroid(g);const f=LBLFIX[g.iso];if(f){c0+=f[0];c1+=f[1]}const[x,y]=P(c0,c1-0.12);return `<text class="lbl gl" x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="middle">${esc(D[g.iso].ar)}</text>`}).join('');
+ svg.innerHTML=h;
+ document.getElementById('legend').innerHTML=MODE==='ed'?legendEd():legend();
+}
+function ln(col,{w=3,dash='',halo=false,op=1}={}){return `<svg class="sw" viewBox="0 0 40 16" aria-hidden="true">${halo?`<path d="M4 8H36" stroke="var(--panel)" stroke-width="${w+3}" stroke-linecap="round"/>`:''}<path d="M4 8H36" stroke="${col}" stroke-width="${w}" stroke-opacity="${op}" stroke-linecap="round" ${dash?`stroke-dasharray="${dash}"`:''}/></svg>`}
+function mk(inner){return `<svg class="sw" viewBox="0 0 40 16" aria-hidden="true" style="background:var(--s1)">${inner}</svg>`}
+function legend(){
+ const cnt=k=>Object.entries(D).filter(([i,d])=>d.s===k&&i!=='SY-X01~').length;
+ const sc=k=>SEG.filter(g=>g.k===k).length;
+ const it=st=>ITU.filter(x=>x[1]===st).length;
+ const G=(title,on,rows,hint)=>`<div class="lg${on?'':' off'}"><h4>${esc(title)}<small>${on?esc(hint||''):'الطبقة مخفية'}</small></h4><ul>${rows.map(r=>`<li>${r[0]}<span>${esc(r[1])}${r[2]?`<small>${esc(r[2])}</small>`:''}</span><b>${r[3]??''}</b></li>`).join('')}</ul></div>`;
+ return [
+  G('حالة الخدمة في المحافظة',layers.status,[
+   [`<span class="sw" style="background:var(--s1)"></span>`,S.s1.t,'خدمة مستقرة غالبًا، أعطال متفرقة',cnt('s1')],
+   [`<span class="sw" style="background:var(--s2)"></span>`,S.s2.t,'انقطاعات وشكاوى متكررة',cnt('s2')],
+   [`<span class="sw" style="background:var(--s3)"></span>`,S.s3.t,'قطع كابلات أو أبراج معطلة لفترات',cnt('s3')],
+   [`<span class="sw" style="background:var(--s4)"></span>`,S.s4.t,'الشبكة الوطنية لا تقدم الخدمة الصوتية',cnt('s4')],
+   [`<span class="sw" style="background:var(--s0)"></span>`,S.s0.t,'لم نجد تقارير حديثة',cnt('s0')]],'عدد المحافظات'),
+  G('خطوط الفايبر الوطنية',layers.bb,[
+   [ln('var(--line)',{w:3.2,halo:true}),'مقطع مؤكد','مسجّل لدى ITU أو ورد عنه تقرير عطل/إصلاح',sc('c')],
+   [ln('var(--line)',{w:2.6,dash:'2 5',halo:true}),'مقطع مفترض','مرسوم على الطريق الرئيسي، دون بيانات منشورة',sc('i')],
+   [ln('#2e6f8e',{w:3.2,halo:true}),'ربط بري دولي قائم','إلى تركيا والأردن والعراق',sc('x')]],'عدد المقاطع'),
+  G('بيانات الاتحاد الدولي (ITU)',layers.itu,[
+   [ln('#7b3fa0',{w:4,op:.85}),'في الخدمة وقت التسجيل (Operational)','كان يعمل عندما سجّلت السورية للاتصالات بياناتها نحو 2013؛ 7 مقاطع تمسّ سوريا و2 داخل تركيا',it('O')],
+   [ln('#7b3fa0',{w:3,dash:'9 5',op:.85}),'مخطط وقت التسجيل (Planned)','لم يكن منفذًا نحو 2013؛ البيانات لم تُحدَّث منذ ذلك الحين',it('P')]],'عدد المقاطع'),
+  G('مشروع سيلك لينك (لم يُنفَّذ بعد)',layers.sl,[
+   [ln('#c9952b',{w:11,op:.45}),'ممر تخطيطي','رسم تقريبي بين النقاط المعلنة؛ المسار الرسمي غير منشور'],
+   [mk(`<rect x="14" y="2" width="12" height="12" transform="rotate(45 20 8)" fill="#c9952b" stroke="var(--panel)" stroke-width="2"/>`),'مركز أو عقدة معلنة','دمشق، حلب، تدمر، الشرق، الجنوب، طرطوس',SLNODES.length],
+   [mk(`<circle cx="20" cy="8" r="5.5" fill="var(--panel)" stroke="#c9952b" stroke-width="3"/>`),'نقطة ربط حدودية مخططة','الأردن، لبنان، تركيا، العراق',XP.length]]),
+  G('الكبلات البحرية',layers.routes,[
+   [ln('var(--line)',{w:2.6}),'كبل يعمل حاليًا','أوغاريت إلى قبرص؛ أوغاريت 2 قيد الإنشاء على المسار نفسه'],
+   [ln('var(--line)',{w:2.6,dash:'7 5'}),'كبل آخر أو اتفاق إنزال','أليتار إلى الإسكندرية (يعمل)، ميدوسا (اتفاق إنزال 2025، الربط حتى 2028)'],
+   [mk(`<circle cx="20" cy="8" r="6" fill="var(--brick)" stroke="var(--panel)" stroke-width="2"/>`),'محطة الإنزال البحري','طرطوس']]),
+  G('ستارلينك (غير مرخص رسميًا)',layers.star,[
+   [`<svg class="sw" viewBox="0 0 40 16" aria-hidden="true">${icoSat(20,8).replace(/<circle cx="29"[^>]+>/,'')}</svg>`,'استخدام موثّق','حيث وثّقت التقارير انتشار الأجهزة أو مصادرتها',STAR.length]]),
+  G('النقاط على الخريطة',true,[
+   [mk(`<circle cx="20" cy="8" r="3.6" fill="var(--ink)"/>`),'مركز محافظة','',CITIES.length],
+   [mk(`<circle cx="20" cy="8" r="2.4" fill="var(--ink)" stroke="var(--panel)"/>`),'بلدة على مسار فايبر','تظهر مع طبقة «المدن والبلدات»',TOWNS.filter(t=>!t[0].startsWith('معبر')).length],
+   [mk(`<circle cx="20" cy="8" r="3.6" fill="#2e6f8e" stroke="var(--panel)"/>`),'معبر حدودي','',TOWNS.filter(t=>t[0].startsWith('معبر')).length]])
+ ].join('')}
+const VIEW='main';let MODE='tel',selHub=null;
+const icoHub=(x,y,r=7)=>`<circle class="hb" cx="${x}" cy="${y}" r="${r}" fill="var(--hub)" stroke="var(--panel)" stroke-width="2"/><path d="M${x+1.2} ${y-4.6}L${x-2.4} ${y+.6}H${x-.2}L${x-1.2} ${y+4.6}L${x+2.6} ${y-.8}H${x+.4}Z" fill="#fff"/>`;
+const icoSat=(x,y)=>`<g><rect x="${x-9}" y="${y-3}" width="6" height="6" fill="#5b6b7a" stroke="var(--panel)"/><rect x="${x+3}" y="${y-3}" width="6" height="6" fill="#5b6b7a" stroke="var(--panel)"/><circle cx="${x}" cy="${y}" r="3.2" fill="#3a4652" stroke="var(--panel)"/></g>`;
+const icoX=(x,y,s=6)=>`<path d="M${x-s} ${y-s}L${x+s} ${y+s}M${x+s} ${y-s}L${x-s} ${y+s}" stroke="var(--panel)" stroke-width="6" stroke-linecap="round"/><path d="M${x-s} ${y-s}L${x+s} ${y+s}M${x+s} ${y-s}L${x-s} ${y+s}" stroke="#d0302f" stroke-width="3" stroke-linecap="round"/>`;
+const ico5G=(x,y)=>`<rect x="${x-11}" y="${y-8}" width="22" height="16" rx="3" fill="#1f4e79" stroke="var(--panel)" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" style="direction:ltr">5G</text>`;
+function edOverlay(){
+ const line=ids=>'M'+ids.map(i=>pt(...N[i])).join(' L');
+ let h='';
+ // hub proximity buffers (~15 km)
+ h+=HUBS.map(b=>{const[x,y]=P(...b.p);const r=(15/111)*sc*Math.cos(35*Math.PI/180);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="var(--hub)" fill-opacity=".14" stroke="var(--hub)" stroke-opacity=".5" stroke-dasharray="3 3"/>`}).join('');
+ // planned corridors (SilkLink) dashed blue
+ h+=SL.map(r=>`<path d="${line(r)}" fill="none" stroke="#2b7bd6" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+ // confirmed national backbone faint for context
+ h+=SEG.filter(g=>g.k==='c').map(g=>`<path d="${line(g.p)}" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width="2"/>`).join('');
+ // stable direct Turkish links (ITU operational + Turkish side) solid green
+ h+=ITU.filter(x=>[6400,6401,22835,22837].includes(x[0])).map(([u,st,c])=>`<path d="M${c.map(p=>pt(...p)).join(' L')}" fill="none" stroke="var(--panel)" stroke-width="7" stroke-linecap="round"/><path d="M${c.map(p=>pt(...p)).join(' L')}" fill="none" stroke="var(--hub)" stroke-width="4" stroke-linecap="round"/>`).join('');
+ // Medusa arrow to Tartus
+ const[a1,a2]=P(34.75,35.25),[t1,t2]=P(35.86,34.9);
+ h+=`<defs><marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2b7bd6"/></marker></defs><path d="M${a1} ${a2}L${t1} ${t2}" stroke="#2b7bd6" stroke-width="3.5" marker-end="url(#arw)"/><text class="lbl sm" x="${((a1+t1)/2+28).toFixed(0)}" y="${((a2+t2)/2-10).toFixed(0)}" text-anchor="middle">ميدوسا (حتى 2028)</text>`;
+ return h}
+function edMarkers(){
+ let h='';
+ h+=BOT.map(i=>{const[x,y]=P(...CAP[i]);return icoX(x+10,y+10)}).join('');
+ h+=SAT.map(([lo,la])=>{const[x,y]=P(lo,la);return icoSat(x-14,y+14)}).join('');
+ {const[x,y]=P(36.29,33.51);h+=ico5G(x+18,y-14);}
+ h+=HUBS.map(b=>{const[x,y]=P(...b.p);return `<g class="hub" data-hub="${b.id}" tabindex="0" role="button" aria-label="${esc(b.ar)}">${icoHub(x.toFixed(1)*1,y.toFixed(1)*1,selHub===b.id?9:7)}</g>`}).join('');
+ return h}
+function legendEd(){
+ const G=(title,rows,hint)=>`<div class="lg"><h4>${esc(title)}<small>${esc(hint||'')}</small></h4><ul>${rows.map(r=>`<li>${r[0]}<span>${esc(r[1])}${r[2]?`<small>${esc(r[2])}</small>`:''}</span><b>${r[3]??''}</b></li>`).join('')}</ul></div>`;
+ const n=t=>Object.keys(POP).filter(i=>TIER(i)===t).length;
+ const box=c=>`<span class="sw" style="background:${c}"></span>`;
+ const ic=inner=>`<svg class="sw" viewBox="0 0 40 16" aria-hidden="true">${inner}</svg>`;
+ return [
+  G('1. الفرصة (طبقة الطلب)',[
+   [box('var(--t1)'),TI[1][0],TI[1][1]+' — 450 نسمة/كم² فأكثر',n(1)],
+   [box('var(--t2)'),TI[2][0],TI[2][1]+' — 150 إلى 449 نسمة/كم²',n(2)],
+   [box('var(--t3)'),TI[3][0],TI[3][1]+' — أقل من 150 نسمة/كم²',n(3)]],'عدد المحافظات'),
+  G('2. الواقع التشغيلي (مخاطر الاتصال)',[
+   [ln('var(--hub)',{w:4,halo:true}),'منطقة شبكة مباشرة مستقرة','وصلات ألياف تركية في الخدمة (بيانات ITU)  ومزوّدون خاصون',4],
+   [ic(icoHub(20,8,6.5)),'مرشّح لحرم «نون» الهجين','عقدة باتصال مثبت وكثافة محيطة؛ الدائرة نطاق 15 كم',HUBS.length],
+   [ic(icoSat(20,9).replace(/<circle cx="29"[^>]+>/,'')),'ستارلينك عبر وسطاء','استخدام موثّق دون ترخيص رسمي',SAT.length],
+   [ic(icoX(20,8,5)),'عنق زجاجة تشغيلي','انقطاعات اتصالات موثقة 2025–2026؛ لا بيانات كهرباء حسب المحافظة',BOT.length]]),
+  G('3. الطريق إلى النمو',[
+   [ln('#2b7bd6',{w:3,dash:'8 6'}),'ممر بيانات مستقبلي (سيلك لينك)','رسم تخطيطي بين النقاط المعلنة؛ «برق نت» شبكة منازل لا ممر'],
+   [ic(ico5G(20,8)),'جاهزية 5G','تجربة في دمشق؛ كود المباني مسودة غير ملزمة (آب 2026)',1],
+   [ic(`<path d="M4 8H32" stroke="#2b7bd6" stroke-width="3.5"/><path d="M30 3L37 8L30 13Z" fill="#2b7bd6"/>`),'كبل ميدوسا البحري','اتفاق إنزال في طرطوس 2025؛ الربط مذكور حتى 2028'],
+   [box('repeating-linear-gradient(45deg,var(--rule) 0 3px,transparent 3px 6px)'),'احتياج استثماري: نحو 5 مليارات دولار','تقدير الوزير لحاجة القطاع (تموز 2026)؛ لا توزيع حسب المحافظات فلا رمز له على الخريطة']])
+ ].join('')}
+function sideEd(iso){const p=POP[iso],d=D[iso];if(!d)return;const t=TIER(iso);
+ const hubs=HUBS.filter(b=>{const g=GOV.find(x=>x.iso===iso);return false});
+ document.getElementById('side').innerHTML=`<h3>${esc(d.ar)}</h3>${t?`<span class="tag" style="background:${['','#2f5d8a','#6f93b5','#9aa9b6'][t]}">${esc(TI[t][0])}</span>`:''}
+ <dl>${p?`<dt>السكان (IOM، آذار 2025)</dt><dd>${p[0].toLocaleString('ar-SY')} نسمة</dd><dt>الكثافة</dt><dd>${Math.round(p[0]/p[1]).toLocaleString('ar-SY')} نسمة/كم² على مساحة ${p[1].toLocaleString('ar-SY')} كم²${iso==='SY-QU'?' (المساحة هنا الجزء الواقع تحت الإدارة السورية فقط، فالكثافة مبالغ فيها)':''}</dd>`:'<dt>السكان</dt><dd>لا تتوفر بيانات</dd>'}
+ <dt>حالة الاتصالات</dt><dd>${esc(S[d.s].t)}${BOT.includes(iso)?' — مصنّفة عنق زجاجة تشغيليًا':''}</dd>
+ <dt>ما تقوله التقارير</dt><dd><ul>${d.f.slice(0,2).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></dd></dl>
+ <p class="src">الكثافة محسوبة لإجمالي السكان، لأن أعداد الفئة العمرية 5–24 غير منشورة حسب المحافظة. ${d.src.length?`المصادر: [44] ${d.src.map(i=>SRC[i-1][1]?`<a href="${esc(SRC[i-1][1])}">[${i}]</a>`:`[${i}]`).join(' ')}`:'المصدر: [44]'}</p>`}
+function starSide(k){const t=STAR[k];if(!t)return;document.getElementById('side').innerHTML=`<h3>ستارلينك: ${esc(t.ar)}</h3><span class="tag" style="background:#5b6b7a">استخدام موثّق دون ترخيص رسمي</span><dl><dt>ما نعرفه</dt><dd>${esc(t.n)}</dd><dt>الوضع القانوني</dt><dd>الحيازة أو التوزيع دون ترخيص مخالفة منذ شباط 2025، ولا خدمة رسمية حتى الآن رغم المفاوضات مع SpaceX.</dd></dl><p class="src">المصادر: ${t.src.concat([49,42]).map(i=>`<a href="${esc(SRC[i-1][1])}">[${i}]</a>`).join(' ')}</p>`}
+function hubSide(id){const b=HUBS.find(x=>x.id===id);if(!b)return;
+ document.getElementById('side').innerHTML=`<h3>${esc(b.ar)}</h3><span class="tag" style="background:var(--hub)">مرشّح لحرم «نون» الهجين</span><dl><dt>لماذا هنا</dt><dd>${esc(b.n)}</dd><dt>ملاحظة</dt><dd>التحديد مأخوذ من عرض «نون» (الاستهداف الجغرافي)؛ الدائرة نطاق قرب تقريبي بنصف قطر 15 كم، وليست منطقة تغطية مقاسة.</dd></dl><p class="src">المصادر: ${b.src.map(i=>`<a href="${esc(SRC[i-1][1])}">[${i}]</a>`).join(' ')}</p>`}
+function setMode(m){MODE=m;document.body.dataset.mode=m;document.getElementById('m-tel').setAttribute('aria-pressed',m==='tel');document.getElementById('m-ed').setAttribute('aria-pressed',m==='ed');selHub=null;draw();(m==='ed'?sideEd:side)(sel);}
+function side(iso){const d=D[iso];if(!d)return;const s=S[d.s];
+ document.getElementById('side').innerHTML=`<h3>${esc(d.ar)}</h3><span class="tag" style="background:${s.k}">${esc(s.t)}</span>
+ <dl><dt>المشغلون</dt><dd>${esc(d.ops)}</dd><dt>ما تقوله التقارير</dt><dd><ul>${d.f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></dd><dt>بدائل يستخدمها السكان</dt><dd>${esc(d.alt)}</dd></dl>
+ ${d.src.length?`<p class="src">المصادر: ${d.src.map(i=>SRC[i-1][1]?`<a href="${esc(SRC[i-1][1])}">[${i}]</a>`:`[${i}]`).join(' ')}</p>`:''}`}
+function segSide(id){const g=SEG.find(x=>x.id===id);if(!g)return;const K={c:['مؤكد بتقرير عن عطل أو إصلاح','#141210'],i:['مسار مفترض (غير منشور رسميًا)','#8a847b'],x:['ربط بري دولي قائم','#2e6f8e']}[g.k];
+ document.getElementById('side').innerHTML=`<h3>${esc(g.ar)}</h3><span class="tag" style="background:${K[1]}">${esc(K[0])}</span><dl><dt>ما نعرفه</dt><dd>${esc(g.n)}</dd><dt>في بيانات الاتحاد الدولي (ITU)؟</dt><dd>${g.itu===1?'نعم: «في الخدمة» عند تسجيل البيانات نحو 2013':g.itu===2?'نعم: «مخطط» عند تسجيل البيانات نحو 2013':'غير موجود'}</dd><dt>ضمن مخطط سيلك لينك؟</dt><dd>${SL.some(r=>g.p.every(i=>r.includes(i)))?'نعم، يقع على ممر تخطيطي':'غير مذكور'}</dd></dl>${g.src.length?`<p class="src">المصادر: ${g.src.map(i=>SRC[i-1][1]?`<a href="${esc(SRC[i-1][1])}">[${i}]</a>`:`[${i}]`).join(' ')}</p>`:''}`}
+const ZONES=[['كل سوريا',null],['الشمال الغربي',[35.55,37.75,35.25,36.85]],['الوسط والساحل',[35.6,37.6,34.2,35.7]],['الجنوب',[35.6,37.1,32.35,33.95]],['الشرق',[38.0,42.6,34.1,37.45]]];
+let zone=0;
+function setZone(k){zone=k;const z=ZONES[k][1];if(!z){svg.setAttribute('viewBox','0 0 800 640');svg.style.setProperty('--z',1);svg.removeAttribute('data-zoomed')}else{const[a,b]=P(z[0],z[3]),[c,d]=P(z[1],z[2]);let w=c-a,hh=d-b;const r=800/640;if(w/hh>r)hh=w/r;else w=hh*r;const cx=(a+c)/2,cy=(b+d)/2;svg.setAttribute('viewBox',`${(cx-w/2).toFixed(0)} ${(cy-hh/2).toFixed(0)} ${w.toFixed(0)} ${hh.toFixed(0)}`);svg.style.setProperty('--z',(800/w).toFixed(2));svg.setAttribute('data-zoomed','')}
+ document.querySelectorAll('#zoom button').forEach((b,i)=>b.setAttribute('aria-pressed',i===k))}
+document.getElementById('zoom').innerHTML=ZONES.map((z,i)=>`<button type="button" data-z="${i}" aria-pressed="${i===0}">${esc(z[0])}</button>`).join('');
+document.getElementById('zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setZone(+b.dataset.z)});
+svg.addEventListener('click',e=>{const st=e.target.closest('.star');if(st){draw();starSide(+st.dataset.star);return}const hb=e.target.closest('.hub');if(hb){selHub=hb.dataset.hub;draw();hubSide(selHub);return}const sg=e.target.closest('.seg');if(sg){selSeg=sg.dataset.seg;draw();segSide(selSeg);return}const t=e.target.closest('.gov');if(t){sel=t.dataset.iso;selSeg=null;selHub=null;draw();(MODE==='ed'?sideEd:side)(sel)}});
+svg.addEventListener('keydown',e=>{const hb=e.target.closest('.hub');if(hb&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selHub=hb.dataset.hub;draw();hubSide(selHub);return}const sg=e.target.closest('.seg');if(sg&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selSeg=sg.dataset.seg;draw();segSide(selSeg);return}const t=e.target.closest('.gov');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=t.dataset.iso;draw();(MODE==='ed'?sideEd:side)(sel);const n=svg.querySelector(`[data-iso="${CSS.escape(sel)}"]`);n&&n.focus()}});
+for(const k of Object.keys(layers)){const b=document.getElementById('b-'+k);b.addEventListener('click',()=>{layers[k]=!layers[k];b.setAttribute('aria-pressed',layers[k]);draw()})}
+document.querySelector('#segs tbody').innerHTML=SEG.map(g=>`<tr><td><b>${esc(g.ar)}</b></td><td style="white-space:nowrap">${esc({c:'مؤكد',i:'مفترض',x:'دولي قائم'}[g.k])}</td><td style="white-space:nowrap">${g.itu===1?'في الخدمة (2013)':g.itu===2?'مخطط (2013)':'—'}</td><td>${esc(g.n)} <span class="src">${g.src.map(i=>SRC[i-1][1]?`<a href="${esc(SRC[i-1][1])}">[${i}]</a>`:`[${i}]`).join('')}</span></td></tr>`).join('');
+document.querySelector('#stl tbody').innerHTML=STL.map(r=>`<tr><td style="white-space:nowrap">${esc(r[0])}</td><td>${esc(r[1])} <span class="src">${r[2].map(i=>`<a href="${esc(SRC[i-1][1])}">[${i}]</a>`).join('')}</span></td></tr>`).join('');
+document.querySelector('#routes tbody').innerHTML=ROUTES.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])} <span class="src">${r[4].map(i=>`<a href="${esc(SRC[i-1][1])}">[${i}]</a>`).join('')}</span></td></tr>`).join('');
+document.querySelector('#ops tbody').innerHTML=OPS.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('');
+document.getElementById('tl').innerHTML=TL.map(r=>`<li><time>${esc(r[0])}</time>${esc(r[1])}</li>`).join('');
+document.getElementById('srcs').innerHTML=SRC.map(s=>s[1]?`<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`:`<li>${esc(s[0])}</li>`).join('');
+document.querySelector('#arch tbody').innerHTML=ARCH.map(r=>`<tr><td style="white-space:nowrap">${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
+document.getElementById('m-tel').addEventListener('click',()=>setMode('tel'));document.getElementById('m-ed').addEventListener('click',()=>setMode('ed'));
+document.querySelector('#check tbody').innerHTML=CHECK.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])} <span class="src">${r[3].map(i=>`<a href="${esc(SRC[i-1][1])}">[${i}]</a>`).join('')}</span></td><td><span class="verdict" style="background:${r[2]==='مؤكد'?'#2e7d4f':'#b5832a'}">${esc(r[2])}</span></td></tr>`).join('');
+document.body.dataset.view=VIEW;
+if(VIEW==='ed')setMode('ed');else{draw();side(sel);}
+}
+</script>
+</body>
+</html>

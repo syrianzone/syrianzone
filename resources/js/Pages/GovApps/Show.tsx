@@ -1,6 +1,7 @@
 import React, { Suspense, useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
 import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardHeader } from '@/Components/ui/card';
@@ -147,130 +148,108 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
 
     return (
         <MainLayout>
-            <div className="min-h-screen bg-background pb-16" dir="rtl">
-                {/* Breadcrumb & Hero */}
-                <section className="bg-card border-b border-border">
-                    <div className="container mx-auto px-4 py-6 max-w-6xl">
-                        <nav aria-label="مسار التنقل" className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground mb-6">
-                            <Link href="/" className="hover:text-foreground transition-colors">
-                                الرئيسية
-                            </Link>
-                            <ChevronLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                            <Link href="/govapps" className="hover:text-foreground transition-colors">
-                                تطبيقات حكومية
-                            </Link>
-                            <ChevronLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                            <span className="text-foreground font-medium truncate">{app.name}</span>
-                        </nav>
-
-                        <div className="flex flex-col md:flex-row items-start gap-6">
-                            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden bg-muted border border-border shadow-sm shrink-0">
-                                <img
-                                    src={app.icon || DEFAULT_GOVAPP_ICON}
-                                    alt={app.name}
-                                    className="w-full h-full object-cover"
-                                    onError={(e) => {
-                                        (e.target as HTMLImageElement).src = DEFAULT_GOVAPP_ICON;
-                                    }}
-                                />
-                            </div>
-
-                            <div className="flex-1 min-w-0 space-y-3">
-                                <div>
-                                    <h1 className="text-2xl sm:text-3xl font-bold text-foreground leading-tight">
-                                        {app.name}
-                                    </h1>
-                                    {app.name_en && app.name_en !== app.name && (
-                                        <p className="text-sm text-muted-foreground mt-1">
-                                            <span dir="ltr" className="inline-block">{app.name_en}</span>
-                                        </p>
-                                    )}
-                                </div>
-
-                                {app.description && (
-                                    <p className="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                                        {app.description}
-                                    </p>
-                                )}
-
-                                {/* Primary Official Download Actions */}
-                                <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                                    {androidLink && (
-                                        <Button asChild size="default" className="gap-2 font-bold rounded-xl shadow-xs">
-                                            <a
-                                                href={androidLink}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                onClick={() => trackEvent('govapp_store_click', { slug: app.id, platform: 'android' })}
-                                            >
-                                                {ids.android_source === 'telegram' ? (
-                                                    <TelegramGlyph className="w-4 h-4" />
-                                                ) : (
-                                                    <AndroidGlyph className="w-4 h-4" />
-                                                )}
-                                                <span>{androidButtonLabel}</span>
-                                                <ExternalLink className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
-                                            </a>
-                                        </Button>
-                                    )}
-                                    {appleLink && (
-                                        <Button asChild variant={androidLink ? 'secondary' : 'default'} size="default" className="gap-2 font-bold rounded-xl shadow-xs">
-                                            <a
-                                                href={appleLink}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                onClick={() => trackEvent('govapp_store_click', { slug: app.id, platform: 'apple' })}
-                                            >
-                                                {ids.apple_source === 'telegram' ? (
-                                                    <TelegramGlyph className="w-4 h-4" />
-                                                ) : (
-                                                    <AppleGlyph className="w-4 h-4" />
-                                                )}
-                                                <span>{appleButtonLabel}</span>
-                                                <ExternalLink className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
-                                            </a>
-                                        </Button>
-                                    )}
-                                    {officialLink && (
-                                        <Button asChild variant="outline" size="default" className="gap-2 font-semibold rounded-xl">
-                                            <a
-                                                href={officialLink}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                onClick={() => trackEvent('govapp_store_click', { slug: app.id, platform: 'official' })}
-                                            >
-                                                <Globe className="w-4 h-4" aria-hidden="true" />
-                                                <span>افتح الموقع الرسمي</span>
-                                                <ExternalLink className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
-                                            </a>
-                                        </Button>
-                                    )}
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => setSuggestionOpen(true)}
-                                        className="gap-1.5 text-muted-foreground hover:text-primary rounded-xl"
-                                    >
-                                        <MessageSquarePlus className="w-4 h-4" aria-hidden="true" />
-                                        <span>أبلغ عن رابط معطّل أو تحديث</span>
-                                    </Button>
-                                    {canEdit && (
-                                        <Button asChild variant="outline" size="sm" className="gap-1.5 rounded-xl">
-                                            <a href={`/admin/govapps?edit=${app.id}`}>
-                                                <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                                                <span>عدّل في اللوحة</span>
-                                            </a>
-                                        </Button>
-                                    )}
-                                </div>
-                            </div>
+            <div dir="rtl">
+                <PageHeader
+                    breadcrumbs={[
+                        { label: 'تطبيقات حكومية', href: '/govapps' },
+                        { label: app.name },
+                    ]}
+                    leading={
+                        <div className="h-20 w-20 overflow-hidden rounded-3xl border border-border bg-muted shadow-sm sm:h-24 sm:w-24">
+                            <img
+                                src={app.icon || DEFAULT_GOVAPP_ICON}
+                                alt={app.name}
+                                className="h-full w-full object-cover"
+                                onError={(e) => {
+                                    (e.target as HTMLImageElement).src = DEFAULT_GOVAPP_ICON;
+                                }}
+                            />
                         </div>
-                    </div>
-                </section>
+                    }
+                    title={app.name}
+                    subtitle={
+                        app.name_en && app.name_en !== app.name ? (
+                            <span dir="ltr" className="inline-block">{app.name_en}</span>
+                        ) : undefined
+                    }
+                    description={app.description ?? undefined}
+                    footer={
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            {androidLink && (
+                                <Button asChild size="default" className="gap-2 rounded-xl font-bold shadow-xs">
+                                    <a
+                                        href={androidLink}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={() => trackEvent('govapp_store_click', { slug: app.id, platform: 'android' })}
+                                    >
+                                        {ids.android_source === 'telegram' ? (
+                                            <TelegramGlyph className="h-4 w-4" />
+                                        ) : (
+                                            <AndroidGlyph className="h-4 w-4" />
+                                        )}
+                                        <span>{androidButtonLabel}</span>
+                                        <ExternalLink className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
+                                    </a>
+                                </Button>
+                            )}
+                            {appleLink && (
+                                <Button asChild variant={androidLink ? 'secondary' : 'default'} size="default" className="gap-2 rounded-xl font-bold shadow-xs">
+                                    <a
+                                        href={appleLink}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={() => trackEvent('govapp_store_click', { slug: app.id, platform: 'apple' })}
+                                    >
+                                        {ids.apple_source === 'telegram' ? (
+                                            <TelegramGlyph className="h-4 w-4" />
+                                        ) : (
+                                            <AppleGlyph className="h-4 w-4" />
+                                        )}
+                                        <span>{appleButtonLabel}</span>
+                                        <ExternalLink className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
+                                    </a>
+                                </Button>
+                            )}
+                            {officialLink && (
+                                <Button asChild variant="outline" size="default" className="gap-2 rounded-xl font-semibold">
+                                    <a
+                                        href={officialLink}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={() => trackEvent('govapp_store_click', { slug: app.id, platform: 'official' })}
+                                    >
+                                        <Globe className="h-4 w-4" aria-hidden="true" />
+                                        <span>افتح الموقع الرسمي</span>
+                                        <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                                    </a>
+                                </Button>
+                            )}
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setSuggestionOpen(true)}
+                                className="gap-1.5 rounded-xl text-muted-foreground hover:text-primary"
+                            >
+                                <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
+                                <span>أبلغ عن رابط معطّل أو تحديث</span>
+                            </Button>
+                            {canEdit && (
+                                <Button asChild variant="outline" size="sm" className="gap-1.5 rounded-xl">
+                                    <a href={`/admin/govapps?edit=${app.id}`}>
+                                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                                        <span>عدّل في اللوحة</span>
+                                    </a>
+                                </Button>
+                            )}
+                        </div>
+                    }
+                    divider
+                />
 
                 {/* Main Content Grid */}
-                <div className="container mx-auto px-4 py-8 max-w-6xl">
+                <PageBody className="pt-6">
                     {app.notice && (app.notice.title || app.notice.body) && (
                         <Alert
                             variant={app.notice.tone}
@@ -609,7 +588,7 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                             </Card>
                         </aside>
                     </div>
-                </div>
+                </PageBody>
             </div>
 
             {suggestionOpen && (

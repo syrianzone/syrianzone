@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Head } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageShell } from '@/Components/layout';
 import BookmarksModal from '../_components/BookmarksModal';
 import QuranReader from '../_components/QuranReader';
 import { DEFAULT_RECITATION_CODE, findPageForAyah } from '../../../Domain/quran/quran';
@@ -53,7 +54,7 @@ export default function Index() {
           className="overflow-hidden"
           style={{ height: readerHeight }}
         >
-          <div className={`container mx-auto h-full max-w-6xl px-4 ${quranFocus ? 'py-1' : 'py-3'}`}>
+          <PageShell className={`h-full ${quranFocus ? 'py-1' : 'py-3'}`}>
             <QuranReader
               page={prefs.quranPage}
               setPage={(p) => setPrefs({ quranPage: p })}
@@ -62,7 +63,7 @@ export default function Index() {
               recitationReady={deviceLoaded}
               setReciterCode={(code) => setPrefs({ quranReciterId: code })}
             />
-          </div>
+          </PageShell>
         </div>
 
         <BookmarksModal isLoggedIn={isLoggedIn} onJump={jumpToBookmark} />

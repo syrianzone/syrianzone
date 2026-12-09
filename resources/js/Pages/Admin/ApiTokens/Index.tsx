@@ -269,10 +269,10 @@ export default function ApiTokensIndex(props: ApiTokensData) {
                         ref={issuedRef}
                         tabIndex={-1}
                         aria-labelledby="issued-token-title"
-                        className="border-green-500/50 bg-green-500/5 focus-visible:outline-none"
+                        className="border-success/50 bg-success/5 focus-visible:outline-none"
                     >
                         <CardHeader>
-                            <CardTitle id="issued-token-title" className="text-base flex items-center gap-2 text-green-600 dark:text-green-400">
+                            <CardTitle id="issued-token-title" className="text-base flex items-center gap-2 text-success">
                                 <Check className="w-5 h-5" aria-hidden="true" />
                                 تم إنشاء الرمز
                             </CardTitle>
@@ -288,7 +288,7 @@ export default function ApiTokensIndex(props: ApiTokensData) {
                                     {copied ? 'تم النسخ' : 'نسخ'}
                                 </Button>
                             </div>
-                            <div className="flex items-start gap-2 text-sm text-amber-700 dark:text-amber-400">
+                            <div className="flex items-start gap-2 text-sm text-warning">
                                 <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
                                 <span>
                                     لن يظهر هذا الرمز مرة أخرى — يُحفظ في قاعدة البيانات تجزئة فقط.
@@ -466,12 +466,12 @@ export default function ApiTokensIndex(props: ApiTokensData) {
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead className="text-right">الاسم</TableHead>
-                                        {!selfService && <TableHead className="text-right">المستخدم</TableHead>}
-                                        <TableHead className="text-right">الصلاحيات</TableHead>
-                                        <TableHead className="text-right">آخر استخدام</TableHead>
-                                        <TableHead className="text-right">ينتهي</TableHead>
-                                        <TableHead className="text-right">
+                                        <TableHead className="text-start">الاسم</TableHead>
+                                        {!selfService && <TableHead className="text-start">المستخدم</TableHead>}
+                                        <TableHead className="text-start">الصلاحيات</TableHead>
+                                        <TableHead className="text-start">آخر استخدام</TableHead>
+                                        <TableHead className="text-start">ينتهي</TableHead>
+                                        <TableHead className="text-start">
                                             <span className="sr-only">إجراءات</span>
                                         </TableHead>
                                     </TableRow>
@@ -520,7 +520,7 @@ export default function ApiTokensIndex(props: ApiTokensData) {
                                                                 title="إبطال كل رموز هذا المستخدم"
                                                                 onClick={() => revokeAll(owner.id)}
                                                             >
-                                                                <AlertTriangle className="w-4 h-4 text-amber-600" />
+                                                                <AlertTriangle className="w-4 h-4 text-warning" />
                                                             </Button>
                                                         )}
                                                         <Button aria-label="إبطال" size="sm" variant="ghost" title="إبطال" onClick={() => revoke(t.id)}>

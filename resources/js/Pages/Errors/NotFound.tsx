@@ -7,6 +7,7 @@ import {
     Shuffle,
 } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageShell } from '@/Components/layout';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { SITE_LINKS } from '@/Lib/siteLinks';
@@ -108,12 +109,12 @@ export default function NotFound({ path = '/404', section, transitCities = [] }:
 
 function MuslimNotFound({ path, onBack }: { path: string; onBack: () => void }) {
     return (
-        <div className="container mx-auto max-w-3xl px-4 py-10">
+        <PageShell width="narrow" className="py-10">
             <div className="mb-6 flex flex-col items-center text-center">
                 <div className="mb-2 text-primary">
                     <AyahMark digits="404" width={68} />
                 </div>
-                <h1 className="mb-1 text-2xl font-bold md:text-3xl">الصفحة غير موجودة</h1>
+                <h1 className="mb-1 font-display text-2xl font-extrabold md:text-3xl">الصفحة غير موجودة</h1>
                 <p className="text-sm text-muted-foreground">
                     لم نعثر على المسار{' '}
                     <code dir="ltr" className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
@@ -151,7 +152,7 @@ function MuslimNotFound({ path, onBack }: { path: string; onBack: () => void }) 
                     ))}
                 </div>
             </div>
-        </div>
+        </PageShell>
     );
 }
 
@@ -174,7 +175,7 @@ function GamesNotFound({ path, onBack }: { path: string; onBack: () => void }) {
     };
 
     return (
-        <div className="container mx-auto max-w-4xl px-4 py-10">
+        <PageShell className="py-10">
             <div className="mb-6 flex flex-col items-center text-center">
                 <div
                     dir="ltr"
@@ -218,7 +219,7 @@ function GamesNotFound({ path, onBack }: { path: string; onBack: () => void }) {
                     </div>
                 </div>
 
-                <h1 className="mb-1 text-2xl font-bold md:text-3xl">هذه الورقة خارج اللعبة</h1>
+                <h1 className="mb-1 font-display text-2xl font-extrabold md:text-3xl">هذه الورقة خارج اللعبة</h1>
                 <p className="text-sm text-muted-foreground">
                     لم نعثر على المسار{' '}
                     <code dir="ltr" className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
@@ -262,7 +263,7 @@ function GamesNotFound({ path, onBack }: { path: string; onBack: () => void }) {
                 </p>
                 <GameTileGrid className="grid-cols-3 sm:grid-cols-4 md:grid-cols-7" />
             </div>
-        </div>
+        </PageShell>
     );
 }
 
@@ -272,10 +273,10 @@ function TransitNotFound({ path, onBack, transitCities }: {
     transitCities: React.ComponentProps<typeof CityGrid>['cities'];
 }) {
     return (
-        <div className="mx-auto max-w-7xl px-4 pt-10">
+        <PageShell className="pt-10 pb-14">
             <div className="mx-auto max-w-3xl flex flex-col items-center text-center">
                 <TransitIcon className="mb-2 h-12 w-12" />
-                <h1 className="mb-1 text-2xl font-bold md:text-3xl">هذا السرفيس لا يمرّ من هنا!</h1>
+                <h1 className="mb-1 font-display text-2xl font-extrabold md:text-3xl">هذا السرفيس لا يمرّ من هنا!</h1>
                 <p className="text-sm text-muted-foreground">
                     المسار{' '}
                     <code dir="ltr" className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
@@ -387,7 +388,7 @@ function TransitNotFound({ path, onBack, transitCities }: {
             </div>
 
             <CityGrid cities={transitCities} />
-        </div>
+        </PageShell>
     );
 }
 
@@ -410,11 +411,11 @@ function GeneralNotFound({ path, onBack }: { path: string; onBack: () => void })
     }, [internalTools, query]);
 
     return (
-        <div className="container mx-auto max-w-5xl px-4 py-10">
+        <PageShell className="py-10">
             <div className="mb-6 flex flex-col items-center text-center">
                 <RoznamaIcon className="mb-2 h-12 w-12" />
                 <span className="mb-1 font-mono text-xs font-bold text-primary">404</span>
-                <h1 className="mb-1 text-2xl font-bold md:text-3xl">الصفحة غير موجودة</h1>
+                <h1 className="mb-1 font-display text-2xl font-extrabold md:text-3xl">الصفحة غير موجودة</h1>
                 <p className="text-sm text-muted-foreground">
                     لم نعثر على المسار{' '}
                     <code dir="ltr" className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
@@ -469,6 +470,6 @@ function GeneralNotFound({ path, onBack }: { path: string; onBack: () => void })
                     })}
                 </div>
             </div>
-        </div>
+        </PageShell>
     );
 }

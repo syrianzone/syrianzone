@@ -3,7 +3,6 @@ import { Link } from '@inertiajs/react';
 import {
     ArrowRight,
     ChevronDown,
-    ChevronLeft,
     Clock,
     Compass,
     ExternalLink,
@@ -15,6 +14,7 @@ import {
     Ship,
 } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 import { cn } from '@/Lib/utils';
@@ -121,92 +121,71 @@ export default function CrossingShow({ slug, governorate = null }: CrossingShowP
 
     return (
         <MainLayout>
-            <div className="min-h-screen bg-background pb-16" dir="rtl">
-                {/* Breadcrumb & Hero */}
-                <section className="border-b border-border bg-card">
-                    <div className="container mx-auto max-w-5xl px-4 py-6">
-                        <nav aria-label="مسار التنقل" className="mb-5 text-xs text-muted-foreground">
-                            <ol className="flex flex-wrap items-center gap-1.5">
-                                <li className="flex items-center gap-1.5">
-                                    <Link href="/" className="transition-colors hover:text-foreground">
-                                        الرئيسية
-                                    </Link>
-                                    <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                </li>
-                                <li className="flex items-center gap-1.5">
-                                    <Link href="/crossings" className="transition-colors hover:text-foreground">
-                                        المنافذ الحدودية
-                                    </Link>
-                                    <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                </li>
-                                <li className="min-w-0">
-                                    <span aria-current="page" className="block truncate font-medium text-foreground">{crossing.name}</span>
-                                </li>
-                            </ol>
-                        </nav>
-
-                        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-                            <div className="min-w-0 flex-1 space-y-3">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <StatusPill status={status} />
-                                    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                                        {isPort ? (
-                                            <Ship className="h-3.5 w-3.5" aria-hidden="true" />
-                                        ) : (
-                                            <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                                        )}
-                                        {DIRECTION_LABELS[crossing.direction]}
-                                    </span>
-                                    {crossing.country && (
-                                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                                            <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                            مع {crossing.country}
-                                        </span>
-                                    )}
-                                </div>
-
-                                <h1 className="text-2xl font-bold leading-tight text-foreground sm:text-3xl">
-                                    {crossing.name}
-                                </h1>
-
-                                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                                    {isPort ? 'مرفأ بحري سوري رسمي' : `منفذ حدودي برّي سوري${crossing.country ? ` مع ${crossing.country}` : ''}`}
-                                    {crossing.opType ? ` — نوع الحركة: ${crossing.opType}.` : '.'}{' '}
-                                    تُحسب حالة التشغيل الآنية تلقائياً وفق توقيت دمشق ({tzOffset}).
-                                </p>
-
-                                <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                                    <Button asChild className="gap-2 bg-emerald-600 font-bold text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500">
-                                        <a href={`https://wa.me/${crossing.intl}`} target="_blank" rel="noopener noreferrer">
-                                            <WhatsAppIcon className="h-4 w-4" />
-                                            <span>تواصل عبر واتساب</span>
-                                        </a>
-                                    </Button>
-                                    <Button variant="outline" asChild className="gap-2">
-                                        <a href={crossing.mapsUrl} target="_blank" rel="noopener noreferrer">
-                                            <MapPin className="h-4 w-4" aria-hidden="true" />
-                                            <span>الموقع على خرائط Google</span>
-                                            <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
-                                        </a>
-                                    </Button>
-                                    <Button variant="outline" asChild className="gap-2">
-                                        <Link href={`/crossings?c=${crossing.n}`}>
-                                            <Compass className="h-4 w-4" aria-hidden="true" />
-                                            <span>عرض على الخريطة</span>
-                                        </Link>
-                                    </Button>
-                                    <Button variant="ghost" size="sm" onClick={() => void shareCrossing(crossing)} className="gap-1.5 text-muted-foreground">
-                                        <Share2 className="h-4 w-4" aria-hidden="true" />
-                                        <span>مشاركة</span>
-                                    </Button>
-                                </div>
-                            </div>
+            <div dir="rtl">
+                <PageHeader
+                    breadcrumbs={[
+                        { label: 'المنافذ الحدودية', href: '/crossings' },
+                        { label: crossing.name },
+                    ]}
+                    title={crossing.name}
+                    meta={
+                        <>
+                            <StatusPill status={status} />
+                            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                                {isPort ? (
+                                    <Ship className="h-3.5 w-3.5" aria-hidden="true" />
+                                ) : (
+                                    <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                                )}
+                                {DIRECTION_LABELS[crossing.direction]}
+                            </span>
+                            {crossing.country && (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                                    <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                    مع {crossing.country}
+                                </span>
+                            )}
+                        </>
+                    }
+                    description={
+                        <>
+                            {isPort ? 'مرفأ بحري سوري رسمي' : `منفذ حدودي برّي سوري${crossing.country ? ` مع ${crossing.country}` : ''}`}
+                            {crossing.opType ? ` — نوع الحركة: ${crossing.opType}.` : '.'}{' '}
+                            تُحسب حالة التشغيل الآنية تلقائياً وفق توقيت دمشق ({tzOffset}).
+                        </>
+                    }
+                    footer={
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <Button asChild className="gap-2 bg-success font-bold text-success-foreground hover:bg-success/90">
+                                <a href={`https://wa.me/${crossing.intl}`} target="_blank" rel="noopener noreferrer">
+                                    <WhatsAppIcon className="h-4 w-4" />
+                                    <span>تواصل عبر واتساب</span>
+                                </a>
+                            </Button>
+                            <Button variant="outline" asChild className="gap-2">
+                                <a href={crossing.mapsUrl} target="_blank" rel="noopener noreferrer">
+                                    <MapPin className="h-4 w-4" aria-hidden="true" />
+                                    <span>الموقع على خرائط Google</span>
+                                    <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                                </a>
+                            </Button>
+                            <Button variant="outline" asChild className="gap-2">
+                                <Link href={`/crossings?c=${crossing.n}`}>
+                                    <Compass className="h-4 w-4" aria-hidden="true" />
+                                    <span>عرض على الخريطة</span>
+                                </Link>
+                            </Button>
+                            <Button variant="ghost" size="sm" onClick={() => void shareCrossing(crossing)} className="gap-1.5 text-muted-foreground">
+                                <Share2 className="h-4 w-4" aria-hidden="true" />
+                                <span>مشاركة</span>
+                            </Button>
                         </div>
-                    </div>
-                </section>
+                    }
+                    divider
+                />
 
                 {/* Main Content */}
-                <div className="container mx-auto max-w-5xl px-4 pt-8">
+                <PageBody className="pt-6">
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                         {/* Primary Column */}
                         <div className="space-y-6 lg:col-span-2">
@@ -220,13 +199,13 @@ export default function CrossingShow({ slug, governorate = null }: CrossingShowP
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     {crossing.override?.message && (
-                                        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-700 dark:text-amber-400">
+                                        <div className="rounded-xl border border-warning/30 bg-warning/10 p-3.5 text-sm text-warning">
                                             {crossing.override.message}
                                         </div>
                                     )}
 
                                     {crossing.openingSoon ? (
-                                        <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-400">
+                                        <p className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
                                             هذا المنفذ حالياً قيد الافتتاح، ولم تُحدَّد ساعات عمل رسمية بعد. يُنصح بمتابعة الإعلانات الرسمية أو التواصل عبر رقم الواتساب المعتمد.
                                         </p>
                                     ) : (
@@ -243,8 +222,8 @@ export default function CrossingShow({ slug, governorate = null }: CrossingShowP
                                                                     open === null
                                                                         ? 'bg-muted-foreground/40'
                                                                         : open
-                                                                            ? 'bg-emerald-500'
-                                                                            : 'bg-red-500',
+                                                                            ? 'bg-success'
+                                                                            : 'bg-destructive',
                                                                 )}
                                                             />
                                                             {open !== null && <span className="sr-only">{open ? 'مفتوح الآن' : 'مغلق الآن'}، </span>}
@@ -391,7 +370,7 @@ export default function CrossingShow({ slug, governorate = null }: CrossingShowP
                             </Card>
                         </aside>
                     </div>
-                </div>
+                </PageBody>
             </div>
         </MainLayout>
     );

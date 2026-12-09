@@ -21,6 +21,7 @@ import {
     Users,
 } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
 import { ResponsiveTable } from '@/Components/directory/ResponsiveTable';
 import { Badge } from '@/Components/ui/badge';
 import { Card, CardContent, CardHeader } from '@/Components/ui/card';
@@ -77,35 +78,15 @@ export default function GovernorateShow({
 
     return (
         <MainLayout>
-            <div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-6 sm:px-6 sm:py-8">
-                {/* Breadcrumb */}
-                <nav aria-label="مسار التنقل" className="text-xs text-muted-foreground">
-                    <ol className="flex flex-wrap items-center gap-1.5">
-                        <li className="flex items-center gap-1.5">
-                            <Link href="/" className="transition-colors hover:text-foreground">
-                                الرئيسية
-                            </Link>
-                            <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        </li>
-                        <li className="flex items-center gap-1.5">
-                            <Link href="/governorates" className="transition-colors hover:text-foreground">
-                                محافظات سوريا
-                            </Link>
-                            <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        </li>
-                        <li>
-                            <span aria-current="page" className="font-medium text-foreground">
-                                محافظة {governorate.name_ar}
-                            </span>
-                        </li>
-                    </ol>
-                </nav>
-
-                {/* Hero */}
-                <header className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-                    <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                        {governorate.icon_path && (
-                            <div className="flex h-28 w-22 shrink-0 items-center justify-center rounded-2xl border border-border/70 bg-background p-2 shadow-xs">
+            <div dir="rtl">
+                <PageHeader
+                    breadcrumbs={[
+                        { label: 'محافظات سوريا', href: '/governorates' },
+                        { label: `محافظة ${governorate.name_ar}` },
+                    ]}
+                    leading={
+                        governorate.icon_path ? (
+                            <div className="flex h-24 w-20 items-center justify-center rounded-2xl border border-border/70 bg-card p-2 shadow-xs sm:h-28 sm:w-22">
                                 <img
                                     src={governorate.icon_path}
                                     alt={
@@ -119,71 +100,72 @@ export default function GovernorateShow({
                                     className="h-full w-full object-contain"
                                 />
                             </div>
-                        )}
-
-                        <div className="min-w-0 flex-1 space-y-2.5">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <Badge variant="secondary" className="text-xs">
-                                    محافظة سورية
-                                </Badge>
-                                <Badge variant="outline" dir="ltr" className="font-mono text-xs">
-                                    {governorate.pcode}
-                                </Badge>
-                                <Badge variant="outline" className="text-xs">
-                                    رمز الرقم الوطني:{' '}
-                                    <span dir="ltr" className="ms-1 font-mono font-bold tabular-nums">
-                                        {nationalIdPrefix}
-                                    </span>
-                                </Badge>
-                                {governorate.landmark_ar && (
-                                    <span className="text-xs text-muted-foreground">
-                                        المَعلم الرمزي: {governorate.landmark_ar}
-                                    </span>
-                                )}
-                            </div>
-
-                            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                                محافظة {governorate.name_ar}
-                            </h1>
-
-                            <p className="text-sm leading-relaxed text-muted-foreground">
-                                المركز الإداري: <strong className="text-foreground">{governorate.centre_ar}</strong>
-                                {population ? (
-                                    <>
-                                        {' · '}السكان:{' '}
-                                        <strong dir="ltr" className="font-mono tabular-nums text-foreground">
-                                            {formatNumber(population.value)}
-                                        </strong>{' '}
-                                        نسمة{population.year ? ` (${population.year})` : ''}
-                                    </>
-                                ) : null}
-                                {governorate.area_sqkm !== null ? (
-                                    <>
-                                        {' · '}المساحة:{' '}
-                                        <strong dir="ltr" className="font-mono tabular-nums text-foreground">
-                                            {formatNumber(governorate.area_sqkm)}
-                                        </strong>{' '}
-                                        كم²
-                                    </>
-                                ) : null}
-                            </p>
-
-                            {quickNav.length > 1 && (
-                                <nav aria-label="أقسام الصفحة" className="flex flex-wrap gap-1.5 pt-1">
-                                    {quickNav.map((item) => (
-                                        <a
-                                            key={item.id}
-                                            href={`#${item.id}`}
-                                            className="rounded-lg border border-border/70 bg-muted/40 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
-                                        >
-                                            {item.label}
-                                        </a>
-                                    ))}
-                                </nav>
+                        ) : undefined
+                    }
+                    title={`محافظة ${governorate.name_ar}`}
+                    meta={
+                        <>
+                            <Badge variant="secondary" className="text-xs">
+                                محافظة سورية
+                            </Badge>
+                            <Badge variant="outline" dir="ltr" className="font-mono text-xs">
+                                {governorate.pcode}
+                            </Badge>
+                            <Badge variant="outline" className="text-xs">
+                                رمز الرقم الوطني:{' '}
+                                <span dir="ltr" className="ms-1 font-mono font-bold tabular-nums">
+                                    {nationalIdPrefix}
+                                </span>
+                            </Badge>
+                            {governorate.landmark_ar && (
+                                <span className="text-xs text-muted-foreground">
+                                    المَعلم الرمزي: {governorate.landmark_ar}
+                                </span>
                             )}
-                        </div>
-                    </div>
-                </header>
+                        </>
+                    }
+                    description={
+                        <>
+                            المركز الإداري: <strong className="text-foreground">{governorate.centre_ar}</strong>
+                            {population ? (
+                                <>
+                                    {' · '}السكان:{' '}
+                                    <strong dir="ltr" className="font-mono tabular-nums text-foreground">
+                                        {formatNumber(population.value)}
+                                    </strong>{' '}
+                                    نسمة{population.year ? ` (${population.year})` : ''}
+                                </>
+                            ) : null}
+                            {governorate.area_sqkm !== null ? (
+                                <>
+                                    {' · '}المساحة:{' '}
+                                    <strong dir="ltr" className="font-mono tabular-nums text-foreground">
+                                        {formatNumber(governorate.area_sqkm)}
+                                    </strong>{' '}
+                                    كم²
+                                </>
+                            ) : null}
+                        </>
+                    }
+                    footer={
+                        quickNav.length > 1 ? (
+                            <nav aria-label="أقسام الصفحة" className="flex flex-wrap gap-1.5">
+                                {quickNav.map((item) => (
+                                    <a
+                                        key={item.id}
+                                        href={`#${item.id}`}
+                                        className="rounded-lg border border-border/70 bg-muted/40 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                                    >
+                                        {item.label}
+                                    </a>
+                                ))}
+                            </nav>
+                        ) : undefined
+                    }
+                    divider
+                />
+
+                <PageBody className="space-y-8 pt-6">
 
                 {/* 1. Overview */}
                 <section id="overview" aria-labelledby="overview-heading">
@@ -936,6 +918,7 @@ export default function GovernorateShow({
                         ).
                     </p>
                 </footer>
+                </PageBody>
             </div>
         </MainLayout>
     );

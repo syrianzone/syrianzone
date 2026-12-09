@@ -79,7 +79,6 @@ export default function RecipeShow({
   const checkedCount = Object.values(checkedItems).filter(Boolean).length;
 
   const breadcrumbs = [
-    { label: 'الرئيسية', href: '/' },
     { label: 'وصفاتنا', href: '/recipes' },
     ...(showCity && recipe.city
       ? [{ label: recipe.city.name, href: `/recipes/cities/${recipe.city.slug}` }]

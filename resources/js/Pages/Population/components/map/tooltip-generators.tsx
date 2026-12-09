@@ -38,7 +38,7 @@ export function generateRainChartHtml(name: string, data: any[]) {
     const latest = sorted[sorted.length - 1];
 
     return `
-        <div class="text-right" style="font-family: var(--site-font, inherit); min-width: 130px;">
+        <div dir="rtl" class="text-start" style="font-family: var(--site-font, inherit); min-width: 130px;">
             <div class="font-bold text-base mb-1 text-slate-100">${displayName}</div>
             <div class="flex justify-between items-end mb-2 mt-2">
                 <div>
@@ -59,7 +59,7 @@ export function generatePopulationTooltipHtml(name: string, value: number, label
     const safeLabel = escapeHtml(label);
 
     return `
-        <div class="text-right" style="font-family: var(--site-font, inherit);">
+        <div dir="rtl" class="text-start" style="font-family: var(--site-font, inherit);">
             <div class="font-bold text-base mb-1">${displayName}</div>
             <div class="text-sm">${safeLabel}: ${valueStr}</div>
         </div>

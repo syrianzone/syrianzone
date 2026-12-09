@@ -549,7 +549,7 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
                                                     </Badge>
                                                 )}
                                                 {isTopNavbar && (
-                                                    <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[10px]">
+                                                    <Badge className="bg-success/15 text-success border-success/30 text-[10px]">
                                                         مثبّت في الشريط العلوي
                                                     </Badge>
                                                 )}
@@ -581,7 +581,7 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
                                             />
                                             <span className="inline-flex items-center gap-1">
                                                 {isEnabled ? (
-                                                    <Eye className="w-3.5 h-3.5 text-emerald-500" />
+                                                    <Eye className="w-3.5 h-3.5 text-success" />
                                                 ) : (
                                                     <EyeOff className="w-3.5 h-3.5 text-muted-foreground" />
                                                 )}

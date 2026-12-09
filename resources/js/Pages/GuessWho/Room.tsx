@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link, router } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
-import { Share2, RefreshCw, HelpCircle, ArrowRight, X, Check, Gamepad2 } from 'lucide-react';
+import { PageBody, PageHeader } from '@/Components/layout';
+import { Share2, RefreshCw, HelpCircle, X, Check, Gamepad2 } from 'lucide-react';
 
 import { Button } from '@/Components/ui/button';
 import { Card } from '@/Components/ui/card';
@@ -498,11 +499,42 @@ export default function GameRoom({ game }: GameProps) {
 
   return (
     <MainLayout>
-      <div className="min-h-screen bg-background text-foreground p-6 font-sans" dir="rtl">
-        
-        <div className="max-w-6xl mx-auto">
-          <div role="status" className="sr-only">{announcement}</div>
-          <h1 className="sr-only">غرفة لعبة من هو؟ — {game.category.name_ar}</h1>
+      <div dir="rtl">
+        <div role="status" className="sr-only">{announcement}</div>
+        <PageHeader
+          breadcrumbs={[
+            { label: 'الألعاب', href: '/games' },
+            { label: 'لعبة مَنْ هُوَ؟', href: '/guesswho' },
+            { label: game.category.name_ar },
+          ]}
+          title={`لعبة من هو؟ — ${game.category.name_ar}`}
+          actions={
+            <>
+              <Badge variant="outline" className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
+                peerConnected
+                  ? 'bg-success/10 text-success border-success/20'
+                  : 'bg-destructive/10 text-destructive border-destructive/20 animate-pulse'
+              }`}>
+                {peerConnected ? `متصل بـ ${opponentName}` : 'بانتظار انضمام الخصم...'}
+              </Badge>
+              <Button
+                onClick={() => void copyText(window.location.href, { successMessage: 'تم نسخ رابط الغرفة إلى الحافظة' })}
+                variant={peerConnected ? 'outline' : 'default'}
+                size="sm"
+                className={`gap-2 font-bold ${
+                  !peerConnected
+                    ? 'animate-share-glow bg-primary text-primary-foreground border border-primary hover:bg-primary/95'
+                    : ''
+                }`}
+              >
+                <Share2 className="h-4 w-4" aria-hidden="true" /> مشاركة الغرفة
+              </Button>
+            </>
+          }
+          divider
+        />
+
+        <PageBody className="pt-6">
           <style>{`
             .perspective-1000 {
               perspective: 1000px;
@@ -545,39 +577,6 @@ export default function GameRoom({ game }: GameProps) {
             </div>
           )}
 
-          <div className="flex flex-col md:flex-row justify-between items-center bg-card border border-border p-4 rounded-xl mb-6 gap-4">
-            <div className="flex items-center gap-3">
-              <Link href="/guesswho" aria-label="العودة إلى لعبة من هو" className="p-2 hover:bg-accent rounded-lg text-muted-foreground hover:text-foreground transition">
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
-              </Link>
-              <div>
-                <span className="text-muted-foreground text-xs block">الفئة المحددة</span>
-                <span className="text-foreground font-bold text-lg">{game.category.name_ar}</span>
-              </div>
-            </div>
-            
-            <div className="flex flex-wrap items-center gap-3">
-              <Badge variant="outline" className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
-                peerConnected 
-                  ? 'bg-green-500/10 text-green-500 border-green-500/20' 
-                  : 'bg-destructive/10 text-destructive border-destructive/20 animate-pulse'
-              }`}>
-                {peerConnected ? `متصل بـ ${opponentName}` : 'بانتظار انضمام الخصم...'}
-              </Badge>
-              <Button
-                onClick={() => void copyText(window.location.href, { successMessage: 'تم نسخ رابط الغرفة إلى الحافظة' })}
-                variant={peerConnected ? 'outline' : 'default'}
-                className={`px-4 py-2 rounded-lg flex items-center gap-2 text-sm transition font-bold ${
-                  !peerConnected 
-                    ? 'animate-share-glow bg-primary text-primary-foreground border border-primary hover:bg-primary/95' 
-                    : 'border-input'
-                }`}
-              >
-                <Share2 className="h-4 w-4" /> مشاركة الغرفة
-              </Button>
-            </div>
-          </div>
-
           {gameState === 'selecting' && (
             <Card className="bg-card border-border text-card-foreground rounded-2xl p-8 text-center shadow-xl">
               <div className="flex flex-col items-center gap-4">
@@ -588,7 +587,7 @@ export default function GameRoom({ game }: GameProps) {
                 <p className="text-muted-foreground text-sm max-w-sm">
                   في انتظار انضمام الخصم إلى الغرفة... شارك رابط الغرفة معه لبدء اللعبة.
                 </p>
-                <Badge variant="outline" className="px-4 py-2 text-sm font-bold bg-yellow-500/10 text-yellow-600 border-yellow-500/20 animate-pulse">
+                <Badge variant="outline" className="px-4 py-2 text-sm font-bold bg-warning/10 text-warning border-warning/20 animate-pulse">
                   بانتظار الخصم...
                 </Badge>
               </div>
@@ -603,7 +602,7 @@ export default function GameRoom({ game }: GameProps) {
                   اختر شخصيتك السرية للبدء
                 </h2>
                 
-                <div className="grid sm:grid-cols-2 gap-4 bg-muted/20 border border-border p-4 rounded-2xl text-right text-xs leading-relaxed mt-4">
+                <div className="grid sm:grid-cols-2 gap-4 bg-muted/20 border border-border p-4 rounded-2xl text-start text-xs leading-relaxed mt-4">
                   <div className="flex gap-2.5">
                     <div className="h-6 w-6 bg-primary/10 border border-primary/20 rounded-full flex items-center justify-center font-bold text-primary shrink-0">1</div>
                     <div>
@@ -728,7 +727,7 @@ export default function GameRoom({ game }: GameProps) {
               </Button>
             </Card>
           )}
-        </div>
+        </PageBody>
       </div>
     </MainLayout>
   );

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { BookOpenCheck, ExternalLink, Search } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
 import { Input } from '@/Components/ui/input';
 import { FilterChip } from '@/Components/ui/filter-chip';
 import { normalizeArabic } from '@/Lib/arabic';
@@ -58,19 +59,13 @@ export default function WildIndex({ species, stats, sources }: WildHubProps) {
 
     return (
         <MainLayout>
-            <div className="min-h-screen bg-background pb-16" dir="rtl">
-                <section className="border-b border-border bg-card">
-                    <div className="container mx-auto max-w-6xl px-4 py-10 sm:py-14">
-                        <p className="text-sm font-medium text-primary">دليل مرجعي موثّق المصادر</p>
-                        <h1 className="mt-2 text-3xl font-bold leading-tight text-foreground sm:text-4xl">
-                            الحياة البرية في سوريا
-                        </h1>
-                        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
-                            دليل لحيوانات سوريا وطيورها وزواحفها: ما يعيش منها في البلاد اليوم، وما هو مهدد بالانقراض،
-                            وما انقرض منها، مع وضع كل نوع في سوريا وتصنيفه العالمي. كل معلومة هنا مأخوذة من مصدر منشور
-                            ومذكور في صفحة النوع.
-                        </p>
-                        <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+            <div dir="rtl">
+                <PageHeader
+                    title="الحياة البرية في سوريا"
+                    subtitle="دليل مرجعي موثّق المصادر"
+                    description="دليل لحيوانات سوريا وطيورها وزواحفها: ما يعيش منها في البلاد اليوم، وما هو مهدد بالانقراض، وما انقرض منها، مع وضع كل نوع في سوريا وتصنيفه العالمي. كل معلومة هنا مأخوذة من مصدر منشور ومذكور في صفحة النوع."
+                    footer={
+                        <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
                             <div>
                                 <dt className="text-muted-foreground">الأنواع في الدليل</dt>
                                 <dd className="text-xl font-bold tabular-nums text-foreground">{stats.total}</dd>
@@ -84,10 +79,11 @@ export default function WildIndex({ species, stats, sources }: WildHubProps) {
                                 <dd className="text-xl font-bold tabular-nums text-foreground">{stats.sources}</dd>
                             </div>
                         </dl>
-                    </div>
-                </section>
+                    }
+                    divider
+                />
 
-                <div className="container mx-auto max-w-6xl px-4 pt-8">
+                <PageBody className="pt-6">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                         <div
                             {...tabs.tabListProps}
@@ -186,7 +182,7 @@ export default function WildIndex({ species, stats, sources }: WildHubProps) {
                             ))}
                         </ul>
                     </section>
-                </div>
+                </PageBody>
             </div>
         </MainLayout>
     );

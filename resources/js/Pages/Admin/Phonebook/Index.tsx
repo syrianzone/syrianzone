@@ -317,7 +317,7 @@ export default function PhonebookAdminIndex({
                                                 }
                                             >
                                                 {item.is_active ? (
-                                                    <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 gap-1 font-semibold">
+                                                    <Badge className="bg-success/10 text-success border-success/20 gap-1 font-semibold">
                                                         <Eye className="h-3 w-3" />
                                                         <span>ظاهر</span>
                                                     </Badge>
@@ -348,7 +348,7 @@ export default function PhonebookAdminIndex({
                                         <TableCell>
                                             <div className="flex gap-1.5 items-center">
                                                 {item.is_whatsapp && (
-                                                    <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-500/20 text-[10px]">
+                                                    <Badge className="bg-success/15 text-success border-success/20 text-[10px]">
                                                         واتساب
                                                     </Badge>
                                                 )}

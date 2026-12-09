@@ -20,13 +20,13 @@ export default function RecipeAbout({ stats }: RecipeAboutProps) {
           description="مشروع مجتمعي ضمن Syrian Zone لتوثيق المطبخ السوري بمكوناته وطرقه المتنوّعة بين المدن والأجيال."
           width="narrow"
           breadcrumbs={[
-            { label: 'الرئيسية', href: '/' },
             { label: 'وصفاتنا', href: '/recipes' },
             { label: 'عن وصفاتنا' },
           ]}
+          divider
         />
 
-        <PageBody width="narrow" className="space-y-8">
+        <PageBody width="narrow" className="space-y-8 pt-6">
           <KpiGrid
             items={[
               {

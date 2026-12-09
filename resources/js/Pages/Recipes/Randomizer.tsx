@@ -209,13 +209,13 @@ export default function RecipeRandomizer({
           title="شو نطبخ اليوم؟"
           description="حدّد المدينة أو مستوى الصعوبة أو المكوّنات المتوفرة لديك، ودعنا نقترح لك وصفة سورية عشوائية."
           breadcrumbs={[
-            { label: 'الرئيسية', href: '/' },
             { label: 'وصفاتنا', href: '/recipes' },
             { label: 'شو نطبخ اليوم؟' },
           ]}
+          divider
         />
 
-        <PageBody width="default" className="space-y-6">
+        <PageBody width="default" className="space-y-6 pt-6">
           <div className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
             <Card className="h-fit">
               <CardHeader className="pb-3">

@@ -16,6 +16,7 @@ import {
     Users,
 } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardHeader } from '@/Components/ui/card';
@@ -61,55 +62,39 @@ export default function MinistriesShow({
 
     return (
         <MainLayout>
-            <div className="container mx-auto max-w-5xl space-y-8 px-4 py-8">
-                {/* Breadcrumb */}
-                <nav
-                    aria-label="مسار التنقل"
-                    className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground"
-                >
-                    <Link href="/" className="hover:text-foreground">
-                        الرئيسية
-                    </Link>
-                    <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <Link href="/ministries" className="hover:text-foreground">
-                        وزارات سوريا
-                    </Link>
-                    <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span className="font-medium text-foreground" aria-current="page">
-                        {ministry.name_ar}
-                    </span>
-                </nav>
+            <div dir="rtl">
+                <PageHeader
+                    breadcrumbs={[
+                        { label: 'وزارات سوريا', href: '/ministries' },
+                        { label: ministry.name_ar },
+                    ]}
+                    title={ministry.name_ar}
+                    subtitle={
+                        ministry.name_en ? (
+                            <span dir="ltr">{ministry.name_en}</span>
+                        ) : undefined
+                    }
+                    meta={
+                        <>
+                            <Badge variant="secondary">
+                                {MINISTRY_KIND_LABELS[ministry.kind]}
+                            </Badge>
+                            <Badge variant={ministry.status === 'current' ? 'default' : 'outline'}>
+                                {MINISTRY_STATUS_LABELS[ministry.status]}
+                            </Badge>
+                        </>
+                    }
+                    description={
+                        ministry.lineage_summary_ar ?? ministry.entity_description_ar ?? undefined
+                    }
+                    divider
+                />
 
-                {/* Header & Current Minister / Head */}
-                <Card className="border-border/80 bg-card">
-                    <CardContent className="space-y-6 p-6 sm:p-8">
-                        <div className="space-y-3">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <Badge variant="secondary">
-                                    {MINISTRY_KIND_LABELS[ministry.kind]}
-                                </Badge>
-                                <Badge variant={ministry.status === 'current' ? 'default' : 'outline'}>
-                                    {MINISTRY_STATUS_LABELS[ministry.status]}
-                                </Badge>
-                            </div>
-
-                            <div>
-                                <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl md:text-4xl">
-                                    {ministry.name_ar}
-                                </h1>
-                                {ministry.name_en && (
-                                    <p className="mt-1 text-sm font-medium text-muted-foreground">
-                                        <span dir="ltr">{ministry.name_en}</span>
-                                    </p>
-                                )}
-                            </div>
-
-                            {(ministry.entity_description_ar || ministry.lineage_summary_ar) && (
-                                <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
-                                    {ministry.lineage_summary_ar ?? ministry.entity_description_ar}
-                                </p>
-                            )}
-                        </div>
+                <PageBody className="space-y-8 pt-6">
+                    {/* Current Minister / Head & Deputies */}
+                    {(current || ministry.deputies.length > 0) && (
+                        <Card className="border-border/80 bg-card">
+                            <CardContent className="space-y-6 p-6 sm:p-8">
 
                         {/* Current Minister / Head Spotlight */}
                         {current && (
@@ -243,11 +228,12 @@ export default function MinistriesShow({
                                             )}
                                         </li>
                                     ))}
-                                </ul>
-                            </section>
-                        )}
-                    </CardContent>
-                </Card>
+                                    </ul>
+                                </section>
+                            )}
+                            </CardContent>
+                        </Card>
+                    )}
 
                 {/* 2. Timeline of Holders */}
                 <Card>
@@ -798,6 +784,7 @@ export default function MinistriesShow({
                         </ul>
                     </section>
                 )}
+                </PageBody>
             </div>
         </MainLayout>
     );

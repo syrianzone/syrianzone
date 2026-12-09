@@ -11,6 +11,7 @@ import {
   Navigation,
 } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
 import { MishwarIcon } from '@/Components/Icons/ProjectIcons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/Components/ui/avatar';
 import { Badge } from '@/Components/ui/badge';
@@ -271,60 +272,42 @@ export default function PlaceShow({
 
   return (
     <MainLayout>
-      <div className="min-h-screen bg-background pb-16" dir="rtl">
-        {/* 1 & 2: Breadcrumb + H1 and badges */}
-        <section className="border-b border-border bg-card">
-          <div className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
-            <nav aria-label="مسار التنقل" className="mb-4 text-xs text-muted-foreground">
-              <ol className="flex flex-wrap items-center gap-1.5">
-                <li className="flex items-center gap-1.5">
-                  <Link href="/mishwar" className="inline-flex items-center gap-1.5 font-medium transition-colors hover:text-foreground">
-                    <MishwarIcon className="h-4 w-4 shrink-0" />
-                    <span>مشوار</span>
-                  </Link>
-                  <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                </li>
-                {governorate && (
-                  <li className="flex items-center gap-1.5">
-                    <Link
-                      href={`/mishwar/${governorate.id}`}
-                      className="transition-colors hover:text-foreground"
-                    >
-                      {governorate.name_ar}
-                    </Link>
-                    <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </li>
-                )}
-                <li className="min-w-0">
-                  <span aria-current="page" className="block truncate font-medium text-foreground">
-                    {place.name}
-                  </span>
-                </li>
-              </ol>
-            </nav>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                {place.name}
-              </h1>
+      <div dir="rtl">
+        <PageHeader
+          breadcrumbs={[
+            { label: 'مشوار', href: '/mishwar' },
+            ...(governorate
+              ? [{ label: governorate.name_ar, href: `/mishwar/${governorate.id}` }]
+              : []),
+            { label: place.name },
+          ]}
+          leading={
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-border bg-card shadow-xs">
+              <MishwarIcon className="h-7 w-7" />
+            </span>
+          }
+          title={place.name}
+          meta={
+            <>
               <Badge variant="secondary" className="text-xs font-medium">
                 {categoryLabel}
               </Badge>
               {governorate && (
                 <Link
                   href={`/governorates/${governorate.id}`}
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
                 >
                   <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                   <span>{governorate.name_ar}</span>
                 </Link>
               )}
-            </div>
-          </div>
-        </section>
+            </>
+          }
+          divider
+        />
 
         {/* Main body: CSS order switches between mobile sequence and desktop 2-col layout */}
-        <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+        <PageBody className="pt-6">
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
             {/* 3 (mobile) / row 1 (desktop): Actions */}
             <div className="order-3 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center lg:order-1 lg:col-span-3">
@@ -707,7 +690,7 @@ export default function PlaceShow({
               </section>
             )}
           </div>
-        </div>
+        </PageBody>
       </div>
     </MainLayout>
   );

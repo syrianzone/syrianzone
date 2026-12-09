@@ -67,7 +67,7 @@ export function CrossingDetail({
                     )}
 
                     {crossing.override?.message && (
-                        <p className="mb-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
+                        <p className="mb-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
                             {crossing.override.message}
                         </p>
                     )}
@@ -83,7 +83,7 @@ export function CrossingDetail({
                                                 aria-hidden="true"
                                                 className={cn(
                                                     'h-1.5 w-1.5 shrink-0 rounded-full',
-                                                    open === null ? 'bg-muted-foreground/40' : open ? 'bg-emerald-500' : 'bg-red-500'
+                                                    open === null ? 'bg-muted-foreground/40' : open ? 'bg-success' : 'bg-destructive'
                                                 )}
                                             />
                                             {open !== null && <span className="sr-only">{open ? 'مفتوح الآن' : 'مغلق الآن'}، </span>}
@@ -104,7 +104,7 @@ export function CrossingDetail({
                 {formatIntl(crossing.intl)}
             </div>
 
-            <Button asChild className="w-full bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500">
+            <Button asChild className="w-full bg-success text-success-foreground hover:bg-success/90">
                 <a href={`https://wa.me/${crossing.intl}`} target="_blank" rel="noopener noreferrer">
                     <WhatsAppIcon className="h-4 w-4" />
                     واتساب

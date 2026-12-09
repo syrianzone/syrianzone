@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
-import { Play, Plus, Users, ShieldAlert, HelpCircle, Gamepad2, Layers, Tv, X } from 'lucide-react';
+import { PageBody, PageHeader } from '@/Components/layout';
+import { Play, Plus, Users, ShieldAlert, HelpCircle, Layers, Tv, X } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
@@ -65,23 +66,18 @@ export default function GuessWhoIndex({ categories, total_characters }: IndexPro
 
   return (
     <MainLayout>
-      <div className="min-h-screen bg-background text-foreground font-sans antialiased pb-16" dir="rtl">
-        
-        
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[350px] bg-gradient-to-b from-primary/10 via-transparent to-transparent pointer-events-none blur-3xl rounded-full" />
+      <div dir="rtl">
+        <PageHeader
+          breadcrumbs={[
+            { label: 'الألعاب', href: '/games' },
+            { label: 'لعبة مَنْ هُوَ؟' },
+          ]}
+          title="لعبة مَنْ هُوَ؟"
+          description="تحدّ صديقك في لعبة التخمين الشهيرة بالاتصال المباشر! اطرح الأسئلة الذكية واستبعد الشخصيات لتكشف بطاقة خصمك السرية أولاً."
+          divider
+        />
 
-        <div className="max-w-4xl mx-auto px-4 py-12 relative z-10">
-          <div className="text-center mb-12">
-            <div className="inline-flex p-3.5 bg-primary/10 rounded-3xl border border-primary/20 mb-4 animate-bounce">
-              <Gamepad2 className="text-primary h-10 w-10" />
-            </div>
-            <h1 className="text-4xl md:text-5xl font-black tracking-wide text-foreground flex items-center justify-center gap-3">
-              لعبة مَنْ هُوَ؟
-            </h1>
-            <p className="text-muted-foreground mt-3 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
-              تحدّ صديقك في لعبة التخمين الشهيرة بالاتصال المباشر! اطرح الأسئلة الذكية واستبعد الشخصيات لتكشف بطاقة خصمك السرية أولاً.
-            </p>
-          </div>
+        <PageBody className="space-y-8 pt-6">
 
           {errorMessage && (
             <div role="alert" className="mb-8 p-4 bg-destructive/10 border border-destructive/30 text-destructive rounded-2xl flex items-center justify-between gap-3 text-sm font-bold">
@@ -138,7 +134,7 @@ export default function GuessWhoIndex({ categories, total_characters }: IndexPro
                           type="button"
                           aria-pressed={selectedCat === 'random'}
                           onClick={() => setSelectedCat('random')}
-                          className={`p-4 rounded-2xl border text-right transition-all flex flex-col justify-between gap-3 ${
+                          className={`p-4 rounded-2xl border text-start transition-all flex flex-col justify-between gap-3 ${
                             selectedCat === 'random'
                               ? 'border-primary bg-primary/5 ring-2 ring-primary/30'
                               : 'border-border bg-muted/20 hover:border-border/80 hover:bg-muted/40'
@@ -168,7 +164,7 @@ export default function GuessWhoIndex({ categories, total_characters }: IndexPro
                             type="button"
                             aria-pressed={selectedCat === cat.id}
                             onClick={() => setSelectedCat(cat.id)}
-                            className={`p-4 rounded-2xl border text-right transition-all flex flex-col justify-between gap-3 ${
+                            className={`p-4 rounded-2xl border text-start transition-all flex flex-col justify-between gap-3 ${
                               selectedCat === cat.id
                                 ? 'border-primary bg-primary/5 ring-2 ring-primary/30'
                                 : 'border-border bg-muted/20 hover:border-border/80 hover:bg-muted/40'
@@ -274,7 +270,7 @@ export default function GuessWhoIndex({ categories, total_characters }: IndexPro
               </p>
             </div>
           </div>
-        </div>
+        </PageBody>
       </div>
     </MainLayout>
   );

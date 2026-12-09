@@ -157,7 +157,7 @@ const KIND_LABELS: Record<string, string> = {
 function renderStatusBadge(status: string) {
   if (status === 'approved' || status === 'accepted') {
     return (
-      <Badge className="border-emerald-500/30 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-400">
+      <Badge className="border-success/30 bg-success/15 text-success hover:bg-success/20">
         مقبول
       </Badge>
     );
@@ -168,7 +168,7 @@ function renderStatusBadge(status: string) {
   return (
     <Badge
       variant="secondary"
-      className="border-amber-500/30 bg-amber-500/15 text-amber-700 hover:bg-amber-500/20 dark:text-amber-400"
+      className="border-warning/30 bg-warning/15 text-warning hover:bg-warning/20"
     >
       قيد المراجعة
     </Badge>
@@ -250,7 +250,7 @@ function AvatarUploader({ user }: { user: { name: string; avatar_url: string | n
           className={cn(
             'rounded-lg p-3 text-sm',
             avatarMessage.type === 'success'
-              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+              ? 'bg-success/15 text-success'
               : 'bg-destructive/15 text-destructive',
           )}
         >
@@ -1370,7 +1370,7 @@ export default function Dashboard({
                         className={cn(
                           'rounded-lg p-3 text-sm',
                           profileMessage.type === 'success'
-                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                            ? 'bg-success/15 text-success'
                             : 'bg-destructive/15 text-destructive',
                         )}
                       >

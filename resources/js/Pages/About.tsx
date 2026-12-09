@@ -169,7 +169,7 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                     <Card className="border-border bg-card/50 backdrop-blur-sm">
                         <CardHeader>
                             <h2 className="text-xl font-bold leading-none tracking-tight flex items-center gap-2">
-                                <Heart className="w-5 h-5 text-rose-500 fill-rose-500/20" aria-hidden="true" />
+                                <Heart className="w-5 h-5 text-destructive fill-destructive/20" aria-hidden="true" />
                                 المساهمون والإسنادات (Contributors)
                             </h2>
                             <CardDescription>نخص بالذكر والشكر جميع المساهمين في هذا المشروع</CardDescription>

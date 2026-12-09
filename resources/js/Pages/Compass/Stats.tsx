@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Link } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
 import { Button } from '@/Components/ui/button';
-import { BarChart3, Users, Compass } from 'lucide-react';
+import { Users, Compass } from 'lucide-react';
 import AxisBars from '@/Domain/compass/AxisBars';
 import QuestionAverage from '@/Domain/compass/QuestionAverage';
 import { STATS_SCOPES, type CompassStatsPayload } from '@/Domain/compass/types';
@@ -26,30 +27,25 @@ export default function CompassStats({ stats, personas }: Props) {
 
     return (
         <MainLayout>
-            
+            <div dir="rtl">
+                <PageHeader
+                    breadcrumbs={[
+                        { label: 'بوصلة سوريا', href: '/compass' },
+                        { label: 'الإحصاءات' },
+                    ]}
+                    title="إحصاءات بوصلة سوريا"
+                    description="أرقام عامة مجهولة الهوية من النتائج التي اختار أصحابها مشاركتها للإحصاء. لا تُعرض أي بيانات فردية ولا معرّفات."
+                    actions={
+                        <Button asChild variant="outline" size="sm" className="gap-2">
+                            <Link href="/compass">
+                                <Compass className="h-4 w-4" aria-hidden="true" /> خُض الاختبار
+                            </Link>
+                        </Button>
+                    }
+                    divider
+                />
 
-            <div className="min-h-screen flex flex-col bg-background text-foreground" dir="rtl">
-                <section className="bg-card py-8 border-b border-border">
-                    <div className="container mx-auto px-4 text-center max-w-3xl">
-                        <h1 className="text-2xl md:text-3xl font-bold flex items-center justify-center gap-2">
-                            <BarChart3 className="h-7 w-7 text-primary" />
-                            إحصاءات بوصلة سوريا
-                        </h1>
-                        <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-                            أرقام عامة مجهولة الهوية من النتائج التي اختار أصحابها مشاركتها للإحصاء.
-                            لا تُعرض أي بيانات فردية ولا معرّفات.
-                        </p>
-                        <div className="mt-4">
-                            <Button asChild variant="outline" className="gap-2">
-                                <Link href="/compass">
-                                    <Compass className="h-4 w-4" /> خُض الاختبار
-                                </Link>
-                            </Button>
-                        </div>
-                    </div>
-                </section>
-
-                <div className="flex-1 container mx-auto px-3 sm:px-4 py-6 max-w-4xl space-y-5">
+                <PageBody className="space-y-5 pt-6">
                     {stats.total === 0 ? (
                         <Card>
                             <CardContent className="py-10 text-center text-muted-foreground">
@@ -121,7 +117,7 @@ export default function CompassStats({ stats, personas }: Props) {
                                                     style={{ width: `${(s.count / maxSpectrum) * 100}%` }}
                                                 />
                                             </div>
-                                            <span className="w-10 shrink-0 text-left text-xs font-bold tabular-nums">{s.count}</span>
+                                            <span className="w-10 shrink-0 text-end text-xs font-bold tabular-nums">{s.count}</span>
                                         </div>
                                     ))}
                                 </CardContent>
@@ -142,7 +138,7 @@ export default function CompassStats({ stats, personas }: Props) {
                             <QuestionAverage questions={stats.questions} scope={scope} scopeLabel={scopeLabel} />
                         </>
                     )}
-                </div>
+                </PageBody>
             </div>
         </MainLayout>
     );

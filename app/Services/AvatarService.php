@@ -48,9 +48,14 @@ class AvatarService
     // throw=false on the disk means a failed or missing delete cannot bubble.
     $oldPath = $old !== null ? parse_url($old, PHP_URL_PATH) : null;
     $host = $old !== null ? parse_url($old, PHP_URL_HOST) : null;
+    $currentHost = parse_url($newUrl, PHP_URL_HOST);
+    $hosted = $host === null || (is_string($host) && (
+      (is_string($currentHost) && strcasecmp($host, $currentHost) === 0)
+      || in_array(strtolower($host), MediaStore::hosts(), true)
+    ));
     $marker = "/avatars/{$user->id}/";
     $pos = is_string($oldPath) ? strpos($oldPath, $marker) : false;
-    if ($pos !== false && ($host === null || (is_string($host) && in_array(strtolower($host), MediaStore::hosts(), true)))) {
+    if ($pos !== false && $hosted) {
       MediaStore::delete(config('filesystems.media_disk'), ltrim(substr($oldPath, $pos), '/'));
     }
 

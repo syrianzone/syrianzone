@@ -81,6 +81,27 @@ test('a google-hosted old avatar url is left alone, only the row is updated', fu
   expect(Storage::disk('public')->files("avatars/{$user->id}"))->toHaveCount(1);
 });
 
+test('avatar replacement recognises the configured S3 host and leaves unrelated hosts alone', function () {
+  config(['filesystems.media_disk' => 's3']);
+  $disk = Storage::fake('s3', ['url' => 'https://avatar-cdn.example.test']);
+  $user = User::factory()->create();
+  $upload = fn () => $this->actingAs($user)->postJson('/api/v1/account/avatar', [
+    'avatar' => UploadedFile::fake()->image('avatar.png', 300, 300),
+  ])->assertOk();
+
+  $firstUrl = $upload()->json('data.avatar_url');
+  expect($firstUrl)->toStartWith('https://avatar-cdn.example.test/');
+  $firstPath = ltrim(parse_url($firstUrl, PHP_URL_PATH), '/');
+  $upload();
+  $disk->assertMissing($firstPath);
+
+  $foreignPath = "avatars/{$user->id}/foreign.webp";
+  $disk->put($foreignPath, 'separate file');
+  $user->update(['avatar_url' => 'https://unrelated.example.test/'.$foreignPath]);
+  $upload();
+  $disk->assertExists($foreignPath);
+});
+
 test('rejects a non-image upload', function () {
   Storage::fake('public');
 

@@ -64,13 +64,13 @@ export interface SiteNavigationItemData {
     title?: string;
     subtitle?: string;
     href: string;
-    text: string;
+    text?: string;
     type?: 'native' | 'web' | 'external';
     target?: string;
     iconKey: string | null;
     iconUrl?: string | null;
     iconUrlDark?: string | null;
-    image: string | null;
+    image?: string | null;
     imageDark?: string | null;
     group?: string | null;
     groupOrder?: number | null;
@@ -272,7 +272,7 @@ function toSiteLink(fields: SiteLinkFields): SiteLink {
 function hydrateSiteLink(raw: SiteNavigationItemData): SiteLink {
     return toSiteLink({
         id: raw.id || raw.href,
-        title: raw.title || raw.text,
+        title: raw.title || raw.text || '',
         subtitle: raw.subtitle || '',
         href: raw.href,
         type: raw.type || (raw.external ? 'external' : 'web'),

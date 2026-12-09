@@ -3,20 +3,14 @@
 // fails if one stops matching a registered route (or a file in public/), or if a
 // signed-in route is not covered by the no-cache list. Keep the path literals
 // inside these constants so the test can read them.
-const CACHE_NAME = 'syrian-zone-cache-v5';
+const CACHE_NAME = 'syrian-zone-cache-v6';
 // v8: drops cached old-brand /assets/ entries from before the versioned filenames.
 const RUNTIME_CACHE = 'syrian-zone-runtime-v8';
 
-// Public pages precached so an offline visit still opens the shell.
+// Minimal shell precached on install; section pages are cached on demand when
+// visited so a first visit does not download ~1.9 MB of unused HTML.
 const PRECACHE_PAGES = [
     '/',
-    '/muslim',
-    '/transit',
-    '/phonebook',
-    '/crossings',
-    '/games',
-    '/roznama',
-    '/aman',
 ];
 
 // Static files precached with them.

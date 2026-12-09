@@ -46,7 +46,7 @@ export function ResponsiveTable<T>({
         <div className={cn('bg-card rounded-lg border border-border overflow-hidden', className)}>
             <ul className="md:hidden divide-y divide-border" aria-label={mobileLabel}>
                 {items.map((item) => (
-                    <li key={getKey(item)} className={cn('px-3.5 py-3 space-y-2', mobileItemClassName)}>
+                    <li key={getKey(item)} className={cn('sz-cv-row px-3.5 py-3 space-y-2', mobileItemClassName)}>
                         {renderMobileItem(item)}
                     </li>
                 ))}

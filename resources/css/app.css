@@ -16,6 +16,17 @@
     }
 }
 
+/* Skip layout and paint for off-screen directory cards and mobile list rows. */
+@utility sz-cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 180px;
+}
+
+@utility sz-cv-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 76px;
+}
+
 /* IBM Plex Sans Arabic — the UI webfont, served from this origin instead of
    fonts.googleapis.com (which cost two extra preconnects plus a render-blocking
    stylesheet). Files come from the @ibm/plex-sans-arabic npm package, OFL-1.1

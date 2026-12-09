@@ -203,6 +203,8 @@ const NavTile = React.forwardRef<
     <Link
       ref={ref}
       href={href}
+      prefetch={!href.startsWith('/muslim/qibla')}
+      cacheFor="30s"
       onClick={handleClick}
       aria-current={current ? 'page' : undefined}
       className={className}
@@ -337,6 +339,8 @@ function MorePanel({
                 {index > 0 && <span>•</span>}
                 <Link
                   href={link.href}
+                  prefetch
+                  cacheFor="30s"
                   onClick={() => {
                     trackEvent('nav_select', {
                       module: navModuleFromHref(link.href),
@@ -447,6 +451,8 @@ function DomainPanel({
               ) : (
                 <Link
                   href={link.href}
+                  prefetch={!link.href.startsWith('/muslim/qibla')}
+                  cacheFor="30s"
                   onClick={() => {
                     trackEvent('nav_select', {
                       module: navModuleFromHref(link.href, link.id),
@@ -535,7 +541,14 @@ function NavTopLink({
   }
 
   return (
-    <Link href={href} onClick={handleClick} aria-current={active ? 'page' : undefined} className={cls}>
+    <Link
+      href={href}
+      prefetch={!href.startsWith('/muslim/qibla')}
+      cacheFor="30s"
+      onClick={handleClick}
+      aria-current={active ? 'page' : undefined}
+      className={cls}
+    >
       {content}
     </Link>
   );
@@ -611,6 +624,9 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
   const transitCityId = routeSegment(pathname, `${transitHref}/city`);
   const studioHref = transitCityId ? `${studioPath}?city=${transitCityId}` : studioPath;
   const [isOpen, setIsOpen] = React.useState(false);
+  React.useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
   const { user } = useAuth();
   const { navbarLinks, groups } = useSiteNavigation();
 
@@ -909,7 +925,7 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
 
         {/* Logo */}
         <div className="absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0 flex shrink-0 lg:me-3 xl:me-6">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/" prefetch cacheFor="30s" className="flex items-center gap-2">
             <SiteLogo className="h-8 sm:h-10" />
           </Link>
         </div>
@@ -1025,6 +1041,8 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
                               {index > 0 && <span>•</span>}
                               <Link
                                 href={link.href}
+                                prefetch
+                                cacheFor="30s"
                                 onClick={() => {
                                   trackEvent('nav_select', {
                                     module: navModuleFromHref(link.href),

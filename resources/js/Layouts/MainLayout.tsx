@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { createContext, Suspense, useContext, useEffect, useState } from 'react';
 import { AuthProvider, useAuth } from '@/Contexts/AuthContext';
 import ConditionalLayout from '@/Components/ConditionalLayout';
 import RouteAnnouncer from '@/Components/RouteAnnouncer';
@@ -97,25 +97,52 @@ function DeferredCommandPalette() {
     );
 }
 
-export default function MainLayout({ children }: { children: React.ReactNode }) {
+const MainLayoutMountedContext = createContext(false);
+
+function MainLayoutShell({ children }: { children: React.ReactNode }) {
     // Starts the global listening-usage tracker, once per app.
     useUsageTracker();
 
     return (
-        <AuthProvider>
-            <SeoHead />
-            <ConditionalLayout>
-                {children}
-            </ConditionalLayout>
-            <AuthOnlySettingsSync />
-            <DeferredCommandPalette />
-            {/* One feedback language for the whole app: toasts + confirmations. */}
-            <Toaster />
-            <DeferredConfirmHost />
-            {/* Mounted once here so every layout (incl. the full-screen transit
-                map and studio) gets the analytics consent card exactly once. */}
-            <AnalyticsConsentBanner />
-            <RouteAnnouncer />
-        </AuthProvider>
+        <MainLayoutMountedContext.Provider value={true}>
+            <AuthProvider>
+                <SeoHead />
+                <ConditionalLayout>
+                    {children}
+                </ConditionalLayout>
+                <AuthOnlySettingsSync />
+                <DeferredCommandPalette />
+                {/* One feedback language for the whole app: toasts + confirmations. */}
+                <Toaster />
+                <DeferredConfirmHost />
+                {/* Mounted once here so every layout (incl. the full-screen transit
+                    map and studio) gets the analytics consent card exactly once. */}
+                <AnalyticsConsentBanner />
+                <RouteAnnouncer />
+            </AuthProvider>
+        </MainLayoutMountedContext.Provider>
     );
+}
+
+/**
+ * Default persistent Inertia layout callback (shared by app.tsx and ssr.tsx so
+ * browser hydration and SSR render the exact same tree).
+ */
+export function withMainLayout(page: React.ReactNode): React.ReactNode {
+    return <MainLayoutShell>{page}</MainLayoutShell>;
+}
+
+/**
+ * Application shell. When mounted as a persistent Inertia layout via
+ * `withMainLayout`, nested `<MainLayout>` wrappers inside pages, `AdminLayout`,
+ * or `TransitLayout` become transparent pass-throughs so the navbar, footer,
+ * auth context, and toasts survive Inertia visits without remounting.
+ */
+export default function MainLayout({ children }: { children: React.ReactNode }) {
+    const alreadyMounted = useContext(MainLayoutMountedContext);
+    if (alreadyMounted) {
+        return <>{children}</>;
+    }
+
+    return <MainLayoutShell>{children}</MainLayoutShell>;
 }

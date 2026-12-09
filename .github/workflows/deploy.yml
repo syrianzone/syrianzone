@@ -166,6 +166,65 @@ jobs:
       && (needs.tests.result == 'success' || needs.tests.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
+      - name: checkout deploy/production
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          sparse-checkout: |
+            deploy/production
+          sparse-checkout-cone-mode: false
+
+      - name: sync production compose & deploy scripts to vps
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST_FINGERPRINT: ${{ secrets.VPS_HOST_FINGERPRINT }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          ssh-keyscan -H "$VPS_HOST" > ~/.ssh/known_hosts 2>/dev/null
+          if [ -n "${VPS_HOST_FINGERPRINT:-}" ]; then
+            if ! ssh-keygen -E sha256 -lf ~/.ssh/known_hosts | grep -Fq "$VPS_HOST_FINGERPRINT" \
+              && ! ssh-keygen -E md5 -lf ~/.ssh/known_hosts | grep -Fiq "$VPS_HOST_FINGERPRINT"; then
+              echo "VPS host fingerprint mismatch!" >&2
+              exit 1
+            fi
+          fi
+
+          SSH_OPTS="-i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
+
+          ssh $SSH_OPTS "root@${VPS_HOST}" "rm -rf /opt/syrianzone/.sync-tmp && install -d -m 700 /opt/syrianzone/.sync-tmp"
+          scp $SSH_OPTS \
+            deploy/production/docker-compose.yml \
+            deploy/production/deploy.sh \
+            deploy/production/deploy-fast.sh \
+            deploy/production/render-override.sh \
+            "root@${VPS_HOST}:/opt/syrianzone/.sync-tmp/"
+
+          ssh $SSH_OPTS "root@${VPS_HOST}" bash -s <<'REMOTE'
+            set -euo pipefail
+            cd /opt/syrianzone
+            trap 'rm -rf /opt/syrianzone/.sync-tmp' EXIT
+
+            # Validate the staged compose file against the live .env before replacing it.
+            docker compose --project-directory /opt/syrianzone -f /opt/syrianzone/.sync-tmp/docker-compose.yml config -q
+
+            chmod 644 /opt/syrianzone/.sync-tmp/docker-compose.yml
+            chmod 755 /opt/syrianzone/.sync-tmp/deploy.sh \
+                      /opt/syrianzone/.sync-tmp/deploy-fast.sh \
+                      /opt/syrianzone/.sync-tmp/render-override.sh
+
+            mv /opt/syrianzone/.sync-tmp/docker-compose.yml /opt/syrianzone/docker-compose.yml
+            mv /opt/syrianzone/.sync-tmp/deploy.sh /opt/syrianzone/deploy.sh
+            mv /opt/syrianzone/.sync-tmp/deploy-fast.sh /opt/syrianzone/deploy-fast.sh
+            mv /opt/syrianzone/.sync-tmp/render-override.sh /opt/syrianzone/render-override.sh
+
+            # Ensure backing cache/session service is running without touching db or active app.
+            docker compose up -d --no-recreate --wait --wait-timeout 60 valkey
+          REMOTE
+
       - name: run remote deploy script
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         env:

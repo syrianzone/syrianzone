@@ -21,6 +21,9 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
   const focusValue = useMemo(() => ({ focus, setFocus }), [focus, setFocus])
   // Last-visited tracking for the homepage badge (home itself never overwrites).
   useEffect(() => { recordVisit(path); }, [path])
+  // Reset game focus mode whenever the user navigates to another route, since
+  // ConditionalLayout stays mounted persistently across Inertia visits.
+  useEffect(() => { setFocusState(false); }, [path])
   // The catalogue decides which pages take the full viewport and which keep
   // the navbar in the flow; the shell only knows its own homepage rule.
   const isHome = path === '/'

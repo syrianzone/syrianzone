@@ -44,6 +44,7 @@ export default defineConfig(({ isSsrBuild }) => ({
                   rolldownOptions: {
                       output: {
                           codeSplitting: {
+                              minSize: 20000,
                               groups: [
                                   {
                                       name: 'vendor-react',
@@ -54,6 +55,16 @@ export default defineConfig(({ isSsrBuild }) => ({
                                       name: 'vendor-inertia',
                                       test: /[\\/]node_modules[\\/](@inertiajs|axios)[\\/]/,
                                       priority: 35,
+                                  },
+                                  {
+                                      name: 'vendor-ui',
+                                      test: /[\\/]node_modules[\\/](@floating-ui|sonner|clsx|tailwind-merge|class-variance-authority)[\\/]/,
+                                      priority: 30,
+                                  },
+                                  {
+                                      name: 'vendor-state',
+                                      test: /[\\/]node_modules[\\/](@tanstack|zustand)[\\/]/,
+                                      priority: 30,
                                   },
                                   {
                                       name: 'vendor-maplibre',

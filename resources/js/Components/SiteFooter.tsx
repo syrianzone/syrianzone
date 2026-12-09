@@ -91,6 +91,8 @@ const SiteFooter = React.memo(function SiteFooter({
                                 )}
                                 <Link
                                     href={item.href}
+                                    prefetch
+                                    cacheFor="30s"
                                     onClick={() =>
                                         trackEvent('nav_select', {
                                             module: item.href.replace(/^\/+/, '') || 'home',
@@ -121,7 +123,7 @@ const SiteFooter = React.memo(function SiteFooter({
             <div className="mx-auto w-full max-w-[76rem] px-4 py-10 md:px-8 md:py-12">
                 <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
                     <div className="space-y-3 md:col-span-3">
-                        <Link href="/" className="inline-flex items-center">
+                        <Link href="/" prefetch cacheFor="30s" className="inline-flex items-center">
                             <Logo className="h-8 w-auto" title="المساحة السورية" />
                         </Link>
                         <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
@@ -140,6 +142,8 @@ const SiteFooter = React.memo(function SiteFooter({
                                         <li key={item.href}>
                                             <Link
                                                 href={item.href}
+                                                prefetch
+                                                cacheFor="30s"
                                                 onClick={() =>
                                                     trackEvent('nav_select', {
                                                         module: item.href.replace(/^\/+/, '') || 'home',

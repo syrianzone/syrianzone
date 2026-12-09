@@ -32,12 +32,10 @@ class HandleInertiaRequests extends Middleware
         $devMode = AutoLoginDevUser::isDevMode();
 
         $site = SiteSetting::shared();
-        // Once-prop keys are a hash of the content itself, not the stored
-        // `version` alone: the navigation is merged with the
-        // `resources/data/site-modules.json` defaults, so a deploy that adds a
-        // module changes it without an admin edit bumping the version.
-        $navKey = self::contentKey($site['navigation']);
-        $popupKey = self::contentKey($site['popup']);
+        // Once-prop keys are precomputed when the cache entry is built so
+        // every request avoids re-encoding and hashing the navigation catalog.
+        $navKey = $site['navigationKey'];
+        $popupKey = $site['popupKey'];
 
         return [
             ...parent::share($request),
@@ -79,14 +77,6 @@ class HandleInertiaRequests extends Middleware
      * Without this, navigating back can surface the raw Inertia JSON payload.
      * We only apply these headers to Inertia XHR requests so full-page responses are unaffected.
      */
-    /**
-     * A short, stable key for a once-prop's content.
-     */
-    private static function contentKey(mixed $value): string
-    {
-        return substr(hash('xxh128', json_encode($value) ?: ''), 0, 12);
-    }
-
     public function handle(Request $request, \Closure $next)
     {
         $response = parent::handle($request, $next);

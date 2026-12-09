@@ -1,13 +1,18 @@
 # Production server files
 
-Source of the files the production VPS runs. They are **not** synced by CI:
-after changing one, copy it to the server.
+Source of the files the production VPS runs. Changes under `deploy/production/`
+trigger the full Docker deploy path in `.github/workflows/deploy.yml`, which
+validates and syncs the `/opt/syrianzone/` files automatically (without slowing
+down the Fast Hybrid Release path for code-only commits). `Caddyfile.*` remains
+manual because `/opt/caddy/Caddyfile` is shared with other sites on the host.
 
-| File | Installed at |
-|---|---|
-| `docker-compose.yml` | `/opt/syrianzone/docker-compose.yml` |
-| `deploy.sh` | `/opt/syrianzone/deploy.sh` (executable) |
-| `Caddyfile.syrian.zone` | the `syrian.zone { … }` block of `/opt/caddy/Caddyfile` (shared with other sites; validate and reload as described in the deployment doc) |
+| File | Installed at | Synced by CI |
+|---|---|---|
+| `docker-compose.yml` | `/opt/syrianzone/docker-compose.yml` | Yes (validated before swap) |
+| `deploy.sh` | `/opt/syrianzone/deploy.sh` (executable) | Yes |
+| `deploy-fast.sh` | `/opt/syrianzone/deploy-fast.sh` (executable) | Yes |
+| `render-override.sh` | `/opt/syrianzone/render-override.sh` (executable) | Yes |
+| `Caddyfile.syrian.zone` | the `syrian.zone { … }` block of `/opt/caddy/Caddyfile` | Manual (shared Caddyfile) |
 
 How the blue/green switch works and how to operate it:
 [docs/getting-started/deployment.md](../../docs/getting-started/deployment.md).

@@ -3,6 +3,9 @@ name: deploy
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'mobile/**'
+      - '.github/workflows/ios.yml'
   workflow_dispatch:
 
 # one deploy at a time; a newer push supersedes an in-flight run.
@@ -15,8 +18,43 @@ permissions:
   contents: read
 
 jobs:
+  gate-check:
+    name: check prior PR gate
+    runs-on: ubuntu-latest
+    outputs:
+      skip_tests: ${{ steps.check.outputs.skip_tests }}
+    steps:
+      - name: check if tests already passed for this exact git tree
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          tree_sha=$(gh api "repos/${REPO}/git/commits/${SHA}" --jq '.tree.sha' 2>/dev/null || true)
+          if [ -z "$tree_sha" ]; then
+            echo "skip_tests=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Check recent passing PR runs of tests.yml; if any tested the exact
+          # same git tree SHA (e.g. squash/rebase/ff PR merge), skip re-running.
+          head_shas=$(gh api "repos/${REPO}/actions/workflows/tests.yml/runs?status=success&per_page=10" --jq '.workflow_runs[].head_sha' 2>/dev/null || true)
+          for candidate in $head_shas; do
+            cand_tree=$(gh api "repos/${REPO}/git/commits/${candidate}" --jq '.tree.sha' 2>/dev/null || true)
+            if [ "$cand_tree" = "$tree_sha" ]; then
+              echo "Tree ${tree_sha} already passed tests.yml on ${candidate}; skipping redundant gate."
+              echo "skip_tests=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "No prior passing tests.yml run for tree ${tree_sha}; running full gate."
+          echo "skip_tests=false" >> "$GITHUB_OUTPUT"
+
   tests:
     name: run the gate
+    needs: gate-check
+    if: needs.gate-check.outputs.skip_tests != 'true'
     # One reusable workflow, shared with staging. Runs in parallel with `build`;
     # `deploy` requires both to succeed.
     uses: ./.github/workflows/tests.yml
@@ -67,7 +105,12 @@ jobs:
 
   deploy:
     name: deploy to vps
-    needs: [tests, build] # gate must pass and the sha tag must be pullable
+    needs: [gate-check, tests, build] # gate must pass (or be PR-verified) and sha tag must be pullable
+    if: >-
+      always()
+      && needs.gate-check.result == 'success'
+      && needs.build.result == 'success'
+      && (needs.tests.result == 'success' || needs.tests.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
       - name: run remote deploy script

@@ -80,8 +80,12 @@ jobs:
         run: npm run build
 
   php:
-    name: PHP gate
+    name: PHP gate (${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -106,13 +110,13 @@ jobs:
           wait "$pid_php"
           wait "$pid_js"
 
-      - name: PHP tests (pest --parallel)
-        run: vendor/bin/pest --parallel
+      - name: PHP tests (pest --parallel --shard ${{ matrix.shard }}/3)
+        run: vendor/bin/pest --parallel --shard ${{ matrix.shard }}/3
 
       # Advisory on purpose: pre-existing files are not Pint-clean, so it never
-      # fails the job. Run only on PRs so deploys do not burn ~32s on an ignored check.
+      # fails the job. Run only on PRs (shard 1) so deploys do not burn ~32s.
       - name: PHP lint (advisory)
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && matrix.shard == 1
         run: |
           if ! vendor/bin/pint --test; then
             printf '\n! Pint lists files that need formatting. Advisory only: not a failure.\n'

@@ -555,7 +555,7 @@ it('resolves every legacy food.syrian.zone path in a single 301 hop', function (
         ['/sitemap.xml', null, 'https://syrian.zone/sitemap.xml'],
         ['/llms.txt', null, 'https://syrian.zone/llms.txt'],
         ['/llms-full.txt', null, 'https://syrian.zone/recipes/llms-full.txt'],
-        ['/storage/recipes/kubbeh.png', null, 'https://pub-1d51b625c56e4fd085c58a79672e1b15.r2.dev/recipes/kubbeh.png'],
+        ['/storage/recipes/kubbeh.png', null, 'https://media.syrian.zone/recipes/kubbeh.png'],
         ['/my/recipes', null, 'https://syrian.zone/dashboard?tab=contributions'],
         ['/my/reports/1', null, 'https://syrian.zone/dashboard?tab=contributions'],
         ['/my/lists', null, 'https://syrian.zone/dashboard?tab=saved'],

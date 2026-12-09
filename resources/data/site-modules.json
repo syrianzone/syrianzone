@@ -754,6 +754,21 @@
    "groupOrder": 4
   },
   {
+   "id": "telecom_map",
+   "title": "خريطة الاتصالات",
+   "subtitle": "التغطية الخلوية والألياف الضوئية والكابلات البحرية وستارلينك وسيلك لينك",
+   "href": "/telecom-map",
+   "type": "web",
+   "target": "/telecom-map",
+   "iconKey": "telecom_map",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [],
+   "description": "خريطة تفاعلية موثّقة بالمصادر لحالة الاتصالات والإنترنت والألياف الضوئية والفايبر والكابلات البحرية ومشروع سيلك لينك وستارلينك في محافظات سوريا",
+   "group": "maps",
+   "groupOrder": 5
+  },
+  {
    "id": "ministries",
    "title": "وزارات سوريا",
    "subtitle": "الحكومة السورية الحالية والخط الزمني للوزراء ومسارات الدمج والفصل",

@@ -1,5 +1,5 @@
 {
-  "version": "91d6ebc1",
+  "version": "4c78e6bd",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -180,6 +180,10 @@
     "tarneeb": {
       "light": "e09540d2",
       "dark": "260cde89"
+    },
+    "telecom_map": {
+      "light": "d2f785b5",
+      "dark": "acd7e3d8"
     },
     "tierlist": {
       "light": "6864118e",

@@ -13,7 +13,10 @@ FROM serversideup/php:8.4-fpm-nginx
 # Performance & Stability (PHP-FPM)
 ENV PHP_FPM_REQUEST_TERMINATE_TIMEOUT=60s
 ENV PHP_FPM_PM_MAX_CHILDREN=50
-ENV PHP_FPM_PM=ondemand
+ENV PHP_FPM_PM=dynamic
+ENV PHP_FPM_PM_START_SERVERS=8
+ENV PHP_FPM_PM_MIN_SPARE_SERVERS=4
+ENV PHP_FPM_PM_MAX_SPARE_SERVERS=16
 
 # Security hardening against PHP RCE advisories CVE-2026-109618 & CVE-2026-109619
 # (https://www.php.net/archive/2026.php#2026-10-21-5)
@@ -76,6 +79,7 @@ RUN set -e; \
         touch "${S6_USER_BUNDLE}/contents.d/${svc}"; \
     done
 
+COPY docker/php/zz-opcache-prod.ini /usr/local/etc/php/conf.d/zz-opcache-prod.ini
 COPY --chmod=755 docker/10-startup.sh /etc/entrypoint.d/10-startup.sh
 COPY docker/server-opts.d/app-websocket.conf /etc/nginx/server-opts.d/app-websocket.conf
 COPY docker/server-opts.d/assets-compression.conf /etc/nginx/server-opts.d/assets-compression.conf
@@ -84,5 +88,6 @@ COPY --chmod=755 docker/s6/laravel-scheduler-run /etc/s6-overlay/s6-rc.d/laravel
 COPY --chmod=755 docker/s6/reverb-server-run /etc/s6-overlay/s6-rc.d/reverb-server/run
 COPY --chmod=755 docker/s6/post-boot-run /etc/s6-overlay/s6-rc.d/post-boot/run
 COPY --chmod=755 docker/s6/inertia-ssr-run /etc/s6-overlay/s6-rc.d/inertia-ssr/run
+COPY docker/s6/ssr-cluster.mjs /etc/s6-overlay/s6-rc.d/inertia-ssr/ssr-cluster.mjs
 
 WORKDIR /var/www/html

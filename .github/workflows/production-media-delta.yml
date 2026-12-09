@@ -381,7 +381,13 @@ jobs:
                     if ($old === []) {
                         throw new RuntimeException('The source inventory is empty');
                     }
+                    $part = (int) ($argv[2] ?? 0);
+                    $parts = (int) ($argv[3] ?? 1);
+                    if ($parts < 1 || $part < 0 || $part >= $parts) {
+                        throw new RuntimeException('The copy partition is invalid');
+                    }
                     $missing = array_diff_key($old, $new);
+                    $missing = array_filter($missing, fn ($key) => crc32((string) $key) % $parts === $part, ARRAY_FILTER_USE_KEY);
                     $deadline = hrtime(true) + 340_000_000_000;
                     $created = 0;
                     $step = 'copy missing objects';
@@ -392,7 +398,7 @@ jobs:
                         copyMedia($source, $target, $bucket, (string) $key, $version, null, null);
                         $created++;
                     }
-                    fwrite(STDERR, json_encode(['phase' => 'copy', 'source_objects' => count($old),
+                    fwrite(STDERR, json_encode(['phase' => 'copy', 'partition' => $part, 'partitions' => $parts, 'source_objects' => count($old),
                         'created' => $created, 'remaining_from_inventory' => count($missing) - $created], JSON_THROW_ON_ERROR).PHP_EOL);
                     exit(0);
                 }
@@ -516,8 +522,9 @@ jobs:
             )
 
             # Use only the local immutable image. The job shares no mounts, environment or PID namespace with the app.
-            run_delta=(docker run --rm --init -i --name syrianzone-media-delta-170-dedicated --pull never --network bridge --user 65532:65532
-                --cap-drop ALL --security-opt no-new-privileges --entrypoint timeout "$runtime")
+            delta_name=syrianzone-media-delta-170-dedicated
+            run_delta=(docker run --rm --init -i --pull never --network bridge --user 65532:65532
+                --cap-drop ALL --security-opt no-new-privileges --entrypoint timeout)
             delta_input() {
               printf '%s\n' "$R2_SOURCE_ACCESS_KEY_ID" "$R2_SOURCE_SECRET_ACCESS_KEY"
               if [ "$MEDIA_DELTA_PHASE" != final ]; then
@@ -525,7 +532,20 @@ jobs:
               fi
               cat "$previous"
             }
-            if [ "$MEDIA_DELTA_PHASE" = handover ]; then
+            if [ "$MEDIA_DELTA_PHASE" = copy ]; then
+              workers=6
+              pids=()
+              for ((part=0; part<workers; part++)); do
+                delta_input | "${run_delta[@]}" --name "$delta_name-copy-$part" "$runtime" \
+                  -k 2 420 php -d display_errors=0 -d log_errors=0 -r "$program" -- copy "$part" "$workers" &
+                pids+=("$!")
+              done
+              failed=0
+              for worker in "${pids[@]}"; do
+                wait "$worker" || failed=1
+              done
+              test "$failed" -eq 0
+            elif [ "$MEDIA_DELTA_PHASE" = handover ]; then
               docker run --rm --pull never --network none --user 65532:65532 --entrypoint sh "$runtime" -ec '
                 command -v timeout >/dev/null
                 test -r vendor/autoload.php
@@ -547,10 +567,10 @@ jobs:
                   docker exec "$1" php -d display_errors=0 -d log_errors=0 -r "$2"
                   shift 2
                   exec "$@"
-                ' _ "$app" "$probe" "${run_delta[@]}" \
+                ' _ "$app" "$probe" "${run_delta[@]}" --name "$delta_name" "$runtime" \
                 -k 2 40 php -d display_errors=0 -d log_errors=0 -r "$program" -- "$MEDIA_DELTA_PHASE" > "$result"
             else
-              delta_input | "${run_delta[@]}" \
+              delta_input | "${run_delta[@]}" --name "$delta_name" "$runtime" \
                 -k 2 420 php -d display_errors=0 -d log_errors=0 -r "$program" -- "$MEDIA_DELTA_PHASE" > "$result"
             fi
             if [ "$MEDIA_DELTA_PHASE" = baseline ]; then

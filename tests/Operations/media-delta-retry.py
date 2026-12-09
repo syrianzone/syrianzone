@@ -179,13 +179,13 @@ esac
     def target():
         return json.loads((fixture / "target.json").read_text())
 
-    def run(env, data, status):
+    def run(env, data, status, *arguments):
         phase = env["MEDIA_DELTA_PHASE"]
         credentials = "test-source-read-id\ntest-source-read-secret\n"
         if phase != "final":
             target_scope = "read" if phase == "baseline" else "write"
             credentials += f"test-target-{target_scope}-id\ntest-target-{target_scope}-secret\n"
-        result = subprocess.run(["php", "-r", program, "--", phase], cwd=fixture, env=env,
+        result = subprocess.run(["php", "-r", program, "--", phase, *arguments], cwd=fixture, env=env,
                                 input=credentials + data, text=True, capture_output=True)
         assert result.returncode == status, result.stderr
         assert all(secret not in result.stderr + result.stdout for secret in credentials.splitlines())
@@ -209,6 +209,16 @@ esac
     assert json.loads(run(copy, "", 0).stderr.splitlines()[-1])["created"] == len(source) - 1
     assert target() == source | partial
     assert json.loads(run(copy, "", 0).stderr.splitlines()[-1])["created"] == 0
+    partitioned = {f"sample-{number}": obj(f"bytes-{number}") for number in range(42)}
+    write("source", partitioned)
+    write("target", {})
+    run(copy, "", 1, "6", "6")
+    assert target() == {}
+    results = [json.loads(run(copy, "", 0, str(part), "6").stderr.splitlines()[-1]) for part in range(6)]
+    assert sum(result["created"] for result in results) == len(partitioned)
+    assert all(result["remaining_from_inventory"] == 0 for result in results)
+    assert target() == partitioned
+    write("source", source)
     write("target", base)
 
     baseline = env | {"MEDIA_DELTA_PHASE": "baseline"}

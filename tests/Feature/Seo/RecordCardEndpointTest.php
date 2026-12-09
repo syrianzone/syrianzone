@@ -2,6 +2,7 @@
 
 use App\Models\Promise;
 use App\Models\PromiseSpeaker;
+use App\Support\Facts;
 use App\Support\Seo\Og\CardImages;
 use App\Support\Seo\Og\CardRenderer;
 use App\Support\Seo\Og\CardRenderFailed;
@@ -215,6 +216,26 @@ test('photos are fetched only from allowed hosts and inlined as small jpegs', fu
         ->and($embed('//attacker.example.net/portrait.jpg')['person'])->toBe(['name' => 'n']);
 
     Http::assertNotSent(fn ($request) => str_contains($request->url(), 'attacker.example.net'));
+});
+
+test('a photo on any host of the media store is read, also when R2_URL names another host', function () {
+    config()->set('filesystems.disks.r2.url', 'https://new-media.example.test');
+    config()->set('filesystems.media_bases', ['https://old-media.example.test']);
+    $facts = parse_url(Facts::media()['public_base'], PHP_URL_HOST);
+    Http::fake(['*' => Http::response(jpegBytes(900, 600), 200, ['Content-Type' => 'image/jpeg'])]);
+
+    $images = app(CardImages::class);
+    $embed = fn (string $url) => $images->embed(['title' => 't', 'person' => ['name' => 'n', 'image' => $url]])[0];
+
+    // a row written before the base moved, and a URL built from media.json
+    expect($embed('https://old-media.example.test/portrait.jpg')['person']['image'])->toStartWith('data:image/jpeg;base64,')
+        ->and($embed("https://{$facts}/portrait.jpg")['person']['image'])->toStartWith('data:image/jpeg;base64,')
+        // a host that only starts or ends with an own host is not ours
+        ->and($embed('https://old-media.example.test.attacker.example.net/portrait.jpg')['person'])->toBe(['name' => 'n'])
+        ->and($embed('https://attacker-old-media.example.test/portrait.jpg')['person'])->toBe(['name' => 'n'])
+        ->and($embed('https://attacker.example.net/portrait.jpg')['person'])->toBe(['name' => 'n']);
+
+    Http::assertNotSent(fn ($request) => str_contains($request->url(), 'attacker'));
 });
 
 test('a place photograph is scaled to cover the whole card', function () {

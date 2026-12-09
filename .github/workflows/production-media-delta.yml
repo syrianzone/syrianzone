@@ -233,7 +233,7 @@ jobs:
                 return $metadata;
             }
 
-            function handoverStamp(string $secret, string $key, int $size, string $etag, array $metadata): string
+            function comparableMediaMetadata(array $metadata): array
             {
                 unset($metadata['Metadata'][HANDOVER_WRITE_STAMP]);
                 if (empty($metadata['Metadata'])) {
@@ -244,18 +244,28 @@ jobs:
                 if (($metadata['Expires'] ?? null) instanceof DateTimeInterface) {
                     $metadata['Expires'] = $metadata['Expires']->getTimestamp();
                 }
-                return hash_hmac('sha256', json_encode([$key, $size, $etag, $metadata], JSON_THROW_ON_ERROR), $secret);
+
+                return $metadata;
             }
 
-            function handoverOwnsVersion($target, string $bucket, string $key, array $version, string $stamp): bool
+            function handoverStamp(string $secret, string $key, int $size, string $etag, array $metadata): string
+            {
+                $signature = json_encode([$key, $size, $etag, comparableMediaMetadata($metadata)], JSON_THROW_ON_ERROR);
+                return hash_hmac('sha256', $signature, $secret);
+            }
+
+            function currentMediaMetadata($target, string $bucket, string $key, array $version): array
+            {
+                return mediaMetadata($target->headObject(['Bucket' => $bucket, 'Key' => $key, 'IfMatch' => $version[1]]));
+            }
+
+            function handoverOwnsVersion(string $key, array $version, array $metadata, string $stamp): bool
             {
                 [$size, $etag] = $version;
-                $head = $target->headObject(['Bucket' => $bucket, 'Key' => $key, 'IfMatch' => $etag]);
-                $metadata = mediaMetadata($head);
                 return hash_equals(handoverStamp($stamp, $key, $size, $etag, $metadata), $metadata['Metadata'][HANDOVER_WRITE_STAMP] ?? '');
             }
 
-            function copyMedia($source, $target, string $bucket, string $key, array $old, ?array $new, ?string $stamp): array
+            function copyMedia($source, $target, string $bucket, string $key, array $old, ?array $new, string $stamp): array
             {
                 $size = $old[0];
                 if ($size > 5 * 1024 ** 3 || ($new !== null && $new[1] === '')) {
@@ -274,9 +284,15 @@ jobs:
                         $new === null ? 'IfNoneMatch' : 'IfMatch' => $new[1] ?? '*',
                     ];
                     $metadata = mediaMetadata($object);
-                    if ($stamp !== null) {
-                        $metadata['Metadata'][HANDOVER_WRITE_STAMP] = handoverStamp($stamp, $key, $size, '"'.$md5.'"', $metadata);
+                    if ($new !== null) {
+                        $currentMetadata = currentMediaMetadata($target, $bucket, $key, $new);
+                        if (comparableMediaMetadata($currentMetadata) !== comparableMediaMetadata($metadata)
+                            && ! handoverOwnsVersion($key, $new, $currentMetadata, $stamp)) {
+                            fwrite(STDERR, "A replacement would change unverified destination metadata. Reconcile the headers before retrying.\n");
+                            throw new RuntimeException('Cannot verify destination metadata for a replacement');
+                        }
                     }
+                    $metadata['Metadata'][HANDOVER_WRITE_STAMP] = handoverStamp($stamp, $key, $size, '"'.$md5.'"', $metadata);
                     $written = $target->putObject($put + $metadata);
                     $version = [$size, (string) $written['ETag']];
                     if ($version[1] !== '"'.$md5.'"'
@@ -359,24 +375,28 @@ jobs:
                 }
                 $examined = $copied = $protected = $raced = 0;
                 foreach ($old as $key => $version) {
+                    $key = (string) $key;
                     $current = $new[$key] ?? null;
                     $destinationChanged = $before !== null && $current !== ($before['destination'][$key] ?? null);
                     if ($before !== null && $version === ($before['source'][$key] ?? null) && ! $destinationChanged) {
                         continue;
                     }
                     $examined++;
-                    if ($destinationChanged
-                        && ($current === null || ! handoverOwnsVersion($target, $bucket, (string) $key, $current, $stamp))) {
-                        if ($current !== $version) {
-                            $protected++;
+                    if ($destinationChanged) {
+                        $owned = $current !== null
+                            && handoverOwnsVersion($key, $current, currentMediaMetadata($target, $bucket, $key, $current), $stamp);
+                        if (! $owned) {
+                            if ($current !== $version) {
+                                $protected++;
+                            }
+                            continue;
                         }
-                        continue;
                     }
-                    if (sameMedia($source, $target, $bucket, (string) $key, $version, $current)) {
+                    if (sameMedia($source, $target, $bucket, $key, $version, $current)) {
                         continue;
                     }
                     try {
-                        $new[$key] = copyMedia($source, $target, $bucket, (string) $key, $version, $current, $stamp);
+                        $new[$key] = copyMedia($source, $target, $bucket, $key, $version, $current, $stamp);
                         $copied++;
                     } catch (Aws\Exception\AwsException $error) {
                         if (! in_array($error->getStatusCode(), [404, 409, 412], true)) {

@@ -58,7 +58,7 @@ final class S3Client {
         if (getenv('MEDIA_DELTA_PHASE') === 'final') throw new \RuntimeException('Final used HEAD');
         $object = $this->state()[$attrs['Key']];
         if ($attrs['IfMatch'] !== $this->etag($object['body'])) throw new \RuntimeException('Missing HEAD version check');
-        return ['Metadata'=>$object['metadata']];
+        return ['Metadata'=>$object['metadata']] + ($object['headers'] ?? []);
     }
     function getObject(array $attrs): array {
         return $this->headObject($attrs) + ['Body'=>new class($this->state()[$attrs['Key']]['body']) {
@@ -83,6 +83,8 @@ final class S3Client {
         }
         $body = stream_get_contents($attrs['Body']);
         $items[$key] = ['body'=>$body,'metadata'=>$attrs['Metadata'] ?? []];
+        $headers = array_intersect_key($attrs, array_flip(['CacheControl', 'ContentDisposition']));
+        if ($headers !== []) $items[$key]['headers'] = $headers;
         file_put_contents('target.json', json_encode($items));
         if ($key === getenv('FIXTURE_LOST_RESPONSE')) throw new \RuntimeException('Lost response after committed write');
         return ['ETag'=>$this->etag($body)];
@@ -104,8 +106,9 @@ return new class {
 };
 """
 
-def obj(body):
-    return {"body": body, "metadata": {"owner": "fixture"}}
+def obj(body, **headers):
+    value = {"body": body, "metadata": {"owner": "fixture"}}
+    return value | {"headers": headers} if headers else value
 
 def versions(objects):
     return {key: [len(value["body"]), '"' + hashlib.md5(value["body"].encode()).hexdigest() + '"']
@@ -194,6 +197,21 @@ esac
     assert "unresolved destination-only keys" in run(env, old_snapshot, 1).stderr
     assert target() == base
 
+    metadata_only_change = base | {"manifest": obj("A", CacheControl="private", ContentDisposition="attachment")}
+    assert versions(metadata_only_change) == versions(base)
+    write("target", metadata_only_change)
+    refused = run(env, data, 1)
+    assert refused.stdout == "" and "unverified destination metadata" in refused.stderr
+    assert target() == metadata_only_change
+
+    matching_headers = {"CacheControl": "public, max-age=60", "ContentDisposition": "inline"}
+    write("source", source | {"manifest": obj("B", **matching_headers)})
+    write("target", base | {"manifest": obj("A", **matching_headers)})
+    run(env, data, 0)
+    assert target()["manifest"]["headers"] == matching_headers and target()["manifest"]["body"] == "B"
+    write("source", source)
+    write("target", base)
+
     for probe_env, status in ((env, 0), (env | {"FIXTURE_OPEN_GATE": "1"}, 1)):
         probe_result = subprocess.run(["php", "-r", source_probe], cwd=fixture, env=probe_env, text=True, capture_output=True)
         assert probe_result.returncode == status, probe_result.stderr
@@ -204,12 +222,14 @@ esac
     intermediate["independent"] = obj("newer")
     del intermediate["deleted"]
     write("target", intermediate)
-    source |= {"manifest": obj("C"), "independent": obj("B"), "deleted": obj("B"), "late-upload": obj("accepted")}
+    source |= {"manifest": obj("C", CacheControl="public, max-age=120"), "independent": obj("B"),
+               "deleted": obj("B"), "late-upload": obj("accepted")}
     write("source", source)
 
     seal = run(env, data, 0).stdout
     latest = target()
     assert latest["manifest"]["body"] == "C" and latest["manifest"]["metadata"]["owner"] == "fixture"
+    assert latest["manifest"]["headers"] == {"CacheControl": "public, max-age=120"}
     assert latest["independent"]["body"] == "newer" and "deleted" not in latest
     assert latest["late-upload"]["body"] == "accepted"
     del latest["late-upload"]
@@ -269,9 +289,10 @@ esac
     assert target() == orphaned
 
     # Approved cleanup of a replaced baseline object restores the exact prior version.
+    write("source", source | {"manifest": obj("C")})
     write("target", (intermediate | {"manifest": base["manifest"]}))
     run(env, data, 0)
     assert target()["manifest"]["body"] == "C"
     assert target()["independent"]["body"] == "newer" and "deleted" not in target()
 
-print("Lost response, restored baseline retry, independent updates and deletions, source-only audit, and admission checks passed.")
+print("Metadata conflicts, lost response, restored baseline retry, independent updates and deletions, source-only audit, and admission checks passed.")

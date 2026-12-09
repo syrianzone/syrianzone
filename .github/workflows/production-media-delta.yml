@@ -138,7 +138,7 @@ jobs:
             $oldEndpoint = 'https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com';
             $newEndpoint = 'https://d69c5af248d8b85a46b531ad9a43f830.r2.cloudflarestorage.com';
 
-            function mediaClient(string $endpoint): Aws\S3\S3Client
+            function mediaClient(string $endpoint, bool $exactBucketPath = false): Aws\S3\S3Client
             {
                 $key = rtrim((string) fgets(STDIN), "\r\n");
                 $secret = rtrim((string) fgets(STDIN), "\r\n");
@@ -146,11 +146,22 @@ jobs:
                     throw new RuntimeException('Media credentials are missing');
                 }
 
-                return new Aws\S3\S3Client([
+                $client = new Aws\S3\S3Client([
                     'version' => 'latest', 'region' => 'auto', 'endpoint' => $endpoint,
                     'credentials' => ['key' => $key, 'secret' => $secret],
                     'use_path_style_endpoint' => true, 'request_checksum_calculation' => 'when_required',
                 ]);
+                if ($exactBucketPath) {
+                    $client->getHandlerList()->prependSign(Aws\Middleware::mapRequest(function ($request) {
+                        $uri = $request->getUri();
+                        if ($uri->getPath() === '/syrianzone-media/' && str_contains($uri->getQuery(), 'list-type=2')) {
+                            return $request->withUri($uri->withPath('/syrianzone-media'));
+                        }
+                        return $request;
+                    }), 'signExactMediaBucketPath');
+                }
+
+                return $client;
             }
 
             function listMedia($client, string $bucket): array
@@ -328,7 +339,7 @@ jobs:
             $step = 'initialize clients';
             try {
                 $source = mediaClient($oldEndpoint);
-                $target = $phase === 'final' ? null : mediaClient($newEndpoint);
+                $target = $phase === 'final' ? null : mediaClient($newEndpoint, exactBucketPath: true);
                 $stamp = $phase === 'handover' ? trim((string) fgets(STDIN)) : null;
                 if ($stamp !== null && ! preg_match('/^[a-f0-9]{64}$/D', $stamp)) {
                     throw new RuntimeException('Handover write stamp is invalid');

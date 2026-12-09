@@ -33,6 +33,10 @@ namespace GuzzleHttp\Promise;
 final class Utils {
     static function unwrap(array $responses): array { return $responses; }
 }
+namespace Aws;
+final class Middleware {
+    static function mapRequest(callable $map): callable { return $map; }
+}
 namespace Aws\S3;
 final class S3Client {
     private int $listCalls = 0;
@@ -46,6 +50,11 @@ final class S3Client {
         $identity = 'test-'.$this->side.($readOnly ? '-read' : '-write');
         if ($settings['credentials'] !== ['key'=>$identity.'-id', 'secret'=>$identity.'-secret']) throw new \RuntimeException('Unexpected credentials');
         if ($this->side === 'target' && getenv('MEDIA_DELTA_PHASE') === 'final') throw new \RuntimeException('Final opened target');
+    }
+    function getHandlerList(): object {
+        return new class {
+            function prependSign(callable $middleware, string $name): void {}
+        };
     }
     function state(): array { return json_decode(file_get_contents($this->side.'.json'), true); }
     function etag($body): string {

@@ -1,14 +1,25 @@
 import React, { useMemo, useState } from 'react';
-import { ExternalLink, Layers, MapPin, Radio, Satellite, ZoomIn } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { ArrowLeft, ExternalLink, Layers, MapPin, Radio, Satellite } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
-import { PageBody, PageHeader } from '@/Components/layout';
+import { KpiGrid, PageBody, PageHeader, PageToolbar } from '@/Components/layout';
 import { SectionHeading } from '@/Components/brand/SectionHeading';
+import { StatusBadge, type StatusTone } from '@/Components/brand/StatusBadge';
 import { ResponsiveTable } from '@/Components/directory/ResponsiveTable';
+import BdiText from '@/Components/BdiText';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
-import { Card, CardContent } from '@/Components/ui/card';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/Components/ui/select';
+import { Separator } from '@/Components/ui/separator';
 import { TableCell, TableHead, TableRow } from '@/Components/ui/table';
 import { cn } from '@/Lib/utils';
+import { GOVERNORATES } from '@/Domain/geography/governorates';
 import {
     BORDER_CROSSINGS,
     CITIES,
@@ -32,7 +43,7 @@ import {
     type ServiceStatusKey,
     type SourceId,
 } from '@/Domain/telecomMap/data';
-import { isOnSilkLinkCorridor } from '@/Domain/telecomMap/projection';
+import { ISO_TO_PCODE, isOnSilkLinkCorridor, PCODE_TO_ISO } from '@/Domain/telecomMap/projection';
 import {
     TelecomSvgMap,
     type MapSelection,
@@ -51,11 +62,15 @@ const LAYER_TOGGLES: readonly { key: keyof TelecomLayersState; label: string }[]
     { key: 'labels', label: 'أسماء المحافظات' },
 ];
 
-const SEGMENT_KIND_META = {
-    c: { label: 'مؤكد بتقرير عطل أو إصلاح', short: 'مؤكد', badgeClass: 'bg-primary/15 text-primary border-primary/30' },
-    i: { label: 'مسار مفترض (غير منشور رسميًا)', short: 'مفترض', badgeClass: 'bg-muted text-muted-foreground border-border' },
-    x: { label: 'ربط بري دولي قائم', short: 'دولي قائم', badgeClass: 'bg-info/15 text-info border-info/30' },
-} as const;
+const SEGMENT_KIND_META: Record<'c' | 'i' | 'x', { label: string; short: string; tone: StatusTone }> = {
+    c: { label: 'مؤكد بتقرير عطل أو إصلاح', short: 'مؤكد', tone: 'done' },
+    i: { label: 'مسار مفترض (غير منشور رسميًا)', short: 'مفترض', tone: 'pending' },
+    x: { label: 'ربط بري دولي قائم', short: 'دولي قائم', tone: 'progress' },
+};
+
+const GOVERNORATES_BY_PCODE = Object.fromEntries(GOVERNORATES.map((g) => [g.pcode, g]));
+
+const ORDERED_GOVERNORATES = [...GOVERNORATES].sort((a, b) => a.optionOrder - b.optionOrder);
 
 function SourceCitations({ ids }: { ids: readonly SourceId[] }) {
     if (ids.length === 0) return null;
@@ -86,28 +101,31 @@ function DetailPanel({ selection }: { selection: MapSelection }) {
         const data = GOVERNORATE_STATUS[selection.iso];
         if (!data) return null;
         const meta = SERVICE_STATUS_META[data.status];
+        const pcode = ISO_TO_PCODE[selection.iso];
+        const canonicalGov = pcode ? GOVERNORATES_BY_PCODE[pcode] : undefined;
+
         return (
             <div className="space-y-4">
                 <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>تفاصيل المحافظة</span>
                     </div>
-                    <h2 className="font-display text-2xl font-bold text-foreground">{data.ar}</h2>
-                    <Badge variant="outline" className={cn('font-medium', meta.badgeClass)}>
-                        {meta.label}
-                    </Badge>
+                    <h2 className="font-display text-2xl font-extrabold leading-tight text-foreground">
+                        {canonicalGov?.nameAr ?? data.ar}
+                    </h2>
+                    <StatusBadge tone={meta.tone}>{meta.label}</StatusBadge>
                 </div>
 
                 <dl className="space-y-3 text-sm">
                     <div>
                         <dt className="font-semibold text-foreground">المشغلون</dt>
-                        <dd className="mt-1 text-muted-foreground">{data.operators}</dd>
+                        <dd className="mt-1 leading-relaxed text-muted-foreground">{data.operators}</dd>
                     </div>
                     <div>
                         <dt className="font-semibold text-foreground">ما تقوله التقارير</dt>
                         <dd className="mt-1">
-                            <ul className="list-disc space-y-1.5 ps-5 text-muted-foreground">
+                            <ul className="list-disc space-y-1.5 ps-5 leading-relaxed text-muted-foreground">
                                 {data.facts.map((fact, idx) => (
                                     <li key={idx}>{fact}</li>
                                 ))}
@@ -126,6 +144,17 @@ function DetailPanel({ selection }: { selection: MapSelection }) {
                         <SourceCitations ids={data.sources} />
                     </div>
                 )}
+
+                {canonicalGov && (
+                    <div className="pt-1">
+                        <Button variant="outline" size="sm" asChild className="w-full justify-between">
+                            <Link href={`/governorates/${canonicalGov.id}`}>
+                                <span>صفحة محافظة {canonicalGov.nameAr}</span>
+                                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                            </Link>
+                        </Button>
+                    </div>
+                )}
             </div>
         );
     }
@@ -139,20 +168,20 @@ function DetailPanel({ selection }: { selection: MapSelection }) {
         return (
             <div className="space-y-4">
                 <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Radio className="h-3.5 w-3.5" aria-hidden="true" />
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <Radio className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>مقطع ألياف ضوئية</span>
                     </div>
-                    <h2 className="font-display text-xl font-bold text-foreground">{seg.ar}</h2>
-                    <Badge variant="outline" className={cn('font-medium', kindMeta.badgeClass)}>
-                        {kindMeta.label}
-                    </Badge>
+                    <h2 className="font-display text-xl font-extrabold leading-tight text-foreground">
+                        {seg.ar}
+                    </h2>
+                    <StatusBadge tone={kindMeta.tone}>{kindMeta.label}</StatusBadge>
                 </div>
 
                 <dl className="space-y-3 text-sm">
                     <div>
                         <dt className="font-semibold text-foreground">ما نعرفه</dt>
-                        <dd className="mt-1 text-muted-foreground">{seg.notes}</dd>
+                        <dd className="mt-1 leading-relaxed text-muted-foreground">{seg.notes}</dd>
                     </div>
                     <div>
                         <dt className="font-semibold text-foreground">في بيانات الاتحاد الدولي (ITU)؟</dt>
@@ -188,25 +217,25 @@ function DetailPanel({ selection }: { selection: MapSelection }) {
     return (
         <div className="space-y-4">
             <div className="space-y-2">
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Satellite className="h-3.5 w-3.5" aria-hidden="true" />
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Satellite className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>الإنترنت الفضائي</span>
                 </div>
-                <h2 className="font-display text-2xl font-bold text-foreground">ستارلينك: {star.ar}</h2>
-                <Badge variant="outline" className="border-info/30 bg-info/15 font-medium text-info">
-                    استخدام موثّق دون ترخيص رسمي
-                </Badge>
+                <h2 className="font-display text-2xl font-extrabold leading-tight text-foreground">
+                    ستارلينك: {star.ar}
+                </h2>
+                <StatusBadge tone="progress">استخدام موثّق دون ترخيص رسمي</StatusBadge>
             </div>
 
             <dl className="space-y-3 text-sm">
                 <div>
                     <dt className="font-semibold text-foreground">ما نعرفه</dt>
-                    <dd className="mt-1 text-muted-foreground">{star.notes}</dd>
+                    <dd className="mt-1 leading-relaxed text-muted-foreground">{star.notes}</dd>
                 </div>
                 <div>
                     <dt className="font-semibold text-foreground">الوضع القانوني</dt>
-                    <dd className="mt-1 text-muted-foreground">
-                        الحيازة أو التوزيع دون ترخيص مخالفة منذ شباط 2025، ولا خدمة رسمية حتى الآن رغم المفاوضات مع SpaceX.
+                    <dd className="mt-1 leading-relaxed text-muted-foreground">
+                        <BdiText text="الحيازة أو التوزيع دون ترخيص مخالفة منذ شباط 2025، ولا خدمة رسمية حتى الآن رغم المفاوضات مع SpaceX." />
                     </dd>
                 </div>
             </dl>
@@ -240,20 +269,20 @@ export default function TelecomMapIndex() {
 
     const statusCounts = useMemo(() => {
         const counts: Record<ServiceStatusKey, number> = { s1: 0, s2: 0, s3: 0, s4: 0, s0: 0 };
-        for (const [iso, item] of Object.entries(GOVERNORATE_STATUS)) {
-            if (iso === 'SY-X01~') continue;
+        for (const item of Object.values(GOVERNORATE_STATUS)) {
             counts[item.status] += 1;
         }
         return counts;
     }, []);
 
-    const segmentCounts = useMemo(() => {
-        return {
+    const segmentCounts = useMemo(
+        () => ({
             c: FIBER_SEGMENTS.filter((s) => s.kind === 'c').length,
             i: FIBER_SEGMENTS.filter((s) => s.kind === 'i').length,
             x: FIBER_SEGMENTS.filter((s) => s.kind === 'x').length,
-        };
-    }, []);
+        }),
+        [],
+    );
 
     const ituCounts = useMemo(
         () => ({
@@ -265,110 +294,138 @@ export default function TelecomMapIndex() {
 
     const activeZone = MAP_ZONES[zoneIndex] ?? MAP_ZONES[0];
 
+    const kpiItems = useMemo(
+        () =>
+            TELECOM_KPIS.map((kpi) => ({
+                label: (
+                    <span className="leading-relaxed">
+                        {kpi.label} <SourceCitations ids={[kpi.sourceId]} />
+                    </span>
+                ),
+                value: (
+                    <span className="tabular-nums">
+                        {kpi.value.includes('/') ? (
+                            <bdi dir="ltr">{kpi.value}</bdi>
+                        ) : (
+                            kpi.value
+                        )}
+                    </span>
+                ),
+            })),
+        [],
+    );
+
+    const selectedGovIso = selection.kind === 'gov' ? selection.iso : undefined;
+
     return (
         <MainLayout>
             <PageHeader
                 width="default"
                 divider
-                title="الاتصالات في سوريا نهاية 2026: شبكة تتعافى في المركز وتتعثر في الشرق والجنوب"
-                description="خريطة تفاعلية تجمع ما نشرته مصادر عربية وإنجليزية وتركية عن التغطية الخلوية والإنترنت والكابلات في المحافظات الأربع عشرة. اضغط على أي محافظة أو مقطع ألياف أو نقطة ستارلينك لرؤية التفاصيل والمصادر."
+                title="خريطة اتصالات سوريا"
+                description="رصد تفاعلي موثّق بالمصادر لحالة التغطية الخلوية والإنترنت وشبكة الألياف الضوئية والكابلات البحرية ومشروع سيلك لينك وستارلينك في المحافظات الأربع عشرة (نهاية 2026)."
             />
 
-            <PageBody width="default" className="space-y-10 pt-6">
-                {/* Headline KPIs */}
-                <section aria-label="أرقام رئيسية عن قطاع الاتصالات">
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                        {TELECOM_KPIS.map((kpi) => (
-                            <Card key={kpi.value} className="bg-card">
-                                <CardContent className="p-4">
-                                    <p className="font-display text-2xl font-extrabold tabular-nums text-foreground">
-                                        {kpi.value}
-                                    </p>
-                                    <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                                        {kpi.label}{' '}
-                                        <SourceCitations ids={[kpi.sourceId]} />
-                                    </p>
-                                </CardContent>
-                            </Card>
-                        ))}
-                    </div>
+            <PageBody width="default" className="space-y-10 pt-5">
+                {/* Headline KPI Strip using shared KpiGrid */}
+                <section aria-label="أرقام رئيسية عن قطاع الاتصالات" dir="rtl">
+                    <KpiGrid items={kpiItems} className="mb-0 lg:grid-cols-5" />
                 </section>
 
-                {/* Interactive Map + Detail Panel */}
-                <section aria-label="الخريطة التفاعلية والتفاصيل" className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-                    <Card className="bg-card">
-                        <CardContent className="space-y-4 p-4">
-                            {/* Layer controls */}
-                            <div className="space-y-2.5">
-                                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="طبقات الخريطة">
-                                    <span className="me-1 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                                        <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                                        الطبقات:
-                                    </span>
-                                    {LAYER_TOGGLES.map((toggle) => (
-                                        <Button
+                {/* Interactive Map + Sticky Detail Panel */}
+                <section aria-label="الخريطة التفاعلية والتفاصيل" dir="rtl" className="space-y-4">
+                    <PageToolbar
+                        className="mb-0"
+                        count={
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Select
+                                    dir="rtl"
+                                    value={selectedGovIso}
+                                    onValueChange={(iso) => setSelection({ kind: 'gov', iso })}
+                                >
+                                    <SelectTrigger
+                                        aria-label="اختيار محافظة لعرض تفاصيلها"
+                                        className="w-52 bg-card"
+                                    >
+                                        <SelectValue placeholder="انتقال سريع لمحافظة..." />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {ORDERED_GOVERNORATES.map((gov) => {
+                                            const iso = PCODE_TO_ISO[gov.pcode];
+                                            if (!iso) return null;
+                                            return (
+                                                <SelectItem key={gov.id} value={iso}>
+                                                    {gov.nameAr}
+                                                </SelectItem>
+                                            );
+                                        })}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        }
+                    >
+                        <div
+                            role="group"
+                            aria-label="تكبير منطقة"
+                            className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-muted/60 p-1"
+                        >
+                            {MAP_ZONES.map((zone, idx) => {
+                                const active = zoneIndex === idx;
+                                return (
+                                    <button
+                                        key={zone.id}
+                                        type="button"
+                                        aria-pressed={active}
+                                        onClick={() => setZoneIndex(idx)}
+                                        className={cn(
+                                            'rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                            active
+                                                ? 'bg-card text-foreground shadow-sm'
+                                                : 'text-muted-foreground hover:text-foreground',
+                                        )}
+                                    >
+                                        {zone.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </PageToolbar>
+
+                    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                        {/* Map Surface Card */}
+                        <div className="space-y-4 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4">
+                            {/* Layer toggles */}
+                            <div
+                                className="flex flex-wrap items-center gap-1.5"
+                                role="group"
+                                aria-label="طبقات الخريطة"
+                            >
+                                <span className="me-1 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                                    <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                                    الطبقات:
+                                </span>
+                                {LAYER_TOGGLES.map((toggle) => {
+                                    const pressed = layers[toggle.key];
+                                    return (
+                                        <button
                                             key={toggle.key}
                                             type="button"
-                                            size="sm"
-                                            variant={layers[toggle.key] ? 'default' : 'outline'}
-                                            aria-pressed={layers[toggle.key]}
+                                            aria-pressed={pressed}
                                             onClick={() => toggleLayer(toggle.key)}
-                                            className="h-8 px-2.5 text-xs"
+                                            className={cn(
+                                                'rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                                pressed
+                                                    ? 'border-primary/40 bg-primary/12 text-foreground'
+                                                    : 'border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground',
+                                            )}
                                         >
                                             {toggle.label}
-                                        </Button>
-                                    ))}
-                                </div>
-
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="تكبير منطقة">
-                                        <span className="me-1 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                                            <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
-                                            التكبير:
-                                        </span>
-                                        {MAP_ZONES.map((zone, idx) => (
-                                            <Button
-                                                key={zone.id}
-                                                type="button"
-                                                size="sm"
-                                                variant={zoneIndex === idx ? 'secondary' : 'outline'}
-                                                aria-pressed={zoneIndex === idx}
-                                                onClick={() => setZoneIndex(idx)}
-                                                className="h-8 px-2.5 text-xs"
-                                            >
-                                                {zone.label}
-                                            </Button>
-                                        ))}
-                                    </div>
-
-                                    <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                                        <span>انتقال سريع لمحافظة:</span>
-                                        <select
-                                            aria-label="اختيار محافظة لعرض تفاصيلها"
-                                            value={selection.kind === 'gov' ? selection.iso : ''}
-                                            onChange={(e) => {
-                                                if (e.target.value) {
-                                                    setSelection({ kind: 'gov', iso: e.target.value });
-                                                }
-                                            }}
-                                            className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                        >
-                                            <option value="" disabled>
-                                                اختر محافظة...
-                                            </option>
-                                            {Object.entries(GOVERNORATE_STATUS)
-                                                .filter(([iso]) => iso !== 'SY-X01~')
-                                                .map(([iso, item]) => (
-                                                    <option key={iso} value={iso}>
-                                                        {item.ar}
-                                                    </option>
-                                                ))}
-                                        </select>
-                                    </label>
-                                </div>
+                                        </button>
+                                    );
+                                })}
                             </div>
 
-                            {/* SVG Map Canvas */}
+                            {/* SVG Map */}
                             <div className="overflow-hidden rounded-lg border border-border bg-background/40">
                                 <TelecomSvgMap
                                     layers={layers}
@@ -378,9 +435,8 @@ export default function TelecomMapIndex() {
                                 />
                             </div>
 
-                            {/* Legend Grid */}
+                            {/* Legend */}
                             <div className="grid grid-cols-1 gap-4 border-t border-border pt-4 text-xs sm:grid-cols-2 xl:grid-cols-3">
-                                {/* Service Status Legend */}
                                 <div>
                                     <p className="mb-2 flex items-center justify-between font-bold text-foreground">
                                         <span>حالة الخدمة في المحافظة</span>
@@ -405,7 +461,6 @@ export default function TelecomMapIndex() {
                                     </ul>
                                 </div>
 
-                                {/* Fiber Backbone Legend */}
                                 <div>
                                     <p className="mb-2 flex items-center justify-between font-bold text-foreground">
                                         <span>خطوط الفايبر الوطنية</span>
@@ -444,7 +499,6 @@ export default function TelecomMapIndex() {
                                     </ul>
                                 </div>
 
-                                {/* SilkLink + ITU + Subsea + Points */}
                                 <div className="space-y-3">
                                     <div>
                                         <p className="mb-1.5 flex items-center justify-between font-bold text-foreground">
@@ -471,29 +525,26 @@ export default function TelecomMapIndex() {
                                 </div>
                             </div>
 
+                            <Separator />
                             <p className="text-xs leading-relaxed text-muted-foreground">
-                                التصنيف تقدير تحريري مبني على التقارير المنشورة (شكاوى، انقطاعات، غياب مشغلين)، وليس قياسًا ميدانيًا للتغطية. لا توجد خرائط تغطية رسمية منشورة لكل محافظة.
+                                التصنيف تقدير تحريري مبني على التقارير المنشورة (شكاوى، انقطاعات، غياب مشغلين)، وليس قياسًا ميدانيًا للتغطية. اضغط على أي محافظة أو مقطع فايبر أو نقطة ستارلينك على الخريطة لعرض تفاصيلها.
                             </p>
-                        </CardContent>
-                    </Card>
+                        </div>
 
-                    {/* Sticky Side Detail Panel */}
-                    <div
-                        role="region"
-                        aria-live="polite"
-                        aria-label="تفاصيل العنصر المحدد على الخريطة"
-                        className="lg:sticky lg:top-20"
-                    >
-                        <Card className="bg-card">
-                            <CardContent className="p-5">
-                                <DetailPanel selection={selection} />
-                            </CardContent>
-                        </Card>
+                        {/* Sticky Detail Panel */}
+                        <div
+                            role="region"
+                            aria-live="polite"
+                            aria-label="تفاصيل العنصر المحدد على الخريطة"
+                            className="rounded-[calc(var(--radius)+4px)] border border-border bg-card p-5 lg:sticky lg:top-20"
+                        >
+                            <DetailPanel selection={selection} />
+                        </div>
                     </div>
                 </section>
 
                 {/* National Fiber Backbone Table */}
-                <section className="space-y-4">
+                <section className="space-y-4" dir="rtl">
                     <SectionHeading description="أوثق مصدر عام هو طبقة شبكات النقل في خرائط الاتحاد الدولي للاتصالات (BBmaps نحو 2013)، وهي قديمة وناقصة لا تشمل الشرق إطلاقًا. لذلك تجمع الخريطة بين المقاطع المؤكدة والمفترضة وطبقة ITU الخام وممرات سيلك لينك التخطيطية.">
                         شبكة الألياف الضوئية الأساسية
                     </SectionHeading>
@@ -513,16 +564,15 @@ export default function TelecomMapIndex() {
                             <TableRow key={seg.id}>
                                 <TableCell className="font-semibold text-foreground">{seg.ar}</TableCell>
                                 <TableCell className="whitespace-nowrap">
-                                    <Badge variant="outline" className={SEGMENT_KIND_META[seg.kind].badgeClass}>
+                                    <StatusBadge tone={SEGMENT_KIND_META[seg.kind].tone}>
                                         {SEGMENT_KIND_META[seg.kind].short}
-                                    </Badge>
+                                    </StatusBadge>
                                 </TableCell>
                                 <TableCell className="whitespace-nowrap text-muted-foreground">
                                     {seg.itu === 1 ? 'في الخدمة (2013)' : seg.itu === 2 ? 'مخطط (2013)' : '—'}
                                 </TableCell>
                                 <TableCell className="text-muted-foreground">
-                                    {seg.notes}{' '}
-                                    <SourceCitations ids={seg.sources} />
+                                    {seg.notes} <SourceCitations ids={seg.sources} />
                                 </TableCell>
                             </TableRow>
                         )}
@@ -530,9 +580,9 @@ export default function TelecomMapIndex() {
                             <div className="space-y-1.5">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <span className="font-semibold text-foreground">{seg.ar}</span>
-                                    <Badge variant="outline" className={SEGMENT_KIND_META[seg.kind].badgeClass}>
+                                    <StatusBadge tone={SEGMENT_KIND_META[seg.kind].tone}>
                                         {SEGMENT_KIND_META[seg.kind].short}
-                                    </Badge>
+                                    </StatusBadge>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
                                     ITU (2013): {seg.itu === 1 ? 'في الخدمة' : seg.itu === 2 ? 'مخطط' : '—'}
@@ -546,7 +596,7 @@ export default function TelecomMapIndex() {
                 </section>
 
                 {/* Starlink Section */}
-                <section className="space-y-4">
+                <section className="space-y-4" dir="rtl">
                     <SectionHeading description="لا توجد خدمة ستارلينك رسمية في سوريا حتى الآن. الأجهزة تُستخدم باشتراكات مسجلة في دول أخرى عبر وسطاء، والحيازة دون ترخيص مخالفة منذ شباط 2025، بينما تفاوض الهيئة الناظمة SpaceX على تشغيل رسمي.">
                         ستارلينك في سوريا
                     </SectionHeading>
@@ -582,7 +632,7 @@ export default function TelecomMapIndex() {
                 </section>
 
                 {/* International Routes */}
-                <section className="space-y-4">
+                <section className="space-y-4" dir="rtl">
                     <SectionHeading description="تتعارض المصادر حول سعة المسار البري التركي: تقول السورية للاتصالات (حزيران 2026) إنه أُعيد تأهيله لسعة حتى 1 تيرابت/ث، بينما يصفه تقرير لتلفزيون سوريا (أيلول 2026) بأنه بسعة أولية 200 غيغابت/ث قابلة للرفع إلى 800.">
                         مسارات الإنترنت الدولية
                     </SectionHeading>
@@ -601,7 +651,9 @@ export default function TelecomMapIndex() {
                         renderDesktopRow={(route) => (
                             <TableRow key={route.name}>
                                 <TableCell className="font-semibold text-foreground">{route.name}</TableCell>
-                                <TableCell className="whitespace-nowrap text-muted-foreground">{route.type}</TableCell>
+                                <TableCell className="whitespace-nowrap">
+                                    <Badge variant="outline">{route.type}</Badge>
+                                </TableCell>
                                 <TableCell className="text-muted-foreground">{route.capacity}</TableCell>
                                 <TableCell className="text-muted-foreground">
                                     {route.status} <SourceCitations ids={route.sources} />
@@ -624,7 +676,7 @@ export default function TelecomMapIndex() {
                 </section>
 
                 {/* Operators & 2025–2026 Timeline */}
-                <section className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+                <section className="grid grid-cols-1 gap-8 lg:grid-cols-2" dir="rtl">
                     <div className="space-y-4">
                         <SectionHeading>المشغلون والسوق</SectionHeading>
                         <ResponsiveTable
@@ -658,53 +710,49 @@ export default function TelecomMapIndex() {
 
                     <div className="space-y-4">
                         <SectionHeading>محطات 2025–2026</SectionHeading>
-                        <Card className="bg-card">
-                            <CardContent className="p-5">
-                                <ol className="space-y-4 border-s-2 border-border ps-5">
-                                    {TIMELINE.map((item, idx) => (
-                                        <li key={idx} className="relative">
-                                            <span
-                                                className="absolute -start-[25px] top-1.5 h-2.5 w-2.5 rounded-full bg-primary"
-                                                aria-hidden="true"
-                                            />
-                                            <time className="block text-xs font-bold text-foreground">
-                                                {item.date}
-                                            </time>
-                                            <p className="mt-0.5 text-sm text-muted-foreground">
-                                                {item.summary} <SourceCitations ids={item.sources} />
-                                            </p>
-                                        </li>
-                                    ))}
-                                </ol>
-                            </CardContent>
-                        </Card>
+                        <div className="rounded-[calc(var(--radius)+4px)] border border-border bg-card p-5">
+                            <ol className="space-y-4 border-s-2 border-border ps-5">
+                                {TIMELINE.map((item, idx) => (
+                                    <li key={idx} className="relative">
+                                        <span
+                                            className="absolute -start-[25px] top-1.5 h-2.5 w-2.5 rounded-full bg-primary"
+                                            aria-hidden="true"
+                                        />
+                                        <time className="block text-xs font-bold text-foreground">
+                                            {item.date}
+                                        </time>
+                                        <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
+                                            {item.summary} <SourceCitations ids={item.sources} />
+                                        </p>
+                                    </li>
+                                ))}
+                            </ol>
+                        </div>
                     </div>
                 </section>
 
                 {/* Sources List */}
-                <section className="space-y-4">
+                <section className="space-y-4" dir="rtl">
                     <SectionHeading description="بُحث بالعربية والإنجليزية والتركية. الأرقام كما وردت في المصدر، والتاريخ هو تاريخ النشر.">
                         المصادر
                     </SectionHeading>
-                    <Card className="bg-card">
-                        <CardContent className="p-5">
-                            <ol className="list-decimal space-y-2 ps-5 text-sm text-muted-foreground">
-                                {SOURCES.map((source) => (
-                                    <li key={source.id}>
-                                        <a
-                                            href={source.url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-1 underline decoration-border underline-offset-2 transition-colors hover:text-foreground"
-                                        >
-                                            <span>{source.title}</span>
-                                            <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                                        </a>
-                                    </li>
-                                ))}
-                            </ol>
-                        </CardContent>
-                    </Card>
+                    <div className="rounded-[calc(var(--radius)+4px)] border border-border bg-card p-5">
+                        <ol className="list-decimal space-y-2 ps-5 text-sm text-muted-foreground">
+                            {SOURCES.map((source) => (
+                                <li key={source.id}>
+                                    <a
+                                        href={source.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 underline decoration-border underline-offset-2 transition-colors hover:text-foreground"
+                                    >
+                                        <span>{source.title}</span>
+                                        <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                    </a>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
                 </section>
             </PageBody>
         </MainLayout>

@@ -13,8 +13,8 @@ export interface ServiceStatusInfo {
     shortDescription: string;
     /** CSS color expression for SVG polygon fill (token-based). */
     fill: string;
-    /** Tailwind badge classes for status pills (token-based). */
-    badgeClass: string;
+    /** StatusBadge semantic tone. */
+    tone: 'done' | 'warning' | 'late' | 'pending';
 }
 
 export interface TelecomSource {
@@ -93,31 +93,31 @@ export const SERVICE_STATUS_META: Record<ServiceStatusKey, ServiceStatusInfo> = 
         label: 'جيدة نسبيًا مع أعطال',
         shortDescription: 'خدمة مستقرة غالبًا، أعطال متفرقة',
         fill: 'hsl(var(--success) / 0.30)',
-        badgeClass: 'bg-success/15 text-success border-success/30',
+        tone: 'done',
     },
     s2: {
         label: 'متذبذبة',
         shortDescription: 'انقطاعات وشكاوى متكررة',
         fill: 'hsl(var(--warning) / 0.38)',
-        badgeClass: 'bg-warning/15 text-warning border-warning/30',
+        tone: 'warning',
     },
     s3: {
         label: 'ضعيفة / انقطاعات متكررة',
         shortDescription: 'قطع كابلات أو أبراج معطلة لفترات',
         fill: 'hsl(var(--destructive) / 0.45)',
-        badgeClass: 'bg-destructive/15 text-destructive border-destructive/30',
+        tone: 'late',
     },
     s4: {
         label: 'حرجة / مشغلون وطنيون غائبون',
         shortDescription: 'الشبكة الوطنية لا تقدم الخدمة الصوتية',
         fill: 'hsl(var(--destructive) / 0.82)',
-        badgeClass: 'bg-destructive text-destructive-foreground border-destructive',
+        tone: 'late',
     },
     s0: {
         label: 'بيانات محدودة',
         shortDescription: 'لم نجد تقارير حديثة',
         fill: 'hsl(var(--muted))',
-        badgeClass: 'bg-muted text-muted-foreground border-border',
+        tone: 'pending',
     },
 };
 

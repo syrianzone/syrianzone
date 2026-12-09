@@ -27,6 +27,10 @@ export const PCODE_TO_ISO: Record<string, string> = {
     SY14: 'SY-QU',
 };
 
+export const ISO_TO_PCODE: Record<string, string> = Object.fromEntries(
+    Object.entries(PCODE_TO_ISO).map(([pcode, iso]) => [iso, pcode]),
+);
+
 function toLonLatRing(ring: readonly Position[]): [number, number][] {
     return ring.map((pt) => [pt[0], pt[1]]);
 }

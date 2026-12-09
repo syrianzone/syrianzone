@@ -1,15 +1,15 @@
 # Syria Telecom Map (خريطة اتصالات سوريا)
 
-Static page: `public/telecom-map/index.html` · Served at `/telecom-map/` · No backend, no database, no build step.
+Inertia page: `resources/js/Pages/TelecomMap/Index.tsx` · Route: `/telecom-map` · Domain data: `resources/js/Domain/telecomMap/`.
 
 Interactive, RTL Arabic map of Syria's telecommunications as of late 2026: reported service status per governorate, fiber backbone segments, international cables and land routes, the planned SilkLink corridors, raw ITU BBmaps transmission data, Starlink usage, and 26 towns and border crossings on fiber routes.
 
 ## How it works
 
-- One self-contained HTML file (inline CSS, JS, SVG and data). Only Google Fonts (IBM Plex Sans Arabic) loads from outside.
-- Governorate boundaries: Natural Earth admin-1 (public domain), simplified and embedded.
-- Light and dark themes via `light-dark()`; layers toggle with buttons; region zoom via `viewBox`.
-- Every governorate, fiber segment and Starlink point opens a side panel with numbered sources; the full source list is at the bottom of the page.
+- Rendered inside `MainLayout` with `PageHeader`, `PageBody`, `ResponsiveTable`, `SeoHead` (via `resources/data/seo.json`), and full support for all 14 Syrian Zone themes (`hsl(var(--...))` tokens, light/dark).
+- Governorate boundaries: Natural Earth admin-1 (public domain), simplified and stored in `resources/js/Domain/telecomMap/governoratesGeo.ts`.
+- Interactive SVG map (`resources/js/Pages/TelecomMap/TelecomSvgMap.tsx`) with layer toggles, regional zoom via `viewBox`, and full click + keyboard (`Enter`/`Space`) selection for governorates, fiber segments, and Starlink markers.
+- Every governorate, fiber segment, and Starlink point opens details in the side panel with numbered links into the verified `SOURCES` list.
 
 ## Data classes
 
@@ -24,4 +24,4 @@ Interactive, RTL Arabic map of Syria's telecommunications as of late 2026: repor
 
 ## Updating
 
-Edit the data arrays near the top of the `<script>` block (`D`, `SEG`, `ROUTES`, `OPS`, `TL`, `STAR`, `STL`, `SRC`). Source references are 1-based indexes into `SRC`.
+Edit the typed datasets in `resources/js/Domain/telecomMap/data.ts` (`TELECOM_KPIS`, `GOVERNORATE_STATUS`, `FIBER_SEGMENTS`, `INTERNATIONAL_ROUTES`, `OPERATORS`, `TIMELINE`, `STARLINK_POINTS`, `STARLINK_TIMELINE`, `SOURCES`). Citations reference stable string `SourceId` keys, verified by `resources/js/Domain/telecomMap/projection.test.ts`.

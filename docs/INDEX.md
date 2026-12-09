@@ -67,7 +67,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | [modules/recipes.md](modules/recipes.md) | Wasfatna recipes ("وصفاتنا") at `/recipes` — data model, API v1, moderation, AI/import, SEO, `food.syrian.zone` cutover |
 | [modules/settings-sync.md](modules/settings-sync.md) | Device ↔ account preference sync: conflict modal, location key families, single account writer |
 | [modules/tierlist-x-automation.md](modules/tierlist-x-automation.md) | Requirements and acceptance criteria for `@SyrianZone` tierlist announcements on X |
-| [modules/telecom-map.md](modules/telecom-map.md) | Syria telecom map — static page at `/telecom-map/`: service status, fiber backbone, cables, SilkLink, ITU data, Starlink |
+| [modules/telecom-map.md](modules/telecom-map.md) | Syria telecom map — Inertia page at `/telecom-map`: service status, fiber backbone, cables, SilkLink, ITU data, Starlink |
 | [modules/transit.md](modules/transit.md) | Transit maps, community Transit Studio, and moderation workflow |
 | [modules/wildlife.md](modules/wildlife.md) | Syrian wildlife guide (`/wild`) — data model, sourcing rules, verification |
 

@@ -1,5 +1,5 @@
 {
-  "recipe": "3733188b3497d5df",
+  "recipe": "6db891095a35e8ef",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -61,6 +61,7 @@
     "terms": "54f4f33707",
     "currency": "6c639d60b1",
     "governorates": "76d96f38ae",
+    "telecom-map": "731a2a6edc",
     "ministries": "ca060f63fa",
     "recipes": "f56c5c5df8",
     "recipes-cities": "d09d16d5c6",

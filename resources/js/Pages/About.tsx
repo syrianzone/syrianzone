@@ -239,13 +239,30 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                 </div>
 
                                 <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
-                                    <span className="font-bold text-foreground block mb-0.5">
-                                        <a href="https://github.com/shahlaa2027" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">Shahlaa (@shahlaa2027)</a>
-                                    </span>
+                                    <span className="font-bold text-foreground block mb-0.5">Shahlaa (@shahlaapro)</span>
                                     <span className="text-muted-foreground">
                                         أعدّت وبنت{' '}
                                         <Link href="/telecom-map" className="hover:text-primary underline">خريطة اتصالات سوريا</Link>
-                                        {' '}ووثّقت بيانات التغطية والألياف الضوئية والكابلات البحرية ومصادرها.
+                                        {' '}ووثّقت بيانات التغطية والألياف الضوئية والكابلات البحرية ومصادرها (تابعها على{' '}
+                                        <a href="https://x.com/shahlaapro" target="_blank" rel="noreferrer" className="hover:text-primary underline">X</a>
+                                        {' و'}
+                                        <a href="https://shahlaa.pro" target="_blank" rel="noreferrer" className="hover:text-primary underline">موقعها الشخصي</a>
+                                        ).
+                                    </span>
+                                </div>
+
+                                <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
+                                    <span className="font-bold text-foreground block mb-0.5">صبحي عبد اللطيف (@Vortex955)</span>
+                                    <span className="text-muted-foreground">
+                                        ساهم في تطوير{' '}
+                                        <Link href="/muslim/qibla" className="hover:text-primary underline">بوصلة القبلة</Link>
+                                        {' و'}
+                                        <Link href="/muslim/adhkar" className="hover:text-primary underline">أذكار الصباح والمساء</Link>
+                                        {' '}في الركن الإسلامي، و
+                                        <Link href="/games/jisr" className="hover:text-primary underline">لعبة «جسر» الجغرافية</Link>
+                                        {' '}(تابعه على{' '}
+                                        <a href="https://x.com/Vortex955" target="_blank" rel="noreferrer" className="hover:text-primary underline">X</a>
+                                        ).
                                     </span>
                                 </div>
 

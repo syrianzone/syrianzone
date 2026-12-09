@@ -12,7 +12,10 @@ return [
     // one. A stored row keeps the url it was written with, so its host stays ours
     // (App\Support\MediaStore::hosts()) after R2_URL and media.json move on. Add a
     // base in the release that starts to use it, and never remove one.
-    'media_bases' => ['https://pub-1d51b625c56e4fd085c58a79672e1b15.r2.dev'],
+    'media_bases' => [
+        'https://pub-1d51b625c56e4fd085c58a79672e1b15.r2.dev',
+        'https://media.syrian.zone',
+    ],
 
     'disks' => [
 
@@ -48,12 +51,12 @@ return [
 
         'r2' => [
             'driver' => 's3',
-            'key' => env('R2_ACCESS_KEY_ID'),
-            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'key' => env('R2_MEDIA_ACCESS_KEY_ID', env('R2_ACCESS_KEY_ID')),
+            'secret' => env('R2_MEDIA_SECRET_ACCESS_KEY', env('R2_SECRET_ACCESS_KEY')),
             'region' => 'auto',
             'bucket' => env('R2_BUCKET'),
-            'url' => env('R2_URL'),
-            'endpoint' => env('R2_ENDPOINT'),
+            'url' => env('R2_MEDIA_URL', env('R2_URL')),
+            'endpoint' => env('R2_MEDIA_ENDPOINT', env('R2_ENDPOINT')),
             'use_path_style_endpoint' => true,
             'throw' => false,
             'report' => false,

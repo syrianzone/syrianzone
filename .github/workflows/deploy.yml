@@ -17,13 +17,16 @@ permissions:
 jobs:
   tests:
     name: run the gate
-    # One reusable workflow, shared with staging: scripts/gate.sh holds the
-    # commands (typecheck, frontend tests, PHP tests, advisory Pint).
+    # One reusable workflow, shared with staging. Runs in parallel with `build`;
+    # `deploy` requires both to succeed.
     uses: ./.github/workflows/tests.yml
+    with:
+      skip_build: true
 
   build:
     name: build and push image
-    needs: tests
+    # Runs in parallel with `tests` so the image is ready as soon as tests pass.
+    # Only the immutable sha tag is pushed; `deploy` still gates on `tests`.
     # forks: ghcr denies the push and the gha cache is theirs anyway; skip the noise
     if: github.repository == 'syrianzone/syrianzone'
     runs-on: ubuntu-latest
@@ -51,7 +54,6 @@ jobs:
           push: true
           tags: |
             ghcr.io/syrianzone/syrianzone:${{ github.sha }}
-            ghcr.io/syrianzone/syrianzone:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
           build-args: |
@@ -65,7 +67,7 @@ jobs:
 
   deploy:
     name: deploy to vps
-    needs: build # the sha tag is pullable before this starts
+    needs: [tests, build] # gate must pass and the sha tag must be pullable
     runs-on: ubuntu-latest
     steps:
       - name: run remote deploy script
@@ -130,28 +132,22 @@ jobs:
             mv "$tmpfile" "$envfile"
             chmod 600 "$envfile"
 
+            /opt/syrianzone/deploy.sh ${{ github.sha }}
+
+            # deploy.sh records which colour (blue/green) is serving.
+            app=$(cat /opt/syrianzone/active-container)
+
             if [ "$x_configuration_complete" = 'true' ]; then
-              # Override the entrypoint so preflight cannot run migrations or other startup tasks.
-              image=ghcr.io/syrianzone/syrianzone:${{ github.sha }}
-              docker pull "$image"
-              # Advisory only. A third-party API outage or rejected credentials
-              # must not block a release — this used to abort the job under
-              # `set -e` before deploy.sh ever ran, so one broken integration
-              # froze every deploy. The breakage stays visible two ways: a
-              # warning annotation here, and the failing scheduled card job.
-              if ! docker run --rm --entrypoint php --env-file "$envfile" "$image" artisan tierlist:x-status; then
-                echo "::warning::X account preflight failed (credentials rejected or API unavailable). Continuing with the deploy; tierlist X automation will not post until the credentials are fixed."
+              # Advisory only: run inside the already-running container instead
+              # of pulling twice and booting a throwaway container before deploy.
+              if ! docker exec "$app" php artisan tierlist:x-status; then
+                echo "::warning::X account preflight failed (credentials rejected or API unavailable). Tierlist X automation will not post until the credentials are fixed."
               fi
             fi
 
-            /opt/syrianzone/deploy.sh ${{ github.sha }}
-
             if [ "$x_enabled" = 'true' ]; then
-              # Advisory for the same reason, and it matters more here: the
-              # release is already live by this point, so a failed post must not
-              # report a successful deploy as a failed job.
-              # deploy.sh records which colour (blue/green) is serving.
-              app=$(cat /opt/syrianzone/active-container)
+              # Advisory for the same reason: the release is already live by this
+              # point, so a failed post must not report a successful deploy as failed.
               if ! docker exec "$app" php artisan tierlist:detect-rank-changes; then
                 echo "::warning::tierlist:detect-rank-changes failed. The release is deployed; only the X announcement was skipped."
               fi

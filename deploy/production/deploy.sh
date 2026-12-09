@@ -27,12 +27,20 @@ running() {
 # blue/green container is serving.
 LEGACY=syrianzone-app
 
-if running syrianzone-app-blue; then
-  ACTIVE=blue
-elif running syrianzone-app-green; then
-  ACTIVE=green
-else
-  ACTIVE=
+ACTIVE=
+if [ -f active-container ]; then
+  RECORDED="$(tr -d '[:space:]' < active-container)"
+  case "$RECORDED" in
+    syrianzone-app-blue)  running syrianzone-app-blue  && ACTIVE=blue  ;;
+    syrianzone-app-green) running syrianzone-app-green && ACTIVE=green ;;
+  esac
+fi
+if [ -z "$ACTIVE" ]; then
+  if running syrianzone-app-blue; then
+    ACTIVE=blue
+  elif running syrianzone-app-green; then
+    ACTIVE=green
+  fi
 fi
 if [ "$ACTIVE" = blue ]; then IDLE=green; else IDLE=blue; fi
 
@@ -58,33 +66,48 @@ if ! docker compose up -d --no-deps --wait --wait-timeout 300 "app_${IDLE}"; the
   exit 1
 fi
 
-# Caddy probes /healthcheck every 2s; give it time to mark the new container
-# healthy before the old one goes away.
-sleep 6
+# Caddy probes /healthcheck every 2s; wait 3s so at least one probe marks the
+# new container healthy before the old one starts draining.
+sleep 3
 
 if [ -n "$ACTIVE" ]; then
   # Drain: the old container's /healthcheck now answers 503, so Caddy stops
-  # sending it new requests within one probe (2s); the rest of the wait lets
-  # requests already in flight finish before it is stopped.
+  # sending it new requests within one probe (2s).
   docker exec "syrianzone-app-${ACTIVE}" touch /var/www/html/storage/framework/draining || true
-  sleep 8
-  docker compose stop "app_${ACTIVE}"
-elif running "$LEGACY"; then
-  docker stop "$LEGACY" >/dev/null && docker rm "$LEGACY" >/dev/null
 fi
 echo "syrianzone-app-${IDLE}" > active-container
-
-# Keep only the two colours' tags and staging-* tags; remove older sha-tagged
-# production images so disk never fills.
-KEEP_OTHER="$(grep -E '^IMAGE_TAG_(BLUE|GREEN)=' .env | grep -v "^${VAR}=" | cut -d= -f2 || true)"
-docker images "ghcr.io/syrianzone/syrianzone" --format "{{.Repository}}:{{.Tag}}" \
-  | while read -r img; do
-      t="${img##*:}"
-      case "$t" in
-        "$TAG"|"$PREV_TAG"|"$KEEP_OTHER"|staging-*|latest|"<none>") ;;
-        *) docker rmi "$img" >/dev/null 2>&1 || true ;;
-      esac
-    done
-docker image prune -f >/dev/null
 echo "$(date -Is) deployed ${TAG} (${IDLE})" >> deploy.log
 echo "deployed ${TAG} to ${IDLE}"
+
+# Finish draining, stopping the old container, and pruning old images in the
+# background so CI does not wait ~23s after traffic has already switched.
+KEEP_OTHER="$(grep -E '^IMAGE_TAG_(BLUE|GREEN)=' .env | grep -v "^${VAR}=" | cut -d= -f2 || true)"
+nohup bash -c '
+  set -euo pipefail
+  cd /opt/syrianzone
+  ACTIVE="$1"
+  LEGACY="$2"
+  TAG="$3"
+  PREV_TAG="$4"
+  KEEP_OTHER="$5"
+
+  if [ -n "$ACTIVE" ]; then
+    sleep 8
+    # Guard against a rapid follow-up deploy having re-activated this colour.
+    if [ "$(tr -d "[:space:]" < active-container 2>/dev/null || true)" != "syrianzone-app-${ACTIVE}" ]; then
+      docker compose stop "app_${ACTIVE}" >/dev/null 2>&1 || true
+    fi
+  elif [ "$(docker inspect -f "{{.State.Running}}" "$LEGACY" 2>/dev/null || true)" = "true" ]; then
+    docker stop "$LEGACY" >/dev/null 2>&1 && docker rm "$LEGACY" >/dev/null 2>&1 || true
+  fi
+
+  docker images "ghcr.io/syrianzone/syrianzone" --format "{{.Repository}}:{{.Tag}}" \
+    | while read -r img; do
+        t="${img##*:}"
+        case "$t" in
+          "$TAG"|"$PREV_TAG"|"$KEEP_OTHER"|staging-*|latest|"<none>") ;;
+          *) docker rmi "$img" >/dev/null 2>&1 || true ;;
+        esac
+      done
+  docker image prune -f >/dev/null 2>&1 || true
+' _ "$ACTIVE" "$LEGACY" "$TAG" "$PREV_TAG" "$KEEP_OTHER" </dev/null >/dev/null 2>&1 &

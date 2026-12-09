@@ -4,7 +4,8 @@
 FROM oven/bun:alpine AS frontend-builder
 WORKDIR /app
 COPY package.json bun.lock ./
-RUN bun install --frozen-lockfile
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+    bun install --frozen-lockfile
 COPY . .
 # client-visible sentry config baked into the bundle; empty locally = sdk no-op
 ARG VITE_SENTRY_DSN
@@ -30,7 +31,8 @@ RUN --mount=type=secret,id=sentry_auth_token \
 FROM oven/bun:alpine AS ssr-deps
 WORKDIR /app
 COPY package.json bun.lock ./
-RUN bun install --frozen-lockfile --production
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+    bun install --frozen-lockfile --production
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 2: Production image — serversideup/php with S6 Overlay v3
@@ -54,10 +56,6 @@ ENV NGINX_FASTCGI_READ_TIMEOUT=65s
 
 # Enable OPcache for production performance
 ENV PHP_OPCACHE_ENABLE=1
-
-# ties backend sentry events to the deployed image
-ARG GIT_SHA=dev
-ENV SENTRY_RELEASE=${GIT_SHA}
 
 HEALTHCHECK --interval=1m --timeout=10s --retries=3 \
     CMD curl -f http://localhost:8080/healthcheck || exit 1
@@ -95,64 +93,60 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/*
 
+# S6 Overlay service definitions & Nginx server-opts (rarely change; kept above
+# application code so their layers stay cached across deploys).
+# S6 Overlay v3.2.3.2 moved the "user" bundle from /etc/s6-overlay/s6-rc.d to
+# /etc/s6-overlay/user-bundles.d; the fallback keeps older base images working.
+RUN set -e; \
+    S6_USER_BUNDLE=/etc/s6-overlay/user-bundles.d/user; \
+    [ -d "$S6_USER_BUNDLE/contents.d" ] || S6_USER_BUNDLE=/etc/s6-overlay/s6-rc.d/user; \
+    for svc in queue-worker laravel-scheduler reverb-server post-boot inertia-ssr; do \
+        mkdir -p "/etc/s6-overlay/s6-rc.d/${svc}/dependencies.d"; \
+        echo "longrun" > "/etc/s6-overlay/s6-rc.d/${svc}/type"; \
+        touch "${S6_USER_BUNDLE}/contents.d/${svc}"; \
+    done
+
+COPY --chmod=755 docker/10-startup.sh /etc/entrypoint.d/10-startup.sh
+# server-opts.d: location blocks injected INSIDE the server {} block
+COPY docker/server-opts.d/app-websocket.conf /etc/nginx/server-opts.d/app-websocket.conf
+COPY docker/server-opts.d/assets-compression.conf /etc/nginx/server-opts.d/assets-compression.conf
+COPY --chmod=755 docker/s6/queue-worker-run /etc/s6-overlay/s6-rc.d/queue-worker/run
+COPY --chmod=755 docker/s6/laravel-scheduler-run /etc/s6-overlay/s6-rc.d/laravel-scheduler/run
+COPY --chmod=755 docker/s6/reverb-server-run /etc/s6-overlay/s6-rc.d/reverb-server/run
+COPY --chmod=755 docker/s6/post-boot-run /etc/s6-overlay/s6-rc.d/post-boot/run
+# Inertia SSR render server. Runs by default (SSR is on); idles only when
+# INERTIA_SSR_ENABLED=false (see the run script).
+COPY --chmod=755 docker/s6/inertia-ssr-run /etc/s6-overlay/s6-rc.d/inertia-ssr/run
+
 WORKDIR /var/www/html
 
+# Install PHP and SSR Node dependencies BEFORE copying application code so the
+# ~150MB vendor/ and ~304MB node_modules/ layers stay cached whenever lockfiles
+# do not change.
+COPY composer.json composer.lock ./
+RUN --mount=type=cache,target=/tmp/composer-cache \
+    COMPOSER_CACHE_DIR=/tmp/composer-cache \
+    composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-autoloader --ignore-platform-req=ext-iconv
+
+# The SSR bundle's externalized runtime dependencies (react, radix, leaflet, ...).
+COPY --from=ssr-deps --chown=www-data:www-data /app/node_modules ./node_modules
+
+# Application source & compiled frontend/SSR bundles (the only layers that
+# change on a typical code-only deploy).
 COPY --chown=www-data:www-data . .
 COPY --from=frontend-builder --chown=www-data:www-data /app/public/build ./public/build
 # SSR render bundle, produced by `bun run build` (vite build --ssr). Read by the
 # inertia-ssr service when SSR is enabled. See docs/guidelines/seo.md.
 COPY --from=frontend-builder --chown=www-data:www-data /app/bootstrap/ssr ./bootstrap/ssr
-# The SSR bundle's externalized runtime dependencies (react, radix, leaflet, ...).
-COPY --from=ssr-deps --chown=www-data:www-data /app/node_modules ./node_modules
 
-RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts --ignore-platform-req=ext-iconv
-
-RUN chown -R www-data:www-data storage bootstrap/cache \
+RUN composer dump-autoload --no-dev --optimize --no-scripts \
+    && chown -R www-data:www-data storage bootstrap/cache vendor/composer \
     && chmod -R 775 storage bootstrap/cache
 
-COPY docker/10-startup.sh /etc/entrypoint.d/10-startup.sh
-RUN chmod +x /etc/entrypoint.d/10-startup.sh
-
-# server-opts.d: location blocks injected INSIDE the server {} block
-COPY docker/server-opts.d/app-websocket.conf /etc/nginx/server-opts.d/app-websocket.conf
-COPY docker/server-opts.d/assets-compression.conf /etc/nginx/server-opts.d/assets-compression.conf
-
-RUN mkdir -p /etc/s6-overlay/s6-rc.d/queue-worker/dependencies.d
-RUN echo "longrun" > /etc/s6-overlay/s6-rc.d/queue-worker/type
-COPY docker/s6/queue-worker-run /etc/s6-overlay/s6-rc.d/queue-worker/run
-RUN chmod +x /etc/s6-overlay/s6-rc.d/queue-worker/run
-
-RUN mkdir -p /etc/s6-overlay/s6-rc.d/laravel-scheduler/dependencies.d
-RUN echo "longrun" > /etc/s6-overlay/s6-rc.d/laravel-scheduler/type
-COPY docker/s6/laravel-scheduler-run /etc/s6-overlay/s6-rc.d/laravel-scheduler/run
-RUN chmod +x /etc/s6-overlay/s6-rc.d/laravel-scheduler/run
-
-RUN mkdir -p /etc/s6-overlay/s6-rc.d/reverb-server/dependencies.d
-RUN echo "longrun" > /etc/s6-overlay/s6-rc.d/reverb-server/type
-COPY docker/s6/reverb-server-run /etc/s6-overlay/s6-rc.d/reverb-server/run
-RUN chmod +x /etc/s6-overlay/s6-rc.d/reverb-server/run
-
-RUN mkdir -p /etc/s6-overlay/s6-rc.d/post-boot/dependencies.d
-RUN echo "longrun" > /etc/s6-overlay/s6-rc.d/post-boot/type
-COPY docker/s6/post-boot-run /etc/s6-overlay/s6-rc.d/post-boot/run
-RUN chmod +x /etc/s6-overlay/s6-rc.d/post-boot/run
-
-# Inertia SSR render server. Runs by default (SSR is on); idles only when
-# INERTIA_SSR_ENABLED=false (see the run script).
-RUN mkdir -p /etc/s6-overlay/s6-rc.d/inertia-ssr/dependencies.d
-RUN echo "longrun" > /etc/s6-overlay/s6-rc.d/inertia-ssr/type
-COPY docker/s6/inertia-ssr-run /etc/s6-overlay/s6-rc.d/inertia-ssr/run
-RUN chmod +x /etc/s6-overlay/s6-rc.d/inertia-ssr/run
-
-# S6 Overlay v3.2.3.2 moved the "user" bundle from /etc/s6-overlay/s6-rc.d to
-# /etc/s6-overlay/user-bundles.d; the fallback keeps older base images working.
-RUN S6_USER_BUNDLE=/etc/s6-overlay/user-bundles.d/user; \
-    [ -d "$S6_USER_BUNDLE/contents.d" ] || S6_USER_BUNDLE=/etc/s6-overlay/s6-rc.d/user; \
-    touch "$S6_USER_BUNDLE/contents.d/queue-worker" \
-          "$S6_USER_BUNDLE/contents.d/laravel-scheduler" \
-          "$S6_USER_BUNDLE/contents.d/reverb-server" \
-          "$S6_USER_BUNDLE/contents.d/inertia-ssr" \
-          "$S6_USER_BUNDLE/contents.d/post-boot"
+# Ties backend Sentry events to the deployed image. Placed last so a new commit
+# SHA never invalidates the OS, PHP, Node, vendor, or node_modules layers above.
+ARG GIT_SHA=dev
+ENV SENTRY_RELEASE=${GIT_SHA}
 
 USER www-data
 

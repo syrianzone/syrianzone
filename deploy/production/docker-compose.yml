@@ -29,7 +29,7 @@ x-app: &app
     timeout: 5s
     retries: 3
     start_period: 180s
-    start_interval: 3s
+    start_interval: 1s
   mem_limit: 4g
   cpus: "4"
   logging:

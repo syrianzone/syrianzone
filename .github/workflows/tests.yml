@@ -1,7 +1,8 @@
 name: tests
 
 # The gate both deploy workflows run before they ship: one reusable workflow so
-# production and staging are checked by the same commands (scripts/gate.sh).
+# production and staging are checked by the same commands as scripts/gate.sh,
+# split across parallel PHP and frontend jobs to cut wall-clock time.
 on:
   pull_request:
   workflow_call:
@@ -11,13 +12,75 @@ on:
         required: false
         type: string
         default: ''
+      skip_build:
+        description: skip `npm run build` when the caller builds the Docker image in parallel
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
-  gate:
-    name: run the gate
+  frontend:
+    name: frontend gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - name: install frontend dependencies
+        run: bun install --frozen-lockfile
+
+      - name: run frontend checks in parallel
+        run: |
+          set -euo pipefail
+          # Run independent checks concurrently on the runner's CPU cores, capturing
+          # logs so output stays readable and any failure fails the job.
+          pids=()
+          names=()
+          logs=()
+
+          run_check() {
+            local name="$1"
+            shift
+            local log
+            log=$(mktemp)
+            "$@" >"$log" 2>&1 &
+            pids+=($!)
+            names+=("$name")
+            logs+=("$log")
+          }
+
+          run_check "typecheck (tsc)" npx tsc --noEmit
+          run_check "API types freshness" npm run api:types:check
+          run_check "lint (eslint)" npm run lint
+          run_check "frontend tests (vitest)" npm run test:js
+          run_check "answer card renderer tests" node --test scripts/answers-card/render.test.mjs
+          run_check "OG images freshness" npm run og:check
+
+          failed=0
+          for i in "${!pids[@]}"; do
+            if wait "${pids[$i]}"; then
+              printf '\n== PASS: %s\n' "${names[$i]}"
+            else
+              printf '\n== FAIL: %s\n' "${names[$i]}"
+              failed=1
+            fi
+            cat "${logs[$i]}"
+            rm -f "${logs[$i]}"
+          done
+          exit "$failed"
+
+      - name: build (client + SSR)
+        if: ${{ !inputs.skip_build }}
+        run: npm run build
+
+  php:
+    name: PHP gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -32,13 +95,17 @@ jobs:
           php-version: '8.4'
           coverage: none
 
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-
       - name: install PHP dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: install frontend dependencies
-        run: bun install --frozen-lockfile
+      - name: PHP tests (pest --parallel)
+        run: vendor/bin/pest --parallel
 
-      - name: run the gate
-        run: bash scripts/gate.sh
+      # Advisory on purpose: pre-existing files are not Pint-clean, so it never
+      # fails the job. Run only on PRs so deploys do not burn ~32s on an ignored check.
+      - name: PHP lint (advisory)
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! vendor/bin/pint --test; then
+            printf '\n! Pint lists files that need formatting. Advisory only: not a failure.\n'
+          fi

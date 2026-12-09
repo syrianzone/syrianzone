@@ -36,6 +36,18 @@ if (import.meta.env.VITE_SENTRY_DSN) {
 watchSystemTheme();
 watchFontStorage();
 
+// If a visitor's tab or cached HTML references a Vite chunk hash from an older
+// deploy, reload once so the browser picks up the new manifest cleanly instead
+// of failing with an uncaught dynamic-import 404.
+window.addEventListener('vite:preloadError', (event) => {
+    const key = 'sz_chunk_reload_at';
+    const last = Number(sessionStorage.getItem(key) || '0');
+    if (Date.now() - last < 15_000) return;
+    event.preventDefault();
+    sessionStorage.setItem(key, String(Date.now()));
+    window.location.reload();
+});
+
 const appName = import.meta.env.VITE_APP_NAME || 'Syrian Zone';
 
 // React reports a Suspense boundary the server could not finish (error #419)

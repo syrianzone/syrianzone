@@ -10,6 +10,7 @@ import textwrap
 root = Path(__file__).resolve().parents[2]
 workflow = (root / ".github/workflows/production-media-delta.yml").read_text()
 program = textwrap.dedent(workflow.split("program=$(cat <<'PHP'\n", 1)[1].split("\n            PHP", 1)[0])
+source_probe = textwrap.dedent(workflow.split("probe=$(cat <<'PHP'\n", 1)[1].split("\n            PHP", 1)[0])
 verifier = root / "deploy/production/media-writer-verify-destination.sh"
 release_helper = root / "deploy/production/media-writer-release.sh"
 source_endpoint = "https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com"
@@ -28,17 +29,20 @@ final class Http {
     function status(): int { return getenv('FIXTURE_OPEN_GATE') ? 401 : 503; }
     function header($name): string { return $name === 'Retry-After' ? '5' : ''; }
 }
-final class Storage {
+namespace Aws\S3;
+final class S3Client {
     private int $listCalls = 0;
-    private function __construct(private string $side) {}
-    static function build(array $disk): self {
-        if ($disk['bucket'] !== 'syrianzone-media') throw new \RuntimeException('Touched backup');
-        $side = $disk['endpoint'] === getenv('R2_SOURCE_ENDPOINT') ? 'source' : 'target';
-        if ($side === 'target' && getenv('MEDIA_DELTA_PHASE') === 'final') throw new \RuntimeException('Final opened target');
-        if ($side === 'source' && $disk['key'] !== 'test-source-id') throw new \RuntimeException('Wrong source credentials');
-        return new self($side);
+    private string $side;
+    function __construct(array $settings) {
+        $this->side = match ($settings['endpoint']) {
+            getenv('R2_SOURCE_ENDPOINT') => 'source',
+            getenv('FIXTURE_TARGET_ENDPOINT') => 'target',
+        };
+        $readOnly = $this->side === 'source' || getenv('MEDIA_DELTA_PHASE') === 'baseline';
+        $identity = 'test-'.$this->side.($readOnly ? '-read' : '-write');
+        if ($settings['credentials'] !== ['key'=>$identity.'-id', 'secret'=>$identity.'-secret']) throw new \RuntimeException('Unexpected credentials');
+        if ($this->side === 'target' && getenv('MEDIA_DELTA_PHASE') === 'final') throw new \RuntimeException('Final opened target');
     }
-    function getClient(): self { return $this; }
     function state(): array { return json_decode(file_get_contents($this->side.'.json'), true); }
     function etag($body): string { return '"'.md5($body).'"'; }
     function getPaginator($operation, $params): array {
@@ -154,16 +158,19 @@ esac
         return json.loads((fixture / "target.json").read_text())
 
     def run(env, data, status):
-        result = subprocess.run(["php", "-r", program], cwd=fixture, env=env, input=data, text=True, capture_output=True)
+        phase = env["MEDIA_DELTA_PHASE"]
+        credentials = "test-source-read-id\ntest-source-read-secret\n"
+        if phase != "final":
+            target_scope = "read" if phase == "baseline" else "write"
+            credentials += f"test-target-{target_scope}-id\ntest-target-{target_scope}-secret\n"
+        result = subprocess.run(["php", "-r", program, "--", phase], cwd=fixture, env=env,
+                                input=credentials + data, text=True, capture_output=True)
         assert result.returncode == status, result.stderr
-        assert "test-source-secret" not in result.stderr + result.stdout
-        assert "test-target-secret" not in result.stderr + result.stdout
+        assert all(secret not in result.stderr + result.stdout for secret in credentials.splitlines())
         return result
 
     env = os.environ | {"R2_SOURCE_ENDPOINT": source_endpoint, "FIXTURE_CURRENT_ENDPOINT": source_endpoint,
-                        "MEDIA_DELTA_PHASE": "handover", "R2_SOURCE_ACCESS_KEY_ID": "test-source-id",
-                        "R2_SOURCE_SECRET_ACCESS_KEY": "test-source-secret", "R2_MEDIA_ACCESS_KEY_ID": "test-target-id",
-                        "R2_MEDIA_SECRET_ACCESS_KEY": "test-target-secret"}
+                        "MEDIA_DELTA_PHASE": "handover", "FIXTURE_TARGET_ENDPOINT": target_endpoint}
     base = {"manifest": obj("A"), "independent": obj("A"), "deleted": obj("A")}
     source = base | {"manifest": obj("B")}
     data = "ab" * 32 + "\n" + json.dumps({"source": versions(base), "destination": versions(base)})
@@ -187,8 +194,9 @@ esac
     assert "unresolved destination-only keys" in run(env, old_snapshot, 1).stderr
     assert target() == base
 
-    run(env | {"FIXTURE_OPEN_GATE": "1"}, data, 1)
-    assert target() == base
+    for probe_env, status in ((env, 0), (env | {"FIXTURE_OPEN_GATE": "1"}, 1)):
+        probe_result = subprocess.run(["php", "-r", source_probe], cwd=fixture, env=probe_env, text=True, capture_output=True)
+        assert probe_result.returncode == status, probe_result.stderr
     run(env | {"FIXTURE_LOST_RESPONSE": "manifest"}, data, 1)
     intermediate = target()
     assert intermediate["manifest"]["body"] == "B"
@@ -206,9 +214,7 @@ esac
     assert latest["late-upload"]["body"] == "accepted"
     del latest["late-upload"]
     write("target", latest)
-    audit = env | {"FIXTURE_CURRENT_ENDPOINT": target_endpoint, "R2_ENDPOINT": target_endpoint, "MEDIA_DELTA_PHASE": "final",
-                   "FIXTURE_RUNNING_RELEASE": release,
-                   "R2_MEDIA_ACCESS_KEY_ID": "", "R2_MEDIA_SECRET_ACCESS_KEY": ""}
+    audit = env | {"FIXTURE_CURRENT_ENDPOINT": target_endpoint, "MEDIA_DELTA_PHASE": "final", "FIXTURE_RUNNING_RELEASE": release}
     assert json.loads(run(audit, seal, 0).stderr)["changed_since_fence"] == 0
     assert target() == latest
     gate_root = fixture / "media-writer-gates"
@@ -262,4 +268,10 @@ esac
     assert "New target-only keys: 1" in run(env, data, 1).stderr
     assert target() == orphaned
 
-print("Lost response, retry, independent replacement, deletions, orphaned copy, source-only audit, and destination admission checks passed.")
+    # Approved cleanup of a replaced baseline object restores the exact prior version.
+    write("target", (intermediate | {"manifest": base["manifest"]}))
+    run(env, data, 0)
+    assert target()["manifest"]["body"] == "C"
+    assert target()["independent"]["body"] == "newer" and "deleted" not in target()
+
+print("Lost response, restored baseline retry, independent updates and deletions, source-only audit, and admission checks passed.")

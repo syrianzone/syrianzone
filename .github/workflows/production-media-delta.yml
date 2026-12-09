@@ -22,9 +22,12 @@ jobs:
       - name: reconcile source media with conditional destination writes
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2
         env:
-          R2_MEDIA_ACCESS_KEY_ID: ${{ secrets.R2_MEDIA_ACCESS_KEY_ID }}
-          R2_MEDIA_SECRET_ACCESS_KEY: ${{ secrets.R2_MEDIA_SECRET_ACCESS_KEY }}
-          R2_SOURCE_ENDPOINT: https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com
+          R2_DELTA_TARGET_KEY: >-
+            ${{ github.ref_name == 'ops/media-170-delta-baseline-20261209' && secrets.R2_MEDIA_READ_ACCESS_KEY_ID
+                || github.ref_name == 'ops/media-170-delta-handover-20261209' && secrets.R2_MEDIA_ACCESS_KEY_ID || '' }}
+          R2_DELTA_TARGET_SECRET: >-
+            ${{ github.ref_name == 'ops/media-170-delta-baseline-20261209' && secrets.R2_MEDIA_READ_SECRET_ACCESS_KEY
+                || github.ref_name == 'ops/media-170-delta-handover-20261209' && secrets.R2_MEDIA_SECRET_ACCESS_KEY || '' }}
           R2_SOURCE_ACCESS_KEY_ID: ${{ secrets.R2_SOURCE_ACCESS_KEY_ID }}
           R2_SOURCE_SECRET_ACCESS_KEY: ${{ secrets.R2_SOURCE_SECRET_ACCESS_KEY }}
           MEDIA_DELTA_PHASE: ${{ github.ref_name == 'ops/media-170-delta-final-20261209' && 'final' || github.ref_name == 'ops/media-170-delta-handover-20261209' && 'handover' || 'baseline' }}
@@ -33,10 +36,10 @@ jobs:
           username: root
           key: ${{ secrets.VPS_SSH_KEY }}
           fingerprint: ${{ secrets.VPS_HOST_FINGERPRINT }}
-          envs: R2_MEDIA_ACCESS_KEY_ID,R2_MEDIA_SECRET_ACCESS_KEY,R2_SOURCE_ENDPOINT,R2_SOURCE_ACCESS_KEY_ID,R2_SOURCE_SECRET_ACCESS_KEY,MEDIA_DELTA_PHASE
+          envs: R2_DELTA_TARGET_KEY,R2_DELTA_TARGET_SECRET,R2_SOURCE_ACCESS_KEY_ID,R2_SOURCE_SECRET_ACCESS_KEY,MEDIA_DELTA_PHASE
           command_timeout: 8m
           script: |
-            set -eu
+            set -euo pipefail
             umask 077
             cd /opt/syrianzone
             exec 7>> .media-writer-deploy.lock
@@ -80,11 +83,33 @@ jobs:
                 ;;
               *) exit 1 ;;
             esac
-            if [ "$MEDIA_DELTA_PHASE" != final ] &&
-               { [ -z "${R2_MEDIA_ACCESS_KEY_ID:-}" ] || [ -z "${R2_MEDIA_SECRET_ACCESS_KEY:-}" ]; }; then
-              echo 'Both destination credentials are required' >&2
+            if [ -z "${R2_SOURCE_ACCESS_KEY_ID:-}" ] || [ -z "${R2_SOURCE_SECRET_ACCESS_KEY:-}" ]; then
+              echo 'Both read-only source credentials are required' >&2
               exit 1
             fi
+            if [ "$MEDIA_DELTA_PHASE" != final ] &&
+               { [ -z "${R2_DELTA_TARGET_KEY:-}" ] || [ -z "${R2_DELTA_TARGET_SECRET:-}" ]; }; then
+              echo 'Both destination credentials for this phase are required' >&2
+              exit 1
+            fi
+
+            runtime=$(docker inspect -f '{{.Image}}' "$app")
+            [[ $runtime =~ ^sha256:[a-f0-9]{64}$ ]]
+            docker exec -i "$app" php -d display_errors=0 -d log_errors=0 -- "$MEDIA_DELTA_PHASE" <<'PHP'
+            <?php
+            require 'vendor/autoload.php';
+            $app = require 'bootstrap/app.php';
+            $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+            $oldEndpoint = 'https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com';
+            $expected = $argv[1] === 'final' ? 'https://99f83e9e33ea6459cb659ed031ad160b.r2.cloudflarestorage.com' : $oldEndpoint;
+            $disk = config('filesystems.disks.r2');
+            $backup = config('filesystems.disks.r2-backups');
+            if (config('filesystems.media_disk') !== 'r2' || $disk['bucket'] !== 'syrianzone-media' || $disk['endpoint'] !== $expected
+                || $backup['bucket'] !== 'syrianzone-backups' || $backup['endpoint'] !== $oldEndpoint) {
+                fwrite(STDERR, "Media reconciliation found an unexpected active media or backup disk\n");
+                exit(1);
+            }
+            PHP
 
             result=$(mktemp /opt/syrianzone/.media-cutover-170.XXXXXX)
             input=
@@ -103,28 +128,25 @@ jobs:
             fi
             program=$(cat <<'PHP'
             require 'vendor/autoload.php';
-            $app = require 'bootstrap/app.php';
-            $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
-            $phase = getenv('MEDIA_DELTA_PHASE');
+            $phase = $argv[1];
             $bucket = 'syrianzone-media';
             $oldEndpoint = 'https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com';
             $newEndpoint = 'https://99f83e9e33ea6459cb659ed031ad160b.r2.cloudflarestorage.com';
-            $disk = config('filesystems.disks.r2');
-            $expected = $phase === 'final' ? $newEndpoint : $oldEndpoint;
-            $sourceEndpoint = getenv('R2_SOURCE_ENDPOINT');
-            $sourceKey = getenv('R2_SOURCE_ACCESS_KEY_ID') ?: '';
-            $sourceSecret = getenv('R2_SOURCE_SECRET_ACCESS_KEY') ?: '';
-            if ($sourceKey === '' && $sourceSecret === '' && getenv('R2_ENDPOINT') === $sourceEndpoint) {
-                $sourceKey = getenv('R2_ACCESS_KEY_ID') ?: '';
-                $sourceSecret = getenv('R2_SECRET_ACCESS_KEY') ?: '';
-            }
-            $backup = config('filesystems.disks.r2-backups');
-            if ($disk['bucket'] !== $bucket || $disk['endpoint'] !== $expected || $sourceEndpoint !== $oldEndpoint
-                || $sourceKey === '' || $sourceSecret === ''
-                || (! empty($backup['bucket']) && ($backup['bucket'] !== 'syrianzone-backups' || $backup['endpoint'] !== $oldEndpoint))) {
-                fwrite(STDERR, "Media reconciliation found an unexpected active disk or source settings\n");
-                exit(1);
+
+            function mediaClient(string $endpoint): Aws\S3\S3Client
+            {
+                $key = rtrim((string) fgets(STDIN), "\r\n");
+                $secret = rtrim((string) fgets(STDIN), "\r\n");
+                if ($key === '' || $secret === '') {
+                    throw new RuntimeException('Media credentials are missing');
+                }
+
+                return new Aws\S3\S3Client([
+                    'version' => 'latest', 'region' => 'auto', 'endpoint' => $endpoint,
+                    'credentials' => ['key' => $key, 'secret' => $secret],
+                    'use_path_style_endpoint' => true, 'request_checksum_calculation' => 'when_required',
+                ]);
             }
 
             function listMedia($client, string $bucket): array
@@ -269,16 +291,8 @@ jobs:
             }
 
             try {
-                if ($phase === 'handover') {
-                    $probe = Illuminate\Support\Facades\Http::acceptJson()->timeout(3)->withoutRedirecting()
-                        ->post('http://127.0.0.1:8080/api/v1/account/avatar');
-                    if ($probe->status() !== 503 || $probe->header('Retry-After') !== '5') {
-                        throw new RuntimeException('The source HTTP writer gate did not respond');
-                    }
-                }
-                $source = Illuminate\Support\Facades\Storage::build(array_replace($disk, [
-                    'endpoint' => $sourceEndpoint, 'key' => $sourceKey, 'secret' => $sourceSecret,
-                ]))->getClient();
+                $source = mediaClient($oldEndpoint);
+                $target = $phase === 'final' ? null : mediaClient($newEndpoint);
                 $stamp = $phase === 'handover' ? trim((string) fgets(STDIN)) : null;
                 if ($stamp !== null && ! preg_match('/^[a-f0-9]{64}$/D', $stamp)) {
                     throw new RuntimeException('Handover write stamp is invalid');
@@ -306,11 +320,6 @@ jobs:
                     fwrite(STDERR, "The parity snapshot contains unresolved destination-only keys\n");
                     exit(1);
                 }
-                $target = Illuminate\Support\Facades\Storage::build(array_replace($disk, [
-                    'endpoint' => $newEndpoint, 'key' => getenv('R2_MEDIA_ACCESS_KEY_ID'),
-                    'secret' => getenv('R2_MEDIA_SECRET_ACCESS_KEY'),
-                    'request_checksum_calculation' => 'when_required',
-                ]))->getClient();
                 $new = listMedia($target, $bucket);
                 if ($old === [] || $new === []) {
                     throw new RuntimeException('The managed copy did not populate both media buckets');
@@ -396,16 +405,43 @@ jobs:
             PHP
             )
 
-            run_delta=(docker exec -i -e R2_MEDIA_ACCESS_KEY_ID -e R2_MEDIA_SECRET_ACCESS_KEY -e MEDIA_DELTA_PHASE
-                -e R2_SOURCE_ENDPOINT -e R2_SOURCE_ACCESS_KEY_ID -e R2_SOURCE_SECRET_ACCESS_KEY
-                "$app")
+            # Use only the local immutable image. The job shares no mounts, environment or PID namespace with the app.
+            run_delta=(docker run --rm --init -i --name syrianzone-media-delta-170 --pull never --network bridge --user 65532:65532
+                --cap-drop ALL --security-opt no-new-privileges --entrypoint timeout "$runtime")
+            delta_input() {
+              printf '%s\n' "$R2_SOURCE_ACCESS_KEY_ID" "$R2_SOURCE_SECRET_ACCESS_KEY"
+              if [ "$MEDIA_DELTA_PHASE" != final ]; then
+                printf '%s\n' "$R2_DELTA_TARGET_KEY" "$R2_DELTA_TARGET_SECRET"
+              fi
+              cat "$previous"
+            }
             if [ "$MEDIA_DELTA_PHASE" = handover ]; then
-              docker exec "$app" sh -ec 'command -v timeout >/dev/null'
-              /opt/syrianzone/media-writer-handover.sh "/opt/syrianzone/media-writer-gates/$app" \
-                "/opt/syrianzone/media-writer-gates/$other" 15 50 "${run_delta[@]}" \
-                timeout -k 2 40 php -d display_errors=0 -d log_errors=0 -r "$program" < "$previous" > "$result"
+              docker run --rm --pull never --network none --user 65532:65532 --entrypoint sh "$runtime" -ec '
+                command -v timeout >/dev/null
+                test -r vendor/autoload.php
+              '
+              probe=$(cat <<'PHP'
+              require 'vendor/autoload.php';
+              $app = require 'bootstrap/app.php';
+              $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+              $response = Illuminate\Support\Facades\Http::acceptJson()->timeout(3)->withoutRedirecting()
+                  ->post('http://127.0.0.1:8080/api/v1/account/avatar');
+              if ($response->status() !== 503 || $response->header('Retry-After') !== '5') {
+                  fwrite(STDERR, "The source HTTP writer gate did not respond\n");
+                  exit(1);
+              }
+            PHP
+              )
+              delta_input | /opt/syrianzone/media-writer-handover.sh "/opt/syrianzone/media-writer-gates/$app" \
+                "/opt/syrianzone/media-writer-gates/$other" 15 50 bash -ec '
+                  docker exec "$1" php -d display_errors=0 -d log_errors=0 -r "$2"
+                  shift 2
+                  exec "$@"
+                ' _ "$app" "$probe" "${run_delta[@]}" \
+                -k 2 40 php -d display_errors=0 -d log_errors=0 -r "$program" -- "$MEDIA_DELTA_PHASE" > "$result"
             else
-              "${run_delta[@]}" php -d display_errors=0 -d log_errors=0 -r "$program" < "$previous" > "$result"
+              delta_input | "${run_delta[@]}" \
+                -k 2 420 php -d display_errors=0 -d log_errors=0 -r "$program" -- "$MEDIA_DELTA_PHASE" > "$result"
             fi
             if [ "$MEDIA_DELTA_PHASE" = baseline ]; then
               test -s "$result"

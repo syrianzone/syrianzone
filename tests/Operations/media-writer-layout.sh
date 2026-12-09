@@ -168,4 +168,19 @@ if ((scan_status != 1)); then
   echo 'The credential scan matched or could not read the logs' >&2
   exit 1
 fi
-printf 'Isolated handover and pre-admission rollback passed. Post-admission rollback was blocked. Backup and log fixtures passed.\n'
+deploy_fixture=$scratch/deploy
+mkdir -p "$deploy_fixture/media-writer-gates/"{syrianzone-app-blue,syrianzone-app-green}
+touch "$deploy_fixture/media-writer-gates/"{syrianzone-app-blue,syrianzone-app-green}/closed
+printf 'superseded seal\n' > "$deploy_fixture/.media-cutover-170.sealed"
+(
+  cd "$deploy_fixture"
+  deploy_lock=$repo/deploy/production/media-writer-deploy-lock.sh
+  if MEDIA_WRITER_ACTIVATE=1 bash -ec 'source "$1"' _ "$deploy_lock" >> "$scratch/ops.log" 2>&1; then
+    echo 'Activation accepted a seal from the superseded destination' >&2
+    exit 1
+  fi
+  printf 'dedicated seal\n' > .media-cutover-170-dedicated.sealed
+  MEDIA_WRITER_ACTIVATE=1 bash -ec 'source "$1"' _ "$deploy_lock"
+)
+
+printf 'Isolated handover and pre-admission rollback passed. Post-admission rollback was blocked. Backup, log and activation seal fixtures passed.\n'

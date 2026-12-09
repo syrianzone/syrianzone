@@ -115,6 +115,47 @@ test('the shared Inertia prop carries the catalogue navigation', function () {
         );
 });
 
+test('webNavigation preserves custom dark artwork and resolves aliased icon keys', function () {
+    $projected = SiteSetting::webNavigation([
+        'navbarTopCount' => 6,
+        'useSeparateNavbarOrder' => false,
+        'groups' => [],
+        'version' => 1,
+        'items' => [
+            [
+                'id' => 'custom-dark',
+                'title' => 'Custom Dark',
+                'href' => '/muslim',
+                'iconKey' => 'muslim',
+                'iconUrl' => url('/assets/icons/modules/muslim.svg?v=1'),
+                'iconUrlDark' => 'https://example.test/custom-dark.svg',
+            ],
+            [
+                'id' => 'aliased-icon',
+                'title' => 'Places Alias',
+                'href' => '/mishwar',
+                'iconKey' => 'places',
+                'iconUrl' => url('/assets/icons/modules/mishwar.svg?v=1'),
+                'iconUrlDark' => url('/assets/icons/modules/mishwar-dark.svg?v=1'),
+            ],
+            [
+                'id' => 'unknown-icon',
+                'title' => 'Unknown Key',
+                'href' => '/custom',
+                'iconKey' => 'nonexistent_key',
+                'iconUrl' => url('/assets/icons/modules/custom.svg?v=1'),
+                'iconUrlDark' => null,
+            ],
+        ],
+    ]);
+
+    expect($projected['items'][0]['iconUrl'])->toContain('/assets/icons/modules/muslim.svg')
+        ->and($projected['items'][0]['iconUrlDark'])->toBe('https://example.test/custom-dark.svg')
+        ->and($projected['items'][1]['iconKey'])->toBe('mishwar')
+        ->and($projected['items'][1])->not->toHaveKey('iconUrl')
+        ->and($projected['items'][2]['iconUrl'])->toContain('/assets/icons/modules/custom.svg');
+});
+
 test('every icon the catalogue and the capability groups name has a drawing', function () {
     $icons = Facts::projectIcons()['icons'];
 

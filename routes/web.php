@@ -287,6 +287,9 @@ Route::get('/about', [AboutController::class, 'index']);
 Route::get('/changelog', function () {
     return Inertia::render('Changelog');
 });
+Route::get('/telecom-map', function () {
+    return Inertia::render('TelecomMap/Index');
+});
 Route::get('/stats', function () {
     return Inertia::render('Stats');
 });

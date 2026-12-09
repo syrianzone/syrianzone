@@ -32,7 +32,7 @@ import sys
 # tests/Feature/Tooling/A11yRouteCoverageTest.php reads this file and fails when
 # a page is missing, so "0 violations" covers every page.
 PUBLIC_ROUTES = [
-    "/", "/about", "/changelog", "/privacy", "/terms", "/stats",
+    "/", "/about", "/changelog", "/telecom-map", "/privacy", "/terms", "/stats",
     "/syofficial", "/phonebook", "/govapps", "/house",
     "/justice", "/sites", "/syrian-contributors", "/syid", "/syid/logo", "/syid/flag", "/atlas",
     "/crossings", "/governorates", "/shawarma", "/roznama", "/priorities", "/alignment",

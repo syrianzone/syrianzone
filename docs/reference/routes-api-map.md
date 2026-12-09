@@ -905,6 +905,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/syofficial` |  | SyOfficialController@index |  |
 | GET | `/syriafy/{any}` |  | closure |  |
 | GET | `/syrian-contributors` |  | ExternalDataController@contributors |  |
+| GET | `/telecom-map` |  | closure |  |
 | GET | `/terms` |  | closure |  |
 | GET | `/tierlist/leaderboard` |  | PollController@renderTierListLeaderboard |  |
 | GET | `/tierlist` |  | PollController@renderTierList |  |

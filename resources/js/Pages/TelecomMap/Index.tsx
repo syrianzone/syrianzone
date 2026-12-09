@@ -320,24 +320,51 @@ export default function TelecomMapIndex() {
                                     ))}
                                 </div>
 
-                                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="تكبير منطقة">
-                                    <span className="me-1 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                                        <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
-                                        التكبير:
-                                    </span>
-                                    {MAP_ZONES.map((zone, idx) => (
-                                        <Button
-                                            key={zone.id}
-                                            type="button"
-                                            size="sm"
-                                            variant={zoneIndex === idx ? 'secondary' : 'outline'}
-                                            aria-pressed={zoneIndex === idx}
-                                            onClick={() => setZoneIndex(idx)}
-                                            className="h-8 px-2.5 text-xs"
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="تكبير منطقة">
+                                        <span className="me-1 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                                            <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+                                            التكبير:
+                                        </span>
+                                        {MAP_ZONES.map((zone, idx) => (
+                                            <Button
+                                                key={zone.id}
+                                                type="button"
+                                                size="sm"
+                                                variant={zoneIndex === idx ? 'secondary' : 'outline'}
+                                                aria-pressed={zoneIndex === idx}
+                                                onClick={() => setZoneIndex(idx)}
+                                                className="h-8 px-2.5 text-xs"
+                                            >
+                                                {zone.label}
+                                            </Button>
+                                        ))}
+                                    </div>
+
+                                    <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                                        <span>انتقال سريع لمحافظة:</span>
+                                        <select
+                                            aria-label="اختيار محافظة لعرض تفاصيلها"
+                                            value={selection.kind === 'gov' ? selection.iso : ''}
+                                            onChange={(e) => {
+                                                if (e.target.value) {
+                                                    setSelection({ kind: 'gov', iso: e.target.value });
+                                                }
+                                            }}
+                                            className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         >
-                                            {zone.label}
-                                        </Button>
-                                    ))}
+                                            <option value="" disabled>
+                                                اختر محافظة...
+                                            </option>
+                                            {Object.entries(GOVERNORATE_STATUS)
+                                                .filter(([iso]) => iso !== 'SY-X01~')
+                                                .map(([iso, item]) => (
+                                                    <option key={iso} value={iso}>
+                                                        {item.ar}
+                                                    </option>
+                                                ))}
+                                        </select>
+                                    </label>
                                 </div>
                             </div>
 

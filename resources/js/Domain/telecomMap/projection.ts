@@ -72,16 +72,73 @@ export function computeZoneViewBox(bounds: readonly [number, number, number, num
 }
 
 /**
- * Checks whether a fiber segment lies on one of the announced schematic SilkLink corridors.
- * Matches by segment endpoints rather than requiring intermediate towns to appear in the
- * coarser schematic corridor list.
+ * Checks whether a fiber segment lies on the announced schematic SilkLink network,
+ * including segments that span two connected schematic legs (e.g. hom–pal–dez).
  */
 export function isOnSilkLinkCorridor(
     segmentNodes: readonly string[],
     corridors: readonly (readonly string[])[],
 ): boolean {
     if (segmentNodes.length < 2) return false;
+    const corridorNodeSet = new Set<string>();
+    const adjacency = new Map<string, Set<string>>();
+
+    for (const corridor of corridors) {
+        for (let i = 0; i < corridor.length; i++) {
+            const node = corridor[i];
+            corridorNodeSet.add(node);
+            if (!adjacency.has(node)) adjacency.set(node, new Set());
+            if (i > 0) {
+                const prev = corridor[i - 1];
+                adjacency.get(node)!.add(prev);
+                adjacency.get(prev)!.add(node);
+            }
+        }
+    }
+
     const start = segmentNodes[0];
     const end = segmentNodes[segmentNodes.length - 1];
-    return corridors.some((corridor) => corridor.includes(start) && corridor.includes(end));
+    if (!corridorNodeSet.has(start) || !corridorNodeSet.has(end)) return false;
+
+    const matchedNodes = segmentNodes.filter((n) => corridorNodeSet.has(n));
+    if (matchedNodes.length < 2) return false;
+
+    for (let i = 1; i < matchedNodes.length; i++) {
+        const a = matchedNodes[i - 1];
+        const b = matchedNodes[i];
+        if (!adjacency.get(a)?.has(b)) return false;
+    }
+
+    return true;
+}
+
+export function pointInBounds(
+    lon: number,
+    lat: number,
+    bounds: readonly [number, number, number, number] | null,
+): boolean {
+    if (!bounds) return true;
+    const [minLon, maxLon, minLat, maxLat] = bounds;
+    return lon >= minLon && lon <= maxLon && lat >= minLat && lat <= maxLat;
+}
+
+export function polygonIntersectsBounds(
+    rings: readonly [number, number][][],
+    bounds: readonly [number, number, number, number] | null,
+): boolean {
+    if (!bounds) return true;
+    const [minLon, maxLon, minLat, maxLat] = bounds;
+    let pMinLon = Infinity;
+    let pMaxLon = -Infinity;
+    let pMinLat = Infinity;
+    let pMaxLat = -Infinity;
+    for (const ring of rings) {
+        for (const [lon, lat] of ring) {
+            if (lon < pMinLon) pMinLon = lon;
+            if (lon > pMaxLon) pMaxLon = lon;
+            if (lat < pMinLat) pMinLat = lat;
+            if (lat > pMaxLat) pMaxLat = lat;
+        }
+    }
+    return pMaxLon >= minLon && pMinLon <= maxLon && pMaxLat >= minLat && pMinLat <= maxLat;
 }

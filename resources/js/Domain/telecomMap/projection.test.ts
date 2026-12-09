@@ -28,17 +28,21 @@ describe('telecomMap projection & data integrity', () => {
         expect(zoomed.zoomFactor).toBeGreaterThan(1.5);
     });
 
-    it('matches SilkLink corridors by endpoints even when segments include intermediate towns', () => {
+    it('matches SilkLink corridors by endpoints and across connected schematic legs', () => {
         const damHom = FIBER_SEGMENTS.find((s) => s.id === 'dam-hom')!;
         const homTar = FIBER_SEGMENTS.find((s) => s.id === 'hom-tar')!;
         const homAlp = FIBER_SEGMENTS.find((s) => s.id === 'hom-alp')!;
         const damDar = FIBER_SEGMENTS.find((s) => s.id === 'dam-dar')!;
+        const homDez = FIBER_SEGMENTS.find((s) => s.id === 'hom-dez')!;
+        const dezBuk = FIBER_SEGMENTS.find((s) => s.id === 'dez-buk')!;
         const alpMnb = FIBER_SEGMENTS.find((s) => s.id === 'alp-mnb')!;
 
         expect(isOnSilkLinkCorridor(damHom.path, SILKLINK_CORRIDORS)).toBe(true);
         expect(isOnSilkLinkCorridor(homTar.path, SILKLINK_CORRIDORS)).toBe(true);
         expect(isOnSilkLinkCorridor(homAlp.path, SILKLINK_CORRIDORS)).toBe(true);
         expect(isOnSilkLinkCorridor(damDar.path, SILKLINK_CORRIDORS)).toBe(true);
+        expect(isOnSilkLinkCorridor(homDez.path, SILKLINK_CORRIDORS)).toBe(true);
+        expect(isOnSilkLinkCorridor(dezBuk.path, SILKLINK_CORRIDORS)).toBe(true);
         expect(isOnSilkLinkCorridor(alpMnb.path, SILKLINK_CORRIDORS)).toBe(false);
     });
 

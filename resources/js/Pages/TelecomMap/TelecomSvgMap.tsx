@@ -25,6 +25,8 @@ import {
     buildPolylinePath,
     computeCentroid,
     computeZoneViewBox,
+    pointInBounds,
+    polygonIntersectsBounds,
     projectPoint,
 } from '@/Domain/telecomMap/projection';
 
@@ -116,6 +118,7 @@ export function TelecomSvgMap({ layers, zoneBounds, selection, onSelect }: Telec
                     ? SERVICE_STATUS_META[statusKey].fill
                     : SERVICE_STATUS_META.s0.fill;
                 const isSelected = selection.kind === 'gov' && selection.iso === geo.iso;
+                const inView = polygonIntersectsBounds(geo.rings, zoneBounds);
 
                 return (
                     <path
@@ -124,11 +127,11 @@ export function TelecomSvgMap({ layers, zoneBounds, selection, onSelect }: Telec
                         fill={fill}
                         stroke={isSelected ? 'hsl(var(--foreground))' : 'hsl(var(--card))'}
                         strokeWidth={isSelected ? 2.4 * labelScale : 1.1 * labelScale}
-                        tabIndex={0}
+                        tabIndex={inView ? 0 : -1}
                         role="button"
                         aria-pressed={isSelected}
                         aria-label={info?.ar ?? geo.ar}
-                        className="cursor-pointer transition-opacity hover:opacity-80 focus-visible:outline-none"
+                        className="cursor-pointer transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         onClick={() => onSelect({ kind: 'gov', iso: geo.iso })}
                         onKeyDown={(e) =>
                             handleSvgKeyActivate(e, () => onSelect({ kind: 'gov', iso: geo.iso }))
@@ -223,15 +226,18 @@ export function TelecomSvgMap({ layers, zoneBounds, selection, onSelect }: Telec
                     const strokeColor =
                         seg.kind === 'x' ? 'hsl(var(--info))' : 'hsl(var(--foreground))';
                     const baseWidth = seg.kind === 'i' ? 2.4 : 3.2;
+                    const inView = seg.path.some((id) =>
+                        pointInBounds(NODES[id][0], NODES[id][1], zoneBounds),
+                    );
 
                     return (
                         <g
                             key={seg.id}
-                            tabIndex={0}
+                            tabIndex={inView ? 0 : -1}
                             role="button"
                             aria-pressed={isSelected}
                             aria-label={`مقطع فايبر: ${seg.ar}`}
-                            className="cursor-pointer focus-visible:outline-none"
+                            className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                             onClick={() => onSelect({ kind: 'seg', id: seg.id })}
                             onKeyDown={(e) =>
                                 handleSvgKeyActivate(e, () => onSelect({ kind: 'seg', id: seg.id }))
@@ -277,7 +283,7 @@ export function TelecomSvgMap({ layers, zoneBounds, selection, onSelect }: Telec
                         key={seg.uid}
                         d={buildPolylinePath(seg.coords)}
                         fill="none"
-                        stroke="hsl(var(--chart-4))"
+                        stroke="hsl(var(--primary))"
                         strokeWidth={seg.status === 'O' ? 4 : 3}
                         strokeDasharray={seg.status === 'P' ? '9 5' : undefined}
                         strokeOpacity={0.88}
@@ -454,15 +460,16 @@ export function TelecomSvgMap({ layers, zoneBounds, selection, onSelect }: Telec
                     const y = rawY + 14 * labelScale;
                     const isSelected = selection.kind === 'star' && selection.id === point.id;
                     const s = labelScale;
+                    const inView = pointInBounds(point.coords[0], point.coords[1], zoneBounds);
 
                     return (
                         <g
                             key={point.id}
-                            tabIndex={0}
+                            tabIndex={inView ? 0 : -1}
                             role="button"
                             aria-pressed={isSelected}
                             aria-label={`ستارلينك: ${point.ar}`}
-                            className="cursor-pointer focus-visible:outline-none"
+                            className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                             onClick={() => onSelect({ kind: 'star', id: point.id })}
                             onKeyDown={(e) =>
                                 handleSvgKeyActivate(e, () =>

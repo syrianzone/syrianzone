@@ -139,6 +139,7 @@ export const SOURCES = [
     { id: 'enab-aleppo-rural', title: 'عنب بلدي — سكان ريف حلب مشتتون بين 4G وأيلوكس والتركية (2024)', url: 'https://english.enabbaladi.net/archives/2024/10/residents-of-aleppo-countryside-torn-between-4g-e-lux-and-turkish-networks/' },
     { id: 'enab-daraa-starlink', title: 'عنب بلدي — انقطاع الإنترنت في درعا يدفع إلى ستارلينك (تشرين الثاني 2025)', url: 'https://www.enabbaladi.net/782791/' },
     { id: 'syriatv-south-cut', title: 'تلفزيون سوريا — تخريب الكبل الضوئي يقطع التواصل بين درعا والسويداء ودمشق (تشرين الأول 2025)', url: 'https://www.syria.tv/%D8%AA%D8%AE%D8%B1%D9%8A%D8%A8-%D8%A7%D9%84%D9%83%D8%A8%D9%84-%D8%A7%D9%84%D8%B6%D9%88%D8%A6%D9%8A-%D9%8A%D9%82%D8%B7%D8%B9-%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84-%D8%A8%D9%8A%D9%86-%D8%AF%D8%B1%D8%B9%D8%A7-%D9%88%D8%A7%D9%84%D8%B3%D9%88%D9%8A%D8%AF%D8%A7%D8%A1-%D9%88%D8%AF%D9%85%D8%B4%D9%82' },
+    { id: 'stj-suwayda-2025', title: 'سوريون من أجل الحقيقة والعدالة (STJ) — قطع الإنترنت في السويداء خلال هجمات تموز 2025', url: 'https://stj-sy.org/en/syria-sweida-internet-shutdowns-and-the-weaponization-of-communications-during-the-july-2025-attacks/' },
     { id: 'sana-st-tag', title: 'سانا — وسم الشركة السورية للاتصالات (انقطاعات وإصلاحات 2026)', url: 'https://sana.sy/tag/%D8%A7%D9%84%D8%B4%D8%B1%D9%83%D8%A9-%D8%A7%D9%84%D8%B3%D9%88%D8%B1%D9%8A%D8%A9-%D9%84%D9%84%D8%A7%D8%AA%D8%B5%D8%A7%D9%84%D8%A7%D8%AA/' },
     { id: 'syriatv-tag', title: 'تلفزيون سوريا — وسم الاتصالات في سوريا', url: 'https://www.syria.tv/tag/%D8%A7%D9%84%D8%A7%D8%AA%D8%B5%D8%A7%D9%84%D8%A7%D8%AA-%D9%81%D9%8A-%D8%B3%D9%88%D8%B1%D9%8A%D8%A7' },
     { id: 'yenisafak-turkcell', title: 'Yeni Şafak / AA — Turkcell activates roaming in Syria (كانون الأول 2025)', url: 'https://en.yenisafak.com/world/turkcell-activates-mobile-roaming-in-syria-a-key-connectivity-move-3712235' },
@@ -317,7 +318,7 @@ export const GOVERNORATE_STATUS: Record<string, GovernorateStatus> = {
             'تشرين الأول 2025: انقطاع بسبب تخريب الكبل الضوئي الرابط مع درعا ودمشق.',
         ],
         alternatives: '—',
-        sources: ['syriatv-south-cut'],
+        sources: ['syriatv-south-cut', 'stj-suwayda-2025'],
     },
     'SY-QU': {
         status: 's3',
@@ -642,10 +643,17 @@ export const SEA_POLYGON: readonly [number, number][] = [
 export const SUBSEA_CABLES = [
     {
         id: 'ugarit',
-        points: [[35.89, 34.89], [34.75, 34.75]] as readonly [number, number][],
+        points: [[35.89, 34.89], [34.75, 34.78]] as readonly [number, number][],
         dashed: false,
-        label: 'أوغاريت 1 و2 ← قبرص',
-        labelPos: [35.3, 34.62] as readonly [number, number],
+        label: 'أوغاريت (1995) ← قبرص',
+        labelPos: [35.25, 34.93] as readonly [number, number],
+    },
+    {
+        id: 'ugarit-2',
+        points: [[35.89, 34.89], [34.75, 34.60]] as readonly [number, number][],
+        dashed: true,
+        label: 'أوغاريت 2 (2028) ← قبرص',
+        labelPos: [35.22, 34.48] as readonly [number, number],
     },
     {
         id: 'aletar',

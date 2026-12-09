@@ -8,6 +8,8 @@ return [
     // 'public' default so Storage::fake('public') keeps working untouched
     'media_disk' => env('MEDIA_DISK', 'public'),
 
+    'media_writer_gate' => env('MEDIA_WRITER_GATE_DIRECTORY'),
+
     // Every public base of the media store, the current one and each earlier
     // one. A stored row keeps the url it was written with, so its host stays ours
     // (App\Support\MediaStore::hosts()) after R2_URL and media.json move on. Add a

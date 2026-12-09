@@ -1,0 +1,21 @@
+services:
+  app_blue:
+    environment:
+      MEDIA_WRITER_GATE_DIRECTORY: /run/media-writer-gate
+    volumes:
+      - type: bind
+        source: /opt/syrianzone/media-writer-gates/syrianzone-app-blue
+        target: /run/media-writer-gate
+        read_only: true
+        bind:
+          create_host_path: false
+  app_green:
+    environment:
+      MEDIA_WRITER_GATE_DIRECTORY: /run/media-writer-gate
+    volumes:
+      - type: bind
+        source: /opt/syrianzone/media-writer-gates/syrianzone-app-green
+        target: /run/media-writer-gate
+        read_only: true
+        bind:
+          create_host_path: false

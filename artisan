@@ -1,6 +1,7 @@
 #!/usr/bin/env php
 <?php
 
+use App\Support\MediaWriterGate;
 use Symfony\Component\Console\Input\ArgvInput;
 
 define('LARAVEL_START', microtime(true));
@@ -8,8 +9,15 @@ define('LARAVEL_START', microtime(true));
 // Register the Composer autoloader...
 require __DIR__.'/vendor/autoload.php';
 
-// Bootstrap Laravel and handle the command...
-$status = (require_once __DIR__.'/bootstrap/app.php')
-    ->handleCommand(new ArgvInput);
+$input = new ArgvInput;
+$run = fn (): int => (require __DIR__.'/bootstrap/app.php')->handleCommand($input);
+$gateDirectory = getenv('MEDIA_WRITER_GATE_DIRECTORY') ?: null;
+$status = MediaWriterGate::guardsCommand($input->getFirstArgument())
+    ? MediaWriterGate::run($gateDirectory, $run, static function (): int {
+        fwrite(STDERR, "Media writes are temporarily paused. Retry this command when the handover finishes.\n");
+
+        return MediaWriterGate::RETRY_EXIT;
+    }, waitSeconds: 90)
+    : $run();
 
 exit($status);

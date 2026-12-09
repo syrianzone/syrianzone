@@ -192,10 +192,16 @@ class SiteSetting extends Model
                 continue;
             }
 
-            $hasIconKey = ! empty($item['iconKey']);
-            $iconUrl = $item['iconUrl'] ?? null;
-            $iconUrlDark = $item['iconUrlDark'] ?? null;
-            $keepImage = ! $hasIconKey || ! static::isGeneratedModuleIconUrl(is_string($iconUrl) ? $iconUrl : null);
+            $rawIconKey = ! empty($item['iconKey']) ? trim((string) $item['iconKey']) : null;
+            $canonicalIconKey = $rawIconKey !== null ? static::resolveIconKey($rawIconKey) : null;
+            $iconUrl = is_string($item['iconUrl'] ?? null) && $item['iconUrl'] !== '' ? $item['iconUrl'] : null;
+            $iconUrlDark = is_string($item['iconUrlDark'] ?? null) && $item['iconUrlDark'] !== '' ? $item['iconUrlDark'] : null;
+
+            $hasCustomLight = $iconUrl !== null && ! static::isGeneratedModuleIconUrl($iconUrl);
+            $hasCustomDark = $iconUrlDark !== null && ! static::isGeneratedModuleIconUrl($iconUrlDark);
+            // Retain both image variants if either is custom artwork or if the
+            // iconKey does not resolve to an inline ProjectIcon drawing.
+            $keepImage = $canonicalIconKey === null || $hasCustomLight || $hasCustomDark;
 
             $subs = [];
             foreach ((array) ($item['subCategories'] ?? []) as $sub) {
@@ -215,7 +221,7 @@ class SiteSetting extends Model
                 'id' => $item['id'] ?? '',
                 'title' => $item['title'] ?? '',
                 'href' => $item['href'] ?? '/',
-                'iconKey' => $item['iconKey'] ?? null,
+                'iconKey' => $canonicalIconKey ?? $rawIconKey,
                 'group' => $item['group'] ?? null,
                 'groupOrder' => $item['groupOrder'] ?? null,
                 'isFlag' => (bool) ($item['isFlag'] ?? false),
@@ -230,10 +236,10 @@ class SiteSetting extends Model
             if (($item['subtitle'] ?? '') !== '') {
                 $slim['subtitle'] = $item['subtitle'];
             }
-            if ($keepImage && is_string($iconUrl) && $iconUrl !== '') {
+            if ($keepImage && $iconUrl !== null) {
                 $slim['iconUrl'] = $iconUrl;
             }
-            if ($keepImage && is_string($iconUrlDark) && $iconUrlDark !== '') {
+            if ($keepImage && $iconUrlDark !== null) {
                 $slim['iconUrlDark'] = $iconUrlDark;
             }
             if ($subs !== []) {

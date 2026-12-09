@@ -23,7 +23,7 @@ interface Props {
   slug: string;
   /**
    * Canonical page column width: a single square board fits in `narrow` (48rem),
-   * while card tables and Solitaire use `default` (76rem).
+   * card tables and map games use `default` (76rem).
    */
   width?: Extract<ShellWidth, 'narrow' | 'default'>;
   /** The game's rules, shown behind a "القوانين" button when supplied. */
@@ -34,6 +34,10 @@ interface Props {
    * scroll (the card tables) set this.
    */
   fit?: boolean;
+  /** Hide the focus-mode toggle when a game does not benefit from hiding site chrome. */
+  hideFocusToggle?: boolean;
+  /** Keep game actions on a single scrollable row on phones. */
+  scrollActionsOnMobile?: boolean;
   children: React.ReactNode;
 }
 
@@ -46,6 +50,8 @@ export default function GameShell({
   width = 'narrow',
   rules,
   fit,
+  hideFocusToggle = false,
+  scrollActionsOnMobile = false,
   children,
 }: Props) {
   const { title, icon: Icon } = gameBySlug(slug);
@@ -86,16 +92,24 @@ export default function GameShell({
             )}
             <h1 className={focus ? "sr-only" : "min-w-0 flex-1 text-2xl font-bold"}>{title}</h1>
 
-            {/* Rules, the focus toggle, and whatever buttons the game portals in,
-                sharing one row (its own line on phones, where they will not fit).
-                With the title gone in focus mode, `ms-auto` keeps the buttons in
-                the same place. */}
+            {/* Let the rules sit beside the title when they are the only action. */}
             <div
               className={`flex items-center gap-2 ${
-                focus ? 'ms-auto' : 'w-full justify-end sm:w-auto'
+                focus
+                  ? 'ms-auto'
+                  : scrollActionsOnMobile
+                    ? 'ms-auto justify-end max-sm:has-[>div:not(:empty)]:w-full max-sm:has-[>div:not(:empty)]:justify-start'
+                    : 'w-full justify-end sm:w-auto'
+              } ${
+                scrollActionsOnMobile
+                  ? 'min-w-0 max-sm:gap-1.5 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:py-0.5 max-sm:no-scrollbar max-sm:[&_button]:whitespace-nowrap max-sm:[&_button]:px-2.5 max-sm:[&_button]:py-1.5 max-sm:[&_button]:text-[11.5px] max-sm:[&_button>svg]:size-3.5 max-sm:[&_button>svg]:shrink-0'
+                  : ''
               }`}
             >
-              <div ref={setActions} className="flex flex-wrap items-center gap-2" />
+              <div
+                ref={setActions}
+                className={`flex flex-wrap items-center gap-2 ${scrollActionsOnMobile ? 'max-sm:contents' : ''}`}
+              />
               {rules && (
                 <Dialog>
                   <DialogTrigger asChild>
@@ -110,14 +124,16 @@ export default function GameShell({
                   </DialogContent>
                 </Dialog>
               )}
-              <HeaderButton
-                icon={focus ? Minimize2 : Maximize2}
-                active={focus}
-                onClick={() => setFocus(!focus)}
-                title={focus ? 'إنهاء وضع التركيز' : 'وضع التركيز: إخفاء الشريط والعنوان'}
-              >
-                {focus ? 'إنهاء التركيز' : 'تركيز'}
-              </HeaderButton>
+              {!hideFocusToggle && (
+                <HeaderButton
+                  icon={focus ? Minimize2 : Maximize2}
+                  active={focus}
+                  onClick={() => setFocus(!focus)}
+                  title={focus ? 'إنهاء وضع التركيز' : 'وضع التركيز: إخفاء الشريط والعنوان'}
+                >
+                  {focus ? 'إنهاء التركيز' : 'تركيز'}
+                </HeaderButton>
+              )}
             </div>
           </div>
 

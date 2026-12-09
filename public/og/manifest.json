@@ -1,5 +1,5 @@
 {
-  "recipe": "d74a7ee4be8d14e3",
+  "recipe": "d81d9703ba893137",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -48,6 +48,7 @@
     "games-solitaire": "e1f7d035f7",
     "games-tarneeb": "ebc4770ec5",
     "games-trix": "09f5edce71",
+    "games-jisr": "22fce11686",
     "guesswho": "65126351c5",
     "guesswho-invite": "a9d4b1ff72",
     "priorities-share": "017ca6e2d1",

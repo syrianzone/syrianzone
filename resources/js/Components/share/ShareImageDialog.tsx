@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Copy, Download, Loader2, Moon, Share2, Sun } from 'lucide-react';
+import { Copy, Download, Loader2, Moon, RefreshCw, Share2, Sun } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import {
   Dialog,
@@ -17,6 +17,7 @@ import type { ElementPngOptions } from '@/Lib/exportElementAsPng';
 
 export type ShareThemeChoice = 'nili' | 'nili-night';
 export type ShareFormatChoice = 'story' | 'square';
+export type ShareCardStatus = 'loading' | 'ready' | 'error';
 
 export interface ShareImageDialogProps {
   open: boolean;
@@ -31,6 +32,14 @@ export interface ShareImageDialogProps {
   defaultFormat?: ShareFormatChoice;
   /** Optional export options forwarded to `exportElementAsPng`. */
   exportOptions?: ElementPngOptions;
+  /** Async readiness state for `renderCard` (defaults to `'ready'`). Export stays disabled until `'ready'`. */
+  cardStatus?: ShareCardStatus;
+  /** Optional message announced in a polite status region for `cardStatus` transitions. */
+  cardStatusMessage?: string;
+  /** Optional retry handler shown when `cardStatus === 'error'`. */
+  onRetryCard?: () => void;
+  /** Optional token that invalidates the cached PNG whenever asynchronous card content changes. */
+  cardRevision?: string | number;
   /** DOM-based share card renderer. */
   renderCard?: (ctx: {
     themeId: ShareThemeChoice;
@@ -81,6 +90,10 @@ export default function ShareImageDialog({
   allowFormatToggle = false,
   defaultFormat = 'story',
   exportOptions,
+  cardStatus = 'ready',
+  cardStatusMessage,
+  onRetryCard,
+  cardRevision,
   renderCard,
   renderImage,
   extraActions,
@@ -106,7 +119,7 @@ export default function ShareImageDialog({
   const [scaledHeight, setScaledHeight] = useState<number | null>(null);
   const generation = useRef(0);
   const exporting = useRef(false);
-  const cardPending = Boolean(renderCard) && cardNode === null;
+  const cardPending = Boolean(renderCard) && (cardNode === null || cardStatus !== 'ready');
   const actionsDisabled = busy !== null || previewLoading || cardPending;
 
   const supportsShare = useCanShare(() => ({ files: [new File([], filename, { type: 'image/png' })] }));
@@ -130,7 +143,7 @@ export default function ShareImageDialog({
     wasOpenRef.current = open;
   }, [open, activeThemeId, defaultFormat, resolvedModule]);
 
-  // Reset cached PNG file whenever dialog state, theme, or format changes.
+  // Reset cached PNG file whenever dialog state, theme, format, or async card readiness changes.
   useEffect(() => {
     setPreparedFile(null);
     setBusy(null);
@@ -139,7 +152,7 @@ export default function ShareImageDialog({
     return () => {
       generation.current += 1;
     };
-  }, [open, themeId, format, filename]);
+  }, [open, themeId, format, filename, cardStatus, cardRevision]);
 
   // For canvas/blob-based renderers, generate the preview image when opened or toggled.
   useEffect(() => {
@@ -203,7 +216,7 @@ export default function ShareImageDialog({
       setPreparedFile(file);
       return file;
     }
-    if (!cardNode) {
+    if (!cardNode || cardStatus !== 'ready') {
       notify.info('البطاقة قيد التجهيز، حاول مجدداً بعد لحظة.');
       return null;
     }
@@ -413,6 +426,48 @@ export default function ShareImageDialog({
             />
           ) : null}
         </div>
+
+        {renderCard && (cardStatus !== 'ready' || cardStatusMessage !== undefined) && (
+          <div
+            role="status"
+            aria-live="polite"
+            className={
+              cardStatus === 'ready'
+                ? 'sr-only'
+                : 'flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs'
+            }
+          >
+            <span
+              className={
+                cardStatus === 'error'
+                  ? 'font-medium text-destructive'
+                  : 'inline-flex items-center gap-1.5 text-muted-foreground'
+              }
+            >
+              {cardStatus === 'loading' && (
+                <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" />
+              )}
+              {cardStatusMessage ??
+                (cardStatus === 'error'
+                  ? 'تعذّر تجهيز محتوى البطاقة.'
+                  : cardStatus === 'loading'
+                    ? 'جارٍ تجهيز البطاقة…'
+                    : '')}
+            </span>
+            {cardStatus === 'error' && onRetryCard && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={onRetryCard}
+                className="h-7 gap-1.5 px-2.5 text-xs"
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                إعادة المحاولة
+              </Button>
+            )}
+          </div>
+        )}
 
         <DialogFooter className="flex-wrap gap-2 sm:justify-start">
           {supportsShare && (

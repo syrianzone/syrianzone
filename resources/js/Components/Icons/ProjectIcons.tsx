@@ -23,6 +23,7 @@ export const Game2048Icon = projectIcon('game_2048');
 export const SolitaireIcon = projectIcon('solitaire');
 export const TarneebIcon = projectIcon('tarneeb');
 export const TrixIcon = projectIcon('trix');
+export const JisrIcon = projectIcon('jisr');
 export const GuessWhoIcon = projectIcon('guesswho');
 export const PhonebookIcon = projectIcon('phonebook');
 export const SyIdIcon = projectIcon('syid');

@@ -8,7 +8,7 @@ type PageModule = { default: ComponentType };
  * browser and SSR entries both resolve pages through `pageResolver`, so this is
  * the only place a page is declared heavy.
  */
-const DEFERRED_PAGES = ['Transit/admin'];
+const DEFERRED_PAGES = ['Transit/admin', 'Games/Jisr'];
 
 function isDeferredPage(name: string): boolean {
     return DEFERRED_PAGES.some(

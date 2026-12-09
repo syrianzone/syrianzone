@@ -88,7 +88,10 @@ jobs:
           ref: ${{ inputs.ref || github.sha }}
 
       - name: prepare test environment
-        run: cp .env.example .env
+        run: |
+          cp .env.example .env
+          mkdir -p public/build
+          printf '{"resources/js/app.tsx":{"file":"assets/app.js","src":"resources/js/app.tsx","isEntry":true}}\n' > public/build/manifest.json
 
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:

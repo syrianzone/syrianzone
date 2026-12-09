@@ -1,3 +1,4 @@
+import fcntl
 import hashlib
 import json
 import os
@@ -10,6 +11,7 @@ root = Path(__file__).resolve().parents[2]
 workflow = (root / ".github/workflows/production-media-delta.yml").read_text()
 program = textwrap.dedent(workflow.split("program=$(cat <<'PHP'\n", 1)[1].split("\n            PHP", 1)[0])
 verifier = root / "deploy/production/media-writer-verify-destination.sh"
+release_helper = root / "deploy/production/media-writer-release.sh"
 source_endpoint = "https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com"
 target_endpoint = "https://99f83e9e33ea6459cb659ed031ad160b.r2.cloudflarestorage.com"
 
@@ -87,6 +89,7 @@ bootstrap = """<?php
 function config($key) {
     return match ($key) {
         'filesystems.media_disk' => 'r2',
+        'filesystems.media_writer_gate' => getenv('FIXTURE_GATE_DIR'),
         'filesystems.disks.r2-backups' => ['bucket'=>'syrianzone-backups','endpoint'=>getenv('FIXTURE_BACKUP_ENDPOINT') ?: getenv('R2_SOURCE_ENDPOINT')],
         default => ['bucket'=>'syrianzone-media','endpoint'=>getenv('FIXTURE_CURRENT_ENDPOINT'), 'url'=>'https://media.syrian.zone'],
     };
@@ -129,7 +132,11 @@ case "$1" in
             *) exit 1 ;;
         esac
         ;;
-    exec) shift 3; exec "$@" ;;
+    exec)
+        test "$2:$3:$4:$5" = '-i:--user:www-data:syrianzone-app-green'
+        shift 5
+        exec "$@"
+        ;;
     *) exit 1 ;;
 esac
 """)
@@ -204,19 +211,49 @@ esac
                    "R2_MEDIA_ACCESS_KEY_ID": "", "R2_MEDIA_SECRET_ACCESS_KEY": ""}
     assert json.loads(run(audit, seal, 0).stderr)["changed_since_fence"] == 0
     assert target() == latest
-    for verification_env, status in (
-        (audit, 0),
-        (audit | {"FIXTURE_CURRENT_ENDPOINT": source_endpoint}, 1),
-        (audit | {"FIXTURE_BACKUP_ENDPOINT": target_endpoint}, 1),
-        (audit | {"FIXTURE_OPEN_GATE": "1"}, 1),
-        (audit | {"FIXTURE_SOURCE_RUNNING": "true"}, 1),
-        (audit | {"FIXTURE_RUNNING_RELEASE": "b" * 40}, 1),
-        (audit | {"FIXTURE_RUNNING_RELEASE": "b" * 40, "FIXTURE_MOUNTED_RELEASE": str(fixture / "releases" / release)}, 0),
-        (audit | {"FIXTURE_MOUNTED_RELEASE": str(fixture / "releases" / ("b" * 40))}, 1),
-    ):
-        verified = subprocess.run([verifier, fixture, "syrianzone-app-blue", "syrianzone-app-green", release],
-                                  env=verification_env | {"PATH": f"{commands}:{os.environ['PATH']}"}, text=True, capture_output=True)
-        assert verified.returncode == status, verified.stderr
+    gate_root = fixture / "media-writer-gates"
+    source_gate = gate_root / "syrianzone-app-blue"
+    target_gate = gate_root / "syrianzone-app-green"
+    for gate in (source_gate, target_gate):
+        gate.mkdir(parents=True)
+        (gate / "writers.lock").touch()
+        (gate / "closed").touch()
+    sealed = fixture / "sealed"
+    sealed.write_text(seal)
+
+    wrong_lock = fixture / "wrong-lock"
+    wrong_lock.mkdir()
+    (wrong_lock / "closed").hardlink_to(target_gate / "closed")
+    wrong_marker = fixture / "wrong-marker"
+    wrong_marker.mkdir()
+    (wrong_marker / "writers.lock").hardlink_to(target_gate / "writers.lock")
+    (wrong_marker / "closed").touch()
+    verifier_env = audit | {"FIXTURE_GATE_DIR": str(target_gate), "PATH": f"{commands}:{os.environ['PATH']}"}
+    with (wrong_lock / "writers.lock").open("w") as unrelated_lock:
+        fcntl.flock(unrelated_lock, fcntl.LOCK_EX)
+        for overrides, status, message in (
+            ({"FIXTURE_GATE_DIR": str(fixture)}, 1, "cannot open its writer lock"),
+            ({"FIXTURE_GATE_DIR": str(wrong_lock)}, 1, "unexpected writer lock or closed marker"),
+            ({"FIXTURE_GATE_DIR": str(wrong_marker)}, 1, "unexpected writer lock or closed marker"),
+            ({"FIXTURE_CURRENT_ENDPOINT": source_endpoint}, 1, "unexpected bucket or endpoint"),
+            ({"FIXTURE_BACKUP_ENDPOINT": target_endpoint}, 1, "unexpected bucket or endpoint"),
+            ({"FIXTURE_OPEN_GATE": "1"}, 1, "gate did not respond"),
+            ({"FIXTURE_SOURCE_RUNNING": "true"}, 1, ""),
+            ({"FIXTURE_RUNNING_RELEASE": "b" * 40}, 1, ""),
+            ({"FIXTURE_MOUNTED_RELEASE": str(fixture / "releases" / ("b" * 40))}, 1, ""),
+            ({"FIXTURE_RUNNING_RELEASE": "b" * 40, "FIXTURE_MOUNTED_RELEASE": str(fixture / "releases" / release)}, 0, ""),
+            ({}, 0, ""),
+        ):
+            (target_gate / "admitted").unlink(missing_ok=True)
+            (target_gate / "closed").touch()
+            verified = subprocess.run(
+                [release_helper, "activate", source_gate, target_gate, sealed,
+                 verifier, fixture, source_gate.name, target_gate.name, release],
+                env=verifier_env | overrides, text=True, capture_output=True,
+            )
+            assert verified.returncode == status and message in verified.stderr, verified.stderr
+            assert (target_gate / "admitted").exists() == (status == 0)
+            assert (target_gate / "closed").exists() == (status == 1)
     write("source", source | {"after-fence": obj("failed fence")})
     assert json.loads(run(audit, seal, 1).stderr)["changed_since_fence"] == 1
     assert target() == latest
@@ -225,4 +262,4 @@ esac
     assert "New target-only keys: 1" in run(env, data, 1).stderr
     assert target() == orphaned
 
-print("Lost response, retry, independent replacement, deletions, orphaned copy, and source-only audit passed.")
+print("Lost response, retry, independent replacement, deletions, orphaned copy, source-only audit, and destination admission checks passed.")

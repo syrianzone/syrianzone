@@ -15,6 +15,14 @@ case "$source_app:$target_app" in
   *) exit 2 ;;
 esac
 [[ $release =~ ^[a-f0-9]{40}$ ]]
+target_gate="media-writer-gates/$target_app"
+# The release helper holds the destination writer lock on descriptor 9.
+if [[ ! /proc/self/fd/9 -ef $target_gate/writers.lock ]]; then
+    echo 'Run the verifier through the release helper with the destination writer lock' >&2
+    exit 1
+fi
+lock_identity=$(stat -Lc '%d:%i' /proc/self/fd/9)
+marker_identity=$(stat -Lc '%d:%i' "$target_gate/closed")
 test "$(cat active-container)" = "$target_app"
 test "$(docker inspect -f '{{.State.Running}}' "$source_app")" = false
 test "$(docker inspect -f '{{.State.Health.Status}}' "$target_app")" = healthy
@@ -26,7 +34,7 @@ else
 fi
 test "$(curl -fsS --max-time 10 -H 'Cache-Control: no-cache' "https://syrian.zone/healthcheck?release=$release")" = OK
 
-docker exec -i "$target_app" php -d display_errors=0 -d log_errors=0 <<'PHP'
+docker exec -i --user www-data "$target_app" php -d display_errors=0 -d log_errors=0 -- "$lock_identity" "$marker_identity" <<'PHP'
 <?php
 require 'vendor/autoload.php';
 $app = require 'bootstrap/app.php';
@@ -43,6 +51,25 @@ if (config('filesystems.media_disk') !== 'r2'
     fwrite(STDERR, "Media or backup storage is configured for an unexpected bucket or endpoint\n");
     exit(1);
 }
+
+$gate = config('filesystems.media_writer_gate');
+$lock = is_string($gate) && $gate !== '' ? @fopen($gate.'/writers.lock', 'rb') : false;
+if ($lock === false) {
+    fwrite(STDERR, "The destination cannot open its writer lock\n");
+    exit(1);
+}
+$lockStat = fstat($lock);
+$markerStat = @stat($gate.'/closed');
+if ($lockStat === false || $lockStat['dev'].':'.$lockStat['ino'] !== $argv[1]
+    || $markerStat === false || $markerStat['dev'].':'.$markerStat['ino'] !== $argv[2]) {
+    fwrite(STDERR, "The destination is using an unexpected writer lock or closed marker\n");
+    exit(1);
+}
+if (flock($lock, LOCK_SH | LOCK_NB, $wouldBlock) || $wouldBlock !== 1) {
+    fwrite(STDERR, "The destination did not see the host writer lock held\n");
+    exit(1);
+}
+fclose($lock);
 
 $probe = Illuminate\Support\Facades\Http::acceptJson()->timeout(3)->withoutRedirecting()
     ->post('http://127.0.0.1:8080/api/v1/account/avatar');

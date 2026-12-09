@@ -25,6 +25,7 @@ if [[ ! -f $source_lock || ! -f $destination_lock || $source_lock -ef $destinati
   exit 1
 fi
 exec 8< "$source_lock"
+# The destination verifier uses this descriptor to check the running container's lock.
 exec 9< "$destination_lock"
 flock --exclusive --nonblock 9
 flock --exclusive --nonblock 8

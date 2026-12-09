@@ -296,7 +296,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                         <>
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
                             {progressive.visibleItems.map(item => (
-                                <Card key={item.id} className="overflow-hidden hover:shadow-md transition-all border border-border bg-card flex flex-col justify-between">
+                                <Card key={item.id} className="sz-cv-auto overflow-hidden hover:shadow-md transition-all border border-border bg-card flex flex-col justify-between">
                                     <CardContent className="p-4 flex-1 flex flex-col justify-between space-y-3">
                                         <div className="flex items-start justify-between gap-2">
                                             <div className="min-w-0">

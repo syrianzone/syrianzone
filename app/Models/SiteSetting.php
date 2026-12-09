@@ -160,10 +160,10 @@ class SiteSetting extends Model
      */
     public static function shared(): array
     {
-        return Cache::remember('site_shared_v1', 300, function (): array {
+        return Cache::remember('site_shared_v2', 300, function (): array {
             $cached = Cache::many(['site_popup', 'site_navigation']);
             $popup = $cached['site_popup'] ?? static::getPopup();
-            $navigation = $cached['site_navigation'] ?? static::getNavigation();
+            $navigation = static::webNavigation($cached['site_navigation'] ?? static::getNavigation());
 
             return [
                 'popup' => $popup,
@@ -172,6 +172,93 @@ class SiteSetting extends Model
                 'navigationKey' => static::contentKey($navigation),
             ];
         });
+    }
+
+    /**
+     * Lean projection of `getNavigation()` for the web Inertia shared prop:
+     * drops duplicated mobile-only keys (`text`, `target`, `surfaces`) and
+     * generated `/assets/icons/modules/` URLs when `iconKey` is present (the
+     * React app draws those inline via `ProjectIcon`). Mobile `/api/v1/navigation`
+     * and the admin editor keep the full `getNavigation()` payload.
+     *
+     * @param  array<string, mixed>  $navigation
+     * @return array<string, mixed>
+     */
+    public static function webNavigation(array $navigation): array
+    {
+        $items = [];
+        foreach ((array) ($navigation['items'] ?? []) as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $rawIconKey = ! empty($item['iconKey']) ? trim((string) $item['iconKey']) : null;
+            $canonicalIconKey = $rawIconKey !== null ? static::resolveIconKey($rawIconKey) : null;
+            $iconUrl = is_string($item['iconUrl'] ?? null) && $item['iconUrl'] !== '' ? $item['iconUrl'] : null;
+            $iconUrlDark = is_string($item['iconUrlDark'] ?? null) && $item['iconUrlDark'] !== '' ? $item['iconUrlDark'] : null;
+
+            $hasCustomLight = $iconUrl !== null && ! static::isGeneratedModuleIconUrl($iconUrl);
+            $hasCustomDark = $iconUrlDark !== null && ! static::isGeneratedModuleIconUrl($iconUrlDark);
+            // Retain both image variants if either is custom artwork or if the
+            // iconKey does not resolve to an inline ProjectIcon drawing.
+            $keepImage = $canonicalIconKey === null || $hasCustomLight || $hasCustomDark;
+
+            $subs = [];
+            foreach ((array) ($item['subCategories'] ?? []) as $sub) {
+                if (! is_array($sub)) {
+                    continue;
+                }
+                $subs[] = array_filter([
+                    'id' => $sub['id'] ?? '',
+                    'title' => $sub['title'] ?? '',
+                    'subtitle' => ($sub['subtitle'] ?? '') !== '' ? $sub['subtitle'] : null,
+                    'href' => $sub['href'] ?? '',
+                    'iconKey' => $sub['iconKey'] ?? null,
+                ], static fn ($v) => $v !== null);
+            }
+
+            $slim = [
+                'id' => $item['id'] ?? '',
+                'title' => $item['title'] ?? '',
+                'href' => $item['href'] ?? '/',
+                'iconKey' => $canonicalIconKey ?? $rawIconKey,
+                'group' => $item['group'] ?? null,
+                'groupOrder' => $item['groupOrder'] ?? null,
+                'isFlag' => (bool) ($item['isFlag'] ?? false),
+                'external' => (bool) ($item['external'] ?? false),
+                'isInternal' => (bool) ($item['isInternal'] ?? true),
+                'enabled' => (bool) ($item['enabled'] ?? true),
+                'showOnHome' => (bool) ($item['showOnHome'] ?? true),
+                'showInNavbar' => (bool) ($item['showInNavbar'] ?? true),
+                'isCustom' => (bool) ($item['isCustom'] ?? false),
+            ];
+
+            if (($item['subtitle'] ?? '') !== '') {
+                $slim['subtitle'] = $item['subtitle'];
+            }
+            if ($keepImage && $iconUrl !== null) {
+                $slim['iconUrl'] = $iconUrl;
+            }
+            if ($keepImage && $iconUrlDark !== null) {
+                $slim['iconUrlDark'] = $iconUrlDark;
+            }
+            if ($subs !== []) {
+                $slim['subCategories'] = $subs;
+            }
+
+            $items[] = $slim;
+        }
+
+        $useSeparateNavbarOrder = (bool) ($navigation['useSeparateNavbarOrder'] ?? false);
+
+        return [
+            'navbarTopCount' => $navigation['navbarTopCount'] ?? 6,
+            'useSeparateNavbarOrder' => $useSeparateNavbarOrder,
+            'navbarOrder' => $useSeparateNavbarOrder ? ($navigation['navbarOrder'] ?? []) : [],
+            'groups' => $navigation['groups'] ?? [],
+            'items' => $items,
+            'version' => $navigation['version'] ?? 1,
+        ];
     }
 
     /**
@@ -186,6 +273,7 @@ class SiteSetting extends Model
     {
         Cache::forget('site_popup');
         Cache::forget('site_shared_v1');
+        Cache::forget('site_shared_v2');
     }
 
     /**
@@ -548,5 +636,6 @@ class SiteSetting extends Model
     {
         Cache::forget('site_navigation');
         Cache::forget('site_shared_v1');
+        Cache::forget('site_shared_v2');
     }
 }

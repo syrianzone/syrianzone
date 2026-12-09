@@ -33,7 +33,7 @@ export default function OfficialCard({ official, layout = 'grid', className }: P
     return (
         <Card
             className={cn(
-                'group relative flex h-full transition-colors hover:border-primary/50 focus-within:ring-2 focus-within:ring-ring',
+                'sz-cv-auto group relative flex h-full transition-colors hover:border-primary/50 focus-within:ring-2 focus-within:ring-ring',
                 list ? 'flex-row' : 'flex-col',
                 className,
             )}

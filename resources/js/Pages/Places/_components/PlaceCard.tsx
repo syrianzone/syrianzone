@@ -43,7 +43,7 @@ export function PlaceCard(props: { place: PlaceListItem; onClick: (id: number, l
         e.preventDefault();
         onClick(place.id, place.lat, place.lng);
       }}
-      className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-start transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="sz-cv-row flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-start transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {place.thumb_url && !broken ? (
         <img

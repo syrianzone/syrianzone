@@ -87,8 +87,10 @@
                 'scheme' => (string) config('broadcasting.connections.reverb.client.scheme', 'https'),
                 'key' => (string) config('broadcasting.connections.reverb.key'),
             ],
-            'gaId' => config('services.google_analytics.id') ?: null,
         ];
+        if (config('services.google_analytics.id')) {
+            $bootConfig['gaId'] = (string) config('services.google_analytics.id');
+        }
     @endphp
 
     {{-- Fonts. IBM Plex Sans Arabic is self-hosted (public/fonts, declared in

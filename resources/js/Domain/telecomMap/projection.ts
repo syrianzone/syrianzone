@@ -1,4 +1,45 @@
-import type { GovernorateGeo } from './governoratesGeo';
+import type { Geometry, Position } from 'geojson';
+
+export interface GovernoratePolygon {
+    iso: string;
+    ar: string;
+    en: string;
+    rings: [number, number][][];
+    center: [number, number];
+}
+
+export const SYRIA_ADMIN1_GEOJSON_URL = '/assets/population/syr_admin1_opt.geojson';
+
+export const PCODE_TO_ISO: Record<string, string> = {
+    SY01: 'SY-DI',
+    SY02: 'SY-HL',
+    SY03: 'SY-RD',
+    SY04: 'SY-HI',
+    SY05: 'SY-HM',
+    SY06: 'SY-LA',
+    SY07: 'SY-ID',
+    SY08: 'SY-HA',
+    SY09: 'SY-DY',
+    SY10: 'SY-TA',
+    SY11: 'SY-RA',
+    SY12: 'SY-DR',
+    SY13: 'SY-SU',
+    SY14: 'SY-QU',
+};
+
+function toLonLatRing(ring: readonly Position[]): [number, number][] {
+    return ring.map((pt) => [pt[0], pt[1]]);
+}
+
+export function extractGeoRings(geometry: Geometry): [number, number][][] {
+    if (geometry.type === 'Polygon') {
+        return geometry.coordinates.map(toLonLatRing);
+    }
+    if (geometry.type === 'MultiPolygon') {
+        return geometry.coordinates.flatMap((poly) => poly.map(toLonLatRing));
+    }
+    return [];
+}
 
 const X0 = 34.6;
 const X1 = 42.6;
@@ -28,8 +69,8 @@ export function buildPolygonPath(rings: readonly [number, number][][]): string {
     return rings.map((ring) => `M${ring.map(([lon, lat]) => formatPoint(lon, lat)).join('L')}Z`).join('');
 }
 
-export function computeCentroid(geo: GovernorateGeo): [number, number] {
-    const largestRing = geo.rings.reduce<[number, number][]>(
+export function computeCentroid(rings: readonly [number, number][][]): [number, number] {
+    const largestRing = rings.reduce<[number, number][]>(
         (best, ring) => (ring.length > best.length ? ring : best),
         [],
     );

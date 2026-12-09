@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { GOVERNORATES_GEO } from '@/Domain/telecomMap/governoratesGeo';
+import React, { useEffect, useMemo, useState } from 'react';
+import type { FeatureCollection, Geometry } from 'geojson';
 import {
     ALT_NETWORK_LABELS,
     BORDER_CROSSINGS,
@@ -21,13 +21,17 @@ import {
     type ServiceStatusKey,
 } from '@/Domain/telecomMap/data';
 import {
+    PCODE_TO_ISO,
+    SYRIA_ADMIN1_GEOJSON_URL,
     buildPolygonPath,
     buildPolylinePath,
     computeCentroid,
     computeZoneViewBox,
+    extractGeoRings,
     pointInBounds,
     polygonIntersectsBounds,
     projectPoint,
+    type GovernoratePolygon,
 } from '@/Domain/telecomMap/projection';
 
 export interface TelecomLayersState {
@@ -65,7 +69,50 @@ function nodePathD(ids: readonly NodeId[]): string {
     return buildPolylinePath(ids.map((id) => [NODES[id][0], NODES[id][1]] as [number, number]));
 }
 
+interface Admin1Properties {
+    ADM1_PCODE?: string;
+    ADM1_AR?: string;
+    ADM1_EN?: string;
+    center_lon?: number;
+    center_lat?: number;
+}
+
 export function TelecomSvgMap({ layers, zoneBounds, selection, onSelect }: TelecomSvgMapProps) {
+    const [governorates, setGovernorates] = useState<GovernoratePolygon[]>([]);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        fetch(SYRIA_ADMIN1_GEOJSON_URL, { signal: controller.signal })
+            .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+            .then((fc: FeatureCollection<Geometry, Admin1Properties>) => {
+                const parsed: GovernoratePolygon[] = [];
+                for (const feature of fc.features) {
+                    const props = feature.properties ?? {};
+                    const iso = props.ADM1_PCODE ? PCODE_TO_ISO[props.ADM1_PCODE] : undefined;
+                    if (!iso || !feature.geometry) continue;
+                    const rings = extractGeoRings(feature.geometry);
+                    const center: [number, number] =
+                        typeof props.center_lon === 'number' && typeof props.center_lat === 'number'
+                            ? [props.center_lon, props.center_lat]
+                            : computeCentroid(rings);
+                    parsed.push({
+                        iso,
+                        ar: props.ADM1_AR ?? GOVERNORATE_STATUS[iso]?.ar ?? iso,
+                        en: props.ADM1_EN ?? iso,
+                        rings,
+                        center,
+                    });
+                }
+                // Paint Damascus (SY-DI) last so the enclave sits on top of Rif Dimashq (SY-RD)
+                parsed.sort((a, b) => (a.iso === 'SY-DI' ? 1 : b.iso === 'SY-DI' ? -1 : 0));
+                setGovernorates(parsed);
+            })
+            .catch(() => {
+                // Aborted on unmount or unavailable in non-browser SSR
+            });
+        return () => controller.abort();
+    }, []);
+
     const { viewBox, zoomFactor } = useMemo(() => computeZoneViewBox(zoneBounds), [zoneBounds]);
     const isZoomed = zoomFactor > 1.05;
 
@@ -76,12 +123,12 @@ export function TelecomSvgMap({ layers, zoneBounds, selection, onSelect }: Telec
 
     const govPolygons = useMemo(
         () =>
-            GOVERNORATES_GEO.map((geo) => ({
+            governorates.map((geo) => ({
                 geo,
                 d: buildPolygonPath(geo.rings),
-                centroid: computeCentroid(geo),
+                centroid: geo.center,
             })),
-        [],
+        [governorates],
     );
 
     const seaLabelPos = useMemo(() => projectPoint(35.1, 34.2), []);

@@ -7,7 +7,7 @@ Interactive, RTL Arabic map of Syria's telecommunications as of late 2026: repor
 ## How it works
 
 - Rendered inside `MainLayout` with `PageHeader`, `PageBody`, `ResponsiveTable`, `SeoHead` (via `resources/data/seo.json`), and full support for all 14 Syrian Zone themes (`hsl(var(--...))` tokens, light/dark).
-- Governorate boundaries: Natural Earth admin-1 (public domain), simplified and stored in `resources/js/Domain/telecomMap/governoratesGeo.ts`.
+- Governorate boundaries: reuses the shared Syria admin-1 GeoJSON asset at `public/assets/population/syr_admin1_opt.geojson` (the same map asset used by the Population Atlas, covering all 14 governorates including full Quneitra/Golan).
 - Interactive SVG map (`resources/js/Pages/TelecomMap/TelecomSvgMap.tsx`) with layer toggles, regional zoom via `viewBox`, and full click + keyboard (`Enter`/`Space`) selection for governorates, fiber segments, and Starlink markers.
 - Every governorate, fiber segment, and Starlink point opens details in the side panel with numbered links into the verified `SOURCES` list.
 

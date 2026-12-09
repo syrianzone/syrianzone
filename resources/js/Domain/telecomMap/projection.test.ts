@@ -11,7 +11,7 @@ import {
     STARLINK_TIMELINE,
     TELECOM_KPIS,
 } from './data';
-import { computeZoneViewBox, isOnSilkLinkCorridor, projectPoint } from './projection';
+import { computeZoneViewBox, isOnSilkLinkCorridor, PCODE_TO_ISO, projectPoint } from './projection';
 
 describe('telecomMap projection & data integrity', () => {
     it('projects Damascus inside the 800x640 viewport', () => {
@@ -44,6 +44,15 @@ describe('telecomMap projection & data integrity', () => {
         expect(isOnSilkLinkCorridor(homDez.path, SILKLINK_CORRIDORS)).toBe(true);
         expect(isOnSilkLinkCorridor(dezBuk.path, SILKLINK_CORRIDORS)).toBe(true);
         expect(isOnSilkLinkCorridor(alpMnb.path, SILKLINK_CORRIDORS)).toBe(false);
+    });
+
+    it('maps all 14 SY01-SY14 admin-1 pcodes to GOVERNORATE_STATUS entries', () => {
+        const mappedIsos = Object.values(PCODE_TO_ISO);
+        expect(mappedIsos).toHaveLength(14);
+        for (const iso of mappedIsos) {
+            expect(GOVERNORATE_STATUS[iso]).toBeDefined();
+        }
+        expect(Object.keys(GOVERNORATE_STATUS)).toHaveLength(14);
     });
 
     it('ensures every source in SOURCES is valid and has a URL', () => {

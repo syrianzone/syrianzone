@@ -365,14 +365,6 @@ export const GOVERNORATE_STATUS: Record<string, GovernorateStatus> = {
         alternatives: 'Rcell، إنترنت فضائي',
         sources: ['rudaw-hasakah', 'noonpost-hasakah'],
     },
-    'SY-X01~': {
-        status: 's0',
-        ar: 'منطقة فض الاشتباك (UNDOF)',
-        operators: '—',
-        facts: ['منطقة فاصلة تشرف عليها الأمم المتحدة، لا تتوفر عنها بيانات اتصالات.'],
-        alternatives: '—',
-        sources: [],
-    },
 };
 
 export const INTERNATIONAL_ROUTES: readonly InternationalRoute[] = [

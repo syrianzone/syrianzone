@@ -49,13 +49,23 @@ PREV_CONTAINER="${LEGACY}"
 PREV_TAG="$(docker inspect --format '{{.Config.Image}}' "$PREV_CONTAINER" 2>/dev/null | sed 's|^ghcr.io/syrianzone/syrianzone:||' || true)"
 
 # Persist the tag per colour: a restart or a manual compose command keeps
-# using exactly the image each colour was deployed with.
-VAR="IMAGE_TAG_$(echo "$IDLE" | tr '[:lower:]' '[:upper:]')"
-if grep -q "^${VAR}=" .env; then
-  sed -i "s|^${VAR}=.*|${VAR}=${TAG}|" .env
-else
-  printf '%s=%s\n' "$VAR" "$TAG" >> .env
-fi
+# using exactly the image each colour was deployed with. Clear any fast-release
+# override for this colour so Docker Compose runs the immutable image directly.
+IDLE_UP="$(echo "$IDLE" | tr '[:lower:]' '[:upper:]')"
+VAR="IMAGE_TAG_${IDLE_UP}"
+FAST_VAR="FAST_RELEASE_${IDLE_UP}"
+set_env() {
+  local key="$1" val="$2"
+  if grep -q "^${key}=" .env; then
+    sed -i "s|^${key}=.*|${key}=${val}|" .env
+  else
+    printf '%s=%s\n' "$key" "$val" >> .env
+  fi
+}
+set_env "$VAR" "$TAG"
+set_env "$FAST_VAR" ""
+set_env "BASE_DOCKER_TAG" "$TAG"
+[ -x /opt/syrianzone/render-override.sh ] && /opt/syrianzone/render-override.sh
 
 echo "serving: ${ACTIVE:-${LEGACY}} (${PREV_TAG:-none}); starting ${IDLE} with ${TAG}"
 docker compose pull -q "app_${IDLE}"
@@ -90,6 +100,7 @@ nohup bash -c '
   TAG="$3"
   PREV_TAG="$4"
   KEEP_OTHER="$5"
+  IDLE="$6"
 
   if [ -n "$ACTIVE" ]; then
     sleep 8
@@ -101,6 +112,26 @@ nohup bash -c '
     docker stop "$LEGACY" >/dev/null 2>&1 && docker rm "$LEGACY" >/dev/null 2>&1 || true
   fi
 
+  # Pre-extract vendor/ and node_modules/ for subsequent fast-release deploys,
+  # and prune old deps/ directories no longer referenced by blue/green/base.
+  DEPS_DIR="/opt/syrianzone/deps/${TAG}"
+  if [ ! -d "${DEPS_DIR}/vendor" ] || [ ! -d "${DEPS_DIR}/node_modules" ]; then
+    mkdir -p "${DEPS_DIR}.tmp"
+    if docker cp "syrianzone-app-${IDLE}:/var/www/html/vendor" "${DEPS_DIR}.tmp/vendor" >/dev/null 2>&1 \
+      && docker cp "syrianzone-app-${IDLE}:/var/www/html/node_modules" "${DEPS_DIR}.tmp/node_modules" >/dev/null 2>&1; then
+      rm -rf "$DEPS_DIR" && mv "${DEPS_DIR}.tmp" "$DEPS_DIR"
+    else
+      rm -rf "${DEPS_DIR}.tmp"
+    fi
+  fi
+  ls -1d /opt/syrianzone/deps/* 2>/dev/null | while read -r d; do
+    b="$(basename "$d")"
+    case "$b" in
+      "$TAG"|"$PREV_TAG"|"$KEEP_OTHER"|*.tmp) ;;
+      *) rm -rf "$d" ;;
+    esac
+  done
+
   docker images "ghcr.io/syrianzone/syrianzone" --format "{{.Repository}}:{{.Tag}}" \
     | while read -r img; do
         t="${img##*:}"
@@ -110,4 +141,4 @@ nohup bash -c '
         esac
       done
   docker image prune -f >/dev/null 2>&1 || true
-' _ "$ACTIVE" "$LEGACY" "$TAG" "$PREV_TAG" "$KEEP_OTHER" </dev/null >/dev/null 2>&1 &
+' _ "$ACTIVE" "$LEGACY" "$TAG" "$PREV_TAG" "$KEEP_OTHER" "$IDLE" </dev/null >/dev/null 2>&1 &

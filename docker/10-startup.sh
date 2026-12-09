@@ -7,6 +7,13 @@ set -e
 
 echo "🚀 Running production startup tasks..."
 
+# In fast-release mode, app code is mounted over the runtime image with a
+# hard-linked vendor/ tree; refresh the optimized classmap for any new PHP classes.
+if [ "${RELEASE_FAST:-0}" = "1" ]; then
+  echo "🧩 Refreshing Composer autoloader for fast release..."
+  composer dump-autoload --working-dir=/var/www/html --no-dev --optimize --no-scripts
+fi
+
 # A failed migration must kill the boot (set -e): the container stays
 # unhealthy, compose up --wait fails, and deploy.sh keeps the previous
 # container serving instead of switching to a half-migrated one.

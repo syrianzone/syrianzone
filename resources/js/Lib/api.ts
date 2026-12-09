@@ -89,7 +89,36 @@ function config(options: ApiRequestConfig | undefined) {
   };
 }
 
+const MUTATION_METHODS = new Set(['post', 'put', 'patch', 'delete']);
+let csrfCookieFlight: Promise<void> | null = null;
+
+function hasXsrfCookie(): boolean {
+  return typeof document !== 'undefined' && /(?:^|;\s*)XSRF-TOKEN=/.test(document.cookie);
+}
+
+/**
+ * Edge-cached guest HTML responses omit `Set-Cookie`, so a visitor's first
+ * mutation may arrive without an `XSRF-TOKEN` cookie. Fetch Sanctum's CSRF
+ * cookie once on demand (deduplicated across concurrent calls).
+ */
+async function ensureCsrfCookie(): Promise<void> {
+  if (typeof document === 'undefined' || hasXsrfCookie()) return;
+  if (!csrfCookieFlight) {
+    csrfCookieFlight = http
+      .get('/sanctum/csrf-cookie')
+      .then(() => undefined)
+      .catch(() => undefined)
+      .finally(() => {
+        csrfCookieFlight = null;
+      });
+  }
+  await csrfCookieFlight;
+}
+
 async function request<T>(method: string, path: string, body?: unknown, options?: ApiRequestConfig): Promise<T> {
+  if (MUTATION_METHODS.has(method.toLowerCase())) {
+    await ensureCsrfCookie();
+  }
   // Uploads have no time limit unless the caller sets one: photos over slow mobile links routinely take longer than DEFAULT_TIMEOUT_MS.
   const uploadTimeout = body instanceof FormData && options?.timeout === undefined ? { timeout: 0 } : {};
   const { data } = await http.request<T>({ method, url: path, data: body, ...config(options), ...uploadTimeout });

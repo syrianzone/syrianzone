@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\ClientHints;
+use App\Support\Security\InlineScripts;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
@@ -9,11 +11,14 @@ use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Sends the Content-Security-Policy in report-only mode plus Permissions-Policy.
+ * Sends the Content-Security-Policy (report-only or enforcing),
+ * Permissions-Policy, and HTTP `Link` preload headers (103 Early Hints).
  *
- * Report-only is deliberate: the policy collects violations without blocking
- * anything, so it can be tightened and only then promoted to an enforcing
- * `Content-Security-Policy` header.
+ * Public edge-cacheable guest HTML uses deterministic SHA-256 hashes for the
+ * static inline scripts in `app.blade.php` (plus `'self'` for Vite modules) so
+ * Cloudflare can cache the HTML across visitors without reusing a per-request
+ * nonce. Private, authenticated, and error responses keep a fresh per-request
+ * nonce + `'strict-dynamic'`.
  *
  * HSTS, X-Content-Type-Options, Referrer-Policy and X-Frame-Options are not set
  * here: the production edge already sends them.
@@ -33,23 +38,29 @@ class SecurityHeaders
     private const PERMISSIONS_POLICY = 'geolocation=(self), clipboard-write=(self), '
         .'camera=(), microphone=(), payment=(), usb=(), serial=(), midi=(), display-capture=()';
 
+    /** @var array<string, array{mtime: int, links: list<string>}> */
+    private static array $earlyHintCache = [];
+
     public function handle(Request $request, Closure $next): Response
     {
-        // Generated before rendering so @vite / @viteReactRefresh stamp it onto
-        // the tags they emit; the same value goes into the CSP header below.
-        // Every page load gets a fresh one.
-        $this->beginResponse();
+        // Public edge-cacheable guest HTML renders without a per-request nonce
+        // so the HTML is deterministic across visitors and uses SHA-256 CSP
+        // hashes. Every other response (signed-in, session cookie, admin, dev
+        // hot) gets a fresh per-request nonce before rendering.
+        if (PublicHtmlEdgeCache::isCandidate($request)) {
+            $this->beginStatelessResponse();
+        } else {
+            $this->beginResponse();
+        }
 
         return $this->applyHeaders($request, $next($request));
     }
 
     /**
-     * Start a response's nonce.
+     * Start a response's per-request nonce.
      *
-     * The one place a nonce is created: `handle()` calls it before the response
-     * renders, and the 404 renderer calls it because that page is built after
-     * the middleware stack has unwound. Both then apply the same headers through
-     * `applyHeaders()`.
+     * Called by `handle()` for non-cacheable responses and by the 404 renderer
+     * (`NotFoundPage`) because 404s render after the middleware stack unwinds.
      */
     public function beginResponse(): void
     {
@@ -57,7 +68,18 @@ class SecurityHeaders
     }
 
     /**
-     * Adds the security headers to a rendered HTML response.
+     * Clear any prior nonce so `@vite` and `app.blade.php` emit deterministic,
+     * nonce-free markup for edge-cacheable public HTML.
+     */
+    public function beginStatelessResponse(): void
+    {
+        // `false` (not `null` or `''`) makes Laravel's Vite omit the `nonce`
+        // attribute instead of generating a random one or emitting `nonce=""`.
+        Vite::useCspNonce(false);
+    }
+
+    /**
+     * Adds the security and Early Hints headers to a rendered HTML response.
      */
     public function applyHeaders(Request $request, Response $response): Response
     {
@@ -104,38 +126,26 @@ class SecurityHeaders
         $response->headers->set('Permissions-Policy', self::PERMISSIONS_POLICY
             .", magnetometer=({$allow}), gyroscope=({$allow}), accelerometer=({$allow})");
 
+        $this->appendEarlyHintLinks($request, $response);
+
         // Someone else already owns the CSP on this response; do not fight it.
         if ($response->headers->has('Content-Security-Policy')
             || $response->headers->has('Content-Security-Policy-Report-Only')) {
             return $response;
         }
 
+        $nonce = Vite::cspNonce();
+        $policy = is_string($nonce) && $nonce !== ''
+            ? $this->noncePolicy($nonce)
+            : $this->hashPolicy();
+
         if (config('security.csp_enforce', false)) {
-            $response->headers->set('Content-Security-Policy', $this->policy($this->registerNonce()));
+            $response->headers->set('Content-Security-Policy', $policy);
         } elseif (config('security.csp_report_only', true)) {
-            $response->headers->set('Content-Security-Policy-Report-Only', $this->policy($this->registerNonce()));
+            $response->headers->set('Content-Security-Policy-Report-Only', $policy);
         }
 
         return $response;
-    }
-
-    /**
-     * The nonce for this request, registering one only if nothing has yet.
-     *
-     * `applyHeaders()` uses it so the header and the tags agree even on a path
-     * that rendered without `beginResponse()` first.
-     */
-    private function registerNonce(): string
-    {
-        $nonce = Vite::cspNonce();
-
-        if (! is_string($nonce) || $nonce === '') {
-            $nonce = base64_encode(random_bytes(16));
-
-            Vite::useCspNonce($nonce);
-        }
-
-        return $nonce;
     }
 
     /**
@@ -143,10 +153,31 @@ class SecurityHeaders
      * ladder: browsers that understand the nonce and `'strict-dynamic'` ignore
      * them, old ones fall back to scheme, ancient ones to inline.
      */
-    private function policy(string $nonce): string
+    private function noncePolicy(string $nonce): string
+    {
+        return $this->formatPolicy(
+            "script-src 'nonce-{$nonce}' 'strict-dynamic' 'report-sample' https: 'unsafe-inline'"
+        );
+    }
+
+    /**
+     * Deterministic CSP for edge-cacheable public HTML: allows Vite external
+     * modules from `'self'` (and GA/HTTPS) plus the exact SHA-256 hashes of
+     * `app.blade.php`'s static inline scripts.
+     */
+    private function hashPolicy(): string
+    {
+        $hashes = implode(' ', InlineScripts::cspHashes());
+
+        return $this->formatPolicy(
+            "script-src 'self' {$hashes} 'report-sample' https: 'unsafe-inline'"
+        );
+    }
+
+    private function formatPolicy(string $scriptSrc): string
     {
         $directives = [
-            "script-src 'nonce-{$nonce}' 'strict-dynamic' 'report-sample' https: 'unsafe-inline'",
+            $scriptSrc,
             "object-src 'none'",
             "base-uri 'none'",
             "frame-ancestors 'self'",
@@ -159,6 +190,66 @@ class SecurityHeaders
         }
 
         return implode('; ', $directives).';';
+    }
+
+    /**
+     * Emit standard HTTP `Link: <...>; rel=preload` headers so Cloudflare
+     * Early Hints (103) can start fetching critical CSS, entry JS, and fonts
+     * while the origin is still computing the HTML.
+     */
+    private function appendEarlyHintLinks(Request $request, Response $response): void
+    {
+        if ($response->getStatusCode() !== 200 || $response->headers->has('Link')) {
+            return;
+        }
+
+        $links = $this->entryPreloadLinks();
+        if (! ClientHints::isSyrianIp($request)) {
+            $links[] = '</fonts/ibm-plex-sans-arabic/ibm-plex-sans-arabic-regular.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin';
+            $links[] = '</fonts/beiruti/Beiruti-VariableFont_wght.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin';
+        }
+
+        if ($links !== []) {
+            $response->headers->set('Link', implode(', ', $links));
+        }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function entryPreloadLinks(): array
+    {
+        $manifestPath = public_path('build/manifest.json');
+        if (! is_file($manifestPath)) {
+            return [];
+        }
+
+        $mtime = (int) @filemtime($manifestPath);
+        if (isset(self::$earlyHintCache[$manifestPath]) && self::$earlyHintCache[$manifestPath]['mtime'] === $mtime) {
+            return self::$earlyHintCache[$manifestPath]['links'];
+        }
+
+        $manifest = json_decode((string) @file_get_contents($manifestPath), true);
+        $entry = is_array($manifest) ? ($manifest['resources/js/app.tsx'] ?? null) : null;
+        $links = [];
+
+        if (is_array($entry)) {
+            foreach ((array) ($entry['css'] ?? []) as $css) {
+                if (is_string($css) && $css !== '') {
+                    $links[] = '</build/'.ltrim($css, '/').'>; rel=preload; as=style';
+                }
+            }
+            if (is_string($entry['file'] ?? null) && $entry['file'] !== '') {
+                $links[] = '</build/'.ltrim($entry['file'], '/').'>; rel=preload; as=script; crossorigin';
+            }
+        }
+
+        self::$earlyHintCache[$manifestPath] = [
+            'mtime' => $mtime,
+            'links' => $links,
+        ];
+
+        return $links;
     }
 
     private function isHtmlDocument(Response $response): bool

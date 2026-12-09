@@ -263,6 +263,19 @@ jobs:
                 return mediaMetadata($target->headObject(['Bucket' => $bucket, 'Key' => $key, 'IfMatch' => $version[1]]));
             }
 
+            function mediaMetadataBatch($client, string $bucket, array $versions): array
+            {
+                $requests = [];
+                foreach ($versions as $key => [, $etag]) {
+                    $requests[$key] = $client->headObjectAsync(['Bucket' => $bucket, 'Key' => (string) $key, 'IfMatch' => $etag]);
+                }
+
+                return array_map(
+                    fn ($head) => comparableMediaMetadata(mediaMetadata($head)),
+                    GuzzleHttp\Promise\Utils::unwrap($requests),
+                );
+            }
+
             function handoverOwnsVersion(string $key, array $version, array $metadata, string $stamp): bool
             {
                 [$size, $etag] = $version;
@@ -312,6 +325,7 @@ jobs:
                 }
             }
 
+            $step = 'initialize clients';
             try {
                 $source = mediaClient($oldEndpoint);
                 $target = $phase === 'final' ? null : mediaClient($newEndpoint);
@@ -328,6 +342,7 @@ jobs:
                     fwrite(STDERR, "The inventory was prepared for a different destination\n");
                     exit(1);
                 }
+                $step = 'list source';
                 $old = listMedia($source, $bucket);
                 if ($phase === 'final') {
                     $changed = count(array_filter(
@@ -347,6 +362,7 @@ jobs:
                     fwrite(STDERR, "The parity snapshot contains unresolved destination-only keys\n");
                     exit(1);
                 }
+                $step = 'list destination';
                 $new = listMedia($target, $bucket);
                 if ($phase === 'copy') {
                     if ($old === []) {
@@ -355,6 +371,7 @@ jobs:
                     $missing = array_diff_key($old, $new);
                     $deadline = hrtime(true) + 340_000_000_000;
                     $created = 0;
+                    $step = 'copy missing objects';
                     foreach ($missing as $key => $version) {
                         if (hrtime(true) >= $deadline) {
                             break;
@@ -376,21 +393,44 @@ jobs:
                         fwrite(STDERR, "Cannot save parity while unmatched keys remain. Source-only keys: $sourceOnly. Destination-only keys: $targetOnly\n");
                         exit(1);
                     }
-                    $different = 0;
+                    $step = 'compare object contents';
+                    $different = $etagMatches = $checksumMatches = 0;
                     foreach ($old as $key => $version) {
                         if (! sameMedia($source, $target, $bucket, (string) $key, $version, $new[$key])) {
                             $different++;
+                        } elseif ($version[1] === $new[$key][1]) {
+                            $etagMatches++;
+                        } else {
+                            $checksumMatches++;
                         }
                     }
                     if ($different !== 0) {
                         fwrite(STDERR, "Cannot save parity while content differs: $different\n");
                         exit(1);
                     }
+                    $step = 'compare object metadata';
+                    $differentMetadata = 0;
+                    foreach (array_chunk($old, 24, preserve_keys: true) as $batch) {
+                        $sourceMetadata = mediaMetadataBatch($source, $bucket, $batch);
+                        $targetMetadata = mediaMetadataBatch($target, $bucket, array_intersect_key($new, $batch));
+                        foreach ($sourceMetadata as $key => $metadata) {
+                            $differentMetadata += (int) ($metadata !== $targetMetadata[$key]);
+                        }
+                    }
+                    if ($differentMetadata !== 0) {
+                        fwrite(STDERR, "Cannot save parity while metadata differs: $differentMetadata\n");
+                        exit(1);
+                    }
                     if (listMedia($source, $bucket) !== $old || listMedia($target, $bucket) !== $new) {
                         fwrite(STDERR, "Media changed during the parity comparison. Retry the comparison\n");
                         exit(1);
                     }
-                    fwrite(STDERR, 'Read-only parity verified for '.count($old)." objects\n");
+                    fwrite(STDERR, json_encode([
+                        'phase' => 'baseline', 'source_objects' => count($old), 'destination_objects' => count($new),
+                        'source_bytes' => array_sum(array_column($old, 0)), 'destination_bytes' => array_sum(array_column($new, 0)),
+                        'etag_matches' => $etagMatches, 'streaming_sha256_matches' => $checksumMatches,
+                        'metadata_matches' => count($old), 'source_only' => 0, 'destination_only' => 0,
+                    ], JSON_THROW_ON_ERROR).PHP_EOL);
                     echo json_encode(['destination_endpoint' => $newEndpoint, 'source' => $old, 'destination' => $new], JSON_THROW_ON_ERROR);
                     exit(0);
                 }
@@ -402,6 +442,7 @@ jobs:
                     fwrite(STDERR, "Inventory removals require reconciliation. Source removals: $removedFromSource. New target-only keys: $unsnapshottedTargetOnly\n");
                     exit(1);
                 }
+                $step = 'reconcile fenced objects';
                 $examined = $copied = $protected = $raced = 0;
                 foreach ($old as $key => $version) {
                     $key = (string) $key;
@@ -447,8 +488,12 @@ jobs:
                 if ($phase === 'handover') {
                     echo json_encode(['destination_endpoint' => $newEndpoint, 'source' => $old], JSON_THROW_ON_ERROR);
                 }
-            } catch (Throwable) {
-                fwrite(STDERR, "Media reconciliation failed. Source objects were preserved.\n");
+            } catch (Throwable $error) {
+                $detail = $error instanceof Aws\Exception\AwsException
+                    ? sprintf('S3 %s, HTTP %d, code %s', $error->getCommand()->getName(), $error->getStatusCode() ?? 0,
+                        preg_replace('/[^A-Za-z0-9_]/', '', $error->getAwsErrorCode() ?? 'none'))
+                    : get_debug_type($error);
+                fwrite(STDERR, "Media reconciliation failed during $step ($detail). Source objects were preserved.\n");
                 exit(1);
             }
             PHP

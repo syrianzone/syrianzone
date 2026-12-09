@@ -29,6 +29,10 @@ final class Http {
     function status(): int { return getenv('FIXTURE_OPEN_GATE') ? 401 : 503; }
     function header($name): string { return $name === 'Retry-After' ? '5' : ''; }
 }
+namespace GuzzleHttp\Promise;
+final class Utils {
+    static function unwrap(array $responses): array { return $responses; }
+}
 namespace Aws\S3;
 final class S3Client {
     private int $listCalls = 0;
@@ -44,7 +48,10 @@ final class S3Client {
         if ($this->side === 'target' && getenv('MEDIA_DELTA_PHASE') === 'final') throw new \RuntimeException('Final opened target');
     }
     function state(): array { return json_decode(file_get_contents($this->side.'.json'), true); }
-    function etag($body): string { return '"'.md5($body).'"'; }
+    function etag($body): string {
+        $multipart = $this->side === 'source' && getenv('FIXTURE_MULTIPART_SOURCE');
+        return '"'.md5($body).($multipart ? '-2' : '').'"';
+    }
     function getPaginator($operation, $params): array {
         if ($operation !== 'ListObjectsV2' || $params !== ['Bucket' => 'syrianzone-media']) throw new \RuntimeException('Wrong inventory');
         $rows = [];
@@ -60,6 +67,7 @@ final class S3Client {
         if ($attrs['IfMatch'] !== $this->etag($object['body'])) throw new \RuntimeException('Missing HEAD version check');
         return ['Metadata'=>$object['metadata']] + ($object['headers'] ?? []);
     }
+    function headObjectAsync(array $attrs): array { return $this->headObject($attrs); }
     function getObject(array $attrs): array {
         return $this->headObject($attrs) + ['Body'=>new class($this->state()[$attrs['Key']]['body']) {
             public function __construct(private string $data) {}
@@ -204,6 +212,12 @@ esac
     assert refused.stdout == "" and "content differs: 1" in refused.stderr and target() == base
     write("target", source)
     assert json.loads(run(baseline, "", 0).stdout)["source"] == versions(source)
+    parity = json.loads(run(baseline | {"FIXTURE_MULTIPART_SOURCE": "1"}, "", 0).stderr)
+    assert parity["streaming_sha256_matches"] == len(source) and parity["metadata_matches"] == len(source)
+    write("target", source | {"manifest": obj("B", CacheControl="private")})
+    refused = run(baseline, "", 1)
+    assert refused.stdout == "" and "metadata differs: 1" in refused.stderr
+    write("target", source)
     refused = run(baseline | {"FIXTURE_BASELINE_DRIFT": "1"}, "", 1)
     assert refused.stdout == "" and "changed during the parity comparison" in refused.stderr and target() == source
     write("target", base)

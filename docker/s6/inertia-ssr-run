@@ -9,5 +9,5 @@ if [ "${INERTIA_SSR_ENABLED}" = "false" ]; then
     exec sleep infinity
 fi
 
-echo "Starting Inertia SSR server..."
-exec node /var/www/html/bootstrap/ssr/ssr.js
+echo "Starting Inertia SSR cluster..."
+exec node /etc/s6-overlay/s6-rc.d/inertia-ssr/ssr-cluster.mjs /var/www/html/bootstrap/ssr/ssr.js

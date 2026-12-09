@@ -308,6 +308,19 @@ jobs:
               fi
             fi
 
+      - name: purge cloudflare edge cache
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID || '33bff66cdaed76ae07625c73c994165c' }}
+        run: |
+          curl -fsS -X POST \
+            "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/purge_cache" \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}' >/dev/null \
+            || echo "::warning::Cloudflare cache purge failed; edge HTML will refresh on TTL expiry."
+
   build-fast:
     name: build fast release assets
     needs: gate-check
@@ -487,3 +500,16 @@ jobs:
               fi
             fi
           REMOTE
+
+      - name: purge cloudflare edge cache
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID || '33bff66cdaed76ae07625c73c994165c' }}
+        run: |
+          curl -fsS -X POST \
+            "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/purge_cache" \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}' >/dev/null \
+            || echo "::warning::Cloudflare cache purge failed; edge HTML will refresh on TTL expiry."

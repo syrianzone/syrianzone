@@ -24,8 +24,10 @@ function guessWhoCharacterWith(string $imagePath): GuessWhoCharacter
 
 beforeEach(function () {
     Storage::fake('r2')->put('guesswho/characters/a.webp', 'image');
+    Storage::fake('r2-legacy')->put('guesswho/characters/a.webp', 'image');
     config([
         'filesystems.media_disk' => 'r2',
+        'filesystems.legacy_media_disk' => 'r2-legacy',
         'filesystems.disks.r2.bucket' => 'test-bucket',
         'filesystems.disks.r2.url' => 'https://new-media.example.test',
         'filesystems.media_bases' => ['https://old-media.example.test'],
@@ -36,6 +38,7 @@ test('an image is deleted by its key, and by its URL on any host of the media st
     GuessWhoCharacter::deleteStoredImage($path);
 
     Storage::disk('r2')->assertMissing('guesswho/characters/a.webp');
+    Storage::disk('r2-legacy')->assertMissing('guesswho/characters/a.webp');
 })->with([
     'the key' => 'guesswho/characters/a.webp',
     'a URL on the host of R2_URL' => 'https://new-media.example.test/guesswho/characters/a.webp',
@@ -48,6 +51,7 @@ test('a URL on another host, or outside guesswho/, deletes nothing', function (s
     GuessWhoCharacter::deleteStoredImage($path);
 
     Storage::disk('r2')->assertExists(['guesswho/characters/a.webp', 'avatars/7/a.webp']);
+    Storage::disk('r2-legacy')->assertExists('guesswho/characters/a.webp');
 })->with([
     'a foreign host' => 'https://attacker.example.net/guesswho/characters/a.webp',
     'a host that ends with an own host' => 'https://attacker-new-media.example.test/guesswho/characters/a.webp',
@@ -63,6 +67,7 @@ test('deleting a character keeps an image that another character names, in the s
         ->assertOk();
 
     Storage::disk('r2')->assertExists('guesswho/characters/a.webp');
+    Storage::disk('r2-legacy')->assertExists('guesswho/characters/a.webp');
 })->with([
     'a URL on an earlier host, and the key' => ['https://old-media.example.test/guesswho/characters/a.webp', 'guesswho/characters/a.webp'],
     'the key, and a URL on the host of R2_URL' => ['guesswho/characters/a.webp', 'https://new-media.example.test/guesswho/characters/a.webp'],
@@ -79,6 +84,7 @@ test('deleting the last character that names an image deletes the image', functi
         ->assertOk();
 
     Storage::disk('r2')->assertMissing('guesswho/characters/a.webp');
+    Storage::disk('r2-legacy')->assertMissing('guesswho/characters/a.webp');
 })->with([
     'the key' => 'guesswho/characters/a.webp',
     'a URL on an earlier host' => 'https://old-media.example.test/guesswho/characters/a.webp',
@@ -95,4 +101,5 @@ test('a file with the same key on the other disk is another file', function () {
 
     Storage::disk('public')->assertMissing('guesswho/characters/a.webp');
     Storage::disk('r2')->assertExists('guesswho/characters/a.webp');
+    Storage::disk('r2-legacy')->assertExists('guesswho/characters/a.webp');
 });

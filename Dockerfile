@@ -42,8 +42,16 @@ FROM ghcr.io/syrianzone/syrianzone:base-php8.4-node22
 
 USER root
 
+# Keep PHP-FPM dynamic pool & OPcache tuning in Dockerfile too so deploys pick
+# them up immediately without waiting for a weekly base-image rebuild.
+ENV PHP_FPM_PM=dynamic \
+    PHP_FPM_PM_START_SERVERS=8 \
+    PHP_FPM_PM_MIN_SPARE_SERVERS=4 \
+    PHP_FPM_PM_MAX_SPARE_SERVERS=16
+
 # Copy lightweight startup/service scripts here too so edits to docker/ take
 # effect immediately on the next deploy without waiting for base-image.yml.
+COPY docker/php/zz-opcache-prod.ini /usr/local/etc/php/conf.d/zz-opcache-prod.ini
 COPY --chmod=755 docker/10-startup.sh /etc/entrypoint.d/10-startup.sh
 COPY docker/server-opts.d/app-websocket.conf /etc/nginx/server-opts.d/app-websocket.conf
 COPY docker/server-opts.d/assets-compression.conf /etc/nginx/server-opts.d/assets-compression.conf
@@ -52,6 +60,7 @@ COPY --chmod=755 docker/s6/laravel-scheduler-run /etc/s6-overlay/s6-rc.d/laravel
 COPY --chmod=755 docker/s6/reverb-server-run /etc/s6-overlay/s6-rc.d/reverb-server/run
 COPY --chmod=755 docker/s6/post-boot-run /etc/s6-overlay/s6-rc.d/post-boot/run
 COPY --chmod=755 docker/s6/inertia-ssr-run /etc/s6-overlay/s6-rc.d/inertia-ssr/run
+COPY docker/s6/ssr-cluster.mjs /etc/s6-overlay/s6-rc.d/inertia-ssr/ssr-cluster.mjs
 
 WORKDIR /var/www/html
 
@@ -74,7 +83,7 @@ COPY --from=frontend-builder --chown=www-data:www-data /app/public/build ./publi
 # inertia-ssr service when SSR is enabled. See docs/guidelines/seo.md.
 COPY --from=frontend-builder --chown=www-data:www-data /app/bootstrap/ssr ./bootstrap/ssr
 
-RUN composer dump-autoload --no-dev --optimize --no-scripts \
+RUN composer dump-autoload --no-dev --optimize --classmap-authoritative --no-scripts \
     && chown -R www-data:www-data storage bootstrap/cache vendor/composer \
     && chmod -R 775 storage bootstrap/cache
 

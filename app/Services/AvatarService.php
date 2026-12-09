@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Support\MediaStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -46,10 +47,11 @@ class AvatarService
     // uploaded before a MEDIA_DISK switch are still recognized and attempted.
     // throw=false on the disk means a failed or missing delete cannot bubble.
     $oldPath = $old !== null ? parse_url($old, PHP_URL_PATH) : null;
+    $host = $old !== null ? parse_url($old, PHP_URL_HOST) : null;
     $marker = "/avatars/{$user->id}/";
     $pos = is_string($oldPath) ? strpos($oldPath, $marker) : false;
-    if ($pos !== false) {
-      $disk->delete(ltrim(substr($oldPath, $pos), '/'));
+    if ($pos !== false && ($host === null || (is_string($host) && in_array(strtolower($host), MediaStore::hosts(), true)))) {
+      MediaStore::delete(config('filesystems.media_disk'), ltrim(substr($oldPath, $pos), '/'));
     }
 
     return $newUrl;
@@ -62,15 +64,17 @@ class AvatarService
    */
   public function deleteForUser(User $user): void
   {
-    $disk = Storage::disk(config('filesystems.media_disk'));
     $prefix = "avatars/{$user->id}/";
-    try {
-      $files = $disk->files($prefix);
-      if (!empty($files)) {
-        $disk->delete($files);
+    foreach (MediaStore::deletionDisks(config('filesystems.media_disk')) as $name) {
+      try {
+        $disk = Storage::disk($name);
+        $files = $disk->files($prefix);
+        if (!empty($files)) {
+          $disk->delete($files);
+        }
+      } catch (\Throwable $e) {
+        report($e);
       }
-    } catch (\Throwable $e) {
-      report($e);
     }
   }
 

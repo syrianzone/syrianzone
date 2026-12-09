@@ -3,20 +3,14 @@
 // fails if one stops matching a registered route (or a file in public/), or if a
 // signed-in route is not covered by the no-cache list. Keep the path literals
 // inside these constants so the test can read them.
-const CACHE_NAME = 'syrian-zone-cache-v5';
+const CACHE_NAME = 'syrian-zone-cache-v6';
 // v8: drops cached old-brand /assets/ entries from before the versioned filenames.
 const RUNTIME_CACHE = 'syrian-zone-runtime-v8';
 
-// Public pages precached so an offline visit still opens the shell.
+// Minimal shell precached on install; section pages are cached on demand when
+// visited so a first visit does not download ~1.9 MB of unused HTML.
 const PRECACHE_PAGES = [
     '/',
-    '/muslim',
-    '/transit',
-    '/phonebook',
-    '/crossings',
-    '/games',
-    '/roznama',
-    '/aman',
 ];
 
 // Static files precached with them.
@@ -170,6 +164,22 @@ function runtimeNetworkFirst(request, cacheName = RUNTIME_CACHE) {
     );
 }
 
+function cacheDocumentIfMissing(pathname, search = '') {
+    const docUrl = pathname + search;
+    return caches.open(CACHE_NAME).then((cache) =>
+        cache.match(docUrl).then((hit) => {
+            if (hit) return;
+            return fetch(new Request(docUrl, { credentials: 'same-origin' }))
+                .then((res) => {
+                    if (res && res.status === 200) {
+                        return cache.put(docUrl, res.clone());
+                    }
+                })
+                .catch(() => undefined);
+        }),
+    );
+}
+
 self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
 
@@ -198,6 +208,14 @@ self.addEventListener('fetch', (event) => {
         const qiblaVisit = url.pathname === '/muslim/qibla' || event.request.headers.has('X-Qibla-Document');
         if (!qiblaVisit && !url.pathname.startsWith('/api/')) {
             event.respondWith(runtimeNetworkFirst(event.request));
+            // Also warm the HTML document (and its section shell) in the background
+            // so reloading this visited route offline serves the section rather than `/`.
+            const section = SECTION_SHELLS.find((entry) => url.pathname.startsWith(entry.prefix));
+            const warmups = [cacheDocumentIfMissing(url.pathname, url.search)];
+            if (section && section.shell !== url.pathname) {
+                warmups.push(cacheDocumentIfMissing(section.shell));
+            }
+            event.waitUntil(Promise.all(warmups));
         }
         return;
     }

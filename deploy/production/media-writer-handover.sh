@@ -19,18 +19,31 @@ fi
 
 source_lock=$source_gate/writers.lock
 destination_lock=$destination_gate/writers.lock
+transfer_started=$source_gate/transfer-started
 if [[ ! -f $source_lock || ! -f $destination_lock || $source_lock -ef $destination_lock || ! -f $destination_gate/closed ]]; then
   echo 'Expected two distinct writer locks and a closed destination gate' >&2
   exit 1
 fi
 
+if [[ -e $transfer_started ]]; then
+  echo 'The previous transfer record must be cleared by a verified restore' >&2
+  exit 1
+fi
 if ! (set -o noclobber; : > "$source_gate/closed"); then
   echo 'The source gate is already closed' >&2
   exit 1
 fi
 
-copy_started=false
-trap 'if [[ $copy_started == false ]]; then rm -- "$source_gate/closed"; fi' EXIT
+pending_record=
+cleanup() {
+  if [[ -n $pending_record ]]; then
+    rm -f -- "$pending_record"
+  fi
+  if [[ ! -e $transfer_started ]]; then
+    rm -- "$source_gate/closed"
+  fi
+}
+trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
@@ -46,9 +59,12 @@ if ! flock --exclusive --timeout "$drain_seconds" 8; then
 fi
 echo 'Both media writers are fenced' >&2
 
-copy_started=true
-cat /proc/sys/kernel/random/uuid > "$source_gate/transfer-started"
-sync -- "$source_gate/transfer-started" "$source_gate"
+pending_record=$(mktemp -- "$source_gate/.transfer-started.XXXXXX")
+cat /proc/sys/kernel/random/uuid > "$pending_record"
+test -s "$pending_record"
+sync -- "$pending_record"
+mv -T -- "$pending_record" "$transfer_started"
+sync -- "$source_gate/closed" "$source_gate"
 if ! timeout --kill-after=2 "$copy_seconds" "$@"; then
   echo 'Reconciliation failed within the handover budget. Confirm the copy process stopped before reopening the source' >&2
   exit 1

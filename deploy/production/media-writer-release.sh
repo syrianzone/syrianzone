@@ -15,6 +15,7 @@ seal=$4
 shift 4
 source_lock=$source_gate/writers.lock
 destination_lock=$destination_gate/writers.lock
+transfer_started=$source_gate/transfer-started
 admitted=$destination_gate/admitted
 exec 7>> "$(dirname "$seal")/.media-writer-deploy.lock"
 flock --exclusive --nonblock 7
@@ -50,9 +51,9 @@ case "$action" in
       echo 'The destination has admitted writes. Reopening the source requires an approved reverse reconciliation' >&2
       exit 1
     fi
-    if [[ -e $source_gate/transfer-started ]] &&
-       { [[ ! -s $source_gate/transfer-started ]] ||
-         ! cmp -s -- "$source_gate/transfer-started" "$destination_gate/isolation-verified"; }; then
+    if [[ -e $transfer_started ]] &&
+       { [[ ! -s $transfer_started ]] ||
+         ! cmp -s -- "$transfer_started" "$destination_gate/isolation-verified"; }; then
       echo 'The transfer may have left public copies. Verify destination isolation for this attempt before reopening the source' >&2
       exit 1
     fi
@@ -61,6 +62,8 @@ case "$action" in
       mv -- "$seal" "$seal.rolled-back"
       sync -- "$(dirname "$seal")"
     fi
+    rm -f -- "$transfer_started"
+    sync -- "$source_gate"
     rm -- "$source_gate/closed"
     if ! sync -- "$source_gate"; then
       : > "$source_gate/closed"

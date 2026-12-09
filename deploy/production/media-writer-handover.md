@@ -22,11 +22,15 @@ If the drain times out, the source automatically reopens. If the copy fails, its
 
 If `admitted` exists and the destination is still closed, correct the failure and rerun `activate` with the full destination verifier. Keep the source closed and keep the admission record. Once the destination has admitted writes, recover on the destination bucket until a separately approved reverse reconciliation has handled its updates and deletions.
 
-If `admitted` is absent, source restoration requires the destination container stopped and routing back to the source. If `transfer-started` exists, stopping the container leaves its public R2 objects accessible. Before restoring, the media owner must confirm that the destination bucket and cached copies are isolated from public access, or use an approved process to handle any transfer-owned copies. After confirming that isolation, copy the exact attempt ID from the source's `transfer-started` file into the destination gate's `isolation-verified` file. Each transfer generates a new ID. The restore helper verifies this record, archives the seal and syncs its directory before reopening the source.
+If `admitted` is absent, source restoration requires the destination container stopped and routing back to the source. The copy can start only after the helper publishes and syncs `transfer-started`. If an interruption leaves only a `.transfer-started.*` staging file, confirm the copy and deploy processes have stopped and run the usual routing and stopped-container verifier through `restore`.
+
+If `transfer-started` exists, stopping the container leaves its public R2 objects accessible. Before restoring, the media owner must confirm that the destination bucket and cached copies are isolated from public access, or use an approved process to handle any transfer-owned copies. After confirming that isolation, copy the exact attempt ID from the source's `transfer-started` file into the destination gate's `isolation-verified` file. Each transfer generates a new ID. The restore helper checks the ID, archives the seal, and clears the transfer record before reopening the source.
+
+If an older helper left an empty `transfer-started`, keep both gates closed. Confirm the copy and deploy processes have stopped and verify isolation with the media owner. Under the host deploy lock, write a fresh recovery ID to `transfer-started` and record that same ID in `isolation-verified`. Run the usual `restore` with routing and stopped-container verification.
 
 ## Local checks
 
 - `vendor/bin/pest tests/Feature/MediaWriterGateTest.php` exercises the normal avatar upload route and the health endpoint.
-- `bash tests/Operations/media-writer-handover.sh` exercises concurrent writers, the accepted-upload drain, and both timeout paths.
+- `bash tests/Operations/media-writer-handover.sh` exercises concurrent writers, the accepted-upload drain, both timeout paths, and recovery after an interrupted attempt record write.
 - `bash tests/Operations/media-writer-layout.sh` runs two isolated Docker fixtures using loopback, plus the release and rollback helpers.
 - `python3 tests/Operations/media-delta-retry.py` runs the workflow PHP against a fake R2 transport, including an upload that committed before its response was lost.

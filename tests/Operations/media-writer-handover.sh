@@ -8,6 +8,13 @@ export SOURCE_GATE=$scratch/source DESTINATION_GATE=$scratch/destination
 mkdir "$SOURCE_GATE" "$DESTINATION_GATE"
 touch "$SOURCE_GATE/writers.lock" "$DESTINATION_GATE/writers.lock" "$DESTINATION_GATE/closed"
 handover=deploy/production/media-writer-handover.sh
+release=deploy/production/media-writer-release.sh
+
+restore_after_transfer() {
+  cp "$SOURCE_GATE/transfer-started" "$DESTINATION_GATE/isolation-verified"
+  "$release" restore "$SOURCE_GATE" "$DESTINATION_GATE" "$scratch/seal" true
+  test ! -e "$SOURCE_GATE/transfer-started"
+}
 
 wait_for() {
   for ((attempt=0; attempt<100; attempt++)); do
@@ -61,14 +68,14 @@ cmp "$SOURCE_GATE/upload" "$DESTINATION_GATE/upload"
 test -e "$SOURCE_GATE/closed"
 test -e "$DESTINATION_GATE/closed"
 
-rm -- "$SOURCE_GATE/closed"
+restore_after_transfer
 if "$handover" "$SOURCE_GATE" "$DESTINATION_GATE" 2 1 sleep 5 > "$scratch/timeout.log" 2>&1; then
   echo 'A stalled copy was reported as successful' >&2
   exit 1
 fi
 test -e "$SOURCE_GATE/closed"
 test -e "$DESTINATION_GATE/closed"
-rm -- "$SOURCE_GATE/closed"
+restore_after_transfer
 
 exec 7< "$SOURCE_GATE/writers.lock"
 flock --shared 7
@@ -81,4 +88,29 @@ test ! -e "$SOURCE_GATE/closed"
 test -e "$DESTINATION_GATE/closed"
 flock --unlock 7
 
-printf 'Accepted upload drained. Both gates rejected new work. Drain timeout reopened the source. Copy timeout kept both gates closed.\n'
+mkdir "$scratch/interrupted"
+# Stop the helper after it opens the staging file and before it writes the ID.
+cat > "$scratch/interrupted/cat" <<'SH'
+#!/usr/bin/env bash
+if [[ $1 == /proc/sys/kernel/random/uuid ]]; then
+  exec 8<&- 9<&-
+  kill -KILL "$PPID"
+  exit 1
+fi
+exec /usr/bin/cat "$@"
+SH
+chmod +x "$scratch/interrupted/cat"
+status=0
+{
+  PATH="$scratch/interrupted:$PATH" "$handover" "$SOURCE_GATE" "$DESTINATION_GATE" 2 2 \
+    touch "$scratch/unexpected-copy" || status=$?
+} > "$scratch/interrupted.log" 2>&1
+test "$status" -eq 137
+test -e "$SOURCE_GATE/closed"
+test ! -e "$SOURCE_GATE/transfer-started"
+test ! -e "$scratch/unexpected-copy"
+"$release" restore "$SOURCE_GATE" "$DESTINATION_GATE" "$scratch/seal" true
+test ! -e "$SOURCE_GATE/closed"
+test -e "$DESTINATION_GATE/closed"
+
+printf 'Accepted upload drained. Both gates rejected new work. Drain timeout reopened the source. Copy timeout kept both gates closed. The source recovered after an interrupted record write.\n'

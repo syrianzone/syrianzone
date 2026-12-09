@@ -12,7 +12,7 @@ use App\Models\WasfatnaUserMap;
  */
 final class WasfatnaRedirectGenerator
 {
-    public const DEFAULT_R2_BASE = 'https://pub-1d51b625c56e4fd085c58a79672e1b15.r2.dev';
+    public const DEFAULT_R2_BASE = 'https://media.syrian.zone';
 
     public const TARGET_HOST = 'https://syrian.zone';
 

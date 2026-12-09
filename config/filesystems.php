@@ -14,7 +14,10 @@ return [
     // one. A stored row keeps the url it was written with, so its host stays ours
     // (App\Support\MediaStore::hosts()) after R2_URL and media.json move on. Add a
     // base in the release that starts to use it, and never remove one.
-    'media_bases' => ['https://pub-1d51b625c56e4fd085c58a79672e1b15.r2.dev'],
+    'media_bases' => [
+        'https://media.syrian.zone',
+        'https://pub-1d51b625c56e4fd085c58a79672e1b15.r2.dev',
+    ],
 
     'disks' => [
 

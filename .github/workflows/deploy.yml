@@ -14,11 +14,10 @@ on:
         type: boolean
         default: false
 
-# one deploy at a time; a newer push supersedes an in-flight run.
-# the server-side deploy.sh is convergent, so cancelling mid-run is safe.
+# Serialize production deploys and fenced media operations.
 concurrency:
   group: deploy-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -200,6 +199,7 @@ jobs:
             deploy/production/docker-compose.yml \
             deploy/production/deploy.sh \
             deploy/production/deploy-fast.sh \
+            deploy/production/media-writer-deploy-lock.sh \
             deploy/production/render-override.sh \
             "root@${VPS_HOST}:/opt/syrianzone/.sync-tmp/"
 
@@ -207,6 +207,7 @@ jobs:
             set -euo pipefail
             cd /opt/syrianzone
             trap 'rm -rf /opt/syrianzone/.sync-tmp' EXIT
+            source .sync-tmp/media-writer-deploy-lock.sh
 
             # Validate the staged compose file against the live .env before replacing it.
             docker compose --project-directory /opt/syrianzone -f /opt/syrianzone/.sync-tmp/docker-compose.yml config -q
@@ -219,6 +220,7 @@ jobs:
             mv /opt/syrianzone/.sync-tmp/docker-compose.yml /opt/syrianzone/docker-compose.yml
             mv /opt/syrianzone/.sync-tmp/deploy.sh /opt/syrianzone/deploy.sh
             mv /opt/syrianzone/.sync-tmp/deploy-fast.sh /opt/syrianzone/deploy-fast.sh
+            mv /opt/syrianzone/.sync-tmp/media-writer-deploy-lock.sh /opt/syrianzone/media-writer-deploy-lock.sh
             mv /opt/syrianzone/.sync-tmp/render-override.sh /opt/syrianzone/render-override.sh
 
             # Ensure backing cache/session service is running without touching db or active app.
@@ -246,6 +248,8 @@ jobs:
           # receives the latest environment.
           script: |
             set -e
+            cd /opt/syrianzone
+            source ./media-writer-deploy-lock.sh
             umask 077
             envfile=/opt/syrianzone/.env
             touch "$envfile"
@@ -445,6 +449,13 @@ jobs:
              X_EXPECTED_USER_ID=$(printf '%q' "$X_EXPECTED_USER_ID") \
              SHA=$(printf '%q' "$SHA") bash -s" <<'REMOTE'
             set -euo pipefail
+            cd /opt/syrianzone
+            if [ -f media-writer-deploy-lock.sh ]; then
+              source ./media-writer-deploy-lock.sh
+            elif compgen -G 'media-writer-gates/*/closed' >/dev/null; then
+              echo 'Media gates are armed and the deploy guard is missing' >&2
+              exit 1
+            fi
             umask 077
             envfile=/opt/syrianzone/.env
             touch "$envfile"

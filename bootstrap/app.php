@@ -141,6 +141,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->dontReport([
+            \App\Exceptions\MediaWriterPaused::class,
             DomainActionException::class,
         ]);
 

@@ -16,6 +16,7 @@ touch "$source_gate/writers.lock" "$target_gate/writers.lock" "$target_gate/clos
 printf 'private backup fixture' > "$scratch/backups/archive"
 backup_before=$(sha256sum "$scratch/backups/archive")
 fixture_secret="fixture-secret-$$"
+fixture_image=serversideup/php@sha256:0009943ee6b569a45dda65378d89a61cb9f45f96846fa69c7ce3d895eecaf025
 cat > "$scratch/router.php" <<'PHP'
 <?php
 require '/fixture/MediaWriterGate.php';
@@ -56,7 +57,7 @@ start() {
     -v "$scratch/backups:/backups:ro" -v "$scratch/router.php:/fixture/router.php:ro"
     -v "$repo/app/Support/MediaWriterGate.php:/fixture/MediaWriterGate.php:ro"
   )
-  docker run -d "${args[@]}" --entrypoint php sz-php-cli:latest -S 127.0.0.1:8080 /fixture/router.php >/dev/null
+  docker run -d "${args[@]}" --entrypoint php "$fixture_image" -S 127.0.0.1:8080 /fixture/router.php >/dev/null
 }
 
 request() {
@@ -136,8 +137,10 @@ test -e "$source_gate/closed"
 test "$(sha256sum "$scratch/backups/archive")" = "$backup_before"
 docker logs "$source_app" >> "$scratch/ops.log" 2>&1
 docker logs "$target_app" >> "$scratch/ops.log" 2>&1
-if rg -Fq "$fixture_secret" "$scratch/ops.log"; then
-  echo 'The fixture credential appeared in a log' >&2
+scan_status=0
+grep -Fq -- "$fixture_secret" "$scratch/ops.log" || scan_status=$?
+if ((scan_status != 1)); then
+  echo 'The credential scan matched or could not read the logs' >&2
   exit 1
 fi
 printf 'Isolated handover and pre-admission rollback passed. Post-admission rollback was blocked. Backup and log fixtures passed.\n'

@@ -1,0 +1,160 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import textwrap
+
+root = Path(__file__).resolve().parents[2]
+workflow = (root / ".github/workflows/production-media-delta.yml").read_text()
+program = textwrap.dedent(workflow.split("program=$(cat <<'PHP'\n", 1)[1].split("\n            PHP", 1)[0])
+source_endpoint = "https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com"
+target_endpoint = "https://99f83e9e33ea6459cb659ed031ad160b.r2.cloudflarestorage.com"
+
+transport = r"""<?php
+namespace Illuminate\Support\Facades;
+final class Http {
+    static function acceptJson(): self { return new self; }
+    function timeout($seconds): self { return $this; }
+    function withoutRedirecting(): self { return $this; }
+    function post($url): self {
+        if ($url !== 'http://127.0.0.1:8080/api/v1/account/avatar') throw new \RuntimeException('Unexpected gate probe');
+        return $this;
+    }
+    function status(): int { return getenv('FIXTURE_OPEN_GATE') ? 401 : 503; }
+    function header($name): string { return $name === 'Retry-After' ? '5' : ''; }
+}
+final class Storage {
+    private function __construct(private string $side) {}
+    static function build(array $disk): self {
+        if ($disk['bucket'] !== 'syrianzone-media') throw new \RuntimeException('Touched backup');
+        $side = $disk['endpoint'] === getenv('R2_SOURCE_ENDPOINT') ? 'source' : 'target';
+        if ($side === 'target' && getenv('MEDIA_DELTA_PHASE') === 'final') throw new \RuntimeException('Final opened target');
+        if ($side === 'source' && $disk['key'] !== 'test-source-id') throw new \RuntimeException('Wrong source credentials');
+        return new self($side);
+    }
+    function getClient(): self { return $this; }
+    function state(): array { return json_decode(file_get_contents($this->side.'.json'), true); }
+    function etag($body): string { return '"'.md5($body).'"'; }
+    function getPaginator($operation, $params): array {
+        if ($operation !== 'ListObjectsV2' || $params !== ['Bucket' => 'syrianzone-media']) throw new \RuntimeException('Wrong inventory');
+        $rows = [];
+        foreach ($this->state() as $key => $object) $rows[] = ['Key'=>$key, 'Size'=>strlen($object['body']), 'ETag'=>$this->etag($object['body'])];
+        return [['Contents'=>$rows]];
+    }
+    function headObject(array $attrs): array {
+        if (getenv('MEDIA_DELTA_PHASE') === 'final') throw new \RuntimeException('Final used HEAD');
+        $object = $this->state()[$attrs['Key']];
+        if ($attrs['IfMatch'] !== $this->etag($object['body'])) throw new \RuntimeException('Missing HEAD version check');
+        return ['Metadata'=>$object['metadata']];
+    }
+    function getObject(array $attrs): array {
+        return $this->headObject($attrs) + ['Body'=>new class($this->state()[$attrs['Key']]['body']) {
+            public function __construct(private string $data) {}
+            function eof(): bool { return $this->data === ''; }
+            function read(int $size): string {
+                $chunk = substr($this->data, 0, $size);
+                $this->data = substr($this->data, $size);
+                return $chunk;
+            }
+            function close(): void {}
+        }];
+    }
+    function putObject(array $attrs): array {
+        if ($this->side !== 'target') throw new \RuntimeException('Wrote to source');
+        $items = $this->state();
+        $key = $attrs['Key'];
+        $previous = $items[$key] ?? null;
+        if ($previous ? ($attrs['IfMatch'] ?? null) !== $this->etag($previous['body']) : ($attrs['IfNoneMatch'] ?? null) !== '*') {
+            throw new \RuntimeException('Missing conditional write');
+        }
+        $body = stream_get_contents($attrs['Body']);
+        $items[$key] = ['body'=>$body,'metadata'=>$attrs['Metadata'] ?? []];
+        file_put_contents('target.json', json_encode($items));
+        if ($key === getenv('FIXTURE_LOST_RESPONSE')) throw new \RuntimeException('Lost response after committed write');
+        return ['ETag'=>$this->etag($body)];
+    }
+}
+"""
+bootstrap = """<?php
+function config($key) {
+    return $key === 'filesystems.disks.r2-backups'
+        ? ['bucket'=>'syrianzone-backups','endpoint'=>getenv('R2_SOURCE_ENDPOINT')]
+        : ['bucket'=>'syrianzone-media','endpoint'=>getenv('FIXTURE_CURRENT_ENDPOINT')];
+}
+return new class {
+    function make($key) { return $this; }
+    function bootstrap() {}
+};
+"""
+
+def obj(body):
+    return {"body": body, "metadata": {"owner": "fixture"}}
+
+def versions(objects):
+    return {key: [len(value["body"]), '"' + hashlib.md5(value["body"].encode()).hexdigest() + '"']
+            for key, value in objects.items()}
+
+with tempfile.TemporaryDirectory(prefix="media-delta-fixture-") as name:
+    fixture = Path(name)
+    (fixture / "vendor").mkdir()
+    (fixture / "bootstrap").mkdir()
+    (fixture / "vendor/autoload.php").write_text(transport)
+    (fixture / "bootstrap/app.php").write_text(bootstrap)
+
+    def write(side, state):
+        (fixture / (side + ".json")).write_text(json.dumps(state))
+
+    def target():
+        return json.loads((fixture / "target.json").read_text())
+
+    def run(env, data, status):
+        result = subprocess.run(["php", "-r", program], cwd=fixture, env=env, input=data, text=True, capture_output=True)
+        assert result.returncode == status, result.stderr
+        assert "test-source-secret" not in result.stderr + result.stdout
+        assert "test-target-secret" not in result.stderr + result.stdout
+        return result
+
+    env = os.environ | {"R2_SOURCE_ENDPOINT": source_endpoint, "FIXTURE_CURRENT_ENDPOINT": source_endpoint,
+                        "MEDIA_DELTA_PHASE": "handover", "R2_SOURCE_ACCESS_KEY_ID": "test-source-id",
+                        "R2_SOURCE_SECRET_ACCESS_KEY": "test-source-secret", "R2_MEDIA_ACCESS_KEY_ID": "test-target-id",
+                        "R2_MEDIA_SECRET_ACCESS_KEY": "test-target-secret"}
+    base = {"manifest": obj("A"), "independent": obj("A"), "deleted": obj("A")}
+    source = base | {"manifest": obj("B")}
+    data = "ab" * 32 + "\n" + json.dumps({"source": versions(base), "destination": versions(base)})
+    write("source", source)
+    write("target", base)
+
+    run(env | {"FIXTURE_OPEN_GATE": "1"}, data, 1)
+    assert target() == base
+    run(env | {"FIXTURE_LOST_RESPONSE": "manifest"}, data, 1)
+    intermediate = target()
+    assert intermediate["manifest"]["body"] == "B"
+    assert "sz-media-handover" in intermediate["manifest"]["metadata"]
+    intermediate["independent"] = obj("newer")
+    del intermediate["deleted"]
+    write("target", intermediate)
+    source |= {"manifest": obj("C"), "independent": obj("B"), "deleted": obj("B"), "late-upload": obj("accepted")}
+    write("source", source)
+
+    seal = run(env, data, 0).stdout
+    latest = target()
+    assert latest["manifest"]["body"] == "C" and latest["manifest"]["metadata"]["owner"] == "fixture"
+    assert latest["independent"]["body"] == "newer" and "deleted" not in latest
+    assert latest["late-upload"]["body"] == "accepted"
+    del latest["late-upload"]
+    write("target", latest)
+    audit = env | {"FIXTURE_CURRENT_ENDPOINT": target_endpoint, "R2_ENDPOINT": target_endpoint, "MEDIA_DELTA_PHASE": "final",
+                   "R2_MEDIA_ACCESS_KEY_ID": "", "R2_MEDIA_SECRET_ACCESS_KEY": ""}
+    assert json.loads(run(audit, seal, 0).stderr)["changed_since_fence"] == 0
+    assert target() == latest
+    write("source", source | {"after-fence": obj("failed fence")})
+    assert json.loads(run(audit, seal, 1).stderr)["changed_since_fence"] == 1
+    assert target() == latest
+    orphaned = latest | {"orphaned-delta": obj("partially copied and later deleted")}
+    write("target", orphaned)
+    assert "New target-only keys: 1" in run(env, data, 1).stderr
+    assert target() == orphaned
+
+print("Lost response, retry, independent replacement, deletions, orphaned copy, and source-only audit passed.")

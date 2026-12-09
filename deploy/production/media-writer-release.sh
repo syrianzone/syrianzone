@@ -16,6 +16,8 @@ shift 4
 source_lock=$source_gate/writers.lock
 destination_lock=$destination_gate/writers.lock
 admitted=$destination_gate/admitted
+exec 7>> "$(dirname "$seal")/.media-writer-deploy.lock"
+flock --exclusive --nonblock 7
 
 if [[ ! -f $source_lock || ! -f $destination_lock || $source_lock -ef $destination_lock ]]; then
   echo 'Expected two distinct writer locks' >&2
@@ -40,6 +42,7 @@ case "$action" in
     "$@"
     # Record the one-way boundary first, including if opening the gate fails.
     : > "$admitted"
+    sync -- "$source_gate/closed" "$source_gate" "$admitted" "$destination_gate"
     rm -- "$destination_gate/closed"
     ;;
   restore)

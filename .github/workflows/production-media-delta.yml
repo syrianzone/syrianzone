@@ -24,18 +24,23 @@ jobs:
         env:
           R2_MEDIA_ACCESS_KEY_ID: ${{ secrets.R2_MEDIA_ACCESS_KEY_ID }}
           R2_MEDIA_SECRET_ACCESS_KEY: ${{ secrets.R2_MEDIA_SECRET_ACCESS_KEY }}
+          R2_SOURCE_ENDPOINT: https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com
+          R2_SOURCE_ACCESS_KEY_ID: ${{ secrets.R2_SOURCE_ACCESS_KEY_ID }}
+          R2_SOURCE_SECRET_ACCESS_KEY: ${{ secrets.R2_SOURCE_SECRET_ACCESS_KEY }}
           MEDIA_DELTA_PHASE: ${{ github.ref_name == 'ops/media-170-delta-final-20261209' && 'final' || github.ref_name == 'ops/media-170-delta-handover-20261209' && 'handover' || 'baseline' }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: root
           key: ${{ secrets.VPS_SSH_KEY }}
           fingerprint: ${{ secrets.VPS_HOST_FINGERPRINT }}
-          envs: R2_MEDIA_ACCESS_KEY_ID,R2_MEDIA_SECRET_ACCESS_KEY,MEDIA_DELTA_PHASE
+          envs: R2_MEDIA_ACCESS_KEY_ID,R2_MEDIA_SECRET_ACCESS_KEY,R2_SOURCE_ENDPOINT,R2_SOURCE_ACCESS_KEY_ID,R2_SOURCE_SECRET_ACCESS_KEY,MEDIA_DELTA_PHASE
           command_timeout: 8m
           script: |
             set -eu
             umask 077
             cd /opt/syrianzone
+            exec 7>> .media-writer-deploy.lock
+            flock --exclusive --nonblock 7
             app=$(cat active-container)
             case "$app" in
               syrianzone-app-blue) other=syrianzone-app-green ;;
@@ -75,12 +80,27 @@ jobs:
                 ;;
               *) exit 1 ;;
             esac
-            if [ "$MEDIA_DELTA_PHASE" != final ]; then
-              test -n "${R2_MEDIA_ACCESS_KEY_ID:-}" && test -n "${R2_MEDIA_SECRET_ACCESS_KEY:-}"
+            if [ "$MEDIA_DELTA_PHASE" != final ] &&
+               { [ -z "${R2_MEDIA_ACCESS_KEY_ID:-}" ] || [ -z "${R2_MEDIA_SECRET_ACCESS_KEY:-}" ]; }; then
+              echo 'Both destination credentials are required' >&2
+              exit 1
             fi
 
             result=$(mktemp /opt/syrianzone/.media-cutover-170.XXXXXX)
-            trap 'rm -f "$result"' EXIT
+            input=
+            trap 'rm -f "$result"; if [ -n "$input" ]; then rm -f "$input"; fi' EXIT
+            if [ "$MEDIA_DELTA_PHASE" = handover ]; then
+              stamp=/opt/syrianzone/.media-cutover-170.write-stamp
+              if [ ! -s "$stamp" ]; then
+                openssl rand -hex 32 > "$result"
+                sync "$result" /opt/syrianzone
+                mv "$result" "$stamp"
+                sync /opt/syrianzone
+              fi
+              input=$(mktemp /opt/syrianzone/.media-cutover-170.input.XXXXXX)
+              cat "$stamp" "$snapshot" > "$input"
+              previous=$input
+            fi
             program=$(cat <<'PHP'
             require 'vendor/autoload.php';
             $app = require 'bootstrap/app.php';
@@ -92,9 +112,17 @@ jobs:
             $newEndpoint = 'https://99f83e9e33ea6459cb659ed031ad160b.r2.cloudflarestorage.com';
             $disk = config('filesystems.disks.r2');
             $expected = $phase === 'final' ? $newEndpoint : $oldEndpoint;
-            if ($disk['bucket'] !== $bucket || $disk['endpoint'] !== $expected
-                || getenv('R2_ENDPOINT') !== $oldEndpoint
-                || ! getenv('R2_ACCESS_KEY_ID') || ! getenv('R2_SECRET_ACCESS_KEY')) {
+            $sourceEndpoint = getenv('R2_SOURCE_ENDPOINT');
+            $sourceKey = getenv('R2_SOURCE_ACCESS_KEY_ID') ?: '';
+            $sourceSecret = getenv('R2_SOURCE_SECRET_ACCESS_KEY') ?: '';
+            if ($sourceKey === '' && $sourceSecret === '' && getenv('R2_ENDPOINT') === $sourceEndpoint) {
+                $sourceKey = getenv('R2_ACCESS_KEY_ID') ?: '';
+                $sourceSecret = getenv('R2_SECRET_ACCESS_KEY') ?: '';
+            }
+            $backup = config('filesystems.disks.r2-backups');
+            if ($disk['bucket'] !== $bucket || $disk['endpoint'] !== $expected || $sourceEndpoint !== $oldEndpoint
+                || $sourceKey === '' || $sourceSecret === ''
+                || (! empty($backup['bucket']) && ($backup['bucket'] !== 'syrianzone-backups' || $backup['endpoint'] !== $oldEndpoint))) {
                 fwrite(STDERR, "Media reconciliation found an unexpected active disk or source settings\n");
                 exit(1);
             }
@@ -166,7 +194,46 @@ jobs:
                 );
             }
 
-            function copyMedia($source, $target, string $bucket, string $key, array $old, ?array $new): array
+            const HANDOVER_WRITE_STAMP = 'sz-media-handover';
+            const MEDIA_METADATA = [
+                'ContentType', 'CacheControl', 'ContentDisposition', 'ContentEncoding', 'ContentLanguage', 'Expires', 'Metadata', 'StorageClass',
+            ];
+
+            function mediaMetadata($object): array
+            {
+                $metadata = [];
+                foreach (MEDIA_METADATA as $name) {
+                    if (isset($object[$name]) && ! ($name === 'StorageClass' && $object[$name] === 'STANDARD')) {
+                        $metadata[$name] = $object[$name];
+                    }
+                }
+
+                return $metadata;
+            }
+
+            function handoverStamp(string $secret, string $key, int $size, string $etag, array $metadata): string
+            {
+                unset($metadata['Metadata'][HANDOVER_WRITE_STAMP]);
+                if (empty($metadata['Metadata'])) {
+                    unset($metadata['Metadata']);
+                } else {
+                    ksort($metadata['Metadata']);
+                }
+                if (($metadata['Expires'] ?? null) instanceof DateTimeInterface) {
+                    $metadata['Expires'] = $metadata['Expires']->getTimestamp();
+                }
+                return hash_hmac('sha256', json_encode([$key, $size, $etag, $metadata], JSON_THROW_ON_ERROR), $secret);
+            }
+
+            function handoverOwnsVersion($target, string $bucket, string $key, array $version, string $stamp): bool
+            {
+                [$size, $etag] = $version;
+                $head = $target->headObject(['Bucket' => $bucket, 'Key' => $key, 'IfMatch' => $etag]);
+                $metadata = mediaMetadata($head);
+                return hash_equals(handoverStamp($stamp, $key, $size, $etag, $metadata), $metadata['Metadata'][HANDOVER_WRITE_STAMP] ?? '');
+            }
+
+            function copyMedia($source, $target, string $bucket, string $key, array $old, ?array $new, ?string $stamp): array
             {
                 $size = $old[0];
                 if ($size > 5 * 1024 ** 3 || ($new !== null && $new[1] === '')) {
@@ -184,15 +251,11 @@ jobs:
                         'ContentLength' => $size, 'ContentMD5' => base64_encode(hex2bin($md5)),
                         $new === null ? 'IfNoneMatch' : 'IfMatch' => $new[1] ?? '*',
                     ];
-                    foreach (['ContentType', 'CacheControl', 'ContentDisposition', 'ContentEncoding', 'ContentLanguage', 'Expires', 'Metadata', 'StorageClass'] as $name) {
-                        if ($name === 'StorageClass' && ($object[$name] ?? null) === 'STANDARD') {
-                            continue;
-                        }
-                        if (isset($object[$name])) {
-                            $put[$name] = $object[$name];
-                        }
+                    $metadata = mediaMetadata($object);
+                    if ($stamp !== null) {
+                        $metadata['Metadata'][HANDOVER_WRITE_STAMP] = handoverStamp($stamp, $key, $size, '"'.$md5.'"', $metadata);
                     }
-                    $written = $target->putObject($put);
+                    $written = $target->putObject($put + $metadata);
                     $version = [$size, (string) $written['ETag']];
                     if ($version[1] !== '"'.$md5.'"'
                         && ! hash_equals($sha256, readMedia($target, $bucket, $key, $version)[0])) {
@@ -206,10 +269,20 @@ jobs:
             }
 
             try {
+                if ($phase === 'handover') {
+                    $probe = Illuminate\Support\Facades\Http::acceptJson()->timeout(3)->withoutRedirecting()
+                        ->post('http://127.0.0.1:8080/api/v1/account/avatar');
+                    if ($probe->status() !== 503 || $probe->header('Retry-After') !== '5') {
+                        throw new RuntimeException('The source HTTP writer gate did not respond');
+                    }
+                }
                 $source = Illuminate\Support\Facades\Storage::build(array_replace($disk, [
-                    'endpoint' => $oldEndpoint, 'key' => getenv('R2_ACCESS_KEY_ID'),
-                    'secret' => getenv('R2_SECRET_ACCESS_KEY'),
+                    'endpoint' => $sourceEndpoint, 'key' => $sourceKey, 'secret' => $sourceSecret,
                 ]))->getClient();
+                $stamp = $phase === 'handover' ? trim((string) fgets(STDIN)) : null;
+                if ($stamp !== null && ! preg_match('/^[a-f0-9]{64}$/D', $stamp)) {
+                    throw new RuntimeException('Handover write stamp is invalid');
+                }
                 $before = $phase === 'baseline' ? null : json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
                 if ($before !== null && ! is_array($before['source'] ?? null)) {
                     throw new RuntimeException('The source inventory is invalid');
@@ -248,12 +321,14 @@ jobs:
                 }
                 $examined = $copied = $protected = $raced = 0;
                 foreach ($old as $key => $version) {
-                    if ($before !== null && $version === ($before['source'][$key] ?? null)) {
+                    $current = $new[$key] ?? null;
+                    $destinationChanged = $before !== null && $current !== ($before['destination'][$key] ?? null);
+                    if ($before !== null && $version === ($before['source'][$key] ?? null) && ! $destinationChanged) {
                         continue;
                     }
                     $examined++;
-                    $current = $new[$key] ?? null;
-                    if ($before !== null && $current !== ($before['destination'][$key] ?? null)) {
+                    if ($destinationChanged
+                        && ($current === null || ! handoverOwnsVersion($target, $bucket, (string) $key, $current, $stamp))) {
                         if ($current !== $version) {
                             $protected++;
                         }
@@ -263,7 +338,7 @@ jobs:
                         continue;
                     }
                     try {
-                        $new[$key] = copyMedia($source, $target, $bucket, (string) $key, $version, $current);
+                        $new[$key] = copyMedia($source, $target, $bucket, (string) $key, $version, $current, $stamp);
                         $copied++;
                     } catch (Aws\Exception\AwsException $error) {
                         if (! in_array($error->getStatusCode(), [404, 409, 412], true)) {
@@ -295,6 +370,7 @@ jobs:
             )
 
             run_delta=(docker exec -i -e R2_MEDIA_ACCESS_KEY_ID -e R2_MEDIA_SECRET_ACCESS_KEY -e MEDIA_DELTA_PHASE
+                -e R2_SOURCE_ENDPOINT -e R2_SOURCE_ACCESS_KEY_ID -e R2_SOURCE_SECRET_ACCESS_KEY
                 "$app")
             if [ "$MEDIA_DELTA_PHASE" = handover ]; then
               docker exec "$app" sh -ec 'command -v timeout >/dev/null'
@@ -309,5 +385,7 @@ jobs:
               mv "$result" "$snapshot"
             elif [ "$MEDIA_DELTA_PHASE" = handover ]; then
               test -s "$result"
+              sync "$result"
               mv "$result" "$sealed"
+              sync /opt/syrianzone
             fi

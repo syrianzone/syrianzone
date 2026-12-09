@@ -5,6 +5,8 @@
 # waits for /healthcheck, switches Caddy traffic, and drains the old colour.
 set -euo pipefail
 cd /opt/syrianzone
+# shellcheck source=media-writer-deploy-lock.sh
+source ./media-writer-deploy-lock.sh
 
 SHA="${1:?usage: deploy-fast.sh <git sha>}"
 TMP_DIR="/opt/syrianzone/releases/${SHA}.tmp"

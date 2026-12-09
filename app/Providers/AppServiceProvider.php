@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Exceptions\MediaWriterPaused;
 use App\Models\City;
 use App\Models\GovApp;
 use App\Models\GovtOfficial;
@@ -28,8 +29,12 @@ use App\Services\Promises\PromiseIndexCache;
 use App\Support\Agents\AgentAuthorizer;
 use App\Support\Agents\AgentContext;
 use App\Support\Agents\TokenAbilities;
+use App\Support\MediaWriterGate;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Events\CommandFinished;
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -63,6 +68,29 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $mediaLocks = [];
+        Event::listen(CommandStarting::class, function (CommandStarting $event) use (&$mediaLocks): void {
+            $directory = config('filesystems.media_writer_gate');
+            $datasets = $event->command === 'datasets:seed-once' && $event->input->hasArgument('dataset')
+                ? (array) $event->input->getArgument('dataset')
+                : [];
+            if (! $directory || ! MediaWriterGate::guardsCommand($event->command, $datasets)) {
+                return;
+            }
+            $lock = MediaWriterGate::acquire($directory, waitSeconds: 90);
+            if ($lock === false) {
+                throw new MediaWriterPaused('Media writes are temporarily paused. Retry after the handover.');
+            }
+            $mediaLocks[spl_object_id($event->input)] = $lock;
+        });
+        Event::listen(CommandFinished::class, function (CommandFinished $event) use (&$mediaLocks): void {
+            $id = spl_object_id($event->input);
+            if (isset($mediaLocks[$id])) {
+                fclose($mediaLocks[$id]);
+                unset($mediaLocks[$id]);
+            }
+        });
+
         // Per-page SEO and share-preview metadata for the root view, which
         // prints it on every response so crawlers and link-preview scrapers
         // never depend on JavaScript or on SSR. See docs/guidelines/seo.md.

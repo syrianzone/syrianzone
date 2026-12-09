@@ -16,6 +16,8 @@
 # scripts that need `docker exec` (the deploy workflow reads it).
 set -euo pipefail
 cd /opt/syrianzone
+# shellcheck source=media-writer-deploy-lock.sh
+source ./media-writer-deploy-lock.sh
 
 TAG="${1:?usage: deploy.sh <image tag>}"
 

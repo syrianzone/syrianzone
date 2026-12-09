@@ -46,7 +46,7 @@ class PublicHtmlEdgeCache
         'llms.txt',
     ];
 
-    public const CACHE_CONTROL = 'max-age=0, public, s-maxage=300, stale-while-revalidate=3600';
+    public const CACHE_CONTROL = 'max-age=0, public, s-maxage=300, stale-while-revalidate=300';
 
     /**
      * Pre-render eligibility check shared with `SecurityHeaders` so the Blade

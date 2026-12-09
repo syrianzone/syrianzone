@@ -1,14 +1,28 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@inertiajs/react';
-import { ArrowLeft, ChevronDown, ExternalLink, Layers, MapPin, Radio, Satellite } from 'lucide-react';
+import {
+    ArrowLeft,
+    ExternalLink,
+    Gauge,
+    Globe,
+    Layers,
+    MapPin,
+    Radio,
+    RadioTower,
+    Satellite,
+    Share2,
+    Smartphone,
+} from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { PageBody, PageHeader } from '@/Components/layout';
 import { SectionHeading } from '@/Components/brand/SectionHeading';
 import { StatusBadge, type StatusTone } from '@/Components/brand/StatusBadge';
 import { ResponsiveTable } from '@/Components/directory/ResponsiveTable';
 import BdiText from '@/Components/BdiText';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
+import { FilterChip } from '@/Components/ui/filter-chip';
 import {
     Select,
     SelectContent,
@@ -19,8 +33,9 @@ import {
 import { Separator } from '@/Components/ui/separator';
 import { TableCell, TableHead, TableRow } from '@/Components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
+import { notify } from '@/Lib/notify';
 import { cn } from '@/Lib/utils';
-import { GOVERNORATES } from '@/Domain/geography/governorates';
+import { GOVERNORATES, governorateById } from '@/Domain/geography/governorates';
 import {
     BORDER_CROSSINGS,
     CITIES,
@@ -38,6 +53,7 @@ import {
     SOURCES,
     STARLINK_POINTS,
     STARLINK_TIMELINE,
+    TELECOM_KPIS,
     TIMELINE,
     TOWNS,
     type ServiceStatusKey,
@@ -68,39 +84,12 @@ const SEGMENT_KIND_META: Record<'c' | 'i' | 'x', { label: string; short: string;
     x: { label: 'ربط بري دولي قائم', short: 'دولي قائم', tone: 'progress' },
 };
 
-const COMPACT_KPIS: readonly {
-    value: string;
-    isLtrValue?: boolean;
-    label: string;
-    meta: string;
-    sourceId: SourceId;
-}[] = [
-    {
-        value: '21.2 مليون',
-        label: 'اتصال خلوي نشط',
-        meta: '79.5% من السكان',
-        sourceId: 'datareportal-2027',
-    },
-    {
-        value: '35.8%',
-        label: 'مستخدمو الإنترنت',
-        meta: '9.54 مليون مستخدم',
-        sourceId: 'datareportal-2027',
-    },
-    {
-        value: '24.7 / 3.35',
-        isLtrValue: true,
-        label: 'تنزيل موبايل / ثابت',
-        meta: 'ميغابت/ث (Ookla)',
-        sourceId: 'datareportal-2026',
-    },
-    {
-        value: '25%',
-        label: 'أبراج مربوطة بالفايبر',
-        meta: 'تغطية كاملة خلال ~3 سنوات',
-        sourceId: 'enab-haykal-3y',
-    },
-];
+const KPI_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+    mobile: Smartphone,
+    internet: Globe,
+    speed: Gauge,
+    fiber: RadioTower,
+};
 
 const GOVERNORATES_BY_PCODE = Object.fromEntries(GOVERNORATES.map((g) => [g.pcode, g]));
 const ORDERED_GOVERNORATES = [...GOVERNORATES].sort((a, b) => a.optionOrder - b.optionOrder);
@@ -126,6 +115,109 @@ function SourceCitations({ ids }: { ids: readonly SourceId[] }) {
                 );
             })}
         </span>
+    );
+}
+
+function LegendDetails({
+    layers,
+    statusCounts,
+    segmentCounts,
+    ituCounts,
+}: {
+    layers: TelecomLayersState;
+    statusCounts: Record<ServiceStatusKey, number>;
+    segmentCounts: { c: number; i: number; x: number };
+    ituCounts: { O: number; P: number };
+}) {
+    return (
+        <div className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2 xl:grid-cols-3">
+            <div>
+                <p className="mb-2 flex items-center justify-between font-bold text-foreground">
+                    <span>حالة الخدمة في المحافظة</span>
+                    <span className="font-normal text-muted-foreground">
+                        {layers.status ? 'عدد المحافظات' : 'مخفية'}
+                    </span>
+                </p>
+                <ul className="space-y-1.5">
+                    {(['s1', 's2', 's3', 's4', 's0'] as ServiceStatusKey[]).map((key) => (
+                        <li key={key} className="flex items-center justify-between gap-2">
+                            <span className="flex items-center gap-2">
+                                <span
+                                    className="inline-block h-3.5 w-7 shrink-0 rounded-sm border border-border"
+                                    style={{ backgroundColor: SERVICE_STATUS_META[key].fill }}
+                                    aria-hidden="true"
+                                />
+                                <span className="text-foreground">{SERVICE_STATUS_META[key].label}</span>
+                            </span>
+                            <span className="tabular-nums text-muted-foreground">{statusCounts[key]}</span>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+
+            <div>
+                <p className="mb-2 flex items-center justify-between font-bold text-foreground">
+                    <span>خطوط الفايبر الوطنية</span>
+                    <span className="font-normal text-muted-foreground">
+                        {layers.bb ? 'عدد المقاطع' : 'مخفية'}
+                    </span>
+                </p>
+                <ul className="space-y-1.5">
+                    <li className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2">
+                            <svg className="h-3.5 w-7 shrink-0" viewBox="0 0 28 14" aria-hidden="true">
+                                <path d="M2 7H26" stroke="hsl(var(--foreground))" strokeWidth="3" strokeLinecap="round" />
+                            </svg>
+                            <span>مقطع مؤكد (ITU أو تقرير)</span>
+                        </span>
+                        <span className="tabular-nums text-muted-foreground">{segmentCounts.c}</span>
+                    </li>
+                    <li className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2">
+                            <svg className="h-3.5 w-7 shrink-0" viewBox="0 0 28 14" aria-hidden="true">
+                                <path d="M2 7H26" stroke="hsl(var(--foreground))" strokeWidth="2.5" strokeDasharray="2 4" strokeLinecap="round" />
+                            </svg>
+                            <span>مقطع مفترض (على الطريق)</span>
+                        </span>
+                        <span className="tabular-nums text-muted-foreground">{segmentCounts.i}</span>
+                    </li>
+                    <li className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2">
+                            <svg className="h-3.5 w-7 shrink-0" viewBox="0 0 28 14" aria-hidden="true">
+                                <path d="M2 7H26" stroke="hsl(var(--info))" strokeWidth="3" strokeLinecap="round" />
+                            </svg>
+                            <span>ربط بري دولي قائم</span>
+                        </span>
+                        <span className="tabular-nums text-muted-foreground">{segmentCounts.x}</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div className="space-y-3">
+                <div>
+                    <p className="mb-1.5 flex items-center justify-between font-bold text-foreground">
+                        <span>سيلك لينك (مخطط تخطيطي)</span>
+                        <span className="font-normal text-muted-foreground">
+                            {layers.sl ? `${SILKLINK_NODES.length} عقد · ${BORDER_CROSSINGS.length} معابر` : 'مخفية'}
+                        </span>
+                    </p>
+                    <p className="text-muted-foreground">
+                        الممرات المرسومة باللون الكهرماني تقريبية بين النقاط المعلنة؛ المسار الرسمي غير منشور.
+                    </p>
+                </div>
+                <div>
+                    <p className="mb-1.5 flex items-center justify-between font-bold text-foreground">
+                        <span>بيانات ITU (نحو 2013)</span>
+                        <span className="tabular-nums font-normal text-muted-foreground">
+                            {layers.itu ? `${ituCounts.O} عامل · ${ituCounts.P} مخطط` : 'مخفية'}
+                        </span>
+                    </p>
+                    <p className="text-muted-foreground">
+                        المراكز: {CITIES.length} · البلدات: {TOWNS.filter(([n]) => !n.startsWith('معبر')).length} · ستارلينك: {STARLINK_POINTS.length}
+                    </p>
+                </div>
+            </div>
+        </div>
     );
 }
 
@@ -303,10 +395,54 @@ export default function TelecomMapIndex() {
     });
     const [zoneIndex, setZoneIndex] = useState(0);
     const [selection, setSelection] = useState<MapSelection>({ kind: 'gov', iso: 'SY-HA' });
+    const mapSectionRef = useRef<HTMLElement>(null);
 
-    const toggleLayer = (key: keyof TelecomLayersState) => {
+    // Sync ?gov=<slug> deep link on mount
+    useEffect(() => {
+        const slug = new URLSearchParams(window.location.search).get('gov');
+        if (!slug) return;
+        const gov = governorateById(slug);
+        if (!gov) return;
+        const iso = PCODE_TO_ISO[gov.pcode];
+        if (iso) setSelection({ kind: 'gov', iso });
+    }, []);
+
+    const handleSelect = useCallback((next: MapSelection) => {
+        setSelection(next);
+        if (typeof window === 'undefined') return;
+        const url = new URL(window.location.href);
+        if (next.kind === 'gov') {
+            const pcode = ISO_TO_PCODE[next.iso];
+            const gov = pcode ? GOVERNORATES_BY_PCODE[pcode] : undefined;
+            if (gov) url.searchParams.set('gov', gov.id);
+        } else {
+            url.searchParams.delete('gov');
+        }
+        window.history.replaceState({}, '', url.toString());
+    }, []);
+
+    const focusSegmentOnMap = useCallback(
+        (segId: string) => {
+            setLayers((prev) => (prev.bb ? prev : { ...prev, bb: true }));
+            setZoneIndex(0);
+            handleSelect({ kind: 'seg', id: segId });
+            mapSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        },
+        [handleSelect],
+    );
+
+    const handleShareLink = useCallback(async () => {
+        try {
+            await navigator.clipboard.writeText(window.location.href);
+            notify.success('تم نسخ رابط خريطة الاتصالات');
+        } catch {
+            notify.error('تعذّر نسخ الرابط');
+        }
+    }, []);
+
+    const toggleLayer = useCallback((key: keyof TelecomLayersState) => {
         setLayers((prev) => ({ ...prev, [key]: !prev[key] }));
-    };
+    }, []);
 
     const statusCounts = useMemo(() => {
         const counts: Record<ServiceStatusKey, number> = { s1: 0, s2: 0, s3: 0, s4: 0, s0: 0 };
@@ -343,232 +479,182 @@ export default function TelecomMapIndex() {
                 divider
                 title="خريطة اتصالات سوريا"
                 description="رصد تفاعلي موثّق بالمصادر لحالة التغطية الخلوية والإنترنت والألياف الضوئية والكابلات البحرية ومشروع سيلك لينك وستارلينك في المحافظات الأربع عشرة (نهاية 2026)."
+                actions={
+                    <Button variant="outline" size="sm" onClick={handleShareLink} className="gap-1.5">
+                        <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>مشاركة الرابط</span>
+                    </Button>
+                }
             />
 
             <PageBody width="default" className="space-y-8 pt-5">
-                {/* Compact 4-stat KPI strip: clean 2x2 on mobile (no orphan), 4x1 on desktop */}
+                {/* Compact 4-stat KPI strip with icons (2x2 mobile, 4x1 desktop) */}
                 <section aria-label="أرقام رئيسية عن قطاع الاتصالات" dir="rtl">
                     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                        {COMPACT_KPIS.map((kpi) => (
-                            <div
-                                key={kpi.label}
-                                className="rounded-[calc(var(--radius)+4px)] border border-border bg-card p-3.5 md:p-4"
-                            >
-                                <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                                    <span className="truncate font-medium">{kpi.label}</span>
-                                    <SourceCitations ids={[kpi.sourceId]} />
+                        {TELECOM_KPIS.map((kpi) => {
+                            const Icon = KPI_ICONS[kpi.id];
+                            return (
+                                <div
+                                    key={kpi.id}
+                                    className="rounded-[calc(var(--radius)+4px)] border border-border bg-card p-3.5 md:p-4"
+                                >
+                                    <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                                        <span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
+                                            {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />}
+                                            <span className="truncate">{kpi.label}</span>
+                                        </span>
+                                        <SourceCitations ids={[kpi.sourceId]} />
+                                    </div>
+                                    <div className="mt-2 font-display text-2xl font-extrabold leading-none tabular-nums text-foreground md:text-[28px]">
+                                        {kpi.isLtrValue ? <bdi dir="ltr">{kpi.value}</bdi> : kpi.value}
+                                    </div>
+                                    <p className="mt-1.5 truncate text-[11px] text-muted-foreground md:text-xs">
+                                        <BdiText text={kpi.meta} />
+                                    </p>
                                 </div>
-                                <div className="mt-1.5 font-display text-2xl font-extrabold leading-none tabular-nums text-foreground md:text-[28px]">
-                                    {kpi.isLtrValue ? <bdi dir="ltr">{kpi.value}</bdi> : kpi.value}
-                                </div>
-                                <p className="mt-1.5 truncate text-[11px] text-muted-foreground md:text-xs">
-                                    <BdiText text={kpi.meta} />
-                                </p>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </section>
 
-                {/* Interactive Map + Sticky Detail Panel */}
-                <section aria-label="الخريطة التفاعلية والتفاصيل" dir="rtl" className="space-y-3.5">
-                    {/* Single responsive toolbar: full-width Select + single-row scrollable zoom bar on mobile */}
-                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                        <Select
-                            dir="rtl"
-                            value={selectedGovIso}
-                            onValueChange={(iso) => setSelection({ kind: 'gov', iso })}
-                        >
-                            <SelectTrigger
-                                aria-label="اختيار محافظة لعرض تفاصيلها"
-                                className="w-full bg-card sm:w-56"
+                {/* Unified Map Workspace + Flush Sticky Detail Panel */}
+                <section
+                    ref={mapSectionRef}
+                    aria-label="الخريطة التفاعلية والتفاصيل"
+                    dir="rtl"
+                    className="grid grid-cols-1 items-start gap-5 scroll-mt-20 lg:grid-cols-[minmax(0,1fr)_22rem]"
+                >
+                    {/* Unified Map Workspace Card */}
+                    <div className="overflow-hidden rounded-[calc(var(--radius)+4px)] border border-border bg-card">
+                        {/* Integrated Workspace Header: Governorate Select + Zone Zoom */}
+                        <div className="flex flex-col gap-2.5 border-b border-border bg-muted/25 p-3 sm:flex-row sm:items-center sm:justify-between md:px-4">
+                            <Select
+                                dir="rtl"
+                                value={selectedGovIso}
+                                onValueChange={(iso) => handleSelect({ kind: 'gov', iso })}
                             >
-                                <SelectValue placeholder="انتقال سريع لمحافظة..." />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {ORDERED_GOVERNORATES.map((gov) => {
-                                    const iso = PCODE_TO_ISO[gov.pcode];
-                                    if (!iso) return null;
-                                    return (
-                                        <SelectItem key={gov.id} value={iso}>
-                                            {gov.nameAr}
-                                        </SelectItem>
-                                    );
-                                })}
-                            </SelectContent>
-                        </Select>
+                                <SelectTrigger
+                                    aria-label="اختيار محافظة لعرض تفاصيلها"
+                                    className="h-9 w-full bg-card sm:w-52"
+                                >
+                                    <SelectValue placeholder="انتقال سريع لمحافظة..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {ORDERED_GOVERNORATES.map((gov) => {
+                                        const iso = PCODE_TO_ISO[gov.pcode];
+                                        if (!iso) return null;
+                                        return (
+                                            <SelectItem key={gov.id} value={iso}>
+                                                {gov.nameAr}
+                                            </SelectItem>
+                                        );
+                                    })}
+                                </SelectContent>
+                            </Select>
 
-                        <div
-                            role="group"
-                            aria-label="تكبير منطقة"
-                            className="no-scrollbar flex items-center gap-1 overflow-x-auto rounded-lg border border-border bg-muted/60 p-1"
-                        >
-                            {MAP_ZONES.map((zone, idx) => {
-                                const active = zoneIndex === idx;
-                                return (
-                                    <button
-                                        key={zone.id}
-                                        type="button"
-                                        aria-pressed={active}
-                                        onClick={() => setZoneIndex(idx)}
-                                        className={cn(
-                                            'shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                            active
-                                                ? 'bg-card text-foreground shadow-sm'
-                                                : 'text-muted-foreground hover:text-foreground',
-                                        )}
-                                    >
-                                        {zone.label}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-                        {/* Map Surface Card */}
-                        <div className="space-y-3.5 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-3.5 md:p-4">
-                            {/* Layer toggles: single-row horizontal swipe on mobile, clean wrap on desktop */}
                             <div
-                                className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 md:flex-wrap md:overflow-visible md:pb-0"
                                 role="group"
-                                aria-label="طبقات الخريطة"
+                                aria-label="تكبير منطقة"
+                                className="no-scrollbar flex items-center gap-1 overflow-x-auto rounded-lg border border-border bg-background/80 p-1"
                             >
-                                <span className="me-1 inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground">
-                                    <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                                    الطبقات:
-                                </span>
-                                {LAYER_TOGGLES.map((toggle) => {
-                                    const pressed = layers[toggle.key];
+                                {MAP_ZONES.map((zone, idx) => {
+                                    const active = zoneIndex === idx;
                                     return (
                                         <button
-                                            key={toggle.key}
+                                            key={zone.id}
                                             type="button"
-                                            aria-pressed={pressed}
-                                            onClick={() => toggleLayer(toggle.key)}
+                                            aria-pressed={active}
+                                            onClick={() => setZoneIndex(idx)}
                                             className={cn(
-                                                'shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                                pressed
-                                                    ? 'border-primary/40 bg-primary/12 text-foreground'
-                                                    : 'border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground',
+                                                'shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                                active
+                                                    ? 'bg-primary text-primary-foreground shadow-xs'
+                                                    : 'text-muted-foreground hover:text-foreground',
                                             )}
                                         >
-                                            {toggle.label}
+                                            {zone.label}
                                         </button>
                                     );
                                 })}
                             </div>
+                        </div>
 
-                            {/* SVG Map */}
+                        {/* Layer Toggle Strip using shared FilterChip */}
+                        <div
+                            className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-border/60 px-3 py-2.5 md:flex-wrap md:overflow-visible md:px-4"
+                            role="group"
+                            aria-label="طبقات الخريطة"
+                        >
+                            <span className="me-1 inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground">
+                                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                                الطبقات:
+                            </span>
+                            {LAYER_TOGGLES.map((toggle) => (
+                                <FilterChip
+                                    key={toggle.key}
+                                    active={layers[toggle.key]}
+                                    activeVariant="secondary"
+                                    onClick={() => toggleLayer(toggle.key)}
+                                    className={cn(
+                                        'shrink-0 whitespace-nowrap px-2.5 py-1 text-xs font-medium',
+                                        layers[toggle.key] && 'border-primary/40 ring-1 ring-primary/20',
+                                    )}
+                                >
+                                    {toggle.label}
+                                </FilterChip>
+                            ))}
+                        </div>
+
+                        {/* SVG Map Canvas + Legend */}
+                        <div className="space-y-3.5 p-3 md:p-4">
                             <div className="overflow-hidden rounded-lg border border-border bg-background/40">
                                 <TelecomSvgMap
                                     layers={layers}
                                     zoneBounds={activeZone.bounds}
                                     selection={selection}
-                                    onSelect={setSelection}
+                                    onSelect={handleSelect}
                                 />
                             </div>
 
-                            {/* Compact color key strip on mobile, full 3-col legend on md+ */}
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border pt-3 text-[11px] md:hidden">
-                                {(['s1', 's2', 's3', 's4', 's0'] as ServiceStatusKey[]).map((key) => (
-                                    <span key={key} className="inline-flex items-center gap-1.5 text-foreground">
-                                        <span
-                                            className="inline-block h-2.5 w-4 shrink-0 rounded-sm border border-border"
-                                            style={{ backgroundColor: SERVICE_STATUS_META[key].fill }}
-                                            aria-hidden="true"
-                                        />
-                                        <span>{SERVICE_STATUS_META[key].label}</span>
-                                    </span>
-                                ))}
+                            {/* Mobile: compact 5-swatch status bar + collapsible full legend Accordion */}
+                            <div className="space-y-2.5 md:hidden">
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px]">
+                                    {(['s1', 's2', 's3', 's4', 's0'] as ServiceStatusKey[]).map((key) => (
+                                        <span key={key} className="inline-flex items-center gap-1.5 text-foreground">
+                                            <span
+                                                className="inline-block h-2.5 w-4 shrink-0 rounded-sm border border-border"
+                                                style={{ backgroundColor: SERVICE_STATUS_META[key].fill }}
+                                                aria-hidden="true"
+                                            />
+                                            <span>{SERVICE_STATUS_META[key].label}</span>
+                                        </span>
+                                    ))}
+                                </div>
+                                <Accordion type="single">
+                                    <AccordionItem value="legend-mobile" className="shadow-none">
+                                        <AccordionTrigger className="py-2 text-xs">
+                                            دليل الخطوط والرموز التفصيلي
+                                        </AccordionTrigger>
+                                        <AccordionContent className="pt-3">
+                                            <LegendDetails
+                                                layers={layers}
+                                                statusCounts={statusCounts}
+                                                segmentCounts={segmentCounts}
+                                                ituCounts={ituCounts}
+                                            />
+                                        </AccordionContent>
+                                    </AccordionItem>
+                                </Accordion>
                             </div>
 
-                            <div className="hidden grid-cols-2 gap-4 border-t border-border pt-4 text-xs md:grid xl:grid-cols-3">
-                                <div>
-                                    <p className="mb-2 flex items-center justify-between font-bold text-foreground">
-                                        <span>حالة الخدمة في المحافظة</span>
-                                        <span className="font-normal text-muted-foreground">
-                                            {layers.status ? 'عدد المحافظات' : 'مخفية'}
-                                        </span>
-                                    </p>
-                                    <ul className="space-y-1.5">
-                                        {(['s1', 's2', 's3', 's4', 's0'] as ServiceStatusKey[]).map((key) => (
-                                            <li key={key} className="flex items-center justify-between gap-2">
-                                                <span className="flex items-center gap-2">
-                                                    <span
-                                                        className="inline-block h-3.5 w-7 shrink-0 rounded-sm border border-border"
-                                                        style={{ backgroundColor: SERVICE_STATUS_META[key].fill }}
-                                                        aria-hidden="true"
-                                                    />
-                                                    <span className="text-foreground">{SERVICE_STATUS_META[key].label}</span>
-                                                </span>
-                                                <span className="tabular-nums text-muted-foreground">{statusCounts[key]}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-
-                                <div>
-                                    <p className="mb-2 flex items-center justify-between font-bold text-foreground">
-                                        <span>خطوط الفايبر الوطنية</span>
-                                        <span className="font-normal text-muted-foreground">
-                                            {layers.bb ? 'عدد المقاطع' : 'مخفية'}
-                                        </span>
-                                    </p>
-                                    <ul className="space-y-1.5">
-                                        <li className="flex items-center justify-between gap-2">
-                                            <span className="flex items-center gap-2">
-                                                <svg className="h-3.5 w-7 shrink-0" viewBox="0 0 28 14" aria-hidden="true">
-                                                    <path d="M2 7H26" stroke="hsl(var(--foreground))" strokeWidth="3" strokeLinecap="round" />
-                                                </svg>
-                                                <span>مقطع مؤكد (ITU أو تقرير)</span>
-                                            </span>
-                                            <span className="tabular-nums text-muted-foreground">{segmentCounts.c}</span>
-                                        </li>
-                                        <li className="flex items-center justify-between gap-2">
-                                            <span className="flex items-center gap-2">
-                                                <svg className="h-3.5 w-7 shrink-0" viewBox="0 0 28 14" aria-hidden="true">
-                                                    <path d="M2 7H26" stroke="hsl(var(--foreground))" strokeWidth="2.5" strokeDasharray="2 4" strokeLinecap="round" />
-                                                </svg>
-                                                <span>مقطع مفترض (على الطريق)</span>
-                                            </span>
-                                            <span className="tabular-nums text-muted-foreground">{segmentCounts.i}</span>
-                                        </li>
-                                        <li className="flex items-center justify-between gap-2">
-                                            <span className="flex items-center gap-2">
-                                                <svg className="h-3.5 w-7 shrink-0" viewBox="0 0 28 14" aria-hidden="true">
-                                                    <path d="M2 7H26" stroke="hsl(var(--info))" strokeWidth="3" strokeLinecap="round" />
-                                                </svg>
-                                                <span>ربط بري دولي قائم</span>
-                                            </span>
-                                            <span className="tabular-nums text-muted-foreground">{segmentCounts.x}</span>
-                                        </li>
-                                    </ul>
-                                </div>
-
-                                <div className="space-y-3">
-                                    <div>
-                                        <p className="mb-1.5 flex items-center justify-between font-bold text-foreground">
-                                            <span>سيلك لينك (مخطط تخطيطي)</span>
-                                            <span className="font-normal text-muted-foreground">
-                                                {layers.sl ? `${SILKLINK_NODES.length} عقد · ${BORDER_CROSSINGS.length} معابر` : 'مخفية'}
-                                            </span>
-                                        </p>
-                                        <p className="text-muted-foreground">
-                                            الممرات المرسومة باللون الكهرماني تقريبية بين النقاط المعلنة؛ المسار الرسمي غير منشور.
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <p className="mb-1.5 flex items-center justify-between font-bold text-foreground">
-                                            <span>بيانات ITU (نحو 2013)</span>
-                                            <span className="tabular-nums font-normal text-muted-foreground">
-                                                {layers.itu ? `${ituCounts.O} عامل · ${ituCounts.P} مخطط` : 'مخفية'}
-                                            </span>
-                                        </p>
-                                        <p className="text-muted-foreground">
-                                            المراكز: {CITIES.length} · البلدات: {TOWNS.filter(([n]) => !n.startsWith('معبر')).length} · ستارلينك: {STARLINK_POINTS.length}
-                                        </p>
-                                    </div>
-                                </div>
+                            {/* Desktop: full 3-column legend */}
+                            <div className="hidden border-t border-border pt-4 md:block">
+                                <LegendDetails
+                                    layers={layers}
+                                    statusCounts={statusCounts}
+                                    segmentCounts={segmentCounts}
+                                    ituCounts={ituCounts}
+                                />
                             </div>
 
                             <Separator className="hidden md:block" />
@@ -576,20 +662,20 @@ export default function TelecomMapIndex() {
                                 التصنيف تقدير تحريري مبني على التقارير المنشورة وليس قياسًا ميدانيًا للتغطية. اضغط على أي محافظة أو مقطع فايبر أو نقطة ستارلينك لعرض التفاصيل.
                             </p>
                         </div>
+                    </div>
 
-                        {/* Sticky Detail Panel */}
-                        <div
-                            role="region"
-                            aria-live="polite"
-                            aria-label="تفاصيل العنصر المحدد على الخريطة"
-                            className="rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4 md:p-5 lg:sticky lg:top-20"
-                        >
-                            <DetailPanel selection={selection} />
-                        </div>
+                    {/* Flush Sticky Detail Panel */}
+                    <div
+                        role="region"
+                        aria-live="polite"
+                        aria-label="تفاصيل العنصر المحدد على الخريطة"
+                        className="rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4 md:p-5 lg:sticky lg:top-20"
+                    >
+                        <DetailPanel selection={selection} />
                     </div>
                 </section>
 
-                {/* Tabbed Reference Datasets (keeps mobile & desktop crisp instead of 5 stacked walls of tables) */}
+                {/* Tabbed Reference Datasets */}
                 <section aria-label="البيانات التفصيلية للبنية التحتية" dir="rtl" className="space-y-4">
                     <SectionHeading description="استعرض تفاصيل شبكة الألياف الضوئية، المسارات الدولية، وضع ستارلينك، والمشغلين ومحطات 2025–2026.">
                         البيانات التفصيلية للبنية التحتية
@@ -625,6 +711,7 @@ export default function TelecomMapIndex() {
                                         <TableHead>الحالة</TableHead>
                                         <TableHead>ITU (نحو 2013)</TableHead>
                                         <TableHead>ما نعرفه</TableHead>
+                                        <TableHead className="w-24 text-end">الخريطة</TableHead>
                                     </TableRow>
                                 }
                                 renderDesktopRow={(seg) => (
@@ -641,6 +728,17 @@ export default function TelecomMapIndex() {
                                         <TableCell className="text-muted-foreground">
                                             <BdiText text={seg.notes} /> <SourceCitations ids={seg.sources} />
                                         </TableCell>
+                                        <TableCell className="text-end">
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() => focusSegmentOnMap(seg.id)}
+                                                className="h-7 px-2 text-xs text-primary"
+                                            >
+                                                تحديد
+                                            </Button>
+                                        </TableCell>
                                     </TableRow>
                                 )}
                                 renderMobileItem={(seg) => (
@@ -651,9 +749,20 @@ export default function TelecomMapIndex() {
                                                 {SEGMENT_KIND_META[seg.kind].short}
                                             </StatusBadge>
                                         </div>
-                                        <p className="text-xs text-muted-foreground">
-                                            ITU (2013): {seg.itu === 1 ? 'في الخدمة' : seg.itu === 2 ? 'مخطط' : '—'}
-                                        </p>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <p className="text-xs text-muted-foreground">
+                                                ITU (2013): {seg.itu === 1 ? 'في الخدمة' : seg.itu === 2 ? 'مخطط' : '—'}
+                                            </p>
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() => focusSegmentOnMap(seg.id)}
+                                                className="h-7 px-2 text-xs text-primary"
+                                            >
+                                                تحديد على الخريطة
+                                            </Button>
+                                        </div>
                                         <p className="text-sm text-muted-foreground">
                                             <BdiText text={seg.notes} /> <SourceCitations ids={seg.sources} />
                                         </p>
@@ -803,37 +912,35 @@ export default function TelecomMapIndex() {
                     </Tabs>
                 </section>
 
-                {/* Collapsible Sources List (keeps footer clean while preserving all 47 dated links) */}
+                {/* Collapsible Sources Block using shared Accordion */}
                 <section dir="rtl">
-                    <details className="group rounded-[calc(var(--radius)+4px)] border border-border bg-card">
-                        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 text-sm font-bold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:p-5">
-                            <span>المصادر والمراجع ({SOURCES.length} مصدرًا بالعربية والإنجليزية والتركية)</span>
-                            <ChevronDown
-                                className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
-                                aria-hidden="true"
-                            />
-                        </summary>
-                        <div className="border-t border-border px-5 py-4">
-                            <p className="mb-3 text-xs text-muted-foreground">
-                                الأرقام كما وردت في المصدر، والتاريخ هو تاريخ النشر.
-                            </p>
-                            <ol className="grid list-decimal grid-cols-1 gap-x-6 gap-y-2 ps-5 text-xs text-muted-foreground md:grid-cols-2">
-                                {SOURCES.map((source) => (
-                                    <li key={source.id}>
-                                        <a
-                                            href={source.url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-1 underline decoration-border underline-offset-2 transition-colors hover:text-foreground"
-                                        >
-                                            <span>{source.title}</span>
-                                            <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                                        </a>
-                                    </li>
-                                ))}
-                            </ol>
-                        </div>
-                    </details>
+                    <Accordion type="single">
+                        <AccordionItem value="sources">
+                            <AccordionTrigger className="px-4 py-3.5 md:px-5">
+                                <span>المصادر والمراجع ({SOURCES.length} مصدرًا بالعربية والإنجليزية والتركية)</span>
+                            </AccordionTrigger>
+                            <AccordionContent className="px-5 py-4">
+                                <p className="text-xs text-muted-foreground">
+                                    الأرقام كما وردت في المصدر، والتاريخ هو تاريخ النشر.
+                                </p>
+                                <ol className="grid list-decimal grid-cols-1 gap-x-6 gap-y-2 ps-5 text-xs text-muted-foreground md:grid-cols-2">
+                                    {SOURCES.map((source) => (
+                                        <li key={source.id}>
+                                            <a
+                                                href={source.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-1 underline decoration-border underline-offset-2 transition-colors hover:text-foreground"
+                                            >
+                                                <span>{source.title}</span>
+                                                <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </AccordionContent>
+                        </AccordionItem>
+                    </Accordion>
                 </section>
             </PageBody>
         </MainLayout>

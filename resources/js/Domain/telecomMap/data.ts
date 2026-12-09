@@ -1,10 +1,15 @@
+import { GOVERNORATES } from '@/Domain/geography/governorates';
+
 export type ServiceStatusKey = 's1' | 's2' | 's3' | 's4' | 's0';
 export type SegmentKind = 'c' | 'i' | 'x';
 export type ItuStatus = 1 | 2;
 
 export interface TelecomKpi {
+    id: string;
     value: string;
+    isLtrValue?: boolean;
     label: string;
+    meta: string;
     sourceId: SourceId;
 }
 
@@ -183,28 +188,32 @@ export const SOURCE_BY_ID: Record<SourceId, TelecomSource> = Object.fromEntries(
 
 export const TELECOM_KPIS: readonly TelecomKpi[] = [
     {
+        id: 'mobile',
         value: '21.2 مليون',
-        label: 'اتصال خلوي نشط أواخر 2026 (79.5% من السكان) — GSMA عبر DataReportal',
+        label: 'اتصال خلوي نشط',
+        meta: '79.5% من السكان (GSMA)',
         sourceId: 'datareportal-2027',
     },
     {
+        id: 'internet',
         value: '35.8%',
-        label: 'نسبة مستخدمي الإنترنت نهاية 2026 (9.54 مليون)',
+        label: 'مستخدمو الإنترنت',
+        meta: '9.54 مليون مستخدم',
         sourceId: 'datareportal-2027',
     },
     {
+        id: 'speed',
         value: '24.7 / 3.35',
-        label: 'ميغابت/ث: متوسط تنزيل الموبايل / الثابت نهاية 2025 (Ookla)',
+        isLtrValue: true,
+        label: 'تنزيل موبايل / ثابت',
+        meta: 'ميغابت/ث (Ookla)',
         sourceId: 'datareportal-2026',
     },
     {
+        id: 'fiber',
         value: '25%',
-        label: 'من أبراج الاتصالات فقط مربوطة بالألياف الضوئية، بحسب الوزير (تموز 2026)',
-        sourceId: 'obg-haykal-interview',
-    },
-    {
-        value: '~3 سنوات',
-        label: 'المدة التي قدّرها وزير الاتصالات للوصول إلى تغطية كاملة (أيلول 2026)',
+        label: 'أبراج مربوطة بالفايبر',
+        meta: 'تغطية كاملة خلال ~3 سنوات',
         sourceId: 'enab-haykal-3y',
     },
 ];
@@ -582,22 +591,16 @@ export const STARLINK_TIMELINE: readonly StarlinkTimelineItem[] = [
     { date: 'في المنطقة (2026)', summary: 'رخّصت العراق والإمارات لستارلينك خلال 2026، بينما لم يُعلن عن توقيع الاتفاق الرسمي في سوريا حتى كانون الأول 2026.', sources: ['intellinews-iraq', 'wam-uae'] },
 ];
 
+/**
+ * Major city markers derived from canonical `GOVERNORATES` (excluding Rif Dimashq
+ * whose center overlaps Damascus) plus key non-capital hubs (Qamishli, Azaz).
+ */
 export const CITIES: readonly (readonly [string, number, number])[] = [
-    ['دمشق', 36.29, 33.51],
-    ['حلب', 37.16, 36.2],
-    ['حمص', 36.72, 34.73],
-    ['حماة', 36.75, 35.13],
-    ['اللاذقية', 35.78, 35.52],
-    ['طرطوس', 35.89, 34.89],
-    ['إدلب', 36.63, 35.93],
-    ['الرقة', 39.01, 35.95],
-    ['دير الزور', 40.14, 35.33],
-    ['الحسكة', 40.75, 36.5],
+    ...GOVERNORATES.filter((g) => g.pcode !== 'SY03').map(
+        (g) => [g.nameAr, g.lng, g.lat] as readonly [string, number, number],
+    ),
     ['القامشلي', 41.23, 37.05],
-    ['درعا', 36.1, 32.62],
-    ['السويداء', 36.57, 32.71],
     ['اعزاز', 37.05, 36.59],
-    ['القنيطرة', 35.88, 33.17],
 ];
 
 export const ALT_NETWORK_LABELS: readonly (readonly [number, number, string])[] = [

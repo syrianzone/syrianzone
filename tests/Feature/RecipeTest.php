@@ -1,191 +1,185 @@
 <?php
 
+use App\Models\Recipe;
+use App\Models\RecipeCity;
+use App\Models\RecipeTag;
+use App\Services\Recipes\RecipeOfTheDay;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
-  Cache::flush();
+    Cache::flush();
 });
 
-function recipeItem(int $id, string $name, string $slug, array $overrides = []): array {
-  return array_merge([
-    'id' => $id,
-    'name' => $name,
-    'slug' => $slug,
-    'image_url' => "https://food.syrian.zone/storage/recipes/{$slug}.webp",
-    'city' => 'غير محدد',
-    'city_slug' => 'general',
-    'time_needed' => null,
-    'difficulty' => 'سهلة',
-    'author_name' => 'منتهى أكتع',
-    'tags' => [],
-  ], $overrides);
-}
+function createApprovedRecipe(array $attributes = [], ?RecipeCity $city = null, array $tags = []): Recipe
+{
+    static $seq = 1;
+    $n = $seq++;
 
-// Mirrors the live shape: 12 items a page, 8 pages, 90 recipes.
-function recipePage(int $page, int $lastPage = 8): array {
-  $recipes = [];
-  for ($i = 0; $i < 12; $i++) {
-    $n = ($page - 1) * 12 + $i + 1;
-    $recipes[] = recipeItem($n, "وصفة {$n}", "recipe-{$n}");
-  }
+    $recipe = Recipe::create(array_merge([
+        'name' => "وصفة {$n}",
+        'slug' => "recipe-{$n}",
+        'image_path' => "recipes/recipe-{$n}.webp",
+        'recipe_city_id' => $city?->id,
+        'time_needed' => null,
+        'difficulty' => 'سهلة',
+        'steps' => [['name' => null, 'items' => ['الخطوة الأولى']]],
+        'status' => Recipe::STATUS_APPROVED,
+        'approved_at' => now(),
+    ], $attributes));
 
-  return [
-    'recipes' => $recipes,
-    'pagination' => ['current_page' => $page, 'last_page' => $lastPage, 'total' => $lastPage * 12],
-  ];
-}
+    if ($tags !== []) {
+        $recipe->tags()->sync(collect($tags)->pluck('id')->all());
+    }
 
-function fakeRecipeUpstream(int $lastPage = 8): void {
-  Http::fake(function ($request) use ($lastPage) {
-    parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
-    $page = max(1, (int) ($query['page'] ?? 1));
-
-    return Http::response(recipePage($page, $lastPage), 200);
-  });
+    return $recipe;
 }
 
 test('normalizes a realistic payload', function () {
-  Http::fake(['*' => Http::response([
-    'recipes' => [recipeItem(134, 'معمول تمر', 'maamol-tmr-1v4hnP', [
-      'city' => 'حلب',
-      'difficulty' => 'متوسطة',
-      'time_needed' => ['تحضير الطبق' => '10 دقائق', 'تحضير الكاسترد' => '20 دقيقة'],
-      'tags' => [['id' => 4, 'name' => 'حلويات', 'slug' => 'hloyat']],
-    ])],
-    'pagination' => ['current_page' => 1, 'last_page' => 1, 'total' => 1],
-  ], 200)]);
+    $city = RecipeCity::create(['name' => 'حلب', 'slug' => 'aleppo']);
+    $tag = RecipeTag::create(['name' => 'حلويات', 'slug' => 'hloyat']);
 
-  $response = $this->getJson('/api/v1/recipes/today')
-    ->assertOk()
-    ->assertHeader('Cache-Control', 'max-age=1800, public');
+    $recipe = createApprovedRecipe([
+        'name' => 'معمول تمر',
+        'slug' => 'maamol-tmr-1v4hnP',
+        'image_path' => 'recipes/maamol-tmr-1v4hnP.webp',
+        'difficulty' => 'متوسطة',
+        'time_needed' => ['تحضير الطبق' => '١٠ دقائق', 'تحضير الكاسترد' => '20 دقيقة'],
+    ], $city, [$tag]);
 
-  $response->assertJson(['data' => [
-    'id' => 134,
-    'name' => 'معمول تمر',
-    'url' => 'https://food.syrian.zone/recipes/maamol-tmr-1v4hnP',
-    'image_url' => 'https://food.syrian.zone/storage/recipes/maamol-tmr-1v4hnP.webp',
-    'city' => 'حلب',
-    'difficulty' => 'متوسطة',
-    'tags' => ['حلويات'],
-  ]]);
+    $response = $this->getJson('/api/v1/recipes/today')
+        ->assertOk()
+        ->assertHeader('Cache-Control', 'max-age=1800, public');
 
-  $response->assertJsonPath('data.time_needed', [
-    ['label' => 'تحضير الطبق', 'value' => '10 دقائق'],
-    ['label' => 'تحضير الكاسترد', 'value' => '20 دقيقة'],
-  ]);
+    $response->assertJson(['data' => [
+        'id' => $recipe->id,
+        'name' => 'معمول تمر',
+        'url' => '/recipes/maamol-tmr-1v4hnP',
+        'image_url' => '/storage/recipes/maamol-tmr-1v4hnP.webp',
+        'city' => 'حلب',
+        'difficulty' => 'متوسطة',
+        'tags' => ['حلويات'],
+    ]]);
+
+    $response->assertJsonPath('data.time_needed', [
+        ['label' => 'تحضير الطبق', 'value' => '10 دقائق'],
+        ['label' => 'تحضير الكاسترد', 'value' => '20 دقيقة'],
+    ]);
 });
 
-// upstream stores an unset city as this literal, which is not worth showing
-test('nulls out an unspecified city', function () {
-  fakeRecipeUpstream(lastPage: 1);
+test('nulls out an unspecified city named غير محدد or with slug general', function () {
+    $unspecified = RecipeCity::create(['name' => 'غير محدد', 'slug' => 'unspecified']);
+    createApprovedRecipe(['slug' => 'unspecified-city-recipe'], $unspecified);
 
-  $this->getJson('/api/v1/recipes/today')
-    ->assertOk()
-    ->assertJsonPath('data.city', null);
-});
+    $this->getJson('/api/v1/recipes/today')
+        ->assertOk()
+        ->assertJsonPath('data.city', null);
 
-// The core invariant: a widget that reshuffles on refetch is wrong.
-test('the same date always yields the same recipe', function () {
-  $this->travelTo('2026-07-20 08:00:00');
-  fakeRecipeUpstream();
-
-  $first = $this->getJson('/api/v1/recipes/today')->assertOk()->json('data.id');
-
-  // later the same day, with the cache gone, the pick must not move
-  Cache::flush();
-  $this->travelTo('2026-07-20 23:59:00');
-
-  $second = $this->getJson('/api/v1/recipes/today')->assertOk()->json('data.id');
-
-  expect($second)->toBe($first);
-});
-
-test('a different date yields a different pick', function () {
-  fakeRecipeUpstream();
-
-  $picks = [];
-  foreach (['2026-07-20', '2026-07-21', '2026-07-22', '2026-07-23', '2026-07-24'] as $day) {
     Cache::flush();
-    $this->travelTo("{$day} 09:00:00");
-    $picks[] = $this->getJson('/api/v1/recipes/today')->assertOk()->json('data.id');
-  }
+    Recipe::query()->delete();
 
-  // over a 90 recipe pool five consecutive days must not all land on one recipe
-  expect(array_unique($picks))->toHaveCount(count($picks));
+    $general = RecipeCity::create(['name' => 'عام', 'slug' => 'general']);
+    createApprovedRecipe(['slug' => 'general-city-recipe'], $general);
+
+    $this->getJson('/api/v1/recipes/today')
+        ->assertOk()
+        ->assertJsonPath('data.city', null);
 });
 
-test('caches a successful response instead of refetching', function () {
-  $this->travelTo('2026-07-20 08:00:00');
-  Http::fake(['*' => Http::response(recipePage(1, 1), 200)]);
+test('the same date always yields the same recipe', function () {
+    for ($i = 1; $i <= 30; $i++) {
+        createApprovedRecipe(['name' => "وصفة يومية {$i}", 'slug' => "daily-{$i}"]);
+    }
 
-  $this->getJson('/api/v1/recipes/today')->assertOk();
-  $this->getJson('/api/v1/recipes/today')->assertOk();
+    $this->travelTo('2026-07-20 08:00:00');
+    $first = $this->getJson('/api/v1/recipes/today')->assertOk()->json('data.id');
 
-  Http::assertSentCount(1);
+    Cache::flush();
+    $this->travelTo('2026-07-20 23:59:00');
+    $second = $this->getJson('/api/v1/recipes/today')->assertOk()->json('data.id');
+
+    expect($second)->toBe($first);
 });
 
-test('the cache expires with the day', function () {
-  $this->travelTo('2026-07-20 08:00:00');
-  fakeRecipeUpstream();
+test('a different date yields a different pick across the pool', function () {
+    for ($i = 1; $i <= 90; $i++) {
+        createApprovedRecipe(['name' => "وصفة {$i}", 'slug' => "pool-{$i}"]);
+    }
 
-  $before = $this->getJson('/api/v1/recipes/today')->assertOk()->json('data.id');
+    $picks = [];
+    foreach (['2026-07-20', '2026-07-21', '2026-07-22', '2026-07-23', '2026-07-24'] as $day) {
+        Cache::flush();
+        $this->travelTo("{$day} 09:00:00");
+        $picks[] = $this->getJson('/api/v1/recipes/today')->assertOk()->json('data.id');
+    }
 
-  // no flush: crossing midnight alone must produce a fresh pick
-  $this->travelTo('2026-07-21 00:05:00');
-
-  $after = $this->getJson('/api/v1/recipes/today')->assertOk()->json('data.id');
-
-  expect($after)->not->toBe($before);
+    expect(array_unique($picks))->toHaveCount(count($picks));
 });
 
-// A transient upstream failure must not be cached, or it serves all day.
-test('does not cache upstream failures', function () {
-  $this->travelTo('2026-07-20 08:00:00');
+test('caches a successful response without requerying the database', function () {
+    createApprovedRecipe(['name' => 'كبة مقلية', 'slug' => 'kibbeh-fried']);
+    $this->travelTo('2026-07-20 08:00:00');
 
-  // fakeSequence, not a second Http::fake call: re-faking does not reliably
-  // replace a stub, so the retry would keep seeing the 500
-  Http::fakeSequence()
-    ->push('nope', 500)
-    ->pushResponse(Http::response(recipePage(1, 1), 200));
+    $this->getJson('/api/v1/recipes/today')->assertOk();
 
-  $this->getJson('/api/v1/recipes/today')
-    ->assertStatus(502)
-    ->assertJsonPath('message', 'تعذر تحميل وصفة اليوم');
+    DB::flushQueryLog();
+    DB::enableQueryLog();
 
-  // the retry reaches upstream, which it could not do if the 500 had been cached
-  $this->getJson('/api/v1/recipes/today')->assertOk();
+    $this->getJson('/api/v1/recipes/today')->assertOk();
+
+    expect(DB::getQueryLog())->toBeEmpty();
+    DB::disableQueryLog();
 });
 
-test('returns 502 when upstream has no recipes', function () {
-  Http::fake(['*' => Http::response([
-    'recipes' => [],
-    'pagination' => ['current_page' => 1, 'last_page' => 1, 'total' => 0],
-  ], 200)]);
+test('the cache expires with the day and forgetForDay invalidates it', function () {
+    for ($i = 1; $i <= 90; $i++) {
+        createApprovedRecipe(['name' => "وصفة {$i}", 'slug' => "exp-{$i}"]);
+    }
 
-  $this->getJson('/api/v1/recipes/today')
-    ->assertStatus(502)
-    ->assertJsonPath('message', 'تعذر تحميل وصفة اليوم');
+    $this->travelTo('2026-07-20 08:00:00');
+    $before = $this->getJson('/api/v1/recipes/today')->assertOk()->json('data.id');
+
+    $this->travelTo('2026-07-21 00:05:00');
+    $after = $this->getJson('/api/v1/recipes/today')->assertOk()->json('data.id');
+
+    expect($after)->not->toBe($before);
+
+    expect(Cache::has('recipe-of-the-day:v3:2026-07-21'))->toBeTrue();
+    RecipeOfTheDay::forgetForDay('2026-07-21');
+    expect(Cache::has('recipe-of-the-day:v3:2026-07-21'))->toBeFalse();
 });
 
-test('returns 502 for a malformed upstream payload', function () {
-  Http::fake(['*' => Http::response(['unexpected' => true], 200)]);
+test('returns 502 and does not cache when no approved recipes exist', function () {
+    $this->travelTo('2026-07-20 08:00:00');
 
-  $this->getJson('/api/v1/recipes/today')->assertStatus(502);
-});
+    createApprovedRecipe(['status' => Recipe::STATUS_PENDING, 'approved_at' => null, 'slug' => 'pending-only']);
 
-test('handles an upstream connection error', function () {
-  Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('timeout'));
+    $this->getJson('/api/v1/recipes/today')
+        ->assertStatus(502)
+        ->assertJsonPath('message', 'تعذر تحميل وصفة اليوم');
 
-  $this->getJson('/api/v1/recipes/today')->assertStatus(502);
+    expect(Cache::has('recipe-of-the-day:v3:2026-07-20'))->toBeFalse();
+
+    createApprovedRecipe(['name' => 'فتوش', 'slug' => 'fattoush']);
+
+    $this->getJson('/api/v1/recipes/today')
+        ->assertOk()
+        ->assertJsonPath('data.name', 'فتوش');
 });
 
 test('answers its documented shape in the envelope', function () {
-  fakeRecipeUpstream();
+    $city = RecipeCity::create(['name' => 'دمشق', 'slug' => 'damascus']);
+    $tag = RecipeTag::create(['name' => 'مقبلات', 'slug' => 'appetizers']);
+    createApprovedRecipe([
+        'name' => 'تبولة',
+        'slug' => 'tabbouleh',
+        'time_needed' => ['التحضير' => '15 دقيقة'],
+    ], $city, [$tag]);
 
-  $response = $this->getJson('/api/v1/recipes/today')->assertOk();
+    $response = $this->getJson('/api/v1/recipes/today')->assertOk();
 
-  expect(array_keys($response->json()))->toBe(['data'])
-    ->and(array_keys($response->json('data')))->toBe(['id', 'name', 'url', 'image_url', 'city', 'time_needed', 'difficulty', 'tags']);
-  assertMatchesContract($response, 'GET', '/v1/recipes/today');
+    expect(array_keys($response->json()))->toBe(['data'])
+        ->and(array_keys($response->json('data')))->toBe(['id', 'name', 'url', 'image_url', 'city', 'time_needed', 'difficulty', 'tags']);
+
+    assertMatchesContract($response, 'GET', '/v1/recipes/today');
 });

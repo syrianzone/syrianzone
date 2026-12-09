@@ -80,6 +80,51 @@ export interface SyidFaqItem {
     source_url: string;
 }
 
+export interface SyidMeayarStat {
+    id: string;
+    value: string;
+    label_ar: string;
+}
+
+export interface SyidMeayarDocLink {
+    id: string;
+    label_ar: string;
+    url: string;
+}
+
+export interface SyidMeayarPlatform {
+    id: 'react' | 'flutter' | 'android' | 'figma';
+    title_ar: string;
+    package_name: string;
+    description_ar: string;
+    cta_label_ar: string;
+    url: string;
+}
+
+export interface SyidMeayarVolunteer {
+    id: string;
+    name_ar: string;
+    role_ar: string;
+    url: string;
+    is_founder: boolean;
+}
+
+export interface SyidMeayarFacts {
+    name_ar: string;
+    name_en: string;
+    section_title_ar: string;
+    tagline_ar: string;
+    description_ar: string;
+    license: string;
+    url: string;
+    volunteers_url: string;
+    credit_note_ar: string;
+    stats: readonly SyidMeayarStat[];
+    doc_links: readonly SyidMeayarDocLink[];
+    platforms: readonly SyidMeayarPlatform[];
+    volunteers: readonly SyidMeayarVolunteer[];
+}
+
 export interface SyidFacts {
     meta: {
         title_ar: string;
@@ -106,6 +151,7 @@ export interface SyidFacts {
         variants: readonly SyidLogoVariant[];
         symbolism: readonly SyidSourcedItem[];
         usage_rules: readonly SyidSourcedItem[];
+        faq?: readonly SyidFaqItem[];
     };
     flag: {
         emoji: string;
@@ -150,6 +196,7 @@ export interface SyidFacts {
         };
         faq: readonly SyidFaqItem[];
     };
+    meayar: SyidMeayarFacts;
     faq: readonly SyidFaqItem[];
 }
 

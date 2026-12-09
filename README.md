@@ -32,6 +32,8 @@
 * ساهمت **ولاء** - ([X / Twitter](https://x.com/walaa_akdesign) | [Instagram](https://www.instagram.com/walaa_akdesign/)) بتصميم حزمة أيقونات المحافظات والمعالم السورية في صفحة الهوية البصرية.
 * **يوري دندشي** - ([@yuri.dandashi](https://www.instagram.com/yuri.dandashi/)) قام بتصميم الشعار وأيقونة الموقع والهوية البصرية العامة.
 * **عمر البيك** - ([X / Twitter](https://x.com/omaralbeik) | [الموقع الشخصي](https://omaralbeik.com)) طوّر عداد الوعود، وحسّن أداء الموقع وأمانه وظهوره في محركات البحث.
+* **Shahlaa** - ([X / Twitter](https://x.com/shahlaapro) | [الموقع الشخصي](https://shahlaa.pro)) أعدّت وبنت [خريطة اتصالات سوريا](https://syrian.zone/telecom-map) ووثّقت بيانات البنية التحتية ومصادرها.
+* **صبحي عبد اللطيف** - ([@Vortex955](https://x.com/Vortex955)) ساهم في تطوير [بوصلة القبلة](https://syrian.zone/muslim/qibla) و[أذكار الصباح والمساء](https://syrian.zone/muslim/adhkar) في الركن الإسلامي و[لعبة «جسر» الجغرافية](https://syrian.zone/games/jisr).
 تحميل ملفات الهوية البصرية للمساحة السورية: [حملها من هنا](https://pub-1d51b625c56e4fd085c58a79672e1b15.r2.dev/downloads/brandkit-y5sZMu.zip)
 نقدر كل مساهمة، كبيرة كانت أم صغيرة، وندعوكم للانضمام والمساهمة في تطوير هذا المشروع.
 
@@ -56,6 +58,8 @@
 * **علامة نهاية الآية (Ayah marker)**: زخرفة علامة نهاية الآية مأخوذة من مشروع [quranpedia/ayah-markers](https://github.com/quranpedia/ayah-markers) (الملف `015-regular`، عائلة DigitalKhatt عبر [fonts.quran.ws](https://fonts.quran.ws/)).
 * **التلاوات والتوقيتات (Recitations & timings)**: التلاوات الصوتية لكل سورة، وتوقيتات الآيات والكلمات والحروف مقدَّمة عبر [واجهة MP3Quran v4](https://mp3quran.net/) (ملفات الصوت من `cdn.mp3quran.net`)، مع [EveryAyah](https://everyayah.com/) كمصدر احتياطي للتلاوة لكل آية.
 * **مواقيت الصلاة (Prayer times)**: الحسابات مقدمة عبر [Aladhan API](https://aladhan.com/prayer-times-api).
+* **أذكار الصباح والمساء (Morning & Evening Adhkar)**: قاعدة بيانات الأذكار مأخوذة من مشروع [Seen-Arabic/Morning-And-Evening-Adhkar-DB](https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB) (رخصة MIT)، المستندة إلى كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني.
+* **الانحراف المغناطيسي لبوصلة القبلة (Qibla magnetic declination)**: الحساب المحلي للانحراف المغناطيسي يعتمد على مكتبة `geomagnetism` (رخصة Apache-2.0 في `public/licenses/geomagnetism.txt`) وفق نموذج المجال المغناطيسي العالمي NOAA WMM2025.
 * **الطقس (Weather)**: البيانات مقدمة من [Open-Meteo](https://open-meteo.com/) و[OpenWeatherMap](https://openweathermap.org/).
 * **تحديد الموقع التقريبي (Geolocation)**: خدمة [ipwho.is](https://ipwho.is/).
 

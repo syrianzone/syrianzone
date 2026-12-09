@@ -122,6 +122,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/aman/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Aman hub's anonymous counters */
+        get: operations["v1.aman.stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/aman/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count one outcome for a reel or simulator scenario; answers with the refreshed counters */
+        post: operations["v1.aman.answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/aman/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count one finished simulator run; answers with the refreshed counters */
+        post: operations["v1.aman.result"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/answers": {
         parameters: {
             query?: never;
@@ -2078,6 +2129,182 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/meal-plans/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.meal-plans.presets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meal-plans/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.meal-plans.public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meal-plans/shared/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.meal-plans.shared"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/meal-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.me.meal-plans.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meal-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.meal-plans.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meal-plans/{mealPlan}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.meal-plans.show"];
+        put: operations["v1.meal-plans.update"];
+        post?: never;
+        delete: operations["v1.meal-plans.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meal-plans/{mealPlan}/toggle-public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.meal-plans.toggle-public"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meal-plans/{mealPlan}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.meal-plans.entries.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meal-plans/{mealPlan}/entries/{entry}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["v1.meal-plans.entries.update"];
+        post?: never;
+        delete: operations["v1.meal-plans.entries.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meal-plans/{mealPlan}/entries/{entry}/toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.meal-plans.entries.toggle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meal-plans/{mealPlan}/random-fill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.meal-plans.random-fill"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/metrics": {
         parameters: {
             query?: never;
@@ -3449,6 +3676,422 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.recipes.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.recipes.bulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.recipes.reports.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/reports/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.recipes.reports.bulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/reports/{report}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["v1.admin.recipes.reports.update"];
+        post?: never;
+        delete: operations["v1.admin.recipes.reports.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.recipes.lists.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/lists/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.recipes.lists.bulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/lists/{recipeList}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.recipes.lists.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/lists/{recipeList}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.recipes.lists.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.recipes.cities.index"];
+        put?: never;
+        post: operations["v1.admin.recipes.cities.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/cities/{city}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["v1.admin.recipes.cities.update"];
+        post?: never;
+        delete: operations["v1.admin.recipes.cities.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.recipes.tags.index"];
+        put?: never;
+        post: operations["v1.admin.recipes.tags.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/tags/{tag}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["v1.admin.recipes.tags.update"];
+        post?: never;
+        delete: operations["v1.admin.recipes.tags.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/anonymous-authors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.recipes.anonymous-authors.index"];
+        put?: never;
+        post: operations["v1.admin.recipes.anonymous-authors.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/meal-plan-presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.recipes.meal-plan-presets.index"];
+        put?: never;
+        post: operations["v1.admin.recipes.meal-plan-presets.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/meal-plan-presets/{preset}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["v1.admin.recipes.meal-plan-presets.update"];
+        post?: never;
+        delete: operations["v1.admin.recipes.meal-plan-presets.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.recipes.settings.show"];
+        put: operations["v1.admin.recipes.settings.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/{recipe}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.recipes.show"];
+        put?: never;
+        post?: never;
+        delete: operations["v1.admin.recipes.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/{recipe}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.recipes.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/{recipe}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.recipes.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/{recipe}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.recipes.unpublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/bulk-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.recipes.bulk-import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/ai/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.recipes.ai.models"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/ai/process": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.recipes.ai.process"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recipes/ai/bulk-tag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.recipes.ai.bulk-tag"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.recipes.index"];
+        put?: never;
+        post: operations["v1.recipes.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/recipes/today": {
         parameters: {
             query?: never;
@@ -3459,6 +4102,326 @@ export interface paths {
         get: operations["v1.recipes.today"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipes/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.recipes.cities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipes/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.recipes.tags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipes/ingredients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.recipes.ingredients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipes/random": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.recipes.random"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipes/authors/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.recipes.author"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipes/{slug}/variations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.recipes.variations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipes/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.recipes.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.me.recipes.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipes/{recipe}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["v1.recipes.update"];
+        post?: never;
+        delete: operations["v1.recipes.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipes/{recipe}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.recipes.unpublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipes/{recipe}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.recipes.revisions.index"];
+        put?: never;
+        post?: never;
+        delete: operations["v1.recipes.revisions.clear"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipe-lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.recipe-lists.index"];
+        put?: never;
+        post: operations["v1.recipe-lists.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipe-lists/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.recipe-lists.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/recipe-lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.me.recipe-lists.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipe-lists/{recipeList}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["v1.recipe-lists.update"];
+        post?: never;
+        delete: operations["v1.recipe-lists.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipe-lists/{recipeList}/toggle-recipe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.recipe-lists.toggle-recipe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipe-lists/{recipeList}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.recipe-lists.publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipe-lists/{recipeList}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.recipe-lists.unpublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/recipe-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.me.recipe-reports.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipe-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.recipe-reports.store"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5051,6 +6014,173 @@ export interface operations {
             };
         };
     };
+    "v1.aman.stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: {
+                                [key: string]: {
+                                    safe: number;
+                                    trapped: number;
+                                };
+                            };
+                            simulator_scores: {
+                                [key: string]: number;
+                            };
+                            total_runs: number;
+                            average_score: number | null;
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.aman.answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    item_id: "r01" | "r02" | "r03" | "r04" | "r05" | "r06" | "r07" | "r08" | "r09" | "r10" | "r11" | "r12" | "r13" | "r14" | "r15" | "r16" | "r17" | "r18" | "r19" | "r20" | "sim01" | "sim02" | "sim03" | "sim04" | "sim05" | "sim06" | "sim07" | "sim08";
+                    /** @enum {string} */
+                    outcome: "safe" | "trapped";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: {
+                                [key: string]: {
+                                    safe: number;
+                                    trapped: number;
+                                };
+                            };
+                            simulator_scores: {
+                                [key: string]: number;
+                            };
+                            total_runs: number;
+                            average_score: number | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.aman.result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    score: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: {
+                                [key: string]: {
+                                    safe: number;
+                                    trapped: number;
+                                };
+                            };
+                            simulator_scores: {
+                                [key: string]: number;
+                            };
+                            total_runs: number;
+                            average_score: number | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
     "v1.answers.index": {
         parameters: {
             query?: {
@@ -5179,7 +6309,7 @@ export interface operations {
                     name: string;
                     /** @enum {string} */
                     ttl: "7d" | "30d" | "90d" | "180d";
-                    permissions: ("syofficial.create" | "syofficial.edit" | "syofficial.toggle" | "syofficial.delete" | "syofficial.reorder" | "govapps.create" | "govapps.edit" | "govapps.toggle" | "govapps.delete" | "govapps.reorder" | "abroad.create" | "abroad.edit" | "abroad.toggle" | "transit.review_drafts" | "transit.approve" | "transit.reject" | "transit.edit_routes" | "transit.delete_routes" | "places.review" | "places.approve" | "places.edit" | "places.moderate_photos" | "places.delete" | "phonebook.create" | "phonebook.edit" | "phonebook.toggle" | "phonebook.delete" | "phonebook.reorder" | "polls.create" | "polls.edit" | "polls.delete" | "compass.stats" | "compass.figures" | "compass.personas" | "promises.create" | "promises.edit" | "promises.rule" | "promises.review" | "promises.speakers" | "promises.delete" | "govtcvs.view" | "govtcvs.create" | "govtcvs.edit" | "govtcvs.publish" | "govtcvs.slots" | "govtcvs.delete" | "wildlife.edit" | "wildlife.publish" | "wildlife.delete" | "users.ban" | "guesswho.manage" | "assets.manage" | "site.popup" | "site.navigation" | "civic.crossings" | "civic.sites" | "civic.house")[];
+                    permissions: ("syofficial.create" | "syofficial.edit" | "syofficial.toggle" | "syofficial.delete" | "syofficial.reorder" | "govapps.create" | "govapps.edit" | "govapps.toggle" | "govapps.delete" | "govapps.reorder" | "abroad.create" | "abroad.edit" | "abroad.toggle" | "transit.review_drafts" | "transit.approve" | "transit.reject" | "transit.edit_routes" | "transit.delete_routes" | "places.review" | "places.approve" | "places.edit" | "places.moderate_photos" | "places.delete" | "phonebook.create" | "phonebook.edit" | "phonebook.toggle" | "phonebook.delete" | "phonebook.reorder" | "polls.create" | "polls.edit" | "polls.delete" | "compass.stats" | "compass.figures" | "compass.personas" | "promises.create" | "promises.edit" | "promises.rule" | "promises.review" | "promises.speakers" | "promises.delete" | "govtcvs.view" | "govtcvs.create" | "govtcvs.edit" | "govtcvs.publish" | "govtcvs.slots" | "govtcvs.delete" | "wildlife.edit" | "wildlife.publish" | "wildlife.delete" | "recipes.review" | "recipes.approve" | "recipes.edit" | "recipes.delete" | "recipes.ai" | "recipes.import" | "users.ban" | "guesswho.manage" | "assets.manage" | "site.popup" | "site.navigation" | "civic.crossings" | "civic.sites" | "civic.house")[];
                 };
             };
         };
@@ -7217,6 +8347,7 @@ export interface operations {
                             individuals: {
                                 name: string;
                                 role: string;
+                                sect: string | null;
                                 photo_url: string | null;
                             }[];
                             hierarchy: {
@@ -7225,6 +8356,7 @@ export interface operations {
                                 root: {
                                     name: string;
                                     role: string | null;
+                                    sect: string | null;
                                     photo_url: string | null;
                                     detained: boolean;
                                 };
@@ -7233,6 +8365,7 @@ export interface operations {
                                     members: {
                                         name: string;
                                         role: string | null;
+                                        sect: string | null;
                                         photo_url: string | null;
                                         detained: boolean;
                                     }[];
@@ -11408,6 +12541,14 @@ export interface operations {
                                 institutionNameAr: string | null;
                                 officeStatus: string;
                             }[];
+                            recipes: {
+                                id: number;
+                                slug: string;
+                                name: string;
+                                difficulty: string;
+                                cityName: string | null;
+                                imageThumbUrl: string | null;
+                            }[];
                         };
                     };
                 };
@@ -11965,6 +13106,7 @@ export interface operations {
                                 name: string | null;
                                 image: string | null;
                                 category_id: string | null;
+                                ministry_slug: string | null;
                             } | null;
                             store_identifiers: {
                                 android_package: string | null;
@@ -17476,6 +18618,1191 @@ export interface operations {
                     };
                 };
             };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.meal-plans.presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            slug: string;
+                            description: string | null;
+                            start_date: string;
+                            end_date: string;
+                            days_count: number;
+                            type: string;
+                            is_active: boolean;
+                        }[];
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.meal-plans.public": {
+        parameters: {
+            query?: {
+                q?: string | null;
+                preset_id?: number | null;
+                per_page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string;
+                            description: string | null;
+                            start_date: string;
+                            end_date: string;
+                            days_count: number;
+                            preset_id: number | null;
+                            is_public: boolean;
+                            share_token: string | null;
+                            entries_count: number;
+                            done_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.meal-plans.shared": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string;
+                            description: string | null;
+                            start_date: string;
+                            end_date: string;
+                            days_count: number;
+                            preset_id: number | null;
+                            is_public: boolean;
+                            share_token: string | null;
+                            entries_count: number;
+                            done_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        included?: {
+                            entries: {
+                                id: number;
+                                meal_plan_id: number;
+                                date: string;
+                                recipe_id: number | null;
+                                custom_title: string | null;
+                                title: string;
+                                notes: string | null;
+                                meal_type: string;
+                                is_done: boolean;
+                                sort_order: number;
+                                recipe: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                    url: string;
+                                    image_thumb_url: string | null;
+                                    difficulty: string;
+                                } | null;
+                            }[];
+                            preset: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                description: string | null;
+                                start_date: string;
+                                end_date: string;
+                                days_count: number;
+                                type: string;
+                                is_active: boolean;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.me.meal-plans.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string;
+                            description: string | null;
+                            start_date: string;
+                            end_date: string;
+                            days_count: number;
+                            preset_id: number | null;
+                            is_public: boolean;
+                            share_token: string | null;
+                            entries_count: number;
+                            done_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.meal-plans.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    description?: string | null;
+                    preset_id?: number | null;
+                    /**
+                     * Format: date-time
+                     * @description Required when `preset_id` is not sent.
+                     */
+                    start_date?: string | null;
+                    /**
+                     * Format: date-time
+                     * @description Required when `preset_id` is not sent.
+                     */
+                    end_date?: string | null;
+                    is_public?: boolean | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string;
+                            description: string | null;
+                            start_date: string;
+                            end_date: string;
+                            days_count: number;
+                            preset_id: number | null;
+                            is_public: boolean;
+                            share_token: string | null;
+                            entries_count: number;
+                            done_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم إنشاء خطة الوجبات بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.meal-plans.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The meal plan ID */
+                mealPlan: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string;
+                            description: string | null;
+                            start_date: string;
+                            end_date: string;
+                            days_count: number;
+                            preset_id: number | null;
+                            is_public: boolean;
+                            share_token: string | null;
+                            entries_count: number;
+                            done_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        included?: {
+                            entries: {
+                                id: number;
+                                meal_plan_id: number;
+                                date: string;
+                                recipe_id: number | null;
+                                custom_title: string | null;
+                                title: string;
+                                notes: string | null;
+                                meal_type: string;
+                                is_done: boolean;
+                                sort_order: number;
+                                recipe: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                    url: string;
+                                    image_thumb_url: string | null;
+                                    difficulty: string;
+                                } | null;
+                            }[];
+                            preset: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                description: string | null;
+                                start_date: string;
+                                end_date: string;
+                                days_count: number;
+                                type: string;
+                                is_active: boolean;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.meal-plans.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The meal plan ID */
+                mealPlan: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    description?: string | null;
+                    /** Format: date-time */
+                    start_date?: string;
+                    /** Format: date-time */
+                    end_date?: string;
+                    is_public?: boolean | null;
+                    prune_out_of_range?: boolean | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string;
+                            description: string | null;
+                            start_date: string;
+                            end_date: string;
+                            days_count: number;
+                            preset_id: number | null;
+                            is_public: boolean;
+                            share_token: string | null;
+                            entries_count: number;
+                            done_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث خطة الوجبات بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.meal-plans.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The meal plan ID */
+                mealPlan: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف خطة الوجبات بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.meal-plans.toggle-public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The meal plan ID */
+                mealPlan: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string;
+                            description: string | null;
+                            start_date: string;
+                            end_date: string;
+                            days_count: number;
+                            preset_id: number | null;
+                            is_public: boolean;
+                            share_token: string | null;
+                            entries_count: number;
+                            done_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        meta?: {
+                            /** @enum {string} */
+                            message: "أصبحت الخطة عامة ويمكن مشاركتها." | "أصبحت الخطة خاصة.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.meal-plans.entries.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The meal plan ID */
+                mealPlan: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    date: string;
+                    recipe_id?: number | null;
+                    /** @description Required when `recipe_id` is not sent. */
+                    custom_title?: string | null;
+                    notes?: string | null;
+                    /** @enum {string|null} */
+                    meal_type?: "main" | "iftar" | "suhoor" | "dessert" | "breakfast" | "lunch" | "dinner" | null;
+                    sort_order?: number | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            meal_plan_id: number;
+                            date: string;
+                            recipe_id: number | null;
+                            custom_title: string | null;
+                            title: string;
+                            notes: string | null;
+                            meal_type: string;
+                            is_done: boolean;
+                            sort_order: number;
+                            recipe: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                url: string;
+                                image_thumb_url: string | null;
+                                difficulty: string;
+                            } | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تمت إضافة الوجبة إلى الخطة.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.meal-plans.entries.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The meal plan ID */
+                mealPlan: number;
+                /** @description The entry ID */
+                entry: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    date?: string;
+                    recipe_id?: number | null;
+                    custom_title?: string | null;
+                    notes?: string | null;
+                    /** @enum {string|null} */
+                    meal_type?: "main" | "iftar" | "suhoor" | "dessert" | "breakfast" | "lunch" | "dinner" | null;
+                    is_done?: boolean | null;
+                    sort_order?: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            meal_plan_id: number;
+                            date: string;
+                            recipe_id: number | null;
+                            custom_title: string | null;
+                            title: string;
+                            notes: string | null;
+                            meal_type: string;
+                            is_done: boolean;
+                            sort_order: number;
+                            recipe: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                url: string;
+                                image_thumb_url: string | null;
+                                difficulty: string;
+                            } | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث الوجبة بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.meal-plans.entries.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The meal plan ID */
+                mealPlan: number;
+                /** @description The entry ID */
+                entry: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تمت إزالة الوجبة من الخطة.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.meal-plans.entries.toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The meal plan ID */
+                mealPlan: number;
+                /** @description The entry ID */
+                entry: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            meal_plan_id: number;
+                            date: string;
+                            recipe_id: number | null;
+                            custom_title: string | null;
+                            title: string;
+                            notes: string | null;
+                            meal_type: string;
+                            is_done: boolean;
+                            sort_order: number;
+                            recipe: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                url: string;
+                                image_thumb_url: string | null;
+                                difficulty: string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.meal-plans.random-fill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The meal plan ID */
+                mealPlan: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @enum {string|null} */
+                    meal_type?: "main" | "iftar" | "suhoor" | "dessert" | "breakfast" | "lunch" | "dinner" | null;
+                    city_slug?: string | null;
+                    tag_ids?: number[] | null;
+                    overwrite_existing?: boolean | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            added: number;
+                            entries: {
+                                id: number;
+                                meal_plan_id: number;
+                                date: string;
+                                recipe_id: number | null;
+                                custom_title: string | null;
+                                title: string;
+                                notes: string | null;
+                                meal_type: string;
+                                is_done: boolean;
+                                sort_order: number;
+                                recipe: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                    url: string;
+                                    image_thumb_url: string | null;
+                                    difficulty: string;
+                                } | null;
+                            }[];
+                        };
+                        meta?: {
+                            /** @enum {string} */
+                            message: "تم تعبئة الخطة بالوصفات بنجاح." | "لم يتم إضافة وصفات جديدة.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -26218,6 +28545,3054 @@ export interface operations {
             };
         };
     };
+    "v1.admin.recipes.index": {
+        parameters: {
+            query?: {
+                q?: string | null;
+                status?: "all" | "draft" | "pending" | "approved" | "rejected" | "unpublished" | "needs_reapproval" | null;
+                city_id?: number | null;
+                tag_id?: number | null;
+                per_page?: number | null;
+                page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            description: string | null;
+                            slug: string;
+                            url: string;
+                            image_url: string | null;
+                            image_thumb_url: string | null;
+                            time_needed: {
+                                label: string;
+                                value: string;
+                            }[];
+                            servings: string | null;
+                            difficulty: string;
+                            status: string;
+                            needs_reapproval: boolean;
+                            rejection_reason: string | null;
+                            is_anonymous: boolean;
+                            author_name: string;
+                            author_id: number | null;
+                            author_avatar_url: string | null;
+                            city: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                governorate_id: string | null;
+                            } | null;
+                            tags: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                            }[];
+                            created_at: string | null;
+                            updated_at: string | null;
+                            approved_at: string | null;
+                            revisions_count: number;
+                            reports_count: number;
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ids: number[];
+                    /** @enum {string} */
+                    action: "approve" | "reject" | "unpublish" | "delete";
+                    reason?: string | null;
+                    expected_versions?: {
+                        id?: number;
+                        /** Format: date-time */
+                        updated_at?: string;
+                    }[] | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            affected: number;
+                            action: string;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تنفيذ الإجراء الجماعي بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.reports.index": {
+        parameters: {
+            query?: {
+                status?: "all" | "pending" | "fixed" | "rejected" | null;
+                type?: "all" | "content_issue" | "feedback" | null;
+                per_page?: number | null;
+                page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            reporter_name: string;
+                            reportable_type: string;
+                            reportable_id: number;
+                            target_name: string | null;
+                            target_url: string | null;
+                            type: string;
+                            message: string;
+                            status: string;
+                            admin_note: string | null;
+                            admin_reply: string | null;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.reports.bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ids: number[];
+                    /** @enum {string} */
+                    action: "mark_fixed" | "mark_rejected" | "delete";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            affected: number;
+                            action: string;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تنفيذ الإجراء الجماعي على البلاغات بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.reports.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The report ID */
+                report: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "pending" | "fixed" | "rejected";
+                    admin_note?: string | null;
+                    admin_reply?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            reporter_name: string;
+                            reportable_type: string;
+                            reportable_id: number;
+                            target_name: string | null;
+                            target_url: string | null;
+                            type: string;
+                            message: string;
+                            status: string;
+                            admin_note: string | null;
+                            admin_reply: string | null;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث حالة البلاغ بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.reports.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The report ID */
+                report: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف البلاغ بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.lists.index": {
+        parameters: {
+            query?: {
+                status?: "all" | "draft" | "review" | "approved" | "rejected" | null;
+                q?: string | null;
+                per_page?: number | null;
+                page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string | null;
+                            description: string | null;
+                            cover_image_url: string | null;
+                            is_default: boolean;
+                            is_public: boolean;
+                            status: string;
+                            recipes_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.lists.bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ids: number[];
+                    /** @enum {string} */
+                    action: "approve" | "reject" | "delete";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            affected: number;
+                            action: string;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تنفيذ الإجراء الجماعي على القوائم بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.lists.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe list ID */
+                recipeList: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string | null;
+                            description: string | null;
+                            cover_image_url: string | null;
+                            is_default: boolean;
+                            is_public: boolean;
+                            status: string;
+                            recipes_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تمت الموافقة على القائمة ونشرها.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.lists.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe list ID */
+                recipeList: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string | null;
+                            description: string | null;
+                            cover_image_url: string | null;
+                            is_default: boolean;
+                            is_public: boolean;
+                            status: string;
+                            recipes_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم رفض القائمة.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.cities.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            slug: string;
+                            governorate_id: string | null;
+                            description: string | null;
+                            image_url: string | null;
+                            recipes_count: number;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.cities.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    slug?: string | null;
+                    governorate_id?: string | null;
+                    description?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            slug: string;
+                            governorate_id: string | null;
+                            description: string | null;
+                            image_url: string | null;
+                            recipes_count: number;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تمت إضافة المدينة بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.cities.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The city ID */
+                city: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    slug?: string | null;
+                    governorate_id?: string | null;
+                    description?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            slug: string;
+                            governorate_id: string | null;
+                            description: string | null;
+                            image_url: string | null;
+                            recipes_count: number;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث المدينة بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.cities.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The city ID */
+                city: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف المدينة بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.tags.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            slug: string;
+                            recipes_count: number;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.tags.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    slug?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            slug: string;
+                            recipes_count: number;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تمت إضافة الوسم بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.tags.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The tag ID */
+                tag: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    slug?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            slug: string;
+                            recipes_count: number;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث الوسم بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.tags.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The tag ID */
+                tag: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف الوسم بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.anonymous-authors.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            bio: string | null;
+                            recipes_count: number;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.anonymous-authors.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    bio?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            bio: string | null;
+                            recipes_count: number;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تمت إضافة المؤلف المجهول بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.meal-plan-presets.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            slug: string;
+                            description: string | null;
+                            start_date: string;
+                            end_date: string;
+                            days_count: number;
+                            type: string;
+                            is_active: boolean;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.meal-plan-presets.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    slug?: string | null;
+                    description?: string | null;
+                    /** Format: date-time */
+                    start_date: string;
+                    /** Format: date-time */
+                    end_date: string;
+                    /** @enum {string} */
+                    type: "ramadan" | "custom";
+                    is_active?: boolean | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            slug: string;
+                            description: string | null;
+                            start_date: string;
+                            end_date: string;
+                            days_count: number;
+                            type: string;
+                            is_active: boolean;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم إنشاء قالب خطة الوجبات بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.meal-plan-presets.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The preset ID */
+                preset: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    slug?: string | null;
+                    description?: string | null;
+                    /** Format: date-time */
+                    start_date?: string;
+                    /** Format: date-time */
+                    end_date?: string;
+                    /** @enum {string} */
+                    type?: "ramadan" | "custom";
+                    is_active?: boolean | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            slug: string;
+                            description: string | null;
+                            start_date: string;
+                            end_date: string;
+                            days_count: number;
+                            type: string;
+                            is_active: boolean;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث قالب خطة الوجبات بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.meal-plan-presets.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The preset ID */
+                preset: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف قالب خطة الوجبات بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.settings.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            default_city_id: number | null;
+                            gemini_model: string;
+                            randomizer_tag_ids: number[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.settings.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    default_city_id?: number | null;
+                    gemini_model?: string | null;
+                    randomizer_tag_ids?: number[] | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            default_city_id: number | null;
+                            gemini_model: string;
+                            randomizer_tag_ids: number[];
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث الإعدادات بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recipe: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            description: string | null;
+                            slug: string;
+                            url: string;
+                            image_url: string | null;
+                            image_thumb_url: string | null;
+                            time_needed: {
+                                label: string;
+                                value: string;
+                            }[];
+                            servings: string | null;
+                            difficulty: string;
+                            status: string;
+                            needs_reapproval: boolean;
+                            rejection_reason: string | null;
+                            is_anonymous: boolean;
+                            anonymous_author_id: number | null;
+                            author_name: string;
+                            author_id: number | null;
+                            author_avatar_url: string | null;
+                            city: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                governorate_id: string | null;
+                            } | null;
+                            tags: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                            }[];
+                            ingredient_groups: {
+                                name: string | null;
+                                items: {
+                                    id: number;
+                                    name: string;
+                                    amount: string | null;
+                                    unit: string | null;
+                                    descriptor: string | null;
+                                    sort_order: number;
+                                }[];
+                            }[];
+                            step_groups: {
+                                name: string | null;
+                                items: string[];
+                            }[];
+                            created_at: string | null;
+                            updated_at: string | null;
+                            approved_at: string | null;
+                            revisions_count: number;
+                            reports_count: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe ID */
+                recipe: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف الوصفة نهائياً.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recipe: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    expected_updated_at?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            description: string | null;
+                            slug: string;
+                            url: string;
+                            image_url: string | null;
+                            image_thumb_url: string | null;
+                            time_needed: {
+                                label: string;
+                                value: string;
+                            }[];
+                            servings: string | null;
+                            difficulty: string;
+                            status: string;
+                            needs_reapproval: boolean;
+                            rejection_reason: string | null;
+                            is_anonymous: boolean;
+                            anonymous_author_id: number | null;
+                            author_name: string;
+                            author_id: number | null;
+                            author_avatar_url: string | null;
+                            city: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                governorate_id: string | null;
+                            } | null;
+                            tags: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                            }[];
+                            ingredient_groups: {
+                                name: string | null;
+                                items: {
+                                    id: number;
+                                    name: string;
+                                    amount: string | null;
+                                    unit: string | null;
+                                    descriptor: string | null;
+                                    sort_order: number;
+                                }[];
+                            }[];
+                            step_groups: {
+                                name: string | null;
+                                items: string[];
+                            }[];
+                            created_at: string | null;
+                            updated_at: string | null;
+                            approved_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تمت الموافقة على الوصفة ونشرها.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recipe: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            description: string | null;
+                            slug: string;
+                            url: string;
+                            image_url: string | null;
+                            image_thumb_url: string | null;
+                            time_needed: {
+                                label: string;
+                                value: string;
+                            }[];
+                            servings: string | null;
+                            difficulty: string;
+                            status: string;
+                            needs_reapproval: boolean;
+                            rejection_reason: string | null;
+                            is_anonymous: boolean;
+                            anonymous_author_id: number | null;
+                            author_name: string;
+                            author_id: number | null;
+                            author_avatar_url: string | null;
+                            city: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                governorate_id: string | null;
+                            } | null;
+                            tags: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                            }[];
+                            ingredient_groups: {
+                                name: string | null;
+                                items: {
+                                    id: number;
+                                    name: string;
+                                    amount: string | null;
+                                    unit: string | null;
+                                    descriptor: string | null;
+                                    sort_order: number;
+                                }[];
+                            }[];
+                            step_groups: {
+                                name: string | null;
+                                items: string[];
+                            }[];
+                            created_at: string | null;
+                            updated_at: string | null;
+                            approved_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم رفض الوصفة.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recipe: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            description: string | null;
+                            slug: string;
+                            url: string;
+                            image_url: string | null;
+                            image_thumb_url: string | null;
+                            time_needed: {
+                                label: string;
+                                value: string;
+                            }[];
+                            servings: string | null;
+                            difficulty: string;
+                            status: string;
+                            needs_reapproval: boolean;
+                            rejection_reason: string | null;
+                            is_anonymous: boolean;
+                            anonymous_author_id: number | null;
+                            author_name: string;
+                            author_id: number | null;
+                            author_avatar_url: string | null;
+                            city: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                governorate_id: string | null;
+                            } | null;
+                            tags: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                            }[];
+                            ingredient_groups: {
+                                name: string | null;
+                                items: {
+                                    id: number;
+                                    name: string;
+                                    amount: string | null;
+                                    unit: string | null;
+                                    descriptor: string | null;
+                                    sort_order: number;
+                                }[];
+                            }[];
+                            step_groups: {
+                                name: string | null;
+                                items: string[];
+                            }[];
+                            created_at: string | null;
+                            updated_at: string | null;
+                            approved_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم إلغاء نشر الوصفة.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.bulk-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    recipes: {
+                        name: string;
+                        description?: string | null;
+                        author?: string | null;
+                        image_link?: string | null;
+                        time_needed?: string | null;
+                        servings?: string | null;
+                        city?: string | null;
+                        difficulty?: string | null;
+                        ingredients?: string[] | null;
+                        steps?: string[] | null;
+                        tags?: string[] | null;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            total: number;
+                            success: number;
+                            failed: number;
+                            errors: {
+                                index: number;
+                                name: string;
+                                error: string;
+                            }[];
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تمت عملية الاستيراد الجماعي.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.ai.models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            configured: boolean;
+                            active_model: string;
+                            models: {
+                                value: string;
+                                label: string;
+                            }[];
+                            budget: {
+                                minute_used: number;
+                                minute_limit: number;
+                                day_used: number;
+                                day_limit: number;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.ai.process": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    ingredients?: string | null;
+                    steps?: string | null;
+                    /** @enum {string|null} */
+                    locale?: "ar" | "en" | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            ingredient_groups: {
+                                name: string | null;
+                                items: {
+                                    name: string;
+                                    amount: string | null;
+                                    unit: string | null;
+                                    descriptor: string | null;
+                                }[];
+                            }[];
+                            step_groups: {
+                                name: string | null;
+                                items: string[];
+                            }[];
+                            suggested_tags: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.recipes.ai.bulk-tag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ids: number[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            total: number;
+                            updated: number;
+                            errors: string[];
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تمت معالجة الوسوم بالذكاء الاصطناعي.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipes.index": {
+        parameters: {
+            query?: {
+                q?: string | null;
+                city?: string | null;
+                tag?: string | null;
+                difficulty?: "سهلة جداً" | "سهلة" | "متوسطة" | "صعبة" | "صعبة جداً" | null;
+                ingredient?: string | null;
+                sort?: "latest" | "oldest" | "name" | null;
+                page?: number | null;
+                per_page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            description: string | null;
+                            slug: string;
+                            url: string;
+                            image_url: string | null;
+                            image_thumb_url: string | null;
+                            time_needed: {
+                                label: string;
+                                value: string;
+                            }[];
+                            servings: string | null;
+                            difficulty: string;
+                            status: string;
+                            needs_reapproval: boolean;
+                            rejection_reason: string | null;
+                            is_anonymous: boolean;
+                            author_name: string;
+                            author_id: number | null;
+                            author_avatar_url: string | null;
+                            city: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                governorate_id: string | null;
+                            } | null;
+                            tags: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                            }[];
+                            created_at: string | null;
+                            updated_at: string | null;
+                            approved_at: string | null;
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipes.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    name: string;
+                    description?: string | null;
+                    servings?: string | null;
+                    /** @enum {string} */
+                    difficulty: "سهلة جداً" | "سهلة" | "متوسطة" | "صعبة" | "صعبة جداً";
+                    recipe_city_id?: number | null;
+                    is_anonymous?: boolean | null;
+                    anonymous_author_id?: number | null;
+                    time_needed?: string[] | null;
+                    steps: string[];
+                    ingredients?: string[] | null;
+                    tag_ids?: number[] | null;
+                    /**
+                     * Format: binary
+                     * @description Maximum file size: 8192 kilobytes.
+                     */
+                    image?: string | null;
+                    /** @enum {string|null} */
+                    status?: "draft" | "pending" | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            description: string | null;
+                            slug: string;
+                            url: string;
+                            image_url: string | null;
+                            image_thumb_url: string | null;
+                            time_needed: {
+                                label: string;
+                                value: string;
+                            }[];
+                            servings: string | null;
+                            difficulty: string;
+                            status: string;
+                            needs_reapproval: boolean;
+                            rejection_reason: string | null;
+                            is_anonymous: boolean;
+                            anonymous_author_id: number | null;
+                            author_name: string;
+                            author_id: number | null;
+                            author_avatar_url: string | null;
+                            city: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                governorate_id: string | null;
+                            } | null;
+                            tags: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                            }[];
+                            ingredient_groups: {
+                                name: string | null;
+                                items: {
+                                    id: number;
+                                    name: string;
+                                    amount: string | null;
+                                    unit: string | null;
+                                    descriptor: string | null;
+                                    sort_order: number;
+                                }[];
+                            }[];
+                            step_groups: {
+                                name: string | null;
+                                items: string[];
+                            }[];
+                            created_at: string | null;
+                            updated_at: string | null;
+                            approved_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم حفظ الوصفة بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
     "v1.recipes.today": {
         parameters: {
             query?: never;
@@ -26279,6 +31654,2092 @@ export interface operations {
                          * @enum {string}
                          */
                         code: "upstream_failed";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipes.cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            slug: string;
+                            governorate_id: string | null;
+                            description: string | null;
+                            image_url: string | null;
+                            recipes_count: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipes.tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            slug: string;
+                            recipes_count: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipes.ingredients": {
+        parameters: {
+            query?: {
+                q?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            normalized_name: string;
+                        }[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipes.random": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    city?: string | null;
+                    tag_ids?: number[] | null;
+                    /** @enum {string|null} */
+                    difficulty?: "سهلة جداً" | "سهلة" | "متوسطة" | "صعبة" | "صعبة جداً" | null;
+                    include_ingredients?: string[] | null;
+                    exclude_ingredients?: string[] | null;
+                    exclude_recipe_ids?: number[] | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            pool_count: number;
+                            recipe: {
+                                id: number;
+                                name: string;
+                                description: string | null;
+                                slug: string;
+                                url: string;
+                                image_url: string | null;
+                                image_thumb_url: string | null;
+                                time_needed: {
+                                    label: string;
+                                    value: string;
+                                }[];
+                                servings: string | null;
+                                difficulty: string;
+                                status: string;
+                                needs_reapproval: boolean;
+                                rejection_reason: string | null;
+                                is_anonymous: boolean;
+                                anonymous_author_id: number | null;
+                                author_name: string;
+                                author_id: number | null;
+                                author_avatar_url: string | null;
+                                city: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                    governorate_id: string | null;
+                                } | null;
+                                tags: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                }[];
+                                ingredient_groups: {
+                                    name: string | null;
+                                    items: {
+                                        id: number;
+                                        name: string;
+                                        amount: string | null;
+                                        unit: string | null;
+                                        descriptor: string | null;
+                                        sort_order: number;
+                                    }[];
+                                }[];
+                                step_groups: {
+                                    name: string | null;
+                                    items: string[];
+                                }[];
+                                created_at: string | null;
+                                updated_at: string | null;
+                                approved_at: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipes.author": {
+        parameters: {
+            query?: {
+                q?: string | null;
+                city?: string | null;
+                tag?: string | null;
+                difficulty?: "سهلة جداً" | "سهلة" | "متوسطة" | "صعبة" | "صعبة جداً" | null;
+                ingredient?: string | null;
+                sort?: "latest" | "oldest" | "name" | null;
+                page?: number | null;
+                per_page?: number | null;
+            };
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            description: string | null;
+                            slug: string;
+                            url: string;
+                            image_url: string | null;
+                            image_thumb_url: string | null;
+                            time_needed: {
+                                label: string;
+                                value: string;
+                            }[];
+                            servings: string | null;
+                            difficulty: string;
+                            status: string;
+                            needs_reapproval: boolean;
+                            rejection_reason: string | null;
+                            is_anonymous: boolean;
+                            author_name: string;
+                            author_id: number | null;
+                            author_avatar_url: string | null;
+                            city: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                governorate_id: string | null;
+                            } | null;
+                            tags: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                            }[];
+                            created_at: string | null;
+                            updated_at: string | null;
+                            approved_at: string | null;
+                        }[];
+                        meta?: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                            author: {
+                                id: number;
+                                name: string;
+                                avatar_url: string | null;
+                            } | string;
+                            approved_count: number;
+                        };
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipes.variations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            recipe: {
+                                id: number;
+                                name: string;
+                                description: string | null;
+                                slug: string;
+                                url: string;
+                                image_url: string | null;
+                                image_thumb_url: string | null;
+                                time_needed: {
+                                    label: string;
+                                    value: string;
+                                }[];
+                                servings: string | null;
+                                difficulty: string;
+                                status: string;
+                                needs_reapproval: boolean;
+                                rejection_reason: string | null;
+                                is_anonymous: boolean;
+                                author_name: string;
+                                author_id: number | null;
+                                author_avatar_url: string | null;
+                                city: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                    governorate_id: string | null;
+                                } | null;
+                                tags: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                }[];
+                                created_at: string | null;
+                                updated_at: string | null;
+                                approved_at: string | null;
+                            };
+                            same_name: {
+                                id: number;
+                                name: string;
+                                description: string | null;
+                                slug: string;
+                                url: string;
+                                image_url: string | null;
+                                image_thumb_url: string | null;
+                                time_needed: {
+                                    label: string;
+                                    value: string;
+                                }[];
+                                servings: string | null;
+                                difficulty: string;
+                                status: string;
+                                needs_reapproval: boolean;
+                                rejection_reason: string | null;
+                                is_anonymous: boolean;
+                                author_name: string;
+                                author_id: number | null;
+                                author_avatar_url: string | null;
+                                city: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                    governorate_id: string | null;
+                                } | null;
+                                tags: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                }[];
+                                created_at: string | null;
+                                updated_at: string | null;
+                                approved_at: string | null;
+                            }[];
+                            similar_ingredients: {
+                                id: number;
+                                name: string;
+                                description: string | null;
+                                slug: string;
+                                url: string;
+                                image_url: string | null;
+                                image_thumb_url: string | null;
+                                time_needed: {
+                                    label: string;
+                                    value: string;
+                                }[];
+                                servings: string | null;
+                                difficulty: string;
+                                status: string;
+                                needs_reapproval: boolean;
+                                rejection_reason: string | null;
+                                is_anonymous: boolean;
+                                author_name: string;
+                                author_id: number | null;
+                                author_avatar_url: string | null;
+                                city: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                    governorate_id: string | null;
+                                } | null;
+                                tags: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                }[];
+                                created_at: string | null;
+                                updated_at: string | null;
+                                approved_at: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipes.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            description: string | null;
+                            slug: string;
+                            url: string;
+                            image_url: string | null;
+                            image_thumb_url: string | null;
+                            time_needed: {
+                                label: string;
+                                value: string;
+                            }[];
+                            servings: string | null;
+                            difficulty: string;
+                            status: string;
+                            needs_reapproval: boolean;
+                            rejection_reason: string | null;
+                            is_anonymous: boolean;
+                            anonymous_author_id: number | null;
+                            author_name: string;
+                            author_id: number | null;
+                            author_avatar_url: string | null;
+                            city: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                governorate_id: string | null;
+                            } | null;
+                            tags: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                            }[];
+                            ingredient_groups: {
+                                name: string | null;
+                                items: {
+                                    id: number;
+                                    name: string;
+                                    amount: string | null;
+                                    unit: string | null;
+                                    descriptor: string | null;
+                                    sort_order: number;
+                                }[];
+                            }[];
+                            step_groups: {
+                                name: string | null;
+                                items: string[];
+                            }[];
+                            created_at: string | null;
+                            updated_at: string | null;
+                            approved_at: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.me.recipes.index": {
+        parameters: {
+            query?: {
+                q?: string | null;
+                city?: string | null;
+                tag?: string | null;
+                difficulty?: "سهلة جداً" | "سهلة" | "متوسطة" | "صعبة" | "صعبة جداً" | null;
+                ingredient?: string | null;
+                sort?: "latest" | "oldest" | "name" | null;
+                page?: number | null;
+                per_page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            description: string | null;
+                            slug: string;
+                            url: string;
+                            image_url: string | null;
+                            image_thumb_url: string | null;
+                            time_needed: {
+                                label: string;
+                                value: string;
+                            }[];
+                            servings: string | null;
+                            difficulty: string;
+                            status: string;
+                            needs_reapproval: boolean;
+                            rejection_reason: string | null;
+                            is_anonymous: boolean;
+                            author_name: string;
+                            author_id: number | null;
+                            author_avatar_url: string | null;
+                            city: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                governorate_id: string | null;
+                            } | null;
+                            tags: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                            }[];
+                            created_at: string | null;
+                            updated_at: string | null;
+                            approved_at: string | null;
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipes.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe ID */
+                recipe: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    name?: string;
+                    description?: string | null;
+                    servings?: string | null;
+                    /** @enum {string} */
+                    difficulty?: "سهلة جداً" | "سهلة" | "متوسطة" | "صعبة" | "صعبة جداً";
+                    recipe_city_id?: number | null;
+                    is_anonymous?: boolean | null;
+                    anonymous_author_id?: number | null;
+                    time_needed?: string[] | null;
+                    steps?: string[];
+                    ingredients?: string[] | null;
+                    tag_ids?: number[] | null;
+                    /**
+                     * Format: binary
+                     * @description Maximum file size: 8192 kilobytes.
+                     */
+                    image?: string | null;
+                    /** @enum {string|null} */
+                    status?: "draft" | "pending" | null;
+                    change_summary?: string | null;
+                    remove_image?: boolean | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            description: string | null;
+                            slug: string;
+                            url: string;
+                            image_url: string | null;
+                            image_thumb_url: string | null;
+                            time_needed: {
+                                label: string;
+                                value: string;
+                            }[];
+                            servings: string | null;
+                            difficulty: string;
+                            status: string;
+                            needs_reapproval: boolean;
+                            rejection_reason: string | null;
+                            is_anonymous: boolean;
+                            anonymous_author_id: number | null;
+                            author_name: string;
+                            author_id: number | null;
+                            author_avatar_url: string | null;
+                            city: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                governorate_id: string | null;
+                            } | null;
+                            tags: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                            }[];
+                            ingredient_groups: {
+                                name: string | null;
+                                items: {
+                                    id: number;
+                                    name: string;
+                                    amount: string | null;
+                                    unit: string | null;
+                                    descriptor: string | null;
+                                    sort_order: number;
+                                }[];
+                            }[];
+                            step_groups: {
+                                name: string | null;
+                                items: string[];
+                            }[];
+                            created_at: string | null;
+                            updated_at: string | null;
+                            approved_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث الوصفة بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipes.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe ID */
+                recipe: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف الوصفة بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipes.unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe ID */
+                recipe: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            description: string | null;
+                            slug: string;
+                            url: string;
+                            image_url: string | null;
+                            image_thumb_url: string | null;
+                            time_needed: {
+                                label: string;
+                                value: string;
+                            }[];
+                            servings: string | null;
+                            difficulty: string;
+                            status: string;
+                            needs_reapproval: boolean;
+                            rejection_reason: string | null;
+                            is_anonymous: boolean;
+                            anonymous_author_id: number | null;
+                            author_name: string;
+                            author_id: number | null;
+                            author_avatar_url: string | null;
+                            city: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                governorate_id: string | null;
+                            } | null;
+                            tags: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                            }[];
+                            ingredient_groups: {
+                                name: string | null;
+                                items: {
+                                    id: number;
+                                    name: string;
+                                    amount: string | null;
+                                    unit: string | null;
+                                    descriptor: string | null;
+                                    sort_order: number;
+                                }[];
+                            }[];
+                            step_groups: {
+                                name: string | null;
+                                items: string[];
+                            }[];
+                            created_at: string | null;
+                            updated_at: string | null;
+                            approved_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم إلغاء نشر الوصفة بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipes.revisions.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe ID */
+                recipe: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            recipe_id: number;
+                            user_id: number | null;
+                            editor_name: string;
+                            change_summary: string | null;
+                            content: {
+                                name: string | null;
+                                description: string | null;
+                                servings: string | null;
+                                difficulty: string | null;
+                                step_groups: {
+                                    name: string | null;
+                                    items: string[];
+                                }[];
+                                time_needed: {
+                                    label: string;
+                                    value: string;
+                                }[];
+                            };
+                            created_at: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipes.revisions.clear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe ID */
+                recipe: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            deleted: number;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم مسح سجل التعديلات بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipe-lists.index": {
+        parameters: {
+            query?: {
+                q?: string | null;
+                per_page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string | null;
+                            description: string | null;
+                            cover_image_url: string | null;
+                            is_default: boolean;
+                            is_public: boolean;
+                            status: string;
+                            recipes_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipe-lists.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    description?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string | null;
+                            description: string | null;
+                            cover_image_url: string | null;
+                            is_default: boolean;
+                            is_public: boolean;
+                            status: string;
+                            recipes_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم إنشاء قائمة الوصفات بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipe-lists.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string | null;
+                            description: string | null;
+                            cover_image_url: string | null;
+                            is_default: boolean;
+                            is_public: boolean;
+                            status: string;
+                            recipes_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        included?: {
+                            recipes: {
+                                id: number;
+                                name: string;
+                                description: string | null;
+                                slug: string;
+                                url: string;
+                                image_url: string | null;
+                                image_thumb_url: string | null;
+                                time_needed: {
+                                    label: string;
+                                    value: string;
+                                }[];
+                                servings: string | null;
+                                difficulty: string;
+                                status: string;
+                                needs_reapproval: boolean;
+                                rejection_reason: string | null;
+                                is_anonymous: boolean;
+                                author_name: string;
+                                author_id: number | null;
+                                author_avatar_url: string | null;
+                                city: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                    governorate_id: string | null;
+                                } | null;
+                                tags: {
+                                    id: number;
+                                    name: string;
+                                    slug: string;
+                                }[];
+                                created_at: string | null;
+                                updated_at: string | null;
+                                approved_at: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.me.recipe-lists.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string | null;
+                            description: string | null;
+                            cover_image_url: string | null;
+                            is_default: boolean;
+                            is_public: boolean;
+                            status: string;
+                            recipes_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                            recipe_ids: number[];
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipe-lists.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe list ID */
+                recipeList: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    description?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string | null;
+                            description: string | null;
+                            cover_image_url: string | null;
+                            is_default: boolean;
+                            is_public: boolean;
+                            status: string;
+                            recipes_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث قائمة الوصفات بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipe-lists.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe list ID */
+                recipeList: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف قائمة الوصفات بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipe-lists.toggle-recipe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe list ID */
+                recipeList: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    recipe_id: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            attached: boolean;
+                            list: {
+                                id: number;
+                                user_id: number;
+                                author_name: string;
+                                name: string;
+                                slug: string | null;
+                                description: string | null;
+                                cover_image_url: string | null;
+                                is_default: boolean;
+                                is_public: boolean;
+                                status: string;
+                                recipes_count: number;
+                                created_at: string | null;
+                                updated_at: string | null;
+                            };
+                        };
+                        meta?: {
+                            /** @enum {string} */
+                            message: "تمت إضافة الوصفة إلى القائمة." | "تمت إزالة الوصفة من القائمة.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipe-lists.publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe list ID */
+                recipeList: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string | null;
+                            description: string | null;
+                            cover_image_url: string | null;
+                            is_default: boolean;
+                            is_public: boolean;
+                            status: string;
+                            recipes_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم إرسال القائمة للمراجعة قبل النشر.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipe-lists.unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe list ID */
+                recipeList: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            author_name: string;
+                            name: string;
+                            slug: string | null;
+                            description: string | null;
+                            cover_image_url: string | null;
+                            is_default: boolean;
+                            is_public: boolean;
+                            status: string;
+                            recipes_count: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم إلغاء نشر القائمة بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.me.recipe-reports.index": {
+        parameters: {
+            query?: {
+                q?: string | null;
+                city?: string | null;
+                tag?: string | null;
+                difficulty?: "سهلة جداً" | "سهلة" | "متوسطة" | "صعبة" | "صعبة جداً" | null;
+                ingredient?: string | null;
+                sort?: "latest" | "oldest" | "name" | null;
+                page?: number | null;
+                per_page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            reporter_name: string;
+                            reportable_type: string;
+                            reportable_id: number;
+                            target_name: string | null;
+                            target_url: string | null;
+                            type: string;
+                            message: string;
+                            status: string;
+                            admin_note: string | null;
+                            admin_reply: string | null;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.recipe-reports.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    reportable_type: "recipe" | "recipe_list";
+                    reportable_id: number;
+                    /** @enum {string} */
+                    type: "content_issue" | "feedback";
+                    message: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            user_id: number;
+                            reporter_name: string;
+                            reportable_type: string;
+                            reportable_id: number;
+                            target_name: string | null;
+                            target_url: string | null;
+                            type: string;
+                            message: string;
+                            status: string;
+                            admin_note: string | null;
+                            admin_reply: string | null;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم إرسال البلاغ بنجاح، شكراً لمساهمتك.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };

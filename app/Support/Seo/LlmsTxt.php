@@ -23,7 +23,10 @@ class LlmsTxt
             '/promises', '/govtcvs', '/ministries', '/syofficial', '/phonebook', '/govapps', '/sites',
             '/house', '/justice', '/crossings', '/atlas', '/governorates', '/wild', '/abroad',
         ],
-        'خدمات يومية' => ['/transit', '/mishwar', '/currency', '/roznama', '/muslim/prayer', '/muslim/ramadan'],
+        'خدمات يومية' => [
+            '/recipes', '/transit', '/mishwar', '/currency', '/roznama', '/muslim/prayer', '/muslim/ramadan',
+            '/aman', '/aman/reels', '/aman/simulator', '/aman/fakenews', '/aman/checklist',
+        ],
         'رأي ومشاركة' => [
             '/tierlist', '/tierlist/leaderboard', '/polls', '/compass',
             '/compass/stats', '/priorities',
@@ -66,8 +69,11 @@ class LlmsTxt
                 .'وللأماكن السياحية في كل محافظة صفحة دليل على '.$base.'/mishwar/{governorate}، '
                 .'ولمواقيت الصلاة لكل محافظة على '.$base.'/muslim/prayer/{city}، '
                 .'ولإمساكية رمضان لكل محافظة على '.$base.'/muslim/ramadan/{city}، '
-                .'ولكل مدينة في ترانزيت صفحة على '.$base.'/transit/city/{id}. '
-                .'القائمة الكاملة بالصفحات في [sitemap.xml]('.$base.'/sitemap.xml).',
+                .'ولكل مدينة في ترانزيت صفحة على '.$base.'/transit/city/{id}، '
+                .'ولكل وصفة في دليل وصفاتنا للمطبخ السوري صفحة على '.$base.'/recipes/{slug} ونسخة Markdown على '.$base.'/recipes/{slug}.md، '
+                .'ولكل مدينة في وصفاتنا صفحة على '.$base.'/recipes/cities/{slug}. '
+                .'القائمة الكاملة بالصفحات في [sitemap.xml]('.$base.'/sitemap.xml)، '
+                .'والدليل الكامل للوصفات السورية بصيغة Markdown في [recipes/llms-full.txt]('.$base.'/recipes/llms-full.txt).',
         ];
 
         foreach (self::SECTIONS as $heading => $paths) {

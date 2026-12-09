@@ -23,24 +23,27 @@ function syidJsonLdGraph(string $html): array
 test('syid hub, logo, and flag pages return 200 with expected Inertia components and titles', function () {
     $this->get('/syid')
         ->assertOk()
-        ->assertSee('<title inertia>الهوية البصرية السورية | Syrian Zone</title>', false)
+        ->assertSee('<title inertia>الهوية البصرية السورية: الألوان والخطوط والشعار والعلم | Syrian Zone</title>', false)
         ->assertInertia(fn ($page) => $page
             ->component('SyId/Index')
             ->has('syid.palettes')
             ->has('syid.logo')
             ->has('syid.flag')
+            ->has('syid.meayar.platforms', 4)
+            ->has('syid.meayar.volunteers', 7)
             ->has('syid.faq', 3));
 
     $this->get('/syid/logo')
         ->assertOk()
-        ->assertSee('<title inertia>شعار الجمهورية العربية السورية الجديد — تحميل SVG وPNG وPDF بدقة 4K | Syrian Zone</title>', false)
+        ->assertSee('<title inertia>شعار سوريا الجديد: تحميل SVG وPNG وPDF بدقة 4K | Syrian Zone</title>', false)
         ->assertInertia(fn ($page) => $page
             ->component('SyId/Logo')
-            ->has('syid.logo.variants', 3));
+            ->has('syid.logo.variants', 3)
+            ->has('syid.logo.faq', 3));
 
     $this->get('/syid/flag')
         ->assertOk()
-        ->assertSee('<title inertia>علم سوريا الجديد — الصور، النسب، الألوان، والتحميل | Syrian Zone</title>', false)
+        ->assertSee('<title inertia>علم سوريا الجديد: الصور والألوان والنسب والتحميل | Syrian Zone</title>', false)
         ->assertInertia(fn ($page) => $page
             ->component('SyId/Flag')
             ->has('syid.flag.downloads', 5));
@@ -134,6 +137,10 @@ test('/syid/logo emits valid ImageObject and BreadcrumbList JSON-LD without inve
         ->and($image['height'])->toBe(3840)
         ->and($image)->not->toHaveKey('license')
         ->and($image)->not->toHaveKey('copyrightNotice');
+
+    $faq = collect($graph)->firstWhere('@type', 'FAQPage');
+    expect($faq)->not->toBeNull()
+        ->and($faq['mainEntity'])->toHaveCount(3);
 
     $breadcrumb = collect($graph)->firstWhere('@type', 'BreadcrumbList');
     expect($breadcrumb)->not->toBeNull()

@@ -258,7 +258,13 @@ export default function Home() {
                         {body}
                     </a>
                 ) : (
-                    <Link href={link.href} onClick={handleTileClick} className={tileClass}>
+                    <Link
+                        href={link.href}
+                        prefetch={!link.href.startsWith('/muslim/qibla')}
+                        cacheFor="30s"
+                        onClick={handleTileClick}
+                        className={tileClass}
+                    >
                         {body}
                     </Link>
                 )}
@@ -311,6 +317,8 @@ export default function Home() {
                                 <div className="flex h-9 shrink-0 items-center gap-2 rounded-lg border border-border/60 bg-muted/25 px-2.5 text-xs text-muted-foreground">
                                     <Link
                                         href="/roznama"
+                                        prefetch
+                                        cacheFor="30s"
                                         className="whitespace-nowrap font-medium text-foreground transition-colors hover:text-primary"
                                     >
                                         {todayHijri}
@@ -336,6 +344,8 @@ export default function Home() {
                                             <span aria-hidden="true" className="text-border">·</span>
                                             <Link
                                                 href="/muslim/prayer"
+                                                prefetch
+                                                cacheFor="30s"
                                                 className="inline-flex items-center gap-1 whitespace-nowrap transition-colors hover:text-primary"
                                             >
                                                 <span className="font-semibold text-foreground">{prayerMini.label}</span>
@@ -449,6 +459,8 @@ export default function Home() {
                                 {prayerMini ? (
                                     <Link
                                         href="/muslim/prayer"
+                                        prefetch
+                                        cacheFor="30s"
                                         className="inline-flex items-center gap-1 whitespace-nowrap transition-colors hover:text-primary"
                                     >
                                         <span className="font-semibold text-foreground">{prayerMini.label}</span>
@@ -457,6 +469,8 @@ export default function Home() {
                                 ) : !weatherMini && todayHijri ? (
                                     <Link
                                         href="/roznama"
+                                        prefetch
+                                        cacheFor="30s"
                                         className="whitespace-nowrap font-medium text-foreground"
                                     >
                                         {todayHijri}

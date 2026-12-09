@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AboutController;
+use App\Http\Controllers\AmanController;
 use App\Http\Controllers\Api\PopulationAtlasController;
 use App\Http\Controllers\ApiTokenAdminController;
 use App\Http\Controllers\AssetUploadController;
@@ -36,6 +37,8 @@ use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\PollController;
 use App\Http\Controllers\PromiseController;
 use App\Http\Controllers\PromisesAdminController;
+use App\Http\Controllers\Recipes\RecipeAdminPageController;
+use App\Http\Controllers\Recipes\RecipePageController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SiteNavigationAdminController;
 use App\Http\Controllers\SitePopupAdminController;
@@ -74,6 +77,16 @@ Route::get('/sitemap-images.xml', [SitemapController::class, 'images'])
 Route::get('/llms.txt', [LlmsTxtController::class, 'show'])
     ->withoutMiddleware('web');
 
+// Recipes Markdown exports for language-model tools (outside the web group so
+// CDN caching is not suppressed by a session cookie). Static path before {slug}.md.
+Route::get('/recipes/llms-full.txt', [RecipePageController::class, 'llmsFull'])
+    ->withoutMiddleware('web')
+    ->name('recipes.llms-full');
+Route::get('/recipes/{slug}.md', [RecipePageController::class, 'markdown'])
+    ->where('slug', '[^/]+')
+    ->withoutMiddleware('web')
+    ->name('recipes.markdown');
+
 // IndexNow ownership verification key file. Answers only when {key} matches
 // the configured key; everything else 404s.
 Route::get('/{key}.txt', [IndexNowController::class, 'key'])
@@ -84,7 +97,7 @@ Route::get('/{key}.txt', [IndexNowController::class, 'key'])
 // out of the web group on purpose: a session cookie on the response would stop
 // Cloudflare from caching the image.
 Route::get('/og/r/{type}/{key}.{format}', [OgCardController::class, 'show'])
-    ->where(['type' => '[a-z]+', 'key' => '[A-Za-z0-9_\-]+', 'format' => 'png|jpg'])
+    ->where(['type' => '[a-z-]+', 'key' => '[A-Za-z0-9_\-]+', 'format' => 'png|jpg'])
     ->withoutMiddleware('web')
     ->middleware('throttle:300,1');
 
@@ -189,6 +202,12 @@ Route::get('/muslim/ramadan/{city}', function (string $city) {
 Route::get('/muslim/quran', function () {
     return Inertia::render('Muslim/Quran/Index');
 });
+Route::get('/muslim/qibla', function () {
+    return Inertia::render('Muslim/Qibla/Index');
+})->name('muslim.qibla');
+Route::get('/muslim/adhkar', function () {
+    return Inertia::render('Muslim/Adhkar/Index');
+})->name('muslim.adhkar');
 Route::get('/muslim/radio', function () {
     return Inertia::render('Muslim/Radio/Index');
 });
@@ -211,6 +230,9 @@ Route::get('/games/tarneeb', function () {
 });
 Route::get('/games/trix', function () {
     return Inertia::render('Games/Trix/Index');
+});
+Route::get('/games/jisr', function () {
+    return Inertia::render('Games/Jisr/Index');
 });
 Route::get('/phonebook', [PhonebookController::class, 'index']);
 Route::get('/shawarma', function () {
@@ -262,6 +284,12 @@ Route::get('/wild/{slug}', [\App\Http\Controllers\WildlifeController::class, 'sh
 Route::get('/governorates', [\App\Http\Controllers\GovernorateController::class, 'index']);
 Route::get('/governorates/{id}', [\App\Http\Controllers\GovernorateController::class, 'show'])->where('id', '[a-z0-9-]+');
 Route::get('/about', [AboutController::class, 'index']);
+Route::get('/changelog', function () {
+    return Inertia::render('Changelog');
+});
+Route::get('/telecom-map', function () {
+    return Inertia::render('TelecomMap/Index');
+});
 Route::get('/stats', function () {
     return Inertia::render('Stats');
 });
@@ -306,7 +334,14 @@ Route::redirect('/spotify', '/', 301);
 Route::get('/syriafy/{any}', fn () => redirect('/', 301))->where('any', '.*');
 Route::get('/spotify/{any}', fn () => redirect('/', 301))->where('any', '.*');
 
-Route::get('/games/fakenews', [FakeNewsTestController::class, 'index']);
+Route::redirect('/games/fakenews', '/aman/fakenews', 301);
+
+Route::get('/aman', [AmanController::class, 'index']);
+Route::get('/aman/reels', [AmanController::class, 'reels']);
+Route::get('/aman/simulator', [AmanController::class, 'simulator']);
+Route::get('/aman/fakenews', [FakeNewsTestController::class, 'index']);
+// Temporarily disabled: Route::get('/aman/first-aid', [AmanController::class, 'firstAid']);
+Route::get('/aman/checklist', [AmanController::class, 'checklist']);
 
 Route::get('/guesswho', [GuessWhoController::class, 'index']);
 Route::get('/guesswho/room/{roomCode}', [GuessWhoController::class, 'showRoom']);
@@ -373,6 +408,38 @@ Route::get('/places', fn () => redirect('/mishwar'.(request()->getQueryString() 
 // The board page is public: guests get a fully customizable board backed by
 // localStorage, and only the sync endpoints below require auth.
 Route::get('/board', [BoardController::class, 'renderIndex']);
+
+// Wasfatna (وصفاتنا): Syrian recipes hub, cities, randomizer, lists, and meal plans.
+// Static prefixes and sub-paths must register before /recipes/{slug}.
+Route::get('/recipes', [RecipePageController::class, 'index'])->name('recipes.index');
+Route::get('/recipes/cities', [RecipePageController::class, 'cities'])->name('recipes.cities.index');
+Route::get('/recipes/cities/{slug}', [RecipePageController::class, 'cityShow'])->name('recipes.cities.show');
+Route::get('/recipes/randomizer', [RecipePageController::class, 'randomizer'])->name('recipes.randomizer');
+Route::get('/recipes/about', [RecipePageController::class, 'about'])->name('recipes.about');
+Route::get('/recipes/lists', [RecipePageController::class, 'listsIndex'])->name('recipes.lists.index');
+Route::get('/recipes/lists/{id}', [RecipePageController::class, 'listShow'])
+    ->whereNumber('id')
+    ->name('recipes.lists.show');
+Route::get('/recipes/meal-plans', [RecipePageController::class, 'mealPlansBrowse'])->name('recipes.meal-plans.index');
+Route::get('/recipes/meal-plans/shared/{token}', [RecipePageController::class, 'mealPlanShared'])->name('recipes.meal-plans.shared');
+Route::get('/recipes/meal-plans/create', [RecipePageController::class, 'mealPlanCreate'])
+    ->middleware('auth')
+    ->name('recipes.meal-plans.create');
+Route::get('/recipes/meal-plans/{mealPlan}', [RecipePageController::class, 'mealPlanShow'])
+    ->middleware('auth')
+    ->whereNumber('mealPlan')
+    ->name('recipes.meal-plans.show');
+Route::get('/recipes/authors/{userId}', [RecipePageController::class, 'author'])
+    ->whereNumber('userId')
+    ->name('recipes.authors.show');
+Route::get('/recipes/create', [RecipePageController::class, 'create'])
+    ->middleware('auth')
+    ->name('recipes.create');
+Route::get('/recipes/{slug}/edit', [RecipePageController::class, 'edit'])
+    ->middleware('auth')
+    ->name('recipes.edit');
+Route::get('/recipes/{slug}/variations', [RecipePageController::class, 'variations'])->name('recipes.variations');
+Route::get('/recipes/{slug}', [RecipePageController::class, 'show'])->name('recipes.show');
 
 Route::get('/auth/google', [AuthController::class, 'redirectToProvider'])->name('login');
 Route::get('/auth/google/callback', [AuthController::class, 'handleProviderCallback']);
@@ -519,6 +586,14 @@ Route::middleware('auth:web,sanctum')->group(function () {
         Route::get('/admin/govtcvs/officials/{id}', [GovtCvAdminController::class, 'renderEditor'])
             ->whereUuid('id')
             ->middleware('govtcvs_admin:any');
+    });
+
+    // 10. Recipes Admin Panel (وصفاتنا): moderation, reports, lists, taxonomy,
+    // presets, AI assistant, and bulk JSON import.
+    Route::middleware('recipes_admin')->group(function () {
+        Route::get('/admin/recipes', [RecipeAdminPageController::class, 'index'])
+            ->middleware('recipes_admin:any')
+            ->name('admin.recipes.index');
     });
 });
 

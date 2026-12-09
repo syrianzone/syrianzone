@@ -17,6 +17,8 @@ export interface MapCanvasProps {
   /** Corner for the attribution + zoom controls; a feature's own floating
    *  controls belong in the opposite one. Defaults to bottom-left. */
   controls?: ControlsCorner;
+  /** Called once if MapLibre emits an error before the initial style loads. */
+  onInitialLoadError?: () => void;
   className?: string;
 }
 
@@ -29,6 +31,7 @@ export function MapCanvas({
   minZoom,
   maxZoom,
   controls,
+  onInitialLoadError,
   className,
 }: MapCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -39,6 +42,8 @@ export function MapCanvas({
   const { scheme, styleUrl } = useMapStyle();
   const schemeRef = useRef(scheme);
   schemeRef.current = scheme;
+  const onInitialLoadErrorRef = useRef(onInitialLoadError);
+  onInitialLoadErrorRef.current = onInitialLoadError;
 
   // Init-only values captured in a ref so they don't become effect deps:
   // center/zoom/bounds have no effect after mount (use map.flyTo /
@@ -68,8 +73,19 @@ export function MapCanvas({
     });
     styleRef.current = resolveBasemapStyle(schemeRef.current);
 
+    let loaded = false;
+    let initialErrorReported = false;
+
     mapInstance.on('load', () => {
+      loaded = true;
       setMap(mapInstance);
+    });
+
+    mapInstance.on('error', () => {
+      if (!loaded && !initialErrorReported) {
+        initialErrorReported = true;
+        onInitialLoadErrorRef.current?.();
+      }
     });
 
     // setStyle() drops every runtime source/layer; bump the version so layer

@@ -7,25 +7,24 @@ set -e
 
 echo "🚀 Running production startup tasks..."
 
+# In fast-release mode, app code is mounted over the runtime image with a
+# hard-linked vendor/ tree; refresh the optimized classmap for any new PHP classes.
+if [ "${RELEASE_FAST:-0}" = "1" ]; then
+  echo "🧩 Refreshing Composer autoloader for fast release..."
+  composer dump-autoload --working-dir=/var/www/html --no-dev --optimize --no-scripts
+fi
+
 # A failed migration must kill the boot (set -e): the container stays
 # unhealthy, compose up --wait fails, and deploy.sh keeps the previous
 # container serving instead of switching to a half-migrated one.
 echo "🔄 Running database migrations..."
 php /var/www/html/artisan migrate --force
 
-# First rows of the crossings table, once in the life of an installation
-# (a no-op on every later boot, and when the table already has rows). It
-# reads a bundled file and calls no service. A failure must not stop the
-# boot: the crossing pages would show an empty list until the next boot
-# retries it, which is far better than a release that never starts.
-echo "🛂 Seeding crossings if never seeded..."
-php /var/www/html/artisan datasets:seed-once crossings || echo "⚠️ Crossings first seed failed; it is retried on the next boot."
-
-echo "🌍 Seeding Syrians-abroad directory if never seeded..."
-php /var/www/html/artisan datasets:seed-once abroad || echo "⚠️ Abroad first seed failed; it is retried on the next boot."
-
-echo "🌐 Seeding Syrian sites directory if never seeded..."
-php /var/www/html/artisan datasets:seed-once sites || echo "⚠️ Syrian sites first seed failed; it is retried on the next boot."
+# First rows of bundled datasets, once in the life of an installation (a no-op
+# on every later boot, and when the tables already have rows). Combined into one
+# artisan invocation to avoid extra PHP CLI boots before the container serves.
+echo "📦 Seeding bundled datasets if never seeded..."
+php /var/www/html/artisan datasets:seed-once crossings abroad sites || echo "⚠️ Bundled datasets first seed failed; it is retried on the next boot."
 
 # Docker layers don't preserve symlinks.
 php /var/www/html/artisan storage:link || true
@@ -39,7 +38,4 @@ if [ "${APP_ENV}" = "staging" ]; then
 fi
 
 echo "⚡ Optimizing Laravel application..."
-php /var/www/html/artisan optimize:clear
-php /var/www/html/artisan config:cache
-php /var/www/html/artisan route:cache
-php /var/www/html/artisan view:cache
+php /var/www/html/artisan optimize

@@ -161,6 +161,11 @@ it('lists an oversized stored draft without its geometry, and the others whole',
         'geojson' => studioLine([[36.66, 34.73], [36.68, 34.735]], ['blob' => str_repeat('a', 3 * TransitRules::MAX_GEOJSON_BYTES)]),
     ]);
 
+    $queries = [];
+    DB::listen(function ($query) use (&$queries): void {
+        $queries[] = $query->sql;
+    });
+
     $rows = $this->actingAs(moduleStaff('transit'))
         ->getJson('/api/v1/admin/route-drafts')
         ->assertOk()
@@ -170,7 +175,9 @@ it('lists an oversized stored draft without its geometry, and the others whole',
         ->and($rows[0]['geojson'])->toBeNull()
         ->and(strlen($rows[0]['notes']))->toBe(2000)
         ->and($rows[0])->toHaveKeys(array_keys($rows[1]))
-        ->and($rows[1]['geojson']['features'][0]['geometry']['type'])->toBe('LineString');
+        ->and($rows[1]['geojson']['features'][0]['geometry']['type'])->toBe('LineString')
+        ->and(implode("\n", $queries))->toContain('CAST(geojson AS CHAR)')
+        ->not->toContain('AS TEXT');
 });
 
 // ---- A draft's life ---------------------------------------------------------

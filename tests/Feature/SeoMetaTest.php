@@ -109,7 +109,7 @@ test('head tags are printed once even when ssr succeeds but the page rendered no
         ->and(substr_count($html, 'property="og:image"'))->toBe(1)
         ->and(substr_count($html, 'rel="canonical"'))->toBe(1)
         ->and(substr_count($html, 'application/ld+json'))->toBe(1)
-        ->and($head['title'])->toBe('أرقام الطوارئ في سوريا (110 · 112 · 113) ودليل الهاتف والواتساب الخدمي | Syrian Zone')
+        ->and($head['title'])->toBe('أرقام الطوارئ في سوريا (110 · 112 · 113) ودليل الهاتف | Syrian Zone')
         ->and($head['meta']['og:image'])->toBe('https://syrian.zone'.StaticCards::url('phonebook'));
 });
 

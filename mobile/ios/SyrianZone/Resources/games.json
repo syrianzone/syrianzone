@@ -1,0 +1,48 @@
+[
+ {
+  "slug": "2048",
+  "title": "2048",
+  "icon": "game_2048"
+ },
+ {
+  "slug": "solitare",
+  "title": "سوليتير",
+  "icon": "solitaire"
+ },
+ {
+  "slug": "tarneeb",
+  "title": "طرنيب",
+  "icon": "tarneeb"
+ },
+ {
+  "slug": "trix",
+  "title": "تركس",
+  "icon": "trix"
+ },
+ {
+  "slug": "guesswho",
+  "title": "مَنْ هُوَ؟",
+  "href": "/guesswho",
+  "online": true,
+  "comingSoon": true,
+  "icon": "guesswho"
+ },
+ {
+  "slug": "president",
+  "title": "رئيس الجمهورية",
+  "href": "https://game.hadealahmad.com",
+  "external": true,
+  "icon": "president"
+ },
+ {
+  "slug": "fakenews",
+  "title": "هل تميّزها؟",
+  "href": "/aman/fakenews",
+  "icon": "fakenews"
+ },
+ {
+  "slug": "jisr",
+  "title": "جسر",
+  "icon": "jisr"
+ }
+]

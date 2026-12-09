@@ -54,17 +54,20 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 |---|---|
 | [modules/abroad.md](modules/abroad.md) | Syrians abroad (`/abroad`) — a directory of sources per host country: data model, sourcing rules, verification record |
 | [modules/agent-mcp.md](modules/agent-mcp.md) | Agent/MCP surfaces: authenticated `/mcp/admin` (tokens, permission ceiling, audit trail) and unauthenticated read-only `/mcp/public` |
+| [modules/aman.md](modules/aman.md) | Aman digital safety hub (`/aman`): reels, Syrian phone simulator, checklists, fake-news quiz, anonymous stats, dynamic OG previews |
 | [modules/board.md](modules/board.md) | "لوحتي" widget dashboard at `/board` — normative spec |
 | [modules/crossings.md](modules/crossings.md) | Border crossings and ports at `/crossings` — live status list and the static illustrated map |
 | [modules/directories.md](modules/directories.md) | SyOfficial, Phonebook, Gov Apps, and Hotels directories |
-| [modules/games.md](modules/games.md) | Games hub at `/games`: 2048, Solitaire, Tarneeb, Trix, and FakeNewsTest (`/games/fakenews`) |
+| [modules/games.md](modules/games.md) | Games hub at `/games`: 2048, Solitaire, Tarneeb, Trix (FakeNewsTest moved to `/aman/fakenews`) |
 | [modules/guess-who.md](modules/guess-who.md) | Multiplayer Guess Who game relayed over Laravel Reverb |
 | [modules/mishwar-places.md](modules/mishwar-places.md) | Hidden Places ("مشوار") at `/mishwar` — data model, image pipeline, API, moderation |
 | [modules/muslim-corner.md](modules/muslim-corner.md) | Muslim Corner: prayer times, Quran reader, followed-recitation radio, Ramadan imsakiya |
 | [modules/population-atlas.md](modules/population-atlas.md) | Population & climate atlas at `/atlas` (legacy `/population` redirects) |
 | [modules/promises.md](modules/promises.md) | Promises tracker (`عداد الوعود`) at `/promises` — data model, pages, admin, wiring |
+| [modules/recipes.md](modules/recipes.md) | Wasfatna recipes ("وصفاتنا") at `/recipes` — data model, API v1, moderation, AI/import, SEO, `food.syrian.zone` cutover |
 | [modules/settings-sync.md](modules/settings-sync.md) | Device ↔ account preference sync: conflict modal, location key families, single account writer |
 | [modules/tierlist-x-automation.md](modules/tierlist-x-automation.md) | Requirements and acceptance criteria for `@SyrianZone` tierlist announcements on X |
+| [modules/telecom-map.md](modules/telecom-map.md) | Syria telecom map — Inertia page at `/telecom-map`: service status, fiber backbone, cables, SilkLink, ITU data, Starlink |
 | [modules/transit.md](modules/transit.md) | Transit maps, community Transit Studio, and moderation workflow |
 | [modules/wildlife.md](modules/wildlife.md) | Syrian wildlife guide (`/wild`) — data model, sourcing rules, verification |
 

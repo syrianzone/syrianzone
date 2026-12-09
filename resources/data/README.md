@@ -44,7 +44,11 @@ The files are copied into the production image by `Dockerfile` (`COPY . .`), so
 | `capabilities.json` | Canonical list of capability ids mirrored from `PermissionCatalogue` for TypeScript consumers (parity enforced by `tests/Unit/CapabilityCatalogueParityTest.php`). | `Lib/capabilities.ts`, `tests/Unit/CapabilityCatalogueParityTest.php` |
 | `themes.json` | Theme & font registry: storage keys (`sz-theme`, `sz-font`), `system` defaults (`nili` / `nili-night`), font defaults (`ibm-plex`), and all 15 theme entries (6 Al-Madar, 6 standard, 2 heritage, + `system`) with labels, dark flags, and swatches. | `Lib/theme.ts`, `Lib/font.ts`, `resources/views/app.blade.php` (pre-paint script), `Lib/theme.test.ts` |
 | `currency.json` | Syrian pound denomination, banknote, and conversion reference facts for `/currency`. | `Domain/currency/facts.ts` |
-| `fake-news-claims.json` | Curated media-literacy claims, verdicts, sources, and explanations for `/games/fakenews` (`FakeNewsTest`). | `Domain/fakenewstest/claims.ts` |
+| `fake-news-claims.json` | Curated media-literacy claims, verdicts, sources, and explanations for `/aman/fakenews` (`FakeNewsTest`). | `Domain/fakenewstest/claims.ts` |
+| `aman-reels.json` | Curated 20 digital-safety bite-sized reel cards (`r01`–`r20`) across 6 Syrian tracks for `/aman/reels`. | `Domain/aman/content.ts` |
+| `aman-simulator.json` | 8 interactive Syrian smartphone safety scenarios (`sim01`–`sim08`, action & red-flag inspection modes) for `/aman/simulator`. | `Domain/aman/content.ts` |
+| `aman-first-aid.json` | 6 emergency digital-safety triage protocols with immediate steps, warnings, and verified Syrian reporting contacts for `/aman/first-aid`. | `Domain/aman/content.ts` |
+| `aman-checklist.json` | 4 practical 3-minute digital-safety checklists (post-sanctions cleanup, WhatsApp, wallets/cards, parents' phones) for `/aman/checklist`. | `Domain/aman/content.ts` |
 | `govtcvs.json` | Office-status vocabularies, labels, pill tones, and glyphs for the official CVs directory (`/govtcvs`). | `App\Services\GovtCvs\GovtCvVocabulary` (via `Facts::json('govtcvs')`), `Support/Seo/Preview/Resolvers/GovtOfficialPreview` |
 | `ramadan-images.json` | Metadata manifest (source URL, attribution, local file path) for curated Ramadan gallery images and their thumbnails under `public/images/ramadan/`. | `scripts/fetch-ramadan-images.py`, `Pages/Muslim/Ramadan/Index.tsx` |
 | `syid.json` | Visual identity kit metadata, asset definitions, and downloads for `/syid`. | `Domain/syid/facts.ts` |

@@ -54,7 +54,7 @@ struct FakeNewsResults: View {
             .buttonStyle(.borderedProminent)
             .labelStyle(.titleAndIcon)
             ShareLink(
-              item: URL(string: "https://syrian.zone/games/fakenews")!,
+              item: URL(string: "https://syrian.zone/aman/fakenews")!,
               message: Text("ميّزت \(store.score) من \(store.round.count) أخبار في «هل تميّزها؟»\(tier.map { ": \($0.title)" } ?? "")")
             ) {
               ResultButtonLabel(title: "شارك نتيجتك", systemImage: "square.and.arrow.up")

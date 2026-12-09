@@ -8,9 +8,18 @@ node_modules/
 vendor/
 frontend/
 
-# Mobile apps are built separately; the web image never reads them
+# Mobile apps and non-runtime directories are never read by the web image
 mobile/
+ios-app/
+android/
 _legacy/
+study/
+dbdump/
+syrianzonepp/
+docs/
+tests/
+deploy/
+.github/
 
 # Ignore local database backups and environment files
 *.sql

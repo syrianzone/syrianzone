@@ -27,6 +27,7 @@ final class PrioritiesSharePreview implements PreviewResolver
             description: 'شاهد ترتيبي لأولويات سوريا المستقبل، ثم رتّب أولوياتك وقارن بينهما.',
             canonicalPath: '/priorities',
             image: StaticCards::url('priorities-share'),
+            noindex: true,
             sharePath: '/priorities?state='.rawurlencode($state),
         );
     }

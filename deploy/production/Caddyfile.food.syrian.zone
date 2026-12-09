@@ -1,0 +1,70 @@
+# Single-hop 301 redirects for decommissioning food.syrian.zone into syrian.zone/recipes.
+# Generated public-author redirects live on the VPS at /opt/caddy/wasfatna-user-redirects.caddy
+# (produced at cutover by `php artisan recipes:export-redirects --output=/opt/caddy/wasfatna-user-redirects.caddy`).
+food.syrian.zone {
+	tls internal
+
+	import cloudflare_only
+	import dotfile_block
+
+	route {
+		import /opt/caddy/wasfatna-user-redirects.caddy
+
+		redir / https://syrian.zone/recipes 301
+
+		@recipes_root path /recipes
+		redir @recipes_root https://syrian.zone{uri} 301
+
+		@recipe_md path_regexp recipe_md ^/recipes/([^/]+)\.md$
+		redir @recipe_md https://syrian.zone/recipes/{re.recipe_md.1}.md 301
+
+		@recipe_variations path_regexp recipe_var ^/recipes/([^/]+)/variations$
+		redir @recipe_variations https://syrian.zone/recipes/{re.recipe_var.1}/variations 301
+
+		@recipe_show path_regexp recipe_show ^/recipes/([^/]+)$
+		redir @recipe_show https://syrian.zone/recipes/{re.recipe_show.1} 301
+
+		redir /cities https://syrian.zone/recipes/cities 301
+
+		@city_show path_regexp city_show ^/cities/([^/]+)$
+		redir @city_show https://syrian.zone/recipes/cities/{re.city_show.1} 301
+
+		redir /lists https://syrian.zone/recipes/lists 301
+
+		@list_show path_regexp list_show ^/lists/([^/]+)$
+		redir @list_show https://syrian.zone/recipes/lists/{re.list_show.1} 301
+
+		redir /meal-plans/browse https://syrian.zone/recipes/meal-plans 301
+
+		@meal_plan_shared path_regexp meal_plan_shared ^/meal-plans/shared/([^/]+)$
+		redir @meal_plan_shared https://syrian.zone/recipes/meal-plans/shared/{re.meal_plan_shared.1} 301
+
+		@search_with_query {
+			path /search
+			expression `{query} != ""`
+		}
+		redir @search_with_query https://syrian.zone/recipes?{query} 301
+		redir /search https://syrian.zone/recipes 301
+
+		redir /randomizer https://syrian.zone/recipes/randomizer 301
+		redir /about https://syrian.zone/recipes/about 301
+		redir /privacy https://syrian.zone/privacy 301
+		redir /terms https://syrian.zone/terms 301
+		redir /sitemap.xml https://syrian.zone/sitemap.xml 301
+		redir /llms.txt https://syrian.zone/llms.txt 301
+		redir /llms-full.txt https://syrian.zone/recipes/llms-full.txt 301
+
+		@storage_recipes path_regexp storage_recipes ^/storage/recipes/(.+)$
+		redir @storage_recipes https://pub-1d51b625c56e4fd085c58a79672e1b15.r2.dev/recipes/{re.storage_recipes.1} 301
+
+		redir /my/recipes* https://syrian.zone/dashboard?tab=contributions 301
+		redir /my/reports* https://syrian.zone/dashboard?tab=contributions 301
+		redir /my/lists* https://syrian.zone/dashboard?tab=saved 301
+		redir /my/meal-plans* https://syrian.zone/dashboard?tab=saved 301
+		redir /settings* https://syrian.zone/dashboard?tab=account 301
+		redir /login https://syrian.zone/auth/google 301
+
+		redir /users/* https://syrian.zone/recipes 301
+		redir /* https://syrian.zone/recipes 301
+	}
+}

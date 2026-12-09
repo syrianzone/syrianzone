@@ -239,6 +239,34 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                 </div>
 
                                 <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
+                                    <span className="font-bold text-foreground block mb-0.5">Shahlaa (@shahlaapro)</span>
+                                    <span className="text-muted-foreground">
+                                        أعدّت وبنت{' '}
+                                        <Link href="/telecom-map" className="hover:text-primary underline">خريطة اتصالات سوريا</Link>
+                                        {' '}ووثّقت بيانات التغطية والألياف الضوئية والكابلات البحرية ومصادرها (تابعها على{' '}
+                                        <a href="https://x.com/shahlaapro" target="_blank" rel="noreferrer" className="hover:text-primary underline">X</a>
+                                        {' و'}
+                                        <a href="https://shahlaa.pro" target="_blank" rel="noreferrer" className="hover:text-primary underline">موقعها الشخصي</a>
+                                        ).
+                                    </span>
+                                </div>
+
+                                <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
+                                    <span className="font-bold text-foreground block mb-0.5">صبحي عبد اللطيف (@Vortex955)</span>
+                                    <span className="text-muted-foreground">
+                                        ساهم في تطوير{' '}
+                                        <Link href="/muslim/qibla" className="hover:text-primary underline">بوصلة القبلة</Link>
+                                        {' و'}
+                                        <Link href="/muslim/adhkar" className="hover:text-primary underline">أذكار الصباح والمساء</Link>
+                                        {' '}في الركن الإسلامي، و
+                                        <Link href="/games/jisr" className="hover:text-primary underline">لعبة «جسر» الجغرافية</Link>
+                                        {' '}(تابعه على{' '}
+                                        <a href="https://x.com/Vortex955" target="_blank" rel="noreferrer" className="hover:text-primary underline">X</a>
+                                        ).
+                                    </span>
+                                </div>
+
+                                <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
                                     <span className="font-bold text-foreground block mb-0.5">
                                         <a href="https://www.verify-sy.com/ar" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">منصة تأكد (Verify-Sy)</a>
                                     </span>
@@ -404,6 +432,12 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                         المستودع على GitHub
                                     </a>
                                 </Button>
+                                <Button variant="outline" asChild size="sm" className="gap-2">
+                                    <Link href="/changelog">
+                                        <Sparkles className="w-4 h-4" aria-hidden="true" />
+                                        سجلّ التحديثات
+                                    </Link>
+                                </Button>
                             </div>
                         </CardContent>
                     </Card>
@@ -420,7 +454,9 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                             <p>أيقونات واجهة المستخدم مأخوذة من Lucide عبر lucide-react بموجب رخصة ISC.</p>
                             <p>صور شخصيات «بوصلة سوريا» مصدرها Wikimedia Commons وWikipedia، أغلبها في الملكية العامة، وبعضها بموجب رخص CC BY وCC BY-SA. القائمة الكاملة بالمصادر والرخص محفوظة في ملف credits.json ضمن مجلد الصور.</p>
                             <p>بيانات الخرائط التفاعلية في «ترانزيت» و«مشوار» مستندة إلى OpenStreetMap وMapLibre GL JS بموجب رخصة ODbL / Open Data Commons.</p>
+                            <p>خريطة لعبة «جسر» مبنية على بيانات Natural Earth (في الملك العام، مع تعديلات لأغراض اللعبة) وتُعرض عبر MapLibre GL JS (رخصة BSD-3-Clause) وإضافة mapbox-gl-rtl-text وخطوط IBM Plex Sans Arabic (رخصة SIL OFL 1.1).</p>
                             <p>نص مصحف المدينة بخط حفص والرسم العثماني في الركن الإسلامي من مجمع الملك فهد لطباعة المصحف الشريف، وعلامة نهاية الآية من مشروع quranpedia/ayah-markers.</p>
+                            <p>بيانات أذكار الصباح والمساء من مشروع Seen-Arabic/Morning-And-Evening-Adhkar-DB (رخصة MIT) المستندة إلى «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني، وحسابات الانحراف المغناطيسي في بوصلة القبلة تعتمد على مكتبة geomagnetism (رخصة Apache-2.0) ونموذج NOAA WMM2025.</p>
                             <p>التلاوات الصوتية وتوقيتات الآيات والكلمات والحروف مقدَّمة عبر واجهة MP3Quran v4 (ملفات الصوت من cdn.mp3quran.net) مع EveryAyah مصدراً احتياطياً، ومواقيت الصلاة عبر AlAdhan API، وبيانات الطقس والمناخ من Open-Meteo وOpenWeatherMap وNASA POWER وWorld Bank Climate API، وتحديد الموقع التقريبي عبر ipwho.is.</p>
                         </CardContent>
                     </Card>
@@ -429,6 +465,8 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                 <div className="mt-12 text-center text-xs text-muted-foreground">
                     <Separator className="my-6" />
                     <div className="flex justify-center gap-6">
+                        <Link href="/changelog" className="hover:text-primary transition-colors">سجلّ التحديثات</Link>
+                        <span>•</span>
                         <Link href="/privacy" className="hover:text-primary transition-colors">سياسة الخصوصية</Link>
                         <span>•</span>
                         <Link href="/terms" className="hover:text-primary transition-colors">الشروط والأحكام</Link>

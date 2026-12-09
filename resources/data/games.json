@@ -30,6 +30,11 @@
   },
   {
     "slug": "fakenews",
-    "title": "هل تميّزها؟"
+    "title": "هل تميّزها؟",
+    "href": "/aman/fakenews"
+  },
+  {
+    "slug": "jisr",
+    "title": "جسر"
   }
 ]

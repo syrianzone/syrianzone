@@ -45,6 +45,7 @@ import { isActive } from '@/Lib/routes';
 import { trackEvent } from '@/Lib/analyticsConsent';
 import { normalizeArabic } from '@/Lib/arabic';
 import { useAppShell } from '@/Lib/appShell';
+import { RecipesIcon } from '@/Components/Icons/ProjectIcons';
 import { useQuranTarget } from '@/Domain/quran/targetAyah';
 import { SURAH_AYAH_COUNTS, SURAH_NAMES_AR } from '@/Domain/quran/quran';
 import { GAMES, gameEntryHref } from '@/Domain/games/games';
@@ -87,6 +88,14 @@ export interface RemoteSearchResults {
         institutionNameAr?: string | null;
         officeStatus?: string | null;
     }>;
+    recipes: Array<{
+        id: number;
+        slug: string;
+        name: string;
+        difficulty: string;
+        cityName?: string | null;
+        imageThumbUrl?: string | null;
+    }>;
 }
 
 export const EMPTY_REMOTE: RemoteSearchResults = {
@@ -96,6 +105,7 @@ export const EMPTY_REMOTE: RemoteSearchResults = {
     officials: [],
     govapps: [],
     govtcvs: [],
+    recipes: [],
 };
 
 export type FilterScope = 'all' | 'tools' | 'transit' | 'muslim' | 'games' | 'directory';
@@ -215,6 +225,7 @@ export function useGlobalSearchData(query: string, scope: FilterScope, enabled =
                         officials: Array.isArray(data.officials) ? data.officials : [],
                         govapps: Array.isArray(data.govapps) ? data.govapps : [],
                         govtcvs: Array.isArray(data.govtcvs) ? data.govtcvs : [],
+                        recipes: Array.isArray(data.recipes) ? data.recipes : [],
                     });
                 })
                 .catch(() => {
@@ -263,8 +274,16 @@ export function useGlobalSearchData(query: string, scope: FilterScope, enabled =
 
     const matchedMuslimTools = useMemo(() => {
         if (scope !== 'all' && scope !== 'muslim') return [];
+        const toolAliases: Record<string, string> = {
+            prayer: 'صلاة مواقيت أذان',
+            ramadan: 'رمضان إمساكية سحور إفطار',
+            qibla: 'قبلة بوصلة كعبة',
+            adhkar: 'أذكار صباح مساء تسبيح',
+            quran: 'قرآن مصحف سورة تلاوة',
+            radio: 'إذاعة اذاعة راديو تلاوة',
+        };
         return MUSLIM_TOOLS.filter((t) =>
-            matchesSearch(trimmedQuery, t.title, t.slug, 'صلاة قرآن اذاعة قبلة'),
+            matchesSearch(trimmedQuery, t.title, t.slug, toolAliases[t.slug] ?? ''),
         );
     }, [trimmedQuery, scope]);
 
@@ -305,6 +324,7 @@ export function useGlobalSearchData(query: string, scope: FilterScope, enabled =
     const showRemoteGovtCvs = (scope === 'all' || scope === 'directory') && remote.govtcvs.length > 0;
     const showRemoteOfficials = (scope === 'all' || scope === 'directory') && remote.officials.length > 0;
     const showRemoteGovApps = (scope === 'all' || scope === 'directory' || scope === 'tools') && remote.govapps.length > 0;
+    const showRemoteRecipes = (scope === 'all' || scope === 'tools') && remote.recipes.length > 0;
 
     const totalVisibleResults =
         matchedSiteLinks.length +
@@ -318,7 +338,8 @@ export function useGlobalSearchData(query: string, scope: FilterScope, enabled =
         (showRemotePhonebook ? remote.phonebook.length : 0) +
         (showRemoteGovtCvs ? remote.govtcvs.length : 0) +
         (showRemoteOfficials ? remote.officials.length : 0) +
-        (showRemoteGovApps ? remote.govapps.length : 0);
+        (showRemoteGovApps ? remote.govapps.length : 0) +
+        (showRemoteRecipes ? remote.recipes.length : 0);
 
     return {
         scope,
@@ -337,6 +358,7 @@ export function useGlobalSearchData(query: string, scope: FilterScope, enabled =
         showRemoteGovtCvs,
         showRemoteOfficials,
         showRemoteGovApps,
+        showRemoteRecipes,
         totalVisibleResults,
         cityNames,
     };
@@ -472,6 +494,7 @@ export function SearchResultsContent({
         showRemoteGovtCvs,
         showRemoteOfficials,
         showRemoteGovApps,
+        showRemoteRecipes,
         totalVisibleResults,
         cityNames,
     } = data;
@@ -991,6 +1014,51 @@ export function SearchResultsContent({
                             </Badge>
                         </ItemRow>
                     ))}
+                </GroupWrapper>
+            )}
+
+            {/* 12. Live Wasfatna Recipes */}
+            {showRemoteRecipes && (
+                <GroupWrapper heading="وصفاتنا">
+                    {remote.recipes.map((recipe) => {
+                        const subtitle = [recipe.cityName, recipe.difficulty].filter(Boolean).join(' · ');
+                        return (
+                            <ItemRow
+                                key={`recipe-${recipe.id}`}
+                                value={`recipe-${recipe.id}-${recipe.name}`}
+                                {...linkTo(`/recipes/${encodeURIComponent(recipe.slug)}`, 'recipe')}
+                                className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 cursor-pointer"
+                            >
+                                <div className="flex items-center gap-3 min-w-0">
+                                    {recipe.imageThumbUrl ? (
+                                        <img
+                                            src={recipe.imageThumbUrl}
+                                            alt=""
+                                            aria-hidden="true"
+                                            className="h-8 w-8 shrink-0 rounded-lg border border-border/60 object-cover"
+                                        />
+                                    ) : (
+                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted/50 text-primary">
+                                            <RecipesIcon className="h-4 w-4" />
+                                        </div>
+                                    )}
+                                    <div className="min-w-0">
+                                        <span className="font-semibold text-sm text-foreground block truncate">
+                                            {recipe.name}
+                                        </span>
+                                        {subtitle && (
+                                            <span className="text-xs text-muted-foreground block truncate">
+                                                {subtitle}
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+                                <Badge variant="outline" className="text-[10px] shrink-0">
+                                    وصفاتنا
+                                </Badge>
+                            </ItemRow>
+                        );
+                    })}
                 </GroupWrapper>
             )}
         </CmdkModeContext.Provider>

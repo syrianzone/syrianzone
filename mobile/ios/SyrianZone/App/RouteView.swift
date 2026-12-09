@@ -36,6 +36,7 @@ struct RouteView: View {
     case .houseMember(let store): HouseMemberView(store: store)
     case .transit(let store): TransitView(store: store)
     case .transitCity(let store): TransitCityView(store: store)
+    case .transitRoute(let store): TransitRouteView(store: store)
     case .tierList(let store): TierListView(store: store)
     case .tierLeaderboard(let store): LeaderboardView(store: store)
     case .compass(let store): CompassView(store: store)
@@ -44,6 +45,9 @@ struct RouteView: View {
     case .syOfficial(let store): SyOfficialView(store: store)
     case .officialAccount(let store): OfficialAccountView(store: store)
     case .roznama(let store): RoznamaView(store: store)
+    case .muslim(let store): MuslimView(store: store)
+    case .prayer(let store): PrayerView(store: store)
+    case .ramadan(let store): RamadanView(store: store)
     case .places(let store): PlacesView(store: store)
     case .place(let store): PlaceDetailView(store: store)
     case .mishwarMap(let store): MishwarMapView(store: store)
@@ -64,6 +68,13 @@ struct RouteView: View {
     case .priorities(let store): PrioritiesView(store: store)
     case .justice(let store): JusticeView(store: store)
     case .currency(let store): CurrencyView(store: store)
+    case .document(let store): DocumentView(store: store)
+    case .board(let store): BoardView(store: store)
+    case .syId(let store): SyIdView(store: store)
+    case .games(let store): GamesView(store: store)
+    case .game2048(let store): Game2048View(store: store)
+    case .solitaire(let store): SolitaireView(store: store)
+    case .quran(let store): QuranView(store: store)
     }
   }
 }

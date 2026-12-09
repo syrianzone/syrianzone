@@ -7,6 +7,7 @@ use App\Models\GovtOfficial;
 use App\Models\OfficialEntity;
 use App\Models\Place;
 use App\Models\Promise;
+use App\Models\Recipe;
 use App\Services\Governorates\GovernorateDataService;
 use App\Services\Ministries\MinistryDirectoryService;
 use App\Services\Places\PlaceIndexability;
@@ -69,6 +70,7 @@ class ImageSitemapBuilder
             $this->syidImages(),
             $this->placeImages(),
             $this->wildlifeImages(),
+            $this->recipeImages(),
         ];
     }
 
@@ -471,6 +473,37 @@ class ImageSitemapBuilder
             }
 
             $entries[] = new ImageSitemapUrl($place->publicPath(), $images);
+        }
+
+        return $entries;
+    }
+
+    /**
+     * Approved recipes that have a photograph (`/recipes/{slug}`).
+     *
+     * @return list<ImageSitemapUrl>
+     */
+    private function recipeImages(): array
+    {
+        $entries = [];
+        $base = rtrim((string) config('seo.base_url'), '/');
+
+        $recipes = Recipe::approved()
+            ->whereNotNull('image_path')
+            ->where('image_path', '!=', '')
+            ->orderBy('id')
+            ->get(['id', 'slug', 'image_path']);
+
+        foreach ($recipes as $recipe) {
+            $url = $this->normalizeImage($recipe->image_url, allowBareEntityFilename: false);
+            if ($url === null) {
+                continue;
+            }
+            if (str_starts_with($url, '/')) {
+                $url = $base.$url;
+            }
+
+            $entries[] = new ImageSitemapUrl($recipe->publicPath(), [$url]);
         }
 
         return $entries;

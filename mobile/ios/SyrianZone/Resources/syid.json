@@ -404,6 +404,29 @@
     "source_label_ar": "دليل NAITS (ص 34) وتغطية سانا (5 تموز 2025)",
     "source_url": "https://sana.sy/locals/2243648/"
    }
+  ],
+  "faq": [
+   {
+    "id": "logo-download-formats",
+    "question_ar": "كيف أحمّل شعار سوريا الجديد بصيغة SVG أو PNG 4K أو PDF؟",
+    "answer_ar": "تتوفر جميع نسخ شعار الجمهورية العربية السورية الجديد (الذهبية، السوداء الأحادية، والبيضاء الأحادية) للتحميل المباشر والمجاني من هذه الصفحة بصيغ SVG وPDF المتّجهة للطباعة والتصميم، وبصيغة PNG شفافة بدقتي 4K (3840 px) و1080p.",
+    "source_label_ar": "الموقع الرسمي للهوية البصرية (syrianidentity.sy)",
+    "source_url": "https://syrianidentity.sy"
+   },
+   {
+    "id": "logo-symbolism",
+    "question_ar": "ماذا ترمز عناصر شعار سوريا الجديد (العقاب الذهبي والنجوم والريش)؟",
+    "answer_ar": "يتكوّن شعار الجمهورية العربية السورية المعلن في 3 تموز 2025 من العقاب الذهبي السوري وتعتليه النجوم الثلاث في دلالة على أن الشعب يعلو السلطة، مع 14 ريشة في الجناحين تمثل المحافظات السورية الأربع عشرة و5 ريشات في الذيل تمثل المناطق الجغرافية الخمس.",
+    "source_label_ar": "سانا: حكاية الهوية البصرية الجديدة (3 تموز 2025)",
+    "source_url": "https://sana.sy/locals/2242953/"
+   },
+   {
+    "id": "logo-usage-rules",
+    "question_ar": "ما ضوابط استخدام شعار سوريا الجديد في التصاميم والمواقع؟",
+    "answer_ar": "بحسب دليل الهيئة الوطنية لخدمات تقانة المعلومات (NAITS)، يجب الحفاظ على نسب الشعار وألوانه الأصلية دون تحريف، ويُفضّل استخدام ملفات SVG أو PDF المتّجهة لضمان الوضوح، مع عرض الشعار في الجزء العلوي الأيمن في الواجهات العربية.",
+    "source_label_ar": "دليل الهيئة الوطنية لخدمات تقانة المعلومات (NAITS): ص 34",
+    "source_url": "https://naits.gov.sy/storage/media/laws/aldlyl-alastrshady-lttoyr-almoakaa-alhkomy/files/26c24b30-fbb5-48f4-b96b-fbe6de2836cb.pdf"
+   }
   ]
  },
  "flag": {
@@ -671,6 +694,141 @@
    }
   ]
  },
+ "meayar": {
+  "name_ar": "معيار",
+  "name_en": "Meayar",
+  "section_title_ar": "نظام التصميم للخدمات الرقمية (معيار)",
+  "tagline_ar": "نظام التصميم الموحّد للخدمات الرقمية السورية",
+  "description_ar": "مبادرة تطوعية مفتوحة المصدر مستلهمة من الهوية البصرية السورية، تترجم ألوان الهوية وخطوطها ورموزها إلى متغيّرات تصميم (Design Tokens) ومكوّنات واجهات جاهزة للويب وتطبيقات الجوال، بتصميم عربي أولاً (RTL) مع دعم الوضع الداكن ومعايير الوصول WCAG 2.1 AA.",
+  "license": "MIT",
+  "url": "https://meayar.sy",
+  "volunteers_url": "https://meayar.sy/volunteers",
+  "credit_note_ar": "مشروع «معيار» مبادرة مجتمعية تطوعية مستقلة عن المساحة السورية، نعرضها هنا للإفادة والتكامل مع عناصر الهوية البصرية السورية مع حفظ كامل حقوق القائمين عليها ومساهميها.",
+  "stats": [
+   {
+    "id": "components",
+    "value": "46",
+    "label_ar": "مكوّناً عربياً"
+   },
+   {
+    "id": "platforms",
+    "value": "3",
+    "label_ar": "منصات برمجية"
+   },
+   {
+    "id": "icons",
+    "value": "3200+",
+    "label_ar": "أيقونة ومعلماً"
+   },
+   {
+    "id": "accessibility",
+    "value": "WCAG AA",
+    "label_ar": "توافق الوصول"
+   }
+  ],
+  "doc_links": [
+   {
+    "id": "foundations",
+    "label_ar": "الأساسيات والتوكنز",
+    "url": "https://meayar.sy/foundations"
+   },
+   {
+    "id": "components",
+    "label_ar": "دليل المكوّنات (46)",
+    "url": "https://meayar.sy/components"
+   },
+   {
+    "id": "icons",
+    "label_ar": "مكتبة الأيقونات",
+    "url": "https://meayar.sy/icons"
+   }
+  ],
+  "platforms": [
+   {
+    "id": "react",
+    "title_ar": "React للويب",
+    "package_name": "@meayar/react · @meayar/tokens",
+    "description_ar": "مكوّنات ويب مبنية على React Aria مع متغيّرات CSS تطابق Dev Mode في فيجما.",
+    "cta_label_ar": "مكتبة React على GitHub",
+    "url": "https://github.com/3be1da/meayar-design-system"
+   },
+   {
+    "id": "flutter",
+    "title_ar": "Flutter متعدد المنصات",
+    "package_name": "meayar_flutter",
+    "description_ar": "ودجت جاهزة لـ Android وiOS والويب وسطح المكتب، مع تقويم هجري ودعم كامل للعربية.",
+    "cta_label_ar": "حزمة Flutter على pub.dev",
+    "url": "https://pub.dev/packages/meayar_flutter"
+   },
+   {
+    "id": "android",
+    "title_ar": "Android (Compose)",
+    "package_name": "MeayarAndroid · Kotlin",
+    "description_ar": "مكوّنات Jetpack Compose وMaterial 3 لتطبيقات أندرويد بنفس ألوان معيار وخطوطه والوضع الداكن.",
+    "cta_label_ar": "مكتبة Android على GitHub",
+    "url": "https://github.com/3llomi/MeayarAndroid"
+   },
+   {
+    "id": "figma",
+    "title_ar": "ملف Figma والتوكنز",
+    "package_name": "Foundations · W3C DTCG JSON",
+    "description_ar": "ملف فيجما الرسمي للمكوّنات والتوكنز والأنماط النصية بأسماء مطابقة تماماً للكود.",
+    "cta_label_ar": "افتح ملف فيجما الرسمي",
+    "url": "https://www.figma.com/design/F7CIxWt2vy7P7JhYybNRgl/Foundations---MIYAAR--Copy-"
+   }
+  ],
+  "volunteers": [
+   {
+    "id": "obeida-amin",
+    "name_ar": "عبيدة أمين",
+    "role_ar": "مؤسس معيار · مصمم تجربة المستخدم",
+    "url": "https://www.linkedin.com/in/obeidaamin/",
+    "is_founder": true
+   },
+   {
+    "id": "nazeeh-alhosary",
+    "name_ar": "نزيه الحصري",
+    "role_ar": "مهندس استشاري في البنية التحتية للبيانات",
+    "url": "https://www.linkedin.com/in/nazeeh-alhosary/",
+    "is_founder": false
+   },
+   {
+    "id": "fadi-amroush",
+    "name_ar": "د. فادي عمروش",
+    "role_ar": "مستشار الذكاء الاصطناعي والتحول الرقمي",
+    "url": "https://www.linkedin.com/in/fadiamroush/",
+    "is_founder": false
+   },
+   {
+    "id": "orwa-amin",
+    "name_ar": "عروة أمين",
+    "role_ar": "مدير إبداعي",
+    "url": "https://www.linkedin.com/in/orwa/",
+    "is_founder": false
+   },
+   {
+    "id": "abdulalim-rajoub",
+    "name_ar": "عبد العليم رجوب",
+    "role_ar": "مهندس برمجيات",
+    "url": "https://github.com/3llomi",
+    "is_founder": false
+   },
+   {
+    "id": "amina-allaham",
+    "name_ar": "أمينة اللحام كركي",
+    "role_ar": "مصممة تجربة المستخدم",
+    "url": "https://www.linkedin.com/in/amina-al-laham-karaki",
+    "is_founder": false
+   },
+   {
+    "id": "taimallah-kellizy",
+    "name_ar": "تيم الله كليزي",
+    "role_ar": "مطوّر برمجيات",
+    "url": "https://github.com/Taimkellizy",
+    "is_founder": false
+   }
+  ]
+ },
  "faq": [
   {
    "id": "syid-vs-civil-id",
@@ -692,6 +850,25 @@
    "answer_ar": "تعتمد الهوية البصرية السورية خط قمرة (Qomra) خطاً رسمياً للنصوص من تصميم iWantype مع رمز خصم syrianzone بنسبة 25%، وتوفر هذه الصفحة بديلاً مجانياً قريباً منه هو خط حيّاكم الله بأربعة أوزان وصيغ TTF وWOFF وWOFF2، إلى جانب أربع لوحات ألوان رسمية هي الأخضر الداكن (Forest) والذهبي والقمحي (Golden Wheat) والأحمر الداكن (Deep Umber) والرمادي والفحمي (Charcoal) بأكواد HEX وHSL وCMYK وOKLCH.",
    "source_label_ar": "المساحة السورية: دليل الهوية البصرية السورية",
    "source_url": "https://syrian.zone/syid"
+  }
+ ],
+ "media_base": "https://pub-1d51b625c56e4fd085c58a79672e1b15.r2.dev",
+ "fonts": [
+  {
+   "name_ar": "خفيف (Light)",
+   "file": "HayyakumAllah-Light"
+  },
+  {
+   "name_ar": "عادي (Regular)",
+   "file": "HayyakumAllah-Regular"
+  },
+  {
+   "name_ar": "متوسط (Medium)",
+   "file": "HayyakumAllah-Medium"
+  },
+  {
+   "name_ar": "عريض (Bold)",
+   "file": "HayyakumAllah-Bold"
   }
  ]
 }

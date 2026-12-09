@@ -26,7 +26,7 @@ class CompassPublicApiController extends Controller
     {
         $stats = $publicStats->current();
 
-        $personas = $this->roster->personaNames(includeDisabled: false);
+        $personas = $this->roster->personaNames();
 
         $payload = [
             'data' => [

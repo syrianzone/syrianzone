@@ -60,6 +60,7 @@ struct AppSection: Equatable, Identifiable, Sendable {
     "govtcvs": { .cvs(CVsFeature.State()) },
     "syofficial": { .syOfficial(SyOfficialFeature.State()) },
     "roznama": { .roznama(RoznamaFeature.State()) },
+    "muslim": { .muslim(PrayerFeature.State()) },
     "mishwar": { .places(PlacesFeature.State()) },
     "abroad": { .abroad(AbroadFeature.State()) },
     "sites": { .sites(SitesFeature.State()) },
@@ -68,7 +69,10 @@ struct AppSection: Equatable, Identifiable, Sendable {
     "fakenews": { .fakeNews(FakeNewsFeature.State()) },
     "priorities": { .priorities(PrioritiesFeature.State()) },
     "justice": { .justice(JusticeFeature.State()) },
-    "currency": { .currency(CurrencyFeature.State()) }
+    "currency": { .currency(CurrencyFeature.State()) },
+    "board": { .board(BoardFeature.State()) },
+    "syid": { .syId(SyIdFeature.State()) },
+    "games": { .games(GamesFeature.State()) }
   ]
 
   /// The fallback for sections the website has no icon for (or whose icon

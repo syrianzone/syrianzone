@@ -35,8 +35,10 @@ struct DismissibleNotice<Content: View>: View {
               .foregroundStyle(.secondary)
               .frame(width: 28, height: 28)
               .background(.thinMaterial, in: Circle())
+              // Inside the label, so the whole 44 point corner takes the tap.
+              .padding(8)
+              .contentShape(.rect)
           }
-          .padding(8)
           .accessibilityLabel("إخفاء التنبيه")
         }
         .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))

@@ -151,7 +151,7 @@ Shared: `resources/js/Providers/QueryProvider.tsx`.
 | `guides` | community | `GET /api/v1/guides` via `Domain/places/api` | | yes |
 | `places-nearby` | places | `GET /api/v1/places/nearby` (radius capped at 25km) | `geo` | no |
 | `transit-cities` | places | `GET /api/v1/transit/cities` | | no |
-| `recipe` | food | `GET /api/recipe-of-the-day` (food.syrian.zone) | | no |
+| `recipe` | food | `GET /api/v1/recipes/today` (local Wasfatna catalog `/recipes`) | | no |
 
 Notes on environment:
 - `weather` reads the app's `/api/weather` proxy, so it works from localhost; it needs the server's upstream (Open-Meteo) to answer, and degrades to its error tile when it does not.

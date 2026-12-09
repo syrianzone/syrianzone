@@ -14,7 +14,50 @@
     { "slug": "compass", "title": "بوصلة سوريا", "subtitle": "اكتشف موقعك السياسي على أحد عشر محوراً", "icon": "compass" },
     { "slug": "compass-stats", "title": "إحصاءات البوصلة", "subtitle": "نتائج مجمّعة ومجهولة الهوية لاختبار بوصلة سوريا", "icon": "compass" },
     { "slug": "alignment", "title": "مولّد البوصلة السياسية", "subtitle": "أنشئ بوصلتك وخصّص محاورها وألوانها ونقاطها", "icon": "compass" },
-    { "slug": "games-fakenews", "title": "هل تميّزها؟", "subtitle": "اختبر قدرتك على التمييز بين الأخبار الحقيقية والشائعات في سوريا", "icon": "fakenews" },
+    {
+      "slug": "aman",
+      "title": "أمان الرقمي",
+      "subtitle": "تدرّب عملياً على كشف حيل شام كاش وواتساب والبطاقات البنكية والشائعات في سوريا",
+      "icon": "aman",
+      "pills": [{ "label": "محاكي الهاتف" }, { "label": "20 ريل توعوي" }, { "label": "فحص في 3 دقائق" }],
+      "cta": "ابدأ التدريب مجاناً"
+    },
+    {
+      "slug": "aman-reels",
+      "title": "ريلز الأمان",
+      "subtitle": "بطاقات سريعة لكشف أشهر حيل الاحتيال الرقمي في سوريا مع القاعدة الذهبية لكل موقف",
+      "icon": "aman_reels",
+      "kicker": { "label": "أمان" },
+      "pills": [{ "label": "20 بطاقة تفاعلية" }, { "label": "6 مسارات" }],
+      "cta": "تصفّح البطاقات"
+    },
+    {
+      "slug": "aman-simulator",
+      "title": "يوم بلا احتيال",
+      "subtitle": "تدرّب داخل هاتف سوري تفاعلي والتقط علامات الخطر قبل أن تقع في الفخ",
+      "icon": "aman_simulator",
+      "kicker": { "label": "أمان" },
+      "pills": [{ "label": "8 مواقف واقعية" }, { "label": "محاكي هاتف سوري" }],
+      "cta": "ابدأ المحاكاة"
+    },
+    {
+      "slug": "aman-fakenews",
+      "title": "هل تميّزها؟",
+      "subtitle": "اسحب البطاقة للتمييز بين الخبر الحقيقي والشائعة والمراسيم المفبركة في سوريا",
+      "icon": "fakenews",
+      "kicker": { "label": "أمان" },
+      "pills": [{ "label": "12 بطاقة في الجولة" }, { "label": "موثّق عبر تأكّد" }],
+      "cta": "ابدأ الاختبار"
+    },
+    {
+      "slug": "aman-checklist",
+      "title": "فحص أمانك في 3 دقائق",
+      "subtitle": "خطوات عملية لتنظيف الهاتف وتحصين واتساب وشام كاش وحماية هاتف العائلة",
+      "icon": "aman_checklist",
+      "kicker": { "label": "أمان" },
+      "pills": [{ "label": "4 قوائم عملية" }, { "label": "21 خطوة سريعة" }],
+      "cta": "افحص أمانك الآن"
+    },
 
     { "slug": "mishwar", "title": "مشوار", "subtitle": "دليل وخريطة الأماكن والمطاعم والمقاهي في سوريا", "icon": "mishwar" },
     { "slug": "transit", "title": "ترانزيت سوريا", "subtitle": "خرائط وخطوط النقل العام في المدن السورية", "icon": "transit" },
@@ -36,6 +79,8 @@
 
     { "slug": "muslim", "title": "الركن الإسلامي", "subtitle": "مواقيت الصلاة، القرآن الكريم، وإذاعة القرآن", "icon": "muslim" },
     { "slug": "muslim-prayer", "title": "مواقيت الصلاة", "subtitle": "بحسب مدينتك، مع عدّاد للصلاة القادمة", "icon": "muslim" },
+    { "slug": "muslim-qibla", "title": "بوصلة القبلة", "subtitle": "اتجاه القبلة من موقعك وخريطة المسار إلى الكعبة", "icon": "qibla" },
+    { "slug": "muslim-adhkar", "title": "أذكار الصباح والمساء", "subtitle": "الأذكار المأثورة مع عدّاد يومي", "icon": "adhkar" },
     { "slug": "ramadan", "title": "إمساكية رمضان 1448 هـ", "subtitle": "مواقيت الإمساك والفجر والإفطار لجميع المحافظات السورية", "icon": "muslim" },
     { "slug": "muslim-quran", "title": "قارئ القرآن", "subtitle": "بالرسم العثماني مع التلاوة، ويعمل دون اتصال", "icon": "quran" },
     { "slug": "muslim-radio", "title": "إذاعة القرآن", "subtitle": "تلاوة مستمرة مع اختيار القارئ ومؤقّت للنوم", "icon": "quran_radio" },
@@ -47,6 +92,7 @@
     { "slug": "games-solitaire", "title": "سوليتير", "subtitle": "رتّب أوراق اللعب على الأسس الأربعة", "icon": "solitaire" },
     { "slug": "games-tarneeb", "title": "طرنيب", "subtitle": "العب مع شريكك ضد فريق الخصوم", "icon": "tarneeb" },
     { "slug": "games-trix", "title": "تركس", "subtitle": "لعبة الورق الشهيرة بالذكاء والتخطيط", "icon": "trix" },
+    { "slug": "games-jisr", "title": "جسر", "subtitle": "مدّ جسراً جغرافياً من سوريا إلى دول العالم", "icon": "jisr" },
     { "slug": "guesswho", "title": "من هو؟", "subtitle": "تحدَّ صديقك في لعبة التخمين المباشرة", "icon": "guesswho" },
     { "slug": "guesswho-invite", "url": "syrian.zone/guesswho", "title": "دعوة للعب «من هو؟»", "subtitle": "صديقك ينتظرك في الغرفة لبدء التحدّي", "icon": "guesswho", "cta": "ادخل الغرفة" },
 
@@ -57,10 +103,18 @@
     { "slug": "shawarma", "title": "تير ليست الشاورما", "subtitle": "تقييم محلات الشاورما السورية الشهيرة", "icon": "recipes" },
     { "slug": "stats", "title": "إحصائيات المنصة", "subtitle": "أرقام الزيارات والنشاط العام في المساحة السورية", "icon": "stats" },
     { "slug": "about", "title": "عن المنصة", "subtitle": "مشروع غير تجاري ومفتوح المصدر للشأن السوري", "emblem": true },
+    { "slug": "changelog", "title": "سجلّ التحديثات", "subtitle": "أبرز الإضافات والتحسينات ومحطات تطوّر المساحة السورية", "emblem": true },
     { "slug": "privacy", "title": "سياسة الخصوصية", "subtitle": "كيف نحمي بياناتك وما التقنيات التي نستخدمها", "emblem": true },
     { "slug": "terms", "title": "الشروط والأحكام", "subtitle": "شروط الاستخدام والسلوك المقبول", "emblem": true },
     { "slug": "currency", "title": "تحويل الليرة السورية", "subtitle": "حاسبة الليرة الجديدة والقديمة وتقسيم الفئات النقدية", "icon": "currency" },
     { "slug": "governorates", "title": "محافظات سوريا الـ14", "subtitle": "الخريطة والسكان والمحافظون ومواقيت الصلاة والخدمات", "icon": "governorates" },
-    { "slug": "ministries", "title": "وزارات سوريا", "subtitle": "الحكومة الحالية والخط الزمني للوزراء والدمج والفصل (2024–2026)", "icon": "ministries" }
+    { "slug": "telecom-map", "title": "خريطة اتصالات سوريا", "subtitle": "حالة الخدمة، الألياف الضوئية، الكابلات البحرية، سيلك لينك، وستارلينك بالمصادر", "icon": "telecom_map" },
+    { "slug": "ministries", "title": "وزارات سوريا", "subtitle": "الحكومة الحالية والخط الزمني للوزراء والدمج والفصل (2024–2026)", "icon": "ministries" },
+    { "slug": "recipes", "title": "وصفاتنا", "subtitle": "موسوعة وصفات المطبخ السوري التقليدي الأصيل", "icon": "recipes" },
+    { "slug": "recipes-cities", "title": "وصفات المدن السورية", "subtitle": "أكلات المطبخ السوري مصنّفة حسب كل مدينة ومحافظة", "icon": "recipes" },
+    { "slug": "recipes-lists", "title": "قوائم الوصفات", "subtitle": "مجموعات وصفات سورية مختارة ومنسّقة من المجتمع", "icon": "recipes" },
+    { "slug": "recipes-meal-plans", "title": "خطط الوجبات", "subtitle": "رتّب جدول وجباتك الأسبوعية واليومية من وصفاتنا", "icon": "recipes" },
+    { "slug": "recipes-randomizer", "title": "شو نطبخ اليوم؟", "subtitle": "اختر وصفة سورية عشوائية بحسب ذوقك ومكوناتك", "icon": "recipes" },
+    { "slug": "recipes-about", "title": "عن وصفاتنا", "subtitle": "مبادرة مجتمعية لتوثيق المطبخ السوري وتراثه", "icon": "recipes" }
   ]
 }

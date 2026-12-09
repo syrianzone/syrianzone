@@ -29,6 +29,8 @@ struct SettingsFeature: Sendable {
     case account(AccountFeature.Action)
     case task
     case clearSavedDataTapped
+    /// A page of the website: Home closes Settings and shows it.
+    case pageTapped(Route.State)
     case doneTapped
   }
 
@@ -38,7 +40,7 @@ struct SettingsFeature: Sendable {
     Scope(state: \.account, action: \.account) { AccountFeature() }
     Reduce<State, Action> { state, action in
       switch action {
-      case .account:
+      case .account, .pageTapped:
         return .none
 
       case .task:
@@ -235,6 +237,13 @@ struct SettingsView: View {
           .pickerStyle(.inline)
           .labelsHidden()
         }
+
+        Section("عن المنصة") {
+          pageRow("عن المساحة السورية", systemImage: "info.circle", route: .document(DocumentFeature.State(page: .about)))
+          pageRow("سياسة الخصوصية", systemImage: "hand.raised", route: .document(DocumentFeature.State(page: .privacy)))
+          pageRow("الشروط والأحكام", systemImage: "doc.text", route: .document(DocumentFeature.State(page: .terms)))
+          pageRow("إحصائيات المنصة", systemImage: "chart.bar", route: .document(DocumentFeature.State(page: .stats)))
+        }
       }
       .task { await store.send(.task).finish() }
       .navigationTitle("الإعدادات")
@@ -246,5 +255,9 @@ struct SettingsView: View {
         }
       }
     }
+  }
+
+  private func pageRow(_ title: String, systemImage: String, route: Route.State) -> some View {
+    Button(title, systemImage: systemImage) { store.send(.pageTapped(route)) }
   }
 }

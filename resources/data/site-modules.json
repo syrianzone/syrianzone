@@ -76,13 +76,23 @@
      "iconUrl": null
     },
     {
+     "id": "muslim_adhkar",
+     "title": "أذكار الصباح والمساء",
+     "subtitle": "أذكار الصباح والمساء مع عدّاد يومي وحفظ التقدّم",
+     "href": "/muslim/adhkar",
+     "type": "native",
+     "target": "muslim_adhkar",
+     "iconKey": "adhkar",
+     "iconUrl": null
+    },
+    {
      "id": "muslim_quran",
      "title": "القرآن الكريم",
      "subtitle": "قارئ القرآن بالرسم العثماني والتلاوة",
      "href": "/muslim/quran",
      "type": "native",
      "target": "muslim_quran",
-     "iconKey": "muslim",
+     "iconKey": "quran",
      "iconUrl": null
     },
     {
@@ -92,7 +102,7 @@
      "href": "/muslim/radio",
      "type": "native",
      "target": "muslim_radio",
-     "iconKey": "muslim",
+     "iconKey": "quran_radio",
      "iconUrl": null
     }
    ],
@@ -119,7 +129,7 @@
      "href": "/games/tarneeb",
      "type": "web",
      "target": "/games/tarneeb",
-     "iconKey": "games",
+     "iconKey": "tarneeb",
      "iconUrl": null
     },
     {
@@ -129,7 +139,7 @@
      "href": "/games/trix",
      "type": "web",
      "target": "/games/trix",
-     "iconKey": "games",
+     "iconKey": "trix",
      "iconUrl": null
     },
     {
@@ -139,7 +149,7 @@
      "href": "/guesswho",
      "type": "web",
      "target": "/guesswho",
-     "iconKey": "games",
+     "iconKey": "guesswho",
      "iconUrl": null
     },
     {
@@ -149,7 +159,7 @@
      "href": "/games/solitare",
      "type": "web",
      "target": "/games/solitare",
-     "iconKey": "games",
+     "iconKey": "solitaire",
      "iconUrl": null
     },
     {
@@ -159,16 +169,16 @@
      "href": "/games/2048",
      "type": "web",
      "target": "/games/2048",
-     "iconKey": "games",
+     "iconKey": "game_2048",
      "iconUrl": null
     },
     {
      "id": "game_fakenews",
      "title": "هل تميّزها؟",
      "subtitle": "اختبار تمييز الأخبار الحقيقية من الشائعات",
-     "href": "/games/fakenews",
+     "href": "/aman/fakenews",
      "type": "web",
-     "target": "/games/fakenews",
+     "target": "/aman/fakenews",
      "iconKey": "fakenews",
      "iconUrl": null
     }
@@ -256,19 +266,79 @@
    "groupOrder": 1
   },
   {
+   "id": "aman",
+   "title": "أمان",
+   "subtitle": "الوعي الرقمي والحماية من الاحتيال الإلكتروني والشائعات",
+   "href": "/aman",
+   "type": "web",
+   "target": "/aman",
+   "iconKey": "aman",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [
+    {
+     "id": "aman_reels",
+     "title": "ريلز الأمان",
+     "subtitle": "بطاقات سريعة للوعي الرقمي والحماية اليومية",
+     "href": "/aman/reels",
+     "type": "web",
+     "target": "/aman/reels",
+     "iconKey": "aman_reels",
+     "iconUrl": null
+    },
+    {
+     "id": "aman_simulator",
+     "title": "يوم بلا احتيال",
+     "subtitle": "محاكي تفاعلي لاختبار تصرّفك أمام محاولات الاحتيال",
+     "href": "/aman/simulator",
+     "type": "web",
+     "target": "/aman/simulator",
+     "iconKey": "aman_simulator",
+     "iconUrl": null
+    },
+    {
+     "id": "aman_fakenews",
+     "title": "هل تميّزها؟",
+     "subtitle": "اختبار تمييز الأخبار الحقيقية من الشائعات",
+     "href": "/aman/fakenews",
+     "type": "web",
+     "target": "/aman/fakenews",
+     "iconKey": "fakenews",
+     "iconUrl": null
+    },
+    {
+     "id": "aman_checklist",
+     "title": "فحص الأمان السريع",
+     "subtitle": "قائمة فحص عملية في 3 دقائق لحماية هاتفك وحساباتك",
+     "href": "/aman/checklist",
+     "type": "web",
+     "target": "/aman/checklist",
+     "iconKey": "aman_checklist",
+     "iconUrl": null
+    }
+   ],
+   "description": "منصة أمان للوعي الرقمي في سوريا: ريلز توعوية، محاكي هاتف لكشف الاحتيال، اختبار تمييز الشائعات، وفحص الأمان",
+   "fullBleedPrefixes": [
+    "/aman/reels",
+    "/aman/simulator"
+   ],
+   "group": "interactive",
+   "groupOrder": 4
+  },
+  {
    "id": "fakenews",
    "title": "هل تميّزها؟",
    "subtitle": "اختبار تفاعلي للتمييز بين الأخبار الحقيقية والشائعات المتداولة في سوريا",
-   "href": "/games/fakenews",
+   "href": "/aman/fakenews",
    "type": "web",
-   "target": "/games/fakenews",
+   "target": "/aman/fakenews",
    "iconKey": "fakenews",
    "iconUrl": null,
    "isInternal": true,
    "subCategories": [],
    "description": "اختبار الأخبار الكاذبة والشائعات في سوريا: اسحب يميناً أو يساراً للحكم على 12 ادّعاءً موثّقاً بالمصادر",
    "group": "interactive",
-   "groupOrder": 4
+   "groupOrder": 5
   },
   {
    "id": "tierlist",
@@ -386,9 +456,9 @@
    "id": "recipes",
    "title": "وصفاتنا",
    "subtitle": "موسوعة وصفات المطبخ السوري التقليدي الأصيل",
-   "href": "https://food.syrian.zone",
-   "type": "external",
-   "target": "https://food.syrian.zone",
+   "href": "/recipes",
+   "type": "web",
+   "target": "/recipes",
    "iconKey": "recipes",
    "iconUrl": null,
    "isInternal": true,
@@ -615,8 +685,8 @@
    "href": "https://news.jard.chat",
    "type": "external",
    "target": "https://news.jard.chat",
-   "iconKey": "news",
-   "iconUrl": null,
+   "iconKey": null,
+   "iconUrl": "https://news.jard.chat/brand/favicon-news.svg",
    "isInternal": false,
    "subCategories": [],
    "description": "متابعة آخر أخبار سوريا من المصادر الموثوقة",
@@ -636,7 +706,7 @@
    "subCategories": [],
    "description": "محاكي رئيس الجمهورية: لعبة سياسية تفاعلية",
    "group": "interactive",
-   "groupOrder": 5
+   "groupOrder": 6
   },
   {
    "id": "currency",
@@ -682,6 +752,21 @@
    "description": "دليل موثّق المصادر لحيوانات سوريا وطيورها وزواحفها ووضعها في البلاد",
    "group": "maps",
    "groupOrder": 4
+  },
+  {
+   "id": "telecom_map",
+   "title": "خريطة الاتصالات",
+   "subtitle": "التغطية الخلوية والألياف الضوئية والكابلات البحرية وستارلينك وسيلك لينك",
+   "href": "/telecom-map",
+   "type": "web",
+   "target": "/telecom-map",
+   "iconKey": "telecom_map",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [],
+   "description": "خريطة تفاعلية موثّقة بالمصادر لحالة الاتصالات والإنترنت والألياف الضوئية والفايبر والكابلات البحرية ومشروع سيلك لينك وستارلينك في محافظات سوريا",
+   "group": "maps",
+   "groupOrder": 5
   },
   {
    "id": "ministries",
@@ -744,6 +829,15 @@
    "group": "moderation",
    "gate": {
     "module": "promises"
+   }
+  },
+  {
+   "id": "recipes",
+   "label": "وصفاتنا",
+   "href": "/admin/recipes",
+   "group": "moderation",
+   "gate": {
+    "module": "recipes"
    }
   },
   {

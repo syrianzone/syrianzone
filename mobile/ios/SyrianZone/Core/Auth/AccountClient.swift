@@ -74,48 +74,81 @@ extension DependencyValues {
   }
 }
 
-extension AccountClient: DependencyKey {
-  static let liveValue: AccountClient = {
+// MARK: - Session
+
+/// The signed-in transport: the client whose requests carry the token, and
+/// the two rules every signed-in call follows (renew first, forget a token
+/// the server refused). `AccountClient` goes through it, and so does a
+/// feature with signed-in endpoints of its own.
+struct AccountSession: Sendable {
+  static let shared = AccountSession()
+
+  let client: Client
+  fileprivate let store: TokenStore
+
+  private init() {
     let store = TokenStore()
-    let client = Client(
+    self.store = store
+    client = Client(
       serverURL: URL(string: "https://syrian.zone/api")!,
-      configuration: Configuration(dateTranscoder: LenientDateTranscoder()),
+      // Compact bodies: the server caps a board by the bytes it receives,
+      // and the default pretty-printed form is about twice as large.
+      configuration: Configuration(dateTranscoder: LenientDateTranscoder(), jsonEncodingOptions: [.sortedKeys, .withoutEscapingSlashes]),
       transport: URLSessionTransport(configuration: .init(session: URLSession(configuration: .ephemeral))),
       middlewares: [BearerMiddleware(store: store)]
     )
+  }
 
-    @Sendable func adopt(token: String, expiresAt: String?) {
-      store.save(StoredToken(token: token, expiresAt: expiresAt.flatMap(LenientDateTranscoder.parse)))
+  fileprivate func adopt(token: String, expiresAt: String?) {
+    store.save(StoredToken(token: token, expiresAt: expiresAt.flatMap(LenientDateTranscoder.parse)))
+  }
+
+  /// Renews the token when it's within a week of expiring. One renewal
+  /// at a time; sign-out waits for it, so it always revokes the token the
+  /// server considers current. A renewal answer for an ended session is
+  /// dropped, so it can't bring a signed-out account back.
+  func renewIfNeeded() async throws {
+    guard let stored = store.load() else { return }
+    // A week's margin: the app may not open for days, on a slow line.
+    if let expiresAt = stored.expiresAt, expiresAt.timeIntervalSinceNow > 7 * 24 * 60 * 60 {
+      return
     }
-
-    // Renews the token when it's within a week of expiring. One renewal
-    // at a time; sign-out waits for it, so it always revokes the token the
-    // server considers current. A renewal answer for an ended session is
-    // dropped, so it can't bring a signed-out account back.
-    @Sendable func renewIfNeeded() async throws {
-      guard let stored = store.load() else { return }
-      // A week's margin: the app may not open for days, on a slow line.
-      if let expiresAt = stored.expiresAt, expiresAt.timeIntervalSinceNow > 7 * 24 * 60 * 60 {
-        return
-      }
-      let session = store.generation
-      let renewal = store.renewal {
-        switch try await client.v1_auth_token_refresh() {
-        case .ok(let ok):
-          let data = try ok.body.json.data
-          guard store.generation == session else { throw AccountError.signedOut }
-          adopt(token: data.token, expiresAt: data.expiresAt)
-        case .unauthorized, .forbidden:
-          if store.generation == session {
-            store.clear()
-          }
-          throw AccountError.signedOut
-        case .tooManyRequests, .undocumented:
-          break
+    let session = store.generation
+    let renewal = store.renewal {
+      switch try await client.v1_auth_token_refresh() {
+      case .ok(let ok):
+        let data = try ok.body.json.data
+        guard store.generation == session else { throw AccountError.signedOut }
+        adopt(token: data.token, expiresAt: data.expiresAt)
+      case .unauthorized, .forbidden:
+        if store.generation == session {
+          store.clear()
         }
+        throw AccountError.signedOut
+      case .tooManyRequests, .undocumented:
+        break
       }
-      try await renewal.value
     }
+    try await renewal.value
+  }
+
+  /// A signed-in call answered 401: forgets the token and returns the error
+  /// to throw.
+  ///
+  /// NOTE: this does not know which sign-in the refused call belonged to. If
+  /// the person signed out and in again while that call was on its way, it
+  /// forgets the new token and they sign in once more.
+  func refused() -> AccountError {
+    store.clear()
+    return .signedOut
+  }
+}
+
+extension AccountClient: DependencyKey {
+  static let liveValue: AccountClient = {
+    let account = AccountSession.shared
+    let store = account.store
+    let client = account.client
 
     return AccountClient(
       isSignedIn: { store.load() != nil },
@@ -124,7 +157,7 @@ extension AccountClient: DependencyKey {
         switch output {
         case .ok(let ok):
           let data = try ok.body.json.data
-          adopt(token: data.token, expiresAt: data.expiresAt)
+          account.adopt(token: data.token, expiresAt: data.expiresAt)
           return AccountUser(
             id: data.user.id,
             name: data.user.name,
@@ -144,7 +177,7 @@ extension AccountClient: DependencyKey {
           throw AccountError.failed("تعذّر تسجيل الدخول. حاول مرة أخرى.")
         }
       },
-      refreshIfNeeded: renewIfNeeded,
+      refreshIfNeeded: { try await account.renewIfNeeded() },
       currentUser: {
         let session = store.generation
         let output = try await client.v1_user_show()
@@ -176,7 +209,7 @@ extension AccountClient: DependencyKey {
         store.clear()
       },
       savedPlaces: {
-        try await renewIfNeeded()
+        try await account.renewIfNeeded()
         var places: [AccountSavedPlace] = []
         var page = 1
         var lastPage = 1
@@ -197,7 +230,7 @@ extension AccountClient: DependencyKey {
         return places
       },
       setPlaceSaved: { id, saved in
-        try await renewIfNeeded()
+        try await account.renewIfNeeded()
         if saved {
           _ = try await client.v1_places_save_store(path: .init(id: id)).ok
         } else {

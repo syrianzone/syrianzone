@@ -245,7 +245,7 @@ test('syofficial attaches ministry_slug preferring current ministries and SyOffi
         ->and($preview->mainEntity['itemListElement'][0]['name'])->toBe('وزارة الاقتصاد والتجارة الخارجية')
         ->and($preview->mainEntity['itemListElement'][0]['url'])->toEndWith('/ministries/economy')
         ->and($preview->mainEntity['itemListElement'][1]['url'])->toEndWith('/ministries/presidency')
-        ->and($preview->mainEntity['itemListElement'][2]['url'])->toContain('/syofficial?q=');
+        ->and($preview->mainEntity['itemListElement'][2])->not->toHaveKey('url');
 
     expect(app(SyOfficialPreview::class)->resolve(Request::create('/other', 'GET'), '/other'))->toBeNull();
 });

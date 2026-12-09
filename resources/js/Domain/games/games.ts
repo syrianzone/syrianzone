@@ -3,6 +3,7 @@ import {
   FakeNewsTestIcon,
   Game2048Icon,
   GuessWhoIcon,
+  JisrIcon,
   PresidentIcon,
   SolitaireIcon,
   TarneebIcon,
@@ -33,6 +34,7 @@ export interface GameEntry {
 }
 
 const GAME_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  jisr: JisrIcon,
   '2048': Game2048Icon,
   solitare: SolitaireIcon,
   tarneeb: TarneebIcon,

@@ -152,25 +152,40 @@ class SiteSetting extends Model
     }
 
     /**
-     * Popup and navigation for the shared Inertia props, read with one cache
-     * round trip instead of two. Every page pays for this, and on the database
-     * cache store each lookup is its own query.
+     * Popup, navigation, and their precomputed content hashes for the shared
+     * Inertia props, read in one cache round trip without re-serializing and
+     * hashing the catalog on every request.
      *
-     * @return array{popup: array<string, mixed>, navigation: array<string, mixed>}
+     * @return array{popup: array<string, mixed>, popupKey: string, navigation: array<string, mixed>, navigationKey: string}
      */
     public static function shared(): array
     {
-        $cached = Cache::many(['site_popup', 'site_navigation']);
+        return Cache::remember('site_shared_v1', 300, function (): array {
+            $cached = Cache::many(['site_popup', 'site_navigation']);
+            $popup = $cached['site_popup'] ?? static::getPopup();
+            $navigation = $cached['site_navigation'] ?? static::getNavigation();
 
-        return [
-            'popup' => $cached['site_popup'] ?? static::getPopup(),
-            'navigation' => $cached['site_navigation'] ?? static::getNavigation(),
-        ];
+            return [
+                'popup' => $popup,
+                'popupKey' => static::contentKey($popup),
+                'navigation' => $navigation,
+                'navigationKey' => static::contentKey($navigation),
+            ];
+        });
+    }
+
+    /**
+     * A short, stable hash for an Inertia once-prop payload.
+     */
+    public static function contentKey(mixed $value): string
+    {
+        return substr(hash('xxh128', json_encode($value) ?: ''), 0, 12);
     }
 
     public static function flushPopupCache(): void
     {
         Cache::forget('site_popup');
+        Cache::forget('site_shared_v1');
     }
 
     /**
@@ -532,5 +547,6 @@ class SiteSetting extends Model
     public static function flushNavigationCache(): void
     {
         Cache::forget('site_navigation');
+        Cache::forget('site_shared_v1');
     }
 }

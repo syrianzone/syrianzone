@@ -6,6 +6,8 @@ return [
 
     'default' => env('CACHE_STORE', 'database'),
 
+    'public_html_enabled' => env('PUBLIC_HTML_CACHE_ENABLED', true),
+
     'stores' => [
 
         'array' => [

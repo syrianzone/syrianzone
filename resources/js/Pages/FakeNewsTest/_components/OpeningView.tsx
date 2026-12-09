@@ -1,5 +1,6 @@
 import React from 'react';
-import { Check, Play, RotateCcw, X } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { ArrowRight, Check, Play, RotateCcw, X } from 'lucide-react';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent } from '@/Components/ui/card';
@@ -27,6 +28,16 @@ export default function OpeningView({
       className="mx-auto flex min-h-[calc(100svh-var(--sz-navbar-h,4rem)-2rem)] max-w-md flex-col items-center justify-center px-4 py-8 text-center"
       aria-labelledby="fakenewstest-hero-title"
     >
+      <div className="mb-6">
+        <Link
+          href="/aman"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>العودة إلى مركز أمان</span>
+        </Link>
+      </div>
+
       {/* Clean stacked shadcn Cards previewing the swipe mechanic */}
       <div className="relative mb-8 flex h-40 w-60 items-center justify-center select-none" aria-hidden="true">
         <Card className="absolute h-32 w-48 -rotate-6 bg-muted/60" />
@@ -43,7 +54,7 @@ export default function OpeningView({
         <div className="absolute -end-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-destructive/40 bg-background text-destructive shadow-sm">
           <X className="h-5 w-5" />
         </div>
-        <div className="absolute -start-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-emerald-500/40 bg-background text-emerald-600 dark:text-emerald-400 shadow-sm">
+        <div className="absolute -start-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-success/40 bg-background text-success shadow-sm">
           <Check className="h-5 w-5" />
         </div>
       </div>
@@ -54,7 +65,7 @@ export default function OpeningView({
 
       <h1
         id="fakenewstest-hero-title"
-        className="text-3xl font-extrabold tracking-tight text-foreground"
+        className="font-display text-3xl font-extrabold tracking-tight text-foreground"
       >
         هل تميّزها؟
       </h1>

@@ -1,0 +1,52 @@
+name: base image
+
+# Rebuilds the pre-baked PHP 8.4 + Node 22 + S6 runtime base image used by
+# Dockerfile. Runs only when Dockerfile.base or docker/ configs change, plus
+# weekly on Sunday night to pick up OS/PHP security patches.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Dockerfile.base'
+      - 'docker/**'
+      - '.github/workflows/base-image.yml'
+  schedule:
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+
+concurrency:
+  group: base-image
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    name: build and push runtime base image
+    if: github.repository == 'syrianzone/syrianzone'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: log in to ghcr
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: build and push base image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: Dockerfile.base
+          platforms: linux/amd64
+          pull: true
+          push: true
+          tags: ghcr.io/syrianzone/syrianzone:base-php8.4-node22
+          cache-from: type=gha,scope=base
+          cache-to: type=gha,scope=base,mode=max

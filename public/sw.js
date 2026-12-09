@@ -16,6 +16,7 @@ const PRECACHE_PAGES = [
     '/crossings',
     '/games',
     '/roznama',
+    '/aman',
 ];
 
 // Static files precached with them.
@@ -81,6 +82,7 @@ const SECTION_SHELLS = [
     { prefix: '/muslim', shell: '/muslim' },
     { prefix: '/transit', shell: '/transit' },
     { prefix: '/games', shell: '/games' },
+    { prefix: '/aman', shell: '/aman' },
 ];
 
 function isOfflineReadableApi(pathname) {
@@ -193,7 +195,8 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (event.request.headers.get('X-Inertia')) {
-        if (!url.pathname.startsWith('/api/')) {
+        const qiblaVisit = url.pathname === '/muslim/qibla' || event.request.headers.has('X-Qibla-Document');
+        if (!qiblaVisit && !url.pathname.startsWith('/api/')) {
             event.respondWith(runtimeNetworkFirst(event.request));
         }
         return;

@@ -2,7 +2,7 @@
 
 The `/muslim` module provides an integrated suite of Islamic civic/lifestyle tools. It encompasses the **Roznama (Prayer Times / Hijri Calendar)** and the **Quran Reader / Audio Player**.
 
-This module is completely statically built out for speed and entirely offline-capable via the PWA service worker.
+Tools render as server-routed shells. Some tools depend on live audio, location services or map tiles.
 
 Like the games hub, each tool lives at its own **real server route** under
 `/muslim/<slug>`: a tool URL is shareable, survives a reload, and renders on the
@@ -18,13 +18,36 @@ gone, and its shared links 301 to the matching sub-page.
 | GET | `/muslim` | `Muslim/Index` | Hub; renders the tool grid from `TOOLS` |
 | GET | `/muslim/prayer` | `Muslim/Prayer/Index` | Prayer times + Hijri + log |
 | GET | `/muslim/quran` | `Muslim/Quran/Index` | Quran reader / audio |
+| GET | `/muslim/qibla` | `Muslim/Qibla/Index` | Local bearing, live compass and on-demand map |
+| GET | `/muslim/adhkar` | `Muslim/Adhkar/Index` | Morning & Evening Adhkar with daily counters |
 | GET | `/muslim/radio` | `Muslim/Radio/Index` | Followed recitation |
 
-All are public closures in `routes/web.php` with no middleware, no throttle and
-no auth gate — they are static shells. `/roznama` is its own top-level page
+All are public closures in `routes/web.php` on the standard web middleware stack.
+`/roznama` is its own top-level page
 (§2.2), not under `/muslim`.
 
 ## 2. Sub-Modules
+
+### Morning & Evening Adhkar (`/muslim/adhkar`)
+
+Bundled offline dataset (`resources/data/adhkar.json`, 34 authentic entries from Hisn al-Muslim with tashkil, repetition counts, fadl, source citations, full hadith text, and vocabulary explanations) served with zero network dependency through `Domain/adhkar/data.ts` and `Domain/adhkar/progress.ts`.
+
+- **Smart Period Default**: Opens to Morning Adhkar before 15:00 Damascus time (`Asia/Damascus`) and Evening Adhkar from 15:00 onward, with an accessible RTL tab switcher (`useTabList`) showing live completion counts for both periods.
+- **Sticky Progress & Dual Reading Modes**: A sticky header bar tracks progress as the visitor scrolls. Supports both a full scrollable list mode (with optional "hide completed" filter and "continue" jump) and a distraction-free single-dhikr focus mode with a circular progress ring. Auto-advance smoothly scrolls or advances to the next incomplete dhikr once a repetition target is reached.
+- **Daily Device Persistence**: Counts live in `localStorage` (`sz-muslim-adhkar-progress`) per period (`morning:<order>`, `evening:<order>`), sync across tabs, and automatically reset at Damascus midnight (`Asia/Damascus`).
+- **Completion State & Details**: Completing the last remaining dhikr in a period displays a serene completion message ("تقبّل الله منك") that does not replay on reload. Each entry's source, fadl, hadith text, and vocabulary notes open in `ResponsiveSettingsDialog`.
+
+### Qibla compass
+
+The start button requests device orientation where required and gets one browser position. The page computes the initial great-circle bearing from geographic north using the Kaaba point in `resources/data/kaaba.json`. The prayer pages use the same point. The position, heading, and generated route live in the page's memory.
+
+The compass uses Safari's magnetic heading and absolute orientation on supported Android Chromium browsers. The bundled WMM2025 model corrects declination locally. Green alignment and haptics require a stable reading within the bearing uncertainty threshold (and an acceptable accuracy estimate whenever the browser exposes one, as Safari does via `webkitCompassAccuracy`; Android Chromium does not report accuracy, so guidance is labelled approximate while still confirming alignment once stable). The page shows approximate guidance or a numeric bearing when readings are limited. Verify real devices before claiming support.
+
+The Qibla document alone allows the orientation sensor features through Permissions Policy. Crossing that document boundary uses a full navigation. The map button lazy-loads the shared MapLibre canvas and the existing CARTO-backed styles; the route and markers are computed in memory, and tile requests reflect the map viewport.
+
+The project icon adapts [Location Compass 1 by Streamline](https://icones.js.org/collection/streamline?s=location-compass-1) ([source SVG](https://icon-sets.iconify.design/streamline/location-compass-1/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Its original geometry is scaled and recolored to match the daily tools.
+
+The site distributes the [`geomagnetism` Apache-2.0 license](../../public/licenses/geomagnetism.txt) at `/licenses/geomagnetism.txt`.
 
 ### 2.1 Quran Reader (`/muslim/quran`)
 A hyper-optimized complete Quran reading and listening client.
@@ -110,4 +133,5 @@ All functionality is heavily front-end and statically bundled; minimal dynamic b
 - **Followed recitation**: MP3Quran v4 on-demand surah files from `cdn.mp3quran.net` (no live streams).
 - **Prayer times**: Aladhan timings API via the server proxy (`GET /api/prayer-times`), cached per day.
 - **Weather**: Open-Meteo + OpenWeatherMap via the server proxy (`GET /api/weather`), cached 10 min server-side and 15 min in the browser; Home and Roznama read the user's point through `Domain/weather/weather.ts` (`useWeather`).
+- **Morning & Evening Adhkar**: [`Seen-Arabic/Morning-And-Evening-Adhkar-DB`](https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB) (MIT License), derived from *Hisn al-Muslim* (حصن المسلم) by Sheikh Sa'id ibn Ali ibn Wahf al-Qahtani, vendored at `resources/data/adhkar.json`.
 - **Approximate geolocation**: `ipwho.is` (see `Domain/location/location.ts` for the GPS/IP requests and `Domain/location/preference.ts` for the GPS → IP → manual coordinates → city order).

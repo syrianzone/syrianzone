@@ -21,6 +21,8 @@ const NAMED_ICONS: Record<string, string> = {
     SyOfficialIcon: 'syofficial',
     RoznamaIcon: 'roznama',
     MuslimIcon: 'muslim',
+    AdhkarIcon: 'adhkar',
+    QiblaIcon: 'qibla',
     QuranIcon: 'quran',
     QuranRadioIcon: 'quran_radio',
     GamesIcon: 'games',
@@ -28,6 +30,7 @@ const NAMED_ICONS: Record<string, string> = {
     SolitaireIcon: 'solitaire',
     TarneebIcon: 'tarneeb',
     TrixIcon: 'trix',
+    JisrIcon: 'jisr',
     GuessWhoIcon: 'guesswho',
     PhonebookIcon: 'phonebook',
     SyIdIcon: 'syid',
@@ -49,19 +52,27 @@ const NAMED_ICONS: Record<string, string> = {
     NewsIcon: 'news',
     AnswersIcon: 'answers',
     CodexCommunityIcon: 'codex',
+    ContributorsIcon: 'contributors',
     CrossingsIcon: 'crossings',
     AbroadIcon: 'abroad',
     FakeNewsTestIcon: 'fakenews',
     CurrencyIcon: 'currency',
     GovernoratesIcon: 'governorates',
+    TelecomMapIcon: 'telecom_map',
     MinistriesIcon: 'ministries',
     WildIcon: 'wild',
+    AmanIcon: 'aman',
+    AmanChecklistIcon: 'aman_checklist',
+    AmanReelsIcon: 'aman_reels',
+    AmanSimulatorIcon: 'aman_simulator',
 };
 
 const COMPONENTS: Record<string, IconComponent> = {
     SyOfficialIcon: ProjectIconExport.SyOfficialIcon,
     RoznamaIcon: ProjectIconExport.RoznamaIcon,
     MuslimIcon: ProjectIconExport.MuslimIcon,
+    AdhkarIcon: ProjectIconExport.AdhkarIcon,
+    QiblaIcon: ProjectIconExport.QiblaIcon,
     QuranIcon: ProjectIconExport.QuranIcon,
     QuranRadioIcon: ProjectIconExport.QuranRadioIcon,
     GamesIcon: ProjectIconExport.GamesIcon,
@@ -69,6 +80,7 @@ const COMPONENTS: Record<string, IconComponent> = {
     SolitaireIcon: ProjectIconExport.SolitaireIcon,
     TarneebIcon: ProjectIconExport.TarneebIcon,
     TrixIcon: ProjectIconExport.TrixIcon,
+    JisrIcon: ProjectIconExport.JisrIcon,
     GuessWhoIcon: ProjectIconExport.GuessWhoIcon,
     PhonebookIcon: ProjectIconExport.PhonebookIcon,
     SyIdIcon: ProjectIconExport.SyIdIcon,
@@ -90,17 +102,23 @@ const COMPONENTS: Record<string, IconComponent> = {
     NewsIcon: ProjectIconExport.NewsIcon,
     AnswersIcon: ProjectIconExport.AnswersIcon,
     CodexCommunityIcon: ProjectIconExport.CodexCommunityIcon,
+    ContributorsIcon: ProjectIconExport.ContributorsIcon,
     CrossingsIcon: ProjectIconExport.CrossingsIcon,
     AbroadIcon: ProjectIconExport.AbroadIcon,
     FakeNewsTestIcon: ProjectIconExport.FakeNewsTestIcon,
     CurrencyIcon: ProjectIconExport.CurrencyIcon,
     GovernoratesIcon: ProjectIconExport.GovernoratesIcon,
+    TelecomMapIcon: ProjectIconExport.TelecomMapIcon,
     MinistriesIcon: ProjectIconExport.MinistriesIcon,
     WildIcon: ProjectIconExport.WildIcon,
+    AmanIcon: ProjectIconExport.AmanIcon,
+    AmanChecklistIcon: ProjectIconExport.AmanChecklistIcon,
+    AmanReelsIcon: ProjectIconExport.AmanReelsIcon,
+    AmanSimulatorIcon: ProjectIconExport.AmanSimulatorIcon,
 };
 
 /** Drawings that exist for the administration side only (no React module). */
-const BLADE_ONLY = ['assets', 'atlas', 'contributors', 'places', 'polls', 'site', 'users'];
+const BLADE_ONLY = ['assets', 'atlas', 'places', 'polls', 'site', 'users'];
 
 function bodyOf(markup: string): string {
     return markup.slice(markup.indexOf('>') + 1, markup.lastIndexOf('</svg>'));

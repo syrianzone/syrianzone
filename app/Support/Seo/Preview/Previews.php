@@ -4,6 +4,7 @@ namespace App\Support\Seo\Preview;
 
 use App\Support\Seo\Og\CardSource;
 use App\Support\Seo\Preview\Resolvers\AbroadCountryPreview;
+use App\Support\Seo\Preview\Resolvers\AmanPreview;
 use App\Support\Seo\Preview\Resolvers\CompassSharePreview;
 use App\Support\Seo\Preview\Resolvers\CrossingPreview;
 use App\Support\Seo\Preview\Resolvers\CurrencyPreview;
@@ -12,6 +13,7 @@ use App\Support\Seo\Preview\Resolvers\GovernoratePreview;
 use App\Support\Seo\Preview\Resolvers\GovtOfficialPreview;
 use App\Support\Seo\Preview\Resolvers\GuessWhoRoomPreview;
 use App\Support\Seo\Preview\Resolvers\HouseMemberPreview;
+use App\Support\Seo\Preview\Resolvers\MealPlanSharedPreview;
 use App\Support\Seo\Preview\Resolvers\MinistryPreview;
 use App\Support\Seo\Preview\Resolvers\PhonebookPreview;
 use App\Support\Seo\Preview\Resolvers\PlaceHubPreview;
@@ -21,6 +23,10 @@ use App\Support\Seo\Preview\Resolvers\PrayerCityPreview;
 use App\Support\Seo\Preview\Resolvers\PrioritiesSharePreview;
 use App\Support\Seo\Preview\Resolvers\PromisePreview;
 use App\Support\Seo\Preview\Resolvers\RamadanCityPreview;
+use App\Support\Seo\Preview\Resolvers\RecipeAuthorPreview;
+use App\Support\Seo\Preview\Resolvers\RecipeCityPreview;
+use App\Support\Seo\Preview\Resolvers\RecipeListPreview;
+use App\Support\Seo\Preview\Resolvers\RecipePreview;
 use App\Support\Seo\Preview\Resolvers\RoznamaPreview;
 use App\Support\Seo\Preview\Resolvers\SyIdPreview;
 use App\Support\Seo\Preview\Resolvers\SyOfficialPreview;
@@ -63,6 +69,12 @@ final class Previews
         CurrencyPreview::class,
         PhonebookPreview::class,
         AbroadCountryPreview::class,
+        AmanPreview::class,
+        RecipeCityPreview::class,
+        RecipeListPreview::class,
+        RecipeAuthorPreview::class,
+        MealPlanSharedPreview::class,
+        RecipePreview::class,
     ];
 
     /**

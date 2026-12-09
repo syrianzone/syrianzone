@@ -32,6 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(\App\Http\Middleware\RedirectTrailingSlash::class);
         $middleware->append(\App\Http\Middleware\NoindexApiResponses::class);
         $middleware->append(\App\Http\Middleware\NoCookiesOnPublicCache::class);
+        $middleware->append(\App\Http\Middleware\PublicHtmlEdgeCache::class);
         $middleware->append(\App\Http\Middleware\ApiErrorShape::class);
         
         // Order is significant: SecurityHeaders generates the CSP nonce that
@@ -102,6 +103,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'assets_admin'    => \App\Http\Middleware\ModuleCapabilityGuard::class,
             'site_admin'      => \App\Http\Middleware\ModuleCapabilityGuard::class,
             'wildlife_admin'  => \App\Http\Middleware\ModuleCapabilityGuard::class,
+            'recipes_admin'   => \App\Http\Middleware\ModuleCapabilityGuard::class,
             // Unused by routes (civic admin stays `superadmin`); registered so
             // the civic catalogue module has its guard alias like every other.
             'civic_admin'     => \App\Http\Middleware\ModuleCapabilityGuard::class,

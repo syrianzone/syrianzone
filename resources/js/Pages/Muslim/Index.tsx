@@ -1,7 +1,7 @@
 import { listBookmarks } from '@/Domain/quran/bookmarksApi';
 import React, { useEffect, useState } from 'react';
 import { Link } from '@inertiajs/react';
-import { Bookmark, ChevronLeft, MoonStar } from 'lucide-react';
+import { Bookmark, Check, ChevronLeft, Moon, MoonStar, Sun, SunMoon } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { PageBody, PageHeader } from '@/Components/layout';
 import { formatDuration } from '../../Lib/format';
@@ -13,6 +13,8 @@ import { useNow } from '../../Domain/prayer/useNow';
 import { useLocationPreference } from '../../Domain/location/preference';
 import { useMuslimPrefs } from '../../Domain/settings/prefs';
 import { TOOLS, toolHref } from '../../Domain/muslim/tools';
+import { computePeriodProgress } from '@/Domain/adhkar/meta';
+import { useAdhkarProgress } from '@/Domain/adhkar/useAdhkarProgress';
 import { useQuranTarget } from '@/Domain/quran/targetAyah';
 
 interface LastBookmark {
@@ -61,7 +63,7 @@ function NextPrayerLink({ timings, timeZone, hijriLabel }: {
       className="mb-4 flex w-full items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-start no-underline transition-colors hover:bg-primary/10"
     >
       <span className="flex min-w-0 items-center gap-2.5">
-        <MoonStar className="h-5 w-5 shrink-0 text-primary" />
+        <MoonStar className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
         <span className="min-w-0">
           <span className="block truncate text-sm font-bold">
             {upcoming ? `صلاة ${upcoming.label}` : 'مواقيت الصلاة'}
@@ -86,6 +88,9 @@ export default function Index() {
   const [lastBookmark, setLastBookmark] = useState<LastBookmark | null>(null);
   const { timings, hijri, timeZone } = usePrayerTimes(location, prefs.method, { timeoutMs: null });
   const apiHijri = hijriDateLabel(hijri);
+  const { progress: adhkarProgress } = useAdhkarProgress();
+  const morningAdhkar = computePeriodProgress('morning', adhkarProgress.counts);
+  const eveningAdhkar = computePeriodProgress('evening', adhkarProgress.counts);
 
   useEffect(() => {
     if (!isLoggedIn) {
@@ -118,7 +123,7 @@ export default function Index() {
       >
         <PageHeader
           title="الركن الإسلامي"
-          description="أدواتك اليومية من مواقيت الصلاة والقرآن الكريم والإذاعات وإمساكية رمضان في مكان واحد."
+          description="أدواتك اليومية من مواقيت الصلاة وأذكار الصباح والمساء وبوصلة القبلة والقرآن الكريم والإذاعات في مكان واحد."
           divider
         />
 
@@ -126,6 +131,59 @@ export default function Index() {
 
           <div className="space-y-3">
             <NextPrayerLink timings={timings} timeZone={timeZone} hijriLabel={apiHijri} />
+
+            <Link
+              href={toolHref('adhkar')}
+              className="flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-start no-underline transition-colors hover:border-primary/40"
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <span className="rounded-lg bg-primary/10 p-2 text-primary">
+                  <SunMoon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-bold text-foreground">
+                    أذكار الصباح والمساء
+                  </span>
+                  <span className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${
+                        morningAdhkar.isComplete
+                          ? 'bg-success/15 text-success'
+                          : 'bg-muted text-muted-foreground'
+                      }`}
+                    >
+                      {morningAdhkar.isComplete ? (
+                        <Check className="h-3 w-3" aria-hidden="true" />
+                      ) : (
+                        <Sun className="h-3 w-3" aria-hidden="true" />
+                      )}
+                      <span>الصباح</span>
+                      <span dir="ltr" className="font-mono tabular-nums">
+                        {morningAdhkar.completedItems}/{morningAdhkar.totalItems}
+                      </span>
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${
+                        eveningAdhkar.isComplete
+                          ? 'bg-success/15 text-success'
+                          : 'bg-muted text-muted-foreground'
+                      }`}
+                    >
+                      {eveningAdhkar.isComplete ? (
+                        <Check className="h-3 w-3" aria-hidden="true" />
+                      ) : (
+                        <Moon className="h-3 w-3" aria-hidden="true" />
+                      )}
+                      <span>المساء</span>
+                      <span dir="ltr" className="font-mono tabular-nums">
+                        {eveningAdhkar.completedItems}/{eveningAdhkar.totalItems}
+                      </span>
+                    </span>
+                  </span>
+                </span>
+              </span>
+              <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </Link>
 
             <Link
               href={toolHref('ramadan')}
@@ -173,7 +231,7 @@ export default function Index() {
                 {...(t.slug === 'quran' ? quranWarmProps : {})}
                 className="group flex flex-col items-center gap-2 py-1 text-center no-underline"
               >
-                <t.icon className="h-12 w-12 shrink-0 text-foreground transition-all group-hover:scale-110 group-hover:text-primary" />
+                <t.icon className="h-12 w-12 shrink-0 text-foreground transition-all group-hover:scale-110 group-hover:text-primary" aria-hidden="true" />
                 <span className="text-xs font-medium text-foreground transition-colors group-hover:text-primary">
                   {t.title}
                 </span>

@@ -60,14 +60,12 @@ final class TransitCityPreview implements CardSource, PreviewResolver
 
         $mainEntity = null;
         if ($routeCount > 0) {
-            $base = rtrim((string) config('seo.base_url'), '/');
             $itemListElements = [];
             foreach ($routes->values() as $index => $route) {
                 $itemListElements[] = [
                     '@type' => 'ListItem',
                     'position' => $index + 1,
                     'name' => (string) $route->name_ar,
-                    'url' => $base.$path.'?route='.$route->id,
                 ];
             }
 

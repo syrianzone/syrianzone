@@ -9,6 +9,7 @@ import { watchFontStorage } from '@/Lib/font';
 import { loadAnalytics, trackPageView } from '@/Lib/analyticsConsent';
 import { AppRoot } from '@/Providers/AppRoot';
 import { clientHintsFrom } from '@/Lib/clientHints';
+import { withMainLayout } from '@/Layouts/MainLayout';
 
 // errors + sampled tracing. no-op locally: the dsn is only injected in ci builds.
 // rate comes from the VITE_SENTRY_TRACES_SAMPLE_RATE repo variable (baked at build).
@@ -55,13 +56,20 @@ function reportRecoverableError(error: unknown): void {
 // ~130 more lazy entries (with their preload lists) in this entry chunk and
 // force each into its own chunk. Keep in sync with ssr.tsx.
 const pages = import.meta.glob<{ default: ComponentType }>(['./Pages/**/*.tsx', '!./Pages/**/_*/**']);
+let qiblaDocument = false;
 
 createInertiaApp({
     // SeoHead supplies the full title (already carrying the brand), so the
     // callback is identity rather than appending the app name again.
     title: (title) => title || appName,
-    resolve: pageResolver(pages),
+    resolve: pageResolver(pages, { layout: withMainLayout }),
+    defaults: {
+        visitOptions: (_href, options) => qiblaDocument
+            ? { headers: { ...options.headers, 'X-Qibla-Document': '1' } }
+            : {},
+    },
     setup({ el, App, props }) {
+        qiblaDocument = props.initialPage.component === 'Muslim/Qibla/Index';
         const tree = (
             <AppRoot hints={clientHintsFrom(props.initialPage.props)}>
                 <App {...props} />

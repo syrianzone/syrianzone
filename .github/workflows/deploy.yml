@@ -3,7 +3,16 @@ name: deploy
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'mobile/**'
+      - '.github/workflows/ios.yml'
   workflow_dispatch:
+    inputs:
+      force_docker:
+        description: Force a full Docker image rebuild instead of fast hybrid release
+        required: false
+        type: boolean
+        default: false
 
 # one deploy at a time; a newer push supersedes an in-flight run.
 # the server-side deploy.sh is convergent, so cancelling mid-run is safe.
@@ -15,17 +24,101 @@ permissions:
   contents: read
 
 jobs:
+  gate-check:
+    name: check PR gate & deploy mode
+    runs-on: ubuntu-latest
+    outputs:
+      skip_tests: ${{ steps.check.outputs.skip_tests }}
+      deploy_mode: ${{ steps.mode.outputs.deploy_mode }}
+    steps:
+      - name: check if tests already passed for this exact git tree
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          tree_sha=$(gh api "repos/${REPO}/git/commits/${SHA}" --jq '.tree.sha' 2>/dev/null || true)
+          if [ -z "$tree_sha" ]; then
+            echo "skip_tests=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Check recent passing PR runs of tests.yml; if any tested the exact
+          # same git tree SHA (e.g. squash/rebase/ff PR merge), skip re-running.
+          head_shas=$(gh api "repos/${REPO}/actions/workflows/tests.yml/runs?status=success&per_page=10" --jq '.workflow_runs[].head_sha' 2>/dev/null || true)
+          for candidate in $head_shas; do
+            cand_tree=$(gh api "repos/${REPO}/git/commits/${candidate}" --jq '.tree.sha' 2>/dev/null || true)
+            if [ "$cand_tree" = "$tree_sha" ]; then
+              echo "Tree ${tree_sha} already passed tests.yml on ${candidate}; skipping redundant gate."
+              echo "skip_tests=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "No prior passing tests.yml run for tree ${tree_sha}; running full gate."
+          echo "skip_tests=false" >> "$GITHUB_OUTPUT"
+
+      - name: choose deploy mode (fast hybrid vs full docker)
+        id: mode
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          FORCE_DOCKER: ${{ inputs.force_docker }}
+        run: |
+          set -euo pipefail
+          if [ "$FORCE_DOCKER" = "true" ]; then
+            echo "force_docker=true; using full Docker build."
+            echo "deploy_mode=docker" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Compare against the most recent successful deploy.yml commit so a
+          # failed lockfile/Dockerfile deploy can never be skipped by fast mode.
+          last_sha=$(gh api "repos/${REPO}/actions/workflows/deploy.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty' 2>/dev/null || true)
+          if [ -z "$last_sha" ]; then
+            echo "No prior successful deploy found; using full Docker build."
+            echo "deploy_mode=docker" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$last_sha" = "$SHA" ]; then
+            echo "Same commit as last successful deploy; using fast hybrid release."
+            echo "deploy_mode=fast" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          changed=$(gh api "repos/${REPO}/compare/${last_sha}...${SHA}" --jq '.files[].filename' 2>/dev/null || true)
+          if [ -z "$changed" ]; then
+            echo "Could not inspect diff against ${last_sha}; falling back to full Docker build."
+            echo "deploy_mode=docker" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if echo "$changed" | grep -Eq '^(Dockerfile|Dockerfile\.base|\.dockerignore|docker/|composer\.(json|lock)|package\.json|bun\.lock|deploy/production/)'; then
+            echo "Runtime/dependency files changed since ${last_sha}; using full Docker build."
+            echo "deploy_mode=docker" >> "$GITHUB_OUTPUT"
+          else
+            echo "Code-only changes since ${last_sha}; using fast hybrid release."
+            echo "deploy_mode=fast" >> "$GITHUB_OUTPUT"
+          fi
+
   tests:
     name: run the gate
-    # One reusable workflow, shared with staging: scripts/gate.sh holds the
-    # commands (typecheck, frontend tests, PHP tests, advisory Pint).
+    needs: gate-check
+    if: needs.gate-check.outputs.skip_tests != 'true'
+    # One reusable workflow, shared with staging. Runs in parallel with build;
+    # deploy requires both to succeed.
     uses: ./.github/workflows/tests.yml
+    with:
+      skip_build: true
 
   build:
     name: build and push image
-    needs: tests
+    needs: gate-check
+    # Full Docker build when runtime/deps changed (or force_docker=true).
     # forks: ghcr denies the push and the gha cache is theirs anyway; skip the noise
-    if: github.repository == 'syrianzone/syrianzone'
+    if: needs.gate-check.outputs.deploy_mode == 'docker' && github.repository == 'syrianzone/syrianzone'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -51,7 +144,6 @@ jobs:
           push: true
           tags: |
             ghcr.io/syrianzone/syrianzone:${{ github.sha }}
-            ghcr.io/syrianzone/syrianzone:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
           build-args: |
@@ -64,10 +156,75 @@ jobs:
             sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
 
   deploy:
-    name: deploy to vps
-    needs: build # the sha tag is pullable before this starts
+    name: deploy to vps (docker)
+    needs: [gate-check, tests, build] # gate must pass (or be PR-verified) and sha tag must be pullable
+    if: >-
+      always()
+      && needs.gate-check.result == 'success'
+      && needs.gate-check.outputs.deploy_mode == 'docker'
+      && needs.build.result == 'success'
+      && (needs.tests.result == 'success' || needs.tests.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
+      - name: checkout deploy/production
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          sparse-checkout: |
+            deploy/production
+          sparse-checkout-cone-mode: false
+
+      - name: sync production compose & deploy scripts to vps
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST_FINGERPRINT: ${{ secrets.VPS_HOST_FINGERPRINT }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          ssh-keyscan -H "$VPS_HOST" > ~/.ssh/known_hosts 2>/dev/null
+          if [ -n "${VPS_HOST_FINGERPRINT:-}" ]; then
+            if ! ssh-keygen -E sha256 -lf ~/.ssh/known_hosts | grep -Fq "$VPS_HOST_FINGERPRINT" \
+              && ! ssh-keygen -E md5 -lf ~/.ssh/known_hosts | grep -Fiq "$VPS_HOST_FINGERPRINT"; then
+              echo "VPS host fingerprint mismatch!" >&2
+              exit 1
+            fi
+          fi
+
+          SSH_OPTS="-i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
+
+          ssh $SSH_OPTS "root@${VPS_HOST}" "rm -rf /opt/syrianzone/.sync-tmp && install -d -m 700 /opt/syrianzone/.sync-tmp"
+          scp $SSH_OPTS \
+            deploy/production/docker-compose.yml \
+            deploy/production/deploy.sh \
+            deploy/production/deploy-fast.sh \
+            deploy/production/render-override.sh \
+            "root@${VPS_HOST}:/opt/syrianzone/.sync-tmp/"
+
+          ssh $SSH_OPTS "root@${VPS_HOST}" bash -s <<'REMOTE'
+            set -euo pipefail
+            cd /opt/syrianzone
+            trap 'rm -rf /opt/syrianzone/.sync-tmp' EXIT
+
+            # Validate the staged compose file against the live .env before replacing it.
+            docker compose --project-directory /opt/syrianzone -f /opt/syrianzone/.sync-tmp/docker-compose.yml config -q
+
+            chmod 644 /opt/syrianzone/.sync-tmp/docker-compose.yml
+            chmod 755 /opt/syrianzone/.sync-tmp/deploy.sh \
+                      /opt/syrianzone/.sync-tmp/deploy-fast.sh \
+                      /opt/syrianzone/.sync-tmp/render-override.sh
+
+            mv /opt/syrianzone/.sync-tmp/docker-compose.yml /opt/syrianzone/docker-compose.yml
+            mv /opt/syrianzone/.sync-tmp/deploy.sh /opt/syrianzone/deploy.sh
+            mv /opt/syrianzone/.sync-tmp/deploy-fast.sh /opt/syrianzone/deploy-fast.sh
+            mv /opt/syrianzone/.sync-tmp/render-override.sh /opt/syrianzone/render-override.sh
+
+            # Ensure backing cache/session service is running without touching db or active app.
+            docker compose up -d --no-recreate --wait --wait-timeout 60 valkey
+          REMOTE
+
       - name: run remote deploy script
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         env:
@@ -130,29 +287,203 @@ jobs:
             mv "$tmpfile" "$envfile"
             chmod 600 "$envfile"
 
+            /opt/syrianzone/deploy.sh ${{ github.sha }}
+
+            # deploy.sh records which colour (blue/green) is serving.
+            app=$(cat /opt/syrianzone/active-container)
+
             if [ "$x_configuration_complete" = 'true' ]; then
-              # Override the entrypoint so preflight cannot run migrations or other startup tasks.
-              image=ghcr.io/syrianzone/syrianzone:${{ github.sha }}
-              docker pull "$image"
-              # Advisory only. A third-party API outage or rejected credentials
-              # must not block a release — this used to abort the job under
-              # `set -e` before deploy.sh ever ran, so one broken integration
-              # froze every deploy. The breakage stays visible two ways: a
-              # warning annotation here, and the failing scheduled card job.
-              if ! docker run --rm --entrypoint php --env-file "$envfile" "$image" artisan tierlist:x-status; then
-                echo "::warning::X account preflight failed (credentials rejected or API unavailable). Continuing with the deploy; tierlist X automation will not post until the credentials are fixed."
+              # Advisory only: run inside the already-running container instead
+              # of pulling twice and booting a throwaway container before deploy.
+              if ! docker exec "$app" php artisan tierlist:x-status; then
+                echo "::warning::X account preflight failed (credentials rejected or API unavailable). Tierlist X automation will not post until the credentials are fixed."
               fi
             fi
 
-            /opt/syrianzone/deploy.sh ${{ github.sha }}
-
             if [ "$x_enabled" = 'true' ]; then
-              # Advisory for the same reason, and it matters more here: the
-              # release is already live by this point, so a failed post must not
-              # report a successful deploy as a failed job.
-              # deploy.sh records which colour (blue/green) is serving.
-              app=$(cat /opt/syrianzone/active-container)
+              # Advisory for the same reason: the release is already live by this
+              # point, so a failed post must not report a successful deploy as failed.
               if ! docker exec "$app" php artisan tierlist:detect-rank-changes; then
                 echo "::warning::tierlist:detect-rank-changes failed. The release is deployed; only the X announcement was skipped."
               fi
             fi
+
+  build-fast:
+    name: build fast release assets
+    needs: gate-check
+    if: needs.gate-check.outputs.deploy_mode == 'fast' && github.repository == 'syrianzone/syrianzone'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - name: install frontend dependencies
+        run: bun install --frozen-lockfile
+
+      - name: build client + SSR assets and precompress
+        env:
+          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+          VITE_SENTRY_RELEASE: ${{ github.sha }}
+          VITE_SENTRY_TRACES_SAMPLE_RATE: ${{ vars.VITE_SENTRY_TRACES_SAMPLE_RATE }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        run: |
+          bun run build
+          bun scripts/precompress-assets.mjs
+          tar -cf - public/build bootstrap/ssr | zstd -T0 -3 -o /tmp/fast-assets.tar.zst
+
+      - name: upload built assets
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: fast-assets-${{ github.sha }}
+          path: /tmp/fast-assets.tar.zst
+          retention-days: 1
+
+  deploy-fast:
+    name: deploy to vps (fast hybrid)
+    needs: [gate-check, tests, build-fast]
+    if: >-
+      always()
+      && needs.gate-check.result == 'success'
+      && needs.gate-check.outputs.deploy_mode == 'fast'
+      && needs.build-fast.result == 'success'
+      && (needs.tests.result == 'success' || needs.tests.result == 'skipped')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: download built assets
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: fast-assets-${{ github.sha }}
+          path: /tmp
+
+      - name: unpack built assets
+        run: zstd -dc /tmp/fast-assets.tar.zst | tar -xf -
+
+      - name: rsync release and switch blue/green on vps
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST_FINGERPRINT: ${{ secrets.VPS_HOST_FINGERPRINT }}
+          SHA: ${{ github.sha }}
+          X_TIERLIST_ENABLED: ${{ vars.X_TIERLIST_ENABLED }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+          X_EXPECTED_USER_ID: ${{ vars.X_EXPECTED_USER_ID }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          ssh-keyscan -H "$VPS_HOST" > ~/.ssh/known_hosts 2>/dev/null
+          if [ -n "${VPS_HOST_FINGERPRINT:-}" ]; then
+            if ! ssh-keygen -E sha256 -lf ~/.ssh/known_hosts | grep -Fq "$VPS_HOST_FINGERPRINT" \
+              && ! ssh-keygen -E md5 -lf ~/.ssh/known_hosts | grep -Fiq "$VPS_HOST_FINGERPRINT"; then
+              echo "VPS host fingerprint mismatch!" >&2
+              exit 1
+            fi
+          fi
+
+          SSH_OPTS="-i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
+
+          # Find the latest existing release on the VPS so rsync can hard-link unchanged files.
+          prev_rel=$(ssh $SSH_OPTS "root@${VPS_HOST}" "mkdir -p /opt/syrianzone/releases && ls -1dt /opt/syrianzone/releases/* 2>/dev/null | grep -v '\.tmp$' | head -n 1 || true")
+          link_dest_arg=()
+          if [ -n "$prev_rel" ]; then
+            link_dest_arg=(--link-dest="$prev_rel")
+          fi
+
+          rsync -az --delete "${link_dest_arg[@]}" \
+            -e "ssh $SSH_OPTS" \
+            --exclude='.git/' \
+            --exclude='node_modules/' \
+            --exclude='vendor/' \
+            --exclude='frontend/' \
+            --exclude='mobile/' \
+            --exclude='ios-app/' \
+            --exclude='android/' \
+            --exclude='_legacy/' \
+            --exclude='study/' \
+            --exclude='dbdump/' \
+            --exclude='syrianzonepp/' \
+            --exclude='docs/' \
+            --exclude='tests/' \
+            --exclude='deploy/' \
+            --exclude='.github/' \
+            --exclude='.env' \
+            --exclude='.env.*' \
+            --exclude='storage/' \
+            --exclude='bootstrap/cache/*.php' \
+            --exclude='public/hot' \
+            ./ "root@${VPS_HOST}:/opt/syrianzone/releases/${SHA}.tmp/"
+
+          ssh $SSH_OPTS "root@${VPS_HOST}" \
+            "X_TIERLIST_ENABLED=$(printf '%q' "$X_TIERLIST_ENABLED") \
+             X_API_KEY=$(printf '%q' "$X_API_KEY") \
+             X_API_SECRET=$(printf '%q' "$X_API_SECRET") \
+             X_ACCESS_TOKEN=$(printf '%q' "$X_ACCESS_TOKEN") \
+             X_ACCESS_TOKEN_SECRET=$(printf '%q' "$X_ACCESS_TOKEN_SECRET") \
+             X_EXPECTED_USER_ID=$(printf '%q' "$X_EXPECTED_USER_ID") \
+             SHA=$(printf '%q' "$SHA") bash -s" <<'REMOTE'
+            set -euo pipefail
+            umask 077
+            envfile=/opt/syrianzone/.env
+            touch "$envfile"
+            chmod 600 "$envfile"
+
+            tmpfile=$(mktemp "${envfile}.tmp.XXXXXX")
+            trap 'rm -f "$tmpfile"' EXIT
+            grep -Ev '^(X_TIERLIST_ENABLED|X_API_KEY|X_API_SECRET|X_ACCESS_TOKEN|X_ACCESS_TOKEN_SECRET|X_EXPECTED_USER_ID)=' "$envfile" > "$tmpfile" || true
+
+            requested_x_enabled=${X_TIERLIST_ENABLED:-false}
+            x_configuration_complete=true
+            for value in "$X_API_KEY" "$X_API_SECRET" "$X_ACCESS_TOKEN" "$X_ACCESS_TOKEN_SECRET" "$X_EXPECTED_USER_ID"; do
+              if [ -z "$value" ]; then
+                x_configuration_complete=false
+              fi
+            done
+
+            x_enabled=false
+            if [ "$requested_x_enabled" = 'true' ]; then
+              if [ "$x_configuration_complete" = 'true' ]; then
+                x_enabled=true
+              else
+                echo 'X automation was forced off because its configuration is incomplete' >&2
+              fi
+            elif [ "$requested_x_enabled" != 'false' ]; then
+              echo 'X automation was forced off because its enable value is invalid' >&2
+            fi
+
+            {
+              printf '%s=%s\n' X_TIERLIST_ENABLED "$x_enabled"
+              printf '%s=%s\n' X_API_KEY "$X_API_KEY"
+              printf '%s=%s\n' X_API_SECRET "$X_API_SECRET"
+              printf '%s=%s\n' X_ACCESS_TOKEN "$X_ACCESS_TOKEN"
+              printf '%s=%s\n' X_ACCESS_TOKEN_SECRET "$X_ACCESS_TOKEN_SECRET"
+              printf '%s=%s\n' X_EXPECTED_USER_ID "$X_EXPECTED_USER_ID"
+            } >> "$tmpfile"
+            chown root:root "$tmpfile"
+            chmod 600 "$tmpfile"
+            mv "$tmpfile" "$envfile"
+            chmod 600 "$envfile"
+
+            /opt/syrianzone/deploy-fast.sh "$SHA"
+
+            app=$(cat /opt/syrianzone/active-container)
+            if [ "$x_configuration_complete" = 'true' ]; then
+              if ! docker exec "$app" php artisan tierlist:x-status; then
+                echo "::warning::X account preflight failed (credentials rejected or API unavailable). Tierlist X automation will not post until the credentials are fixed."
+              fi
+            fi
+            if [ "$x_enabled" = 'true' ]; then
+              if ! docker exec "$app" php artisan tierlist:detect-rank-changes; then
+                echo "::warning::tierlist:detect-rank-changes failed. The release is deployed; only the X announcement was skipped."
+              fi
+            fi
+          REMOTE

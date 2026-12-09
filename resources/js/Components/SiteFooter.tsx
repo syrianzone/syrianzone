@@ -9,6 +9,7 @@ const FOOTER_COLUMNS = [
         links: [
             { href: '/roznama', label: 'الروزنامة' },
             { href: '/muslim', label: 'الركن الإسلامي' },
+            { href: '/aman', label: 'أمان الرقمي' },
             { href: '/currency', label: 'محوّل الليرة' },
             { href: '/phonebook', label: 'دليل الهاتف' },
             { href: '/crossings', label: 'المنافذ الحدودية' },
@@ -21,6 +22,7 @@ const FOOTER_COLUMNS = [
             { href: '/mishwar', label: 'مشوار' },
             { href: '/governorates', label: 'محافظات سوريا' },
             { href: '/atlas', label: 'أطلس السكان' },
+            { href: '/telecom-map', label: 'خريطة الاتصالات' },
             { href: '/wild', label: 'الحياة البرية' },
         ],
     },
@@ -50,6 +52,7 @@ const FOOTER_COLUMNS = [
         title: 'عن المنصة',
         links: [
             { href: '/about', label: 'عن المساحة السورية' },
+            { href: '/changelog', label: 'سجلّ التحديثات' },
             { href: '/stats', label: 'الإحصاءات' },
             { href: '/board', label: 'لوحتي' },
             { href: '/privacy', label: 'سياسة الخصوصية' },
@@ -60,6 +63,7 @@ const FOOTER_COLUMNS = [
 
 const SLIM_FOOTER_LINKS = [
     { href: '/about', label: 'عن المنصة' },
+    { href: '/changelog', label: 'سجلّ التحديثات' },
     { href: '/stats', label: 'الإحصاءات' },
     { href: '/privacy', label: 'الخصوصية' },
     { href: '/terms', label: 'الشروط' },
@@ -87,6 +91,8 @@ const SiteFooter = React.memo(function SiteFooter({
                                 )}
                                 <Link
                                     href={item.href}
+                                    prefetch
+                                    cacheFor="30s"
                                     onClick={() =>
                                         trackEvent('nav_select', {
                                             module: item.href.replace(/^\/+/, '') || 'home',
@@ -117,7 +123,7 @@ const SiteFooter = React.memo(function SiteFooter({
             <div className="mx-auto w-full max-w-[76rem] px-4 py-10 md:px-8 md:py-12">
                 <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
                     <div className="space-y-3 md:col-span-3">
-                        <Link href="/" className="inline-flex items-center">
+                        <Link href="/" prefetch cacheFor="30s" className="inline-flex items-center">
                             <Logo className="h-8 w-auto" title="المساحة السورية" />
                         </Link>
                         <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
@@ -136,6 +142,8 @@ const SiteFooter = React.memo(function SiteFooter({
                                         <li key={item.href}>
                                             <Link
                                                 href={item.href}
+                                                prefetch
+                                                cacheFor="30s"
                                                 onClick={() =>
                                                     trackEvent('nav_select', {
                                                         module: item.href.replace(/^\/+/, '') || 'home',

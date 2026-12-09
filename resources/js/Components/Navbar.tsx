@@ -18,12 +18,15 @@ import {
   BookOpen,
   Radio,
   Calendar,
+  Compass,
+  SunMoon,
 } from 'lucide-react';
 
 import { useAuth } from '@/Contexts/AuthContext';
 import { useAppShell } from '@/Lib/appShell';
 import { cn } from '@/Lib/utils';
 import { Button } from '@/Components/ui/button';
+import { Twitter } from '@/Components/ui/icons';
 import {
   Sheet,
   SheetClose,
@@ -77,6 +80,8 @@ const MEGA_GRID = 'grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-10';
  * sheet. They are not site modules (`about: true` marks the two the transit
  * variant of the panel leaves out).
  */
+const SYRIAN_ZONE_X_URL = 'https://x.com/SyrianZone';
+
 const FOOTER_LINKS = [
   { href: '/about', label: 'عن المنصة', icon: Info, about: true },
   { href: '/stats', label: 'الإحصاءات', icon: BarChart3, about: true },
@@ -198,6 +203,8 @@ const NavTile = React.forwardRef<
     <Link
       ref={ref}
       href={href}
+      prefetch={!href.startsWith('/muslim/qibla')}
+      cacheFor="30s"
       onClick={handleClick}
       aria-current={current ? 'page' : undefined}
       className={className}
@@ -332,6 +339,8 @@ function MorePanel({
                 {index > 0 && <span>•</span>}
                 <Link
                   href={link.href}
+                  prefetch
+                  cacheFor="30s"
                   onClick={() => {
                     trackEvent('nav_select', {
                       module: navModuleFromHref(link.href),
@@ -442,6 +451,8 @@ function DomainPanel({
               ) : (
                 <Link
                   href={link.href}
+                  prefetch={!link.href.startsWith('/muslim/qibla')}
+                  cacheFor="30s"
                   onClick={() => {
                     trackEvent('nav_select', {
                       module: navModuleFromHref(link.href, link.id),
@@ -530,7 +541,14 @@ function NavTopLink({
   }
 
   return (
-    <Link href={href} onClick={handleClick} aria-current={active ? 'page' : undefined} className={cls}>
+    <Link
+      href={href}
+      prefetch={!href.startsWith('/muslim/qibla')}
+      cacheFor="30s"
+      onClick={handleClick}
+      aria-current={active ? 'page' : undefined}
+      className={cls}
+    >
       {content}
     </Link>
   );
@@ -569,6 +587,8 @@ const MUSLIM_HUB_LINKS = [
   { href: '/muslim/prayer', label: 'المواقيت', icon: Clock },
   { href: '/muslim/quran', label: 'القرآن', icon: BookOpen },
   { href: '/muslim/ramadan', label: 'رمضان', icon: Calendar },
+  { href: '/muslim/qibla', label: 'القبلة', icon: Compass },
+  { href: '/muslim/adhkar', label: 'الأذكار', icon: SunMoon },
   { href: '/muslim/radio', label: 'الإذاعة', icon: Radio },
 ] as const;
 
@@ -604,6 +624,9 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
   const transitCityId = routeSegment(pathname, `${transitHref}/city`);
   const studioHref = transitCityId ? `${studioPath}?city=${transitCityId}` : studioPath;
   const [isOpen, setIsOpen] = React.useState(false);
+  React.useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
   const { user } = useAuth();
   const { navbarLinks, groups } = useSiteNavigation();
 
@@ -875,6 +898,23 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
                         {link.label}
                       </Link>
                     ))}
+                    <a
+                      href={SYRIAN_ZONE_X_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => {
+                        trackEvent('nav_select', {
+                          module: 'x.com',
+                          surface: 'navbar_mobile',
+                          is_external: true,
+                        });
+                        setIsOpen(false);
+                      }}
+                      className="flex items-center gap-1.5 hover:text-primary transition-colors"
+                    >
+                      <Twitter className="h-3.5 w-3.5" aria-hidden="true" />
+                      حساب المنصة على X
+                    </a>
                   </div>
                 </div>
               </div>
@@ -885,7 +925,7 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
 
         {/* Logo */}
         <div className="absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0 flex shrink-0 lg:me-3 xl:me-6">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/" prefetch cacheFor="30s" className="flex items-center gap-2">
             <SiteLogo className="h-8 sm:h-10" />
           </Link>
         </div>
@@ -1001,6 +1041,8 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
                               {index > 0 && <span>•</span>}
                               <Link
                                 href={link.href}
+                                prefetch
+                                cacheFor="30s"
                                 onClick={() => {
                                   trackEvent('nav_select', {
                                     module: navModuleFromHref(link.href),
@@ -1026,9 +1068,32 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
           )}
         </div>
 
-        {/* Controls: search (desktop), appearance, page-scoped settings, separator, account/login */}
+        {/* Controls: search (desktop), X link, appearance, page-scoped settings, separator, account/login */}
         <div className="flex flex-1 items-center justify-end gap-1.5 sm:gap-2">
           <DesktopSearchTrigger />
+          <Button
+            asChild
+            variant="ghost"
+            size="icon"
+            className="hidden sm:inline-flex h-9 w-9 sm:h-10 sm:w-10 rounded-full text-muted-foreground hover:bg-accent/50 hover:text-primary"
+          >
+            <a
+              href={SYRIAN_ZONE_X_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="المساحة السورية على إكس (تويتر)"
+              title="المساحة السورية على إكس"
+              onClick={() =>
+                trackEvent('nav_select', {
+                  module: 'x.com',
+                  surface: 'navbar',
+                  is_external: true,
+                })
+              }
+            >
+              <Twitter className="h-4 w-4 sm:h-[18px] sm:w-[18px]" aria-hidden="true" />
+            </a>
+          </Button>
           <AppearanceMenu />
           {pageActions.map((action) => (
             <Button

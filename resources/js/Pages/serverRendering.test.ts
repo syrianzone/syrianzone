@@ -7,6 +7,11 @@ import { QueryProvider } from '@/Providers/QueryProvider';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CURRENCY_FACTS } from '@/Domain/currency/facts';
+import {
+    AMAN_CHECKLISTS,
+    AMAN_FIRST_AID,
+    AMAN_REELS,
+} from '@/Domain/aman/content';
 
 /**
  * Renders a page the way the SSR server does (resources/js/ssr.tsx) and returns
@@ -160,6 +165,16 @@ describe('pages render their content on the server', () => {
         expect(html).toContain('173.4°');
         expect(html).toContain('/muslim/ramadan/aleppo');
         expect(html).toContain('مواقيت الصلاة في محافظات أخرى');
+    });
+
+    it('renders Morning and Evening Adhkar on the server with one h1, one main, and authentic entries', async () => {
+        const html = await renderOnServer('Muslim/Adhkar/Index', {}, '/muslim/adhkar');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('أذكار الصباح');
+        expect(html).toContain('أذكار المساء');
+        expect(html).toContain('الْحَمْدُ لِلَّهِ وَحْدَهُ');
     });
 
     it('renders only the first 30 govtcvs cards on SSR while keeping every official link in the index', async () => {
@@ -584,6 +599,10 @@ describe('pages render their content on the server', () => {
             'الدليل الإرشادي للعلم السوري',
             'شعار الهوية والمواد الرسمية',
             'أيقونات المحافظات السورية',
+            'نظام التصميم للخدمات الرقمية (معيار)',
+            'https://meayar.sy',
+            'https://meayar.sy/volunteers',
+            'عبيدة أمين',
             'خريطة سوريا الرقمية',
             'https://syrianidentity.sy',
             '/syid-assets/materials/syrian-flag.dwg',
@@ -1224,5 +1243,104 @@ describe('pages render their content on the server', () => {
         for (const r of abroad.resources.filter((r) => r.country === 'germany')) {
             expect(page).toContain(`href="${r.url.replace(/&/g, '&amp;')}"`);
         }
+    });
+
+    it('renders every /aman page and /aman/fakenews cleanly on SSR with one h1, one main, and meaningful Arabic copy', async () => {
+        const amanHub = await renderOnServer('Aman/Index', {}, '/aman');
+        const cleanHub = amanHub.replace(/<!-- -->/g, '');
+        expect(cleanHub.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(cleanHub.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(cleanHub).toContain('أمان — دليلك للأمان الرقمي في سوريا');
+        expect(cleanHub).toContain('ريلز الأمان');
+        expect(cleanHub).toContain('يوم بلا احتيال');
+        expect(cleanHub).toContain('فحص أمانك في 3 دقائق');
+        expect(cleanHub).not.toContain('href="/aman/first-aid"');
+        expect(cleanHub).toContain('href="/govapps"');
+        expect(cleanHub).toContain('href="/aman/fakenews"');
+
+        const amanReels = await renderOnServer('Aman/Reels', { initialStats: null }, '/aman/reels');
+        const cleanReels = amanReels.replace(/<!-- -->/g, '');
+        expect(cleanReels.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(cleanReels.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(cleanReels).toContain('ريلز الأمان');
+        expect(cleanReels).toContain(AMAN_REELS[0].hookTitle);
+        expect(cleanReels).not.toContain('جاري تحميل');
+
+        // Deep-linked reel renders directly on SSR without hydration flash
+        const deepReel = await renderOnServer(
+            'Aman/Reels',
+            { initialStats: null, initialReelId: 'r06' },
+            '/aman/reels?reel=r06',
+        );
+        expect(deepReel.replace(/<!-- -->/g, '')).toContain('حساب المتجر الذي أنشأه لك صاحب المحل');
+
+        // Conflicting track/reel pair lets the requested reel win on SSR too (matching hydration)
+        const conflictingReel = await renderOnServer(
+            'Aman/Reels',
+            { initialStats: null, initialTrack: 'fintech', initialReelId: 'r06' },
+            '/aman/reels?track=fintech&reel=r06',
+        );
+        expect(conflictingReel.replace(/<!-- -->/g, '')).toContain('حساب المتجر الذي أنشأه لك صاحب المحل');
+
+        // r07 (VPN browser ad) renders as a web page mock, whereas r13 renders as account password settings
+        const vpnReel = await renderOnServer(
+            'Aman/Reels',
+            { initialStats: null, initialReelId: 'r07' },
+            '/aman/reels?reel=r07',
+        );
+        expect(vpnReel.replace(/<!-- -->/g, '')).toContain('محاكاة صفحة ويب من تطبيق «Turbo Free VPN»');
+        const passwordReel = await renderOnServer(
+            'Aman/Reels',
+            { initialStats: null, initialReelId: 'r13' },
+            '/aman/reels?reel=r13',
+        );
+        expect(passwordReel.replace(/<!-- -->/g, '')).toContain('محاكاة إعدادات الحساب من نموذج إنشاء كلمة مرور');
+
+        const amanSimulator = await renderOnServer('Aman/Simulator', { initialStats: null }, '/aman/simulator');
+        const cleanSimulator = amanSimulator.replace(/<!-- -->/g, '');
+        expect(cleanSimulator.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(cleanSimulator.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(cleanSimulator).toContain('يوم بلا احتيال');
+        expect(cleanSimulator).toContain('محفظتك');
+        expect(cleanSimulator).toContain('حساباتك');
+        expect(cleanSimulator).toContain('خصوصيتك');
+        expect(cleanSimulator).toContain('ابدأ يوم بلا احتيال');
+
+        const amanFirstAid = await renderOnServer('Aman/FirstAid', {}, '/aman/first-aid');
+        const cleanFirstAid = amanFirstAid.replace(/<!-- -->/g, '');
+        expect(cleanFirstAid.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(cleanFirstAid.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(cleanFirstAid).toContain('طوارئ الحساب والإنقاذ الفوري');
+        expect(cleanFirstAid).toContain(AMAN_FIRST_AID[0].calmReassurance);
+        expect(cleanFirstAid).toContain(AMAN_FIRST_AID[0].title);
+        for (const step of AMAN_FIRST_AID[0].immediateSteps) {
+            expect(cleanFirstAid).toContain(step.title);
+        }
+
+        const amanChecklist = await renderOnServer('Aman/Checklist', {}, '/aman/checklist');
+        const cleanChecklist = amanChecklist.replace(/<!-- -->/g, '');
+        const checklistText = cleanChecklist.replace(/<\/?bdi[^>]*>/g, '');
+        expect(cleanChecklist.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(cleanChecklist.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(cleanChecklist).toContain('فحص أمانك في 3 دقائق');
+        expect(cleanChecklist).toContain(AMAN_CHECKLISTS[0].title);
+        for (const item of AMAN_CHECKLISTS[0].items) {
+            expect(checklistText).toContain(item.title);
+        }
+
+        // Deep-linked checklist renders the requested tab on SSR
+        const deepChecklist = await renderOnServer(
+            'Aman/Checklist',
+            { initialListId: 'wallet_card_safety' },
+            '/aman/checklist?list=wallet_card_safety',
+        );
+        expect(deepChecklist.replace(/<!-- -->/g, '')).toContain('حماية شام كاش والبطاقات');
+
+        const fakeNews = await renderOnServer('FakeNewsTest/Index', { initialStats: null }, '/aman/fakenews');
+        const cleanFakeNews = fakeNews.replace(/<!-- -->/g, '');
+        expect(cleanFakeNews.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(cleanFakeNews.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(cleanFakeNews).toContain('هل تميّزها؟');
+        expect(cleanFakeNews).toContain('href="/aman"');
     });
 });

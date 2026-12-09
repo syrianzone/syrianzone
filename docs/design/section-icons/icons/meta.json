@@ -51,6 +51,18 @@
    "object": "crescent"
   },
   {
+   "id": "quran",
+   "group": "daily",
+   "label": "قارئ القرآن",
+   "object": "open mushaf under a crescent-node medallion"
+  },
+  {
+   "id": "quran_radio",
+   "group": "daily",
+   "label": "إذاعة القرآن",
+   "object": "tabletop radio with antenna and tuning dial"
+  },
+  {
    "id": "board",
    "group": "daily",
    "label": "لوح",
@@ -159,6 +171,36 @@
    "object": "die, the centre pip is the spark"
   },
   {
+   "id": "game_2048",
+   "group": "interactive",
+   "label": "2048",
+   "object": "sliding tile grid with a glowing merged corner"
+  },
+  {
+   "id": "solitaire",
+   "group": "interactive",
+   "label": "سوليتير",
+   "object": "cascading playing cards"
+  },
+  {
+   "id": "tarneeb",
+   "group": "interactive",
+   "label": "طرنيب",
+   "object": "trump spade emblem"
+  },
+  {
+   "id": "trix",
+   "group": "interactive",
+   "label": "تركس",
+   "object": "kingdom crown with jewel"
+  },
+  {
+   "id": "guesswho",
+   "group": "interactive",
+   "label": "من هو؟",
+   "object": "mystery silhouette with a question mark"
+  },
+  {
    "id": "fakenews",
    "group": "interactive",
    "label": "هل تميّزها؟",
@@ -177,10 +219,22 @@
    "object": "target hit by an arrow"
   },
   {
+   "id": "aman",
+   "group": "interactive",
+   "label": "أمان",
+   "object": "shield with inner crest"
+  },
+  {
    "id": "contributors",
    "group": "community",
    "label": "المساهمون",
    "object": "GitHub-style cat (head, neck, tail) under three stars"
+  },
+  {
+   "id": "recipes",
+   "group": "community",
+   "label": "وصفاتنا",
+   "object": "domed cooking pot with side handles under three stars"
   },
   {
    "id": "answers",

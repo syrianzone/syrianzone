@@ -21,6 +21,14 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | PATCH | `/api/v1/account` | `api.v1.account.update` | DashboardController@updateAccount | `auth:sanctum`, `throttle:20,1,account-update` |
 | POST | `/api/v1/account/avatar` | `api.v1.account.avatar.store` | DashboardController@updateAvatar | `auth:sanctum`, `throttle:10,1` |
 
+## API: /api/v1/aman
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/aman/stats` | `api.v1.aman.stats` | AmanController@stats | `throttle:60,1,aman-stats` |
+| POST | `/api/v1/aman/answer` | `api.v1.aman.answer` | AmanController@recordAnswer | `throttle:120,1` |
+| POST | `/api/v1/aman/result` | `api.v1.aman.result` | AmanController@recordResult | `throttle:30,1` |
+
 ## API: /api/v1/answers
 
 | Method | Path | Name | Handler | Guards |
@@ -171,6 +179,33 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 |---|---|---|---|---|
 | GET | `/api/v1/justice` | `api.v1.justice.index` | CivicContentApiController@justice | `throttle:public-api` |
 
+## API: /api/v1/me
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/me/meal-plans` | `api.v1.me.meal-plans.index` | MealPlanApiController@mine | `auth:sanctum`, `throttle:60,1` |
+| GET | `/api/v1/me/recipe-lists` | `api.v1.me.recipe-lists.index` | RecipeListApiController@mine | `auth:sanctum`, `throttle:60,1` |
+| GET | `/api/v1/me/recipe-reports` | `api.v1.me.recipe-reports.index` | RecipeReportApiController@mine | `auth:sanctum`, `throttle:60,1` |
+| GET | `/api/v1/me/recipes` | `api.v1.me.recipes.index` | RecipeApiController@mine | `auth:sanctum`, `throttle:60,1` |
+
+## API: /api/v1/meal-plans
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/meal-plans/{mealPlan}/entries/{entry}` | `api.v1.meal-plans.entries.destroy` | MealPlanApiController@destroyEntry | `auth:sanctum`, `throttle:60,1` |
+| DELETE | `/api/v1/meal-plans/{mealPlan}` | `api.v1.meal-plans.destroy` | MealPlanApiController@destroy | `auth:sanctum`, `throttle:60,1` |
+| GET | `/api/v1/meal-plans/presets` | `api.v1.meal-plans.presets` | MealPlanApiController@presets | `throttle:60,1` |
+| GET | `/api/v1/meal-plans/public` | `api.v1.meal-plans.public` | MealPlanApiController@publicIndex | `throttle:60,1` |
+| GET | `/api/v1/meal-plans/shared/{token}` | `api.v1.meal-plans.shared` | MealPlanApiController@shared | `throttle:60,1` |
+| GET | `/api/v1/meal-plans/{mealPlan}` | `api.v1.meal-plans.show` | MealPlanApiController@show | `auth:sanctum`, `throttle:60,1` |
+| POST | `/api/v1/meal-plans/{mealPlan}/entries/{entry}/toggle` | `api.v1.meal-plans.entries.toggle` | MealPlanApiController@toggleEntry | `auth:sanctum`, `throttle:60,1` |
+| POST | `/api/v1/meal-plans/{mealPlan}/entries` | `api.v1.meal-plans.entries.store` | MealPlanApiController@storeEntry | `auth:sanctum`, `throttle:60,1` |
+| POST | `/api/v1/meal-plans/{mealPlan}/random-fill` | `api.v1.meal-plans.random-fill` | MealPlanApiController@randomFill | `auth:sanctum`, `throttle:60,1` |
+| POST | `/api/v1/meal-plans/{mealPlan}/toggle-public` | `api.v1.meal-plans.toggle-public` | MealPlanApiController@togglePublic | `auth:sanctum`, `throttle:60,1` |
+| POST | `/api/v1/meal-plans` | `api.v1.meal-plans.store` | MealPlanApiController@store | `auth:sanctum`, `throttle:60,1` |
+| PUT | `/api/v1/meal-plans/{mealPlan}/entries/{entry}` | `api.v1.meal-plans.entries.update` | MealPlanApiController@updateEntry | `auth:sanctum`, `throttle:60,1` |
+| PUT | `/api/v1/meal-plans/{mealPlan}` | `api.v1.meal-plans.update` | MealPlanApiController@update | `auth:sanctum`, `throttle:60,1` |
+
 ## API: /api/v1/metrics
 
 | Method | Path | Name | Handler | Guards |
@@ -270,11 +305,44 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/api/v1/quran-bookmarks` | `api.v1.quran-bookmarks.index` | QuranBookmarkController@index | `auth:sanctum`, `throttle:60,1` |
 | POST | `/api/v1/quran-bookmarks` | `api.v1.quran-bookmarks.store` | QuranBookmarkController@store | `auth:sanctum`, `throttle:60,1` |
 
+## API: /api/v1/recipe-lists
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/recipe-lists/{recipeList}` | `api.v1.recipe-lists.destroy` | RecipeListApiController@destroy | `auth:sanctum`, `throttle:60,1` |
+| GET | `/api/v1/recipe-lists/{id}` | `api.v1.recipe-lists.show` | RecipeListApiController@show | `throttle:60,1`, `api_user` |
+| GET | `/api/v1/recipe-lists` | `api.v1.recipe-lists.index` | RecipeListApiController@publicIndex | `throttle:60,1` |
+| POST | `/api/v1/recipe-lists/{recipeList}/publish` | `api.v1.recipe-lists.publish` | RecipeListApiController@requestPublish | `auth:sanctum`, `throttle:60,1` |
+| POST | `/api/v1/recipe-lists/{recipeList}/toggle-recipe` | `api.v1.recipe-lists.toggle-recipe` | RecipeListApiController@toggleRecipe | `auth:sanctum`, `throttle:60,1` |
+| POST | `/api/v1/recipe-lists/{recipeList}/unpublish` | `api.v1.recipe-lists.unpublish` | RecipeListApiController@unpublish | `auth:sanctum`, `throttle:60,1` |
+| POST | `/api/v1/recipe-lists` | `api.v1.recipe-lists.store` | RecipeListApiController@store | `auth:sanctum`, `throttle:60,1` |
+| PUT | `/api/v1/recipe-lists/{recipeList}` | `api.v1.recipe-lists.update` | RecipeListApiController@update | `auth:sanctum`, `throttle:60,1` |
+
+## API: /api/v1/recipe-reports
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| POST | `/api/v1/recipe-reports` | `api.v1.recipe-reports.store` | RecipeReportApiController@store | `auth:sanctum`, `throttle:60,1` |
+
 ## API: /api/v1/recipes
 
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
-| GET | `/api/v1/recipes/today` | `api.v1.recipes.today` | RecipeController@ofTheDay | `throttle:60,1` |
+| DELETE | `/api/v1/recipes/{recipe}/revisions` | `api.v1.recipes.revisions.clear` | RecipeApiController@clearRevisions | `auth:sanctum`, `throttle:60,1` |
+| DELETE | `/api/v1/recipes/{recipe}` | `api.v1.recipes.destroy` | RecipeApiController@destroy | `auth:sanctum`, `throttle:60,1` |
+| GET | `/api/v1/recipes/authors/{userId}` | `api.v1.recipes.author` | RecipeApiController@author | `throttle:60,1` |
+| GET | `/api/v1/recipes/cities` | `api.v1.recipes.cities` | RecipeApiController@cities | `throttle:60,1` |
+| GET | `/api/v1/recipes/ingredients` | `api.v1.recipes.ingredients` | RecipeApiController@ingredients | `throttle:60,1` |
+| GET | `/api/v1/recipes/tags` | `api.v1.recipes.tags` | RecipeApiController@tags | `throttle:60,1` |
+| GET | `/api/v1/recipes/today` | `api.v1.recipes.today` | RecipeApiController@ofTheDay | `throttle:60,1` |
+| GET | `/api/v1/recipes/{recipe}/revisions` | `api.v1.recipes.revisions.index` | RecipeApiController@revisions | `auth:sanctum`, `throttle:60,1` |
+| GET | `/api/v1/recipes/{slug}/variations` | `api.v1.recipes.variations` | RecipeApiController@variations | `throttle:60,1` |
+| GET | `/api/v1/recipes/{slug}` | `api.v1.recipes.show` | RecipeApiController@show | `throttle:60,1`, `api_user` |
+| GET | `/api/v1/recipes` | `api.v1.recipes.index` | RecipeApiController@index | `throttle:60,1` |
+| POST | `/api/v1/recipes/random` | `api.v1.recipes.random` | RecipeApiController@random | `throttle:60,1` |
+| POST | `/api/v1/recipes/{recipe}/unpublish` | `api.v1.recipes.unpublish` | RecipeApiController@unpublish | `auth:sanctum`, `throttle:60,1` |
+| POST | `/api/v1/recipes` | `api.v1.recipes.store` | RecipeApiController@store | `auth:sanctum`, `throttle:60,1` |
+| PUT | `/api/v1/recipes/{recipe}` | `api.v1.recipes.update` | RecipeApiController@update | `auth:sanctum`, `throttle:60,1` |
 
 ## API: /api/v1/search
 
@@ -562,6 +630,46 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | PUT | `/api/v1/admin/promises/speakers/{id}` | `api.v1.admin.promises.speakers.update` | PromisesAdminController@updateSpeaker | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.speakers` |
 | PUT | `/api/v1/admin/promises/{id}` | `api.v1.admin.promises.update` | PromisesAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.edit` |
 
+## Admin API: /api/v1/admin/recipes
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/recipes/cities/{city}` | `api.v1.admin.recipes.cities.destroy` | RecipeAdminApiController@citiesDestroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.delete` |
+| DELETE | `/api/v1/admin/recipes/meal-plan-presets/{preset}` | `api.v1.admin.recipes.meal-plan-presets.destroy` | RecipeAdminApiController@presetsDestroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.delete` |
+| DELETE | `/api/v1/admin/recipes/reports/{report}` | `api.v1.admin.recipes.reports.destroy` | RecipeAdminApiController@reportsDestroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.delete` |
+| DELETE | `/api/v1/admin/recipes/tags/{tag}` | `api.v1.admin.recipes.tags.destroy` | RecipeAdminApiController@tagsDestroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.delete` |
+| DELETE | `/api/v1/admin/recipes/{recipe}` | `api.v1.admin.recipes.destroy` | RecipeAdminApiController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.delete` |
+| GET | `/api/v1/admin/recipes/ai/models` | `api.v1.admin.recipes.ai.models` | RecipeAiAdminController@models | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.ai` |
+| GET | `/api/v1/admin/recipes/anonymous-authors` | `api.v1.admin.recipes.anonymous-authors.index` | RecipeAdminApiController@anonymousAuthorsIndex | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.review` |
+| GET | `/api/v1/admin/recipes/cities` | `api.v1.admin.recipes.cities.index` | RecipeAdminApiController@citiesIndex | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.review` |
+| GET | `/api/v1/admin/recipes/lists` | `api.v1.admin.recipes.lists.index` | RecipeAdminApiController@listsIndex | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.review` |
+| GET | `/api/v1/admin/recipes/meal-plan-presets` | `api.v1.admin.recipes.meal-plan-presets.index` | RecipeAdminApiController@presetsIndex | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.review` |
+| GET | `/api/v1/admin/recipes/reports` | `api.v1.admin.recipes.reports.index` | RecipeAdminApiController@reportsIndex | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.review` |
+| GET | `/api/v1/admin/recipes/settings` | `api.v1.admin.recipes.settings.show` | RecipeAdminApiController@settingsShow | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.review` |
+| GET | `/api/v1/admin/recipes/tags` | `api.v1.admin.recipes.tags.index` | RecipeAdminApiController@tagsIndex | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.review` |
+| GET | `/api/v1/admin/recipes/{recipe}` | `api.v1.admin.recipes.show` | RecipeAdminApiController@show | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.review` |
+| GET | `/api/v1/admin/recipes` | `api.v1.admin.recipes.index` | RecipeAdminApiController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.review` |
+| POST | `/api/v1/admin/recipes/ai/bulk-tag` | `api.v1.admin.recipes.ai.bulk-tag` | RecipeAiAdminController@bulkTag | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.ai` |
+| POST | `/api/v1/admin/recipes/ai/process` | `api.v1.admin.recipes.ai.process` | RecipeAiAdminController@process | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.ai` |
+| POST | `/api/v1/admin/recipes/anonymous-authors` | `api.v1.admin.recipes.anonymous-authors.store` | RecipeAdminApiController@anonymousAuthorsStore | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.edit` |
+| POST | `/api/v1/admin/recipes/bulk-import` | `api.v1.admin.recipes.bulk-import` | RecipeAiAdminController@bulkImport | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.import` |
+| POST | `/api/v1/admin/recipes/bulk` | `api.v1.admin.recipes.bulk` | RecipeAdminApiController@bulk | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.approve,recipes.delete` |
+| POST | `/api/v1/admin/recipes/cities` | `api.v1.admin.recipes.cities.store` | RecipeAdminApiController@citiesStore | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.edit` |
+| POST | `/api/v1/admin/recipes/lists/bulk` | `api.v1.admin.recipes.lists.bulk` | RecipeAdminApiController@listsBulk | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.approve,recipes.delete` |
+| POST | `/api/v1/admin/recipes/lists/{recipeList}/approve` | `api.v1.admin.recipes.lists.approve` | RecipeAdminApiController@listsApprove | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.approve` |
+| POST | `/api/v1/admin/recipes/lists/{recipeList}/reject` | `api.v1.admin.recipes.lists.reject` | RecipeAdminApiController@listsReject | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.approve` |
+| POST | `/api/v1/admin/recipes/meal-plan-presets` | `api.v1.admin.recipes.meal-plan-presets.store` | RecipeAdminApiController@presetsStore | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.edit` |
+| POST | `/api/v1/admin/recipes/reports/bulk` | `api.v1.admin.recipes.reports.bulk` | RecipeAdminApiController@reportsBulk | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.approve,recipes.delete` |
+| POST | `/api/v1/admin/recipes/tags` | `api.v1.admin.recipes.tags.store` | RecipeAdminApiController@tagsStore | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.edit` |
+| POST | `/api/v1/admin/recipes/{recipe}/approve` | `api.v1.admin.recipes.approve` | RecipeAdminApiController@approve | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.approve` |
+| POST | `/api/v1/admin/recipes/{recipe}/reject` | `api.v1.admin.recipes.reject` | RecipeAdminApiController@reject | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.approve` |
+| POST | `/api/v1/admin/recipes/{recipe}/unpublish` | `api.v1.admin.recipes.unpublish` | RecipeAdminApiController@unpublish | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.approve` |
+| PUT | `/api/v1/admin/recipes/cities/{city}` | `api.v1.admin.recipes.cities.update` | RecipeAdminApiController@citiesUpdate | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.edit` |
+| PUT | `/api/v1/admin/recipes/meal-plan-presets/{preset}` | `api.v1.admin.recipes.meal-plan-presets.update` | RecipeAdminApiController@presetsUpdate | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.edit` |
+| PUT | `/api/v1/admin/recipes/reports/{report}` | `api.v1.admin.recipes.reports.update` | RecipeAdminApiController@reportsUpdate | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.approve` |
+| PUT | `/api/v1/admin/recipes/settings` | `api.v1.admin.recipes.settings.update` | RecipeAdminApiController@settingsUpdate | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.edit` |
+| PUT | `/api/v1/admin/recipes/tags/{tag}` | `api.v1.admin.recipes.tags.update` | RecipeAdminApiController@tagsUpdate | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `recipes_admin`, `recipes_admin:recipes.edit` |
+
 ## Admin API: /api/v1/admin/route-drafts
 
 | Method | Path | Name | Handler | Guards |
@@ -667,6 +775,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/admin/promises/speakers` |  | PromisesAdminController@renderSpeakers | `auth:web,sanctum`, `promises_admin`, `promises_admin:promises.speakers` |
 | GET | `/admin/promises/{id}/edit` |  | PromisesAdminController@renderEditor | `auth:web,sanctum`, `promises_admin`, `promises_admin:any` |
 | GET | `/admin/promises` |  | PromisesAdminController@renderIndex | `auth:web,sanctum`, `promises_admin`, `promises_admin:any` |
+| GET | `/admin/recipes` | `admin.recipes.index` | RecipeAdminPageController@index | `auth:web,sanctum`, `recipes_admin`, `recipes_admin:any` |
 | GET | `/admin/site-popup` |  | SitePopupAdminController@renderIndex | `auth:web,sanctum`, `site_admin`, `site_admin:site.popup` |
 | GET | `/admin/sites` | `admin.sites.index` | CivicAdminPagesController@sites | `auth`, `superadmin` |
 | GET | `/admin/suggestions` | `admin.suggestions.index` | IncomingSuggestionsAdminController@renderIndex | `auth:web,sanctum` |
@@ -698,10 +807,16 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/abroad/{slug}` |  | AbroadController@show |  |
 | GET | `/abroad` |  | AbroadController@index |  |
 | GET | `/alignment` |  | ExternalDataController@alignment |  |
+| GET | `/aman/checklist` |  | AmanController@checklist |  |
+| GET | `/aman/fakenews` |  | FakeNewsTestController@index |  |
+| GET | `/aman/reels` |  | AmanController@reels |  |
+| GET | `/aman/simulator` |  | AmanController@simulator |  |
+| GET | `/aman` |  | AmanController@index |  |
 | GET | `/atlas` |  | PopulationAtlasController@renderIndex |  |
 | GET | `/auth/google/callback` |  | AuthController@handleProviderCallback |  |
 | GET | `/auth/google` | `login` | AuthController@redirectToProvider |  |
 | GET | `/board` |  | BoardController@renderIndex |  |
+| GET | `/changelog` |  | closure |  |
 | GET | `/compass/s/{shareId}` |  | CompassController@shared |  |
 | GET | `/compass/stats` |  | CompassController@stats |  |
 | GET | `/compass` |  | CompassController@index |  |
@@ -711,7 +826,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/dashboard` | `dashboard` | DashboardController@index | `auth:web,sanctum` |
 | GET | `/dev/impersonate/{role}` | `dev.impersonate` | DevController@impersonate |  |
 | GET | `/games/2048` |  | closure |  |
-| GET | `/games/fakenews` |  | FakeNewsTestController@index |  |
+| GET | `/games/jisr` |  | closure |  |
 | GET | `/games/solitare` |  | closure |  |
 | GET | `/games/tarneeb` |  | closure |  |
 | GET | `/games/trix` |  | closure |  |
@@ -736,8 +851,10 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/mishwar/{governorate}` |  | PlaceHubController@governorate |  |
 | GET | `/mishwar/{place}` |  | PlaceController@renderShow |  |
 | GET | `/mishwar` |  | PlaceController@renderIndex |  |
+| GET | `/muslim/adhkar` | `muslim.adhkar` | closure |  |
 | GET | `/muslim/prayer/{city}` |  | closure |  |
 | GET | `/muslim/prayer` |  | closure |  |
+| GET | `/muslim/qibla` | `muslim.qibla` | closure |  |
 | GET | `/muslim/quran` |  | closure |  |
 | GET | `/muslim/radio` |  | closure |  |
 | GET | `/muslim/ramadan/{city}` |  | closure |  |
@@ -754,6 +871,24 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/promises/suggest` |  | PromiseController@suggest |  |
 | GET | `/promises/{number}` |  | PromiseController@show |  |
 | GET | `/promises` |  | PromiseController@index |  |
+| GET | `/recipes/about` | `recipes.about` | RecipePageController@about |  |
+| GET | `/recipes/authors/{userId}` | `recipes.authors.show` | RecipePageController@author |  |
+| GET | `/recipes/cities/{slug}` | `recipes.cities.show` | RecipePageController@cityShow |  |
+| GET | `/recipes/cities` | `recipes.cities.index` | RecipePageController@cities |  |
+| GET | `/recipes/create` | `recipes.create` | RecipePageController@create | `auth` |
+| GET | `/recipes/lists/{id}` | `recipes.lists.show` | RecipePageController@listShow |  |
+| GET | `/recipes/lists` | `recipes.lists.index` | RecipePageController@listsIndex |  |
+| GET | `/recipes/llms-full.txt` | `recipes.llms-full` | RecipePageController@llmsFull |  |
+| GET | `/recipes/meal-plans/create` | `recipes.meal-plans.create` | RecipePageController@mealPlanCreate | `auth` |
+| GET | `/recipes/meal-plans/shared/{token}` | `recipes.meal-plans.shared` | RecipePageController@mealPlanShared |  |
+| GET | `/recipes/meal-plans/{mealPlan}` | `recipes.meal-plans.show` | RecipePageController@mealPlanShow | `auth` |
+| GET | `/recipes/meal-plans` | `recipes.meal-plans.index` | RecipePageController@mealPlansBrowse |  |
+| GET | `/recipes/randomizer` | `recipes.randomizer` | RecipePageController@randomizer |  |
+| GET | `/recipes/{slug}.md` | `recipes.markdown` | RecipePageController@markdown |  |
+| GET | `/recipes/{slug}/edit` | `recipes.edit` | RecipePageController@edit | `auth` |
+| GET | `/recipes/{slug}/variations` | `recipes.variations` | RecipePageController@variations |  |
+| GET | `/recipes/{slug}` | `recipes.show` | RecipePageController@show |  |
+| GET | `/recipes` | `recipes.index` | RecipePageController@index |  |
 | GET | `/roznama` |  | closure |  |
 | GET | `/shawarma` |  | closure |  |
 | GET | `/sitemap-images.xml` |  | SitemapController@images |  |
@@ -770,6 +905,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/syofficial` |  | SyOfficialController@index |  |
 | GET | `/syriafy/{any}` |  | closure |  |
 | GET | `/syrian-contributors` |  | ExternalDataController@contributors |  |
+| GET | `/telecom-map` |  | closure |  |
 | GET | `/terms` |  | closure |  |
 | GET | `/tierlist/leaderboard` |  | PollController@renderTierListLeaderboard |  |
 | GET | `/tierlist` |  | PollController@renderTierList |  |
@@ -784,6 +920,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/{key}.txt` |  | IndexNowController@key |  |
 | GET\|POST | `/broadcasting/auth` |  | BroadcastController@authenticate |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/bingo` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/games/fakenews` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/games/solitaire` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/leaderboard` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/party` |  | RedirectController |  |

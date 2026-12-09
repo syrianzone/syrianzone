@@ -77,6 +77,8 @@ class TransitAdminService
     public function drafts(?array $allowedCities = null, int $limit = 500, ?string $status = null)
     {
         // The database measures the rows, so an oversized one is never loaded.
+        // Use CAST(... AS CHAR), not AS TEXT: MySQL rejects AS TEXT with a
+        // syntax error (1064) while both MySQL/MariaDB and SQLite accept CHAR.
         $page = RouteDraft::query()
             ->when($allowedCities !== null, fn ($q) => $q->whereIn('city_id', $allowedCities))
             ->when($status !== null, fn ($q) => $q->where('status', $status))
@@ -84,7 +86,7 @@ class TransitAdminService
             ->limit($limit)
             ->toBase()
             ->selectRaw(
-                'id, (LENGTH(CAST(geojson AS TEXT)) > ? OR COALESCE(LENGTH(notes), 0) > ?) as oversized',
+                'id, (COALESCE(LENGTH(CAST(geojson AS CHAR)), 0) > ? OR COALESCE(LENGTH(notes), 0) > ?) as oversized',
                 [self::LISTED_GEOJSON_BYTES, self::LISTED_NOTES_BYTES],
             )
             ->get();

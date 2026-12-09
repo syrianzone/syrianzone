@@ -16,7 +16,6 @@ struct APIClient: Sendable {
   var promises: @Sendable () async throws -> PromisesIndex
   var promise: @Sendable (_ number: Int) async throws -> PromiseDetail
   var phonebook: @Sendable () async throws -> Phonebook
-  var crossings: @Sendable () async throws -> [Crossing]
   var govApps: @Sendable () async throws -> [GovApp]
   var govApp: @Sendable (_ id: String) async throws -> GovAppDetail
   var wildlife: @Sendable () async throws -> WildlifeIndex
@@ -90,11 +89,7 @@ extension DependencyValues {
 
 extension APIClient: DependencyKey {
   static let liveValue: APIClient = {
-    let client = Client(
-      serverURL: URL(string: "https://syrian.zone/api")!,
-      configuration: Configuration(dateTranscoder: LenientDateTranscoder()),
-      transport: URLSessionTransport(configuration: .init(session: session))
-    )
+    let client = Client.site
     return APIClient(
       promises: {
         try await client.v1_promises_index().ok.body.json.data
@@ -104,9 +99,6 @@ extension APIClient: DependencyKey {
       },
       phonebook: {
         try await client.v1_phonebook_index().ok.body.json.data
-      },
-      crossings: {
-        try await client.v1_crossings_index().ok.body.json.data
       },
       govApps: {
         try await client.v1_govapps_index().ok.body.json.data
@@ -334,6 +326,16 @@ extension APIClient: DependencyKey {
       }
     )
   }()
+}
+
+extension Client {
+  /// The public API with no token. `APIClient` goes through it, and so does a
+  /// feature with public endpoints of its own.
+  static let site = Client(
+    serverURL: URL(string: "https://syrian.zone/api")!,
+    configuration: Configuration(dateTranscoder: LenientDateTranscoder()),
+    transport: URLSessionTransport(configuration: .init(session: session))
+  )
 
   /// Responses go through a disk-backed `URLCache`, so a screen opened twice on
   /// a slow connection can be served from disk when the cache headers allow it.

@@ -42,6 +42,52 @@ swiftlint
 
 Both skip `SyrianZone/Generated`, which `scripts/generate.sh` owns.
 
+## Tests
+
+`SyrianZoneTests` holds the unit tests ([Swift Testing](https://developer.apple.com/documentation/testing), hosted by the app, `@testable import SyrianZone`). Run them from Xcode with ⌘U, or:
+
+```bash
+xcodebuild test -project SyrianZone.xcodeproj -scheme SyrianZone -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -skipMacroValidation
+```
+
+Logic with rules of its own (a rules engine, a parser, a schedule) gets a test here. Keep new logic of that kind in files that import only Foundation, so it can also be compiled and tested off a Mac. The link table is the exception: it builds feature states, so its test needs the app.
+
+## CI
+
+`.github/workflows/ios.yml` runs on every PR that touches `mobile/ios` or the API spec:
+
+- **lint** (Linux): SwiftFormat and SwiftLint, the versions pinned in the workflow.
+- **iPhone 18 Pro** and **iPhone Duo** (macOS, Xcode 27), one job per phone: `scripts/generate.sh --check`, then `scripts/ci.sh` for that phone. `scripts/ci.sh` is the whole check in one command: a Debug simulator build that fails on a warning in the app's own sources, the unit tests, then `scripts/screenshots.sh`.
+
+`scripts/screenshots.sh` opens every link in `scripts/screenshot-links.txt` on an iPhone 18 Pro and an iPhone Duo simulator and saves a PNG per screen. It fails when the app dies on a link, or when a link shows the same picture as the screen before it, so it is also a smoke test. In CI the PNGs are the artifacts `ios-screenshots-iphone-18-pro` and `ios-screenshots-iphone-duo`. The iPhone Duo has two displays, so each of its screens has two PNGs.
+
+The script starts the app once per link with the launch argument `-link syrianzone://<link>`, which only a Debug build reads (`AppView`). The build stops itself when that link does not open its screen, so a wrong link fails the run. `xcrun simctl openurl` would stop at the system's "Open in the app?" question. A new screen adds its link to `scripts/screenshot-links.txt`.
+
+The simulators are named `ci iPhone 18 Pro` and `ci iPhone Duo`. `scripts/simulator.sh` creates each one the first time and reuses it after that, because a first boot takes minutes.
+
+To run the job on a branch that has no PR, and open only some screens:
+
+```bash
+gh workflow run ios.yml --ref my-branch -f links='crossings promises/9'
+gh workflow run ios.yml --ref my-branch -f links='crossings' -f phones=both
+```
+
+An empty `links` opens every screen. `links=none` skips the screenshots. A run from the command line uses the iPhone 18 Pro only, unless `phones` says `iPhone Duo` or `both`: the macOS runners are few. A PR always runs both.
+
+To run the same check on a Mac:
+
+```bash
+scripts/ci.sh 'iPhone 18 Pro' 'iPhone Duo'
+scripts/ci.sh --links 'crossings promises/9' 'iPhone 18 Pro'
+```
+
+To run only the screenshots after a simulator build:
+
+```bash
+scripts/screenshots.sh path/to/SyrianZone.app screenshots 'iPhone 18 Pro' 'iPhone Duo'
+LINKS='crossings promises/9' scripts/screenshots.sh path/to/SyrianZone.app screenshots 'iPhone 18 Pro'
+```
+
 ## Layout
 
 ```
@@ -76,6 +122,8 @@ The sections use the website's own icons. `scripts/generate.sh` copies `public/a
 
 Request and response types come from the backend's spec, `docs/reference/openapi.json`, via Apple's [swift-openapi-generator](https://github.com/apple/swift-openapi-generator). Only the operations listed in `openapi-generator-config.yaml` are generated. `Core/APIClient.swift` gives the generated payloads short names (`Crossing`, `PromiseDetail`, …) and exposes one closure per endpoint as a TCA dependency.
 
+The generator reads a patched copy of the spec. `scripts/openapi-patch.jq` holds each patch and the reason for it: places where the generator, or the spec itself, cannot say what the server does. Remove a patch when the backend's spec says the same thing.
+
 `scripts/generate.sh --check` fails when `SyrianZone/Generated` no longer matches the spec.
 
 ## Adding a feature
@@ -83,8 +131,9 @@ Request and response types come from the backend's spec, `docs/reference/openapi
 1. Add the endpoint's `operationId` (from `openapi.json`) to `openapi-generator-config.yaml`.
 2. Run `scripts/generate.sh`.
 3. Add a closure to `APIClient`, and a typealias for its payload.
+   A feature with several endpoints keeps a client of its own in its folder instead: a `@DependencyClient` built on `Client.site` (public), or on `AccountSession.shared` for signed-in calls (call `renewIfNeeded()` first and throw `refused()` on a 401).
 4. Create `Features/<Name>/<Name>Feature.swift` with the reducer (Dependencies, State, Action, Logic) and its view.
-5. Add a case to `Route` and to `RouteView`, and a line in `AppSection.nativeRoutes` (`Core/Sections.swift`).
+5. Add a case to `Route` and to `RouteView`, its links to `App/Route+Links.swift`, and a line in `AppSection.nativeRoutes` (`Core/Sections.swift`).
 6. If the screen is a list whose rows open details, open them with `RouteLink(state:)` instead of `NavigationLink(state:)`, and add the screen to `Route.State.showsDetailsBeside`. Give its details a `parentSectionID`.
 
 ## Offline and data use
@@ -94,7 +143,7 @@ Syria's connections are slow and paid by the megabyte, so the app asks for as li
 - **Saved answers.** `Core/Offline/ResponseCache.swift` keeps the last successful answer of every screen in Application Support. A screen shows it at once and, when it's older than its policy allows (`CachePolicy`: live 10 min, hourly, daily, weekly), refreshes it in the background. Pull to refresh always asks. Features load through `Effect.cached(key, policy:, force:, fetch:loaded:failed:)`.
 - **Clear indicators.** A bar under the navigation bar says when the device is offline (`OfflineBar`). A screen whose refresh failed says it shows a saved copy and how old it is (`.freshness(key)`).
 - **HTTP caching.** Requests still go through a 128 MB disk `URLCache`, so ETags turn repeat requests into 304s. Contributors, hotels and the atlas now send ETags too.
-- **Bundled data.** Pages whose content ships with the site are bundled by `scripts/export-app-data.ts` and need no request at all: the Quran text, the imsakiya, the currency facts, the visual identity, the fake-news claims, the priorities and justice content (refreshed weekly from `/v1/priorities` and `/v1/justice`), the governorates table and the transit palette.
+- **Bundled data.** Pages whose content ships with the site are bundled by `scripts/export-app-data.ts` and need no request at all: the Quran text, the imsakiya, the currency facts, the visual identity, the fake-news claims, the games list, the priorities and justice content (refreshed weekly from `/v1/priorities` and `/v1/justice`), the governorates table and the transit palette.
 - **Per-day data.** Prayer times and events are kept per day, so a saved copy never stands in for another day's.
 - **Settings → للاستخدام دون اتصال** shows how much is saved and clears it.
 

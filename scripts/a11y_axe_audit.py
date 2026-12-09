@@ -32,17 +32,20 @@ import sys
 # tests/Feature/Tooling/A11yRouteCoverageTest.php reads this file and fails when
 # a page is missing, so "0 violations" covers every page.
 PUBLIC_ROUTES = [
-    "/", "/about", "/privacy", "/terms", "/stats",
+    "/", "/about", "/changelog", "/telecom-map", "/privacy", "/terms", "/stats",
     "/syofficial", "/phonebook", "/govapps", "/house",
     "/justice", "/sites", "/syrian-contributors", "/syid", "/syid/logo", "/syid/flag", "/atlas",
     "/crossings", "/governorates", "/shawarma", "/roznama", "/priorities", "/alignment",
     "/compass", "/compass/stats", "/tierlist", "/tierlist/leaderboard",
     "/polls", "/guesswho", "/muslim",
-    "/muslim/prayer", "/muslim/ramadan", "/muslim/quran", "/muslim/radio",
-    "/games", "/games/2048", "/games/solitare", "/games/tarneeb", "/games/trix", "/games/fakenews", "/board",
+    "/muslim/prayer", "/muslim/ramadan", "/muslim/quran", "/muslim/radio", "/muslim/qibla", "/muslim/adhkar",
+    "/games", "/games/2048", "/games/solitare", "/games/tarneeb", "/games/trix", "/games/jisr",
+    "/aman", "/aman/reels", "/aman/simulator", "/aman/fakenews", "/aman/checklist",
+    "/board",
     "/mishwar", "/transit", "/transit/studio", "/currency",
     "/promises", "/promises/suggest",
     "/govtcvs", "/govtcvs/movements", "/ministries", "/wild", "/abroad",
+    "/recipes", "/recipes/about", "/recipes/cities", "/recipes/lists", "/recipes/meal-plans", "/recipes/randomizer",
 ]
 # Sample record pages whose parameterized route pattern is registered in web.php
 # (kept outside PUBLIC_ROUTES so A11yRouteCoverageTest still matches static routes).
@@ -65,6 +68,7 @@ ADMIN_ROUTES = [
     "/admin/suggestions",
     "/admin", "/admin/polls", "/admin/users",
     "/admin/crossings", "/admin/sites", "/admin/house",
+    "/admin/recipes", "/recipes/create", "/recipes/meal-plans/create",
 ]
 
 AXE_AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]

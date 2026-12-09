@@ -55,6 +55,7 @@ final class TransitRoutePreview implements CardSource, PreviewResolver
             description: 'مسار ومواقف '.$route->name_ar.' في '.$city.' على خريطة ترانزيت سوريا.',
             canonicalPath: $path,
             image: $this->describe($route)->url(),
+            noindex: true,
             parent: TransitCityPreview::PARENT,
             sharePath: $path.'?route='.$route->id,
         );

@@ -240,6 +240,17 @@ export default function About({ contributors = [] }: { contributors?: Contributo
 
                                 <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
                                     <span className="font-bold text-foreground block mb-0.5">
+                                        <a href="https://github.com/shahlaa2027" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">Shahlaa (@shahlaa2027)</a>
+                                    </span>
+                                    <span className="text-muted-foreground">
+                                        أعدّت وبنت{' '}
+                                        <Link href="/telecom-map" className="hover:text-primary underline">خريطة اتصالات سوريا</Link>
+                                        {' '}ووثّقت بيانات التغطية والألياف الضوئية والكابلات البحرية ومصادرها.
+                                    </span>
+                                </div>
+
+                                <div className="p-3 bg-muted/20 rounded-lg border border-border/40">
+                                    <span className="font-bold text-foreground block mb-0.5">
                                         <a href="https://www.verify-sy.com/ar" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">منصة تأكد (Verify-Sy)</a>
                                     </span>
                                     <span className="text-muted-foreground">تستند غالبية مواد التحقّق في لعبة «هل تميّزها؟» إلى تقاريرها المنشورة.</span>

@@ -362,8 +362,10 @@ jobs:
                     fwrite(STDERR, "The parity snapshot contains unresolved destination-only keys\n");
                     exit(1);
                 }
+                fwrite(STDERR, json_encode(['phase' => $phase, 'source_inventory' => count($old)], JSON_THROW_ON_ERROR).PHP_EOL);
                 $step = 'list destination';
                 $new = listMedia($target, $bucket);
+                fwrite(STDERR, json_encode(['phase' => $phase, 'destination_inventory' => count($new)], JSON_THROW_ON_ERROR).PHP_EOL);
                 if ($phase === 'copy') {
                     if ($old === []) {
                         throw new RuntimeException('The source inventory is empty');
@@ -383,15 +385,15 @@ jobs:
                         'created' => $created, 'remaining_from_inventory' => count($missing) - $created], JSON_THROW_ON_ERROR).PHP_EOL);
                     exit(0);
                 }
-                if ($old === [] || $new === []) {
-                    throw new RuntimeException('The managed copy did not populate both media buckets');
-                }
                 if ($phase === 'baseline') {
                     $sourceOnly = count(array_diff_key($old, $new));
                     $targetOnly = count(array_diff_key($new, $old));
                     if ($sourceOnly !== 0 || $targetOnly !== 0) {
                         fwrite(STDERR, "Cannot save parity while unmatched keys remain. Source-only keys: $sourceOnly. Destination-only keys: $targetOnly\n");
                         exit(1);
+                    }
+                    if ($old === []) {
+                        throw new RuntimeException('Both media inventories are empty');
                     }
                     $step = 'compare object contents';
                     $different = $etagMatches = $checksumMatches = 0;
@@ -433,6 +435,9 @@ jobs:
                     ], JSON_THROW_ON_ERROR).PHP_EOL);
                     echo json_encode(['destination_endpoint' => $newEndpoint, 'source' => $old, 'destination' => $new], JSON_THROW_ON_ERROR);
                     exit(0);
+                }
+                if ($old === [] || $new === []) {
+                    throw new RuntimeException('The managed copy did not populate both media buckets');
                 }
                 $removedFromSource = $before === null ? 0 : count(array_diff_key($before['source'], $old));
                 $unsnapshottedTargetOnly = $before === null

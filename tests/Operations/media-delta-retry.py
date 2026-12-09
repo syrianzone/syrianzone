@@ -193,13 +193,13 @@ esac
 
     copy = env | {"MEDIA_DELTA_PHASE": "copy"}
     write("target", {})
-    assert json.loads(run(copy, "", 0).stderr)["created"] == len(source)
+    assert json.loads(run(copy, "", 0).stderr.splitlines()[-1])["created"] == len(source)
     assert target() == source
     partial = {"manifest": obj("destination edit")}
     write("target", partial)
-    assert json.loads(run(copy, "", 0).stderr)["created"] == len(source) - 1
+    assert json.loads(run(copy, "", 0).stderr.splitlines()[-1])["created"] == len(source) - 1
     assert target() == source | partial
-    assert json.loads(run(copy, "", 0).stderr)["created"] == 0
+    assert json.loads(run(copy, "", 0).stderr.splitlines()[-1])["created"] == 0
     write("target", base)
 
     baseline = env | {"MEDIA_DELTA_PHASE": "baseline"}
@@ -212,7 +212,7 @@ esac
     assert refused.stdout == "" and "content differs: 1" in refused.stderr and target() == base
     write("target", source)
     assert json.loads(run(baseline, "", 0).stdout)["source"] == versions(source)
-    parity = json.loads(run(baseline | {"FIXTURE_MULTIPART_SOURCE": "1"}, "", 0).stderr)
+    parity = json.loads(run(baseline | {"FIXTURE_MULTIPART_SOURCE": "1"}, "", 0).stderr.splitlines()[-1])
     assert parity["streaming_sha256_matches"] == len(source) and parity["metadata_matches"] == len(source)
     write("target", source | {"manifest": obj("B", CacheControl="private")})
     refused = run(baseline, "", 1)

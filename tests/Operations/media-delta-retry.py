@@ -27,6 +27,7 @@ final class Http {
     function header($name): string { return $name === 'Retry-After' ? '5' : ''; }
 }
 final class Storage {
+    private int $listCalls = 0;
     private function __construct(private string $side) {}
     static function build(array $disk): self {
         if ($disk['bucket'] !== 'syrianzone-media') throw new \RuntimeException('Touched backup');
@@ -42,6 +43,9 @@ final class Storage {
         if ($operation !== 'ListObjectsV2' || $params !== ['Bucket' => 'syrianzone-media']) throw new \RuntimeException('Wrong inventory');
         $rows = [];
         foreach ($this->state() as $key => $object) $rows[] = ['Key'=>$key, 'Size'=>strlen($object['body']), 'ETag'=>$this->etag($object['body'])];
+        if (++$this->listCalls > 1 && $this->side === 'source' && getenv('FIXTURE_BASELINE_DRIFT')) {
+            array_pop($rows);
+        }
         return [['Contents'=>$rows]];
     }
     function headObject(array $attrs): array {
@@ -64,6 +68,7 @@ final class Storage {
     }
     function putObject(array $attrs): array {
         if ($this->side !== 'target') throw new \RuntimeException('Wrote to source');
+        if (getenv('MEDIA_DELTA_PHASE') === 'baseline') throw new \RuntimeException('Baseline attempted a write');
         $items = $this->state();
         $key = $attrs['Key'];
         $previous = $items[$key] ?? null;
@@ -113,7 +118,14 @@ case "$1" in
     inspect)
         case "$4" in
             syrianzone-app-blue) printf '%s\\n' "${FIXTURE_SOURCE_RUNNING:-false}" ;;
-            syrianzone-app-green) printf 'healthy\\n' ;;
+            syrianzone-app-green)
+                case "$3" in
+                    *Mounts*) printf '%s\\n' "${FIXTURE_MOUNTED_RELEASE:-}" ;;
+                    *Config.Image*) printf 'ghcr.io/syrianzone/syrianzone:%s\\n' "$FIXTURE_RUNNING_RELEASE" ;;
+                    *Health.Status*) printf 'healthy\\n' ;;
+                    *) exit 1 ;;
+                esac
+                ;;
             *) exit 1 ;;
         esac
         ;;
@@ -155,9 +167,14 @@ esac
     extra = source | {"already-deleted-at-source": obj("old object")}
     write("target", extra)
     refused = run(baseline, "", 1)
-    assert refused.stdout == "" and "destination-only keys" in refused.stderr and target() == extra
+    assert refused.stdout == "" and "Destination-only keys: 1" in refused.stderr and target() == extra
+    write("target", base)
+    refused = run(baseline, "", 1)
+    assert refused.stdout == "" and "content differs: 1" in refused.stderr and target() == base
     write("target", source)
     assert json.loads(run(baseline, "", 0).stdout)["source"] == versions(source)
+    refused = run(baseline | {"FIXTURE_BASELINE_DRIFT": "1"}, "", 1)
+    assert refused.stdout == "" and "changed during the parity comparison" in refused.stderr and target() == source
     write("target", base)
     old_snapshot = "ab" * 32 + "\n" + json.dumps({"source": versions(source), "destination": versions(extra)})
     assert "unresolved destination-only keys" in run(env, old_snapshot, 1).stderr
@@ -183,6 +200,7 @@ esac
     del latest["late-upload"]
     write("target", latest)
     audit = env | {"FIXTURE_CURRENT_ENDPOINT": target_endpoint, "R2_ENDPOINT": target_endpoint, "MEDIA_DELTA_PHASE": "final",
+                   "FIXTURE_RUNNING_RELEASE": release,
                    "R2_MEDIA_ACCESS_KEY_ID": "", "R2_MEDIA_SECRET_ACCESS_KEY": ""}
     assert json.loads(run(audit, seal, 0).stderr)["changed_since_fence"] == 0
     assert target() == latest
@@ -192,6 +210,9 @@ esac
         (audit | {"FIXTURE_BACKUP_ENDPOINT": target_endpoint}, 1),
         (audit | {"FIXTURE_OPEN_GATE": "1"}, 1),
         (audit | {"FIXTURE_SOURCE_RUNNING": "true"}, 1),
+        (audit | {"FIXTURE_RUNNING_RELEASE": "b" * 40}, 1),
+        (audit | {"FIXTURE_RUNNING_RELEASE": "b" * 40, "FIXTURE_MOUNTED_RELEASE": str(fixture / "releases" / release)}, 0),
+        (audit | {"FIXTURE_MOUNTED_RELEASE": str(fixture / "releases" / ("b" * 40))}, 1),
     ):
         verified = subprocess.run([verifier, fixture, "syrianzone-app-blue", "syrianzone-app-green", release],
                                   env=verification_env | {"PATH": f"{commands}:{os.environ['PATH']}"}, text=True, capture_output=True)

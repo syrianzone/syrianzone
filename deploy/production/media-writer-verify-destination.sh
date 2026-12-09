@@ -18,7 +18,12 @@ esac
 test "$(cat active-container)" = "$target_app"
 test "$(docker inspect -f '{{.State.Running}}' "$source_app")" = false
 test "$(docker inspect -f '{{.State.Health.Status}}' "$target_app")" = healthy
-test "$(awk '$2 == "deployed" { release = $3 } END { print release }' deploy.log)" = "$release"
+mounted_release=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/var/www/html"}}{{.Source}}{{end}}{{end}}' "$target_app")
+if [[ -n $mounted_release ]]; then
+    test "$mounted_release" = "$PWD/releases/$release"
+else
+    test "$(docker inspect -f '{{.Config.Image}}' "$target_app")" = "ghcr.io/syrianzone/syrianzone:$release"
+fi
 test "$(curl -fsS --max-time 10 -H 'Cache-Control: no-cache' "https://syrian.zone/healthcheck?release=$release")" = OK
 
 docker exec -i "$target_app" php -d display_errors=0 -d log_errors=0 <<'PHP'

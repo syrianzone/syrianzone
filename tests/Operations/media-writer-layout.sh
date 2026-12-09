@@ -126,6 +126,7 @@ if "$release" restore "$source_gate" "$target_gate" "$seal" true >> "$scratch/op
   echo 'The restore accepted isolation proof from a previous transfer' >&2
   exit 1
 fi
+cp "$source_gate/transfer-started" "$target_gate/isolation-verified"
 test "$(request "$source_app" POST blocked)" = '503 '
 docker stop -t 2 "$source_app" >/dev/null
 printf '%s\n' "$target_app" > "$scratch/active-container"

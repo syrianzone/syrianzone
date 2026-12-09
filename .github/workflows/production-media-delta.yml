@@ -315,9 +315,30 @@ jobs:
                 if ($old === [] || $new === []) {
                     throw new RuntimeException('The managed copy did not populate both media buckets');
                 }
-                if ($phase === 'baseline' && ($targetOnly = count(array_diff_key($new, $old))) !== 0) {
-                    fwrite(STDERR, "Cannot save parity while destination-only keys remain: $targetOnly\n");
-                    exit(1);
+                if ($phase === 'baseline') {
+                    $sourceOnly = count(array_diff_key($old, $new));
+                    $targetOnly = count(array_diff_key($new, $old));
+                    if ($sourceOnly !== 0 || $targetOnly !== 0) {
+                        fwrite(STDERR, "Cannot save parity while unmatched keys remain. Source-only keys: $sourceOnly. Destination-only keys: $targetOnly\n");
+                        exit(1);
+                    }
+                    $different = 0;
+                    foreach ($old as $key => $version) {
+                        if (! sameMedia($source, $target, $bucket, (string) $key, $version, $new[$key])) {
+                            $different++;
+                        }
+                    }
+                    if ($different !== 0) {
+                        fwrite(STDERR, "Cannot save parity while content differs: $different\n");
+                        exit(1);
+                    }
+                    if (listMedia($source, $bucket) !== $old || listMedia($target, $bucket) !== $new) {
+                        fwrite(STDERR, "Media changed during the parity comparison. Retry the comparison\n");
+                        exit(1);
+                    }
+                    fwrite(STDERR, 'Read-only parity verified for '.count($old)." objects\n");
+                    echo json_encode(['source' => $old, 'destination' => $new], JSON_THROW_ON_ERROR);
+                    exit(0);
                 }
                 $removedFromSource = $before === null ? 0 : count(array_diff_key($before['source'], $old));
                 $unsnapshottedTargetOnly = $before === null
@@ -365,9 +386,7 @@ jobs:
                 if ($raced !== 0) {
                     exit(1);
                 }
-                if ($phase === 'baseline') {
-                    echo json_encode(['source' => $old, 'destination' => $new], JSON_THROW_ON_ERROR);
-                } elseif ($phase === 'handover') {
+                if ($phase === 'handover') {
                     echo json_encode(['source' => $old], JSON_THROW_ON_ERROR);
                 }
             } catch (Throwable) {

@@ -3,9 +3,10 @@ name: reconcile production media delta
 on:
   push:
     branches:
-      - ops/media-170-delta-baseline-20261209
-      - ops/media-170-delta-final-20261209
-      - ops/media-170-delta-handover-20261209
+      - ops/media-170-dedicated-copy
+      - ops/media-170-dedicated-baseline
+      - ops/media-170-dedicated-final
+      - ops/media-170-dedicated-handover
 
 concurrency:
   group: deploy-production
@@ -23,14 +24,16 @@ jobs:
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2
         env:
           R2_DELTA_TARGET_KEY: >-
-            ${{ github.ref_name == 'ops/media-170-delta-baseline-20261209' && secrets.R2_MEDIA_READ_ACCESS_KEY_ID
-                || github.ref_name == 'ops/media-170-delta-handover-20261209' && secrets.R2_MEDIA_ACCESS_KEY_ID || '' }}
+            ${{ github.ref_name == 'ops/media-170-dedicated-baseline' && secrets.R2_SYRIAN_ZONE_MEDIA_READ_ACCESS_KEY_ID
+                || contains(fromJSON('["ops/media-170-dedicated-copy","ops/media-170-dedicated-handover"]'), github.ref_name)
+                && secrets.R2_SYRIAN_ZONE_MEDIA_ACCESS_KEY_ID || '' }}
           R2_DELTA_TARGET_SECRET: >-
-            ${{ github.ref_name == 'ops/media-170-delta-baseline-20261209' && secrets.R2_MEDIA_READ_SECRET_ACCESS_KEY
-                || github.ref_name == 'ops/media-170-delta-handover-20261209' && secrets.R2_MEDIA_SECRET_ACCESS_KEY || '' }}
+            ${{ github.ref_name == 'ops/media-170-dedicated-baseline' && secrets.R2_SYRIAN_ZONE_MEDIA_READ_SECRET_ACCESS_KEY
+                || contains(fromJSON('["ops/media-170-dedicated-copy","ops/media-170-dedicated-handover"]'), github.ref_name)
+                && secrets.R2_SYRIAN_ZONE_MEDIA_SECRET_ACCESS_KEY || '' }}
           R2_SOURCE_ACCESS_KEY_ID: ${{ secrets.R2_SOURCE_ACCESS_KEY_ID }}
           R2_SOURCE_SECRET_ACCESS_KEY: ${{ secrets.R2_SOURCE_SECRET_ACCESS_KEY }}
-          MEDIA_DELTA_PHASE: ${{ github.ref_name == 'ops/media-170-delta-final-20261209' && 'final' || github.ref_name == 'ops/media-170-delta-handover-20261209' && 'handover' || 'baseline' }}
+          MEDIA_DELTA_PHASE: ${{ github.ref_name == 'ops/media-170-dedicated-copy' && 'copy' || github.ref_name == 'ops/media-170-dedicated-final' && 'final' || github.ref_name == 'ops/media-170-dedicated-handover' && 'handover' || 'baseline' }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: root
@@ -51,10 +54,11 @@ jobs:
               *) exit 1 ;;
             esac
 
-            snapshot=/opt/syrianzone/.media-cutover-170.snapshot
-            sealed=/opt/syrianzone/.media-cutover-170.sealed
+            snapshot=/opt/syrianzone/.media-cutover-170-dedicated.snapshot
+            sealed=/opt/syrianzone/.media-cutover-170-dedicated.sealed
             previous=/dev/null
             case "$MEDIA_DELTA_PHASE" in
+              copy) ;;
               baseline)
                 if [ -e "$snapshot" ]; then
                   echo 'A pre-switch media snapshot already exists' >&2
@@ -101,7 +105,7 @@ jobs:
             $app = require 'bootstrap/app.php';
             $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
             $oldEndpoint = 'https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com';
-            $expected = $argv[1] === 'final' ? 'https://99f83e9e33ea6459cb659ed031ad160b.r2.cloudflarestorage.com' : $oldEndpoint;
+            $expected = $argv[1] === 'final' ? 'https://d69c5af248d8b85a46b531ad9a43f830.r2.cloudflarestorage.com' : $oldEndpoint;
             $disk = config('filesystems.disks.r2');
             $backup = config('filesystems.disks.r2-backups');
             if (config('filesystems.media_disk') !== 'r2' || $disk['bucket'] !== 'syrianzone-media' || $disk['endpoint'] !== $expected
@@ -111,18 +115,18 @@ jobs:
             }
             PHP
 
-            result=$(mktemp /opt/syrianzone/.media-cutover-170.XXXXXX)
+            result=$(mktemp /opt/syrianzone/.media-cutover-170-dedicated.XXXXXX)
             input=
             trap 'rm -f "$result"; if [ -n "$input" ]; then rm -f "$input"; fi' EXIT
             if [ "$MEDIA_DELTA_PHASE" = handover ]; then
-              stamp=/opt/syrianzone/.media-cutover-170.write-stamp
+              stamp=/opt/syrianzone/.media-cutover-170-dedicated.write-stamp
               if [ ! -s "$stamp" ]; then
                 openssl rand -hex 32 > "$result"
                 sync "$result" /opt/syrianzone
                 mv "$result" "$stamp"
                 sync /opt/syrianzone
               fi
-              input=$(mktemp /opt/syrianzone/.media-cutover-170.input.XXXXXX)
+              input=$(mktemp /opt/syrianzone/.media-cutover-170-dedicated.input.XXXXXX)
               cat "$stamp" "$snapshot" > "$input"
               previous=$input
             fi
@@ -132,7 +136,7 @@ jobs:
             $phase = $argv[1];
             $bucket = 'syrianzone-media';
             $oldEndpoint = 'https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com';
-            $newEndpoint = 'https://99f83e9e33ea6459cb659ed031ad160b.r2.cloudflarestorage.com';
+            $newEndpoint = 'https://d69c5af248d8b85a46b531ad9a43f830.r2.cloudflarestorage.com';
 
             function mediaClient(string $endpoint): Aws\S3\S3Client
             {
@@ -265,7 +269,7 @@ jobs:
                 return hash_equals(handoverStamp($stamp, $key, $size, $etag, $metadata), $metadata['Metadata'][HANDOVER_WRITE_STAMP] ?? '');
             }
 
-            function copyMedia($source, $target, string $bucket, string $key, array $old, ?array $new, string $stamp): array
+            function copyMedia($source, $target, string $bucket, string $key, array $old, ?array $new, ?string $stamp): array
             {
                 $size = $old[0];
                 if ($size > 5 * 1024 ** 3 || ($new !== null && $new[1] === '')) {
@@ -287,12 +291,14 @@ jobs:
                     if ($new !== null) {
                         $currentMetadata = currentMediaMetadata($target, $bucket, $key, $new);
                         if (comparableMediaMetadata($currentMetadata) !== comparableMediaMetadata($metadata)
-                            && ! handoverOwnsVersion($key, $new, $currentMetadata, $stamp)) {
+                            && ($stamp === null || ! handoverOwnsVersion($key, $new, $currentMetadata, $stamp))) {
                             fwrite(STDERR, "A replacement would change unverified destination metadata. Reconcile the headers before retrying.\n");
                             throw new RuntimeException('Cannot verify destination metadata for a replacement');
                         }
                     }
-                    $metadata['Metadata'][HANDOVER_WRITE_STAMP] = handoverStamp($stamp, $key, $size, '"'.$md5.'"', $metadata);
+                    if ($stamp !== null) {
+                        $metadata['Metadata'][HANDOVER_WRITE_STAMP] = handoverStamp($stamp, $key, $size, '"'.$md5.'"', $metadata);
+                    }
                     $written = $target->putObject($put + $metadata);
                     $version = [$size, (string) $written['ETag']];
                     if ($version[1] !== '"'.$md5.'"'
@@ -313,9 +319,14 @@ jobs:
                 if ($stamp !== null && ! preg_match('/^[a-f0-9]{64}$/D', $stamp)) {
                     throw new RuntimeException('Handover write stamp is invalid');
                 }
-                $before = $phase === 'baseline' ? null : json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
+                $before = in_array($phase, ['baseline', 'copy'], true) ? null
+                    : json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
                 if ($before !== null && ! is_array($before['source'] ?? null)) {
                     throw new RuntimeException('The source inventory is invalid');
+                }
+                if ($before !== null && ($before['destination_endpoint'] ?? null) !== $newEndpoint) {
+                    fwrite(STDERR, "The inventory was prepared for a different destination\n");
+                    exit(1);
                 }
                 $old = listMedia($source, $bucket);
                 if ($phase === 'final') {
@@ -337,6 +348,24 @@ jobs:
                     exit(1);
                 }
                 $new = listMedia($target, $bucket);
+                if ($phase === 'copy') {
+                    if ($old === []) {
+                        throw new RuntimeException('The source inventory is empty');
+                    }
+                    $missing = array_diff_key($old, $new);
+                    $deadline = hrtime(true) + 340_000_000_000;
+                    $created = 0;
+                    foreach ($missing as $key => $version) {
+                        if (hrtime(true) >= $deadline) {
+                            break;
+                        }
+                        copyMedia($source, $target, $bucket, (string) $key, $version, null, null);
+                        $created++;
+                    }
+                    fwrite(STDERR, json_encode(['phase' => 'copy', 'source_objects' => count($old),
+                        'created' => $created, 'remaining_from_inventory' => count($missing) - $created], JSON_THROW_ON_ERROR).PHP_EOL);
+                    exit(0);
+                }
                 if ($old === [] || $new === []) {
                     throw new RuntimeException('The managed copy did not populate both media buckets');
                 }
@@ -362,7 +391,7 @@ jobs:
                         exit(1);
                     }
                     fwrite(STDERR, 'Read-only parity verified for '.count($old)." objects\n");
-                    echo json_encode(['source' => $old, 'destination' => $new], JSON_THROW_ON_ERROR);
+                    echo json_encode(['destination_endpoint' => $newEndpoint, 'source' => $old, 'destination' => $new], JSON_THROW_ON_ERROR);
                     exit(0);
                 }
                 $removedFromSource = $before === null ? 0 : count(array_diff_key($before['source'], $old));
@@ -416,7 +445,7 @@ jobs:
                     exit(1);
                 }
                 if ($phase === 'handover') {
-                    echo json_encode(['source' => $old], JSON_THROW_ON_ERROR);
+                    echo json_encode(['destination_endpoint' => $newEndpoint, 'source' => $old], JSON_THROW_ON_ERROR);
                 }
             } catch (Throwable) {
                 fwrite(STDERR, "Media reconciliation failed. Source objects were preserved.\n");
@@ -426,7 +455,7 @@ jobs:
             )
 
             # Use only the local immutable image. The job shares no mounts, environment or PID namespace with the app.
-            run_delta=(docker run --rm --init -i --name syrianzone-media-delta-170 --pull never --network bridge --user 65532:65532
+            run_delta=(docker run --rm --init -i --name syrianzone-media-delta-170-dedicated --pull never --network bridge --user 65532:65532
                 --cap-drop ALL --security-opt no-new-privileges --entrypoint timeout "$runtime")
             delta_input() {
               printf '%s\n' "$R2_SOURCE_ACCESS_KEY_ID" "$R2_SOURCE_SECRET_ACCESS_KEY"

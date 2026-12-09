@@ -42,10 +42,14 @@ $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
 $media = config('filesystems.disks.r2');
 $backup = config('filesystems.disks.r2-backups');
+$legacy = config('filesystems.disks.r2-legacy');
 if (config('filesystems.media_disk') !== 'r2'
     || $media['bucket'] !== 'syrianzone-media'
-    || $media['endpoint'] !== 'https://99f83e9e33ea6459cb659ed031ad160b.r2.cloudflarestorage.com'
+    || $media['endpoint'] !== 'https://d69c5af248d8b85a46b531ad9a43f830.r2.cloudflarestorage.com'
     || $media['url'] !== 'https://media.syrian.zone'
+    || config('filesystems.legacy_media_disk') !== 'r2-legacy'
+    || $legacy['bucket'] !== 'syrianzone-media'
+    || $legacy['endpoint'] !== 'https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com'
     || $backup['bucket'] !== 'syrianzone-backups'
     || $backup['endpoint'] !== 'https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com') {
     fwrite(STDERR, "Media or backup storage is configured for an unexpected bucket or endpoint\n");

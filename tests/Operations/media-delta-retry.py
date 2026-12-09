@@ -14,7 +14,7 @@ source_probe = textwrap.dedent(workflow.split("probe=$(cat <<'PHP'\n", 1)[1].spl
 verifier = root / "deploy/production/media-writer-verify-destination.sh"
 release_helper = root / "deploy/production/media-writer-release.sh"
 source_endpoint = "https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com"
-target_endpoint = "https://99f83e9e33ea6459cb659ed031ad160b.r2.cloudflarestorage.com"
+target_endpoint = "https://d69c5af248d8b85a46b531ad9a43f830.r2.cloudflarestorage.com"
 
 transport = r"""<?php
 namespace Illuminate\Support\Facades;
@@ -96,6 +96,8 @@ function config($key) {
     return match ($key) {
         'filesystems.media_disk' => 'r2',
         'filesystems.media_writer_gate' => getenv('FIXTURE_GATE_DIR'),
+        'filesystems.legacy_media_disk' => getenv('FIXTURE_NO_LEGACY') ? null : 'r2-legacy',
+        'filesystems.disks.r2-legacy' => ['bucket'=>'syrianzone-media','endpoint'=>getenv('R2_SOURCE_ENDPOINT')],
         'filesystems.disks.r2-backups' => ['bucket'=>'syrianzone-backups','endpoint'=>getenv('FIXTURE_BACKUP_ENDPOINT') ?: getenv('R2_SOURCE_ENDPOINT')],
         default => ['bucket'=>'syrianzone-media','endpoint'=>getenv('FIXTURE_CURRENT_ENDPOINT'), 'url'=>'https://media.syrian.zone'],
     };
@@ -176,8 +178,20 @@ esac
                         "MEDIA_DELTA_PHASE": "handover", "FIXTURE_TARGET_ENDPOINT": target_endpoint}
     base = {"manifest": obj("A"), "independent": obj("A"), "deleted": obj("A")}
     source = base | {"manifest": obj("B")}
-    data = "ab" * 32 + "\n" + json.dumps({"source": versions(base), "destination": versions(base)})
+    snapshot = {"destination_endpoint": target_endpoint, "source": versions(base), "destination": versions(base)}
+    data = "ab" * 32 + "\n" + json.dumps(snapshot)
     write("source", source)
+    write("target", base)
+
+    copy = env | {"MEDIA_DELTA_PHASE": "copy"}
+    write("target", {})
+    assert json.loads(run(copy, "", 0).stderr)["created"] == len(source)
+    assert target() == source
+    partial = {"manifest": obj("destination edit")}
+    write("target", partial)
+    assert json.loads(run(copy, "", 0).stderr)["created"] == len(source) - 1
+    assert target() == source | partial
+    assert json.loads(run(copy, "", 0).stderr)["created"] == 0
     write("target", base)
 
     baseline = env | {"MEDIA_DELTA_PHASE": "baseline"}
@@ -193,7 +207,9 @@ esac
     refused = run(baseline | {"FIXTURE_BASELINE_DRIFT": "1"}, "", 1)
     assert refused.stdout == "" and "changed during the parity comparison" in refused.stderr and target() == source
     write("target", base)
-    old_snapshot = "ab" * 32 + "\n" + json.dumps({"source": versions(source), "destination": versions(extra)})
+    stale = "ab" * 32 + "\n" + json.dumps(snapshot | {"destination_endpoint": "https://superseded.example"})
+    assert "different destination" in run(env, stale, 1).stderr
+    old_snapshot = "ab" * 32 + "\n" + json.dumps(snapshot | {"source": versions(source), "destination": versions(extra)})
     assert "unresolved destination-only keys" in run(env, old_snapshot, 1).stderr
     assert target() == base
 
@@ -263,6 +279,7 @@ esac
             ({"FIXTURE_GATE_DIR": str(wrong_marker)}, 1, "unexpected writer lock or closed marker"),
             ({"FIXTURE_CURRENT_ENDPOINT": source_endpoint}, 1, "unexpected bucket or endpoint"),
             ({"FIXTURE_BACKUP_ENDPOINT": target_endpoint}, 1, "unexpected bucket or endpoint"),
+            ({"FIXTURE_NO_LEGACY": "1"}, 1, "unexpected bucket or endpoint"),
             ({"FIXTURE_OPEN_GATE": "1"}, 1, "gate did not respond"),
             ({"FIXTURE_SOURCE_RUNNING": "true"}, 1, ""),
             ({"FIXTURE_RUNNING_RELEASE": "b" * 40}, 1, ""),

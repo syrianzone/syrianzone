@@ -74,7 +74,9 @@ class AppServiceProvider extends ServiceProvider
             $datasets = $event->command === 'datasets:seed-once' && $event->input->hasArgument('dataset')
                 ? (array) $event->input->getArgument('dataset')
                 : [];
-            if (! $directory || ! MediaWriterGate::guardsCommand($event->command, $datasets)) {
+            $seeds = ($event->input->hasOption('seed') && $event->input->getOption('seed'))
+                || ($event->input->hasOption('seeder') && $event->input->getOption('seeder'));
+            if (! $directory || ! MediaWriterGate::guardsCommand($event->command, $datasets, $seeds)) {
                 return;
             }
             $lock = MediaWriterGate::acquire($directory, waitSeconds: 90);

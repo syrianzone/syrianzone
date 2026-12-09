@@ -302,6 +302,10 @@ jobs:
                 if ($before !== null && ! is_array($before['destination'] ?? null)) {
                     throw new RuntimeException('The parity inventory is invalid');
                 }
+                if ($before !== null && array_diff_key($before['destination'], $before['source']) !== []) {
+                    fwrite(STDERR, "The parity snapshot contains unresolved destination-only keys\n");
+                    exit(1);
+                }
                 $target = Illuminate\Support\Facades\Storage::build(array_replace($disk, [
                     'endpoint' => $newEndpoint, 'key' => getenv('R2_MEDIA_ACCESS_KEY_ID'),
                     'secret' => getenv('R2_MEDIA_SECRET_ACCESS_KEY'),
@@ -310,6 +314,10 @@ jobs:
                 $new = listMedia($target, $bucket);
                 if ($old === [] || $new === []) {
                     throw new RuntimeException('The managed copy did not populate both media buckets');
+                }
+                if ($phase === 'baseline' && ($targetOnly = count(array_diff_key($new, $old))) !== 0) {
+                    fwrite(STDERR, "Cannot save parity while destination-only keys remain: $targetOnly\n");
+                    exit(1);
                 }
                 $removedFromSource = $before === null ? 0 : count(array_diff_key($before['source'], $old));
                 $unsnapshottedTargetOnly = $before === null
@@ -385,6 +393,8 @@ jobs:
               mv "$result" "$snapshot"
             elif [ "$MEDIA_DELTA_PHASE" = handover ]; then
               test -s "$result"
+              source_gate="/opt/syrianzone/media-writer-gates/$app"
+              sync "$source_gate/closed" "$source_gate"
               sync "$result"
               mv "$result" "$sealed"
               sync /opt/syrianzone

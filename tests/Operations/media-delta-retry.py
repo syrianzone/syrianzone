@@ -9,6 +9,7 @@ import textwrap
 root = Path(__file__).resolve().parents[2]
 workflow = (root / ".github/workflows/production-media-delta.yml").read_text()
 program = textwrap.dedent(workflow.split("program=$(cat <<'PHP'\n", 1)[1].split("\n            PHP", 1)[0])
+verifier = root / "deploy/production/media-writer-verify-destination.sh"
 source_endpoint = "https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com"
 target_endpoint = "https://99f83e9e33ea6459cb659ed031ad160b.r2.cloudflarestorage.com"
 
@@ -79,9 +80,11 @@ final class Storage {
 """
 bootstrap = """<?php
 function config($key) {
-    return $key === 'filesystems.disks.r2-backups'
-        ? ['bucket'=>'syrianzone-backups','endpoint'=>getenv('R2_SOURCE_ENDPOINT')]
-        : ['bucket'=>'syrianzone-media','endpoint'=>getenv('FIXTURE_CURRENT_ENDPOINT')];
+    return match ($key) {
+        'filesystems.media_disk' => 'r2',
+        'filesystems.disks.r2-backups' => ['bucket'=>'syrianzone-backups','endpoint'=>getenv('FIXTURE_BACKUP_ENDPOINT') ?: getenv('R2_SOURCE_ENDPOINT')],
+        default => ['bucket'=>'syrianzone-media','endpoint'=>getenv('FIXTURE_CURRENT_ENDPOINT'), 'url'=>'https://media.syrian.zone'],
+    };
 }
 return new class {
     function make($key) { return $this; }
@@ -102,6 +105,28 @@ with tempfile.TemporaryDirectory(prefix="media-delta-fixture-") as name:
     (fixture / "bootstrap").mkdir()
     (fixture / "vendor/autoload.php").write_text(transport)
     (fixture / "bootstrap/app.php").write_text(bootstrap)
+    commands = fixture / "bin"
+    commands.mkdir()
+    (commands / "docker").write_text("""#!/bin/sh
+set -eu
+case "$1" in
+    inspect)
+        case "$4" in
+            syrianzone-app-blue) printf '%s\\n' "${FIXTURE_SOURCE_RUNNING:-false}" ;;
+            syrianzone-app-green) printf 'healthy\\n' ;;
+            *) exit 1 ;;
+        esac
+        ;;
+    exec) shift 3; exec "$@" ;;
+    *) exit 1 ;;
+esac
+""")
+    (commands / "curl").write_text("#!/bin/sh\nprintf 'OK\\n'\n")
+    for command in commands.iterdir():
+        command.chmod(0o755)
+    release = "a" * 40
+    (fixture / "active-container").write_text("syrianzone-app-green\n")
+    (fixture / "deploy.log").write_text(f"2026-01-01T00:00:00Z deployed {release} (green)\n")
 
     def write(side, state):
         (fixture / (side + ".json")).write_text(json.dumps(state))
@@ -126,6 +151,18 @@ with tempfile.TemporaryDirectory(prefix="media-delta-fixture-") as name:
     write("source", source)
     write("target", base)
 
+    baseline = env | {"MEDIA_DELTA_PHASE": "baseline"}
+    extra = source | {"already-deleted-at-source": obj("old object")}
+    write("target", extra)
+    refused = run(baseline, "", 1)
+    assert refused.stdout == "" and "destination-only keys" in refused.stderr and target() == extra
+    write("target", source)
+    assert json.loads(run(baseline, "", 0).stdout)["source"] == versions(source)
+    write("target", base)
+    old_snapshot = "ab" * 32 + "\n" + json.dumps({"source": versions(source), "destination": versions(extra)})
+    assert "unresolved destination-only keys" in run(env, old_snapshot, 1).stderr
+    assert target() == base
+
     run(env | {"FIXTURE_OPEN_GATE": "1"}, data, 1)
     assert target() == base
     run(env | {"FIXTURE_LOST_RESPONSE": "manifest"}, data, 1)
@@ -149,6 +186,16 @@ with tempfile.TemporaryDirectory(prefix="media-delta-fixture-") as name:
                    "R2_MEDIA_ACCESS_KEY_ID": "", "R2_MEDIA_SECRET_ACCESS_KEY": ""}
     assert json.loads(run(audit, seal, 0).stderr)["changed_since_fence"] == 0
     assert target() == latest
+    for verification_env, status in (
+        (audit, 0),
+        (audit | {"FIXTURE_CURRENT_ENDPOINT": source_endpoint}, 1),
+        (audit | {"FIXTURE_BACKUP_ENDPOINT": target_endpoint}, 1),
+        (audit | {"FIXTURE_OPEN_GATE": "1"}, 1),
+        (audit | {"FIXTURE_SOURCE_RUNNING": "true"}, 1),
+    ):
+        verified = subprocess.run([verifier, fixture, "syrianzone-app-blue", "syrianzone-app-green", release],
+                                  env=verification_env | {"PATH": f"{commands}:{os.environ['PATH']}"}, text=True, capture_output=True)
+        assert verified.returncode == status, verified.stderr
     write("source", source | {"after-fence": obj("failed fence")})
     assert json.loads(run(audit, seal, 1).stderr)["changed_since_fence"] == 1
     assert target() == latest

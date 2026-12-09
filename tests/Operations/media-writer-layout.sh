@@ -105,6 +105,12 @@ if "$release" activate "$source_gate" "$target_gate" "$seal" false >> "$scratch/
   exit 1
 fi
 docker stop -t 2 "$target_app" >/dev/null
+if "$release" restore "$source_gate" "$target_gate" "$seal" true >> "$scratch/ops.log" 2>&1; then
+  echo 'The restore reopened the source without proof of destination isolation' >&2
+  exit 1
+fi
+# Both fixture containers have no public network, and the target has stopped.
+cp "$source_gate/transfer-started" "$target_gate/isolation-verified"
 "$release" restore "$source_gate" "$target_gate" "$seal" bash -ec '
   test "$(cat "$1")" = "$2"
   test "$(docker inspect -f "{{.State.Running}}" "$3")" = false
@@ -116,9 +122,27 @@ test -s "$seal.rolled-back"
 docker start "$target_app" >/dev/null
 ready "$target_app"
 copy_and_seal
+if "$release" restore "$source_gate" "$target_gate" "$seal" true >> "$scratch/ops.log" 2>&1; then
+  echo 'The restore accepted isolation proof from a previous transfer' >&2
+  exit 1
+fi
 test "$(request "$source_app" POST blocked)" = '503 '
 docker stop -t 2 "$source_app" >/dev/null
 printf '%s\n' "$target_app" > "$scratch/active-container"
+mkdir "$scratch/failing"
+printf '#!/bin/sh\nexit 1\n' > "$scratch/failing/sync"
+chmod +x "$scratch/failing/sync"
+if PATH="$scratch/failing:$PATH" "$release" activate "$source_gate" "$target_gate" "$seal" true >> "$scratch/ops.log" 2>&1; then
+  echo 'The destination opened without a durable admission record' >&2
+  exit 1
+fi
+test -e "$target_gate/admitted"
+test -e "$target_gate/closed"
+test -e "$source_gate/closed"
+if "$release" restore "$source_gate" "$target_gate" "$seal" true >> "$scratch/ops.log" 2>&1; then
+  echo 'The restore reopened the source after a partial admission' >&2
+  exit 1
+fi
 "$release" activate "$source_gate" "$target_gate" "$seal" bash -ec '
   test "$(cat "$1")" = "$2"
   test "$(docker inspect -f "{{.State.Running}}" "$3")" = false

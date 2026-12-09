@@ -54,10 +54,13 @@ final class MediaWriterGate
         } while (true);
     }
 
-    public static function guardsCommand(string $command, array $datasets = []): bool
+    public static function guardsCommand(string $command, array $datasets = [], bool $seeds = false): bool
     {
         if ($command === 'datasets:seed-once') {
             return $datasets === [] || array_diff($datasets, ['crossings', 'abroad', 'sites']) !== [];
+        }
+        if (in_array($command, ['migrate', 'migrate:fresh', 'migrate:refresh'], true)) {
+            return $seeds;
         }
 
         return in_array($command, [

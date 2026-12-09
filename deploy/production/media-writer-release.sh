@@ -50,11 +50,22 @@ case "$action" in
       echo 'The destination has admitted writes. Reopening the source requires an approved reverse reconciliation' >&2
       exit 1
     fi
+    if [[ -e $source_gate/transfer-started ]] &&
+       { [[ ! -s $source_gate/transfer-started ]] ||
+         ! cmp -s -- "$source_gate/transfer-started" "$destination_gate/isolation-verified"; }; then
+      echo 'The transfer may have left public copies. Verify destination isolation for this attempt before reopening the source' >&2
+      exit 1
+    fi
     "$@"
     if [[ -e $seal ]]; then
       mv -- "$seal" "$seal.rolled-back"
+      sync -- "$(dirname "$seal")"
     fi
     rm -- "$source_gate/closed"
+    if ! sync -- "$source_gate"; then
+      : > "$source_gate/closed"
+      exit 1
+    fi
     ;;
   *) exit 2 ;;
 esac

@@ -47,6 +47,8 @@ fi
 echo 'Both media writers are fenced' >&2
 
 copy_started=true
+cat /proc/sys/kernel/random/uuid > "$source_gate/transfer-started"
+sync -- "$source_gate/transfer-started" "$source_gate"
 if ! timeout --kill-after=2 "$copy_seconds" "$@"; then
   echo 'Reconciliation failed within the handover budget. Confirm the copy process stopped before reopening the source' >&2
   exit 1

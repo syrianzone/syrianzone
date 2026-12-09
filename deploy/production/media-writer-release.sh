@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Run a routing and process verification command before opening either gate.
+set -euo pipefail
+umask 077
+
+if (( $# < 5 )); then
+  echo 'usage: media-writer-release.sh activate|restore source-gate destination-gate seal verification-command ...' >&2
+  exit 2
+fi
+
+action=$1
+source_gate=$2
+destination_gate=$3
+seal=$4
+shift 4
+source_lock=$source_gate/writers.lock
+destination_lock=$destination_gate/writers.lock
+admitted=$destination_gate/admitted
+
+if [[ ! -f $source_lock || ! -f $destination_lock || $source_lock -ef $destination_lock ]]; then
+  echo 'Expected two distinct writer locks' >&2
+  exit 1
+fi
+exec 8< "$source_lock"
+exec 9< "$destination_lock"
+flock --exclusive --nonblock 9
+flock --exclusive --nonblock 8
+
+if [[ ! -f $source_gate/closed || ! -f $destination_gate/closed ]]; then
+  echo 'Both writers must be fenced before opening a gate' >&2
+  exit 1
+fi
+
+case "$action" in
+  activate)
+    if [[ ! -s $seal ]]; then
+      echo 'A sealed source inventory is required' >&2
+      exit 1
+    fi
+    "$@"
+    # Record the one-way boundary first, including if opening the gate fails.
+    : > "$admitted"
+    rm -- "$destination_gate/closed"
+    ;;
+  restore)
+    if [[ -e $admitted ]]; then
+      echo 'The destination has admitted writes. Reopening the source requires an approved reverse reconciliation' >&2
+      exit 1
+    fi
+    "$@"
+    if [[ -e $seal ]]; then
+      mv -- "$seal" "$seal.rolled-back"
+    fi
+    rm -- "$source_gate/closed"
+    ;;
+  *) exit 2 ;;
+esac

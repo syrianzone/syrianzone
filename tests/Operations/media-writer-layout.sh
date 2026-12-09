@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+repo=$PWD
+scratch=$(mktemp -d)
+source_app=sz170-fixture-source-$$
+target_app=sz170-fixture-target-$$
+trap 'docker rm -f "$source_app" "$target_app" >/dev/null 2>&1 || true; rm -rf -- "$scratch"' EXIT
+
+source_gate=$scratch/source/gate
+target_gate=$scratch/target/gate
+seal=$scratch/sealed
+mkdir -p "$source_gate" "$target_gate" "$scratch/source/media" "$scratch/target/media" "$scratch/backups"
+touch "$source_gate/writers.lock" "$target_gate/writers.lock" "$target_gate/closed"
+printf 'private backup fixture' > "$scratch/backups/archive"
+backup_before=$(sha256sum "$scratch/backups/archive")
+fixture_secret="fixture-secret-$$"
+cat > "$scratch/router.php" <<'PHP'
+<?php
+require '/fixture/MediaWriterGate.php';
+
+$key = basename($_SERVER['REQUEST_URI']);
+if ($key === 'healthcheck') {
+    echo 'OK';
+    return;
+}
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    if (is_file('/media/'.$key)) {
+        echo file_get_contents('/media/'.$key);
+    } else {
+        http_response_code(404);
+    }
+    return;
+}
+
+App\Support\MediaWriterGate::run('/gate', function () use ($key): void {
+    if ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
+        unlink('/media/'.$key);
+    } else {
+        file_put_contents('/media/'.$key, file_get_contents('php://input'));
+    }
+    echo 'accepted';
+}, function (): void {
+    http_response_code(503);
+    header('Retry-After: 5');
+});
+PHP
+
+start() {
+  local app=$1 side=$2
+  local args=(
+    --network none --name "$app" -u "$(id -u):$(id -g)"
+    -e "R2_MEDIA_SECRET_ACCESS_KEY=$fixture_secret"
+    -v "$scratch/$side/gate:/gate:ro" -v "$scratch/$side/media:/media"
+    -v "$scratch/backups:/backups:ro" -v "$scratch/router.php:/fixture/router.php:ro"
+    -v "$repo/app/Support/MediaWriterGate.php:/fixture/MediaWriterGate.php:ro"
+  )
+  docker run -d "${args[@]}" --entrypoint php sz-php-cli:latest -S 127.0.0.1:8080 /fixture/router.php >/dev/null
+}
+
+request() {
+  local app=$1 method=$2 path=$3
+  docker exec "$app" php -r '
+    [$method, $path] = array_slice($argv, 1);
+    $context = stream_context_create(["http" => ["method" => $method, "ignore_errors" => true,
+        "timeout" => 1, "content" => $method === "POST" ? "image bytes" : ""]]);
+    $response = @file_get_contents("http://127.0.0.1:8080/".$path, false, $context);
+    if ($response === false) exit(1);
+    echo explode(" ", $http_response_header[0])[1], " ", $response;
+  ' "$method" "$path"
+}
+
+ready() {
+  for ((attempt=0; attempt<50; attempt++)); do
+    [[ $(request "$1" GET healthcheck) == '200 OK' ]] && return
+    sleep .1
+  done
+  return 1
+}
+
+prepare=deploy/production/media-writer-handover.sh
+release=deploy/production/media-writer-release.sh
+start "$source_app" source
+start "$target_app" target
+ready "$source_app"
+ready "$target_app"
+printf '%s\n' "$source_app" > "$scratch/active-container"
+test "$(request "$source_app" POST late-upload)" = '200 accepted'
+test "$(request "$target_app" POST blocked)" = '503 '
+test "$(request "$source_app" POST previously-deleted)" = '200 accepted'
+test "$(request "$source_app" DELETE previously-deleted)" = '200 accepted'
+
+copy_and_seal() {
+  "$prepare" "$source_gate" "$target_gate" 2 3 bash -ec '
+    cp -- "$1/media/late-upload" "$2/media/late-upload"
+    sha256sum "$1/media/late-upload" > "$3"
+  ' _ "$scratch/source" "$scratch/target" "$seal" >> "$scratch/ops.log" 2>&1
+}
+
+copy_and_seal
+if "$release" activate "$source_gate" "$target_gate" "$seal" false >> "$scratch/ops.log" 2>&1; then
+  echo 'An unhealthy target admitted writes' >&2
+  exit 1
+fi
+docker stop -t 2 "$target_app" >/dev/null
+"$release" restore "$source_gate" "$target_gate" "$seal" bash -ec '
+  test "$(cat "$1")" = "$2"
+  test "$(docker inspect -f "{{.State.Running}}" "$3")" = false
+' _ "$scratch/active-container" "$source_app" "$target_app" >> "$scratch/ops.log" 2>&1
+test "$(request "$source_app" POST late-upload)" = '200 accepted'
+test "$(request "$source_app" GET previously-deleted)" = '404 '
+test -s "$seal.rolled-back"
+
+docker start "$target_app" >/dev/null
+ready "$target_app"
+copy_and_seal
+test "$(request "$source_app" POST blocked)" = '503 '
+docker stop -t 2 "$source_app" >/dev/null
+printf '%s\n' "$target_app" > "$scratch/active-container"
+"$release" activate "$source_gate" "$target_gate" "$seal" bash -ec '
+  test "$(cat "$1")" = "$2"
+  test "$(docker inspect -f "{{.State.Running}}" "$3")" = false
+' _ "$scratch/active-container" "$target_app" "$source_app" >> "$scratch/ops.log" 2>&1
+test "$(request "$target_app" GET late-upload)" = '200 image bytes'
+test "$(request "$target_app" DELETE late-upload)" = '200 accepted'
+sha256sum --status -c "$seal"
+test "$(request "$target_app" GET late-upload)" = '404 '
+
+touch "$target_gate/closed"
+if "$release" restore "$source_gate" "$target_gate" "$seal" true >> "$scratch/ops.log" 2>&1; then
+  echo 'An unsafe rollback after destination admission succeeded' >&2
+  exit 1
+fi
+test -e "$source_gate/closed"
+test "$(sha256sum "$scratch/backups/archive")" = "$backup_before"
+docker logs "$source_app" >> "$scratch/ops.log" 2>&1
+docker logs "$target_app" >> "$scratch/ops.log" 2>&1
+if rg -Fq "$fixture_secret" "$scratch/ops.log"; then
+  echo 'The fixture credential appeared in a log' >&2
+  exit 1
+fi
+printf 'Isolated handover and pre-admission rollback passed. Post-admission rollback was blocked. Backup and log fixtures passed.\n'

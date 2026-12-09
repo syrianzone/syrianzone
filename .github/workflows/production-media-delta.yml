@@ -1,0 +1,313 @@
+name: reconcile production media delta
+
+on:
+  push:
+    branches:
+      - ops/media-170-delta-baseline-20261209
+      - ops/media-170-delta-final-20261209
+      - ops/media-170-delta-handover-20261209
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  delta:
+    if: github.repository == 'syrianzone/syrianzone' && github.actor == '0xhsn'
+    runs-on: ubuntu-latest
+    steps:
+      - name: reconcile source media with conditional destination writes
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2
+        env:
+          R2_MEDIA_ACCESS_KEY_ID: ${{ secrets.R2_MEDIA_ACCESS_KEY_ID }}
+          R2_MEDIA_SECRET_ACCESS_KEY: ${{ secrets.R2_MEDIA_SECRET_ACCESS_KEY }}
+          MEDIA_DELTA_PHASE: ${{ github.ref_name == 'ops/media-170-delta-final-20261209' && 'final' || github.ref_name == 'ops/media-170-delta-handover-20261209' && 'handover' || 'baseline' }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: root
+          key: ${{ secrets.VPS_SSH_KEY }}
+          fingerprint: ${{ secrets.VPS_HOST_FINGERPRINT }}
+          envs: R2_MEDIA_ACCESS_KEY_ID,R2_MEDIA_SECRET_ACCESS_KEY,MEDIA_DELTA_PHASE
+          command_timeout: 8m
+          script: |
+            set -eu
+            umask 077
+            cd /opt/syrianzone
+            app=$(cat active-container)
+            case "$app" in
+              syrianzone-app-blue) other=syrianzone-app-green ;;
+              syrianzone-app-green) other=syrianzone-app-blue ;;
+              *) exit 1 ;;
+            esac
+
+            snapshot=/opt/syrianzone/.media-cutover-170.snapshot
+            sealed=/opt/syrianzone/.media-cutover-170.sealed
+            previous=/dev/null
+            case "$MEDIA_DELTA_PHASE" in
+              baseline)
+                if [ -e "$snapshot" ]; then
+                  echo 'A pre-switch media snapshot already exists' >&2
+                  exit 1
+                fi
+                ;;
+              final)
+                previous=$sealed
+                test -s "$previous"
+                if [ "$(docker inspect -f '{{.State.Running}}' "$other" 2>/dev/null || true)" = true ]; then
+                  echo 'The previous app container is still draining' >&2
+                  exit 1
+                fi
+                ;;
+              handover)
+                previous=$snapshot
+                test -s "$previous"
+                if [ -e "$sealed" ]; then
+                  echo 'The handover inventory is already sealed' >&2
+                  exit 1
+                fi
+                docker exec "$app" sh -ec '
+                  test "$MEDIA_WRITER_GATE_DIRECTORY" = /run/media-writer-gate
+                  test -r /run/media-writer-gate/writers.lock
+                '
+                ;;
+              *) exit 1 ;;
+            esac
+            if [ "$MEDIA_DELTA_PHASE" != final ]; then
+              test -n "${R2_MEDIA_ACCESS_KEY_ID:-}" && test -n "${R2_MEDIA_SECRET_ACCESS_KEY:-}"
+            fi
+
+            result=$(mktemp /opt/syrianzone/.media-cutover-170.XXXXXX)
+            trap 'rm -f "$result"' EXIT
+            program=$(cat <<'PHP'
+            require 'vendor/autoload.php';
+            $app = require 'bootstrap/app.php';
+            $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+
+            $phase = getenv('MEDIA_DELTA_PHASE');
+            $bucket = 'syrianzone-media';
+            $oldEndpoint = 'https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com';
+            $newEndpoint = 'https://99f83e9e33ea6459cb659ed031ad160b.r2.cloudflarestorage.com';
+            $disk = config('filesystems.disks.r2');
+            $expected = $phase === 'final' ? $newEndpoint : $oldEndpoint;
+            if ($disk['bucket'] !== $bucket || $disk['endpoint'] !== $expected
+                || getenv('R2_ENDPOINT') !== $oldEndpoint
+                || ! getenv('R2_ACCESS_KEY_ID') || ! getenv('R2_SECRET_ACCESS_KEY')) {
+                fwrite(STDERR, "Media reconciliation found an unexpected active disk or source settings\n");
+                exit(1);
+            }
+
+            function listMedia($client, string $bucket): array
+            {
+                $objects = [];
+                foreach ($client->getPaginator('ListObjectsV2', ['Bucket' => $bucket]) as $page) {
+                    foreach ($page['Contents'] ?? [] as $object) {
+                        $objects[$object['Key']] = [(int) $object['Size'], (string) $object['ETag']];
+                    }
+                }
+
+                return $objects;
+            }
+
+            function readMedia($client, string $bucket, string $key, array $version, $output = null): array
+            {
+                [$size, $etag] = $version;
+                if ($etag === '') {
+                    throw new RuntimeException('An object was listed without an ETag');
+                }
+                $object = $client->getObject([
+                    'Bucket' => $bucket, 'Key' => $key, 'IfMatch' => $etag,
+                    '@http' => ['stream' => true, 'decode_content' => false],
+                ]);
+                $body = $object['Body'];
+                $sha256 = hash_init('sha256');
+                $md5 = hash_init('md5');
+                $read = 0;
+                try {
+                    while (! $body->eof()) {
+                        $chunk = $body->read(1024 * 1024);
+                        if ($chunk === '' && ! $body->eof()) {
+                            throw new RuntimeException('Unexpected empty read');
+                        }
+                        hash_update($sha256, $chunk);
+                        hash_update($md5, $chunk);
+                        $read += strlen($chunk);
+                        if ($output !== null && fwrite($output, $chunk) !== strlen($chunk)) {
+                            throw new RuntimeException('Could not spool the object');
+                        }
+                    }
+                } finally {
+                    $body->close();
+                }
+                if ($read !== $size) {
+                    throw new RuntimeException('Object size changed while it was read');
+                }
+
+                return [hash_final($sha256), hash_final($md5), $object];
+            }
+
+            function sameMedia($source, $target, string $bucket, string $key, array $old, ?array $new): bool
+            {
+                if ($new === null || $old[0] !== $new[0]) {
+                    return false;
+                }
+                if ($old[1] === $new[1] && $old[1] !== '') {
+                    return true;
+                }
+                if (preg_match('/^"[a-f0-9]{32}"$/i', $old[1]) && preg_match('/^"[a-f0-9]{32}"$/i', $new[1])) {
+                    return false;
+                }
+
+                return hash_equals(
+                    readMedia($source, $bucket, $key, $old)[0],
+                    readMedia($target, $bucket, $key, $new)[0],
+                );
+            }
+
+            function copyMedia($source, $target, string $bucket, string $key, array $old, ?array $new): array
+            {
+                $size = $old[0];
+                if ($size > 5 * 1024 ** 3 || ($new !== null && $new[1] === '')) {
+                    throw new RuntimeException('The object requires a separate guarded copy');
+                }
+                $file = tmpfile();
+                if ($file === false) {
+                    throw new RuntimeException('Could not open a spool file');
+                }
+                try {
+                    [$sha256, $md5, $object] = readMedia($source, $bucket, $key, $old, $file);
+                    rewind($file);
+                    $put = [
+                        'Bucket' => $bucket, 'Key' => $key, 'Body' => $file,
+                        'ContentLength' => $size, 'ContentMD5' => base64_encode(hex2bin($md5)),
+                        $new === null ? 'IfNoneMatch' : 'IfMatch' => $new[1] ?? '*',
+                    ];
+                    foreach (['ContentType', 'CacheControl', 'ContentDisposition', 'ContentEncoding', 'ContentLanguage', 'Expires', 'Metadata', 'StorageClass'] as $name) {
+                        if ($name === 'StorageClass' && ($object[$name] ?? null) === 'STANDARD') {
+                            continue;
+                        }
+                        if (isset($object[$name])) {
+                            $put[$name] = $object[$name];
+                        }
+                    }
+                    $written = $target->putObject($put);
+                    $version = [$size, (string) $written['ETag']];
+                    if ($version[1] !== '"'.$md5.'"'
+                        && ! hash_equals($sha256, readMedia($target, $bucket, $key, $version)[0])) {
+                        throw new RuntimeException('The copied object was not verified');
+                    }
+
+                    return $version;
+                } finally {
+                    fclose($file);
+                }
+            }
+
+            try {
+                $source = Illuminate\Support\Facades\Storage::build(array_replace($disk, [
+                    'endpoint' => $oldEndpoint, 'key' => getenv('R2_ACCESS_KEY_ID'),
+                    'secret' => getenv('R2_SECRET_ACCESS_KEY'),
+                ]))->getClient();
+                $before = $phase === 'baseline' ? null : json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
+                if ($before !== null && ! is_array($before['source'] ?? null)) {
+                    throw new RuntimeException('The source inventory is invalid');
+                }
+                $old = listMedia($source, $bucket);
+                if ($phase === 'final') {
+                    $changed = count(array_filter(
+                        $old, fn ($version, $key) => $version !== ($before['source'][$key] ?? null), ARRAY_FILTER_USE_BOTH,
+                    ));
+                    $removed = count(array_diff_key($before['source'], $old));
+                    fwrite(STDERR, json_encode([
+                        'phase' => 'final', 'source_objects' => count($old),
+                        'changed_since_fence' => $changed, 'removed_since_fence' => $removed,
+                    ], JSON_THROW_ON_ERROR).PHP_EOL);
+                    exit($changed === 0 && $removed === 0 ? 0 : 1);
+                }
+                if ($before !== null && ! is_array($before['destination'] ?? null)) {
+                    throw new RuntimeException('The parity inventory is invalid');
+                }
+                $target = Illuminate\Support\Facades\Storage::build(array_replace($disk, [
+                    'endpoint' => $newEndpoint, 'key' => getenv('R2_MEDIA_ACCESS_KEY_ID'),
+                    'secret' => getenv('R2_MEDIA_SECRET_ACCESS_KEY'),
+                    'request_checksum_calculation' => 'when_required',
+                ]))->getClient();
+                $new = listMedia($target, $bucket);
+                if ($old === [] || $new === []) {
+                    throw new RuntimeException('The managed copy did not populate both media buckets');
+                }
+                $removedFromSource = $before === null ? 0 : count(array_diff_key($before['source'], $old));
+                $unsnapshottedTargetOnly = $before === null
+                    ? 0
+                    : count(array_diff_key($new, $old, $before['destination']));
+                if ($phase === 'handover' && ($removedFromSource > 0 || $unsnapshottedTargetOnly > 0)) {
+                    fwrite(STDERR, "Inventory removals require reconciliation. Source removals: $removedFromSource. New target-only keys: $unsnapshottedTargetOnly\n");
+                    exit(1);
+                }
+                $examined = $copied = $protected = $raced = 0;
+                foreach ($old as $key => $version) {
+                    if ($before !== null && $version === ($before['source'][$key] ?? null)) {
+                        continue;
+                    }
+                    $examined++;
+                    $current = $new[$key] ?? null;
+                    if ($before !== null && $current !== ($before['destination'][$key] ?? null)) {
+                        if ($current !== $version) {
+                            $protected++;
+                        }
+                        continue;
+                    }
+                    if (sameMedia($source, $target, $bucket, (string) $key, $version, $current)) {
+                        continue;
+                    }
+                    try {
+                        $new[$key] = copyMedia($source, $target, $bucket, (string) $key, $version, $current);
+                        $copied++;
+                    } catch (Aws\Exception\AwsException $error) {
+                        if (! in_array($error->getStatusCode(), [404, 409, 412], true)) {
+                            throw $error;
+                        }
+                        $raced++;
+                    }
+                }
+
+                fwrite(STDERR, json_encode([
+                    'phase' => $phase, 'source_objects' => count($old), 'examined' => $examined,
+                    'copied' => $copied, 'destination_changes_preserved' => $protected,
+                    'source_removals_since_snapshot' => $removedFromSource,
+                    'concurrent_changes_to_recheck' => $raced,
+                ], JSON_THROW_ON_ERROR).PHP_EOL);
+                if ($raced !== 0) {
+                    exit(1);
+                }
+                if ($phase === 'baseline') {
+                    echo json_encode(['source' => $old, 'destination' => $new], JSON_THROW_ON_ERROR);
+                } elseif ($phase === 'handover') {
+                    echo json_encode(['source' => $old], JSON_THROW_ON_ERROR);
+                }
+            } catch (Throwable) {
+                fwrite(STDERR, "Media reconciliation failed. Source objects were preserved.\n");
+                exit(1);
+            }
+            PHP
+            )
+
+            run_delta=(docker exec -i -e R2_MEDIA_ACCESS_KEY_ID -e R2_MEDIA_SECRET_ACCESS_KEY -e MEDIA_DELTA_PHASE
+                "$app")
+            if [ "$MEDIA_DELTA_PHASE" = handover ]; then
+              docker exec "$app" sh -ec 'command -v timeout >/dev/null'
+              /opt/syrianzone/media-writer-handover.sh "/opt/syrianzone/media-writer-gates/$app" \
+                "/opt/syrianzone/media-writer-gates/$other" 15 50 "${run_delta[@]}" \
+                timeout -k 2 40 php -d display_errors=0 -d log_errors=0 -r "$program" < "$previous" > "$result"
+            else
+              "${run_delta[@]}" php -d display_errors=0 -d log_errors=0 -r "$program" < "$previous" > "$result"
+            fi
+            if [ "$MEDIA_DELTA_PHASE" = baseline ]; then
+              test -s "$result"
+              mv "$result" "$snapshot"
+            elif [ "$MEDIA_DELTA_PHASE" = handover ]; then
+              test -s "$result"
+              mv "$result" "$sealed"
+            fi

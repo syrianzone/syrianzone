@@ -88,18 +88,23 @@ jobs:
           ref: ${{ inputs.ref || github.sha }}
 
       - name: prepare test environment
-        run: |
-          cp .env.example .env
-          mkdir -p public/build
-          printf '{"resources/js/app.tsx":{"file":"assets/app.js","src":"resources/js/app.tsx","isEntry":true}}\n' > public/build/manifest.json
+        run: cp .env.example .env
 
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
           php-version: '8.4'
           coverage: none
 
-      - name: install PHP dependencies
-        run: composer install --no-interaction --prefer-dist --no-progress
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - name: install dependencies and build Vite manifest for PHP tests
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress &
+          pid_php=$!
+          (bun install --frozen-lockfile && bunx vite build) &
+          pid_js=$!
+          wait "$pid_php"
+          wait "$pid_js"
 
       - name: PHP tests (pest --parallel)
         run: vendor/bin/pest --parallel

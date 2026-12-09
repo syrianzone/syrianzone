@@ -105,7 +105,7 @@ nohup bash -c '
     | while read -r img; do
         t="${img##*:}"
         case "$t" in
-          "$TAG"|"$PREV_TAG"|"$KEEP_OTHER"|staging-*|latest|"<none>") ;;
+          "$TAG"|"$PREV_TAG"|"$KEEP_OTHER"|staging-*|base-*|latest|"<none>") ;;
           *) docker rmi "$img" >/dev/null 2>&1 || true ;;
         esac
       done

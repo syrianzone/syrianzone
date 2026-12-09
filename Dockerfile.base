@@ -1,0 +1,88 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Pre-baked production runtime base image:
+#   ghcr.io/syrianzone/syrianzone:base-php8.4-node22
+#
+# Rebuilt by .github/workflows/base-image.yml only when this file or docker/
+# service definitions change (plus weekly for OS/PHP security patches).
+# Keeping OS packages, PHP extensions, Node.js 22, and S6 service definitions
+# in a pre-baked base image avoids ~500MB of GHA cache transfers on every deploy
+# and shields deploy builds from unexpected upstream base-image cache busts.
+# ─────────────────────────────────────────────────────────────────────────────
+FROM serversideup/php:8.4-fpm-nginx
+
+# Performance & Stability (PHP-FPM)
+ENV PHP_FPM_REQUEST_TERMINATE_TIMEOUT=60s
+ENV PHP_FPM_PM_MAX_CHILDREN=50
+ENV PHP_FPM_PM=ondemand
+
+# Security hardening against PHP RCE advisories CVE-2026-109618 & CVE-2026-109619
+# (https://www.php.net/archive/2026.php#2026-10-21-5)
+ENV PHP_MEMORY_LIMIT=-1
+ENV PHP_POST_MAX_SIZE=64M
+ENV PHP_UPLOAD_MAX_FILE_SIZE=52M
+ENV NGINX_CLIENT_MAX_BODY_SIZE=64M
+
+# Performance & Stability (Nginx)
+ENV NGINX_FASTCGI_READ_TIMEOUT=65s
+
+# Enable OPcache for production performance
+ENV PHP_OPCACHE_ENABLE=1
+
+HEALTHCHECK --interval=1m --timeout=10s --retries=3 \
+    CMD curl -f http://localhost:8080/healthcheck || exit 1
+
+USER root
+
+# Enforce PHP advisory mitigations at PHP INI and FPM pool levels (cannot be
+# overridden at runtime via ini_set() or .env PHP_MEMORY_LIMIT):
+# - CVE-2026-109618: php_admin_value[memory_limit] = -1 removes the controllable
+#   PHP memory limit bailout path; container mem_limit (4g) acts as cgroup boundary.
+# - CVE-2026-109619: session.upload_progress.enabled = 0 disables upload progress
+#   session state initialization before request parsing.
+RUN printf "; CVE-2026-109618 & CVE-2026-109619 mitigations\nmemory_limit = -1\nsession.upload_progress.enabled = 0\n" \
+        > /usr/local/etc/php/conf.d/zz-security-mitigations.ini \
+    && printf "\n; CVE-2026-109618 & CVE-2026-109619 mitigations\nphp_admin_value[memory_limit] = -1\nphp_admin_flag[session.upload_progress.enabled] = off\n" \
+        >> /usr/local/etc/php-fpm.d/docker-php-serversideup-pool.conf
+
+# mariadb-client: spatie/laravel-backup shells out to mysqldump; without it the
+# scheduled db backups fail silently. Debian ships no Oracle mysql-client; the
+# mariadb dump works against MySQL 8 (hence no --set-gtid-purged in config/database.php).
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        curl \
+        mariadb-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# gd: PlaceImageService encodes uploaded photos to webp; the base image ships without it.
+# exif: without it intervention/image cannot read the orientation tag, so phone
+# portrait photos come out rotated (it degrades silently, no error).
+RUN install-php-extensions intl gd exif
+
+# Node.js runs the Inertia SSR render server (docker/s6/inertia-ssr-run). The
+# base image ships no Node. It is only used when INERTIA_SSR_ENABLED=true; with
+# it off the app serves the server-rendered PHP meta instead and this is idle.
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && apt-get install -y --no-install-recommends nodejs \
+    && rm -rf /var/lib/apt/lists/*
+
+# S6 Overlay service definitions & Nginx server-opts.
+# S6 Overlay v3.2.3.2 moved the "user" bundle from /etc/s6-overlay/s6-rc.d to
+# /etc/s6-overlay/user-bundles.d; the fallback keeps older base images working.
+RUN set -e; \
+    S6_USER_BUNDLE=/etc/s6-overlay/user-bundles.d/user; \
+    [ -d "$S6_USER_BUNDLE/contents.d" ] || S6_USER_BUNDLE=/etc/s6-overlay/s6-rc.d/user; \
+    for svc in queue-worker laravel-scheduler reverb-server post-boot inertia-ssr; do \
+        mkdir -p "/etc/s6-overlay/s6-rc.d/${svc}/dependencies.d"; \
+        echo "longrun" > "/etc/s6-overlay/s6-rc.d/${svc}/type"; \
+        touch "${S6_USER_BUNDLE}/contents.d/${svc}"; \
+    done
+
+COPY --chmod=755 docker/10-startup.sh /etc/entrypoint.d/10-startup.sh
+COPY docker/server-opts.d/app-websocket.conf /etc/nginx/server-opts.d/app-websocket.conf
+COPY docker/server-opts.d/assets-compression.conf /etc/nginx/server-opts.d/assets-compression.conf
+COPY --chmod=755 docker/s6/queue-worker-run /etc/s6-overlay/s6-rc.d/queue-worker/run
+COPY --chmod=755 docker/s6/laravel-scheduler-run /etc/s6-overlay/s6-rc.d/laravel-scheduler/run
+COPY --chmod=755 docker/s6/reverb-server-run /etc/s6-overlay/s6-rc.d/reverb-server/run
+COPY --chmod=755 docker/s6/post-boot-run /etc/s6-overlay/s6-rc.d/post-boot/run
+COPY --chmod=755 docker/s6/inertia-ssr-run /etc/s6-overlay/s6-rc.d/inertia-ssr/run
+
+WORKDIR /var/www/html

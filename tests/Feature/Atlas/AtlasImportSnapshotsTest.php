@@ -5,6 +5,7 @@ use App\Models\Atlas\AtlasDataset;
 use App\Models\Atlas\AtlasIndicator;
 use App\Models\Atlas\AtlasUnit;
 use App\Models\Atlas\AtlasValue;
+use App\Services\Atlas\AtlasData;
 use Database\Seeders\AtlasSeeder;
 
 /*
@@ -116,6 +117,18 @@ it('reproduces DTM Round 20: 28,418,563 people, 5,646,202 IDPs, 2,258,714 IDP re
         ->and(round($population['gov:aleppo'] / 1e6, 2))->toBe(5.88)
         ->and(round($population['gov:damascus'] / 1e6, 2))->toBe(1.9)
         ->and($population['dist:damascus'])->toBe($population['gov:damascus']);
+});
+
+it('gives the governorate pages Round 20 for all 14 governorates, and the atlas page a summary of under 20 KB gzipped', function () {
+    $atlas = app(AtlasData::class);
+
+    expect($atlas->populations())->toHaveCount(14)
+        ->and(array_sum(array_column($atlas->populations(), 'value')))->toBe(28418563)
+        ->and($atlas->population('aleppo')['as_of'])->toBe('2026-09');
+
+    $summary = $atlas->summary();
+    expect($summary['units'])->toHaveCount(85)
+        ->and(strlen(gzencode(json_encode($summary, JSON_UNESCAPED_UNICODE))))->toBeLessThan(20 * 1024);
 });
 
 it('places the 22 changed districts\' rainfall on their parent district, and Banyas on Tartus', function () {

@@ -333,13 +333,4 @@ abstract class DatasetImporter
 
         return (float) $cell;
     }
-
-    /** `2026-09` → «أيلول 2026». */
-    public static function monthAr(string $yearMonth): string
-    {
-        $months = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
-        [$year, $month] = array_map('intval', explode('-', $yearMonth));
-
-        return $months[$month - 1].' '.$year;
-    }
 }

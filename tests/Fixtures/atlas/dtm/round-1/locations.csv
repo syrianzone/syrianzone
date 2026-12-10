@@ -2,5 +2,5 @@ location_pcode,location_type,name_en,admin1_pcode,admin2_pcode,admin3_pcode,admi
 C1002,Community,Yarmuk,SY01,SY0100,SY010000,C1002,36.305668,33.471206,damascus,inside,1000,200,50,30,20,10,5,0,1300
 C1003,Community,Musallamiyeh,SY02,SY0200,SY020000,C1003,37.205732,36.310003,aleppo/jebel-saman,inside,2000,100,300,50,0,40,10,0,2450
 C1004,Community,Tall Ed-daman,SY02,SY0200,SY020002,C1004,37.1,35.9,aleppo/jebel-saman,nearest,500,0,0,0,0,0,0,0,500
-C1005,Community,Atareb,SY02,SY0200,SY020001,C1005,36.82,36.13,aleppo/al-atarib,swapped,800,50,20,10,5,2,1,1,885
+C1005,Community,Atareb,SY02,SY0200,SY020001,C1005,36.13,36.82,aleppo/al-atarib,swapped,800,50,20,10,5,2,1,1,885
 C1006,Neighborhood,Atareb (ne),SY02,SY0200,SY020001,C1005,,,aleppo/al-atarib,admin3,300,0,0,0,0,0,0,0,300

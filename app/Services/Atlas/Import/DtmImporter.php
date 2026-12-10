@@ -5,6 +5,7 @@ namespace App\Services\Atlas\Import;
 use App\Models\Atlas\AtlasUnit;
 use App\Services\Atlas\AtlasIndicators;
 use App\Support\Facts;
+use App\Support\Seo\Preview\Arabic;
 
 /**
  * IOM DTM Syria, Baseline Assessment: population, IDPs, IDP returnees and
@@ -65,8 +66,8 @@ class DtmImporter extends DatasetImporter
         $locations = number_format((int) ($provenance['locations'] ?? 0));
 
         return [
-            'publisher_ar' => 'المنظمة الدولية للهجرة: مصفوفة تتبع النزوح',
-            'title_ar' => "تقييم خط الأساس في سوريا، الجولة {$round} (".self::monthAr($this->string($provenance, 'reference_period')).')',
+            'publisher_ar' => 'مصفوفة تتبع النزوح في المنظمة الدولية للهجرة',
+            'title_ar' => "تقييم خط الأساس في سوريا، الجولة {$round} (".Arabic::yearMonth($this->string($provenance, 'reference_period')).')',
             'method_ar' => "تقديرات المخبرين الرئيسيين في {$locations} تجمعاً وحياً، تجمعها المنظمة الدولية للهجرة شهرياً. المحافظات بحسب ترميز المنظمة، والمناطق بحسب موقع كل تجمع ضمن حدود المناطق الرسمية.",
             'caveat_ar' => 'تقديرات وليست تعداداً سكانياً، والمجموع الوطني أعلى من تقدير الأمم المتحدة لعدد السكان.',
         ];

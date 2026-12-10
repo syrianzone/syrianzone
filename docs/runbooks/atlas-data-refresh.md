@@ -75,7 +75,18 @@ in tests, in CI and on a fresh database.
 
    The import is idempotent and only adds rows, so it is safe while the
    previous release is still serving traffic (blue/green,
-   [ADR-0003](../adr/0003-zero-downtime-deploys.md)). It clears the atlas cache.
+   [ADR-0003](../adr/0003-zero-downtime-deploys.md)). It clears the atlas cache
+   (`AtlasCache`), so the atlas and the governorate pages (`/governorates`,
+   `/governorates/{id}`, whose population is the current DTM round through
+   `AtlasData::population()`) show the new release at once. Until a DTM round
+   is imported, those pages show no population figure rather than an error.
+
+## Who reads the data
+
+| Reader | What | Cached |
+|---|---|---|
+| `App\Services\Atlas\AtlasData` | `summary()` (the atlas page and API), `population()` / `populations()` (the governorate pages, their API and OG/FAQ text), `unit()`, `history()` | until the next import (`AtlasCache`) |
+| `App\Services\Atlas\AtlasLive` | weather now and tomorrow (`WeatherService::currentMany`) and air quality (`AirQualityService`, CAMS) at the 14 capitals, or at a district's most populous DTM community; never stored | weather 10 min, air 1 h; on an upstream failure the last answer (kept a day) is served marked `stale` |
 
 ## How a DTM location gets its district
 

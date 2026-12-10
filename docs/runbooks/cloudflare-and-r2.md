@@ -69,6 +69,11 @@ VPS leaves frontend and SSR JavaScript bundles pointing at the old host.
 
 ### Cutover procedure (e.g. `r2.dev` → `media.syrian.zone`)
 
+0. **Same-site security precondition (see [reference/asset-storage.md §8](../reference/asset-storage.md#8-static-editorial-media-static)):**
+   before serving the R2 bucket from a subdomain under `syrian.zone`, audit the
+   bucket outside `static/` and delete or re-upload any legacy object with an
+   executable extension or Content-Type (`html`, `svg`, `xml`, `js`) so
+   user-uploaded files cannot execute same-site scripts.
 1. **Bind the custom domain natively in Cloudflare R2** (`R2 Object Storage →
    syrianzone-media → Settings → Custom Domains → Connect Domain`). Do **not**
    reverse-proxy `media.syrian.zone` through Caddy on the VPS — native R2 Custom

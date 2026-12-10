@@ -307,7 +307,8 @@
         "municipalities": 14,
         "localities": 50,
         "occupied": 0
-      }
+      },
+      "area_note": "OCHA's Qatana sub-districts cover land the official polygons leave without a locality, and Bait Jan and Sa'sa' reach over the official edges with Quneitra and Daraa, so the drawn district is larger than the official one."
     },
     {
       "id": "rural-damascus/duma",
@@ -337,7 +338,8 @@
       },
       "notes_ar": [
         "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
-      ]
+      ],
+      "area_note": "OCHA's Harasta (SY030201) and Ghizlaniyyeh (SY030205) reach over land the official polygons give the governorate centre district and As-Sanamayn, so the drawn district is larger than the official one."
     },
     {
       "id": "rural-damascus/darayya",
@@ -360,7 +362,8 @@
         "municipalities": 2,
         "localities": 0,
         "occupied": 0
-      }
+      },
+      "area_note": "A district of under 100 km², where OCHA's Sahnaya (SY030901) reaching over the official edge with Qatana is already a tenth of the area."
     },
     {
       "id": "rural-damascus/at-tall",
@@ -430,7 +433,8 @@
         "municipalities": 2,
         "localities": 2,
         "occupied": 0
-      }
+      },
+      "area_note": "OCHA's Yabroud centre (SY030500) covers land the official polygons give An-Nabk and Al-Qutayfah, so the drawn district is larger than the official one."
     },
     {
       "id": "rural-damascus/al-qutayfah",
@@ -502,7 +506,8 @@
         "municipalities": 8,
         "localities": 11,
         "occupied": 0
-      }
+      },
+      "area_note": "OCHA's Dimas sub-district (SY030701) reaches west over land the official polygons give Az-Zabadani; it goes to Qudsaya by name («الديماس» is an official Qudsaya sub-district), so the drawn district is larger than the official one."
     },
     {
       "id": "homs/homs",
@@ -531,7 +536,8 @@
         "municipalities": 37,
         "localities": 330,
         "occupied": 0
-      }
+      },
+      "area_note": "Part of the official Homs district lies in OCHA's Tadmor centre (SY040500), so the drawn district is smaller than the official one (see homs/tadmor)."
     },
     {
       "id": "homs/tadmor",
@@ -555,7 +561,8 @@
       },
       "notes_ar": [
         "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
-      ]
+      ],
+      "area_note": "OCHA's Tadmor centre (SY040500) reaches over land the official polygons give Homs district, so even without the steppe the drawn district is larger than the official one (see homs/homs)."
     },
     {
       "id": "homs/ar-rastan",
@@ -622,7 +629,8 @@
         "municipalities": 14,
         "localities": 114,
         "occupied": 0
-      }
+      },
+      "area_note": "OCHA's Hadideh (SY040301) reaches over land the official polygons give Homs district, so the drawn district is larger than the official one."
     },
     {
       "id": "homs/al-makhrim",
@@ -646,7 +654,8 @@
       },
       "notes_ar": [
         "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
-      ]
+      ],
+      "area_note": "OCHA's Jubb al-Jarrah (SY040601) also covers the official Jrouh sub-district (جروح) of As-Salamiyeh in Hama, so the drawn district is larger than the official one (see hama/as-salamiyeh)."
     },
     {
       "id": "homs/taldou",
@@ -1216,7 +1225,8 @@
       },
       "notes_ar": [
         "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
-      ]
+      ],
+      "area_note": "Outside the steppe the district is a strip of Euphrates localities a few kilometres wide; the two sources disagree along both of its long edges, which is a large share of so narrow an area."
     },
     {
       "id": "deir-ez-zor/abu-kamal",
@@ -1267,7 +1277,8 @@
       },
       "notes_ar": [
         "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
-      ]
+      ],
+      "area_note": "Outside the steppe the district is a strip of Euphrates localities a few kilometres wide; the two sources disagree along both of its long edges, which is a large share of so narrow an area."
     },
     {
       "id": "tartus/dreikish",
@@ -1577,7 +1588,8 @@
         "municipalities": 2,
         "localities": 14,
         "occupied": 0
-      }
+      },
+      "area_note": "OCHA's Jizeh (SY120006) reaches over land the official polygons give Daraa district, so the drawn district is larger than the official one."
     },
     {
       "id": "daraa/as-sanamayn",

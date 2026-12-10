@@ -49,21 +49,29 @@ export function polygonsOf(geometry) {
   return geometry.type === 'MultiPolygon' ? geometry.coordinates : [geometry.coordinates]
 }
 
-/** Planar area of a ring in square degrees (shoelace), positive. */
-function ringArea(ring) {
-  let sum = 0
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) sum += (ring[j][0] - ring[i][0]) * (ring[j][1] + ring[i][1])
+/** Earth's authalic radius in km (the sphere of equal area to WGS 84). */
+const EARTH_RADIUS_KM = 6371.0072
 
-  return Math.abs(sum) / 2
+/**
+ * Area of a lon/lat ring on the sphere, in km², positive: the trapezoid rule in
+ * longitude × sin(latitude), exact for edges of constant latitude and within
+ * a few parts in a million for the short edges of a boundary file.
+ */
+function ringKm2(ring) {
+  const rad = Math.PI / 180
+  let sum = 0
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    sum += (ring[i][0] - ring[j][0]) * rad * (Math.sin(ring[i][1] * rad) + Math.sin(ring[j][1] * rad))
+  }
+
+  return (Math.abs(sum) / 2) * EARTH_RADIUS_KM * EARTH_RADIUS_KM
 }
 
-/** Approximate area in km² of a lon/lat geometry (equirectangular at each polygon's latitude). */
+/** Area in km² of a lon/lat Polygon or MultiPolygon, holes subtracted. */
 export function areaKm2(geometry) {
   let total = 0
   for (const [outer, ...holes] of polygonsOf(geometry)) {
-    const lat = outer.reduce((sum, [, y]) => sum + y, 0) / outer.length
-    const km2 = 111.32 * 111.32 * Math.cos((lat * Math.PI) / 180)
-    total += (ringArea(outer) - holes.reduce((sum, hole) => sum + ringArea(hole), 0)) * km2
+    total += ringKm2(outer) - holes.reduce((sum, hole) => sum + ringKm2(hole), 0)
   }
 
   return total

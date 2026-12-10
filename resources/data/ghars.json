@@ -123,7 +123,7 @@
                     ]
                 },
                 {
-                    "text": "تعرّضه لشمس مباشرة 5–6 ساعات يومياً يضاعف رائحته العطرية مقارنة بالظل.",
+                    "text": "تعرّضه لشمس مباشرة 5–6 ساعات يومياً يساعد على نمو أقوى ورائحة عطرية أغنى مقارنة بالظل.",
                     "sources": [
                         2
                     ]
@@ -3256,7 +3256,8 @@
                 "careLevel": "intermediate",
                 "potFriendly": true,
                 "minPotDepthCm": 50,
-                "petAndChildSafe": true,
+                "petAndChildSafe": false,
+                "toxicityNoteAr": "ثمار العنب والزبيب سامة للكلاب وقد تسبّب فشلاً كلوياً حاداً عند ابتلاعها؛ أبعِد العناقيد المتساقطة عن متناول الكلاب.",
                 "lifespan": "perennial",
                 "plantingMonths": [
                     1,
@@ -8424,7 +8425,8 @@
                 "careLevel": "intermediate",
                 "potFriendly": false,
                 "minPotDepthCm": null,
-                "petAndChildSafe": true,
+                "petAndChildSafe": false,
+                "toxicityNoteAr": "لبّ ثمرة المشمش آمن للأكل، لكن الأوراق والسيقان والنواة الداخلية تحتوي مركّبات سيانوجينية سامة للقطط والكلاب وللأطفال عند مضغ البذور.",
                 "lifespan": "perennial",
                 "plantingMonths": [
                     12,

@@ -22,6 +22,7 @@ interface VegetationMapProps {
     onSelectGov: (govId: string) => void;
     inspectedPixel: PixelInspection | null;
     onInspectPixel: (pixel: PixelInspection | null) => void;
+    onGridReadyChange?: (ready: boolean) => void;
 }
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -41,10 +42,13 @@ export function VegetationMap({
     onSelectGov,
     inspectedPixel,
     onInspectPixel,
+    onGridReadyChange,
 }: VegetationMapProps) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const gridRef = useRef<Uint8Array | null>(null);
-    const [gridReady, setGridReady] = useState(false);
+    const [gridStatus, setGridStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+    const [retryCount, setRetryCount] = useState(0);
+    const gridReady = gridStatus === 'ready';
 
     const classRgb = useMemo(() => {
         const map = new Map<number, [number, number, number]>();
@@ -72,7 +76,11 @@ export function VegetationMap({
 
     // Load the grayscale class-ID grid once in the browser for instant class filtering & pixel lookup.
     useEffect(() => {
+        if (mode !== 'landcover') return;
         let cancelled = false;
+        setGridStatus('loading');
+        onGridReadyChange?.(false);
+
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
@@ -82,7 +90,11 @@ export function VegetationMap({
             offscreen.width = w;
             offscreen.height = h;
             const ctx = offscreen.getContext('2d');
-            if (!ctx) return;
+            if (!ctx) {
+                setGridStatus('error');
+                onGridReadyChange?.(false);
+                return;
+            }
             ctx.drawImage(img, 0, 0, w, h);
             const raw = ctx.getImageData(0, 0, w, h).data;
             const ids = new Uint8Array(w * h);
@@ -90,13 +102,20 @@ export function VegetationMap({
                 ids[i] = raw[i * 4];
             }
             gridRef.current = ids;
-            setGridReady(true);
+            setGridStatus('ready');
+            onGridReadyChange?.(true);
         };
-        img.src = landCover.gridUrl;
+        img.onerror = () => {
+            if (cancelled) return;
+            gridRef.current = null;
+            setGridStatus('error');
+            onGridReadyChange?.(false);
+        };
+        img.src = retryCount > 0 ? `${landCover.gridUrl}?retry=${retryCount}` : landCover.gridUrl;
         return () => {
             cancelled = true;
         };
-    }, [landCover.gridSize, landCover.gridUrl]);
+    }, [landCover.gridSize, landCover.gridUrl, mode, onGridReadyChange, retryCount]);
 
     // Redraw visible canvas whenever activeClasses or mode changes.
     useEffect(() => {
@@ -259,6 +278,24 @@ export function VegetationMap({
                     </g>
                 </svg>
             </div>
+
+            {mode === 'landcover' && gridStatus === 'error' && (
+                <div
+                    role="status"
+                    className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 bg-muted/40 px-4 py-2.5 text-xs text-muted-foreground"
+                >
+                    <span>
+                        تعذّر تحميل شبكة التصفية التفاعلية؛ تُعرض الخريطة كنظرة عامة غير مفلترة دون فحص النقاط.
+                    </span>
+                    <button
+                        type="button"
+                        onClick={() => setRetryCount((c) => c + 1)}
+                        className="font-semibold text-primary underline-offset-2 hover:underline"
+                    >
+                        إعادة المحاولة
+                    </button>
+                </div>
+            )}
 
             {mode === 'landcover' && inspectedClass && (
                 <div

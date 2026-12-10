@@ -53,6 +53,7 @@ export default function Vegetation({ vegetation, svgMap, rasterBox }: GharsVeget
     const [selectedGovId, setSelectedGovId] = useState<string>('latakia');
     const [compareGovId, setCompareGovId] = useState<string>('hama');
     const [inspectedPixel, setInspectedPixel] = useState<PixelInspection | null>(null);
+    const [gridReady, setGridReady] = useState(false);
 
     const tabs = useTabList({
         ids: TAB_IDS,
@@ -243,9 +244,9 @@ export default function Vegetation({ vegetation, svgMap, rasterBox }: GharsVeget
                                             خريطة الغطاء الأرضي في سوريا ({vegetation.landCover.year})
                                         </h2>
                                         <p className="text-xs text-muted-foreground">
-                                            دقة مكانية {vegetation.landCover.resolutionMeters} أمتار · دقة تصنيف{' '}
-                                            {vegetation.landCover.overallAccuracyPct}% · اضغط على أي نقطة أو محافظة
-                                            لعرض تفاصيلها
+                                            دقة المصدر {vegetation.landCover.resolutionMeters} أمتار (FAO) · دقة تصنيف{' '}
+                                            {vegetation.landCover.overallAccuracyPct}% · شبكة العرض والفحص التفاعلي
+                                            مجمّعة (~550م لكل نقطة) — اضغط على أي نقطة أو محافظة لعرض تفاصيلها
                                         </p>
                                     </div>
                                     <div className="flex flex-wrap gap-1.5">
@@ -253,6 +254,7 @@ export default function Vegetation({ vegetation, svgMap, rasterBox }: GharsVeget
                                             type="button"
                                             size="sm"
                                             variant="outline"
+                                            disabled={!gridReady}
                                             onClick={selectAllClasses}
                                         >
                                             عرض الكل
@@ -261,6 +263,7 @@ export default function Vegetation({ vegetation, svgMap, rasterBox }: GharsVeget
                                             type="button"
                                             size="sm"
                                             variant="outline"
+                                            disabled={!gridReady}
                                             onClick={selectVegetationOnly}
                                         >
                                             الغطاء النباتي فقط
@@ -279,6 +282,7 @@ export default function Vegetation({ vegetation, svgMap, rasterBox }: GharsVeget
                                     onSelectGov={setSelectedGovId}
                                     inspectedPixel={inspectedPixel}
                                     onInspectPixel={setInspectedPixel}
+                                    onGridReadyChange={setGridReady}
                                 />
 
                                 {/* 11-class interactive toggle chips */}
@@ -299,8 +303,9 @@ export default function Vegetation({ vegetation, svgMap, rasterBox }: GharsVeget
                                                 <FilterChip
                                                     key={cls.id}
                                                     active={active}
+                                                    disabled={!gridReady}
                                                     onClick={() => toggleClass(cls.id)}
-                                                    className="gap-1.5 text-xs"
+                                                    className="gap-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-50"
                                                 >
                                                     <span
                                                         className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-foreground/20"
@@ -590,9 +595,11 @@ export default function Vegetation({ vegetation, svgMap, rasterBox }: GharsVeget
                                         })}
                                     </div>
                                     <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-                                        قاعدة التصنيف (تُقدَّم حالات التراجع عند التداخل): تراجع شديد (ASI ≥ 50% أو
-                                        VHI &lt; 0.35)، تراجع ملحوظ (ASI ≥ 10% أو VHI &lt; 0.45)، تحسن كبير (VHI ≥
-                                        0.65)، أفضل من المعتاد (VHI ≥ 0.55)، وضمن المعتاد فيما عدا ذلك.
+                                        قاعدة التصنيف (مؤشر VHI مقارَن أصلاً بالمتوسط التاريخي حيث 0.50 = معتاد، وتُقدَّم
+                                        حالات التراجع عند التداخل؛ بينما MVHI هو المتوسط الموسمي للعرض السياقي فقط):
+                                        تراجع شديد (ASI ≥ 50% أو VHI &lt; 0.35)، تراجع ملحوظ (ASI ≥ 10% أو VHI &lt;
+                                        0.45)، تحسن كبير (VHI ≥ 0.65)، أفضل من المعتاد (VHI ≥ 0.55)، وضمن المعتاد فيما
+                                        عدا ذلك.
                                     </p>
                                 </div>
                             </div>

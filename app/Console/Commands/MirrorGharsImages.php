@@ -120,9 +120,9 @@ class MirrorGharsImages extends Command
                     $recorded++;
                 }
             }
-            if ($recorded > 0) {
-                $data->forget();
-            }
+            // Reconcile the published cache even when all rows already had their
+            // keys recorded (e.g. recovering after an interrupted prior run).
+            $data->forget();
             $this->info("Recorded {$recorded} mirrored photo(s) in the database. Run `php artisan ghars:export` to refresh the seed file.");
         }
 

@@ -25,7 +25,22 @@ class ExportGhars extends Command
             return self::SUCCESS;
         }
 
-        file_put_contents(resource_path('data/ghars.json'), $json);
+        $target = resource_path('data/ghars.json');
+        $tmp = tempnam(dirname($target), 'ghars.json.');
+        if ($tmp === false) {
+            $this->error('Could not create temporary file for resources/data/ghars.json.');
+
+            return self::FAILURE;
+        }
+
+        $written = file_put_contents($tmp, $json, LOCK_EX);
+        if ($written !== strlen($json) || ! rename($tmp, $target)) {
+            @unlink($tmp);
+            $this->error('Could not atomically write resources/data/ghars.json.');
+
+            return self::FAILURE;
+        }
+
         $this->info('Wrote resources/data/ghars.json.');
 
         return self::SUCCESS;

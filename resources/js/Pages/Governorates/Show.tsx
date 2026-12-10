@@ -869,7 +869,7 @@ export default function GovernorateShow({
                                 className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
                             >
                                 <Sprout className="h-5 w-5 text-primary" aria-hidden="true" />
-                                <span>نباتات منزلية مناسبة لمناخ {governorate.name_ar}</span>
+                                <span>نباتات من دليل غرس في {governorate.name_ar}</span>
                             </h2>
                             <div className="flex flex-wrap items-center gap-4 text-sm">
                                 <Link href={`/ghars/advisor?gov=${governorate.id}`} className="font-semibold text-primary hover:underline">

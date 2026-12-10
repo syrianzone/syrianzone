@@ -176,7 +176,8 @@
             "description": "أجب عن أسئلة سريعة حول محافظتك ومكان الزراعة والشمس والمياه، واحصل على ترتيب عملي من الأفضل للأسوأ للنباتات السورية المناسبة لبيتك.",
             "card": "ghars-advisor",
             "schema": "WebApplication",
-            "parent": ["/ghars", "غرس"],
+            "parent": "/ghars",
+            "parentLabel": "غرس",
             "priority": 0.8,
             "changefreq": "monthly"
         },
@@ -186,7 +187,8 @@
             "description": "رصد موثّق لحملات التشجير والغرس الوطنية والمحلية في سوريا، مع أعداد الغراس المستهدفة والمزروعة في المحافظات وروابط المتابعة الرسمية.",
             "card": "ghars-campaigns",
             "schema": "CollectionPage",
-            "parent": ["/ghars", "غرس"],
+            "parent": "/ghars",
+            "parentLabel": "غرس",
             "priority": 0.7,
             "changefreq": "weekly"
         },
@@ -196,7 +198,8 @@
             "description": "خريطة تفاعلية للغطاء النباتي في سوريا بدقة 10 أمتار (FAO 2024)، ورصد الحالة الراهنة للجفاف والاخضرار، وسجل خسارة الغطاء الشجري 2001–2025.",
             "card": "ghars-vegetation",
             "schema": "CollectionPage",
-            "parent": ["/ghars", "غرس"],
+            "parent": "/ghars",
+            "parentLabel": "غرس",
             "priority": 0.7,
             "changefreq": "weekly"
         },

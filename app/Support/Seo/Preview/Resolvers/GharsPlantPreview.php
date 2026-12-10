@@ -184,10 +184,13 @@ final class GharsPlantPreview implements CardSource, PreviewResolver
     private function photoUrl(array $plant): ?string
     {
         $r2Key = $plant['image']['r2Key'] ?? null;
+        if (! is_string($r2Key) || $r2Key === '') {
+            return null;
+        }
 
-        return is_string($r2Key) && $r2Key !== ''
-            ? rtrim((string) Facts::media()['public_base'], '/').'/'.ltrim($r2Key, '/')
-            : null;
+        $base = config('filesystems.disks.r2.url') ?: Facts::media()['public_base'];
+
+        return rtrim((string) $base, '/').'/'.ltrim($r2Key, '/');
     }
 
     /** @param array<string, mixed> $plant */

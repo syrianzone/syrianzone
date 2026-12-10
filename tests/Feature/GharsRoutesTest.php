@@ -2,6 +2,7 @@
 
 use App\Services\Ghars\GharsData;
 use App\Support\Facts;
+use App\Support\Seo\Pages;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('the ghars hub is public and sends compact cards, not full care records', function () {
@@ -118,4 +119,10 @@ test('the Syria vegetation cover page renders FAO land cover, current condition,
             ->has('vegetation.landCover.classes', 11)
             ->has('svgMap.shapes', 14)
             ->where('vegetation.historical.treeCoverLoss.totalKm2', 430));
+});
+
+test('ghars child pages expose the ghars parent breadcrumb in SEO metadata', function () {
+    foreach (['/ghars/advisor', '/ghars/campaigns', '/ghars/vegetation'] as $path) {
+        expect(Pages::parent($path))->toBe(['/ghars', 'غرس']);
+    }
 });

@@ -75,8 +75,10 @@ from `asi` (Agricultural Stress Index, % of cropland under drought stress) and
 | `above-normal` | `vhi ≥ 0.55` |
 | `normal` | anything else |
 
-Decline outranks improvement. A `null` indicator is skipped; with both missing
-the level is `normal`. `mvhi` and `ndvi` are shown for context only. The rule
+Decline outranks improvement. `vhi` is itself normalized against the long-term
+historical average (`0.50` = historical normal); `mvhi` (seasonal mean VHI) and
+`ndvi` are shown for context only. A `null` indicator is skipped; with both missing
+the level is `normal`. The rule
 lives in `vegetationConditionLevel()` (`resources/js/Domain/ghars/ghars.ts`) and
 `vegetation.test.ts` fails if a stored `level` disagrees with it, so when you
 paste a new dekad, recompute each `level` with that function.

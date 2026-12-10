@@ -89,10 +89,13 @@ jobs:
                   echo 'The handover inventory is already sealed' >&2
                   exit 1
                 fi
-                docker exec "$app" sh -ec '
+                mutations_identity=$(stat -Lc '%d:%i' "/opt/syrianzone/media-writer-gates/$app/r2-mutations")
+                docker exec --user www-data "$app" sh -ec '
                   test "$MEDIA_WRITER_GATE_DIRECTORY" = /run/media-writer-gate
                   test -r /run/media-writer-gate/writers.lock
-                '
+                  test -w /run/media-writer-gate/r2-mutations
+                  test "$(stat -Lc "%d:%i" /run/media-writer-gate/r2-mutations)" = "$1"
+                ' _ "$mutations_identity"
                 ;;
               *) exit 1 ;;
             esac
@@ -120,6 +123,10 @@ jobs:
             if (config('filesystems.media_disk') !== 'r2' || $disk['bucket'] !== 'syrianzone-media' || $disk['endpoint'] !== $expected
                 || $backup['bucket'] !== 'syrianzone-backups' || $backup['endpoint'] !== $oldEndpoint) {
                 fwrite(STDERR, "Media reconciliation found an unexpected active media or backup disk\n");
+                exit(1);
+            }
+            if ($argv[1] === 'handover' && $disk['driver'] !== 'guarded-media-s3') {
+                fwrite(STDERR, "The active source media disk does not track R2 mutation outcomes\n");
                 exit(1);
             }
             PHP

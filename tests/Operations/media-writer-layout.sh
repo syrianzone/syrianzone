@@ -12,6 +12,7 @@ source_gate=$scratch/source/gate
 target_gate=$scratch/target/gate
 seal=$scratch/sealed
 mkdir -p "$source_gate" "$target_gate" "$scratch/source/media" "$scratch/target/media" "$scratch/backups"
+mkdir "$source_gate/r2-mutations" "$target_gate/r2-mutations"
 touch "$source_gate/writers.lock" "$target_gate/writers.lock" "$target_gate/closed"
 printf 'private backup fixture' > "$scratch/backups/archive"
 backup_before=$(sha256sum "$scratch/backups/archive")

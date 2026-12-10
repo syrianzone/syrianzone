@@ -6,6 +6,7 @@ scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 export SOURCE_GATE=$scratch/source DESTINATION_GATE=$scratch/destination
 mkdir "$SOURCE_GATE" "$DESTINATION_GATE"
+mkdir "$SOURCE_GATE/r2-mutations"
 touch "$SOURCE_GATE/writers.lock" "$DESTINATION_GATE/writers.lock" "$DESTINATION_GATE/closed"
 handover=deploy/production/media-writer-handover.sh
 release=deploy/production/media-writer-release.sh
@@ -69,6 +70,18 @@ test -e "$SOURCE_GATE/closed"
 test -e "$DESTINATION_GATE/closed"
 
 restore_after_transfer
+
+touch "$SOURCE_GATE/r2-mutations/pending-delete.json"
+if "$handover" "$SOURCE_GATE" "$DESTINATION_GATE" 2 2 touch "$scratch/unexpected-copy" > "$scratch/pending.log" 2>&1; then
+  echo 'The handover succeeded with an unresolved source mutation' >&2
+  exit 1
+fi
+rg -q 'unresolved R2 writes' "$scratch/pending.log"
+test ! -e "$scratch/unexpected-copy"
+test ! -e "$SOURCE_GATE/transfer-started"
+test ! -e "$SOURCE_GATE/closed"
+rm -- "$SOURCE_GATE/r2-mutations/pending-delete.json"
+
 if "$handover" "$SOURCE_GATE" "$DESTINATION_GATE" 2 1 sleep 5 > "$scratch/timeout.log" 2>&1; then
   echo 'A stalled copy was reported as successful' >&2
   exit 1

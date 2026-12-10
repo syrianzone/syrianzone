@@ -29,6 +29,7 @@ use App\Services\Promises\PromiseIndexCache;
 use App\Support\Agents\AgentAuthorizer;
 use App\Support\Agents\AgentContext;
 use App\Support\Agents\TokenAbilities;
+use App\Support\MediaMutationJournal;
 use App\Support\MediaWriterGate;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandFinished;
@@ -36,6 +37,7 @@ use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -68,6 +70,14 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Storage::extend('guarded-media-s3', function ($app, array $config) {
+            $disk = $app['filesystem']->createS3Driver($config);
+            $journal = new MediaMutationJournal(config('filesystems.media_writer_gate').'/r2-mutations');
+            $disk->getClient()->getHandlerList()->prependInit($journal, 'mediaMutationJournal');
+
+            return $disk;
+        });
+
         $mediaLocks = [];
         Event::listen(CommandStarting::class, function (CommandStarting $event) use (&$mediaLocks): void {
             $directory = config('filesystems.media_writer_gate');

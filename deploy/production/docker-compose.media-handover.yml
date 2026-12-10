@@ -9,6 +9,11 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      - type: bind
+        source: /opt/syrianzone/media-writer-gates/syrianzone-app-blue/r2-mutations
+        target: /run/media-writer-gate/r2-mutations
+        bind:
+          create_host_path: false
   app_green:
     environment:
       MEDIA_WRITER_GATE_DIRECTORY: /run/media-writer-gate
@@ -17,5 +22,10 @@ services:
         source: /opt/syrianzone/media-writer-gates/syrianzone-app-green
         target: /run/media-writer-gate
         read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /opt/syrianzone/media-writer-gates/syrianzone-app-green/r2-mutations
+        target: /run/media-writer-gate/r2-mutations
         bind:
           create_host_path: false

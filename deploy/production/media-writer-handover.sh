@@ -59,6 +59,12 @@ if ! flock --exclusive --timeout "$drain_seconds" 8; then
 fi
 echo 'Both media writers are fenced' >&2
 
+source_mutations=$source_gate/r2-mutations
+if [[ ! -d $source_mutations ]] || ! unresolved=$(find "$source_mutations" -mindepth 1 -print -quit) || [[ -n $unresolved ]]; then
+  echo 'The source mutation journal is missing or contains unresolved R2 writes. Reconcile it privately before the handover' >&2
+  exit 1
+fi
+
 pending_record=$(mktemp -- "$source_gate/.transfer-started.XXXXXX")
 cat /proc/sys/kernel/random/uuid > "$pending_record"
 test -s "$pending_record"

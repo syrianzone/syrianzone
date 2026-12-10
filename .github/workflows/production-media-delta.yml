@@ -85,6 +85,10 @@ jobs:
                   echo 'Run the final source audit while the destination gate is still closed and before admitting deletions' >&2
                   exit 1
                 fi
+                if [ ! -s "/opt/syrianzone/media-writer-gates/$other/transfer-started" ]; then
+                  echo 'The source handover attempt record is missing' >&2
+                  exit 1
+                fi
                 ;;
               handover)
                 previous=$snapshot
@@ -752,7 +756,7 @@ jobs:
               mv "$result" "$snapshot"
             elif [ "$MEDIA_DELTA_PHASE" = final ]; then
               audited=/opt/syrianzone/.media-cutover-170-dedicated.audited
-              sha256sum .media-cutover-170-dedicated.sealed > "$result"
+              printf '%s %s\n' "$(cat "/opt/syrianzone/media-writer-gates/$other/transfer-started")" "$(sha256sum .media-cutover-170-dedicated.sealed)" > "$result"
               sync "$result" /opt/syrianzone
               mv "$result" "$audited"
               sync /opt/syrianzone

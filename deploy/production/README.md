@@ -32,6 +32,7 @@ bucket. It runs the exact image with the production settings in a one-off contai
 The host deploy lock covers the preflight and the subsequent deploy.
 
 ```bash
+(
 set -euo pipefail
 cd /opt/syrianzone
 test -r ./media-writer-deploy-lock.sh
@@ -74,6 +75,7 @@ try {
 }
 PHP
 ./deploy.sh "$sha"
+)
 ```
 
 A source-only release requires separately approved reverse reconciliation of destination

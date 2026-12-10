@@ -59,11 +59,11 @@ case "$action" in
       exit 1
     fi
     "$@"
+    rm -f -- "${seal%.sealed}.audited"
     if [[ -e $seal ]]; then
       mv -- "$seal" "$seal.rolled-back"
-      rm -f -- "${seal%.sealed}.audited"
-      sync -- "$(dirname "$seal")"
     fi
+    sync -- "$(dirname "$seal")"
     rm -f -- "$transfer_started"
     sync -- "$source_gate"
     rm -- "$source_gate/closed"

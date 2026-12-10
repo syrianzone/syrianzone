@@ -290,10 +290,10 @@ export default function HouseClient({ initialData, initialHeaders, initialMode }
             </div>
 
             <div {...tabs.panelProps(mode)} className="space-y-6">
-            <div className="bg-amber-500/10 border-e-4 border-amber-500 p-4 rounded-s shadow-sm">
-                <p className="text-sm text-amber-600 dark:text-amber-400">
+            <div className="bg-warning/10 border-e-4 border-warning p-4 rounded-s shadow-sm">
+                <p className="text-sm text-warning">
                     هذه مبادرة فردية غير حكومية. البيانات مجمعة من موقع اللجنة العليا للانتخابات:
-                    <a href="https://hcepa.gov.sy" target="_blank" className="underline me-1 font-bold hover:text-amber-700">hcepa.gov.sy</a>
+                    <a href="https://hcepa.gov.sy" target="_blank" rel="noopener noreferrer" className="underline me-1 font-bold hover:opacity-80">hcepa.gov.sy</a>
                 </p>
             </div>
 

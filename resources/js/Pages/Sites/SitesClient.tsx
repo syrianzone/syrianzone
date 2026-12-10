@@ -148,6 +148,7 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
             <PageHeader
                 title="المواقع السورية"
                 description="قاعدة بيانات المواقع السورية مصنفة حسب القطاعات."
+                divider
                 actions={
                     <Button
                         type="button"
@@ -162,7 +163,7 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                 }
             />
 
-            <PageBody>
+            <PageBody className="pt-6">
                 <div className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:items-center">
                     <DirectorySearch
                         className="sm:max-w-xs"

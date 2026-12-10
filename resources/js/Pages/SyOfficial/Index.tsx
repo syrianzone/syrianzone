@@ -258,6 +258,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
             <PageHeader
                 title={<span lang={ui.lang} dir={ui.dir}>{t.title}</span>}
                 description={<span lang={ui.lang} dir={ui.dir}>{t.description}</span>}
+                divider
                 actions={
                     <>
                         {canOpenPanel && (
@@ -280,7 +281,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                 }
             />
 
-            <PageBody>
+            <PageBody className="pt-6">
                 <div className="mb-4 flex flex-col gap-2.5 lg:flex-row lg:items-center">
                     <DirectorySearch
                         className="lg:max-w-xs"
@@ -476,7 +477,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                                                                 href={url}
                                                                                 target="_blank"
                                                                                 rel="noopener noreferrer"
-                                                                                className={`p-1.5 rounded-lg border border-border/50 bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 shadow-2xs ${visual.hoverClass}`}
+                                                                                className={`p-1.5 rounded-lg bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 hover:bg-muted ${visual.hoverClass}`}
                                                                                 title={socialPlatformLabel(plat, language === 'ar' ? 'ar' : 'en')}
                                                                                 aria-label={socialLinkLabel(plat, item)}
                                                                             >

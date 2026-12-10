@@ -294,7 +294,7 @@ export default function PhonebookAdminIndex({
                                     </TableRow>
                                 )}
                                 {filteredEntries.map((item) => (
-                                    <TableRow key={item.id} className={`hover:bg-muted/40 transition-colors ${!item.is_active ? 'opacity-60 bg-muted/20' : ''}`}>
+                                    <TableRow key={item.id} className={`hover:bg-muted/40 transition-colors ${!item.is_active ? 'bg-muted/35' : ''}`}>
                                         <TableCell>
                                             <Button aria-label={
                                                     !canToggle
@@ -317,12 +317,12 @@ export default function PhonebookAdminIndex({
                                                 }
                                             >
                                                 {item.is_active ? (
-                                                    <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 gap-1 font-semibold">
+                                                    <Badge variant="success" className="gap-1 font-semibold">
                                                         <Eye className="h-3 w-3" />
                                                         <span>ظاهر</span>
                                                     </Badge>
                                                 ) : (
-                                                    <Badge variant="secondary" className="gap-1 text-muted-foreground font-semibold">
+                                                    <Badge variant="secondary" className="gap-1 font-semibold">
                                                         <EyeOff className="h-3 w-3" />
                                                         <span>مخفي</span>
                                                     </Badge>
@@ -348,7 +348,7 @@ export default function PhonebookAdminIndex({
                                         <TableCell>
                                             <div className="flex gap-1.5 items-center">
                                                 {item.is_whatsapp && (
-                                                    <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-500/20 text-[10px]">
+                                                    <Badge variant="success" className="text-[10px]">
                                                         واتساب
                                                     </Badge>
                                                 )}

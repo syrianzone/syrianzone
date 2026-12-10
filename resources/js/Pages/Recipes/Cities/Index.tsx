@@ -45,10 +45,10 @@ export default function RecipeCitiesIndex({ cities, stats }: RecipeCitiesIndexPr
           title="وصفات المدن السورية"
           description={`استكشف تنوّع المطبخ السوري عبر ${toWesternDigits(displayableCities.length || stats.cities_count)} مدينة ومنطقة، ولكل مدينة نكهاتها وأطباقها التراثية.`}
           breadcrumbs={[
-            { label: 'الرئيسية', href: '/' },
             { label: 'وصفاتنا', href: '/recipes' },
             { label: 'المدن' },
           ]}
+          divider
           actions={
             <Button asChild variant="outline" size="sm" className="gap-1.5">
               <Link href="/recipes">
@@ -59,7 +59,7 @@ export default function RecipeCitiesIndex({ cities, stats }: RecipeCitiesIndexPr
           }
         />
 
-        <PageBody width="default" className="space-y-6">
+        <PageBody width="default" className="space-y-6 pt-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <DirectorySearch
               value={query}

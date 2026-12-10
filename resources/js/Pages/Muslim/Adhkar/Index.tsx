@@ -395,8 +395,8 @@ export default function Index() {
           </div>
 
           {/* Reader mode & helper toggles (kept outside sticky bar to preserve mobile viewport) */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border/70 bg-card/50 px-3.5 py-2.5">
-              <div className="inline-flex rounded-lg border border-border/70 bg-muted/40 p-0.5" role="group" aria-label="طريقة العرض">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/35 px-3 py-2">
+              <div className="inline-flex rounded-lg bg-background/75 p-0.5" role="group" aria-label="طريقة العرض">
                 <button
                   type="button"
                   aria-pressed={prefs.viewMode === 'list'}
@@ -404,7 +404,7 @@ export default function Index() {
                   className={cn(
                     'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     prefs.viewMode === 'list'
-                      ? 'bg-background text-foreground shadow-2xs'
+                      ? 'bg-card text-foreground shadow-2xs'
                       : 'text-muted-foreground hover:text-foreground',
                   )}
                 >
@@ -423,7 +423,7 @@ export default function Index() {
                   className={cn(
                     'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     prefs.viewMode === 'focus'
-                      ? 'bg-background text-foreground shadow-2xs'
+                      ? 'bg-card text-foreground shadow-2xs'
                       : 'text-muted-foreground hover:text-foreground',
                   )}
                 >
@@ -438,10 +438,10 @@ export default function Index() {
                   aria-pressed={prefs.autoAdvance}
                   onClick={() => updatePrefs({ autoAdvance: !prefs.autoAdvance })}
                   className={cn(
-                    'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     prefs.autoAdvance
-                      ? 'border-primary/30 bg-primary/10 text-primary'
-                      : 'border-border/70 bg-transparent text-muted-foreground hover:text-foreground',
+                      ? 'bg-primary/12 text-primary'
+                      : 'bg-transparent text-muted-foreground hover:bg-background/70 hover:text-foreground',
                   )}
                 >
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -454,10 +454,10 @@ export default function Index() {
                     aria-pressed={prefs.hideCompleted}
                     onClick={() => updatePrefs({ hideCompleted: !prefs.hideCompleted })}
                     className={cn(
-                      'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       prefs.hideCompleted
-                        ? 'border-primary/30 bg-primary/10 text-primary'
-                        : 'border-border/70 bg-transparent text-muted-foreground hover:text-foreground',
+                        ? 'bg-primary/12 text-primary'
+                        : 'bg-transparent text-muted-foreground hover:bg-background/70 hover:text-foreground',
                     )}
                   >
                     {prefs.hideCompleted ? (

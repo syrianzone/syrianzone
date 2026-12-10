@@ -1,6 +1,7 @@
 import React, { Suspense, useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
 
 const DirectorySuggestionDialog = React.lazy(() => import('@/Domain/suggestions/DirectorySuggestionDialog'));
 import { useAutoOpenSuggestion } from '@/Domain/suggestions/useAutoOpenSuggestion';
@@ -152,143 +153,121 @@ export default function GovtCvsShow({
         Boolean(resolvedHouseLink) ||
         resolvedMinistryLinks.length > 0;
 
+    const hasQuickFacts = Boolean(
+        official.birth_year ||
+        official.birth_place_ar ||
+        (official.languages?.length ?? 0) > 0 ||
+        official.first_seen_in_office_at,
+    );
+
     return (
         <MainLayout>
-            <div className="container mx-auto max-w-6xl space-y-6 px-4 py-8">
-                {/* Breadcrumb */}
-                <nav
-                    aria-label="مسار التنقل"
-                    className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground"
-                >
-                    <Link href="/" className="hover:text-foreground">
-                        الرئيسية
-                    </Link>
-                    <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <Link href="/govtcvs" className="hover:text-foreground">
-                        السير الذاتية للمسؤولين
-                    </Link>
-                    <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span className="font-medium text-foreground" aria-current="page">
-                        {displayName}
-                    </span>
-                </nav>
-
-                {/* Rich Official Profile Header Card */}
-                <Card>
-                    <CardContent className="p-6 sm:p-8">
-                        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-                            <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-                                <OfficialAvatar
-                                    name={displayName}
-                                    portraitUrl={official.portrait_url}
-                                    resolvedPortraitUrl={official.resolved_portrait_url}
-                                    size={96}
-                                    className="ring-4 ring-primary/10"
-                                    priority
-                                />
-                                <div className="space-y-3">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <OfficeStatusBadge status={official.office_status} />
-                                    </div>
-
-                                    <div>
-                                        <h1 className="text-2xl font-black leading-tight text-foreground md:text-4xl">
-                                            {fullTitle}
-                                        </h1>
-                                        {official.full_name_en && (
-                                            <p className="mt-1 text-sm font-medium text-muted-foreground">
-                                                <span dir="ltr">{official.full_name_en}</span>
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    {/* Current or Last Position Highlight */}
-                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold text-primary">
-                                        <span>{roleTitle}</span>
-                                        {activeTenure?.is_acting && (
-                                            <Badge variant="outline" className="text-xs">
-                                                بالتكليف
-                                            </Badge>
-                                        )}
-                                        {activeTenure?.institution_name_ar && (
-                                            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                                                <span>·</span>
-                                                <Building2
-                                                    className="h-4 w-4 shrink-0"
-                                                    aria-hidden="true"
-                                                />
-                                                <span>{activeTenure.institution_name_ar}</span>
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Actions & Verified Socials */}
-                            <div className="flex flex-wrap items-center gap-2 self-start md:justify-end">
-                                {nonEmptySocials.map(([key, url]) => {
-                                    const href = safeHref(url);
-                                    if (!href) return null;
-                                    const { Icon, iconClass, hoverClass } = socialVisual(key);
-                                    const label = socialPlatformLabel(key, 'ar');
-                                    return (
-                                        <a
-                                            key={key}
-                                            href={href}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            aria-label={`${label} — ${displayName}`}
-                                            title={label}
-                                            className={cn(
-                                                'inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background transition-colors',
-                                                hoverClass,
-                                            )}
-                                        >
-                                            <Icon
-                                                className={cn('h-4 w-4', iconClass)}
-                                                aria-hidden="true"
-                                            />
-                                        </a>
-                                    );
-                                })}
-
-                                {tierlist_link && (
-                                    <Button asChild size="sm" className="gap-1.5">
-                                        <Link href={tierlist_link.href}>
-                                            <Star className="h-3.5 w-3.5" aria-hidden="true" />
-                                            قيّم الأداء
-                                        </Link>
-                                    </Button>
+            <div dir="rtl">
+                <PageHeader
+                    breadcrumbs={[
+                        { label: 'السير الذاتية للمسؤولين', href: '/govtcvs' },
+                        { label: displayName },
+                    ]}
+                    leading={
+                        <OfficialAvatar
+                            name={displayName}
+                            portraitUrl={official.portrait_url}
+                            resolvedPortraitUrl={official.resolved_portrait_url}
+                            size={88}
+                            className="ring-4 ring-primary/10"
+                            priority
+                        />
+                    }
+                    title={fullTitle}
+                    subtitle={
+                        <>
+                            {official.full_name_en && (
+                                <p>
+                                    <span dir="ltr" className="inline-block">{official.full_name_en}</span>
+                                </p>
+                            )}
+                            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold text-primary">
+                                <span>{roleTitle}</span>
+                                {activeTenure?.is_acting && (
+                                    <Badge variant="outline" className="text-xs">
+                                        بالتكليف
+                                    </Badge>
                                 )}
+                                {activeTenure?.institution_name_ar && (
+                                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+                                        <span>·</span>
+                                        <Building2
+                                            className="h-4 w-4 shrink-0"
+                                            aria-hidden="true"
+                                        />
+                                        <span>{activeTenure.institution_name_ar}</span>
+                                    </span>
+                                )}
+                            </div>
+                        </>
+                    }
+                    meta={<OfficeStatusBadge status={official.office_status} />}
+                    actions={
+                        <>
+                            {nonEmptySocials.map(([key, url]) => {
+                                const href = safeHref(url);
+                                if (!href) return null;
+                                const { Icon, iconClass, hoverClass } = socialVisual(key);
+                                const label = socialPlatformLabel(key, 'ar');
+                                return (
+                                    <a
+                                        key={key}
+                                        href={href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label={`${label} — ${displayName}`}
+                                        title={label}
+                                        className={cn(
+                                            'inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card transition-colors',
+                                            hoverClass,
+                                        )}
+                                    >
+                                        <Icon
+                                            className={cn('h-4 w-4', iconClass)}
+                                            aria-hidden="true"
+                                        />
+                                    </a>
+                                );
+                            })}
 
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    className="gap-1.5"
-                                    onClick={() => setSuggestOpen(true)}
-                                >
-                                    <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                                    اقتراح تعديل
+                            {tierlist_link && (
+                                <Button asChild size="sm" className="gap-1.5">
+                                    <Link href={tierlist_link.href}>
+                                        <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                                        قيّم الأداء
+                                    </Link>
                                 </Button>
+                            )}
 
-                                {canEdit && (
-                                    <Button asChild variant="outline" size="sm" className="gap-1.5">
-                                        <Link href={`/admin/govtcvs/officials/${official.id}`}>
-                                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                                            تعديل الملف
-                                        </Link>
-                                    </Button>
-                                )}
-                            </div>
-                        </div>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="gap-1.5"
+                                onClick={() => setSuggestOpen(true)}
+                            >
+                                <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                                اقتراح تعديل
+                            </Button>
 
-                        {/* Quick Facts Row */}
-                        {(official.birth_year ||
-                            official.birth_place_ar ||
-                            (official.languages?.length ?? 0) > 0 ||
-                            official.first_seen_in_office_at) && (
-                            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
+                            {canEdit && (
+                                <Button asChild variant="outline" size="sm" className="gap-1.5">
+                                    <Link href={`/admin/govtcvs/officials/${official.id}`}>
+                                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                                        تعديل الملف
+                                    </Link>
+                                </Button>
+                            )}
+                        </>
+                    }
+                    footer={
+                        hasQuickFacts ? (
+                            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border/60 pt-3.5 text-xs text-muted-foreground">
                                 {(official.birth_year || official.birth_place_ar) && (
                                     <span className="inline-flex items-center gap-1.5">
                                         <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -324,9 +303,12 @@ export default function GovtCvsShow({
                                     </span>
                                 )}
                             </div>
-                        )}
-                    </CardContent>
-                </Card>
+                        ) : undefined
+                    }
+                    divider
+                />
+
+                <PageBody className="space-y-6 pt-6">
 
                 {/* Desktop Layout: Full width if no cross-links, two-column if cross-links exist */}
                 <div
@@ -336,18 +318,18 @@ export default function GovtCvsShow({
                     )}
                 >
                     {/* Main Column */}
-                    <div className="space-y-6">
+                    <div className="space-y-8">
                         {/* 1. Structured CV */}
                         <Card>
                             <CardHeader className="pb-3">
-                                <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
+                                <h2 className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground">
                                     <FileText className="h-5 w-5 text-primary" aria-hidden="true" />
                                     <span>السيرة الذاتية</span>
                                 </h2>
                             </CardHeader>
                             <CardContent className="space-y-6">
                                 {official.bio_summary_ar && (
-                                    <div className="rounded-xl border border-border bg-muted/30 p-4">
+                                    <div className="rounded-xl bg-muted/35 p-4">
                                         <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">
                                             {official.bio_summary_ar}
                                         </p>
@@ -367,11 +349,11 @@ export default function GovtCvsShow({
                                                         />
                                                         <span>{meta.label}</span>
                                                     </h3>
-                                                    <ul className="space-y-3" role="list">
+                                                    <ul className="divide-y divide-border/70" role="list">
                                                         {items.map((item) => (
                                                             <li
                                                                 key={item.id}
-                                                                className="rounded-lg border border-border bg-card p-3.5"
+                                                                className="py-3 first:pt-0 last:pb-0"
                                                             >
                                                                 <div className="flex flex-wrap items-start justify-between gap-2">
                                                                     <div>
@@ -434,11 +416,11 @@ export default function GovtCvsShow({
                                                 <h3 className="border-b border-border pb-2 text-base font-bold text-foreground">
                                                     محطات أخرى
                                                 </h3>
-                                                <ul className="space-y-3" role="list">
+                                                <ul className="divide-y divide-border/70" role="list">
                                                     {uncategorizedEntries.map((item) => (
                                                         <li
                                                             key={item.id}
-                                                            className="rounded-lg border border-border bg-card p-3.5"
+                                                            className="py-3 first:pt-0 last:pb-0"
                                                         >
                                                             <p className="font-semibold text-foreground">
                                                                 {item.title_ar}
@@ -455,7 +437,7 @@ export default function GovtCvsShow({
                                         )}
                                     </div>
                                 ) : (
-                                    <div className="rounded-xl border border-dashed border-border bg-muted/20 p-6 text-center">
+                                    <div className="rounded-xl bg-muted/35 p-5 text-center">
                                         <p className="text-sm font-medium text-foreground">
                                             {official.bio_summary_ar
                                                 ? 'تتوفر نبذة تعريفية عامة، ولم تُنشر بعد بطاقة تفصيلية للمؤهلات العلمية أو الخبرات السابقة في المصادر الرسمية.'
@@ -469,27 +451,29 @@ export default function GovtCvsShow({
                             </CardContent>
                         </Card>
 
-                        {/* 2. Career Timeline */}
-                        <Card>
-                            <CardHeader className="pb-3">
-                                <div className="flex items-center justify-between gap-2">
-                                    <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
-                                        <History className="h-5 w-5 text-primary" aria-hidden="true" />
-                                        <span>
-                                            المسيرة الحكومية منذ{' '}
-                                            <span dir="ltr" className="tabular-nums">8</span> كانون الأول{' '}
-                                            <span dir="ltr" className="tabular-nums">2024</span>
-                                        </span>
-                                    </h2>
-                                    <Badge variant="outline" className="tabular-nums" dir="ltr">
-                                        {official.tenures?.length ?? 0}
-                                    </Badge>
-                                </div>
-                            </CardHeader>
-                            <CardContent>
-                                <CareerTimeline tenures={official.tenures ?? []} />
-                            </CardContent>
-                        </Card>
+                        {/* 2. Career Timeline (promoted directly onto ground so timeline cards sit at 1 level) */}
+                        <section
+                            aria-labelledby="career-timeline-heading"
+                            className="space-y-4 border-t border-border pt-6"
+                        >
+                            <div className="flex items-center justify-between gap-2">
+                                <h2
+                                    id="career-timeline-heading"
+                                    className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
+                                >
+                                    <History className="h-5 w-5 text-primary" aria-hidden="true" />
+                                    <span>
+                                        المسيرة الحكومية منذ{' '}
+                                        <span dir="ltr" className="tabular-nums">8</span> كانون الأول{' '}
+                                        <span dir="ltr" className="tabular-nums">2024</span>
+                                    </span>
+                                </h2>
+                                <Badge variant="outline" className="tabular-nums" dir="ltr">
+                                    {official.tenures?.length ?? 0}
+                                </Badge>
+                            </div>
+                            <CareerTimeline tenures={official.tenures ?? []} />
+                        </section>
                     </div>
 
                     {/* Side Column (only rendered when cross-module links exist) */}
@@ -504,7 +488,7 @@ export default function GovtCvsShow({
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     {resolvedMinistryLinks.length > 0 && (
-                                        <div className="space-y-2 rounded-xl border border-primary/25 bg-primary/5 p-3.5">
+                                        <div className="space-y-2 rounded-xl bg-primary/5 p-3.5">
                                             <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
                                                 <Landmark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                                                 <span>وزارات سوريا والهيئات السيادية</span>
@@ -531,7 +515,7 @@ export default function GovtCvsShow({
                                     )}
 
                                     {resolvedOfficialEntityLink && (
-                                        <div className="rounded-xl border border-border bg-muted/30 p-3.5">
+                                        <div className="rounded-xl bg-muted/35 p-3.5">
                                             <p className="text-xs text-muted-foreground">
                                                 {resolvedOfficialEntityLink.category || 'دليل الحسابات الرسمية'}
                                             </p>
@@ -546,7 +530,7 @@ export default function GovtCvsShow({
                                     )}
 
                                     {resolvedHouseLink && (
-                                        <div className="rounded-xl border border-border bg-muted/30 p-3.5">
+                                        <div className="rounded-xl bg-muted/35 p-3.5">
                                             <p className="text-xs text-muted-foreground">
                                                 مجلس الشعب السوري
                                             </p>
@@ -608,6 +592,7 @@ export default function GovtCvsShow({
                         </aside>
                     )}
                 </div>
+                </PageBody>
             </div>
 
             {suggestOpen && (

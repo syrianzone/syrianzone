@@ -156,23 +156,12 @@ const KIND_LABELS: Record<string, string> = {
 
 function renderStatusBadge(status: string) {
   if (status === 'approved' || status === 'accepted') {
-    return (
-      <Badge className="border-emerald-500/30 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-400">
-        مقبول
-      </Badge>
-    );
+    return <Badge variant="success">مقبول</Badge>;
   }
   if (status === 'rejected' || status === 'dismissed') {
     return <Badge variant="destructive">مرفوض</Badge>;
   }
-  return (
-    <Badge
-      variant="secondary"
-      className="border-amber-500/30 bg-amber-500/15 text-amber-700 hover:bg-amber-500/20 dark:text-amber-400"
-    >
-      قيد المراجعة
-    </Badge>
-  );
+  return <Badge variant="warning">قيد المراجعة</Badge>;
 }
 
 // Rendered inside <MainLayout> children so the AuthProvider mounted by
@@ -250,8 +239,8 @@ function AvatarUploader({ user }: { user: { name: string; avatar_url: string | n
           className={cn(
             'rounded-lg p-3 text-sm',
             avatarMessage.type === 'success'
-              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-              : 'bg-destructive/15 text-destructive',
+              ? 'border border-success/30 bg-success/15 text-foreground'
+              : 'border border-destructive/30 bg-destructive/15 text-foreground',
           )}
         >
           {avatarMessage.text}
@@ -603,10 +592,10 @@ export default function Dashboard({
                   <CardTitle className="text-lg">إجراءات سريعة</CardTitle>
                   <CardDescription>انتقل مباشرةً إلى أكثر الأدوات والخدمات استخداماً.</CardDescription>
                 </CardHeader>
-                <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   <Link
                     href="/board"
-                    className="group flex items-center justify-between rounded-xl border border-border bg-muted/30 p-4 transition-colors hover:border-primary/40 hover:bg-muted/60"
+                    className="group flex items-center justify-between rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65"
                   >
                     <div className="flex items-center gap-3">
                       <Sparkles className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -620,7 +609,7 @@ export default function Dashboard({
 
                   <Link
                     href="/mishwar"
-                    className="group flex items-center justify-between rounded-xl border border-border bg-muted/30 p-4 transition-colors hover:border-primary/40 hover:bg-muted/60"
+                    className="group flex items-center justify-between rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65"
                   >
                     <div className="flex items-center gap-3">
                       <MapPin className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -635,7 +624,7 @@ export default function Dashboard({
                   {canSubmitTransit && (
                     <a
                       href="/transit/studio"
-                      className="group flex items-center justify-between rounded-xl border border-border bg-muted/30 p-4 transition-colors hover:border-primary/40 hover:bg-muted/60"
+                      className="group flex items-center justify-between rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65"
                     >
                       <div className="flex items-center gap-3">
                         <Route className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -650,7 +639,7 @@ export default function Dashboard({
 
                   <Link
                     href="/recipes/create"
-                    className="group flex items-center justify-between rounded-xl border border-border bg-muted/30 p-4 transition-colors hover:border-primary/40 hover:bg-muted/60"
+                    className="group flex items-center justify-between rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65"
                   >
                     <div className="flex items-center gap-3">
                       <UtensilsCrossed className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -664,7 +653,7 @@ export default function Dashboard({
 
                   <Link
                     href="/recipes/meal-plans/create"
-                    className="group flex items-center justify-between rounded-xl border border-border bg-muted/30 p-4 transition-colors hover:border-primary/40 hover:bg-muted/60"
+                    className="group flex items-center justify-between rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65"
                   >
                     <div className="flex items-center gap-3">
                       <CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -679,7 +668,7 @@ export default function Dashboard({
                   {showAdminWorkspace && (
                     <Link
                       href="/admin"
-                      className="group flex items-center justify-between rounded-xl border border-primary/30 bg-primary/5 p-4 transition-colors hover:border-primary/50 hover:bg-primary/10"
+                      className="group flex items-center justify-between rounded-xl bg-primary/10 p-4 transition-colors hover:bg-primary/15"
                     >
                       <div className="flex items-center gap-3">
                         <Shield className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -723,11 +712,11 @@ export default function Dashboard({
                       لم تقدّم أي مسودات لخطوط النقل بعد.
                     </p>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="divide-y divide-border">
                       {localMyDrafts.map((draft) => (
                         <div
                           key={draft.id}
-                          className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-muted/30 p-4 md:flex-row md:items-center"
+                          className="flex flex-col justify-between gap-4 py-4 first:pt-0 last:pb-0 md:flex-row md:items-center"
                         >
                           <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
@@ -746,7 +735,7 @@ export default function Dashboard({
                               المدينة: {draft.city?.name_ar ?? draft.city_id} · {formatGregorianSyrianShort(draft.created_at)}
                             </p>
                             {draft.status === 'rejected' && draft.rejection_reason && (
-                              <div className="mt-2 rounded-lg border border-destructive/30 bg-destructive/10 p-2 text-xs text-destructive">
+                              <div className="mt-2 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
                                 <span className="font-bold">سبب الرفض:</span> {draft.rejection_reason}
                               </div>
                             )}
@@ -799,11 +788,11 @@ export default function Dashboard({
                       لم تضف أي أماكن في مشوار بعد.
                     </p>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="divide-y divide-border">
                       {myPlaces.map((place) => (
                         <div
                           key={place.id}
-                          className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-muted/30 p-4 sm:flex-row sm:items-center"
+                          className="flex flex-col justify-between gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
                         >
                           <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
@@ -819,7 +808,7 @@ export default function Dashboard({
                               </p>
                             )}
                             {place.status === 'rejected' && place.rejection_reason && (
-                              <div className="mt-2 rounded-lg border border-destructive/30 bg-destructive/10 p-2 text-xs text-destructive">
+                              <div className="mt-2 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
                                 <span className="font-bold">سبب الرفض:</span> {place.rejection_reason}
                               </div>
                             )}
@@ -850,11 +839,11 @@ export default function Dashboard({
                       لم ترسل أي اقتراحات للأدلة بعد.
                     </p>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="divide-y divide-border">
                       {mySuggestions.map((suggestion) => (
                         <div
                           key={suggestion.id}
-                          className="space-y-1.5 rounded-xl border border-border bg-muted/30 p-4"
+                          className="space-y-1.5 py-4 first:pt-0 last:pb-0"
                         >
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-bold text-foreground">
@@ -874,7 +863,7 @@ export default function Dashboard({
                             </p>
                           )}
                           {suggestion.resolution_note && (
-                            <div className="mt-2 rounded-lg border border-border bg-background/70 p-2 text-xs text-muted-foreground">
+                            <div className="mt-2 rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
                               <span className="font-semibold text-foreground">ملاحظة المراجعة:</span>{' '}
                               {suggestion.resolution_note}
                             </div>
@@ -905,13 +894,13 @@ export default function Dashboard({
                       لم تضف أي وصفات بعد.
                     </p>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="divide-y divide-border">
                       {localMyRecipes.map((recipe) => {
                         const statusMeta = RECIPE_STATUS_META[recipe.status];
                         return (
                           <div
                             key={recipe.id}
-                            className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-muted/30 p-4 md:flex-row md:items-center"
+                            className="flex flex-col justify-between gap-4 py-4 first:pt-0 last:pb-0 md:flex-row md:items-center"
                           >
                             <div className="min-w-0 space-y-1">
                               <div className="flex flex-wrap items-center gap-2">
@@ -932,7 +921,7 @@ export default function Dashboard({
                                 {recipe.created_at ? ` · ${formatGregorianSyrianShort(recipe.created_at)}` : ''}
                               </p>
                               {recipe.status === 'rejected' && recipe.rejection_reason && (
-                                <div className="mt-2 rounded-lg border border-destructive/30 bg-destructive/10 p-2 text-xs text-destructive">
+                                <div className="mt-2 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
                                   <span className="font-bold">سبب الرفض:</span> {recipe.rejection_reason}
                                 </div>
                               )}
@@ -987,13 +976,13 @@ export default function Dashboard({
                       لم ترسل أي بلاغات على الوصفات بعد.
                     </p>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="divide-y divide-border">
                       {myRecipeReports.map((report) => {
                         const statusMeta = REPORT_STATUS_META[report.status];
                         return (
                           <div
                             key={report.id}
-                            className="space-y-1.5 rounded-xl border border-border bg-muted/30 p-4"
+                            className="space-y-1.5 py-4 first:pt-0 last:pb-0"
                           >
                             <div className="flex flex-wrap items-center gap-2">
                               {report.target_url ? (
@@ -1015,7 +1004,7 @@ export default function Dashboard({
                             </div>
                             <p className="text-xs leading-relaxed text-muted-foreground">{report.message}</p>
                             {report.admin_reply && (
-                              <div className="mt-2 rounded-lg border border-border bg-background/70 p-2 text-xs text-muted-foreground">
+                              <div className="mt-2 rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
                                 <span className="font-semibold text-foreground">رد الإدارة:</span>{' '}
                                 {report.admin_reply}
                               </div>
@@ -1056,7 +1045,7 @@ export default function Dashboard({
                         <Link
                           key={save.id}
                           href={save.place.public_path}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/30 p-4 transition-colors hover:border-primary/40 hover:bg-muted/60"
+                          className="flex items-center justify-between gap-3 rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65"
                         >
                           <div className="min-w-0 space-y-1">
                             <p className="truncate font-semibold text-foreground">{save.place.name}</p>
@@ -1099,7 +1088,7 @@ export default function Dashboard({
                         <Link
                           key={bookmark.id}
                           href="/muslim/quran"
-                          className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/30 p-4 transition-colors hover:border-primary/40 hover:bg-muted/60"
+                          className="flex items-center justify-between gap-3 rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65"
                         >
                           <div className="space-y-1">
                             <p className="font-semibold text-foreground">
@@ -1142,12 +1131,12 @@ export default function Dashboard({
                       لا توجد نتائج محفوظة في بوصلة سوريا بعد.
                     </p>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="divide-y divide-border">
                       {compassResults.map((result) => (
                         <Link
                           key={result.id}
                           href={result.share_id ? `/compass/s/${result.share_id}` : '/compass'}
-                          className="flex items-center justify-between gap-4 rounded-xl border border-border bg-muted/30 p-4 transition-colors hover:border-primary/40 hover:bg-muted/60"
+                          className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0 transition-colors hover:text-primary"
                         >
                           <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
@@ -1196,13 +1185,13 @@ export default function Dashboard({
                       لا توجد قوائم وصفات محفوظة بعد.
                     </p>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="divide-y divide-border">
                       {localMyRecipeLists.map((list) => {
                         const statusMeta = LIST_STATUS_META[list.status];
                         return (
                           <div
                             key={list.id}
-                            className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-muted/30 p-4 sm:flex-row sm:items-center"
+                            className="flex flex-col justify-between gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
                           >
                             <div className="min-w-0 space-y-1">
                               <div className="flex flex-wrap items-center gap-2">
@@ -1262,11 +1251,11 @@ export default function Dashboard({
                       لم تنشئ أي خطة وجبات بعد.
                     </p>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="divide-y divide-border">
                       {localMyMealPlans.map((plan) => (
                         <div
                           key={plan.id}
-                          className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-muted/30 p-4 sm:flex-row sm:items-center"
+                          className="flex flex-col justify-between gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
                         >
                           <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
@@ -1370,8 +1359,8 @@ export default function Dashboard({
                         className={cn(
                           'rounded-lg p-3 text-sm',
                           profileMessage.type === 'success'
-                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-                            : 'bg-destructive/15 text-destructive',
+                            ? 'border border-success/30 bg-success/15 text-foreground'
+                            : 'border border-destructive/30 bg-destructive/15 text-foreground',
                         )}
                       >
                         {profileMessage.text}

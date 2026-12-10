@@ -69,6 +69,7 @@ export default function AbroadIndex({ countries, globalResources, verifiedAt, mi
                 <PageHeader
                     title="دليل السوريين في الخارج"
                     description="البعثات السورية والجهات الحكومية ومكاتب الأمم المتحدة ومنظمات المساعدة القانونية في بلد إقامتك، مع تاريخ آخر تحقق من كل رابط."
+                    divider
                     actions={
                         <Button type="button" variant="outline" size="sm" onClick={openSuggestGeneral} className="gap-1.5">
                             <PencilLine className="size-4" aria-hidden="true" />
@@ -77,7 +78,7 @@ export default function AbroadIndex({ countries, globalResources, verifiedAt, mi
                     }
                 />
 
-                <PageBody className="grid gap-10">
+                <PageBody className="grid gap-10 pt-6">
                     <section aria-labelledby="abroad-countries" className="grid gap-3.5">
                         <div className="flex flex-wrap items-end justify-between gap-2">
                             <h2 id="abroad-countries" className="font-display text-xl font-extrabold text-foreground">

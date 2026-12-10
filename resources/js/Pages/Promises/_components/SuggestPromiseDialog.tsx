@@ -209,9 +209,9 @@ export default function SuggestPromiseDialog({
                         ref={doneRef}
                         tabIndex={-1}
                         role="status"
-                        className="space-y-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-6 text-center focus:outline-none"
+                        className="space-y-4 rounded-xl border border-success/30 bg-success/5 p-6 text-center focus:outline-none"
                     >
-                        <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                        <CheckCircle2 className="mx-auto h-10 w-10 text-success" aria-hidden="true" />
                         <div className="space-y-1">
                             <p className="text-base font-bold text-foreground">شكراً لك، وصل اقتراحك</p>
                             <p className="text-sm text-muted-foreground">سيراجعه المحررون ويتحققون من مصدره قبل نشره.</p>

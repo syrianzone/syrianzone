@@ -701,11 +701,11 @@ function TransitAdminPageContent() {
                   <div className="text-center py-8 text-muted-foreground text-sm">لا توجد نتائج</div>
                 ) : filteredDrafts.map((draft) => (
                   <div key={draft.id}
-                    className={`w-full text-right p-3 rounded-lg border transition-colors ${selectedDraft?.id === draft.id ? 'border-primary bg-primary/5' : 'border-border bg-background hover:border-primary/50'}`}>
+                    className={`w-full text-start p-3 rounded-lg border transition-colors ${selectedDraft?.id === draft.id ? 'border-primary bg-primary/5' : 'border-border bg-background hover:border-primary/50'}`}>
                     <div className="flex items-start justify-between gap-2">
                       <button
                         type="button"
-                        className="min-w-0 flex-1 text-right"
+                        className="min-w-0 flex-1 text-start"
                         onClick={() => { setSelectedDraft(draft); setMobileView('map') }}
                       >
                         <span className="text-sm font-semibold leading-tight">{draft.name_ar}</span>
@@ -787,7 +787,7 @@ function TransitAdminPageContent() {
                   <div className="text-center py-8 text-muted-foreground text-sm">لا توجد خطوط مطابقة</div>
                 ) : filteredRoutes.map(route => (
                   <div key={route.id} role="button" tabIndex={0}
-                    className={`w-full max-w-full box-border text-right p-3 rounded-lg border transition-colors cursor-pointer ${selectedRoute?.id === route.id ? 'border-primary bg-primary/5' : 'border-border bg-background hover:border-primary/50'}`}
+                    className={`w-full max-w-full box-border text-start p-3 rounded-lg border transition-colors cursor-pointer ${selectedRoute?.id === route.id ? 'border-primary bg-primary/5' : 'border-border bg-background hover:border-primary/50'}`}
                     onClick={() => handleSelectRoute(route)}
                     aria-pressed={selectedRoute?.id === route.id}
                     // preventDefault: Space would otherwise also scroll the list

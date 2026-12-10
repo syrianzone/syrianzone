@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageShell } from '@/Components/layout';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
 import { BoardGrid, useBreakpoint } from './_components/BoardGrid';
@@ -95,8 +96,8 @@ export default function Index() {
 
   return (
     <MainLayout>
-      
-      <div dir="rtl" className="mx-auto w-full max-w-7xl px-3 py-4">
+      <div dir="rtl">
+        <PageShell className="py-4">
         <BoardToolbar
           title={dashboard.name}
           editing={editing}
@@ -158,6 +159,7 @@ export default function Index() {
           onChange={(patch) => configured && changeConfig(configured.i, patch)}
           onClose={() => setConfiguring(null)}
         />
+        </PageShell>
       </div>
     </MainLayout>
   );

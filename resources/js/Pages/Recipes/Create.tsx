@@ -33,13 +33,13 @@ export default function RecipeCreate({
           description="شارك وصفة سورية أصيلة مع مكوناتها وخطواتها لتُضاف إلى موسوعة وصفاتنا."
           width="narrow"
           breadcrumbs={[
-            { label: 'الرئيسية', href: '/' },
             { label: 'وصفاتنا', href: '/recipes' },
             { label: 'إضافة وصفة' },
           ]}
+          divider
         />
 
-        <PageBody width="narrow">
+        <PageBody width="narrow" className="pt-6">
           <RecipeForm
             mode="create"
             cities={cities}

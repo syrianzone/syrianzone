@@ -24,6 +24,10 @@ require '/fixture/MediaWriterGate.php';
 
 $key = basename($_SERVER['REQUEST_URI']);
 if ($key === 'healthcheck') {
+    if (is_file('/media/draining')) {
+        http_response_code(503);
+        return;
+    }
     echo 'OK';
     return;
 }
@@ -74,8 +78,9 @@ request() {
 }
 
 ready() {
+  local expected=${2:-200 OK}
   for ((attempt=0; attempt<50; attempt++)); do
-    [[ $(request "$1" GET healthcheck) == '200 OK' ]] && return
+    [[ $(request "$1" GET healthcheck) == "$expected" ]] && return
     sleep .1
   done
   return 1
@@ -105,13 +110,22 @@ if "$release" activate "$source_gate" "$target_gate" "$seal" false >> "$scratch/
   echo 'An unhealthy target admitted writes' >&2
   exit 1
 fi
-docker stop -t 2 "$target_app" >/dev/null
+docker exec "$source_app" touch /media/draining
+printf '%s\n' "$target_app" > "$scratch/active-container"
+docker stop -t 2 "$source_app" >/dev/null
 if "$release" restore "$source_gate" "$target_gate" "$seal" true >> "$scratch/ops.log" 2>&1; then
   echo 'The restore reopened the source without proof of destination isolation' >&2
   exit 1
 fi
-# Both fixture containers have no public network, and the target has stopped.
+# Neither fixture container has a public network.
 cp "$source_gate/transfer-started" "$target_gate/isolation-verified"
+docker start "$source_app" >/dev/null
+ready "$source_app" '503 '
+docker exec "$source_app" rm -- /media/draining
+ready "$source_app"
+test "$(request "$source_app" POST blocked)" = '503 '
+printf '%s\n' "$source_app" > "$scratch/active-container"
+docker stop -t 2 "$target_app" >/dev/null
 "$release" restore "$source_gate" "$target_gate" "$seal" bash -ec '
   test "$(cat "$1")" = "$2"
   test "$(docker inspect -f "{{.State.Running}}" "$3")" = false
@@ -204,7 +218,7 @@ printf 'superseded seal\n' > "$deploy_fixture/.media-cutover-170.sealed"
   done
 )
 
-mkdir -p "$deploy_fixture/bin" "$deploy_fixture/releases/source" "$deploy_fixture/releases/source.tmp"
+mkdir -p "$deploy_fixture/bin" "$deploy_fixture/releases/"{source,target}
 cp "$repo/deploy/production/media-writer-deploy-lock.sh" "$deploy_fixture/"
 printf 'syrianzone-app-blue\n' > "$deploy_fixture/active-container"
 printf 'fixture-attempt\n' > "$deploy_fixture/media-writer-gates/syrianzone-app-blue/transfer-started"
@@ -220,13 +234,29 @@ fi
 exit 1
 SH
 chmod +x "$deploy_fixture/bin/docker"
-if docker run --rm --pull never --network none --user "$(id -u):$(id -g)" \
-  -e MEDIA_WRITER_ACTIVATE=1 -v "$deploy_fixture:/opt/syrianzone" -v "$repo/deploy/production:/ops:ro" \
-  --entrypoint bash "$fixture_image" -ec 'PATH=/opt/syrianzone/bin:$PATH bash /ops/deploy-fast.sh source' > "$scratch/fast-deploy.log" 2>&1; then
-  echo 'The fenced fast deploy could replace the original source mount' >&2
+fast_deploy() {
+  docker run --rm --pull never --network none --user "$(id -u):$(id -g)" \
+    -e MEDIA_WRITER_ACTIVATE=1 -v "$deploy_fixture:/opt/syrianzone" -v "$repo/deploy/production:/ops:ro" \
+    --entrypoint bash "$fixture_image" -ec 'PATH=/opt/syrianzone/bin:$PATH bash /ops/deploy-fast.sh "$1"' _ "$1"
+}
+for staged in yes no; do
+  if [[ $staged == yes ]]; then
+    mkdir "$deploy_fixture/releases/source.tmp"
+  fi
+  if fast_deploy source > "$scratch/fast-deploy.log" 2>&1; then
+    echo 'The fenced fast deploy accepted the original source mount' >&2
+    exit 1
+  fi
+  grep -Fq 'The fenced deploy requires a release directory separate from the original source' "$scratch/fast-deploy.log"
+  if [[ $staged == yes ]]; then
+    rmdir -- "$deploy_fixture/releases/source.tmp"
+  fi
+done
+if fast_deploy target > "$scratch/fast-deploy.log" 2>&1; then
+  echo 'The fenced deploy fixture continued without a base image tag' >&2
   exit 1
 fi
-grep -Fq 'The fenced deploy cannot replace the original source release directory' "$scratch/fast-deploy.log"
+grep -Fq 'BASE_DOCKER_TAG is not set' "$scratch/fast-deploy.log"
 test -s "$deploy_fixture/releases/source/original"
 
 printf 'Isolated handover and pre-admission rollback passed. Post-admission rollback was blocked. Backup, logs, activation seal and original source preservation passed.\n'

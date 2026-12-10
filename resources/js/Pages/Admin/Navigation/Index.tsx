@@ -549,7 +549,7 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
                                                     </Badge>
                                                 )}
                                                 {isTopNavbar && (
-                                                    <Badge className="bg-success/15 text-success border-success/30 text-[10px]">
+                                                    <Badge variant="success" className="text-[10px]">
                                                         مثبّت في الشريط العلوي
                                                     </Badge>
                                                 )}

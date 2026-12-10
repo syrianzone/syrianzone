@@ -60,7 +60,10 @@ export default function FakeNewsTestIndex({ initialStats = null }: FakeNewsTestP
       viewChangedRef.current = true;
       return;
     }
-    rootRef.current?.querySelector<HTMLElement>('h2[tabindex="-1"], h1')?.focus();
+    const heading =
+      rootRef.current?.querySelector<HTMLElement>('h2[tabindex="-1"]') ??
+      rootRef.current?.querySelector<HTMLElement>('h1');
+    heading?.focus();
   }, [phase, index]);
 
   // Hydrate saved local run after mount so SSR and initial client render match.

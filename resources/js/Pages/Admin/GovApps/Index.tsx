@@ -187,9 +187,9 @@ export default function GovAppsAdminIndex({
                                                 </TableCell>
                                                 <TableCell>
                                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                                        {item.links?.android && <Badge variant="outline" className="text-[10px] bg-success/10 text-success border-success/20">Android</Badge>}
-                                                        {item.links?.apple && <Badge variant="outline" className="text-[10px] bg-muted text-muted-foreground border-border">iOS</Badge>}
-                                                        {item.links?.official && <Badge variant="outline" className="text-[10px] bg-info/10 text-info border-info/20">Website</Badge>}
+                                                        {item.links?.android && <Badge variant="outline" className="text-[10px] bg-success/10 text-foreground border-success/30">Android</Badge>}
+                                                        {item.links?.apple && <Badge variant="outline" className="text-[10px] bg-muted text-foreground border-border">iOS</Badge>}
+                                                        {item.links?.official && <Badge variant="outline" className="text-[10px] bg-info/10 text-foreground border-info/30">Website</Badge>}
                                                     </div>
                                                 </TableCell>
                                                 <TableCell>
@@ -201,9 +201,9 @@ export default function GovAppsAdminIndex({
                                                 </TableCell>
                                                 <TableCell>
                                                     {item.is_active ? (
-                                                        <Badge variant="default" className="bg-success/15 text-success border-success/30">مفعل</Badge>
+                                                        <Badge variant="success">مفعل</Badge>
                                                     ) : (
-                                                        <Badge variant="secondary" className="bg-muted text-muted-foreground">مخفي</Badge>
+                                                        <Badge variant="secondary">مخفي</Badge>
                                                     )}
                                                 </TableCell>
                                                 <TableCell className="text-end">

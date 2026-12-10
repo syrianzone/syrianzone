@@ -156,23 +156,12 @@ const KIND_LABELS: Record<string, string> = {
 
 function renderStatusBadge(status: string) {
   if (status === 'approved' || status === 'accepted') {
-    return (
-      <Badge className="border-success/30 bg-success/15 text-success hover:bg-success/20">
-        مقبول
-      </Badge>
-    );
+    return <Badge variant="success">مقبول</Badge>;
   }
   if (status === 'rejected' || status === 'dismissed') {
     return <Badge variant="destructive">مرفوض</Badge>;
   }
-  return (
-    <Badge
-      variant="secondary"
-      className="border-warning/30 bg-warning/15 text-warning hover:bg-warning/20"
-    >
-      قيد المراجعة
-    </Badge>
-  );
+  return <Badge variant="warning">قيد المراجعة</Badge>;
 }
 
 // Rendered inside <MainLayout> children so the AuthProvider mounted by
@@ -250,8 +239,8 @@ function AvatarUploader({ user }: { user: { name: string; avatar_url: string | n
           className={cn(
             'rounded-lg p-3 text-sm',
             avatarMessage.type === 'success'
-              ? 'bg-success/15 text-success'
-              : 'bg-destructive/15 text-destructive',
+              ? 'border border-success/30 bg-success/15 text-foreground'
+              : 'border border-destructive/30 bg-destructive/15 text-foreground',
           )}
         >
           {avatarMessage.text}
@@ -1370,8 +1359,8 @@ export default function Dashboard({
                         className={cn(
                           'rounded-lg p-3 text-sm',
                           profileMessage.type === 'success'
-                            ? 'bg-success/15 text-success'
-                            : 'bg-destructive/15 text-destructive',
+                            ? 'border border-success/30 bg-success/15 text-foreground'
+                            : 'border border-destructive/30 bg-destructive/15 text-foreground',
                         )}
                       >
                         {profileMessage.text}

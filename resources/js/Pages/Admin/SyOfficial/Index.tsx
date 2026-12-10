@@ -262,7 +262,7 @@ export default function SyOfficialAdminIndex({
 
                                                             <TableCell>
                                                                 {ent.is_active ? (
-                                                                    <Badge className="bg-success/15 text-success hover:bg-success/20 border-success/30 gap-1 font-normal">
+                                                                    <Badge variant="success" className="gap-1 font-normal">
                                                                         <Eye className="w-3 h-3" />
                                                                         <span>مفعلة</span>
                                                                     </Badge>
@@ -343,7 +343,7 @@ export default function SyOfficialAdminIndex({
                                                             </TableCell>
                                                             <TableCell>
                                                                 {cat.is_active ? (
-                                                                    <Badge className="bg-success/15 text-success border-success/30 font-normal">مفعلة</Badge>
+                                                                    <Badge variant="success" className="font-normal">مفعلة</Badge>
                                                                 ) : (
                                                                     <Badge variant="outline" className="font-normal">معطلة</Badge>
                                                                 )}

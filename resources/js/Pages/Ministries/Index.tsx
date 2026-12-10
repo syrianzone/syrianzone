@@ -298,7 +298,7 @@ export default function MinistriesIndex({
                                                         <Link
                                                             key={`to-${ref.slug}`}
                                                             href={`/ministries/${ref.slug}`}
-                                                            className="inline-flex min-h-8 items-center rounded-md bg-primary/10 px-2.5 py-1 font-semibold text-primary transition-colors hover:bg-primary/15"
+                                                            className="inline-flex min-h-8 items-center rounded-md bg-primary/10 px-2.5 py-1 font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                                                         >
                                                             {ref.name_ar}
                                                         </Link>

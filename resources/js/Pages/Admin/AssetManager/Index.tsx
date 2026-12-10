@@ -219,7 +219,7 @@ export default function AssetManagerIndex() {
                         size="sm"
                         onClick={handleDownloadAll}
                         disabled={downloadingZip || files.length === 0}
-                        className="bg-success hover:bg-success/90 text-success-foreground"
+                        className="bg-success text-success-foreground hover:bg-success hover:ring-2 hover:ring-success/35"
                     >
                         <Archive className="h-4 w-4 me-2" />
                         {downloadingZip ? `جاري التجميع (${zipProgress}%)` : 'تنزيل الكل (ZIP)'}

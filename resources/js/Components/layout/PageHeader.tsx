@@ -100,11 +100,11 @@ export function PageHeader({
 
                 <div
                     className={cn(
-                        'flex flex-col gap-3 sm:flex-row sm:justify-between',
-                        leading || meta ? 'sm:items-start' : 'sm:items-end',
+                        'flex flex-wrap justify-between gap-x-6 gap-y-3',
+                        leading || meta ? 'items-start' : 'items-end',
                     )}
                 >
-                    <div className={cn('min-w-0 flex-1', leading && 'flex items-start gap-4 sm:gap-5')}>
+                    <div className={cn('min-w-[min(100%,18rem)] flex-1', leading && 'flex items-start gap-4 sm:gap-5')}>
                         {leading && <div className="shrink-0">{leading}</div>}
                         <div className="min-w-0 flex-1">
                             <h1 className="font-display text-[28px] font-extrabold leading-[1.15] tracking-tight text-foreground md:text-[34px]">
@@ -134,7 +134,7 @@ export function PageHeader({
                     </div>
 
                     {actions && (
-                        <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
                             {actions}
                         </div>
                     )}

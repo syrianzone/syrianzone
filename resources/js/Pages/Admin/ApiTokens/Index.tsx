@@ -288,8 +288,8 @@ export default function ApiTokensIndex(props: ApiTokensData) {
                                     {copied ? 'تم النسخ' : 'نسخ'}
                                 </Button>
                             </div>
-                            <div className="flex items-start gap-2 text-sm text-warning">
-                                <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+                            <div className="flex items-start gap-2 text-sm text-foreground">
+                                <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-warning" aria-hidden="true" />
                                 <span>
                                     لن يظهر هذا الرمز مرة أخرى — يُحفظ في قاعدة البيانات تجزئة فقط.
                                     إذا فقدته، ألغِ هذا الرمز وأصدر غيره.

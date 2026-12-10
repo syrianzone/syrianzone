@@ -2,10 +2,10 @@ import { cn } from '@/Lib/utils';
 import { STATUS_TEXT, type Status } from '@/Domain/crossings/crossings';
 
 const STYLES: Record<Status, string> = {
-    open: 'bg-success/10 text-success border-success/30',
-    closed: 'bg-destructive/10 text-destructive border-destructive/30',
-    opening: 'bg-warning/10 text-warning border-warning/30',
-    pending: 'bg-muted text-muted-foreground border-border',
+    open: 'bg-success/10 text-foreground border-success/30',
+    closed: 'bg-destructive/10 text-foreground border-destructive/30',
+    opening: 'bg-warning/10 text-foreground border-warning/30',
+    pending: 'bg-muted text-foreground border-border',
 };
 
 const DOTS: Record<Status, string> = {

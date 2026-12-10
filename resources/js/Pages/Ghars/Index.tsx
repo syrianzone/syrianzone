@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
-import { BookOpenCheck, Compass, ExternalLink, Plus, Sprout } from 'lucide-react';
+import { BookOpenCheck, Compass, ExternalLink, Plus, Sprout, TreePine } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import SmartFilterSearch from '@/Components/SmartFilterSearch';
 import { PageBody, PageHeader } from '@/Components/layout';
@@ -69,7 +69,7 @@ function matchesPlantFilters(
     return true;
 }
 
-export default function GharsIndex({ plants, stats, sources, partners }: GharsHubProps) {
+export default function GharsIndex({ plants, stats, campaignsCount = 0, sources, partners }: GharsHubProps) {
     const [value, setValue] = useState<SmartFilterValue>(INITIAL_FILTER_VALUE);
 
     const keys = useMemo(() => new Map(plants.map((p) => [p.slug, searchKey(p)])), [plants]);
@@ -215,6 +215,32 @@ export default function GharsIndex({ plants, stats, sources, partners }: GharsHu
                             <Link href="/ghars/advisor">
                                 <Compass className="h-4 w-4" aria-hidden="true" />
                                 ابدأ محرك الاقتراحات
+                            </Link>
+                        </Button>
+                    </section>
+
+                    <section
+                        aria-labelledby="ghars-campaigns-banner"
+                        className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border/70 bg-card p-5 sm:flex-row sm:items-center"
+                    >
+                        <div className="space-y-1">
+                            <h2
+                                id="ghars-campaigns-banner"
+                                className="flex items-center gap-2 text-base font-bold text-foreground"
+                            >
+                                <TreePine className="h-5 w-5 text-primary" aria-hidden="true" />
+                                الحملات الوطنية للتشجير والغرس
+                            </h2>
+                            <p className="text-sm leading-relaxed text-muted-foreground">
+                                تابع حملات التشجير والغرس النشطة في المحافظات السورية
+                                {campaignsCount > 0 ? ` (${campaignsCount} حملات ومبادرات مرصودة)` : ''}، مع أعداد الغراس
+                                المستهدفة والمزروعة وروابط المتابعة الموثّقة.
+                            </p>
+                        </div>
+                        <Button variant="outline" asChild className="shrink-0 gap-2">
+                            <Link href="/ghars/campaigns">
+                                <TreePine className="h-4 w-4" aria-hidden="true" />
+                                تصفّح الحملات الوطنية
                             </Link>
                         </Button>
                     </section>

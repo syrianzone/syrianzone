@@ -138,8 +138,62 @@ export type PlantAdvisorItem = PlantCardData &
 export interface GharsHubProps {
     plants: PlantCardData[];
     stats: { total: number; native: number; plantNow: number; families: number; sources: number };
+    campaignsCount?: number;
     sources: PlantSource[];
     partners: DataPartner[];
+}
+
+export type CampaignStatus = 'active' | 'ongoing' | 'completed';
+export type CampaignMetricType = 'national-target' | 'target' | 'planted';
+
+export interface GharsCampaign {
+    slug: string;
+    title: string;
+    governorateId: string;
+    governorateLabel: string;
+    organizer: string;
+    seedlingsCount: number;
+    seedlingsApproximate: boolean;
+    metricType: CampaignMetricType;
+    metricLabel: string;
+    plantedCount?: number;
+    plantedNoteAr?: string;
+    status: CampaignStatus;
+    summaryAr: string;
+    followUrl: string;
+    followLabel: string;
+    sourceTitle: string;
+    sourceUrl: string;
+    lastReviewed: string;
+}
+
+export interface GharsCampaignsProps {
+    campaigns: GharsCampaign[];
+    stats: {
+        total: number;
+        active: number;
+        totalSeedlings: number;
+        governorates: number;
+    };
+    lastReviewed: string;
+}
+
+export const CAMPAIGN_STATUS_LABELS: Record<CampaignStatus, string> = {
+    active: 'نشطة الآن',
+    ongoing: 'مستمرة',
+    completed: 'مكتملة',
+};
+
+export function formatSeedlingsCount(count: number, approximate = false): string {
+    const formatted = count.toLocaleString('en-US');
+    return approximate ? `+${formatted}` : formatted;
+}
+
+export function campaignSuggestionUrl(): string {
+    const title = 'إضافة أو تحديث حملة تشجير وطنية (غرس)';
+    const body =
+        'الصفحة: https://syrian.zone/ghars/campaigns\n\nاسم الحملة أو المبادرة:\nالمحافظة:\nعدد الغراس ونوع الرقم (مستهدف / مزروع):\nرابط رسمي أو خبري للمتابعة:\n';
+    return `https://github.com/syrianzone/syrianzone/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 }
 
 export interface GharsAdvisorProps {

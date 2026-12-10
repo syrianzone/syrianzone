@@ -89,5 +89,17 @@ test('the hub lists every plant as ItemList structured data and the sitemap incl
         ->assertOk()
         ->assertSee('https://syrian.zone/ghars', escape: false)
         ->assertSee('https://syrian.zone/ghars/advisor', escape: false)
+        ->assertSee('https://syrian.zone/ghars/campaigns', escape: false)
         ->assertSee('https://syrian.zone/ghars/damask-rose', escape: false);
+});
+
+test('the national planting campaigns page lists sourced campaigns and governorate links', function () {
+    $campaigns = Facts::json('ghars-campaigns')['campaigns'];
+
+    $this->get('/ghars/campaigns')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Ghars/Campaigns')
+            ->has('campaigns', count($campaigns))
+            ->where('stats.total', count($campaigns)));
 });

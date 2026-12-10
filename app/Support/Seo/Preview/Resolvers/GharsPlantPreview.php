@@ -61,8 +61,8 @@ final class GharsPlantPreview implements CardSource, PreviewResolver
             return $this->hub();
         }
 
-        if ($path === '/ghars/advisor') {
-            return null; // Handled by its fixed entry in resources/data/seo.json.
+        if ($path === '/ghars/advisor' || $path === '/ghars/campaigns') {
+            return null; // Handled by fixed entries in resources/data/seo.json.
         }
 
         if (! preg_match('#^/ghars/([a-z0-9-]+)$#', $path, $m)) {

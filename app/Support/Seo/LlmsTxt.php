@@ -21,7 +21,7 @@ class LlmsTxt
     private const SECTIONS = [
         'بيانات وأدلة' => [
             '/promises', '/govtcvs', '/ministries', '/syofficial', '/phonebook', '/govapps', '/sites',
-            '/house', '/justice', '/crossings', '/atlas', '/governorates', '/wild', '/ghars', '/ghars/advisor', '/abroad',
+            '/house', '/justice', '/crossings', '/atlas', '/governorates', '/wild', '/ghars', '/ghars/advisor', '/ghars/campaigns', '/abroad',
         ],
         'خدمات يومية' => [
             '/recipes', '/transit', '/mishwar', '/currency', '/roznama', '/muslim/prayer', '/muslim/ramadan',

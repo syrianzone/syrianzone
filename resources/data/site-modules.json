@@ -772,6 +772,15 @@
      "target": "/ghars/advisor",
      "iconKey": "ghars",
      "iconUrl": null
+    },
+    {
+     "id": "ghars_campaigns",
+     "title": "الحملات الوطنية للتشجير",
+     "href": "/ghars/campaigns",
+     "type": "web",
+     "target": "/ghars/campaigns",
+     "iconKey": "ghars",
+     "iconUrl": null
     }
    ],
    "description": "دليل توعوي موثّق المصادر لنباتات سوريا القابلة للزراعة المنزلية مع محرك اقتراحات حسب المحافظة والمناخ والمكان وأسلوب المعيشة",

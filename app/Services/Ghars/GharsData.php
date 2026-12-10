@@ -80,6 +80,7 @@ final class GharsData
         }
 
         $meta = Facts::json('ghars')['meta'] ?? [];
+        $campaigns = Facts::json('ghars-campaigns')['campaigns'] ?? [];
         $month = (int) now()->format('n');
 
         return [
@@ -94,8 +95,44 @@ final class GharsData
                 'families' => count($families),
                 'sources' => count($urls),
             ],
+            'campaignsCount' => count($campaigns),
             'sources' => array_values($meta['sources'] ?? []),
             'partners' => array_values($meta['partners'] ?? []),
+        ];
+    }
+
+    /**
+     * National & governorate tree-planting campaigns (`/ghars/campaigns`).
+     *
+     * @return array<string, mixed>
+     */
+    public function forCampaigns(): array
+    {
+        $file = Facts::json('ghars-campaigns');
+        $campaigns = array_values($file['campaigns'] ?? []);
+        $govs = [];
+        $totalSeedlings = 0;
+
+        foreach ($campaigns as $campaign) {
+            $totalSeedlings += (int) ($campaign['seedlingsCount'] ?? 0);
+            $govId = (string) ($campaign['governorateId'] ?? '');
+            if ($govId !== '' && $govId !== 'syria') {
+                $govs[$govId] = true;
+            }
+        }
+
+        return [
+            'campaigns' => $campaigns,
+            'stats' => [
+                'total' => count($campaigns),
+                'active' => count(array_filter(
+                    $campaigns,
+                    fn (array $c): bool => in_array($c['status'] ?? '', ['active', 'ongoing'], true),
+                )),
+                'totalSeedlings' => $totalSeedlings,
+                'governorates' => count($govs),
+            ],
+            'lastReviewed' => (string) ($file['meta']['lastReviewed'] ?? ''),
         ];
     }
 

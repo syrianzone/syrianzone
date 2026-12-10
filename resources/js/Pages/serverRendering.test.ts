@@ -1232,6 +1232,26 @@ describe('pages render their content on the server', () => {
         expect(advisor.match(/<main[\s>]/g)).toHaveLength(1);
         expect(advisor).toContain('محرك الزراعة المنزلية');
 
+        const campaignsFile = JSON.parse(
+            readFileSync(resolve(process.cwd(), 'resources/data/ghars-campaigns.json'), 'utf8'),
+        ) as {
+            meta: { lastReviewed: string };
+            campaigns: Array<{ title: string }>;
+        };
+        const campaignsPage = await renderOnServer(
+            'Ghars/Campaigns',
+            {
+                campaigns: campaignsFile.campaigns,
+                stats: { total: campaignsFile.campaigns.length, active: 8, totalSeedlings: 3109300, governorates: 6 },
+                lastReviewed: campaignsFile.meta.lastReviewed,
+            },
+            '/ghars/campaigns',
+        );
+        expect(campaignsPage.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(campaignsPage.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(campaignsPage).toContain('الحملات الوطنية للتشجير والغرس');
+        expect(campaignsPage).toContain('معاً لنعيد إدلب خضراء 2');
+
         const rose = all.find((p) => p.slug === 'damask-rose');
         const page = await renderOnServer(
             'Ghars/Show',

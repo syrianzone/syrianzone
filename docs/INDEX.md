@@ -83,6 +83,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | Document | Description |
 |---|---|
 | [runbooks/govtcvs-official-updates.md](runbooks/govtcvs-official-updates.md) | Editorial ops playbook (intentionally in Arabic) for tracking and applying official decree/cabinet updates to `/govtcvs` |
+| [runbooks/atlas-data-refresh.md](runbooks/atlas-data-refresh.md) | Refreshing the atlas's figures: check freshness, fetch a DTM / rainfall / climate snapshot, import it, read the change report, import on production |
 
 ### Security & Threat Models
 | Document | Description |

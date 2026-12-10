@@ -167,8 +167,10 @@ export default function GharsCampaigns({ campaigns, stats, lastReviewed }: Ghars
                             </div>
                             <div>
                                 <dt className="text-muted-foreground">إجمالي الغراس المعلنة</dt>
-                                <dd className="mt-1 text-2xl font-bold tabular-nums text-foreground" dir="ltr">
-                                    +{stats.totalSeedlings.toLocaleString('en-US')}
+                                <dd className="mt-1 text-2xl font-bold tabular-nums text-foreground">
+                                    <span dir="ltr" className="inline-block">
+                                        +{stats.totalSeedlings.toLocaleString('en-US')}
+                                    </span>
                                 </dd>
                             </div>
                             <div>

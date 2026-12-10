@@ -490,7 +490,7 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
                                     className={`flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-xl border p-3.5 transition-colors ${
                                         isEnabled
                                             ? 'bg-card border-border/80'
-                                            : 'bg-muted/30 border-border/40 opacity-65'
+                                            : 'bg-muted/35 border-border/60'
                                     }`}
                                 >
                                     <div className="flex items-center gap-3 min-w-0">

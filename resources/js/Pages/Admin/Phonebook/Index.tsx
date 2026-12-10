@@ -294,7 +294,7 @@ export default function PhonebookAdminIndex({
                                     </TableRow>
                                 )}
                                 {filteredEntries.map((item) => (
-                                    <TableRow key={item.id} className={`hover:bg-muted/40 transition-colors ${!item.is_active ? 'opacity-60 bg-muted/20' : ''}`}>
+                                    <TableRow key={item.id} className={`hover:bg-muted/40 transition-colors ${!item.is_active ? 'bg-muted/35' : ''}`}>
                                         <TableCell>
                                             <Button aria-label={
                                                     !canToggle

@@ -13,7 +13,7 @@ export function PhotoCredit({
     className?: string;
 }) {
     return (
-        <p className={cn('truncate text-[11px] leading-snug text-muted-foreground', className)}>
+        <p className={cn('break-words text-[11px] leading-snug text-muted-foreground', className)}>
             تصوير <bdi>{image.author}</bdi>
             <span aria-hidden="true"> · </span>
             {image.license === 'Public domain' ? (

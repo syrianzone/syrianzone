@@ -26,10 +26,16 @@ Finish the [writer handover](media-writer-handover.md) and retire its gate layou
 before using this procedure. The handover deployment installs
 `media-writer-deploy-lock.sh`. Both deploy scripts use that lock.
 
-Keep the dedicated writer settings. Run the preflight below from the VPS with the
-candidate's full release SHA and an existing test key present only in the dedicated
-bucket. It runs the exact image with the production settings in a one-off container.
-The host deploy lock covers the preflight and the subsequent deploy.
+Keep the dedicated writer settings. This preflight and `./deploy.sh "$sha"` apply
+to full Docker image releases (`ghcr.io/syrianzone/syrianzone:<sha>`). Fast-release
+SHAs have no per-SHA image tag; roll back fast releases only to dedicated-compatible
+commits using `deploy-fast.sh` as documented in
+[docs/getting-started/deployment.md](../../docs/getting-started/deployment.md), which
+preserves the dedicated writer settings in `/opt/syrianzone/.env`. Run the preflight
+below from the VPS with a full Docker release SHA and an existing test key present
+only in the dedicated bucket. It runs the exact image with the production settings in
+a one-off container. The host deploy lock covers the preflight and the subsequent
+deploy.
 
 ```bash
 (

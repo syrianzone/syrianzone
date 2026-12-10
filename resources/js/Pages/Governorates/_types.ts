@@ -1,3 +1,4 @@
+import type { GovernoratePlant } from '@/Domain/ghars/ghars';
 import type { GovernorateSpecies } from '@/Domain/wildlife/wildlife';
 
 export interface PopulationInfo {
@@ -181,6 +182,8 @@ export interface GovernorateShowProps {
     places: GovernoratePlacesData | null;
     /** Species of the wildlife guide with a documented record here. */
     wildlife?: GovernorateSpecies[];
+    /** Plants of the Ghars guide suited to this governorate. */
+    ghars?: GovernoratePlant[];
     /** National 3-digit emergency hotlines (active DB entries or official fallback). */
     nationalEmergency?: GovernoratePhonebookItem[];
     phonebook: GovernoratePhonebookItem[];

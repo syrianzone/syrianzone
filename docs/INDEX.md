@@ -70,6 +70,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | [modules/telecom-map.md](modules/telecom-map.md) | Syria telecom map — Inertia page at `/telecom-map`: service status, fiber backbone, cables, SilkLink, ITU data, Starlink |
 | [modules/transit.md](modules/transit.md) | Transit maps, community Transit Studio, and moderation workflow |
 | [modules/wildlife.md](modules/wildlife.md) | Syrian wildlife guide (`/wild`) — data model, sourcing rules, verification |
+| [modules/ghars.md](modules/ghars.md) | Ghars Syrian plants guide & home-planting advisor (`/ghars`, `/ghars/advisor`) — open data sources, attribution, scoring engine |
 
 ### Reference
 | Document | Description |

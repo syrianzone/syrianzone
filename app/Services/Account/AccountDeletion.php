@@ -172,6 +172,7 @@ class AccountDeletion
                 'password' => Hash::make(Str::random(40)),
                 'remember_token' => null,
                 'purged_at' => now(),
+                'avatar_erasure_pending' => true,
             ])->save();
 
             return $user;
@@ -181,13 +182,32 @@ class AccountDeletion
             return false;
         }
 
-        $this->avatars->deleteForUser($user);
+        $this->erasePendingAvatarCopies($user->id);
 
         foreach ($draftRecipeImages as [$imagePath, $thumbPath]) {
             $this->recipeImages->delete($imagePath, $thumbPath);
         }
 
         return true;
+    }
+
+    public function retryPendingAvatarErasures(): void
+    {
+        User::onlyTrashed()->whereNotNull('purged_at')->where('avatar_erasure_pending', true)
+            ->select('id')->eachById(fn (User $user) => $this->erasePendingAvatarCopies($user->id));
+    }
+
+    private function erasePendingAvatarCopies(int $id): void
+    {
+        DB::transaction(function () use ($id): void {
+            $user = User::onlyTrashed()->whereNotNull('purged_at')->where('avatar_erasure_pending', true)
+                ->whereKey($id)->lockForUpdate()->first();
+
+            // Repeat across all configured copies until they succeed together.
+            if ($user !== null && $this->avatars->deleteForUser($user)) {
+                $user->forceFill(['avatar_erasure_pending' => false])->save();
+            }
+        });
     }
 
     private function hostsAvatarOf(User $user): bool

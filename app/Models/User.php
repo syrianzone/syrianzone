@@ -14,6 +14,7 @@ use Laravel\Sanctum\HasApiTokens;
 /**
  * @property string|null $deleted_by `self` or `admin` on a deleted account; null on one deleted before the marker existed (AccountDeletion)
  * @property Carbon|null $purged_at when a self-deleted account's personal data was erased
+ * @property bool $avatar_erasure_pending whether public avatar copies still need erasure
  * @property list<string>|null $permissions capabilities granted directly
  * @property array<string, list<string>>|null $permission_scopes per-module scope, e.g. `transit` => governorate ids
  * @property array{theme?: string|null, fontFamily?: 'ibm-plex'|'system'|null, governorate?: string|null, eventsGovernorate?: string|null, showWeather?: bool|null, showPrayerTimes?: bool|null, showEvents?: bool|null, useCustomCoords?: bool|null, customLat?: float|null, customLon?: float|null, muslimCity?: string|null, muslimMethod?: int|null, muslimUseCustomCoords?: bool|null, muslimLat?: float|null, muslimLon?: float|null, prayerLog?: array<string, array<string, bool>|null>|null, quranLastPage?: int|null, quranLastJuz?: int|null, quranPageAt?: int|null, quranReciterId?: string|null, quranRadioBytes?: int|null, quranRadioSeconds?: int|null, customLinks?: list<array{id: string, label?: string|null, name?: string|null, title?: string|null, url: string}>|null}|null $settings the account's device settings (UserSettingsController lists the accepted keys)
@@ -24,7 +25,7 @@ class User extends Authenticatable
 
     protected $fillable = ['name', 'email', 'password', 'google_id', 'avatar_url', 'role', 'permissions', 'permission_scopes', 'settings', 'is_banned'];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'avatar_erasure_pending'];
 
     protected function casts(): array
     {
@@ -33,6 +34,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_banned' => 'boolean',
             'purged_at' => 'datetime',
+            'avatar_erasure_pending' => 'boolean',
             'permissions' => 'array',
             'permission_scopes' => 'array',
             'settings' => 'array',

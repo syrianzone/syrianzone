@@ -31,6 +31,37 @@ use Laravel\Socialite\Two\User as SocialiteUser;
 
 const DELETION_CLIENT = 'our-client.apps.googleusercontent.com';
 
+test('a purged account retries incomplete erasure from the retained public disk', function () {
+    config(['filesystems.media_disk' => 'r2', 'filesystems.legacy_media_disk' => 'r2-legacy']);
+    $current = Storage::fake('r2');
+    $legacy = Storage::fake('r2-legacy');
+    $user = User::factory()->create();
+    $user->forceFill(['deleted_by' => AccountDeletion::BY_SELF, 'deleted_at' => now()->subDays(31)])->save();
+    $path = "avatars/{$user->id}/old.webp";
+    $unrelated = 'avatars/99999/keep.webp';
+    $current->put($path, 'avatar');
+    $legacy->put($path, 'avatar');
+    $legacy->put($unrelated, 'keep');
+    $unavailable = Mockery::mock(\Illuminate\Contracts\Filesystem\Filesystem::class);
+    $unavailable->shouldReceive('files')->once()->with("avatars/{$user->id}/")
+        ->andThrow(new RuntimeException('fixture outage'));
+    Storage::set('r2-legacy', $unavailable);
+
+    expect(app(AccountDeletion::class)->purge($user))->toBeTrue();
+    expect($user->fresh()->purged_at)->not->toBeNull()
+        ->and($user->fresh()->avatar_erasure_pending)->toBeTrue();
+    $current->assertMissing($path);
+    $legacy->assertExists($path);
+
+    Storage::set('r2-legacy', $legacy);
+    $this->artisan('accounts:purge-deleted --dry-run')->assertSuccessful();
+    $legacy->assertExists($path);
+    $this->artisan('accounts:purge-deleted')->assertSuccessful();
+    $legacy->assertMissing($path);
+    $legacy->assertExists($unrelated);
+    expect($user->fresh()->avatar_erasure_pending)->toBeFalse();
+});
+
 /** The web callback's Google answer for this account. */
 function googleCallbackAs(User|string $user, string $googleId = 'google-sub-1'): void
 {

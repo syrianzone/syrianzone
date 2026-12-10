@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use App\Support\MediaStore;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Intervention\Image\Encoders\WebpEncoder;
@@ -67,20 +68,24 @@ class AvatarService
    * avatars/{id}/* does not orphan on R2 (the privacy policy promises full
    * profile erasure; Google lh3 URLs are remote and need no cleanup).
    */
-  public function deleteForUser(User $user): void
+  public function deleteForUser(User $user): bool
   {
     $prefix = "avatars/{$user->id}/";
+    $complete = true;
     foreach (MediaStore::deletionDisks(config('filesystems.media_disk')) as $name) {
       try {
         $disk = Storage::disk($name);
         $files = $disk->files($prefix);
-        if (!empty($files)) {
-          $disk->delete($files);
+        if ($files !== [] && ! $disk->delete($files)) {
+          $complete = false;
         }
-      } catch (\Throwable $e) {
-        report($e);
+      } catch (\Throwable) {
+        $complete = false;
+        Log::warning('Avatar storage erasure could not finish', ['disk' => $name]);
       }
     }
+
+    return $complete;
   }
 
   /**

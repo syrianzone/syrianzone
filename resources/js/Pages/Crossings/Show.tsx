@@ -199,21 +199,21 @@ export default function CrossingShow({ slug, governorate = null }: CrossingShowP
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     {crossing.override?.message && (
-                                        <div className="rounded-xl border border-warning/30 bg-warning/10 p-3.5 text-sm text-warning">
+                                        <div className="rounded-xl bg-warning/10 p-3.5 text-sm text-warning">
                                             {crossing.override.message}
                                         </div>
                                     )}
 
                                     {crossing.openingSoon ? (
-                                        <p className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
+                                        <p className="rounded-xl bg-warning/10 p-4 text-sm text-warning">
                                             هذا المنفذ حالياً قيد الافتتاح، ولم تُحدَّد ساعات عمل رسمية بعد. يُنصح بمتابعة الإعلانات الرسمية أو التواصل عبر رقم الواتساب المعتمد.
                                         </p>
                                     ) : (
-                                        <div className="divide-y divide-border/60 rounded-xl border border-border/70 bg-muted/20">
+                                        <div className="divide-y divide-border">
                                             {crossing.windows.map((win, idx) => {
                                                 const open = nowMin === null ? null : isWindowOpen(win, nowMin);
                                                 return (
-                                                    <div key={idx} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 text-sm">
+                                                    <div key={idx} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0 text-sm">
                                                         <div className="flex items-center gap-2.5">
                                                             <span
                                                                 aria-hidden="true"
@@ -241,7 +241,7 @@ export default function CrossingShow({ slug, governorate = null }: CrossingShowP
                                     )}
 
                                     {crossing.opType && (
-                                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/40 px-4 py-3 text-sm">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/35 px-4 py-3 text-sm">
                                             <span className="text-muted-foreground">نوع الحركة المعتمدة</span>
                                             <span className="font-semibold text-foreground">{crossing.opType}</span>
                                         </div>
@@ -257,18 +257,18 @@ export default function CrossingShow({ slug, governorate = null }: CrossingShowP
                                         <span>أسئلة شائعة حول {crossing.name}</span>
                                     </CardTitle>
                                 </CardHeader>
-                                <CardContent className="space-y-3">
+                                <CardContent className="divide-y divide-border">
                                     {faqs.map((faq, idx) => (
                                         <details
                                             key={idx}
                                             open={idx === 0}
-                                            className="group rounded-xl border border-border/70 bg-muted/20 px-4 py-3"
+                                            className="group py-3 first:pt-0 last:pb-0"
                                         >
-                                            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-foreground">
+                                            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-foreground transition-colors hover:text-primary">
                                                 <span>{faq.q}</span>
                                                 <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
                                             </summary>
-                                            <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                                            <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground pe-6">
                                                 {faq.a}
                                             </p>
                                         </details>
@@ -340,25 +340,27 @@ export default function CrossingShow({ slug, governorate = null }: CrossingShowP
                                 <CardHeader className="pb-3">
                                     <CardTitle className="text-base font-bold">منافذ ومرافئ أخرى</CardTitle>
                                 </CardHeader>
-                                <CardContent className="space-y-2">
-                                    {related.map((other) => (
-                                        <Link
-                                            key={other.n}
-                                            href={`/crossings/${other.slug}`}
-                                            className="flex items-center justify-between gap-2 rounded-xl border border-transparent p-2.5 text-sm transition-colors hover:border-border/60 hover:bg-muted/60"
-                                        >
-                                            <div className="flex min-w-0 items-center gap-2">
-                                                <StatusDot status={statusOf(other, nowMin)} />
-                                                <span className="truncate font-semibold text-foreground">{other.name}</span>
-                                            </div>
-                                            {other.country && (
-                                                <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                                                    {other.country}
-                                                </span>
-                                            )}
-                                        </Link>
-                                    ))}
-                                    <div className="pt-2">
+                                <CardContent className="space-y-3">
+                                    <div className="divide-y divide-border/60">
+                                        {related.map((other) => (
+                                            <Link
+                                                key={other.n}
+                                                href={`/crossings/${other.slug}`}
+                                                className="flex items-center justify-between gap-2 rounded-lg py-2.5 first:pt-0 last:pb-0 text-sm transition-colors hover:bg-muted/40"
+                                            >
+                                                <div className="flex min-w-0 items-center gap-2">
+                                                    <StatusDot status={statusOf(other, nowMin)} />
+                                                    <span className="truncate font-semibold text-foreground">{other.name}</span>
+                                                </div>
+                                                {other.country && (
+                                                    <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                                                        {other.country}
+                                                    </span>
+                                                )}
+                                            </Link>
+                                        ))}
+                                    </div>
+                                    <div>
                                         <Button asChild variant="outline" size="sm" className="w-full gap-1.5">
                                             <Link href="/crossings">
                                                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

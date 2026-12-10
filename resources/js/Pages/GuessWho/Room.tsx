@@ -183,7 +183,7 @@ function CharacterCard({
           inert={!confirming || undefined}
           className="absolute inset-0 backface-hidden rotate-y-180 bg-card border-primary/50 text-card-foreground p-1.5 sm:p-3 flex flex-col justify-between items-center text-center shadow-2xl">
           <div className="flex-grow flex flex-col justify-center items-center gap-1 sm:gap-2">
-            <div className="p-1 sm:p-2 bg-primary/10 rounded-full border border-primary/30">
+            <div className="p-1 sm:p-2 bg-primary/10 rounded-full">
               <HelpCircle className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
             </div>
             <p className="text-foreground font-bold text-[10px] sm:text-xs leading-normal">
@@ -478,12 +478,12 @@ export default function GameRoom({ game }: GameProps) {
     return (
       <MainLayout>
         <div className="min-h-screen bg-background text-foreground p-6 font-sans flex items-center justify-center relative overflow-hidden" dir="rtl">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[350px] bg-gradient-to-b from-primary/10 via-transparent to-transparent pointer-events-none blur-3xl rounded-full" />
+          <div className="absolute top-0 inset-x-0 mx-auto w-full max-w-7xl h-[350px] bg-gradient-to-b from-primary/10 via-transparent to-transparent pointer-events-none blur-3xl rounded-full" />
           
           
           <Card className="bg-card/75 backdrop-blur-md border-border text-card-foreground rounded-3xl p-8 max-w-md w-full text-center shadow-2xl relative z-10">
             <div className="flex flex-col items-center gap-5">
-              <div className="p-4 bg-primary/10 rounded-full border border-primary/20 animate-pulse">
+              <div className="p-4 bg-primary/10 rounded-full animate-pulse">
                 <Gamepad2 className="h-10 w-10 text-primary animate-spin" style={{ animationDuration: '3s' }} />
               </div>
               <h1 className="text-2xl font-black text-foreground">جاري التحقق من الغرفة...</h1>
@@ -578,9 +578,9 @@ export default function GameRoom({ game }: GameProps) {
           )}
 
           {gameState === 'selecting' && (
-            <Card className="bg-card border-border text-card-foreground rounded-2xl p-8 text-center shadow-xl">
+            <Card className="bg-card border-border text-card-foreground rounded-2xl p-8 text-center shadow-sm">
               <div className="flex flex-col items-center gap-4">
-                <div className="p-4 bg-primary/10 rounded-full border border-primary/30 animate-pulse">
+                <div className="p-4 bg-primary/10 rounded-full animate-pulse">
                   <Gamepad2 className="h-10 w-10 text-primary" />
                 </div>
                 <h2 className="text-2xl font-black text-foreground">تم اختيار شخصيتك السرية!</h2>
@@ -595,23 +595,23 @@ export default function GameRoom({ game }: GameProps) {
           )}
 
           {gameState === 'lobby' && (
-            <Card className="bg-card border-border text-card-foreground rounded-2xl p-6 md:p-8 text-center shadow-xl">
-              <div className="max-w-2xl mx-auto mb-8 text-center">
-                <h2 className="text-3xl font-black text-foreground mb-3 flex items-center justify-center gap-2">
-                  <Gamepad2 className="text-primary h-8 w-8" />
+            <section className="space-y-6">
+              <div className="max-w-3xl mx-auto text-center space-y-4">
+                <h2 className="text-2xl sm:text-3xl font-black text-foreground flex items-center justify-center gap-2">
+                  <Gamepad2 className="text-primary h-7 w-7" />
                   اختر شخصيتك السرية للبدء
                 </h2>
                 
-                <div className="grid sm:grid-cols-2 gap-4 bg-muted/20 border border-border p-4 rounded-2xl text-start text-xs leading-relaxed mt-4">
+                <div className="grid sm:grid-cols-2 gap-4 bg-muted/40 p-4 rounded-xl text-start text-xs leading-relaxed">
                   <div className="flex gap-2.5">
-                    <div className="h-6 w-6 bg-primary/10 border border-primary/20 rounded-full flex items-center justify-center font-bold text-primary shrink-0">1</div>
+                    <div className="h-6 w-6 bg-primary/10 rounded-full flex items-center justify-center font-bold text-primary shrink-0">1</div>
                     <div>
                       <span className="font-extrabold text-foreground block mb-0.5">ما هي الشخصية السرية؟</span>
                       <p className="text-muted-foreground">هي الشخصية التي سيحاول خصمك تخمينها. اختر بطلاً ذكياً من البطاقات أدناه واضغط عليه لتأكيده كشخصية سرية لك.</p>
                     </div>
                   </div>
                   <div className="flex gap-2.5">
-                    <div className="h-6 w-6 bg-primary/10 border border-primary/20 rounded-full flex items-center justify-center font-bold text-primary shrink-0">2</div>
+                    <div className="h-6 w-6 bg-primary/10 rounded-full flex items-center justify-center font-bold text-primary shrink-0">2</div>
                     <div>
                       <span className="font-extrabold text-foreground block mb-0.5">كيف تبدأ اللعبة؟</span>
                       <p className="text-muted-foreground">بعد اختيار شخصيتك السرية، وبمجرد أن ينتهي خصمك من اختيار شخصيته السرية أيضاً، ستبدأ المواجهة فوراً وينتقل كليكما إلى لوحة اللعب.</p>
@@ -633,7 +633,7 @@ export default function GameRoom({ game }: GameProps) {
                   />
                 ))}
               </div>
-            </Card>
+            </section>
           )}
 
           {gameState === 'playing' && (
@@ -641,13 +641,13 @@ export default function GameRoom({ game }: GameProps) {
               <Card className="sticky top-2 z-20 bg-card/90 backdrop-blur-md border-border p-3 rounded-2xl shadow-lg flex flex-col md:flex-row justify-between items-center gap-3">
                 <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
                   {mySecret && (
-                    <div className="flex items-center gap-2 bg-muted/30 p-1.5 ps-2.5 pe-1.5 rounded-xl border border-border">
+                    <div className="flex items-center gap-2 bg-muted/50 p-1.5 ps-2.5 pe-1.5 rounded-xl">
                       <span className="text-[10px] text-muted-foreground block font-bold leading-tight">شخصيتك<br/>السرية:</span>
                       {(() => {
                         const s = game.category.characters.find(c => c.id === mySecret);
                         return s ? (
                           <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-lg overflow-hidden bg-muted border border-primary/20 shrink-0">
+                            <div className="w-8 h-8 rounded-lg overflow-hidden bg-muted shrink-0">
                               <img src={characterImageSrc(s)} alt={s.name_ar} className="w-full h-full object-cover" />
                             </div>
                             <span className="text-xs font-black text-foreground truncate max-w-[80px]">{s.name_ar}</span>
@@ -667,7 +667,7 @@ export default function GameRoom({ game }: GameProps) {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 justify-center py-1.5 px-3 rounded-xl bg-muted/20 border border-border/40 w-full md:w-auto">
+                <div className="flex items-center gap-2 justify-center py-1.5 px-3 rounded-xl bg-muted/40 w-full md:w-auto">
                   <span className="text-xs text-muted-foreground">حالة اللعب:</span>
                   <Badge 
                     variant={myTurn ? 'default' : 'secondary'} 
@@ -692,8 +692,8 @@ export default function GameRoom({ game }: GameProps) {
                 </div>
               </Card>
 
-              <div className="bg-muted/30 p-3 rounded-lg border border-border text-xs text-muted-foreground flex items-center gap-2">
-                <HelpCircle className="h-4 w-4 text-primary" />
+              <div className="bg-muted/40 p-3 rounded-lg text-xs text-muted-foreground flex items-center gap-2">
+                <HelpCircle className="h-4 w-4 text-primary shrink-0" />
                 <span>انقر على **استبعاد** لإخفاء شخصية. للتخمين على شخصية الخصم السرية، اضغط على **تخمين الشخصية** وقم بالتأكيد في دورك.</span>
               </div>
 

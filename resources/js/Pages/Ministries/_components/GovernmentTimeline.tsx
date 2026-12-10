@@ -186,7 +186,7 @@ export function GovernmentTimeline({
                             <Card className="flex h-full flex-col border-border/80 bg-card">
                                 <CardHeader className="space-y-2.5 border-b border-border/70 bg-muted/25 p-4 sm:p-5">
                                     <div className="flex items-center justify-between gap-2">
-                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 text-xs font-bold text-foreground">
+                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-background/85 px-2.5 py-0.5 text-xs font-bold text-foreground">
                                             <History className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                                             <span>المرحلة {idx + 1}</span>
                                         </span>
@@ -206,7 +206,7 @@ export function GovernmentTimeline({
                                     </p>
 
                                     <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-muted-foreground">
-                                        <span className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-0.5 font-medium text-foreground">
+                                        <span className="inline-flex items-center gap-1 rounded-md bg-background/75 px-2 py-0.5 font-medium text-foreground">
                                             <Calendar className="h-3 w-3 text-primary" aria-hidden="true" />
                                             <time dateTime={era.start_date} className="tabular-nums">
                                                 {formatGovtDate(era.start_date)}
@@ -238,7 +238,7 @@ export function GovernmentTimeline({
                                                 {eraChanges.map((change) => (
                                                     <li
                                                         key={change.id}
-                                                        className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs"
+                                                        className="rounded-lg bg-primary/8 p-3 text-xs"
                                                     >
                                                         <div className="flex flex-wrap items-center justify-between gap-1.5">
                                                             <span className="font-bold text-foreground">
@@ -271,7 +271,7 @@ export function GovernmentTimeline({
                                             {newItems.map((item) => (
                                                 <li
                                                     key={item.key}
-                                                    className="relative rounded-lg border border-border/70 bg-background p-3 text-xs"
+                                                    className="relative rounded-lg bg-muted/35 p-3 text-xs"
                                                 >
                                                     <span
                                                         aria-hidden="true"
@@ -362,7 +362,7 @@ export function GovernmentTimeline({
 
                                     {/* Continuing ministers from previous era */}
                                     {continuingItems.length > 0 && (
-                                        <details className="rounded-lg border border-border/70 bg-muted/20 p-3 text-xs">
+                                        <details className="rounded-lg bg-muted/35 p-3 text-xs">
                                             <summary className="cursor-pointer font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs">
                                                 وزراء ومسؤولون مستمرون من المرحلة السابقة ({continuingItems.length})
                                             </summary>

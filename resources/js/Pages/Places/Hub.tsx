@@ -235,9 +235,9 @@ export default function PlaceHub({
         </section>
 
         {/* Cross-links */}
-        <section aria-labelledby="crosslinks-heading" className="rounded-2xl border border-border bg-card/60 p-4 sm:p-5 space-y-4">
+        <section aria-labelledby="crosslinks-heading" className="space-y-4 border-t border-border pt-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="crosslinks-heading" className="text-base font-bold text-foreground">
+            <h2 id="crosslinks-heading" className="font-display text-lg font-extrabold tracking-tight text-foreground">
               روابط ذات صلة
             </h2>
             <Link
@@ -251,7 +251,7 @@ export default function PlaceHub({
           </div>
 
           {otherHubs.length > 0 && (
-            <div className="space-y-2 border-t border-border/60 pt-3">
+            <div className="space-y-2.5">
               <h3 className="text-xs font-semibold text-muted-foreground">
                 أماكن سياحية في محافظات أخرى
               </h3>

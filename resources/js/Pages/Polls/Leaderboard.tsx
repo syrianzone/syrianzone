@@ -192,35 +192,37 @@ function Top3Podium({ rows, title }: { rows: LeaderboardEntry[]; title: string }
     if (rows.length < 3) return null;
     const [first, second, third] = rows;
     return (
-        <div className="max-w-screen-md mx-auto mb-8">
-            <h2 className="font-semibold mb-4 text-center text-muted-foreground">{title}</h2>
-            <div className="grid grid-cols-3 items-end justify-items-center gap-4">
-                <div className="flex flex-col items-center">
-                    <div className="relative">
-                        <Avatar src={second.imageUrl || ""} alt={second.name} size={48} />
-                        <span className="absolute -top-1 -start-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold border border-background flex items-center justify-center">2</span>
+        <Card className="mb-8">
+            <CardContent className="p-6">
+                <h2 className="font-semibold mb-5 text-center text-muted-foreground">{title}</h2>
+                <div className="grid grid-cols-3 items-end justify-items-center gap-4 max-w-2xl mx-auto">
+                    <div className="flex flex-col items-center">
+                        <div className="relative">
+                            <Avatar src={second.imageUrl || ""} alt={second.name} size={48} />
+                            <span className="absolute -top-1 -start-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold border border-background flex items-center justify-center">2</span>
+                        </div>
+                        <div className="text-sm mt-1 text-center leading-tight mb-2">{second.name}</div>
+                        {second.title && <div className="text-xs text-muted-foreground text-center">{second.title}</div>}
                     </div>
-                    <div className="text-sm mt-1 text-center leading-tight mb-2">{second.name}</div>
-                    {second.title && <div className="text-xs text-muted-foreground text-center">{second.title}</div>}
-                </div>
-                <div className="flex flex-col items-center">
-                    <div className="relative">
-                        <Avatar src={first.imageUrl || ""} alt={first.name} size={64} />
-                        <span className="absolute -top-1 -start-1 h-6 w-6 rounded-full bg-primary text-primary-foreground text-[10px] font-bold border border-background flex items-center justify-center">1</span>
+                    <div className="flex flex-col items-center">
+                        <div className="relative">
+                            <Avatar src={first.imageUrl || ""} alt={first.name} size={64} />
+                            <span className="absolute -top-1 -start-1 h-6 w-6 rounded-full bg-primary text-primary-foreground text-[10px] font-bold border border-background flex items-center justify-center">1</span>
+                        </div>
+                        <div className="font-medium mt-1 text-center leading-tight mb-2">{first.name}</div>
+                        {first.title && <div className="text-xs text-muted-foreground text-center">{first.title}</div>}
                     </div>
-                    <div className="font-medium mt-1 text-center leading-tight mb-2">{first.name}</div>
-                    {first.title && <div className="text-xs text-muted-foreground text-center">{first.title}</div>}
-                </div>
-                <div className="flex flex-col items-center">
-                    <div className="relative">
-                        <Avatar src={third.imageUrl || ""} alt={third.name} size={48} />
-                        <span className="absolute -top-1 -start-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold border border-background flex items-center justify-center">3</span>
+                    <div className="flex flex-col items-center">
+                        <div className="relative">
+                            <Avatar src={third.imageUrl || ""} alt={third.name} size={48} />
+                            <span className="absolute -top-1 -start-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold border border-background flex items-center justify-center">3</span>
+                        </div>
+                        <div className="text-sm mt-1 text-center leading-tight mb-2">{third.name}</div>
+                        {third.title && <div className="text-xs text-muted-foreground text-center">{third.title}</div>}
                     </div>
-                    <div className="text-sm mt-1 text-center leading-tight mb-2">{third.name}</div>
-                    {third.title && <div className="text-xs text-muted-foreground text-center">{third.title}</div>}
                 </div>
-            </div>
-        </div>
+            </CardContent>
+        </Card>
     );
 }
 
@@ -347,8 +349,8 @@ export default function Leaderboard(initialProps: LeaderboardProps) {
 
                     {groups.length > 0 && data.history && (
                         <Tabs defaultValue={defaultKey} dir="rtl" className="w-full" aria-busy={loading}>
-                            <div className="flex flex-col items-center gap-3 mb-6">
-                                <TabsList className="flex h-auto w-full max-w-2xl flex-wrap justify-center gap-1">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
+                                <TabsList className="flex h-auto w-full sm:w-auto flex-wrap justify-start gap-1">
                                     {groups.map((group) => (
                                         <TabsTrigger key={groupKey(group)} value={groupKey(group)}>
                                             {group.name}

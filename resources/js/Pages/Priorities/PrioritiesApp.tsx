@@ -436,9 +436,9 @@ export default function PrioritiesApp() {
             </div>
 
             <div
-              className={`border rounded-xl px-4 py-3 text-center flex flex-col justify-center items-center min-w-[140px] transition-all ${remainingPoints === 0
-                ? 'bg-primary/10 border-primary text-primary animate-pulse font-bold'
-                : 'bg-muted border-border text-foreground'
+              className={`rounded-xl px-4 py-3 text-center flex flex-col justify-center items-center min-w-[140px] transition-all ${remainingPoints === 0
+                ? 'bg-primary/10 ring-1 ring-primary/30 text-primary animate-pulse font-bold'
+                : 'bg-muted/45 text-foreground'
                 }`}
             >
               <span className="text-[10px] text-muted-foreground font-bold mb-1">النقاط المتبقية للموازنة</span>
@@ -464,11 +464,11 @@ export default function PrioritiesApp() {
               return (
                 <div
                   key={topic.id}
-                  className="p-4 sm:p-5 rounded-2xl border border-border bg-muted/20 hover:bg-muted/30 transition-all duration-200"
+                  className="p-4 sm:p-5 rounded-2xl bg-muted/35 hover:bg-muted/45 transition-colors duration-200"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
                     <div className="flex items-center gap-3">
-                      <span className="bg-card w-10 h-10 rounded-xl flex items-center justify-center shadow-sm border border-border p-2">
+                      <span className="bg-primary/10 w-10 h-10 rounded-xl flex items-center justify-center p-2">
                         {TOPIC_ICONS[topic.id] && React.createElement(TOPIC_ICONS[topic.id], { className: "w-5 h-5 text-primary" })}
                       </span>
                       <div>
@@ -486,7 +486,7 @@ export default function PrioritiesApp() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 bg-card border border-border rounded-lg p-1 self-start sm:self-auto shadow-sm">
+                    <div className="flex items-center gap-1 bg-background/80 rounded-lg p-1 self-start sm:self-auto">
                       <button aria-label="تقليل بمقدار 1 نقطة"
                         onClick={() => changePoints(topic.id, -1)}
                         className="w-7 h-7 flex items-center justify-center rounded bg-muted hover:bg-accent text-foreground font-bold text-xs transition-colors"
@@ -528,7 +528,7 @@ export default function PrioritiesApp() {
 
                   {isExpanded && (
                     <div id={`priorities-topic-${topic.id}-details`} className="mt-4 pt-4 border-t border-border/60 animate-in fade-in slide-in-from-top-1 duration-200">
-                      <p className="text-xs text-muted-foreground mb-3 leading-relaxed bg-card p-3 rounded-xl border border-border shadow-sm">
+                      <p className="text-xs text-muted-foreground mb-3 leading-relaxed bg-background/70 p-3 rounded-xl">
                         <span className="font-bold text-foreground block mb-1">وصف الملف الوطني:</span>
                         {topic.desc}
                       </p>
@@ -540,9 +540,9 @@ export default function PrioritiesApp() {
                             return (
                               <label
                                 key={sub.id}
-                                className={`group relative flex items-start gap-2.5 p-2.5 rounded-lg border transition-all cursor-pointer ${isChecked
-                                  ? 'border-primary bg-primary/5'
-                                  : 'border-border bg-card hover:border-primary/50 hover:bg-primary/5'
+                                className={`group relative flex items-start gap-2.5 p-2.5 rounded-lg transition-colors cursor-pointer ${isChecked
+                                  ? 'bg-primary/10 ring-1 ring-primary/40'
+                                  : 'bg-background/75 hover:bg-background'
                                   }`}
                               >
                                 <input
@@ -591,7 +591,7 @@ export default function PrioritiesApp() {
           </div>
         </Card>
 
-        <div className="lg:col-span-5 space-y-6">
+        <div className="lg:col-span-5 lg:sticky lg:top-[calc(var(--sz-navbar-h)+1rem)] space-y-6">
 
           <Card className="bg-card text-card-foreground border-border border shadow-sm p-6">
             <div className="mb-4">
@@ -604,7 +604,7 @@ export default function PrioritiesApp() {
 
             <div className="mb-4 border-t border-border/60 pt-4">
               <p id="priorities-comparison-label" className="text-xs font-bold text-foreground block mb-2 font-sans">مقارنة بروفايلك الخاص مع:</p>
-              <div role="group" aria-labelledby="priorities-comparison-label" className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-muted rounded-xl text-[10px] sm:text-xs font-medium border border-border">
+              <div role="group" aria-labelledby="priorities-comparison-label" className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-muted/50 rounded-xl text-[10px] sm:text-xs font-medium">
                 {Object.entries(COMPARISONS).map(([key, comp]) => {
                   const isActive = activeComparisonKey === key;
                   return (
@@ -613,8 +613,8 @@ export default function PrioritiesApp() {
                       type="button"
                       aria-pressed={isActive}
                       onClick={() => setActiveComparisonKey(key)}
-                      className={`py-2 px-1 rounded-md text-center transition-all ${isActive
-                        ? 'bg-card text-foreground shadow-sm font-bold border border-border'
+                      className={`py-2 px-1 rounded-lg text-center transition-colors ${isActive
+                        ? 'bg-card text-foreground shadow-xs font-bold'
                         : 'text-muted-foreground hover:text-foreground'
                         }`}
                     >
@@ -644,7 +644,7 @@ export default function PrioritiesApp() {
                 ))}
               </tbody>
             </table></div>
-            <div aria-hidden="true" className="relative w-full h-[260px] flex items-center justify-center bg-muted/20 rounded-xl border border-border p-2 mb-4">
+            <div aria-hidden="true" className="relative w-full h-[260px] flex items-center justify-center bg-muted/35 rounded-xl p-2 mb-4">
               <React.Suspense fallback={null}>
                 <PrioritiesRadar
                   data={chartData}
@@ -655,7 +655,7 @@ export default function PrioritiesApp() {
               </React.Suspense>
             </div>
 
-            <div className="p-4 bg-muted/40 rounded-xl border border-border flex items-start gap-3.5 mb-5">
+            <div className="p-4 bg-muted/35 rounded-xl flex items-start gap-3.5 mb-4">
               <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 p-2.5">
                 {persona && TOPIC_ICONS[persona.id] ? (
                   React.createElement(TOPIC_ICONS[persona.id], { className: "w-full h-full text-primary" })
@@ -664,7 +664,7 @@ export default function PrioritiesApp() {
                 )}
               </div>
               <div>
-                <span className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${persona ? persona.tagClass : 'text-muted-foreground bg-muted border-border'
+                <span className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${persona ? persona.tagClass : 'text-muted-foreground bg-background/80'
                   }`}>
                   {persona ? persona.tag : 'بانتظار توزيع النقاط'}
                 </span>
@@ -677,7 +677,7 @@ export default function PrioritiesApp() {
               </div>
             </div>
 
-            <div className="p-3.5 bg-muted/50 rounded-xl border border-border mb-4">
+            <div className="p-3.5 bg-muted/35 rounded-xl mb-4">
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-xs font-bold text-foreground">مقياس تداخل وتعقيد رؤيتك:</span>
                 <span className={`text-xs font-bold ${interdependencyInfo.labelClass}`}>{interdependencyInfo.label}</span>
@@ -700,27 +700,27 @@ export default function PrioritiesApp() {
                 </div>
               ) : (
                 interdependencyInfo.alerts.map((alert, i) => (
-                  <div key={i} className="p-3 bg-card border border-border rounded-xl hover:border-primary/50 transition-all shadow-sm">
-                    <div className="flex items-center justify-between">
+                  <div key={i} className="p-3.5 bg-muted/35 rounded-xl transition-colors">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                         {TOPIC_ICONS[alert.parentId] && React.createElement(TOPIC_ICONS[alert.parentId], { className: "w-3.5 h-3.5 text-primary me-1" })}
                         {alert.subName}
                       </span>
-                      <span className="text-[9px] bg-muted text-muted-foreground font-extrabold px-2 py-0.5 rounded-full border border-border">
+                      <span className="text-[9px] bg-background/80 text-muted-foreground font-extrabold px-2 py-0.5 rounded-full">
                         {alert.parentName}
                       </span>
                     </div>
 
                     {alert.warningText && (
-                      <div className={`mt-2.5 p-2.5 rounded-lg text-[10px] sm:text-xs leading-relaxed border ${alert.isFulfilled
-                        ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-800 dark:text-emerald-300'
-                        : 'bg-amber-500/10 border-amber-500/20 text-amber-800 dark:text-amber-300'
+                      <div className={`mt-2.5 p-2.5 rounded-lg text-[10px] sm:text-xs leading-relaxed ${alert.isFulfilled
+                        ? 'bg-success/10 text-foreground'
+                        : 'bg-warning/10 text-foreground'
                         }`}>
                         <span className="font-bold flex items-center gap-1 mb-1">
                           {alert.isFulfilled ? (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                            <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" />
                           ) : (
-                            <AlertCircle className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                            <AlertCircle className="w-4 h-4 text-warning flex-shrink-0" />
                           )}
                           {alert.isFulfilled ? 'تكامل مثالي واستيفاء العلاقة:' : 'عقبة وعلاقة حرجة غير مستوفاة:'}
                         </span>
@@ -730,7 +730,7 @@ export default function PrioritiesApp() {
                           <div className="mt-1.5 flex gap-1 items-center flex-wrap">
                             <span className="text-[9px] font-bold text-muted-foreground">يتطلب تفعيل:</span>
                             {alert.unsatisfiedNames.map((name, idx) => (
-                              <span key={idx} className="bg-amber-500/10 text-amber-800 dark:text-amber-300 text-[9px] font-bold px-1.5 py-0.5 rounded border border-amber-500/20">
+                              <span key={idx} className="bg-warning/15 text-foreground text-[9px] font-bold px-1.5 py-0.5 rounded">
                                 {name}
                               </span>
                             ))}

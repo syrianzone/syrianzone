@@ -20,8 +20,8 @@ export default function CityGrid({ cities: allCities }: CityGridProps) {
   const readyCount = cities.filter((c) => c.routeCount > 0).length
 
   return (
-    <section className="px-4 pb-14 pt-8 sm:pt-10">
-      <div className="mx-auto max-w-7xl">
+    <section className="pb-14 pt-8 sm:pt-10">
+      <div>
         <div className="mb-5 flex items-baseline justify-between">
           <h2 className="text-lg font-bold text-foreground sm:text-xl">المدن المتاحة</h2>
           <span className="text-xs text-muted-foreground" style={{ fontFamily: 'var(--font-mono)' }}>

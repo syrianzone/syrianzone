@@ -665,11 +665,9 @@ export default function JusticePage() {
 
                             {/* Playing Cards Grid */}
                             {deckList.visibleItems.length === 0 ? (
-                                <Card>
-                                    <CardContent className="py-12 text-center text-sm text-muted-foreground">
-                                        لا توجد بطاقات مطابقة لمعايير البحث الحالية.
-                                    </CardContent>
-                                </Card>
+                                <div className="rounded-xl bg-muted/35 py-12 text-center text-sm text-muted-foreground">
+                                    لا توجد بطاقات مطابقة لمعايير البحث الحالية.
+                                </div>
                             ) : (
                                 <>
                                     <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
@@ -747,11 +745,9 @@ export default function JusticePage() {
                             </div>
 
                             {filteredVerdicts.length === 0 ? (
-                                <Card>
-                                    <CardContent className="py-12 text-center text-sm text-muted-foreground">
-                                        لا توجد أحكام مطابقة لعبارة البحث.
-                                    </CardContent>
-                                </Card>
+                                <div className="rounded-xl bg-muted/35 py-12 text-center text-sm text-muted-foreground">
+                                    لا توجد أحكام مطابقة لعبارة البحث.
+                                </div>
                             ) : (
                                 <ResponsiveTable
                                     items={filteredVerdicts}
@@ -903,7 +899,7 @@ export default function JusticePage() {
                                         {ranks.map((rank) => (
                                             <div
                                                 key={rank.ar}
-                                                className="rounded-xl border border-border bg-muted/40 p-3 text-center"
+                                                className="rounded-xl bg-muted/35 p-3 text-center"
                                             >
                                                 <div className="text-xl font-extrabold text-foreground tabular-nums">
                                                     {fmt(rank.count)}
@@ -950,10 +946,10 @@ export default function JusticePage() {
                                                     src={person.photo}
                                                     alt=""
                                                     loading="lazy"
-                                                    className="h-18 w-18 shrink-0 rounded-xl border border-border bg-muted object-cover"
+                                                    className="h-18 w-18 shrink-0 rounded-xl bg-muted object-cover"
                                                 />
                                             ) : (
-                                                <div className="flex h-18 w-18 shrink-0 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
+                                                <div className="flex h-18 w-18 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
                                                     <User className="h-7 w-7" aria-hidden="true" />
                                                 </div>
                                             )}
@@ -991,49 +987,45 @@ export default function JusticePage() {
                 </div>
 
                 {/* Sources & Methodology Footer */}
-                <section aria-labelledby="sources-heading" className="pt-2">
-                    <Card className="bg-muted/25">
-                        <CardContent className="p-5 space-y-3">
-                            <h2 id="sources-heading" className="text-sm font-bold text-foreground">
-                                المصادر ومنهجية التوثيق
-                            </h2>
-                            <p className="text-xs text-muted-foreground leading-relaxed">
-                                تستند بيانات هذه الصفحة إلى المنشورات الرسمية المباشرة لكل من وزارة الداخلية السورية (بيانات التوقيف حتى {detaineesUpdatedAr})، ووزارة العدل السورية، والهيئة الوطنية للعدالة الانتقالية، ووكالة سانا (سجل الأحكام حتى {verdictsUpdatedAr})، بالاعتماد على دراسة ورصد{' '}
-                                <a
-                                    href={verdictsMeta.researchUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="font-semibold text-primary hover:underline"
-                                >
-                                    {verdictsMeta.researchSource} (jard.chat)
-                                </a>{' '}
-                                لتتبع الأحكام القضائية. يفرّق السجل بين <strong className="text-foreground">الحكم الوجاهي</strong> (بحضور المتهم الموقوف) و<strong className="text-foreground">الحكم الغيابي</strong> (بحق الفارين) و<strong className="text-foreground">المحاكمة الجارية</strong>.
-                            </p>
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-                                <a
-                                    href={verdictsMeta.researchUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-                                >
-                                    <span>سجل الأحكام في {verdictsMeta.researchSource} (jard.chat)</span>
-                                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                                </a>
-                                {verdictsMeta.officialSources.map((src) => (
-                                    <a
-                                        key={src.url}
-                                        href={src.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 font-medium text-muted-foreground hover:text-foreground hover:underline"
-                                    >
-                                        <span>{src.name}</span>
-                                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                                    </a>
-                                ))}
-                            </div>
-                        </CardContent>
-                    </Card>
+                <section aria-labelledby="sources-heading" className="border-t border-border pt-6 space-y-3">
+                    <h2 id="sources-heading" className="text-sm font-bold text-foreground">
+                        المصادر ومنهجية التوثيق
+                    </h2>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                        تستند بيانات هذه الصفحة إلى المنشورات الرسمية المباشرة لكل من وزارة الداخلية السورية (بيانات التوقيف حتى {detaineesUpdatedAr})، ووزارة العدل السورية، والهيئة الوطنية للعدالة الانتقالية، ووكالة سانا (سجل الأحكام حتى {verdictsUpdatedAr})، بالاعتماد على دراسة ورصد{' '}
+                        <a
+                            href={verdictsMeta.researchUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-primary hover:underline"
+                        >
+                            {verdictsMeta.researchSource} (jard.chat)
+                        </a>{' '}
+                        لتتبع الأحكام القضائية. يفرّق السجل بين <strong className="text-foreground">الحكم الوجاهي</strong> (بحضور المتهم الموقوف) و<strong className="text-foreground">الحكم الغيابي</strong> (بحق الفارين) و<strong className="text-foreground">المحاكمة الجارية</strong>.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                        <a
+                            href={verdictsMeta.researchUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                        >
+                            <span>سجل الأحكام في {verdictsMeta.researchSource} (jard.chat)</span>
+                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                        {verdictsMeta.officialSources.map((src) => (
+                            <a
+                                key={src.url}
+                                href={src.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 font-medium text-muted-foreground hover:text-foreground hover:underline"
+                            >
+                                <span>{src.name}</span>
+                                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                            </a>
+                        ))}
+                    </div>
                 </section>
             </PageBody>
 
@@ -1048,10 +1040,10 @@ export default function JusticePage() {
                                         <img
                                             src={dossier.photo}
                                             alt=""
-                                            className="h-20 w-20 shrink-0 rounded-xl border border-border bg-muted object-cover"
+                                            className="h-20 w-20 shrink-0 rounded-xl bg-muted object-cover"
                                         />
                                     ) : (
-                                        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
+                                        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
                                             <User className="h-8 w-8" aria-hidden="true" />
                                         </div>
                                     )}
@@ -1088,7 +1080,7 @@ export default function JusticePage() {
 
                             <div className="mt-6 space-y-5">
                                 {dossier.verdict ? (
-                                    <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-3">
+                                    <div className="rounded-xl bg-muted/35 p-4 space-y-3">
                                         <div className="flex items-center justify-between gap-2">
                                             <span className="text-xs font-bold text-foreground">
                                                 الحكم القضائي الموثّق
@@ -1124,7 +1116,7 @@ export default function JusticePage() {
                                                         href={src.url}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-primary hover:bg-muted/50"
+                                                        className="flex items-center justify-between rounded-lg bg-card px-3 py-2 text-xs font-medium text-primary hover:bg-muted/50 transition-colors"
                                                     >
                                                         <span>{src.label}</span>
                                                         <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -1134,7 +1126,7 @@ export default function JusticePage() {
                                                     href={verdictsMeta.researchUrl}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="flex items-center justify-between rounded-lg border border-border/70 bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+                                                    className="flex items-center justify-between rounded-lg bg-background/70 px-3 py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
                                                 >
                                                     <span>رصد وتوثيق: {verdictsMeta.researchSource} (jard.chat)</span>
                                                     <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -1143,7 +1135,7 @@ export default function JusticePage() {
                                         )}
                                     </div>
                                 ) : dossier.detained ? (
-                                    <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-2">
+                                    <div className="rounded-xl bg-muted/35 p-4 space-y-2">
                                         <Badge variant="secondary" className="font-bold">
                                             موقوف لدى وزارة الداخلية
                                         </Badge>
@@ -1152,7 +1144,7 @@ export default function JusticePage() {
                                         </p>
                                     </div>
                                 ) : (
-                                    <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-2">
+                                    <div className="rounded-xl bg-muted/35 p-4 space-y-2">
                                         <Badge variant="outline" className="font-semibold">
                                             غير مدرج في قوائم التوقيف أو الأحكام
                                         </Badge>

@@ -143,44 +143,50 @@ export default function WildIndex({ species, stats, sources }: WildHubProps) {
                         )}
                     </div>
 
-                    <section aria-labelledby="wild-method" className="mt-14 rounded-2xl border border-border bg-card p-6">
-                        <h2 id="wild-method" className="flex items-center gap-2 text-lg font-bold text-foreground">
-                            <BookOpenCheck className="h-5 w-5 text-primary" aria-hidden="true" />
-                            كيف نتحقق من المعلومات
-                        </h2>
-                        <ul className="mt-3 list-disc space-y-1.5 ps-5 text-sm leading-relaxed text-muted-foreground">
-                            <li>
-                                لكل نوع مصدران على الأقل، ولكل معلومة رقم يشير إلى مصدرها في قائمة المراجع أسفل صفحته.
-                            </li>
-                            <li>
-                                التصنيف العالمي مأخوذ من القائمة الحمراء للاتحاد الدولي لصون الطبيعة (IUCN)، أما الوضع في
-                                سوريا فمن الدراسات الميدانية المنشورة عن البلاد.
-                            </li>
-                            <li>
-                                حين لا تؤكد المصادر وجود نوع ما نكتب «وجوده غير مؤكد» ولا نخمّن، ونُبقي الأنواع المنقرضة
-                                في الدليل لأنها جزء من تاريخ البلاد الطبيعي.
-                            </li>
-                            <li>الصور من ويكيميديا كومنز برخص حرة، مع اسم المصوّر والرخصة تحت كل صورة.</li>
-                        </ul>
-                        <h3 className="mt-5 text-sm font-semibold text-foreground">المراجع الرئيسية</h3>
-                        <ul className="mt-2 space-y-1.5 text-sm">
-                            {sources.map((src) => (
-                                <li key={src.url}>
-                                    <a
-                                        href={src.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-start gap-1 text-foreground underline decoration-dotted underline-offset-4 hover:text-primary"
-                                    >
-                                        <span dir="ltr" className="text-start">
-                                            {src.title}
-                                        </span>
-                                        <ExternalLink className="mt-1 h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
-                                        <span className="sr-only">(يفتح في نافذة جديدة)</span>
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
+                    <section aria-labelledby="wild-method" className="mt-14 border-t border-border pt-8">
+                        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+                            <div>
+                                <h2 id="wild-method" className="flex items-center gap-2 text-lg font-bold text-foreground">
+                                    <BookOpenCheck className="h-5 w-5 text-primary" aria-hidden="true" />
+                                    كيف نتحقق من المعلومات
+                                </h2>
+                                <ul className="mt-3 list-disc space-y-1.5 ps-5 text-sm leading-relaxed text-muted-foreground">
+                                    <li>
+                                        لكل نوع مصدران على الأقل، ولكل معلومة رقم يشير إلى مصدرها في قائمة المراجع أسفل صفحته.
+                                    </li>
+                                    <li>
+                                        التصنيف العالمي مأخوذ من القائمة الحمراء للاتحاد الدولي لصون الطبيعة (IUCN)، أما الوضع في
+                                        سوريا فمن الدراسات الميدانية المنشورة عن البلاد.
+                                    </li>
+                                    <li>
+                                        حين لا تؤكد المصادر وجود نوع ما نكتب «وجوده غير مؤكد» ولا نخمّن، ونُبقي الأنواع المنقرضة
+                                        في الدليل لأنها جزء من تاريخ البلاد الطبيعي.
+                                    </li>
+                                    <li>الصور من ويكيميديا كومنز برخص حرة، مع اسم المصوّر والرخصة تحت كل صورة.</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-semibold text-foreground lg:mt-1">المراجع الرئيسية</h3>
+                                <ul className="mt-2.5 space-y-1.5 text-sm">
+                                    {sources.map((src) => (
+                                        <li key={src.url}>
+                                            <a
+                                                href={src.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-start gap-1 text-foreground underline decoration-dotted underline-offset-4 hover:text-primary"
+                                            >
+                                                <span dir="ltr" className="text-start">
+                                                    {src.title}
+                                                </span>
+                                                <ExternalLink className="mt-1 h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                                                <span className="sr-only">(يفتح في نافذة جديدة)</span>
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
                     </section>
                 </PageBody>
             </div>

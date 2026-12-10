@@ -162,6 +162,7 @@ export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientP
             <PageHeader
                 title="التطبيقات الحكومية"
                 description="دليل التطبيقات والخدمات الحكومية الإلكترونية الرسمية على أندرويد وآيفون والويب."
+                divider
                 actions={
                     <>
                         {canOpenPanel && (
@@ -186,7 +187,7 @@ export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientP
                 }
             />
 
-            <PageBody>
+            <PageBody className="pt-6">
                 {initialData.length > 0 && (
                     <DirectoryUnderlineTabs
                         className="mb-5"
@@ -270,7 +271,7 @@ export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientP
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     onClick={() => trackEvent('govapp_store_click', { slug: app.id, platform: 'android' })}
-                                                    className="p-1.5 rounded-lg border border-border/50 bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 hover:text-success shadow-2xs"
+                                                    className="p-1.5 rounded-lg bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 hover:bg-muted hover:text-success"
                                                     title="تحميل لأندرويد"
                                                     aria-label={`تحميل ${app.name} لأندرويد`}
                                                 >
@@ -283,7 +284,7 @@ export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientP
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     onClick={() => trackEvent('govapp_store_click', { slug: app.id, platform: 'apple' })}
-                                                    className="p-1.5 rounded-lg border border-border/50 bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 hover:text-foreground shadow-2xs"
+                                                    className="p-1.5 rounded-lg bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 hover:bg-muted hover:text-foreground"
                                                     title="تحميل لآيفون"
                                                     aria-label={`تحميل ${app.name} لآيفون`}
                                                 >
@@ -296,7 +297,7 @@ export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientP
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     onClick={() => trackEvent('govapp_store_click', { slug: app.id, platform: 'official' })}
-                                                    className="p-1.5 rounded-lg border border-border/50 bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 hover:text-primary shadow-2xs"
+                                                    className="p-1.5 rounded-lg bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 hover:bg-muted hover:text-primary"
                                                     title="الموقع الرسمي"
                                                     aria-label={`الموقع الرسمي لـ ${app.name}`}
                                                 >

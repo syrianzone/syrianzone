@@ -3,7 +3,7 @@ import { useState, useEffect } from "react"
 import MainLayout from "@/Layouts/MainLayout"
 import { PageBody, PageHeader } from "@/Components/layout"
 import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar"
-import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card"
+import { Card, CardContent } from "@/Components/ui/card"
 import { Badge } from "@/Components/ui/badge"
 import { Button } from "@/Components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/Components/ui/tabs"
@@ -32,95 +32,84 @@ const getRankIcon = (rank: number) => {
   }
 }
 
-const WinnerCard = ({ contributor, metric }: { contributor: Contributor; metric: keyof Contributor }) => {
-  const getMetricLabel = (metric: keyof Contributor) => {
-    switch (metric) {
-      case "daily_contributions":
-        return "اليوم"
-      case "monthly_contributions":
-        return "هذا الشهر"
-      case "yearly_contributions":
-        return "هذا العام"
-      case "total_contributions":
-        return "الإجمالي"
-      default:
-        return "المساهمات"
-    }
+const getMetricLabel = (metric: keyof Contributor) => {
+  switch (metric) {
+    case "daily_contributions":
+      return "اليوم"
+    case "monthly_contributions":
+      return "هذا الشهر"
+    case "yearly_contributions":
+      return "هذا العام"
+    case "total_contributions":
+      return "الإجمالي"
+    default:
+      return "المساهمات"
   }
+}
 
+const WinnerCard = ({ contributor, metric }: { contributor: Contributor; metric: keyof Contributor }) => {
   return (
-    <div className="relative max-w-md w-full mx-auto">
-      <Card className="border-primary/40 bg-card shadow-sm">
-        <CardContent className="p-6 text-center">
+    <Card className="border-primary/50 bg-card shadow-sm h-full">
+      <CardContent className="p-6 text-center flex flex-col justify-between h-full">
+        <div>
           <div className="relative mb-4 inline-block">
-            <Avatar className="w-24 h-24 mx-auto border-[3px] border-primary shadow-sm">
+            <Avatar className="w-20 h-20 mx-auto border-[3px] border-primary shadow-sm">
               <AvatarImage src={contributor.avatar_url || "/placeholder.svg"} alt="" />
               <AvatarFallback aria-hidden="true" className="text-xl font-bold bg-primary/10 text-primary">
                 {contributor.username.slice(0, 2).toUpperCase()}
               </AvatarFallback>
             </Avatar>
             <div className="absolute -top-2 -start-2">
-              <div className="bg-primary text-primary-foreground rounded-full p-2 shadow-sm">
-                <Trophy className="w-5 h-5" aria-hidden="true" />
+              <div className="bg-primary text-primary-foreground rounded-full p-1.5 shadow-sm">
+                <Trophy className="w-4 h-4" aria-hidden="true" />
               </div>
             </div>
           </div>
-          <h3 className="font-display text-2xl font-extrabold text-foreground mb-2">{contributor.username}</h3>
-          <Badge variant="secondary" className="mb-3 px-3 py-1 text-sm">🏆 المتصدر الأول</Badge>
+          <h3 className="font-display text-xl font-extrabold text-foreground mb-2 truncate">{contributor.username}</h3>
+          <Badge variant="secondary" className="mb-3 px-3 py-1 text-xs">🏆 المتصدر الأول</Badge>
 
-          <div className="bg-muted/40 rounded-lg p-4 mb-4 border border-border">
-            <div className="font-display text-3xl font-extrabold text-primary tabular-nums mb-1">{contributor[metric]}</div>
-            <div className="text-sm text-muted-foreground">{getMetricLabel(metric)}</div>
+          <div className="bg-muted/40 rounded-lg p-3 mb-4">
+            <div className="font-display text-3xl font-extrabold text-primary tabular-nums mb-0.5">{contributor[metric]}</div>
+            <div className="text-xs text-muted-foreground">{getMetricLabel(metric)}</div>
           </div>
+        </div>
 
-          <Button asChild className="w-full font-semibold">
-            <a href={`https://github.com/${contributor.username}`} target="_blank" rel="noopener noreferrer">
-              <Github className="w-4 h-4 me-2" aria-hidden="true" />
-              زيارة الملف الشخصي
-              <ExternalLink className="w-3 h-3 ms-2" aria-hidden="true" />
-            </a>
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
+        <Button asChild className="w-full font-semibold">
+          <a href={`https://github.com/${contributor.username}`} target="_blank" rel="noopener noreferrer">
+            <Github className="w-4 h-4 me-2" aria-hidden="true" />
+            زيارة الملف الشخصي
+            <ExternalLink className="w-3 h-3 ms-2" aria-hidden="true" />
+          </a>
+        </Button>
+      </CardContent>
+    </Card>
   )
 }
 
 const TopThreeCard = ({
   contributors,
-  title,
   metric,
-  icon,
 }: {
   contributors: Contributor[]
-  title: string
   metric: keyof Contributor
-  icon: React.ReactNode
 }) => {
   const sortedContributors = contributors.toSorted((a, b) => (b[metric] as number) - (a[metric] as number))
   const winner = sortedContributors[0]
   const runnerUps = sortedContributors.slice(1, 3)
 
+  if (!winner) return null
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-2.5">
-        {icon}
-        <h2 className="font-display text-2xl font-extrabold text-foreground">
-          {title}
-        </h2>
-      </div>
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-3 items-stretch">
+      <WinnerCard contributor={winner} metric={metric} />
 
-      <div className="flex justify-center">
-        <WinnerCard contributor={winner} metric={metric} />
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto">
-        {runnerUps.map((contributor, index) => (
-          <Card
-            key={contributor.username}
-            className="border-border bg-card transition-colors hover:border-primary/40"
-          >
-            <CardContent className="p-6 text-center">
+      {runnerUps.map((contributor, index) => (
+        <Card
+          key={contributor.username}
+          className="border-border bg-card transition-colors hover:border-primary/40 h-full"
+        >
+          <CardContent className="p-6 text-center flex flex-col justify-between h-full">
+            <div>
               <div className="relative mb-4 inline-block">
                 <Avatar className="w-20 h-20 mx-auto border-2 border-border">
                   <AvatarImage src={contributor.avatar_url || "/placeholder.svg"} alt="" />
@@ -130,21 +119,25 @@ const TopThreeCard = ({
                 </Avatar>
                 <div className="absolute -top-2 -start-2">{getRankIcon(index + 2)}</div>
               </div>
-              <h3 className="font-display font-bold text-xl mb-2 text-foreground">{contributor.username}</h3>
-              <Badge variant="secondary" className="mb-4 tabular-nums">
-                {contributor[metric]} مساهمة
+              <h3 className="font-display font-bold text-xl mb-2 text-foreground truncate">{contributor.username}</h3>
+              <Badge variant="secondary" className="mb-3 px-3 py-1 text-xs">
+                المركز {index === 0 ? "الثاني" : "الثالث"}
               </Badge>
-              <Button asChild variant="outline" size="sm" className="w-full">
-                <a href={`https://github.com/${contributor.username}`} target="_blank" rel="noopener noreferrer">
-                  <Github className="w-4 h-4 me-2" aria-hidden="true" />
-                  الملف الشخصي
-                  <ExternalLink className="w-3 h-3 ms-2" aria-hidden="true" />
-                </a>
-              </Button>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+              <div className="bg-muted/40 rounded-lg p-3 mb-4">
+                <div className="font-display text-2xl font-extrabold text-foreground tabular-nums mb-0.5">{contributor[metric]}</div>
+                <div className="text-xs text-muted-foreground">مساهمة · {getMetricLabel(metric)}</div>
+              </div>
+            </div>
+            <Button asChild variant="outline" className="w-full">
+              <a href={`https://github.com/${contributor.username}`} target="_blank" rel="noopener noreferrer">
+                <Github className="w-4 h-4 me-2" aria-hidden="true" />
+                الملف الشخصي
+                <ExternalLink className="w-3 h-3 ms-2" aria-hidden="true" />
+              </a>
+            </Button>
+          </CardContent>
+        </Card>
+      ))}
     </div>
   )
 }
@@ -152,9 +145,11 @@ const TopThreeCard = ({
 const ContributorsList = ({
   contributors,
   metric,
+  headingId,
 }: {
   contributors: Contributor[]
   metric: keyof Contributor
+  headingId: string
 }) => {
   const sortedContributors = contributors.toSorted((a, b) => (b[metric] as number) - (a[metric] as number)).slice(3)
 
@@ -163,48 +158,55 @@ const ContributorsList = ({
   }
 
   return (
-    <Card className="border-border bg-card">
-      <CardHeader>
-        <CardTitle className="text-xl text-foreground">باقي المساهمين</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="divide-y divide-border">
-          {sortedContributors.map((contributor, index) => (
-            <div
-              key={contributor.username}
-              className="flex items-center justify-between py-3 px-2 rounded-lg hover:bg-muted/40 transition-colors"
-            >
-              <div className="flex items-center gap-4 min-w-0">
-                <span className="text-base font-bold text-muted-foreground w-10 tabular-nums">#{index + 4}</span>
-                <Avatar className="w-11 h-11 shrink-0">
-                  <AvatarImage src={contributor.avatar_url || "/placeholder.svg"} alt="" />
-                  <AvatarFallback aria-hidden="true" className="text-sm">{contributor.username.slice(0, 2).toUpperCase()}</AvatarFallback>
-                </Avatar>
-                <div className="min-w-0">
-                  <p className="font-semibold text-foreground truncate">{contributor.username}</p>
-                  <Badge variant="outline" className="mt-1 tabular-nums">
-                    {contributor[metric]} مساهمة
-                  </Badge>
-                </div>
+    <section aria-labelledby={headingId} className="space-y-4 border-t border-border pt-6">
+      <h2 id={headingId} className="text-xl font-bold text-foreground">باقي المساهمين</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {sortedContributors.map((contributor, index) => (
+          <div
+            key={contributor.username}
+            className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card px-3.5 py-3 transition-colors hover:border-primary/40"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="text-sm font-bold text-muted-foreground w-9 shrink-0 tabular-nums">#{index + 4}</span>
+              <Avatar className="w-10 h-10 shrink-0">
+                <AvatarImage src={contributor.avatar_url || "/placeholder.svg"} alt="" />
+                <AvatarFallback aria-hidden="true" className="text-xs">{contributor.username.slice(0, 2).toUpperCase()}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0">
+                <p className="font-semibold text-sm text-foreground truncate">{contributor.username}</p>
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  {contributor[metric]} مساهمة
+                </p>
               </div>
-              <Button asChild
-                variant="ghost"
-                size="sm"
-                aria-label={`الملف الشخصي لـ ${contributor.username} على GitHub`}
-              >
-                <a href={`https://github.com/${contributor.username}`} target="_blank" rel="noopener noreferrer">
-                  <Github className="w-4 h-4" aria-hidden="true" />
-                </a>
-              </Button>
             </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+            <Button
+              asChild
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 shrink-0"
+              aria-label={`الملف الشخصي لـ ${contributor.username} على GitHub`}
+            >
+              <a href={`https://github.com/${contributor.username}`} target="_blank" rel="noopener noreferrer">
+                <Github className="w-4 h-4" aria-hidden="true" />
+              </a>
+            </Button>
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }
 
 const PAGE_HEADING = "أفضل المساهمين في GitHub"
+
+type PeriodTab = "daily" | "monthly" | "yearly" | "total"
+
+const PERIOD_META: Record<PeriodTab, { title: string; icon: React.ReactNode }> = {
+  daily: { title: "أفضل المساهمين اليوم", icon: <Clock className="w-6 h-6 text-info" aria-hidden="true" /> },
+  monthly: { title: "أفضل المساهمين هذا الشهر", icon: <CalendarDays className="w-6 h-6 text-success" aria-hidden="true" /> },
+  yearly: { title: "أفضل المساهمين هذا العام", icon: <Calendar className="w-6 h-6 text-primary" aria-hidden="true" /> },
+  total: { title: "أفضل المساهمين على الإطلاق", icon: <Users className="w-6 h-6 text-warning" aria-hidden="true" /> },
+}
 
 export default function SyrianContributorsPage({ contributors: initial = [] }: { contributors?: Contributor[] }) {
   // The list arrives with the page, so it is part of the server-rendered HTML.
@@ -214,6 +216,7 @@ export default function SyrianContributorsPage({ contributors: initial = [] }: {
   const [loading, setLoading] = useState(initial.length === 0)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [isEagleLogo, setIsEagleLogo] = useState(false)
+  const [activeTab, setActiveTab] = useState<PeriodTab>("total")
 
   useEffect(() => {
     const fetchContributors = async () => {
@@ -324,64 +327,57 @@ export default function SyrianContributorsPage({ contributors: initial = [] }: {
         />
 
         <PageBody className="pt-6">
-          <Tabs defaultValue="total" dir="rtl" className="w-full">
-            <TabsList className="grid w-full grid-cols-4 mb-8 max-w-2xl mx-auto">
-              <TabsTrigger value="daily" className="flex items-center justify-center gap-1.5">
-                <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">يومي</span>
-              </TabsTrigger>
-              <TabsTrigger value="monthly" className="flex items-center justify-center gap-1.5">
-                <CalendarDays className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">شهري</span>
-              </TabsTrigger>
-              <TabsTrigger value="yearly" className="flex items-center justify-center gap-1.5">
-                <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">سنوي</span>
-              </TabsTrigger>
-              <TabsTrigger value="total" className="flex items-center justify-center gap-1.5">
-                <Users className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">إجمالي</span>
-              </TabsTrigger>
-            </TabsList>
+          <Tabs
+            value={activeTab}
+            onValueChange={(v) => setActiveTab(v as PeriodTab)}
+            dir="rtl"
+            className="w-full"
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
+              <div className="flex items-center gap-2.5">
+                {PERIOD_META[activeTab].icon}
+                <h2 className="font-display text-2xl font-extrabold text-foreground">
+                  {PERIOD_META[activeTab].title}
+                </h2>
+              </div>
+              <TabsList className="grid w-full sm:w-auto grid-cols-4">
+                <TabsTrigger value="daily" className="flex items-center justify-center gap-1.5">
+                  <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">يومي</span>
+                </TabsTrigger>
+                <TabsTrigger value="monthly" className="flex items-center justify-center gap-1.5">
+                  <CalendarDays className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">شهري</span>
+                </TabsTrigger>
+                <TabsTrigger value="yearly" className="flex items-center justify-center gap-1.5">
+                  <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">سنوي</span>
+                </TabsTrigger>
+                <TabsTrigger value="total" className="flex items-center justify-center gap-1.5">
+                  <Users className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">إجمالي</span>
+                </TabsTrigger>
+              </TabsList>
+            </div>
 
             <TabsContent value="daily" className="space-y-8">
-              <TopThreeCard
-                contributors={contributors}
-                title="أفضل المساهمين اليوم"
-                metric="daily_contributions"
-                icon={<Clock className="w-6 h-6 text-info" aria-hidden="true" />}
-              />
-              <ContributorsList contributors={contributors} metric="daily_contributions" />
+              <TopThreeCard contributors={contributors} metric="daily_contributions" />
+              <ContributorsList contributors={contributors} metric="daily_contributions" headingId="rest-contributors-daily" />
             </TabsContent>
 
             <TabsContent value="monthly" className="space-y-8">
-              <TopThreeCard
-                contributors={contributors}
-                title="أفضل المساهمين هذا الشهر"
-                metric="monthly_contributions"
-                icon={<CalendarDays className="w-6 h-6 text-success" aria-hidden="true" />}
-              />
-              <ContributorsList contributors={contributors} metric="monthly_contributions" />
+              <TopThreeCard contributors={contributors} metric="monthly_contributions" />
+              <ContributorsList contributors={contributors} metric="monthly_contributions" headingId="rest-contributors-monthly" />
             </TabsContent>
 
             <TabsContent value="yearly" className="space-y-8">
-              <TopThreeCard
-                contributors={contributors}
-                title="أفضل المساهمين هذا العام"
-                metric="yearly_contributions"
-                icon={<Calendar className="w-6 h-6 text-primary" aria-hidden="true" />}
-              />
-              <ContributorsList contributors={contributors} metric="yearly_contributions" />
+              <TopThreeCard contributors={contributors} metric="yearly_contributions" />
+              <ContributorsList contributors={contributors} metric="yearly_contributions" headingId="rest-contributors-yearly" />
             </TabsContent>
 
             <TabsContent value="total" className="space-y-8">
-              <TopThreeCard
-                contributors={contributors}
-                title="أفضل المساهمين على الإطلاق"
-                metric="total_contributions"
-                icon={<Users className="w-6 h-6 text-warning" aria-hidden="true" />}
-              />
-              <ContributorsList contributors={contributors} metric="total_contributions" />
+              <TopThreeCard contributors={contributors} metric="total_contributions" />
+              <ContributorsList contributors={contributors} metric="total_contributions" headingId="rest-contributors-total" />
             </TabsContent>
           </Tabs>
         </PageBody>

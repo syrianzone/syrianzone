@@ -318,18 +318,18 @@ export default function GovtCvsShow({
                     )}
                 >
                     {/* Main Column */}
-                    <div className="space-y-6">
+                    <div className="space-y-8">
                         {/* 1. Structured CV */}
                         <Card>
                             <CardHeader className="pb-3">
-                                <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
+                                <h2 className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground">
                                     <FileText className="h-5 w-5 text-primary" aria-hidden="true" />
                                     <span>السيرة الذاتية</span>
                                 </h2>
                             </CardHeader>
                             <CardContent className="space-y-6">
                                 {official.bio_summary_ar && (
-                                    <div className="rounded-xl border border-border bg-muted/30 p-4">
+                                    <div className="rounded-xl bg-muted/35 p-4">
                                         <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">
                                             {official.bio_summary_ar}
                                         </p>
@@ -349,11 +349,11 @@ export default function GovtCvsShow({
                                                         />
                                                         <span>{meta.label}</span>
                                                     </h3>
-                                                    <ul className="space-y-3" role="list">
+                                                    <ul className="divide-y divide-border/70" role="list">
                                                         {items.map((item) => (
                                                             <li
                                                                 key={item.id}
-                                                                className="rounded-lg border border-border bg-card p-3.5"
+                                                                className="py-3 first:pt-0 last:pb-0"
                                                             >
                                                                 <div className="flex flex-wrap items-start justify-between gap-2">
                                                                     <div>
@@ -416,11 +416,11 @@ export default function GovtCvsShow({
                                                 <h3 className="border-b border-border pb-2 text-base font-bold text-foreground">
                                                     محطات أخرى
                                                 </h3>
-                                                <ul className="space-y-3" role="list">
+                                                <ul className="divide-y divide-border/70" role="list">
                                                     {uncategorizedEntries.map((item) => (
                                                         <li
                                                             key={item.id}
-                                                            className="rounded-lg border border-border bg-card p-3.5"
+                                                            className="py-3 first:pt-0 last:pb-0"
                                                         >
                                                             <p className="font-semibold text-foreground">
                                                                 {item.title_ar}
@@ -437,7 +437,7 @@ export default function GovtCvsShow({
                                         )}
                                     </div>
                                 ) : (
-                                    <div className="rounded-xl border border-dashed border-border bg-muted/20 p-6 text-center">
+                                    <div className="rounded-xl bg-muted/35 p-5 text-center">
                                         <p className="text-sm font-medium text-foreground">
                                             {official.bio_summary_ar
                                                 ? 'تتوفر نبذة تعريفية عامة، ولم تُنشر بعد بطاقة تفصيلية للمؤهلات العلمية أو الخبرات السابقة في المصادر الرسمية.'
@@ -451,27 +451,29 @@ export default function GovtCvsShow({
                             </CardContent>
                         </Card>
 
-                        {/* 2. Career Timeline */}
-                        <Card>
-                            <CardHeader className="pb-3">
-                                <div className="flex items-center justify-between gap-2">
-                                    <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
-                                        <History className="h-5 w-5 text-primary" aria-hidden="true" />
-                                        <span>
-                                            المسيرة الحكومية منذ{' '}
-                                            <span dir="ltr" className="tabular-nums">8</span> كانون الأول{' '}
-                                            <span dir="ltr" className="tabular-nums">2024</span>
-                                        </span>
-                                    </h2>
-                                    <Badge variant="outline" className="tabular-nums" dir="ltr">
-                                        {official.tenures?.length ?? 0}
-                                    </Badge>
-                                </div>
-                            </CardHeader>
-                            <CardContent>
-                                <CareerTimeline tenures={official.tenures ?? []} />
-                            </CardContent>
-                        </Card>
+                        {/* 2. Career Timeline (promoted directly onto ground so timeline cards sit at 1 level) */}
+                        <section
+                            aria-labelledby="career-timeline-heading"
+                            className="space-y-4 border-t border-border pt-6"
+                        >
+                            <div className="flex items-center justify-between gap-2">
+                                <h2
+                                    id="career-timeline-heading"
+                                    className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
+                                >
+                                    <History className="h-5 w-5 text-primary" aria-hidden="true" />
+                                    <span>
+                                        المسيرة الحكومية منذ{' '}
+                                        <span dir="ltr" className="tabular-nums">8</span> كانون الأول{' '}
+                                        <span dir="ltr" className="tabular-nums">2024</span>
+                                    </span>
+                                </h2>
+                                <Badge variant="outline" className="tabular-nums" dir="ltr">
+                                    {official.tenures?.length ?? 0}
+                                </Badge>
+                            </div>
+                            <CareerTimeline tenures={official.tenures ?? []} />
+                        </section>
                     </div>
 
                     {/* Side Column (only rendered when cross-module links exist) */}
@@ -486,7 +488,7 @@ export default function GovtCvsShow({
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     {resolvedMinistryLinks.length > 0 && (
-                                        <div className="space-y-2 rounded-xl border border-primary/25 bg-primary/5 p-3.5">
+                                        <div className="space-y-2 rounded-xl bg-primary/5 p-3.5">
                                             <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
                                                 <Landmark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                                                 <span>وزارات سوريا والهيئات السيادية</span>
@@ -513,7 +515,7 @@ export default function GovtCvsShow({
                                     )}
 
                                     {resolvedOfficialEntityLink && (
-                                        <div className="rounded-xl border border-border bg-muted/30 p-3.5">
+                                        <div className="rounded-xl bg-muted/35 p-3.5">
                                             <p className="text-xs text-muted-foreground">
                                                 {resolvedOfficialEntityLink.category || 'دليل الحسابات الرسمية'}
                                             </p>
@@ -528,7 +530,7 @@ export default function GovtCvsShow({
                                     )}
 
                                     {resolvedHouseLink && (
-                                        <div className="rounded-xl border border-border bg-muted/30 p-3.5">
+                                        <div className="rounded-xl bg-muted/35 p-3.5">
                                             <p className="text-xs text-muted-foreground">
                                                 مجلس الشعب السوري
                                             </p>

@@ -463,7 +463,7 @@ export default function CompassClient() {
                                     ) : (
                                         <div className="space-y-3">
                                             {dots.map((dot, index) => (
-                                                <div key={dot.id} className="p-2 bg-muted rounded border border-border space-y-2">
+                                                <div key={dot.id} className="p-2.5 bg-muted/40 rounded-lg space-y-2">
                                                     <div className="flex items-center gap-2">
                                                         <div aria-hidden="true" className="w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: dot.color }} />
                                                         <Input
@@ -547,24 +547,26 @@ export default function CompassClient() {
                     </div>
 
                     <div className="lg:col-span-8 order-1 lg:order-2">
-                        <div ref={containerRef} className="bg-card rounded-xl shadow border border-border p-4 flex flex-col items-center justify-center min-h-[400px]">
-                            <canvas
-                                ref={canvasRef}
-                                role="img"
-                                aria-label={`بوصلة سياسية: المحور الأفقي من ${axes.left} إلى ${axes.right}، والعمودي من ${axes.top} إلى ${axes.bottom}، وعليها ${dots.length} ${dots.length === 1 ? 'نقطة' : 'نقاط'}. أدر النقاط من قائمة النقاط.`}
-                                onPointerDown={handlePointerDown}
-                                onPointerMove={handlePointerMove}
-                                onPointerUp={endDrag}
-                                onPointerCancel={endDrag}
-                                onLostPointerCapture={endDrag}
-                                className="max-w-full touch-none cursor-crosshair border-4 border-border rounded-sm shadow-sm"
-                                style={{ touchAction: 'none' }}
-                            />
-                            <div className="mt-4 text-center text-sm text-muted-foreground flex items-center gap-2">
-                                <Info className="w-4 h-4" />
-                                <span>اضغط على البوصلة لإضافة نقاط جديدة، أو اسحب النقاط الموجودة لتغيير مكانها</span>
-                            </div>
-                        </div>
+                        <Card>
+                            <CardContent ref={containerRef} className="p-5 flex flex-col items-center justify-center min-h-[400px]">
+                                <canvas
+                                    ref={canvasRef}
+                                    role="img"
+                                    aria-label={`بوصلة سياسية: المحور الأفقي من ${axes.left} إلى ${axes.right}، والعمودي من ${axes.top} إلى ${axes.bottom}، وعليها ${dots.length} ${dots.length === 1 ? 'نقطة' : 'نقاط'}. أدر النقاط من قائمة النقاط.`}
+                                    onPointerDown={handlePointerDown}
+                                    onPointerMove={handlePointerMove}
+                                    onPointerUp={endDrag}
+                                    onPointerCancel={endDrag}
+                                    onLostPointerCapture={endDrag}
+                                    className="max-w-full touch-none cursor-crosshair border-4 border-border rounded-sm shadow-sm"
+                                    style={{ touchAction: 'none' }}
+                                />
+                                <div className="mt-4 text-center text-sm text-muted-foreground flex items-center gap-2">
+                                    <Info className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                    <span>اضغط على البوصلة لإضافة نقاط جديدة، أو اسحب النقاط الموجودة لتغيير مكانها</span>
+                                </div>
+                            </CardContent>
+                        </Card>
                     </div>
                 </div>
 

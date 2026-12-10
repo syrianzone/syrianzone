@@ -311,7 +311,7 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                                             {app.features.map((feature, index) => (
                                                 <li
                                                     key={index}
-                                                    className="flex items-start gap-2.5 p-3 rounded-xl bg-muted/40 border border-border/50 text-sm text-foreground leading-relaxed"
+                                                    className="flex items-start gap-2.5 p-3 rounded-xl bg-muted/35 text-sm text-foreground leading-relaxed"
                                                 >
                                                     <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
                                                     <span>{feature}</span>
@@ -358,7 +358,7 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                                     <CardContent>
                                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                             {app.images.map((src, idx) => (
-                                                <div key={idx} className="rounded-xl overflow-hidden border border-border bg-muted/30">
+                                                <div key={idx} className="rounded-xl overflow-hidden bg-muted/35">
                                                     <img
                                                         src={src}
                                                         alt={`لقطة شاشة ${idx + 1} من ${app.name}`}
@@ -417,9 +417,9 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                                                     ? `/ministries/${app.publisher.ministry_slug}`
                                                     : '/syofficial'
                                             }
-                                            className="flex items-center gap-3 p-3 rounded-xl bg-muted/40 border border-border/60 hover:border-primary/40 hover:bg-muted/70 transition-colors"
+                                            className="flex items-center gap-3 p-3 rounded-xl bg-muted/35 hover:bg-muted/60 transition-colors"
                                         >
-                                            <div className="w-11 h-11 rounded-lg overflow-hidden bg-background border border-border shrink-0">
+                                            <div className="w-11 h-11 rounded-lg overflow-hidden bg-background shrink-0">
                                                 <img
                                                     src={formatEntityImage(app.publisher.image)}
                                                     alt=""
@@ -520,39 +520,41 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                                     <CardHeader className="pb-3">
                                         <h2 className="text-base font-bold leading-snug tracking-tight">تطبيقات حكومية أخرى</h2>
                                     </CardHeader>
-                                    <CardContent className="space-y-2.5">
-                                        {relatedApps.map((rel) => (
-                                            <Link
-                                                key={rel.id}
-                                                href={`/govapps/${rel.id}`}
-                                                className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-muted/60 border border-transparent hover:border-border/60 transition-colors"
-                                            >
-                                                <div className="w-10 h-10 rounded-xl overflow-hidden bg-muted border border-border/60 shrink-0">
-                                                    <img
-                                                        src={rel.icon || DEFAULT_GOVAPP_ICON}
-                                                        alt=""
-                                                        loading="lazy"
-                                                        decoding="async"
-                                                        className="w-full h-full object-cover"
-                                                        onError={(e) => {
-                                                            (e.target as HTMLImageElement).src = DEFAULT_GOVAPP_ICON;
-                                                        }}
-                                                    />
-                                                </div>
-                                                <div className="min-w-0 flex-1">
-                                                    <div className="font-semibold text-sm text-foreground truncate">
-                                                        {rel.name}
+                                    <CardContent className="space-y-3">
+                                        <div className="divide-y divide-border/60">
+                                            {relatedApps.map((rel) => (
+                                                <Link
+                                                    key={rel.id}
+                                                    href={`/govapps/${rel.id}`}
+                                                    className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 rounded-lg hover:bg-muted/40 transition-colors"
+                                                >
+                                                    <div className="w-10 h-10 rounded-xl overflow-hidden bg-muted shrink-0">
+                                                        <img
+                                                            src={rel.icon || DEFAULT_GOVAPP_ICON}
+                                                            alt=""
+                                                            loading="lazy"
+                                                            decoding="async"
+                                                            className="w-full h-full object-cover"
+                                                            onError={(e) => {
+                                                                (e.target as HTMLImageElement).src = DEFAULT_GOVAPP_ICON;
+                                                            }}
+                                                        />
                                                     </div>
-                                                    {rel.description && (
-                                                        <div className="text-xs text-muted-foreground truncate">
-                                                            {rel.description}
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="font-semibold text-sm text-foreground truncate">
+                                                            {rel.name}
                                                         </div>
-                                                    )}
-                                                </div>
-                                            </Link>
-                                        ))}
+                                                        {rel.description && (
+                                                            <div className="text-xs text-muted-foreground truncate">
+                                                                {rel.description}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </Link>
+                                            ))}
+                                        </div>
 
-                                        <Button asChild variant="outline" size="sm" className="w-full mt-2 gap-1.5 rounded-xl">
+                                        <Button asChild variant="outline" size="sm" className="w-full gap-1.5 rounded-xl">
                                             <Link href="/govapps">
                                                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                                                 <span>تصفّح جميع التطبيقات الحكومية</span>

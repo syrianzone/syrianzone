@@ -111,17 +111,17 @@ export function ConverterCard({
 
                     <TabsList
                         aria-label="اتجاه التحويل"
-                        className="grid h-auto w-full grid-cols-2 gap-1.5 rounded-xl border border-border bg-muted/50 p-1"
+                        className="grid h-auto w-full grid-cols-2 gap-1.5 rounded-xl bg-muted/45 p-1"
                     >
                         <TabsTrigger
                             value="old-to-new"
-                            className="min-h-11 rounded-lg px-2.5 py-2 text-xs font-semibold data-[state=active]:border data-[state=active]:border-border/70 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs sm:min-h-10 sm:text-sm"
+                            className="min-h-11 rounded-lg px-2.5 py-2 text-xs font-semibold data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs sm:min-h-10 sm:text-sm"
                         >
                             قديمة ← جديدة (÷ 100)
                         </TabsTrigger>
                         <TabsTrigger
                             value="new-to-old"
-                            className="min-h-11 rounded-lg px-2.5 py-2 text-xs font-semibold data-[state=active]:border data-[state=active]:border-border/70 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs sm:min-h-10 sm:text-sm"
+                            className="min-h-11 rounded-lg px-2.5 py-2 text-xs font-semibold data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs sm:min-h-10 sm:text-sm"
                         >
                             جديدة ← قديمة (× 100)
                         </TabsTrigger>
@@ -176,7 +176,7 @@ export function ConverterCard({
                         <div
                             role="status"
                             aria-live="polite"
-                            className="rounded-xl border border-primary/25 bg-primary/5 p-4 sm:p-5"
+                            className="rounded-xl bg-muted/35 p-4 sm:p-5"
                         >
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div className="min-w-0 space-y-1">
@@ -215,7 +215,7 @@ export function ConverterCard({
                             </div>
 
                             {hasFractionInNew && (
-                                <Alert className="mt-4 bg-card/80">
+                                <Alert className="mt-4 border-0 bg-background/75">
                                     <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                                     <AlertDescription className="text-xs leading-relaxed">
                                         النتيجة تحتوي على كسور عشرية؛ يحدد المرسوم رقم 293 لعام 2025 القرش وحدةً

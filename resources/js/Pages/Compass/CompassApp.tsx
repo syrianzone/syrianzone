@@ -272,7 +272,7 @@ function IntroPanel({
       </CardHeader>
       <CardContent className="space-y-5">
         {resumeInfo && (
-          <div className="rounded-lg border border-border bg-muted/40 p-4">
+          <div className="rounded-lg bg-muted/50 p-4">
             <p className="text-sm mb-3">
               لديك اختبار محفوظ ({resumeInfo.count} إجابة).
             </p>
@@ -296,7 +296,7 @@ function IntroPanel({
                   aria-pressed={active}
                   onClick={() => setSelected(v.id)}
                   className={`flex items-center justify-between rounded-lg border p-3 text-start transition ${
-                    active ? 'border-primary bg-primary/10' : 'border-border hover:bg-muted/50'
+                    active ? 'border-primary bg-primary/10' : 'border-transparent bg-muted/40 hover:bg-muted/70'
                   }`}
                 >
                   <span className="flex items-center gap-2">
@@ -384,7 +384,7 @@ function QuizPanel({
               <label
                 key={o.v}
                 className={`flex cursor-pointer items-center justify-between rounded-lg border px-4 py-3 text-start transition has-[:focus-visible]:outline-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 ${
-                  active ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:bg-muted/50'
+                  active ? 'border-primary bg-primary text-primary-foreground' : 'border-transparent bg-muted/40 hover:bg-muted/70'
                 }`}
               >
                 <input

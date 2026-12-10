@@ -301,7 +301,7 @@ export default function RecipeRandomizer({
                   </div>
 
                   {includeSuggestions.length > 0 && (
-                    <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-popover p-2">
+                    <div className="flex flex-wrap gap-1 rounded-lg bg-muted/40 p-2">
                       {includeSuggestions.map((opt) => (
                         <button
                           key={opt.id}
@@ -366,7 +366,7 @@ export default function RecipeRandomizer({
                   </div>
 
                   {excludeSuggestions.length > 0 && (
-                    <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-popover p-2">
+                    <div className="flex flex-wrap gap-1 rounded-lg bg-muted/40 p-2">
                       {excludeSuggestions.map((opt) => (
                         <button
                           key={opt.id}
@@ -571,7 +571,7 @@ export default function RecipeRandomizer({
                     </div>
 
                     {previewIngredients.length > 0 && (
-                      <div className="space-y-2 rounded-xl border border-border bg-muted/30 p-4">
+                      <div className="space-y-2 rounded-xl bg-muted/35 p-4">
                         <h3 className="text-xs font-bold text-muted-foreground">
                           أبرز المكوّنات
                         </h3>

@@ -118,7 +118,7 @@ export function MeayarDesignSystemSection({ meayar }: MeayarDesignSystemSectionP
                 <div className="p-5 sm:p-6 bg-muted/20 border-b border-border/60 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                     <div className="flex flex-col sm:flex-row sm:items-start gap-4 min-w-0 flex-1">
                         <div
-                            className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary p-2.5"
+                            className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary p-2.5"
                             aria-hidden="true"
                         >
                             <MeayarEmblemMark className="h-full w-full" />
@@ -169,7 +169,7 @@ export function MeayarDesignSystemSection({ meayar }: MeayarDesignSystemSectionP
                         {meayar.stats.map((stat) => (
                             <div
                                 key={stat.id}
-                                className="flex flex-col-reverse items-center justify-center rounded-lg border border-border bg-card px-3 py-2.5 text-center"
+                                className="flex flex-col-reverse items-center justify-center rounded-xl bg-card/90 px-3 py-2.5 text-center shadow-2xs"
                             >
                                 <dt className="text-[11px] text-muted-foreground mt-0.5">{stat.label_ar}</dt>
                                 <dd
@@ -190,7 +190,7 @@ export function MeayarDesignSystemSection({ meayar }: MeayarDesignSystemSectionP
                             return (
                                 <div
                                     key={platform.id}
-                                    className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-4 hover:border-primary/40 transition-colors"
+                                    className="flex flex-col justify-between gap-4 rounded-xl bg-muted/35 p-4 hover:bg-muted/55 transition-colors"
                                 >
                                     <div className="space-y-2 min-w-0">
                                         <div className="flex items-center gap-2.5">
@@ -218,7 +218,7 @@ export function MeayarDesignSystemSection({ meayar }: MeayarDesignSystemSectionP
                                         href={platform.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center justify-between gap-2 w-full rounded-lg border border-border bg-muted/30 hover:bg-muted/60 hover:border-primary/40 px-3 py-2 text-xs font-medium text-foreground transition-colors"
+                                        className="inline-flex items-center justify-between gap-2 w-full rounded-lg bg-card hover:bg-card/80 px-3 py-2 text-xs font-medium text-foreground shadow-2xs transition-colors"
                                     >
                                         <span className="truncate">{platform.cta_label_ar}</span>
                                         <ExternalLink className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden="true" />
@@ -253,10 +253,10 @@ export function MeayarDesignSystemSection({ meayar }: MeayarDesignSystemSectionP
                                     href={person.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className={`inline-flex flex-wrap items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs text-start transition-colors hover:border-primary/40 ${
+                                    className={`inline-flex flex-wrap items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-start transition-colors ${
                                         person.is_founder
-                                            ? 'border-primary/35 bg-primary/5 text-foreground'
-                                            : 'border-border bg-card text-foreground'
+                                            ? 'bg-primary/10 text-foreground hover:bg-primary/15'
+                                            : 'bg-card text-foreground shadow-2xs hover:bg-card/80'
                                     }`}
                                 >
                                     <span className="font-semibold">{person.name_ar}</span>

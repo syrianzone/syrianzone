@@ -427,7 +427,7 @@ export default function PlaceShow({
                   </p>
 
                   {isThin && (
-                    <p className="rounded-xl border border-border/60 bg-muted/40 p-3.5 text-xs leading-relaxed text-muted-foreground">
+                    <p className="rounded-xl bg-muted/35 p-3.5 text-xs leading-relaxed text-muted-foreground">
                       {isOwner
                         ? 'وصف هذا المكان مختصر حالياً؛ يمكنك إضافة تفاصيل أوفى أو صور إضافية من تبويب «مساهماتي» في خريطة مشوار لجعل الصفحة أغنى للزوار.'
                         : 'المعلومات المتوفرة عن هذا المكان ما تزال مختصرة؛ إضافة وصف أوفى أو صور إضافية تجعل الصفحة أكثر فائدة للزوار.'}
@@ -449,7 +449,7 @@ export default function PlaceShow({
                 <CardContent>
                   <Link
                     href={contributorUrl}
-                    className="group flex items-center gap-3 rounded-xl border border-border/60 bg-muted/30 p-3 transition-colors hover:border-primary/40 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="group flex items-center gap-3 rounded-xl bg-muted/35 p-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <Avatar className="h-10 w-10 shrink-0">
                       <AvatarImage src={place.user.avatar_url ?? undefined} alt={place.user.name} />
@@ -483,7 +483,7 @@ export default function PlaceShow({
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {locator && locatorMeta && (
-                    <div className="relative overflow-hidden rounded-xl border border-border/60 bg-muted/30">
+                    <div className="relative overflow-hidden rounded-xl bg-muted/35">
                       <svg
                         viewBox={locator.viewBox}
                         role="img"
@@ -619,24 +619,20 @@ export default function PlaceShow({
               </Card>
 
               {governorate && (
-                <Card className="border-border/70">
-                  <CardContent className="p-4">
-                    <Button asChild variant="outline" className="w-full justify-between gap-2">
-                      <Link href={`/mishwar/${governorate.id}`}>
-                        <span>المزيد في {governorate.name_ar}</span>
-                        <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      </Link>
-                    </Button>
-                  </CardContent>
-                </Card>
+                <Button asChild variant="outline" className="w-full justify-between gap-2 bg-card">
+                  <Link href={`/mishwar/${governorate.id}`}>
+                    <span>المزيد في {governorate.name_ar}</span>
+                    <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                </Button>
               )}
             </aside>
 
             {/* 8: Nearby Places */}
             {nearby.length > 0 && (
-              <section aria-labelledby="nearby-places-heading" className="order-6 space-y-4 pt-2 lg:order-5 lg:col-span-3">
+              <section aria-labelledby="nearby-places-heading" className="order-6 space-y-4 border-t border-border pt-6 lg:order-5 lg:col-span-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 id="nearby-places-heading" className="flex items-center gap-2 text-lg font-bold text-foreground sm:text-xl">
+                  <h2 id="nearby-places-heading" className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground">
                     <Navigation className="h-5 w-5 text-primary" aria-hidden="true" />
                     <span>أماكن قريبة</span>
                   </h2>

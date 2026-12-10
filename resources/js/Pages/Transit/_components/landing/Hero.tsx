@@ -1,3 +1,4 @@
+import { PageHeader } from '@/Components/layout'
 import type { TransitCity } from '@/Domain/transit/types'
 
 interface HeroProps {
@@ -10,29 +11,30 @@ export default function Hero({ cities: allCities }: HeroProps) {
   const readyCities = cities.filter((c) => c.routeCount > 0).length
   const totalRoutes = cities.reduce((sum, c) => sum + (c.routeCount || 0), 0)
 
-  return (
-    <section className="bg-card border-b border-border py-12 text-center">
-      <div className="mx-auto px-4 max-w-4xl">
-        <h1 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">ترانزيت سوريا</h1>
-        <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-6 leading-relaxed">
-          دليل وخرائط تفاعلية لشبكات وخطوط المواصلات العامة والسرافيس في المدن السورية — يجمعها المجتمع ويحدّثها، ومتاحة للجميع مجاناً.
-        </p>
-        <div className="flex justify-center items-center gap-6 text-sm">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-foreground text-lg sm:text-xl" style={{ fontFamily: 'var(--font-mono)' }}>
-              {readyCities.toLocaleString('ar-SY-u-nu-latn')}
-            </span>
-            <span className="text-muted-foreground text-xs font-medium">مدن جاهزة</span>
-          </div>
-          <span className="h-4 w-px bg-border" aria-hidden="true" />
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-foreground text-lg sm:text-xl" style={{ fontFamily: 'var(--font-mono)' }}>
-              {totalRoutes.toLocaleString('ar-SY-u-nu-latn')}
-            </span>
-            <span className="text-muted-foreground text-xs font-medium">خط سيرفيس</span>
-          </div>
-        </div>
+  const statsStrip = (
+    <div className="flex flex-wrap items-center gap-5 text-sm">
+      <div className="flex items-baseline gap-2">
+        <span className="font-mono text-lg font-bold tabular-nums text-foreground sm:text-xl">
+          {readyCities.toLocaleString('ar-SY-u-nu-latn')}
+        </span>
+        <span className="text-xs font-medium text-muted-foreground">مدن جاهزة</span>
       </div>
-    </section>
+      <span className="h-4 w-px bg-border" aria-hidden="true" />
+      <div className="flex items-baseline gap-2">
+        <span className="font-mono text-lg font-bold tabular-nums text-foreground sm:text-xl">
+          {totalRoutes.toLocaleString('ar-SY-u-nu-latn')}
+        </span>
+        <span className="text-xs font-medium text-muted-foreground">خط سيرفيس</span>
+      </div>
+    </div>
+  )
+
+  return (
+    <PageHeader
+      title="ترانزيت سوريا"
+      description="دليل وخرائط تفاعلية لشبكات وخطوط المواصلات العامة والسرافيس في المدن السورية — يجمعها المجتمع ويحدّثها، ومتاحة للجميع مجاناً."
+      footer={statsStrip}
+      divider
+    />
   )
 }

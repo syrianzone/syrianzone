@@ -283,7 +283,7 @@ export default function MinistriesIndex({
                                                         <Link
                                                             key={`from-${ref.slug}`}
                                                             href={`/ministries/${ref.slug}`}
-                                                            className="inline-flex min-h-8 items-center rounded-md border border-border bg-muted/40 px-2.5 py-1 font-medium text-foreground hover:border-primary/40 hover:text-primary"
+                                                            className="inline-flex min-h-8 items-center rounded-md bg-muted/50 px-2.5 py-1 font-medium text-foreground transition-colors hover:bg-muted hover:text-primary"
                                                         >
                                                             {ref.name_ar}
                                                         </Link>
@@ -298,7 +298,7 @@ export default function MinistriesIndex({
                                                         <Link
                                                             key={`to-${ref.slug}`}
                                                             href={`/ministries/${ref.slug}`}
-                                                            className="inline-flex min-h-8 items-center rounded-md border border-primary/40 bg-background px-2.5 py-1 font-semibold text-primary hover:bg-primary/5"
+                                                            className="inline-flex min-h-8 items-center rounded-md bg-primary/10 px-2.5 py-1 font-semibold text-primary transition-colors hover:bg-primary/15"
                                                         >
                                                             {ref.name_ar}
                                                         </Link>

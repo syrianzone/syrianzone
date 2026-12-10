@@ -3,7 +3,7 @@ import { ArrowRight, ExternalLink, FileText, MapPin, Users } from 'lucide-react'
 import MainLayout from '@/Layouts/MainLayout';
 import { PageBody, PageHeader } from '@/Components/layout';
 import { Badge } from '@/Components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
+import { Card, CardContent } from '@/Components/ui/card';
 import { Facebook, Twitter } from '@/Components/ui/icons';
 import { OMran_SOURCE_URL, type Member2026 } from './members2026';
 
@@ -153,12 +153,12 @@ export default function HouseMemberShow({
                     divider
                 />
 
-                <PageBody className="space-y-6 pt-6">
+                <PageBody className="space-y-8 pt-6">
                     <Card className="border-border bg-card">
                         <CardContent className="space-y-5 p-6 sm:p-8">
-                            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
                                 {facts.map((fact) => (
-                                    <div key={fact.label} className="rounded-lg border border-border/60 bg-muted/20 p-3">
+                                    <div key={fact.label} className="border-b border-border/50 pb-3">
                                         <dt className="text-xs text-muted-foreground">{fact.label}</dt>
                                         <dd className="mt-1 text-sm font-semibold text-foreground">
                                             {fact.href ? (
@@ -176,7 +176,7 @@ export default function HouseMemberShow({
                                 ))}
                             </dl>
 
-                            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4 text-sm">
+                            <div className="flex flex-wrap items-center justify-between gap-4 pt-2 text-sm">
                                 <p className="text-muted-foreground">
                                     المصدر:{' '}
                                     <a
@@ -200,33 +200,35 @@ export default function HouseMemberShow({
                     </Card>
 
                     {sameGovernorateMembers.length > 0 && (
-                        <Card className="border-border bg-card">
-                            <CardHeader>
-                                <CardTitle className="flex items-center gap-2 text-lg font-bold text-foreground">
-                                    <Users className="h-5 w-5 text-primary" aria-hidden="true" />
-                                    <span>أعضاء آخرون عن محافظة {govName} ({sameGovernorateMembers.length})</span>
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                                    {sameGovernorateMembers.map((peer) => (
-                                        <li key={peer.member_number}>
-                                            <Link
-                                                href={`/house/members/${peer.member_number}`}
-                                                className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/10 px-3 py-2.5 text-sm transition hover:border-primary/40 hover:bg-muted/30"
-                                            >
-                                                <span className="font-medium text-foreground">{peer.name_ar}</span>
-                                                {(peer.management_position || peer.district) && (
-                                                    <span className="shrink-0 text-xs text-muted-foreground">
-                                                        {peer.management_position || peer.district}
-                                                    </span>
-                                                )}
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </CardContent>
-                        </Card>
+                        <section
+                            aria-labelledby="same-governorate-heading"
+                            className="space-y-4 border-t border-border pt-6"
+                        >
+                            <h2
+                                id="same-governorate-heading"
+                                className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
+                            >
+                                <Users className="h-5 w-5 text-primary" aria-hidden="true" />
+                                <span>أعضاء آخرون عن محافظة {govName} ({sameGovernorateMembers.length})</span>
+                            </h2>
+                            <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                                {sameGovernorateMembers.map((peer) => (
+                                    <li key={peer.member_number}>
+                                        <Link
+                                            href={`/house/members/${peer.member_number}`}
+                                            className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm transition-colors hover:border-primary/40 hover:text-primary"
+                                        >
+                                            <span className="font-medium text-foreground">{peer.name_ar}</span>
+                                            {(peer.management_position || peer.district) && (
+                                                <span className="shrink-0 text-xs text-muted-foreground">
+                                                    {peer.management_position || peer.district}
+                                                </span>
+                                            )}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
                     )}
                 </PageBody>
             </div>

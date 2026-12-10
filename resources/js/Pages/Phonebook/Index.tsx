@@ -233,6 +233,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                 <PageHeader
                     title="دليل الهاتف والواتساب"
                     description="أرقام التواصل والشكاوى والطوارئ للجهات الرسمية والخدمية السورية."
+                    divider
                     actions={
                         <>
                             {canManage && (
@@ -257,7 +258,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                     }
                 />
 
-                <PageBody>
+                <PageBody className="pt-6">
                     <div className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:items-center">
                         <DirectorySearch
                             className="sm:max-w-xs"
@@ -326,7 +327,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                             <button
                                                 type="button"
                                                 onClick={() => handleCopy(item)}
-                                                className="w-full text-center py-2 bg-muted/50 hover:bg-muted/80 rounded-xl border border-border/60 font-mono text-base font-extrabold text-foreground tracking-wide transition-colors cursor-pointer group flex items-center justify-center gap-2"
+                                                className="w-full text-center py-2 bg-muted/45 hover:bg-muted/75 rounded-xl font-mono text-base font-extrabold text-foreground tracking-wide transition-colors cursor-pointer group flex items-center justify-center gap-2"
                                                 title="انقر لنسخ الرقم"
                                             >
                                                 <bdi dir="ltr">{item.number}</bdi>

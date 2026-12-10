@@ -30,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->trustProxies(at: ['127.0.0.1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16']);
         $middleware->prepend(\App\Http\Middleware\RedirectTrailingSlash::class);
+        $middleware->prepend(\App\Http\Middleware\GateMediaHandoverWrites::class);
         $middleware->append(\App\Http\Middleware\NoindexApiResponses::class);
         $middleware->append(\App\Http\Middleware\NoCookiesOnPublicCache::class);
         $middleware->append(\App\Http\Middleware\PublicHtmlEdgeCache::class);
@@ -140,6 +141,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->dontReport([
+            \App\Exceptions\MediaWriterPaused::class,
             DomainActionException::class,
         ]);
 

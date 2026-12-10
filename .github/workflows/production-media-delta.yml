@@ -1,0 +1,756 @@
+name: reconcile production media delta
+
+on:
+  push:
+    branches:
+      - ops/media-170-dedicated-copy
+      - ops/media-170-dedicated-baseline
+      - ops/media-170-dedicated-final
+      - ops/media-170-dedicated-handover
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  delta:
+    if: github.repository == 'syrianzone/syrianzone' && github.actor == '0xhsn'
+    runs-on: ubuntu-latest
+    steps:
+      - name: reconcile source media with conditional destination writes
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2
+        env:
+          R2_DELTA_TARGET_KEY: >-
+            ${{ github.ref_name == 'ops/media-170-dedicated-baseline' && secrets.R2_SYRIAN_ZONE_MEDIA_READ_ACCESS_KEY_ID
+                || contains(fromJSON('["ops/media-170-dedicated-copy","ops/media-170-dedicated-handover"]'), github.ref_name)
+                && secrets.R2_SYRIAN_ZONE_MEDIA_ACCESS_KEY_ID || '' }}
+          R2_DELTA_TARGET_SECRET: >-
+            ${{ github.ref_name == 'ops/media-170-dedicated-baseline' && secrets.R2_SYRIAN_ZONE_MEDIA_READ_SECRET_ACCESS_KEY
+                || contains(fromJSON('["ops/media-170-dedicated-copy","ops/media-170-dedicated-handover"]'), github.ref_name)
+                && secrets.R2_SYRIAN_ZONE_MEDIA_SECRET_ACCESS_KEY || '' }}
+          R2_SOURCE_ACCESS_KEY_ID: ${{ secrets.R2_SOURCE_ACCESS_KEY_ID }}
+          R2_SOURCE_SECRET_ACCESS_KEY: ${{ secrets.R2_SOURCE_SECRET_ACCESS_KEY }}
+          MEDIA_DELTA_PHASE: ${{ github.ref_name == 'ops/media-170-dedicated-copy' && 'copy' || github.ref_name == 'ops/media-170-dedicated-final' && 'final' || github.ref_name == 'ops/media-170-dedicated-handover' && 'handover' || 'baseline' }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: root
+          key: ${{ secrets.VPS_SSH_KEY }}
+          fingerprint: ${{ secrets.VPS_HOST_FINGERPRINT }}
+          envs: R2_DELTA_TARGET_KEY,R2_DELTA_TARGET_SECRET,R2_SOURCE_ACCESS_KEY_ID,R2_SOURCE_SECRET_ACCESS_KEY,MEDIA_DELTA_PHASE
+          command_timeout: 8m
+          script: |
+            set -euo pipefail
+            umask 077
+            cd /opt/syrianzone
+            exec 7>> .media-writer-deploy.lock
+            flock --exclusive --nonblock 7
+            app=$(cat active-container)
+            case "$app" in
+              syrianzone-app-blue) other=syrianzone-app-green ;;
+              syrianzone-app-green) other=syrianzone-app-blue ;;
+              *) exit 1 ;;
+            esac
+
+            snapshot=/opt/syrianzone/.media-cutover-170-dedicated.snapshot
+            sealed=/opt/syrianzone/.media-cutover-170-dedicated.sealed
+            stamp=/opt/syrianzone/.media-cutover-170-dedicated.write-stamp
+            journal=/opt/syrianzone/.media-cutover-170-dedicated.write-journal
+            copy_journals=/opt/syrianzone/.media-cutover-170-dedicated.copy-journals
+            workers=6
+            previous=/dev/null
+            case "$MEDIA_DELTA_PHASE" in
+              copy)
+                if [ -e "$snapshot" ] || [ -e "$journal" ] || [ -e "$stamp" ]; then
+                  echo 'Private copy is closed after parity or handover. Use the fenced workflow for remaining copies' >&2
+                  exit 1
+                fi
+                ;;
+              baseline)
+                if [ -e "$snapshot" ]; then
+                  echo 'A pre-switch media snapshot already exists' >&2
+                  exit 1
+                fi
+                ;;
+              final)
+                previous=$sealed
+                test -s "$previous"
+                if [ "$(docker inspect -f '{{.State.Running}}' "$other" 2>/dev/null || true)" = true ]; then
+                  echo 'The previous app container is still draining' >&2
+                  exit 1
+                fi
+                ;;
+              handover)
+                previous=$snapshot
+                test -s "$previous"
+                if [ -e "$sealed" ]; then
+                  echo 'The handover inventory is already sealed' >&2
+                  exit 1
+                fi
+                mutations_identity=$(stat -Lc '%d:%i' "/opt/syrianzone/media-writer-gates/$app/r2-mutations")
+                docker exec --user www-data "$app" sh -ec '
+                  test "$MEDIA_WRITER_GATE_DIRECTORY" = /run/media-writer-gate
+                  test -r /run/media-writer-gate/writers.lock
+                  test -w /run/media-writer-gate/r2-mutations
+                  test "$(stat -Lc "%d:%i" /run/media-writer-gate/r2-mutations)" = "$1"
+                ' _ "$mutations_identity"
+                ;;
+              *) exit 1 ;;
+            esac
+            if [ -z "${R2_SOURCE_ACCESS_KEY_ID:-}" ] || [ -z "${R2_SOURCE_SECRET_ACCESS_KEY:-}" ]; then
+              echo 'Both read-only source credentials are required' >&2
+              exit 1
+            fi
+            if [ "$MEDIA_DELTA_PHASE" != final ] &&
+               { [ -z "${R2_DELTA_TARGET_KEY:-}" ] || [ -z "${R2_DELTA_TARGET_SECRET:-}" ]; }; then
+              echo 'Both destination credentials for this phase are required' >&2
+              exit 1
+            fi
+
+            runtime=$(docker inspect -f '{{.Image}}' "$app")
+            [[ $runtime =~ ^sha256:[a-f0-9]{64}$ ]]
+            docker exec -i "$app" php -d display_errors=0 -d log_errors=0 -- "$MEDIA_DELTA_PHASE" <<'PHP'
+            <?php
+            require 'vendor/autoload.php';
+            $app = require 'bootstrap/app.php';
+            $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+            $oldEndpoint = 'https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com';
+            $expected = $argv[1] === 'final' ? 'https://d69c5af248d8b85a46b531ad9a43f830.r2.cloudflarestorage.com' : $oldEndpoint;
+            $disk = config('filesystems.disks.r2');
+            $backup = config('filesystems.disks.r2-backups');
+            if (config('filesystems.media_disk') !== 'r2' || $disk['bucket'] !== 'syrianzone-media' || $disk['endpoint'] !== $expected
+                || $backup['bucket'] !== 'syrianzone-backups' || $backup['endpoint'] !== $oldEndpoint) {
+                fwrite(STDERR, "Media reconciliation found an unexpected active media or backup disk\n");
+                exit(1);
+            }
+            if ($argv[1] === 'handover' && $disk['driver'] !== 'guarded-media-s3') {
+                fwrite(STDERR, "The active source media disk does not track R2 mutation outcomes\n");
+                exit(1);
+            }
+            PHP
+
+            result=$(mktemp /opt/syrianzone/.media-cutover-170-dedicated.XXXXXX)
+            input=
+            staged_journals=
+            trap 'rm -f "$result"; if [ -n "$input" ]; then rm -f "$input"; fi; if [ -n "$staged_journals" ]; then rm -f -- "$staged_journals"/[0-5]; rmdir -- "$staged_journals"; fi' EXIT
+            if [ "$MEDIA_DELTA_PHASE" = copy ] && [ ! -e "$copy_journals" ]; then
+              staged_journals=$(mktemp -d "${copy_journals}.XXXXXX")
+              chown 65532:65532 "$staged_journals"
+              for ((part=0; part<workers; part++)); do
+                install -m 0600 -o 65532 -g 65532 /dev/null "$staged_journals/$part"
+                sync "$staged_journals/$part"
+              done
+              sync "$staged_journals"
+              mv -T -- "$staged_journals" "$copy_journals"
+              staged_journals=
+              sync /opt/syrianzone
+            fi
+            if [ "$MEDIA_DELTA_PHASE" != final ] && [ ! -d "$copy_journals" ]; then
+              echo 'The private-copy journals are required. Reconcile any earlier unjournaled copy before proceeding' >&2
+              exit 1
+            fi
+            if [ "$MEDIA_DELTA_PHASE" = handover ]; then
+              if [ ! -s "$stamp" ]; then
+                if [ -s "$journal" ]; then
+                  echo 'Recover the existing handover stamp before retrying' >&2
+                  exit 1
+                fi
+                if [ ! -e "$journal" ]; then
+                  install -m 0600 -o 65532 -g 65532 /dev/null "$journal"
+                  sync "$journal" /opt/syrianzone
+                fi
+                openssl rand -hex 32 > "$result"
+                sync "$result" /opt/syrianzone
+                mv "$result" "$stamp"
+                sync /opt/syrianzone
+              fi
+              if [ ! -f "$journal" ] || [ "$(stat -c '%u:%a' "$journal")" != 65532:600 ]; then
+                echo 'The handover journal is missing or has unexpected ownership or mode' >&2
+                exit 1
+              fi
+              input=$(mktemp /opt/syrianzone/.media-cutover-170-dedicated.input.XXXXXX)
+              cat "$stamp" "$snapshot" > "$input"
+              previous=$input
+            fi
+            program=$(cat <<'PHP'
+            require 'vendor/autoload.php';
+
+            $phase = $argv[1];
+            $bucket = 'syrianzone-media';
+            $oldEndpoint = 'https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com';
+            $newEndpoint = 'https://d69c5af248d8b85a46b531ad9a43f830.r2.cloudflarestorage.com';
+
+            function mediaClient(string $endpoint, bool $exactBucketPath = false, bool $writes = false): Aws\S3\S3Client
+            {
+                $key = rtrim((string) fgets(STDIN), "\r\n");
+                $secret = rtrim((string) fgets(STDIN), "\r\n");
+                if ($key === '' || $secret === '') {
+                    throw new RuntimeException('Media credentials are missing');
+                }
+
+                $client = new Aws\S3\S3Client([
+                    'version' => 'latest', 'region' => 'auto', 'endpoint' => $endpoint,
+                    'credentials' => ['key' => $key, 'secret' => $secret],
+                    'use_path_style_endpoint' => true, 'request_checksum_calculation' => 'when_required',
+                ] + ($writes ? ['retries' => 0] : []));
+                if ($exactBucketPath) {
+                    $client->getHandlerList()->prependSign(Aws\Middleware::mapRequest(function ($request) {
+                        $uri = $request->getUri();
+                        if ($uri->getPath() === '/syrianzone-media/' && str_contains($uri->getQuery(), 'list-type=2')) {
+                            return $request->withUri($uri->withPath('/syrianzone-media'));
+                        }
+                        return $request;
+                    }), 'signExactMediaBucketPath');
+                }
+
+                return $client;
+            }
+
+            function retryMediaRead(callable $read): mixed
+            {
+                for ($attempt = 0; ; $attempt++) {
+                    try {
+                        return $read();
+                    } catch (Aws\Exception\AwsException $error) {
+                        if ($error->getStatusCode() !== 429 || $attempt >= 4) {
+                            throw $error;
+                        }
+                        usleep((2 ** $attempt) * 1_000_000 + random_int(0, 250_000));
+                    }
+                }
+            }
+
+            function listMedia($client, string $bucket): array
+            {
+                return retryMediaRead(function () use ($client, $bucket) {
+                    $objects = [];
+                    foreach ($client->getPaginator('ListObjectsV2', ['Bucket' => $bucket]) as $page) {
+                        foreach ($page['Contents'] ?? [] as $object) {
+                            $objects[$object['Key']] = [(int) $object['Size'], (string) $object['ETag']];
+                        }
+                    }
+                    return $objects;
+                });
+            }
+
+            function readMedia($client, string $bucket, string $key, array $version, $output = null): array
+            {
+                [$size, $etag] = $version;
+                if ($etag === '') {
+                    throw new RuntimeException('An object was listed without an ETag');
+                }
+                $object = $client->getObject([
+                    'Bucket' => $bucket, 'Key' => $key, 'IfMatch' => $etag,
+                    '@http' => ['stream' => true, 'decode_content' => false],
+                ]);
+                $body = $object['Body'];
+                $sha256 = hash_init('sha256');
+                $md5 = hash_init('md5');
+                $read = 0;
+                try {
+                    while (! $body->eof()) {
+                        $chunk = $body->read(1024 * 1024);
+                        if ($chunk === '' && ! $body->eof()) {
+                            throw new RuntimeException('Unexpected empty read');
+                        }
+                        hash_update($sha256, $chunk);
+                        hash_update($md5, $chunk);
+                        $read += strlen($chunk);
+                        if ($output !== null && fwrite($output, $chunk) !== strlen($chunk)) {
+                            throw new RuntimeException('Could not spool the object');
+                        }
+                    }
+                } finally {
+                    $body->close();
+                }
+                if ($read !== $size) {
+                    throw new RuntimeException('Object size changed while it was read');
+                }
+
+                return [hash_final($sha256), hash_final($md5), $object];
+            }
+
+            function sameMedia($source, $target, string $bucket, string $key, array $old, ?array $new): bool
+            {
+                if ($new === null || $old[0] !== $new[0]) {
+                    return false;
+                }
+                if ($old[1] === $new[1] && $old[1] !== '') {
+                    return true;
+                }
+                if (preg_match('/^"[a-f0-9]{32}"$/i', $old[1]) && preg_match('/^"[a-f0-9]{32}"$/i', $new[1])) {
+                    return false;
+                }
+
+                return hash_equals(
+                    readMedia($source, $bucket, $key, $old)[0],
+                    readMedia($target, $bucket, $key, $new)[0],
+                );
+            }
+
+            const HANDOVER_WRITE_STAMP = 'sz-media-handover';
+            const MEDIA_METADATA = [
+                'ContentType', 'CacheControl', 'ContentDisposition', 'ContentEncoding', 'ContentLanguage', 'Expires', 'Metadata', 'StorageClass',
+            ];
+
+            function mediaMetadata($object): array
+            {
+                $metadata = [];
+                foreach (MEDIA_METADATA as $name) {
+                    if (isset($object[$name]) && ! ($name === 'StorageClass' && $object[$name] === 'STANDARD')) {
+                        $metadata[$name] = $object[$name];
+                    }
+                }
+
+                return $metadata;
+            }
+
+            function comparableMediaMetadata(array $metadata): array
+            {
+                unset($metadata['Metadata'][HANDOVER_WRITE_STAMP]);
+                if (empty($metadata['Metadata'])) {
+                    unset($metadata['Metadata']);
+                } else {
+                    ksort($metadata['Metadata']);
+                }
+                if (($metadata['Expires'] ?? null) instanceof DateTimeInterface) {
+                    $metadata['Expires'] = $metadata['Expires']->getTimestamp();
+                }
+
+                return $metadata;
+            }
+
+            function handoverStamp(string $secret, string $key, int $size, string $etag, array $metadata): string
+            {
+                $signature = json_encode([$key, $size, $etag, comparableMediaMetadata($metadata)], JSON_THROW_ON_ERROR);
+                return hash_hmac('sha256', $signature, $secret);
+            }
+
+            function currentMediaMetadata($target, string $bucket, string $key, array $version): array
+            {
+                return mediaMetadata($target->headObject(['Bucket' => $bucket, 'Key' => $key, 'IfMatch' => $version[1]]));
+            }
+
+            function mediaMetadataBatch($client, string $bucket, array $versions): array
+            {
+                return retryMediaRead(function () use ($client, $bucket, $versions) {
+                    $requests = [];
+                    foreach ($versions as $key => [, $etag]) {
+                        $requests[$key] = $client->headObjectAsync(['Bucket' => $bucket, 'Key' => (string) $key, 'IfMatch' => $etag]);
+                    }
+                    return array_map(
+                        fn ($head) => comparableMediaMetadata(mediaMetadata($head)),
+                        GuzzleHttp\Promise\Utils::unwrap($requests),
+                    );
+                });
+            }
+
+            function countMetadataDifferences($source, $target, string $bucket, array $old, array $new): int
+            {
+                $different = 0;
+                foreach (array_chunk($old, 8, preserve_keys: true) as $batch) {
+                    $targetBatch = [];
+                    foreach ($batch as $key => $version) {
+                        $targetBatch[$key] = $new[$key];
+                    }
+                    $sourceMetadata = mediaMetadataBatch($source, $bucket, $batch);
+                    $targetMetadata = mediaMetadataBatch($target, $bucket, $targetBatch);
+                    foreach ($sourceMetadata as $key => $metadata) {
+                        $different += (int) ($metadata !== $targetMetadata[$key]);
+                    }
+                }
+
+                return $different;
+            }
+
+            function handoverOwnsVersion(string $key, array $version, array $metadata, string $stamp): bool
+            {
+                [$size, $etag] = $version;
+                return hash_equals(handoverStamp($stamp, $key, $size, $etag, $metadata), $metadata['Metadata'][HANDOVER_WRITE_STAMP] ?? '');
+            }
+
+            function journaledCreates($journal): array
+            {
+                $pending = null;
+                $creates = [];
+                while (($line = fgets($journal)) !== false) {
+                    $record = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
+                    if (! str_ends_with($line, "\n") || ! is_array($record) || ! array_is_list($record)
+                        || count($record) !== 2 || ! is_string($record[1]) || $record[1] === '') {
+                        throw new RuntimeException('Invalid media journal record');
+                    }
+                    [$event, $key] = $record;
+                    if ($pending === null && in_array($event, ['create', 'replace'], true)) {
+                        $pending = $key;
+                        if ($event === 'create') {
+                            $creates[$key] = true;
+                        }
+                    } elseif ($event === 'done' && $pending === $key) {
+                        $pending = null;
+                    } else {
+                        throw new RuntimeException('Invalid media journal sequence');
+                    }
+                }
+                if (! feof($journal) || $pending !== null) {
+                    fwrite(STDERR, "A destination write is unresolved. Reconcile it privately before retrying.\n");
+                    throw new RuntimeException('Unresolved media journal entry');
+                }
+
+                return $creates;
+            }
+
+            function recordMediaWrite($journal, string $event, string $key): void
+            {
+                $record = json_encode([$event, $key], JSON_THROW_ON_ERROR).PHP_EOL;
+                if (fseek($journal, 0, SEEK_END) !== 0 || fwrite($journal, $record) !== strlen($record)
+                    || ! fflush($journal) || ! fsync($journal)) {
+                    throw new RuntimeException('Could not persist the media journal');
+                }
+            }
+
+            function copyMedia($source, $target, string $bucket, string $key, array $old, ?array $new, ?string $stamp, $journal): array
+            {
+                $size = $old[0];
+                if ($size > 5 * 1024 ** 3 || ($new !== null && $new[1] === '')) {
+                    throw new RuntimeException('The object requires a separate guarded copy');
+                }
+                $file = tmpfile();
+                if ($file === false) {
+                    throw new RuntimeException('Could not open a spool file');
+                }
+                try {
+                    [$sha256, $md5, $object] = readMedia($source, $bucket, $key, $old, $file);
+                    rewind($file);
+                    $put = [
+                        'Bucket' => $bucket, 'Key' => $key, 'Body' => $file,
+                        'ContentLength' => $size, 'ContentMD5' => base64_encode(hex2bin($md5)),
+                        $new === null ? 'IfNoneMatch' : 'IfMatch' => $new[1] ?? '*',
+                    ];
+                    $metadata = mediaMetadata($object);
+                    if ($new !== null) {
+                        $currentMetadata = currentMediaMetadata($target, $bucket, $key, $new);
+                        if (comparableMediaMetadata($currentMetadata) !== comparableMediaMetadata($metadata)
+                            && ($stamp === null || ! handoverOwnsVersion($key, $new, $currentMetadata, $stamp))) {
+                            fwrite(STDERR, "A replacement would change unverified destination metadata. Reconcile the headers before retrying.\n");
+                            throw new RuntimeException('Cannot verify destination metadata for a replacement');
+                        }
+                    }
+                    if ($stamp !== null) {
+                        $metadata['Metadata'][HANDOVER_WRITE_STAMP] = handoverStamp($stamp, $key, $size, '"'.$md5.'"', $metadata);
+                    }
+                    recordMediaWrite($journal, $new === null ? 'create' : 'replace', $key);
+                    $written = $target->putObject($put + $metadata);
+                    $version = [$size, (string) $written['ETag']];
+                    if ($version[1] !== '"'.$md5.'"'
+                        && ! hash_equals($sha256, readMedia($target, $bucket, $key, $version)[0])) {
+                        throw new RuntimeException('The copied object was not verified');
+                    }
+                    if ($stamp !== null) {
+                        $confirmed = currentMediaMetadata($target, $bucket, $key, $version);
+                        if (! handoverOwnsVersion($key, $version, $confirmed, $stamp)
+                            || comparableMediaMetadata($confirmed) !== comparableMediaMetadata($metadata)) {
+                            fwrite(STDERR, "Destination metadata changed after the conditional write.\n");
+                            throw new RuntimeException('The copied metadata was not verified');
+                        }
+                    }
+                    recordMediaWrite($journal, 'done', $key);
+
+                    return $version;
+                } finally {
+                    fclose($file);
+                }
+            }
+
+            $step = 'initialize clients';
+            try {
+                $source = mediaClient($oldEndpoint);
+                $target = $phase === 'final' ? null : mediaClient($newEndpoint, exactBucketPath: true, writes: $phase !== 'baseline');
+                $stamp = $phase === 'handover' ? trim((string) fgets(STDIN)) : null;
+                if ($stamp !== null && ! preg_match('/^[a-f0-9]{64}$/D', $stamp)) {
+                    throw new RuntimeException('Handover write stamp is invalid');
+                }
+                if ($phase === 'baseline' || $phase === 'handover') {
+                    $step = 'check private-copy journals';
+                    $parts = (int) $argv[3];
+                    if ($parts < 1) {
+                        throw new RuntimeException('The private-copy partition count is invalid');
+                    }
+                    for ($part = 0; $part < $parts; $part++) {
+                        $copyJournal = fopen($argv[2].'/'.$part, 'rb');
+                        if ($copyJournal === false) {
+                            throw new RuntimeException('A private-copy journal is unavailable');
+                        }
+                        journaledCreates($copyJournal);
+                        fclose($copyJournal);
+                    }
+                }
+                if ($phase === 'copy' || $phase === 'handover') {
+                    $step = 'read the write journal';
+                    $journal = fopen($argv[4], 'r+b');
+                    if ($journal === false) {
+                        throw new RuntimeException('The media write journal is unavailable');
+                    }
+                    $createIntents = journaledCreates($journal);
+                }
+                $before = in_array($phase, ['baseline', 'copy'], true) ? null
+                    : json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
+                if ($before !== null && ! is_array($before['source'] ?? null)) {
+                    throw new RuntimeException('The source inventory is invalid');
+                }
+                if ($before !== null && ($before['destination_endpoint'] ?? null) !== $newEndpoint) {
+                    fwrite(STDERR, "The inventory was prepared for a different destination\n");
+                    exit(1);
+                }
+                $step = 'list source';
+                $old = listMedia($source, $bucket);
+                if ($phase === 'final') {
+                    $changed = count(array_filter(
+                        $old, fn ($version, $key) => $version !== ($before['source'][$key] ?? null), ARRAY_FILTER_USE_BOTH,
+                    ));
+                    $removed = count(array_diff_key($before['source'], $old));
+                    fwrite(STDERR, json_encode([
+                        'phase' => 'final', 'source_objects' => count($old),
+                        'changed_since_fence' => $changed, 'removed_since_fence' => $removed,
+                    ], JSON_THROW_ON_ERROR).PHP_EOL);
+                    exit($changed === 0 && $removed === 0 ? 0 : 1);
+                }
+                if ($before !== null && ! is_array($before['destination'] ?? null)) {
+                    throw new RuntimeException('The parity inventory is invalid');
+                }
+                if ($before !== null && array_diff_key($before['destination'], $before['source']) !== []) {
+                    fwrite(STDERR, "The parity snapshot contains unresolved destination-only keys\n");
+                    exit(1);
+                }
+                fwrite(STDERR, json_encode(['phase' => $phase, 'source_inventory' => count($old)], JSON_THROW_ON_ERROR).PHP_EOL);
+                $step = 'list destination';
+                $new = listMedia($target, $bucket);
+                fwrite(STDERR, json_encode(['phase' => $phase, 'destination_inventory' => count($new)], JSON_THROW_ON_ERROR).PHP_EOL);
+                if ($phase === 'copy') {
+                    if ($old === []) {
+                        throw new RuntimeException('The source inventory is empty');
+                    }
+                    $part = (int) ($argv[2] ?? 0);
+                    $parts = (int) ($argv[3] ?? 1);
+                    if ($parts < 1 || $part < 0 || $part >= $parts) {
+                        throw new RuntimeException('The copy partition is invalid');
+                    }
+                    $missing = array_diff_key($old, $new);
+                    if (array_intersect_key($missing, $createIntents) !== []) {
+                        fwrite(STDERR, "A previously attempted private copy is missing. Reconcile it before retrying.\n");
+                        exit(1);
+                    }
+                    $missing = array_filter($missing, fn ($key) => crc32((string) $key) % $parts === $part, ARRAY_FILTER_USE_KEY);
+                    $deadline = hrtime(true) + 340_000_000_000;
+                    $created = 0;
+                    $step = 'copy missing objects';
+                    foreach ($missing as $key => $version) {
+                        if (hrtime(true) >= $deadline) {
+                            break;
+                        }
+                        copyMedia($source, $target, $bucket, (string) $key, $version, null, null, $journal);
+                        $created++;
+                    }
+                    fwrite(STDERR, json_encode(['phase' => 'copy', 'partition' => $part, 'partitions' => $parts, 'source_objects' => count($old),
+                        'created' => $created, 'remaining_from_inventory' => count($missing) - $created], JSON_THROW_ON_ERROR).PHP_EOL);
+                    exit(0);
+                }
+                if ($phase === 'baseline') {
+                    $sourceOnly = count(array_diff_key($old, $new));
+                    $targetOnly = count(array_diff_key($new, $old));
+                    if ($sourceOnly !== 0 || $targetOnly !== 0) {
+                        fwrite(STDERR, "Cannot save parity while unmatched keys remain. Source-only keys: $sourceOnly. Destination-only keys: $targetOnly\n");
+                        exit(1);
+                    }
+                    if ($old === []) {
+                        throw new RuntimeException('Both media inventories are empty');
+                    }
+                    $step = 'compare object contents';
+                    $different = $etagMatches = $checksumMatches = 0;
+                    foreach ($old as $key => $version) {
+                        if (! sameMedia($source, $target, $bucket, (string) $key, $version, $new[$key])) {
+                            $different++;
+                        } elseif ($version[1] === $new[$key][1]) {
+                            $etagMatches++;
+                        } else {
+                            $checksumMatches++;
+                        }
+                    }
+                    if ($different !== 0) {
+                        fwrite(STDERR, "Cannot save parity while content differs: $different\n");
+                        exit(1);
+                    }
+                    $step = 'compare object metadata';
+                    $differentMetadata = countMetadataDifferences($source, $target, $bucket, $old, $new);
+                    if ($differentMetadata !== 0) {
+                        fwrite(STDERR, "Cannot save parity while metadata differs: $differentMetadata\n");
+                        exit(1);
+                    }
+                    if (listMedia($source, $bucket) !== $old || listMedia($target, $bucket) !== $new) {
+                        fwrite(STDERR, "Media changed during the parity comparison. Retry the comparison\n");
+                        exit(1);
+                    }
+                    fwrite(STDERR, json_encode([
+                        'phase' => 'baseline', 'source_objects' => count($old), 'destination_objects' => count($new),
+                        'source_bytes' => array_sum(array_column($old, 0)), 'destination_bytes' => array_sum(array_column($new, 0)),
+                        'etag_matches' => $etagMatches, 'streaming_sha256_matches' => $checksumMatches,
+                        'metadata_matches' => count($old), 'source_only' => 0, 'destination_only' => 0,
+                    ], JSON_THROW_ON_ERROR).PHP_EOL);
+                    echo json_encode(['destination_endpoint' => $newEndpoint, 'source' => $old, 'destination' => $new], JSON_THROW_ON_ERROR);
+                    exit(0);
+                }
+                if ($old === [] || $new === []) {
+                    throw new RuntimeException('The managed copy did not populate both media buckets');
+                }
+                $removedFromSource = $before === null ? 0 : count(array_diff_key($before['source'], $old));
+                $unsnapshottedTargetOnly = $before === null
+                    ? 0
+                    : count(array_diff_key($new, $old, $before['destination']));
+                if ($phase === 'handover' && ($removedFromSource > 0 || $unsnapshottedTargetOnly > 0)) {
+                    fwrite(STDERR, "Inventory removals require reconciliation. Source removals: $removedFromSource. New target-only keys: $unsnapshottedTargetOnly\n");
+                    exit(1);
+                }
+                $missingPriorCreates = count(array_diff_key(array_intersect_key($createIntents, $old), $new));
+                if ($missingPriorCreates !== 0) {
+                    fwrite(STDERR, "Previously attempted creates are now missing from the destination: $missingPriorCreates. Reconcile privately before retrying.\n");
+                    exit(1);
+                }
+                $step = 'compare metadata for unchanged inventory entries';
+                $unchanged = array_filter($old, fn ($version, $key) => $version === ($before['source'][$key] ?? null)
+                    && isset($new[$key]) && $new[$key] === ($before['destination'][$key] ?? null), ARRAY_FILTER_USE_BOTH);
+                $differentMetadata = countMetadataDifferences($source, $target, $bucket, $unchanged, $new);
+                if ($differentMetadata !== 0) {
+                    fwrite(STDERR, "Metadata differs on unchanged inventory entries: $differentMetadata. Reconcile privately before retrying.\n");
+                    exit(1);
+                }
+                $step = 'reconcile fenced objects';
+                $examined = $copied = $protected = $raced = 0;
+                foreach ($old as $key => $version) {
+                    $key = (string) $key;
+                    $current = $new[$key] ?? null;
+                    $destinationChanged = $before !== null && $current !== ($before['destination'][$key] ?? null);
+                    if (isset($unchanged[$key])) {
+                        continue;
+                    }
+                    $examined++;
+                    $currentMetadata = $current === null ? null : currentMediaMetadata($target, $bucket, $key, $current);
+                    if ($destinationChanged) {
+                        $owned = $current !== null
+                            && handoverOwnsVersion($key, $current, $currentMetadata, $stamp);
+                        if (! $owned) {
+                            if ($current !== $version || comparableMediaMetadata($currentMetadata)
+                                !== comparableMediaMetadata(currentMediaMetadata($source, $bucket, $key, $version))) {
+                                $protected++;
+                            }
+                            continue;
+                        }
+                    }
+                    if (sameMedia($source, $target, $bucket, $key, $version, $current)
+                        && comparableMediaMetadata($currentMetadata)
+                            === comparableMediaMetadata(currentMediaMetadata($source, $bucket, $key, $version))) {
+                        continue;
+                    }
+                    try {
+                        $new[$key] = copyMedia($source, $target, $bucket, $key, $version, $current, $stamp, $journal);
+                        $copied++;
+                    } catch (Aws\Exception\AwsException $error) {
+                        if (! in_array($error->getStatusCode(), [404, 409, 412], true)) {
+                            throw $error;
+                        }
+                        $raced++;
+                        break;
+                    }
+                }
+
+                fwrite(STDERR, json_encode([
+                    'phase' => $phase, 'source_objects' => count($old), 'examined' => $examined,
+                    'copied' => $copied, 'destination_changes_preserved' => $protected,
+                    'source_removals_since_snapshot' => $removedFromSource,
+                    'concurrent_changes_to_recheck' => $raced,
+                ], JSON_THROW_ON_ERROR).PHP_EOL);
+                if ($raced !== 0) {
+                    exit(1);
+                }
+                if ($phase === 'handover') {
+                    echo json_encode(['destination_endpoint' => $newEndpoint, 'source' => $old], JSON_THROW_ON_ERROR);
+                }
+            } catch (Throwable $error) {
+                $detail = $error instanceof Aws\Exception\AwsException
+                    ? sprintf('S3 %s, HTTP %d, code %s', $error->getCommand()->getName(), $error->getStatusCode() ?? 0,
+                        preg_replace('/[^A-Za-z0-9_]/', '', $error->getAwsErrorCode() ?? 'none'))
+                    : get_debug_type($error);
+                fwrite(STDERR, "Media reconciliation failed during $step ($detail). Source objects were preserved.\n");
+                exit(1);
+            }
+            PHP
+            )
+
+            # Use the local immutable image. Mount only the journals needed by each phase.
+            delta_name=syrianzone-media-delta-170-dedicated
+            run_delta=(docker run --rm --init -i --pull never --network bridge --user 65532:65532
+                --cap-drop ALL --security-opt no-new-privileges --entrypoint timeout)
+            copy_journals_mount=(--mount "type=bind,source=$copy_journals,target=/run/media-copy-journals,readonly")
+            delta_input() {
+              printf '%s\n' "$R2_SOURCE_ACCESS_KEY_ID" "$R2_SOURCE_SECRET_ACCESS_KEY"
+              if [ "$MEDIA_DELTA_PHASE" != final ]; then
+                printf '%s\n' "$R2_DELTA_TARGET_KEY" "$R2_DELTA_TARGET_SECRET"
+              fi
+              cat "$previous"
+            }
+            if [ "$MEDIA_DELTA_PHASE" = copy ]; then
+              pids=()
+              for ((part=0; part<workers; part++)); do
+                delta_input | "${run_delta[@]}" --name "$delta_name-copy-$part" \
+                  --mount "type=bind,source=$copy_journals/$part,target=/run/media-copy-journal" "$runtime" \
+                  -k 2 420 php -d display_errors=0 -d log_errors=0 -r "$program" -- copy "$part" "$workers" /run/media-copy-journal &
+                pids+=("$!")
+              done
+              failed=0
+              for worker in "${pids[@]}"; do
+                wait "$worker" || failed=1
+              done
+              test "$failed" -eq 0
+            elif [ "$MEDIA_DELTA_PHASE" = handover ]; then
+              docker run --rm --pull never --network none --user 65532:65532 --entrypoint sh "$runtime" -ec '
+                command -v timeout >/dev/null
+                test -r vendor/autoload.php
+              '
+              probe=$(cat <<'PHP'
+              require 'vendor/autoload.php';
+              $app = require 'bootstrap/app.php';
+              $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+              $response = Illuminate\Support\Facades\Http::acceptJson()->timeout(3)->withoutRedirecting()
+                  ->post('http://127.0.0.1:8080/api/v1/account/avatar');
+              if ($response->status() !== 503 || $response->header('Retry-After') !== '5') {
+                  fwrite(STDERR, "The source HTTP writer gate did not respond\n");
+                  exit(1);
+              }
+            PHP
+              )
+              delta_input | /opt/syrianzone/media-writer-handover.sh "/opt/syrianzone/media-writer-gates/$app" \
+                "/opt/syrianzone/media-writer-gates/$other" 15 195 bash -ec '
+                  docker exec "$1" php -d display_errors=0 -d log_errors=0 -r "$2"
+                  shift 2
+                  exec "$@"
+                ' _ "$app" "$probe" "${run_delta[@]}" --name "$delta_name" "${copy_journals_mount[@]}" \
+                --mount "type=bind,source=$journal,target=/run/media-handover-journal" "$runtime" \
+                -k 2 180 php -d display_errors=0 -d log_errors=0 -r "$program" -- handover /run/media-copy-journals "$workers" /run/media-handover-journal > "$result"
+            elif [ "$MEDIA_DELTA_PHASE" = baseline ]; then
+              delta_input | "${run_delta[@]}" --name "$delta_name" "${copy_journals_mount[@]}" "$runtime" \
+                -k 2 420 php -d display_errors=0 -d log_errors=0 -r "$program" -- baseline /run/media-copy-journals "$workers" > "$result"
+            else
+              delta_input | "${run_delta[@]}" --name "$delta_name" "$runtime" \
+                -k 2 420 php -d display_errors=0 -d log_errors=0 -r "$program" -- "$MEDIA_DELTA_PHASE" > "$result"
+            fi
+            if [ "$MEDIA_DELTA_PHASE" = baseline ]; then
+              test -s "$result"
+              mv "$result" "$snapshot"
+            elif [ "$MEDIA_DELTA_PHASE" = handover ]; then
+              test -s "$result"
+              source_gate="/opt/syrianzone/media-writer-gates/$app"
+              sync "$source_gate/closed" "$source_gate"
+              sync "$result"
+              mv "$result" "$sealed"
+              sync /opt/syrianzone
+            fi

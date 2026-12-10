@@ -67,6 +67,7 @@ final class MediaWriterGate
             'accounts:purge-deleted',
             'db:seed',
             'geojson:upload-to-r2',
+            'ghars:mirror-images',
             'media:upload-static',
             'places:reprocess-photos',
             'places:sanitize-originals',

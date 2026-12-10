@@ -61,6 +61,12 @@ test('Artisan emits the full name for an abbreviated media command', function ()
     expect($status)->toBe(1)->and($command)->toBe('accounts:purge-deleted');
 });
 
+test('MediaWriterGate guards R2-writing mirror commands including ghars:mirror-images', function () {
+    expect(App\Support\MediaWriterGate::guardsCommand('ghars:mirror-images'))->toBeTrue()
+        ->and(App\Support\MediaWriterGate::guardsCommand('wildlife:mirror-images'))->toBeTrue()
+        ->and(App\Support\MediaWriterGate::guardsCommand('media:upload-static'))->toBeTrue();
+});
+
 test('the guarded R2 disk persists an ambiguous mutation without retrying', function (string $retryMode) {
     $gate = sys_get_temp_dir().'/media-mutations-'.bin2hex(random_bytes(8));
     $journal = $gate.'/r2-mutations';

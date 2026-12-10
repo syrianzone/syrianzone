@@ -79,7 +79,6 @@ export default function RecipeShow({
   const checkedCount = Object.values(checkedItems).filter(Boolean).length;
 
   const breadcrumbs = [
-    { label: 'الرئيسية', href: '/' },
     { label: 'وصفاتنا', href: '/recipes' },
     ...(showCity && recipe.city
       ? [{ label: recipe.city.name, href: `/recipes/cities/${recipe.city.slug}` }]
@@ -396,20 +395,20 @@ export default function RecipeShow({
                       {group.name && (
                         <h3 className="text-sm font-bold text-foreground">{group.name}</h3>
                       )}
-                      <ul className="space-y-2">
+                      <ul className="divide-y divide-border/60">
                         {group.items.map((item, itemIdx) => {
                           const key = `${groupIdx}-${item.id ?? itemIdx}`;
                           const isChecked = Boolean(checkedItems[key]);
                           const labelText = formatIngredientLine(item);
 
                           return (
-                            <li key={key}>
+                            <li key={key} className="py-1 first:pt-0 last:pb-0">
                               <label
                                 className={cn(
-                                  'flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2 text-sm transition-colors',
+                                  'flex cursor-pointer items-start gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors',
                                   isChecked
-                                    ? 'border-border/60 bg-muted/40 text-muted-foreground'
-                                    : 'border-border bg-card text-foreground hover:border-primary/40',
+                                    ? 'bg-muted/40 text-muted-foreground'
+                                    : 'text-foreground hover:bg-muted/35',
                                 )}
                               >
                                 <input
@@ -447,11 +446,11 @@ export default function RecipeShow({
                       {group.name && (
                         <h3 className="text-sm font-bold text-foreground">{group.name}</h3>
                       )}
-                      <ol className="space-y-3">
+                      <ol className="divide-y divide-border/60">
                         {group.items.map((step, stepIdx) => (
                           <li
                             key={stepIdx}
-                            className="flex items-start gap-3 rounded-lg border border-border/70 bg-card p-3.5"
+                            className="flex items-start gap-3 py-3.5 first:pt-0 last:pb-0"
                           >
                             <span
                               aria-hidden="true"

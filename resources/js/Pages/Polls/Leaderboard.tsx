@@ -12,6 +12,7 @@ import { Button } from "@/Components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/Components/ui/tabs";
 import { TimeseriesChart } from "@/Pages/Polls/_components/TimeseriesChart";
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
 
 type StatusFilter = "active" | "former" | "all";
 
@@ -114,7 +115,7 @@ function buildSuccessorIndex(groups: LeaderboardGroup[], data: LeaderboardData):
 function FormerBadge({ row, successorName }: { row: LeaderboardEntry; successorName?: string }) {
     if (row.status !== "archived") return null;
     return (
-        <div className="mt-1 flex flex-wrap items-center gap-1 text-[11px] text-gray-500">
+        <div className="mt-1 flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
             <Badge variant="secondary" className="text-[10px] px-1.5 py-0">سابق</Badge>
             {row.termEndedAt && <span>حتى {row.termEndedAt}</span>}
             {row.archiveReason && <span>· {row.archiveReason}</span>}
@@ -142,12 +143,12 @@ function LeaderboardTable({
                         <table className="w-full text-sm">
                             <caption className="sr-only">{title}</caption>
                             <thead>
-                                <tr className="border-b">
-                                    <th scope="col" className="p-3 text-right w-12">#</th>
-                                    <th scope="col" className="p-3 text-right">المسؤول</th>
-                                    <th scope="col" className="p-3 text-right w-20">النقاط</th>
-                                    <th scope="col" className="p-3 text-right w-16">الأصوات</th>
-                                    <th scope="col" className="p-3 text-right w-20">المعدّل</th>
+                                <tr className="border-b border-border">
+                                    <th scope="col" className="p-3 text-start w-12">#</th>
+                                    <th scope="col" className="p-3 text-start">المسؤول</th>
+                                    <th scope="col" className="p-3 text-start w-20">النقاط</th>
+                                    <th scope="col" className="p-3 text-start w-16">الأصوات</th>
+                                    <th scope="col" className="p-3 text-start w-20">المعدّل</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -156,15 +157,15 @@ function LeaderboardTable({
                                     return (
                                         <tr
                                             key={r.candidateId}
-                                            className={`border-b last:border-0 ${isFormer ? "opacity-70" : ""}`}
+                                            className={`border-b border-border last:border-0 ${isFormer ? "opacity-70" : ""}`}
                                         >
-                                            <td className="p-3">#{r.rank}</td>
+                                            <td className="p-3 tabular-nums">#{r.rank}</td>
                                             <td className="p-3">
                                                 <div className="flex items-center gap-2">
                                                     <Avatar src={r.imageUrl || ""} alt={r.name} size={28} />
                                                     <div>
                                                         <div className="text-sm">{r.name}</div>
-                                                        {r.title && <div className="text-xs text-gray-500">{r.title}</div>}
+                                                        {r.title && <div className="text-xs text-muted-foreground">{r.title}</div>}
                                                         <FormerBadge
                                                             row={r}
                                                             successorName={r.successorId ? successorIndex[r.successorId] : undefined}
@@ -172,9 +173,9 @@ function LeaderboardTable({
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="p-3">{formatNumberKM(r.score)}</td>
-                                            <td className="p-3">{formatNumberKM(r.votes)}</td>
-                                            <td className="p-3">{r.avg.toFixed(2)}</td>
+                                            <td className="p-3 tabular-nums">{formatNumberKM(r.score)}</td>
+                                            <td className="p-3 tabular-nums">{formatNumberKM(r.votes)}</td>
+                                            <td className="p-3 tabular-nums">{r.avg.toFixed(2)}</td>
                                         </tr>
                                     );
                                 })}
@@ -191,35 +192,37 @@ function Top3Podium({ rows, title }: { rows: LeaderboardEntry[]; title: string }
     if (rows.length < 3) return null;
     const [first, second, third] = rows;
     return (
-        <div className="max-w-screen-md mx-auto mb-8">
-            <h2 className="font-semibold mb-4 text-center text-muted-foreground">{title}</h2>
-            <div className="grid grid-cols-3 items-end justify-items-center gap-4">
-                <div className="flex flex-col items-center">
-                    <div className="relative">
-                        <Avatar src={second.imageUrl || ""} alt={second.name} size={48} />
-                        <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-green-900 text-white text-[10px] border border-white flex items-center justify-center">2</span>
+        <Card className="mb-8">
+            <CardContent className="p-6">
+                <h2 className="font-semibold mb-5 text-center text-muted-foreground">{title}</h2>
+                <div className="grid grid-cols-3 items-end justify-items-center gap-4 max-w-2xl mx-auto">
+                    <div className="flex flex-col items-center">
+                        <div className="relative">
+                            <Avatar src={second.imageUrl || ""} alt={second.name} size={48} />
+                            <span className="absolute -top-1 -start-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold border border-background flex items-center justify-center">2</span>
+                        </div>
+                        <div className="text-sm mt-1 text-center leading-tight mb-2">{second.name}</div>
+                        {second.title && <div className="text-xs text-muted-foreground text-center">{second.title}</div>}
                     </div>
-                    <div className="text-sm mt-1 text-center leading-tight mb-2">{second.name}</div>
-                    {second.title && <div className="text-xs text-gray-500 text-center">{second.title}</div>}
-                </div>
-                <div className="flex flex-col items-center">
-                    <div className="relative">
-                        <Avatar src={first.imageUrl || ""} alt={first.name} size={64} />
-                        <span className="absolute -top-1 -right-1 h-6 w-6 rounded-full bg-green-900 text-white text-[10px] border border-white flex items-center justify-center">1</span>
+                    <div className="flex flex-col items-center">
+                        <div className="relative">
+                            <Avatar src={first.imageUrl || ""} alt={first.name} size={64} />
+                            <span className="absolute -top-1 -start-1 h-6 w-6 rounded-full bg-primary text-primary-foreground text-[10px] font-bold border border-background flex items-center justify-center">1</span>
+                        </div>
+                        <div className="font-medium mt-1 text-center leading-tight mb-2">{first.name}</div>
+                        {first.title && <div className="text-xs text-muted-foreground text-center">{first.title}</div>}
                     </div>
-                    <div className="font-medium mt-1 text-center leading-tight mb-2">{first.name}</div>
-                    {first.title && <div className="text-xs text-gray-500 text-center">{first.title}</div>}
-                </div>
-                <div className="flex flex-col items-center">
-                    <div className="relative">
-                        <Avatar src={third.imageUrl || ""} alt={third.name} size={48} />
-                        <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-green-900 text-white text-[10px] border border-white flex items-center justify-center">3</span>
+                    <div className="flex flex-col items-center">
+                        <div className="relative">
+                            <Avatar src={third.imageUrl || ""} alt={third.name} size={48} />
+                            <span className="absolute -top-1 -start-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold border border-background flex items-center justify-center">3</span>
+                        </div>
+                        <div className="text-sm mt-1 text-center leading-tight mb-2">{third.name}</div>
+                        {third.title && <div className="text-xs text-muted-foreground text-center">{third.title}</div>}
                     </div>
-                    <div className="text-sm mt-1 text-center leading-tight mb-2">{third.name}</div>
-                    {third.title && <div className="text-xs text-gray-500 text-center">{third.title}</div>}
                 </div>
-            </div>
-        </div>
+            </CardContent>
+        </Card>
     );
 }
 
@@ -230,7 +233,7 @@ function StatusToggle({ value, onChange }: { value: StatusFilter; onChange: (v: 
         { value: "all", label: "الكل" },
     ];
     return (
-        <div role="group" aria-label="المسؤولون المعروضون" className="inline-flex rounded-md border bg-background p-0.5 text-sm">
+        <div role="group" aria-label="المسؤولون المعروضون" className="inline-flex rounded-md border border-border bg-background p-0.5 text-sm">
             {options.map((o) => (
                 <button
                     key={o.value}
@@ -238,7 +241,7 @@ function StatusToggle({ value, onChange }: { value: StatusFilter; onChange: (v: 
                     aria-pressed={value === o.value}
                     onClick={() => onChange(o.value)}
                     className={`px-3 py-1 rounded-sm transition-colors ${
-                        value === o.value ? "bg-primary text-primary-foreground" : "text-gray-600 hover:bg-muted"
+                        value === o.value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
                     }`}
                 >
                     {o.label}
@@ -298,20 +301,36 @@ export default function Leaderboard(initialProps: LeaderboardProps) {
     const defaultGroup = groups.find((g) => g.isDefault) ?? groups[0];
     const defaultKey = defaultGroup ? groupKey(defaultGroup) : "ministers";
 
+    const ago = timeAgo(data.generated_at);
+
     return (
         <MainLayout>
-            
-            <div className="container mx-auto px-4 pt-6 pb-8" dir="rtl">
-                <div className="max-w-screen-md mx-auto mb-4 flex justify-end">
-                    <Button asChild variant="outline" className="gap-2">
-                        <Link href="/tierlist">
-                            <Vote className="h-4 w-4" aria-hidden="true" />
-                            صوّت الآن
-                        </Link>
-                    </Button>
-                </div>
+            <div dir="rtl">
+                <PageHeader
+                    breadcrumbs={[
+                        { label: 'تير ليست الحكومة', href: '/tierlist' },
+                        { label: 'الإحصائيات' },
+                    ]}
+                    title="الإحصائيات"
+                    description={
+                        ago ? (
+                            <span title={data.generated_at ?? undefined}>
+                                {ago} · حدّث الصفحة لأحدث النتائج
+                            </span>
+                        ) : undefined
+                    }
+                    actions={
+                        <Button asChild variant="outline" size="sm" className="gap-2">
+                            <Link href="/tierlist">
+                                <Vote className="h-4 w-4" aria-hidden="true" />
+                                صوّت الآن
+                            </Link>
+                        </Button>
+                    }
+                    divider
+                />
 
-                <div className="max-w-screen-md mx-auto mb-4">
+                <PageBody className="space-y-6 pt-6">
                     <Alert>
                         <AlertCircleIcon className="h-5 w-5" />
                         <div>
@@ -321,73 +340,60 @@ export default function Leaderboard(initialProps: LeaderboardProps) {
                             </AlertDescription>
                         </div>
                     </Alert>
-                </div>
 
-                <h1 className="text-2xl font-bold mb-1 text-center">الإحصائيات</h1>
-                {(() => {
-                    const ago = timeAgo(data.generated_at);
-                    if (!ago) return <div className="mb-4" />;
-                    return (
-                        <p className="text-xs text-gray-500 text-center mb-4" title={data.generated_at ?? undefined}>
-                            {ago} · حدّث الصفحة لأحدث النتائج
-                        </p>
-                    );
-                })()}
-
-                {groups.length === 0 && (
-                    <div className="text-center text-gray-500 py-8">
-                        لا توجد تصنيفات منشورة حالياً.
-                    </div>
-                )}
-
-                {groups.length > 0 && data.history && (
-                    <Tabs defaultValue={defaultKey} dir="rtl" className="w-full" aria-busy={loading}>
-                        <div className="flex flex-col items-center gap-3 mb-6">
-                            <TabsList className="flex h-auto w-full max-w-2xl flex-wrap justify-center gap-1">
-                                {groups.map((group) => (
-                                    <TabsTrigger key={groupKey(group)} value={groupKey(group)}>
-                                        {group.name}
-                                    </TabsTrigger>
-                                ))}
-                            </TabsList>
-                            <StatusToggle value={status} onChange={handleStatusChange} />
+                    {groups.length === 0 && (
+                        <div className="text-center text-muted-foreground py-8">
+                            لا توجد تصنيفات منشورة حالياً.
                         </div>
+                    )}
 
-                        {groups.map((group) => {
-                            const rows = rowsFor(data, group);
-                            return (
-                                <TabsContent key={groupKey(group)} value={groupKey(group)}>
-                                    <TimeseriesChart
-                                        history={data.history}
-                                        candidates={rows}
-                                        title={`تقدم ${group.name}`}
-                                    />
-                                    {rows.length >= 3 && (
-                                        <Top3Podium rows={rows.slice(0, 3)} title={`أفضل 3 - ${group.name}`} />
-                                    )}
-                                    <LeaderboardTable
-                                        rows={rows}
-                                        title={`قائمة ${group.name}`}
-                                        successorIndex={successorIndex}
-                                    />
-                                </TabsContent>
-                            );
-                        })}
-                    </Tabs>
-                )}
+                    {groups.length > 0 && data.history && (
+                        <Tabs defaultValue={defaultKey} dir="rtl" className="w-full" aria-busy={loading}>
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
+                                <TabsList className="flex h-auto w-full sm:w-auto flex-wrap justify-start gap-1">
+                                    {groups.map((group) => (
+                                        <TabsTrigger key={groupKey(group)} value={groupKey(group)}>
+                                            {group.name}
+                                        </TabsTrigger>
+                                    ))}
+                                </TabsList>
+                                <StatusToggle value={status} onChange={handleStatusChange} />
+                            </div>
 
-                {defaultGroup && !data.history && (
-                    <>
-                        <div className="text-center text-red-500 mb-4">بيانات التاريخ غير متوفرة</div>
-                        <div className="max-w-screen-md mx-auto">
+                            {groups.map((group) => {
+                                const rows = rowsFor(data, group);
+                                return (
+                                    <TabsContent key={groupKey(group)} value={groupKey(group)}>
+                                        <TimeseriesChart
+                                            history={data.history}
+                                            candidates={rows}
+                                            title={`تقدم ${group.name}`}
+                                        />
+                                        {rows.length >= 3 && (
+                                            <Top3Podium rows={rows.slice(0, 3)} title={`أفضل 3 - ${group.name}`} />
+                                        )}
+                                        <LeaderboardTable
+                                            rows={rows}
+                                            title={`قائمة ${group.name}`}
+                                            successorIndex={successorIndex}
+                                        />
+                                    </TabsContent>
+                                );
+                            })}
+                        </Tabs>
+                    )}
+
+                    {defaultGroup && !data.history && (
+                        <>
+                            <div className="text-center text-destructive mb-4">بيانات التاريخ غير متوفرة</div>
                             <LeaderboardTable
                                 rows={rowsFor(data, defaultGroup)}
                                 title={`قائمة ${defaultGroup.name}`}
                                 successorIndex={successorIndex}
                             />
-                        </div>
-                    </>
-                )}
+                        </>
+                    )}
+                </PageBody>
             </div>
         </MainLayout>
     );

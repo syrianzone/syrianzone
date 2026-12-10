@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ArrowsUpFromLine, Palette, MapPin, Download, Info, Globe, Trash2, Plus, Share2 } from 'lucide-react';
 import { Twitter } from '@/Components/ui/icons';
 import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card";
+import { PageBody, PageHeader } from "@/Components/layout";
 import { Input } from "@/Components/ui/input";
 import { Button } from "@/Components/ui/button";
 import { Label } from "@/Components/ui/label";
@@ -371,15 +372,18 @@ export default function CompassClient() {
     };
 
     return (
-        <div className="flex flex-col min-h-screen bg-background font-sans" dir="rtl">
-            <section className="bg-card border-b border-border py-10 shadow-sm">
-                <div className="container mx-auto px-4 text-center max-w-3xl">
-                    <h1 className="text-3xl md:text-5xl font-bold mb-4 text-foreground">مولد البوصلة السياسية المخصص</h1>
-                    <p className="text-xl text-muted-foreground">أنشئ بوصلتك السياسية الخاصة مع إمكانية تخصيص الألوان والمحاور والنقاط</p>
-                </div>
-            </section>
+        <div dir="rtl">
+            <PageHeader
+                breadcrumbs={[
+                    { label: 'بوصلة سوريا', href: '/compass' },
+                    { label: 'مولد البوصلة السياسية المخصص' },
+                ]}
+                title="مولد البوصلة السياسية المخصص"
+                description="أنشئ بوصلتك السياسية الخاصة مع إمكانية تخصيص الألوان والمحاور والنقاط"
+                divider
+            />
 
-            <div className="container mx-auto px-4 py-8 flex-1">
+            <PageBody className="space-y-8 pt-6">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
                     <div className="lg:col-span-4 space-y-6 order-2 lg:order-1">
@@ -459,7 +463,7 @@ export default function CompassClient() {
                                     ) : (
                                         <div className="space-y-3">
                                             {dots.map((dot, index) => (
-                                                <div key={dot.id} className="p-2 bg-muted rounded border border-border space-y-2">
+                                                <div key={dot.id} className="p-2.5 bg-muted/40 rounded-lg space-y-2">
                                                     <div className="flex items-center gap-2">
                                                         <div aria-hidden="true" className="w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: dot.color }} />
                                                         <Input
@@ -543,44 +547,44 @@ export default function CompassClient() {
                     </div>
 
                     <div className="lg:col-span-8 order-1 lg:order-2">
-                        <div ref={containerRef} className="bg-card rounded-xl shadow border border-border p-4 flex flex-col items-center justify-center min-h-[400px]">
-                            <canvas
-                                ref={canvasRef}
-                                role="img"
-                                aria-label={`بوصلة سياسية: المحور الأفقي من ${axes.left} إلى ${axes.right}، والعمودي من ${axes.top} إلى ${axes.bottom}، وعليها ${dots.length} ${dots.length === 1 ? 'نقطة' : 'نقاط'}. أدر النقاط من قائمة النقاط.`}
-                                onPointerDown={handlePointerDown}
-                                onPointerMove={handlePointerMove}
-                                onPointerUp={endDrag}
-                                onPointerCancel={endDrag}
-                                onLostPointerCapture={endDrag}
-                                className="max-w-full touch-none cursor-crosshair border-4 border-border rounded-sm shadow-sm"
-                                style={{ touchAction: 'none' }}
-                            />
-                            <div className="mt-4 text-center text-sm text-muted-foreground flex items-center gap-2">
-                                <Info className="w-4 h-4" />
-                                <span>اضغط على البوصلة لإضافة نقاط جديدة، أو اسحب النقاط الموجودة لتغيير مكانها</span>
-                            </div>
-                        </div>
+                        <Card>
+                            <CardContent ref={containerRef} className="p-5 flex flex-col items-center justify-center min-h-[400px]">
+                                <canvas
+                                    ref={canvasRef}
+                                    role="img"
+                                    aria-label={`بوصلة سياسية: المحور الأفقي من ${axes.left} إلى ${axes.right}، والعمودي من ${axes.top} إلى ${axes.bottom}، وعليها ${dots.length} ${dots.length === 1 ? 'نقطة' : 'نقاط'}. أدر النقاط من قائمة النقاط.`}
+                                    onPointerDown={handlePointerDown}
+                                    onPointerMove={handlePointerMove}
+                                    onPointerUp={endDrag}
+                                    onPointerCancel={endDrag}
+                                    onLostPointerCapture={endDrag}
+                                    className="max-w-full touch-none cursor-crosshair border-4 border-border rounded-sm shadow-sm"
+                                    style={{ touchAction: 'none' }}
+                                />
+                                <div className="mt-4 text-center text-sm text-muted-foreground flex items-center gap-2">
+                                    <Info className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                    <span>اضغط على البوصلة لإضافة نقاط جديدة، أو اسحب النقاط الموجودة لتغيير مكانها</span>
+                                </div>
+                            </CardContent>
+                        </Card>
                     </div>
                 </div>
-            </div>
 
-            <footer className="bg-card border-t border-border py-8 mt-auto">
-                <div className="container mx-auto px-4 text-center">
+                <div className="border-t border-border pt-6 text-center">
                     <p className="text-muted-foreground">&copy; 2025 syrian.zone</p>
                     <p className="mt-2 text-sm text-muted-foreground">
                         تم التطوير بواسطة <span className="font-semibold text-foreground">هادي الأحمد</span>
                     </p>
                     <div className="flex justify-center gap-6 mt-4">
-                        <a href="https://hadealahmad.com" target="_blank" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 text-sm">
-                            <Globe className="w-4 h-4" /> الموقع الشخصي
+                        <a href="https://hadealahmad.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 text-sm">
+                            <Globe className="w-4 h-4" aria-hidden="true" /> الموقع الشخصي
                         </a>
-                        <a href="https://x.com/hadealahmad" target="_blank" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 text-sm">
-                            <Twitter className="w-4 h-4" /> Twitter (X)
+                        <a href="https://x.com/hadealahmad" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 text-sm">
+                            <Twitter className="w-4 h-4" aria-hidden="true" /> Twitter (X)
                         </a>
                     </div>
                 </div>
-            </footer>
+            </PageBody>
             <ShareImageDialog
                 open={shareOpen}
                 onOpenChange={setShareOpen}

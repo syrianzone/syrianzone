@@ -21269,6 +21269,40 @@
                                                         ]
                                                     }
                                                 },
+                                                "ghars": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "nameAr": {
+                                                                "type": "string"
+                                                            },
+                                                            "category": {
+                                                                "type": "string"
+                                                            },
+                                                            "originInSyria": {
+                                                                "type": "string"
+                                                            },
+                                                            "careLevel": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "slug",
+                                                            "nameAr",
+                                                            "category",
+                                                            "originInSyria",
+                                                            "careLevel",
+                                                            "url"
+                                                        ]
+                                                    }
+                                                },
                                                 "nationalEmergency": {
                                                     "type": "array",
                                                     "items": {
@@ -21404,6 +21438,7 @@
                                                 "crossings",
                                                 "places",
                                                 "wildlife",
+                                                "ghars",
                                                 "nationalEmergency",
                                                 "phonebook",
                                                 "otherGovernorates",

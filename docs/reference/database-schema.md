@@ -134,6 +134,12 @@ Full contract: [modules/wildlife.md](../modules/wildlife.md).
 
 - **wildlife_species** — slug unique (the public URL `/wild/{slug}`), position (the guide's order), `record` JSON (the published species, in the shape of a species in `resources/data/wildlife.json`; null until first published), `draft` JSON (an edit awaiting `wildlife.publish`), is_hidden (unpublished but kept), `version` (bumped by every write; optimistic locking for agents), draft_updated_by/at, published_by/at → users. Seeded once from `resources/data/wildlife.json` by `2026_11_27_120100_import_wildlife_species`.
 
+## Ghars plants guide (`غرس`)
+
+Full contract: [modules/ghars.md](../modules/ghars.md).
+
+- **ghars_plants** — slug unique (the public URL `/ghars/{slug}`), position (the guide's order), `record` JSON (published plant in the shape of `resources/data/ghars.json`), `draft` JSON (optional pending edit), is_hidden, `version`, draft_updated_by/at, published_by/at → users. Seeded once from `resources/data/ghars.json` by `2026_12_10_120100_import_ghars_plants`.
+
 ## Aman digital safety (`أمان`)
 
 Full contract: [modules/aman.md](../modules/aman.md). Both tables are strictly anonymous aggregates with no `user_id` or IP columns (`2026_12_05_100000_create_aman_stats_tables`).

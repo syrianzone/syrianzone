@@ -219,7 +219,7 @@ export default function AssetManagerIndex() {
                         size="sm"
                         onClick={handleDownloadAll}
                         disabled={downloadingZip || files.length === 0}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                        className="bg-success text-success-foreground hover:bg-success hover:ring-2 hover:ring-success/35"
                     >
                         <Archive className="h-4 w-4 me-2" />
                         {downloadingZip ? `جاري التجميع (${zipProgress}%)` : 'تنزيل الكل (ZIP)'}
@@ -347,7 +347,7 @@ export default function AssetManagerIndex() {
                                                             title="نسخ الرابط المباشر"
                                                             onClick={() => void copyToClipboard(item.url)}
                                                         >
-                                                            {copiedUrl === item.url ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+                                                            {copiedUrl === item.url ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
                                                         </Button>
 
                                                         <Button asChild size="icon" variant="ghost" className="h-8 w-8">
@@ -458,7 +458,7 @@ export default function AssetManagerIndex() {
 
                                 {uploadResult && (
                                     <div className="mt-8 p-4 bg-muted/50 border border-border rounded-xl space-y-3 max-w-xl">
-                                        <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-semibold">
+                                        <div className="flex items-center gap-2 text-success font-semibold">
                                             <FileCheck className="h-5 w-5" />
                                             تم رفع الملف بنجاح!
                                         </div>
@@ -473,7 +473,7 @@ export default function AssetManagerIndex() {
                                                     onClick={() => void copyToClipboard(uploadResult.url)}
                                                     className="shrink-0"
                                                 >
-                                                    {copiedUrl === uploadResult.url ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+                                                    {copiedUrl === uploadResult.url ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
                                                     {copiedUrl === uploadResult.url ? 'تم النسخ' : 'نسخ'}
                                                 </Button>
                                             </div>

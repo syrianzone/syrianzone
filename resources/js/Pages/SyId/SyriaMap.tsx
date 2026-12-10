@@ -68,7 +68,7 @@ export default function SyriaMap({ geoJsonData, selectedGovId }: SyriaMapProps) 
         if (name) {
             layer.bindTooltip(() => {
                 return `
-                    <div class="text-right" style="font-family: 'IBM Plex Sans Arabic', sans-serif;">
+                    <div dir="rtl" class="text-start" style="font-family: 'IBM Plex Sans Arabic', sans-serif;">
                         <div class="font-bold text-base">${name}</div>
                     </div>
                 `;

@@ -490,7 +490,7 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
                                     className={`flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-xl border p-3.5 transition-colors ${
                                         isEnabled
                                             ? 'bg-card border-border/80'
-                                            : 'bg-muted/30 border-border/40 opacity-65'
+                                            : 'bg-muted/35 border-border/60'
                                     }`}
                                 >
                                     <div className="flex items-center gap-3 min-w-0">
@@ -549,7 +549,7 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
                                                     </Badge>
                                                 )}
                                                 {isTopNavbar && (
-                                                    <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[10px]">
+                                                    <Badge variant="success" className="text-[10px]">
                                                         مثبّت في الشريط العلوي
                                                     </Badge>
                                                 )}
@@ -581,7 +581,7 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
                                             />
                                             <span className="inline-flex items-center gap-1">
                                                 {isEnabled ? (
-                                                    <Eye className="w-3.5 h-3.5 text-emerald-500" />
+                                                    <Eye className="w-3.5 h-3.5 text-success" />
                                                 ) : (
                                                     <EyeOff className="w-3.5 h-3.5 text-muted-foreground" />
                                                 )}

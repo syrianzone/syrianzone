@@ -233,7 +233,7 @@ export default function ParliamentChart2026({ members, dim, onDimChange, selecte
                             aria-pressed={selectedKey === k}
                             onClick={() => onLegendClick(dim, k)}
                             title="تصفية الجدول بهذه الفئة"
-                            className={`inline-flex items-center gap-1.5 text-sm rounded px-1 -mx-1 cursor-pointer text-right transition ${hoverGroup === k ? 'bg-muted' : ''} ${selectedKey === k ? 'ring-1 ring-primary bg-primary/5' : ''}`}
+                            className={`inline-flex items-center gap-1.5 text-sm rounded px-1 -mx-1 cursor-pointer text-start transition ${hoverGroup === k ? 'bg-muted' : ''} ${selectedKey === k ? 'ring-1 ring-primary bg-primary/5' : ''}`}
                             onMouseEnter={() => setHoverGroup(k)}
                             onMouseLeave={() => setHoverGroup(null)}
                         >

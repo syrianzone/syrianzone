@@ -315,9 +315,9 @@ export default function CompassFigures({ figures, categories, canViewStats }: Pr
 
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent dir="rtl" className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
-                    <DialogHeader className="text-right sm:text-right">
-                        <DialogTitle className="text-right">{editing ? `تعديل «${editing.name}»` : 'إضافة شخصية'}</DialogTitle>
-                        <DialogDescription className="text-right">
+                    <DialogHeader className="text-start sm:text-start">
+                        <DialogTitle className="text-start">{editing ? `تعديل «${editing.name}»` : 'إضافة شخصية'}</DialogTitle>
+                        <DialogDescription className="text-start">
                             الاسم والفئة والتحالف والمواقف على المحاور، مع صورة تُرفع إلى R2.
                         </DialogDescription>
                     </DialogHeader>

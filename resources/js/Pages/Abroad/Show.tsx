@@ -122,9 +122,10 @@ export default function AbroadShow({
                             <span>اقتراح تعديل</span>
                         </Button>
                     }
+                    divider
                 />
 
-                <PageBody className="grid gap-8">
+                <PageBody className="grid gap-8 pt-6">
                     <div role="group" aria-label="تصفية المصادر" className="flex flex-wrap items-center gap-2">
                         <FilterChip active={topic === null} onClick={() => setTopic(null)}>
                             كل المواضيع

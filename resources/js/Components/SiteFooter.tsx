@@ -24,6 +24,7 @@ const FOOTER_COLUMNS = [
             { href: '/atlas', label: 'أطلس السكان' },
             { href: '/telecom-map', label: 'خريطة الاتصالات' },
             { href: '/wild', label: 'الحياة البرية' },
+            { href: '/ghars', label: 'غرس' },
         ],
     },
     {

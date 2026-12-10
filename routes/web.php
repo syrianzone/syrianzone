@@ -281,6 +281,11 @@ Route::get('/crossings/{slug}', function (string $slug) {
 })->where('slug', '[a-z0-9-]+');
 Route::get('/wild', [\App\Http\Controllers\WildlifeController::class, 'index']);
 Route::get('/wild/{slug}', [\App\Http\Controllers\WildlifeController::class, 'show'])->where('slug', '[a-z0-9-]+');
+Route::get('/ghars', [\App\Http\Controllers\GharsController::class, 'index']);
+Route::get('/ghars/advisor', [\App\Http\Controllers\GharsController::class, 'advisor']);
+Route::get('/ghars/campaigns', [\App\Http\Controllers\GharsController::class, 'campaigns']);
+Route::get('/ghars/vegetation', [\App\Http\Controllers\GharsController::class, 'vegetation']);
+Route::get('/ghars/{slug}', [\App\Http\Controllers\GharsController::class, 'show'])->where('slug', '[a-z0-9-]+');
 Route::get('/governorates', [\App\Http\Controllers\GovernorateController::class, 'index']);
 Route::get('/governorates/{id}', [\App\Http\Controllers\GovernorateController::class, 'show'])->where('id', '[a-z0-9-]+');
 Route::get('/about', [AboutController::class, 'index']);

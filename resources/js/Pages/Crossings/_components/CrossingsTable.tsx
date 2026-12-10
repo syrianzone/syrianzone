@@ -126,7 +126,7 @@ export function CrossingsTable({
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     title={`واتساب ${formatIntl(crossing.intl)}`}
-                                                    className="inline-flex items-center gap-1 rounded-md border border-emerald-600/30 bg-emerald-500/10 px-2 py-1 text-[11px] font-bold text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400"
+                                                    className="inline-flex items-center gap-1 rounded-md border border-success/30 bg-success/10 px-2 py-1 text-[11px] font-bold text-success transition-colors hover:bg-success/20"
                                                 >
                                                     <WhatsAppIcon className="h-3.5 w-3.5" />
                                                     واتساب

@@ -49,7 +49,16 @@ if [ -z "$ACTIVE" ]; then
     ACTIVE=green
   fi
 fi
+verify_media_writer_deploy_source "$ACTIVE"
 if [ "$ACTIVE" = blue ]; then IDLE=green; else IDLE=blue; fi
+
+if [[ -n $media_writer_source && -d $TMP_DIR ]]; then
+  source_release=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/var/www/html"}}{{.Source}}{{end}}{{end}}' "syrianzone-app-${ACTIVE}")
+  if [[ $source_release == "$REL_DIR" ]]; then
+    echo 'The fenced deploy cannot replace the original source release directory' >&2
+    exit 1
+  fi
+fi
 
 BASE_TAG="$(get_env BASE_DOCKER_TAG)"
 if [ -z "$BASE_TAG" ] && [ -n "$ACTIVE" ]; then

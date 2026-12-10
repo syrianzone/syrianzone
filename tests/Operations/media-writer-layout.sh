@@ -181,7 +181,52 @@ printf 'superseded seal\n' > "$deploy_fixture/.media-cutover-170.sealed"
     exit 1
   fi
   printf 'dedicated seal\n' > .media-cutover-170-dedicated.sealed
-  MEDIA_WRITER_ACTIVATE=1 bash -ec 'source "$1"' _ "$deploy_lock"
+  if MEDIA_WRITER_ACTIVATE=1 bash -ec 'source "$1"' _ "$deploy_lock" >> "$scratch/ops.log" 2>&1; then
+    echo 'Activation could proceed without an original source transfer record' >&2
+    exit 1
+  fi
+  for colors in 'blue green' 'green blue'; do
+    read -r source_color target_color <<< "$colors"
+    transfer="media-writer-gates/syrianzone-app-$source_color/transfer-started"
+    printf 'fixture-attempt\n' > "$transfer"
+    printf 'syrianzone-app-%s\n' "$source_color" > active-container
+    MEDIA_WRITER_ACTIVATE=1 bash -ec 'source "$1"; verify_media_writer_deploy_source "$2"' _ "$deploy_lock" "$source_color"
+    if MEDIA_WRITER_ACTIVATE=1 bash -ec 'source "$1"; verify_media_writer_deploy_source "$2"' _ "$deploy_lock" "$target_color" >> "$scratch/ops.log" 2>&1; then
+      echo 'Activation could recreate the original source after falling back to the destination' >&2
+      exit 1
+    fi
+    printf 'syrianzone-app-%s\n' "$target_color" > active-container
+    if MEDIA_WRITER_ACTIVATE=1 bash -ec 'source "$1"' _ "$deploy_lock" >> "$scratch/ops.log" 2>&1; then
+      echo 'Another fenced deploy could recreate the original source after switching traffic' >&2
+      exit 1
+    fi
+    rm -- "$transfer"
+  done
 )
 
-printf 'Isolated handover and pre-admission rollback passed. Post-admission rollback was blocked. Backup, log and activation seal fixtures passed.\n'
+mkdir -p "$deploy_fixture/bin" "$deploy_fixture/releases/source" "$deploy_fixture/releases/source.tmp"
+cp "$repo/deploy/production/media-writer-deploy-lock.sh" "$deploy_fixture/"
+printf 'syrianzone-app-blue\n' > "$deploy_fixture/active-container"
+printf 'fixture-attempt\n' > "$deploy_fixture/media-writer-gates/syrianzone-app-blue/transfer-started"
+printf 'original mounted release\n' > "$deploy_fixture/releases/source/original"
+cat > "$deploy_fixture/bin/docker" <<'SH'
+#!/usr/bin/env bash
+if [[ $1 == inspect && $4 == syrianzone-app-blue ]]; then
+  case "$3" in
+    *State.Running*) echo true; exit 0 ;;
+    *Mounts*) echo /opt/syrianzone/releases/source; exit 0 ;;
+  esac
+fi
+exit 1
+SH
+chmod +x "$deploy_fixture/bin/docker"
+if docker run --rm --pull never --network none --user "$(id -u):$(id -g)" \
+  -e MEDIA_WRITER_ACTIVATE=1 -v "$deploy_fixture:/opt/syrianzone" -v "$repo/deploy/production:/ops:ro" \
+  --entrypoint bash "$fixture_image" -ec 'PATH=/opt/syrianzone/bin:$PATH bash /ops/deploy-fast.sh source' > "$scratch/fast-deploy.log" 2>&1; then
+  echo 'The fenced fast deploy could replace the original source mount' >&2
+  exit 1
+fi
+grep -Fq 'The fenced deploy cannot replace the original source release directory' "$scratch/fast-deploy.log"
+test -s "$deploy_fixture/releases/source/original"
+
+printf 'Isolated handover and pre-admission rollback passed. Post-admission rollback was blocked. Backup, logs, activation seal and original source preservation passed.\n'

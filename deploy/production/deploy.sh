@@ -44,6 +44,7 @@ if [ -z "$ACTIVE" ]; then
     ACTIVE=green
   fi
 fi
+verify_media_writer_deploy_source "$ACTIVE"
 if [ "$ACTIVE" = blue ]; then IDLE=green; else IDLE=blue; fi
 
 PREV_CONTAINER="${LEGACY}"

@@ -37,6 +37,10 @@ namespace Aws;
 final class Middleware {
     static function mapRequest(callable $map): callable { return $map; }
 }
+namespace Aws\Exception;
+final class AwsException extends \RuntimeException {
+    function getStatusCode(): int { return 429; }
+}
 namespace Aws\S3;
 final class S3Client {
     private int $listCalls = 0;
@@ -63,9 +67,13 @@ final class S3Client {
     }
     function getPaginator($operation, $params): array {
         if ($operation !== 'ListObjectsV2' || $params !== ['Bucket' => 'syrianzone-media']) throw new \RuntimeException('Wrong inventory');
+        $this->listCalls++;
+        if ($this->listCalls === 1 && $this->side === 'target' && getenv('FIXTURE_DESTINATION_THROTTLE')) {
+            throw new \Aws\Exception\AwsException('Fixture HTTP 429');
+        }
         $rows = [];
         foreach ($this->state() as $key => $object) $rows[] = ['Key'=>$key, 'Size'=>strlen($object['body']), 'ETag'=>$this->etag($object['body'])];
-        if (++$this->listCalls > 1 && $this->side === 'source' && getenv('FIXTURE_BASELINE_DRIFT')) {
+        if ($this->listCalls > 1 && $this->side === 'source' && getenv('FIXTURE_BASELINE_DRIFT')) {
             array_pop($rows);
         }
         return [['Contents'=>$rows]];
@@ -231,6 +239,7 @@ esac
     assert refused.stdout == "" and "content differs: 1" in refused.stderr and target() == base
     write("target", source)
     assert json.loads(run(baseline, "", 0).stdout)["source"] == versions(source)
+    assert json.loads(run(baseline | {"FIXTURE_DESTINATION_THROTTLE": "1"}, "", 0).stdout)["source"] == versions(source)
     parity = json.loads(run(baseline | {"FIXTURE_MULTIPART_SOURCE": "1"}, "", 0).stderr.splitlines()[-1])
     assert parity["streaming_sha256_matches"] == len(source) and parity["metadata_matches"] == len(source)
     write("target", source | {"manifest": obj("B", CacheControl="private")})

@@ -164,16 +164,31 @@ jobs:
                 return $client;
             }
 
-            function listMedia($client, string $bucket): array
+            function retryMediaRead(callable $read): mixed
             {
-                $objects = [];
-                foreach ($client->getPaginator('ListObjectsV2', ['Bucket' => $bucket]) as $page) {
-                    foreach ($page['Contents'] ?? [] as $object) {
-                        $objects[$object['Key']] = [(int) $object['Size'], (string) $object['ETag']];
+                for ($attempt = 0; ; $attempt++) {
+                    try {
+                        return $read();
+                    } catch (Aws\Exception\AwsException $error) {
+                        if ($error->getStatusCode() !== 429 || $attempt >= 4) {
+                            throw $error;
+                        }
+                        usleep((2 ** $attempt) * 1_000_000 + random_int(0, 250_000));
                     }
                 }
+            }
 
-                return $objects;
+            function listMedia($client, string $bucket): array
+            {
+                return retryMediaRead(function () use ($client, $bucket) {
+                    $objects = [];
+                    foreach ($client->getPaginator('ListObjectsV2', ['Bucket' => $bucket]) as $page) {
+                        foreach ($page['Contents'] ?? [] as $object) {
+                            $objects[$object['Key']] = [(int) $object['Size'], (string) $object['ETag']];
+                        }
+                    }
+                    return $objects;
+                });
             }
 
             function readMedia($client, string $bucket, string $key, array $version, $output = null): array
@@ -276,15 +291,16 @@ jobs:
 
             function mediaMetadataBatch($client, string $bucket, array $versions): array
             {
-                $requests = [];
-                foreach ($versions as $key => [, $etag]) {
-                    $requests[$key] = $client->headObjectAsync(['Bucket' => $bucket, 'Key' => (string) $key, 'IfMatch' => $etag]);
-                }
-
-                return array_map(
-                    fn ($head) => comparableMediaMetadata(mediaMetadata($head)),
-                    GuzzleHttp\Promise\Utils::unwrap($requests),
-                );
+                return retryMediaRead(function () use ($client, $bucket, $versions) {
+                    $requests = [];
+                    foreach ($versions as $key => [, $etag]) {
+                        $requests[$key] = $client->headObjectAsync(['Bucket' => $bucket, 'Key' => (string) $key, 'IfMatch' => $etag]);
+                    }
+                    return array_map(
+                        fn ($head) => comparableMediaMetadata(mediaMetadata($head)),
+                        GuzzleHttp\Promise\Utils::unwrap($requests),
+                    );
+                });
             }
 
             function handoverOwnsVersion(string $key, array $version, array $metadata, string $stamp): bool
@@ -429,7 +445,7 @@ jobs:
                     }
                     $step = 'compare object metadata';
                     $differentMetadata = 0;
-                    foreach (array_chunk($old, 24, preserve_keys: true) as $batch) {
+                    foreach (array_chunk($old, 8, preserve_keys: true) as $batch) {
                         $sourceMetadata = mediaMetadataBatch($source, $bucket, $batch);
                         $targetMetadata = mediaMetadataBatch($target, $bucket, array_intersect_key($new, $batch));
                         foreach ($sourceMetadata as $key => $metadata) {

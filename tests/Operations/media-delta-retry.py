@@ -134,16 +134,15 @@ final class S3Client {
         $items = $this->state();
         $key = $attrs['Key'];
         $previous = $items[$key] ?? null;
-        if (getenv('MEDIA_DELTA_PHASE') === 'handover') {
-            $records = file('write-journal', FILE_IGNORE_NEW_LINES);
-            $intent = json_decode(end($records), true);
-            if (($attrs['@retries'] ?? null) !== 0 || $intent !== [$previous === null ? 'create' : 'replace', $key]) {
-                throw new \RuntimeException('Expected a recorded, single-attempt PUT');
-            }
+        $records = file(getenv('FIXTURE_WRITE_JOURNAL'), FILE_IGNORE_NEW_LINES);
+        $intent = json_decode(end($records), true);
+        if (($attrs['@retries'] ?? null) !== 0 || $intent !== [$previous === null ? 'create' : 'replace', $key]) {
+            throw new \RuntimeException('Expected a recorded, single-attempt PUT');
         }
         if ($previous ? ($attrs['IfMatch'] ?? null) !== $this->etag($previous['body']) : ($attrs['IfNoneMatch'] ?? null) !== '*') {
             throw new \RuntimeException('Missing conditional write');
         }
+        if ($key === getenv('FIXTURE_PENDING_PUT')) throw new \RuntimeException('Timed out before the write appeared');
         $body = stream_get_contents($attrs['Body']);
         $items[$key] = ['body'=>$body,'metadata'=>$attrs['Metadata'] ?? []];
         $headers = array_intersect_key($attrs, array_flip(['CacheControl', 'ContentDisposition']));
@@ -221,6 +220,10 @@ esac
     (fixture / "deploy.log").write_text(f"2026-01-01T00:00:00Z deployed {release} (green)\n")
     journal = fixture / "write-journal"
     journal.touch()
+    copy_journals = fixture / "copy-journals"
+    copy_journals.mkdir()
+    for part in range(6):
+        (copy_journals / str(part)).touch()
 
     def write(side, state):
         (fixture / (side + ".json")).write_text(json.dumps(state))
@@ -235,7 +238,16 @@ esac
             target_scope = "read" if phase == "baseline" else "write"
             credentials += f"test-target-{target_scope}-id\ntest-target-{target_scope}-secret\n"
         if phase == "handover":
-            arguments = (journal, *arguments)
+            arguments = (copy_journals, "6", journal)
+            env = env | {"FIXTURE_WRITE_JOURNAL": str(journal)}
+        elif phase == "baseline":
+            arguments = (copy_journals, "6")
+        elif phase == "copy":
+            part, workers = arguments or ("0", "1")
+            partition_journal = copy_journals / part
+            partition_journal.touch(exist_ok=True)
+            arguments = (part, workers, partition_journal)
+            env = env | {"FIXTURE_WRITE_JOURNAL": str(partition_journal)}
         result = subprocess.run(["php", "-r", program, "--", phase, *arguments], cwd=fixture, env=env,
                                 input=credentials + data, text=True, capture_output=True)
         assert result.returncode == status, result.stderr
@@ -257,6 +269,9 @@ esac
     assert target() == source
     partial = {"manifest": obj("destination edit")}
     write("target", partial)
+    assert "A previously attempted private copy is missing" in run(copy, "", 1).stderr
+    assert target() == partial
+    (copy_journals / "0").write_text("")
     assert json.loads(run(copy, "", 0).stderr.splitlines()[-1])["created"] == len(source) - 1
     assert target() == source | partial
     assert json.loads(run(copy, "", 0).stderr.splitlines()[-1])["created"] == 0
@@ -268,6 +283,7 @@ esac
     copied = {}
     for part in range(6):
         write("target", {})
+        (copy_journals / str(part)).write_text("")
         result = json.loads(run(copy, "", 0, str(part), "6").stderr.splitlines()[-1])
         keys = target()
         assert result["remaining_from_inventory"] == 0 and result["created"] == len(keys)
@@ -278,6 +294,21 @@ esac
     write("target", base)
 
     baseline = env | {"MEDIA_DELTA_PHASE": "baseline"}
+    write("source", base | {"pending-upload": obj("withdrawn")})
+    assert run(copy | {"FIXTURE_PENDING_PUT": "pending-upload"}, "", 1).stdout == ""
+    write("source", base)
+    assert target() == base
+    for phase, payload in ((baseline, ""), (env, data), (copy, "")):
+        refused = run(phase, payload, 1)
+        assert refused.stdout == "" and "A destination write is unresolved" in refused.stderr
+        assert target() == base
+    # This fixture knows the delayed write was cancelled without creating the object.
+    records = (copy_journals / "0").read_text().splitlines(keepends=True)
+    assert json.loads(records[-1]) == ["create", "pending-upload"]
+    (copy_journals / "0").write_text("".join(records[:-1]))
+    assert run(baseline, "", 0).stdout
+    write("source", source)
+
     extra = source | {"already-deleted-at-source": obj("old object")}
     write("target", extra)
     refused = run(baseline, "", 1)

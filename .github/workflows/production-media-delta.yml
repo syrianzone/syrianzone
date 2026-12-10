@@ -58,11 +58,13 @@ jobs:
             sealed=/opt/syrianzone/.media-cutover-170-dedicated.sealed
             stamp=/opt/syrianzone/.media-cutover-170-dedicated.write-stamp
             journal=/opt/syrianzone/.media-cutover-170-dedicated.write-journal
+            copy_journals=/opt/syrianzone/.media-cutover-170-dedicated.copy-journals
+            workers=6
             previous=/dev/null
             case "$MEDIA_DELTA_PHASE" in
               copy)
-                if [ -e "$journal" ] || [ -e "$stamp" ]; then
-                  echo 'The handover has started. Use the fenced workflow for any remaining copies' >&2
+                if [ -e "$snapshot" ] || [ -e "$journal" ] || [ -e "$stamp" ]; then
+                  echo 'Private copy is closed after parity or handover. Use the fenced workflow for remaining copies' >&2
                   exit 1
                 fi
                 ;;
@@ -124,7 +126,24 @@ jobs:
 
             result=$(mktemp /opt/syrianzone/.media-cutover-170-dedicated.XXXXXX)
             input=
-            trap 'rm -f "$result"; if [ -n "$input" ]; then rm -f "$input"; fi' EXIT
+            staged_journals=
+            trap 'rm -f "$result"; if [ -n "$input" ]; then rm -f "$input"; fi; if [ -n "$staged_journals" ]; then rm -f -- "$staged_journals"/[0-5]; rmdir -- "$staged_journals"; fi' EXIT
+            if [ "$MEDIA_DELTA_PHASE" = copy ] && [ ! -e "$copy_journals" ]; then
+              staged_journals=$(mktemp -d "${copy_journals}.XXXXXX")
+              chown 65532:65532 "$staged_journals"
+              for ((part=0; part<workers; part++)); do
+                install -m 0600 -o 65532 -g 65532 /dev/null "$staged_journals/$part"
+                sync "$staged_journals/$part"
+              done
+              sync "$staged_journals"
+              mv -T -- "$staged_journals" "$copy_journals"
+              staged_journals=
+              sync /opt/syrianzone
+            fi
+            if [ "$MEDIA_DELTA_PHASE" != final ] && [ ! -d "$copy_journals" ]; then
+              echo 'The private-copy journals are required. Reconcile any earlier unjournaled copy before proceeding' >&2
+              exit 1
+            fi
             if [ "$MEDIA_DELTA_PHASE" = handover ]; then
               if [ ! -s "$stamp" ]; then
                 if [ -s "$journal" ]; then
@@ -345,7 +364,7 @@ jobs:
                 return hash_equals(handoverStamp($stamp, $key, $size, $etag, $metadata), $metadata['Metadata'][HANDOVER_WRITE_STAMP] ?? '');
             }
 
-            function handoverCreateIntents($journal): array
+            function journaledCreates($journal): array
             {
                 $pending = null;
                 $creates = [];
@@ -353,7 +372,7 @@ jobs:
                     $record = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
                     if (! str_ends_with($line, "\n") || ! is_array($record) || ! array_is_list($record)
                         || count($record) !== 2 || ! is_string($record[1]) || $record[1] === '') {
-                        throw new RuntimeException('Invalid handover journal record');
+                        throw new RuntimeException('Invalid media journal record');
                     }
                     [$event, $key] = $record;
                     if ($pending === null && in_array($event, ['create', 'replace'], true)) {
@@ -364,27 +383,27 @@ jobs:
                     } elseif ($event === 'done' && $pending === $key) {
                         $pending = null;
                     } else {
-                        throw new RuntimeException('Invalid handover journal sequence');
+                        throw new RuntimeException('Invalid media journal sequence');
                     }
                 }
                 if (! feof($journal) || $pending !== null) {
                     fwrite(STDERR, "A destination write is unresolved. Reconcile it privately before retrying.\n");
-                    throw new RuntimeException('Unresolved handover journal entry');
+                    throw new RuntimeException('Unresolved media journal entry');
                 }
 
                 return $creates;
             }
 
-            function recordHandoverWrite($journal, string $event, string $key): void
+            function recordMediaWrite($journal, string $event, string $key): void
             {
                 $record = json_encode([$event, $key], JSON_THROW_ON_ERROR).PHP_EOL;
                 if (fseek($journal, 0, SEEK_END) !== 0 || fwrite($journal, $record) !== strlen($record)
                     || ! fflush($journal) || ! fsync($journal)) {
-                    throw new RuntimeException('Could not persist the handover journal');
+                    throw new RuntimeException('Could not persist the media journal');
                 }
             }
 
-            function copyMedia($source, $target, string $bucket, string $key, array $old, ?array $new, ?string $stamp, $journal = null): array
+            function copyMedia($source, $target, string $bucket, string $key, array $old, ?array $new, ?string $stamp, $journal): array
             {
                 $size = $old[0];
                 if ($size > 5 * 1024 ** 3 || ($new !== null && $new[1] === '')) {
@@ -413,10 +432,10 @@ jobs:
                     }
                     if ($stamp !== null) {
                         $metadata['Metadata'][HANDOVER_WRITE_STAMP] = handoverStamp($stamp, $key, $size, '"'.$md5.'"', $metadata);
-                        // An SDK retry could leave an older PUT in flight after a successful response.
-                        $put['@retries'] = 0;
-                        recordHandoverWrite($journal, $new === null ? 'create' : 'replace', $key);
                     }
+                    // An SDK retry could leave an older PUT in flight after a successful response.
+                    $put['@retries'] = 0;
+                    recordMediaWrite($journal, $new === null ? 'create' : 'replace', $key);
                     $written = $target->putObject($put + $metadata);
                     $version = [$size, (string) $written['ETag']];
                     if ($version[1] !== '"'.$md5.'"'
@@ -430,8 +449,8 @@ jobs:
                             fwrite(STDERR, "Destination metadata changed after the conditional write.\n");
                             throw new RuntimeException('The copied metadata was not verified');
                         }
-                        recordHandoverWrite($journal, 'done', $key);
                     }
+                    recordMediaWrite($journal, 'done', $key);
 
                     return $version;
                 } finally {
@@ -447,14 +466,28 @@ jobs:
                 if ($stamp !== null && ! preg_match('/^[a-f0-9]{64}$/D', $stamp)) {
                     throw new RuntimeException('Handover write stamp is invalid');
                 }
-                $journal = null;
-                if ($phase === 'handover') {
-                    $step = 'read the handover write journal';
-                    $journal = fopen($argv[2], 'r+b');
-                    if ($journal === false) {
-                        throw new RuntimeException('The handover journal is unavailable');
+                if ($phase === 'baseline' || $phase === 'handover') {
+                    $step = 'check private-copy journals';
+                    $parts = (int) $argv[3];
+                    if ($parts < 1) {
+                        throw new RuntimeException('The private-copy partition count is invalid');
                     }
-                    $createIntents = handoverCreateIntents($journal);
+                    for ($part = 0; $part < $parts; $part++) {
+                        $copyJournal = fopen($argv[2].'/'.$part, 'rb');
+                        if ($copyJournal === false) {
+                            throw new RuntimeException('A private-copy journal is unavailable');
+                        }
+                        journaledCreates($copyJournal);
+                        fclose($copyJournal);
+                    }
+                }
+                if ($phase === 'copy' || $phase === 'handover') {
+                    $step = 'read the write journal';
+                    $journal = fopen($argv[4], 'r+b');
+                    if ($journal === false) {
+                        throw new RuntimeException('The media write journal is unavailable');
+                    }
+                    $createIntents = journaledCreates($journal);
                 }
                 $before = in_array($phase, ['baseline', 'copy'], true) ? null
                     : json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
@@ -499,6 +532,10 @@ jobs:
                         throw new RuntimeException('The copy partition is invalid');
                     }
                     $missing = array_diff_key($old, $new);
+                    if (array_intersect_key($missing, $createIntents) !== []) {
+                        fwrite(STDERR, "A previously attempted private copy is missing. Reconcile it before retrying.\n");
+                        exit(1);
+                    }
                     $missing = array_filter($missing, fn ($key) => crc32((string) $key) % $parts === $part, ARRAY_FILTER_USE_KEY);
                     $deadline = hrtime(true) + 340_000_000_000;
                     $created = 0;
@@ -507,7 +544,7 @@ jobs:
                         if (hrtime(true) >= $deadline) {
                             break;
                         }
-                        copyMedia($source, $target, $bucket, (string) $key, $version, null, null);
+                        copyMedia($source, $target, $bucket, (string) $key, $version, null, null, $journal);
                         $created++;
                     }
                     fwrite(STDERR, json_encode(['phase' => 'copy', 'partition' => $part, 'partitions' => $parts, 'source_objects' => count($old),
@@ -644,10 +681,11 @@ jobs:
             PHP
             )
 
-            # Use the local immutable image. Only the handover phase mounts its private write journal.
+            # Use the local immutable image. Mount only the journals needed by each phase.
             delta_name=syrianzone-media-delta-170-dedicated
             run_delta=(docker run --rm --init -i --pull never --network bridge --user 65532:65532
                 --cap-drop ALL --security-opt no-new-privileges --entrypoint timeout)
+            copy_journals_mount=(--mount "type=bind,source=$copy_journals,target=/run/media-copy-journals,readonly")
             delta_input() {
               printf '%s\n' "$R2_SOURCE_ACCESS_KEY_ID" "$R2_SOURCE_SECRET_ACCESS_KEY"
               if [ "$MEDIA_DELTA_PHASE" != final ]; then
@@ -656,11 +694,11 @@ jobs:
               cat "$previous"
             }
             if [ "$MEDIA_DELTA_PHASE" = copy ]; then
-              workers=6
               pids=()
               for ((part=0; part<workers; part++)); do
-                delta_input | "${run_delta[@]}" --name "$delta_name-copy-$part" "$runtime" \
-                  -k 2 420 php -d display_errors=0 -d log_errors=0 -r "$program" -- copy "$part" "$workers" &
+                delta_input | "${run_delta[@]}" --name "$delta_name-copy-$part" \
+                  --mount "type=bind,source=$copy_journals/$part,target=/run/media-copy-journal" "$runtime" \
+                  -k 2 420 php -d display_errors=0 -d log_errors=0 -r "$program" -- copy "$part" "$workers" /run/media-copy-journal &
                 pids+=("$!")
               done
               failed=0
@@ -690,9 +728,12 @@ jobs:
                   docker exec "$1" php -d display_errors=0 -d log_errors=0 -r "$2"
                   shift 2
                   exec "$@"
-                ' _ "$app" "$probe" "${run_delta[@]}" --name "$delta_name" \
+                ' _ "$app" "$probe" "${run_delta[@]}" --name "$delta_name" "${copy_journals_mount[@]}" \
                 --mount "type=bind,source=$journal,target=/run/media-handover-journal" "$runtime" \
-                -k 2 180 php -d display_errors=0 -d log_errors=0 -r "$program" -- "$MEDIA_DELTA_PHASE" /run/media-handover-journal > "$result"
+                -k 2 180 php -d display_errors=0 -d log_errors=0 -r "$program" -- handover /run/media-copy-journals "$workers" /run/media-handover-journal > "$result"
+            elif [ "$MEDIA_DELTA_PHASE" = baseline ]; then
+              delta_input | "${run_delta[@]}" --name "$delta_name" "${copy_journals_mount[@]}" "$runtime" \
+                -k 2 420 php -d display_errors=0 -d log_errors=0 -r "$program" -- baseline /run/media-copy-journals "$workers" > "$result"
             else
               delta_input | "${run_delta[@]}" --name "$delta_name" "$runtime" \
                 -k 2 420 php -d display_errors=0 -d log_errors=0 -r "$program" -- "$MEDIA_DELTA_PHASE" > "$result"

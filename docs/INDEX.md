@@ -20,6 +20,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | See where the API is heading and which step comes next | [architecture/api-platform-plan.md](architecture/api-platform-plan.md) |
 | Inspect database tables or R2 asset storage | [reference/database-schema.md](reference/database-schema.md) · [reference/asset-storage.md](reference/asset-storage.md) |
 | Deploy to production or staging | [getting-started/deployment.md](getting-started/deployment.md) · [getting-started/staging.md](getting-started/staging.md) |
+| Manage Cloudflare DNS/cache, edge purge, or R2 custom domain | [runbooks/cloudflare-and-r2.md](runbooks/cloudflare-and-r2.md) |
 | Update official CVs from SANA / Al-Ikhbariya | [runbooks/govtcvs-official-updates.md](runbooks/govtcvs-official-updates.md) |
 
 ---
@@ -30,7 +31,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | Document | Description |
 |---|---|
 | [getting-started/development.md](getting-started/development.md) | Prerequisites, local quickstart, seeders, dev server, useful artisan commands |
-| [getting-started/deployment.md](getting-started/deployment.md) | Production Docker image (`inertia-ssr`, Brotli-11/Gzip-9 precompression, PHP CVE mitigations), CI → ghcr.io, blue/green zero-downtime switch, backups, rollback |
+| [getting-started/deployment.md](getting-started/deployment.md) | Production hybrid fast-release + Docker blue/green deploys (`Dockerfile.base`, Brotli-9/Gzip-9, Valkey, OPcache JIT, multi-worker `inertia-ssr`, PHP CVE mitigations), Cloudflare edge purge, backups, rollback |
 | [getting-started/staging.md](getting-started/staging.md) | `staging.syrian.zone` sibling stack and operational caveats |
 
 ### Architecture
@@ -38,7 +39,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 |---|---|
 | [architecture/system_map.md](architecture/system_map.md) | High-level architecture diagram, tech stack, directory map, request flows, complete module index |
 | [architecture/brand-and-ui-system.md](architecture/brand-and-ui-system.md) | Al-Madar tokens, 14 concrete themes + `system`, Beiruti + IBM Plex typography, `Components/brand\|layout\|directory\|share`, OG & X-card pipeline |
-| [architecture/performance.md](architecture/performance.md) | Vite 8/Rolldown chunking, Docker Brotli-11/Gzip-9 precompression, `useProgressiveList`, font subsetting, Ramadan thumbnails |
+| [architecture/performance.md](architecture/performance.md) | Cloudflare stateless HTML/API edge caching, SHA-256 CSP hashes (`InlineScripts`), 103 Early Hints, Valkey, OPcache JIT, SSR cluster, Vite 8/Rolldown chunking, Brotli-9/Gzip-9 precompression, lean SW precache, `useProgressiveList`, font subsetting |
 | [architecture/api-platform-plan.md](architecture/api-platform-plan.md) | Phased plan to one stable, documented API for web, MCP, apps and admin tools: decisions, target shape, Phase 0 fixes, per-module PRs |
 
 ### Guidelines & Standards
@@ -82,6 +83,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 ### Runbooks
 | Document | Description |
 |---|---|
+| [runbooks/cloudflare-and-r2.md](runbooks/cloudflare-and-r2.md) | Cloudflare zone/account migrations (Error 1000 prevention), edge cache rules & CI purge, stale-chunk recovery, and dual-source R2 media host cutovers |
 | [runbooks/govtcvs-official-updates.md](runbooks/govtcvs-official-updates.md) | Editorial ops playbook (intentionally in Arabic) for tracking and applying official decree/cabinet updates to `/govtcvs` |
 
 ### Security & Threat Models

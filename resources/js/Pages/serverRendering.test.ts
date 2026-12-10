@@ -379,7 +379,7 @@ describe('pages render their content on the server', () => {
                         area_sqkm: 117,
                         icon_path: '/syid-assets/icons/governorates/with-frame/damascus-sword.svg',
                         landmark_ar: 'السيف الدمشقي',
-                        population: { value: 2103000, year: '2021', source_url: 'https://www.geo-ref.net/en/syr.htm', note: 'Governorate populations' },
+                        population: { value: 1903000, year: '2026', as_of: '2026-09', period_ar: 'أيلول 2026', source_ar: 'مصفوفة تتبع النزوح في المنظمة الدولية للهجرة', source_url: 'https://data.humdata.org/dataset/syrian-arab-republic-displacement-data-iom-dtm', note: 'تقديرات وليست تعداداً سكانياً.' },
                     },
                     {
                         id: 'aleppo',
@@ -390,10 +390,10 @@ describe('pages render their content on the server', () => {
                         area_sqkm: 19891,
                         icon_path: '/syid-assets/icons/governorates/with-frame/aleppo-citadel.svg',
                         landmark_ar: 'قلعة حلب',
-                        population: { value: 4118000, year: '2021', source_url: 'https://www.geo-ref.net/en/syr.htm', note: 'Governorate populations' },
+                        population: { value: 5876543, year: '2026', as_of: '2026-09', period_ar: 'أيلول 2026', source_ar: 'مصفوفة تتبع النزوح في المنظمة الدولية للهجرة', source_url: 'https://data.humdata.org/dataset/syrian-arab-republic-displacement-data-iom-dtm', note: 'تقديرات وليست تعداداً سكانياً.' },
                     },
                 ],
-                populationMeta: { year: '2021', source_url: 'https://www.geo-ref.net/en/syr.htm', note: 'Governorate populations', total: 6221000 },
+                populationMeta: { year: '2026', as_of: '2026-09', period_ar: 'أيلول 2026', source_ar: 'مصفوفة تتبع النزوح في المنظمة الدولية للهجرة', source_url: 'https://data.humdata.org/dataset/syrian-arab-republic-displacement-data-iom-dtm', note: 'تقديرات وليست تعداداً سكانياً.', total: 7779543 },
                 svgMap: {
                     viewBox: '0 0 600 520',
                     width: 600,
@@ -414,7 +414,9 @@ describe('pages render their content on the server', () => {
         expect(cleanHtml).toContain('محافظات سوريا الأربع عشرة');
         expect(cleanHtml).toContain('href="/governorates/damascus"');
         expect(cleanHtml).toContain('href="/governorates/aleppo"');
-        expect(cleanHtml).toContain('4,118,000');
+        expect(cleanHtml).toContain('5,876,543');
+        expect(cleanHtml).toContain('تقدير أيلول 2026');
+        expect(cleanHtml).toContain('مصفوفة تتبع النزوح في المنظمة الدولية للهجرة');
         expect(cleanHtml).toContain('ولاء');
     });
 
@@ -434,7 +436,7 @@ describe('pages render their content on the server', () => {
                     icon_path: '/syid-assets/icons/governorates/with-frame/aleppo-citadel.svg',
                     landmark_ar: 'قلعة حلب',
                 },
-                population: { value: 4118000, year: '2021', source_url: 'https://www.geo-ref.net/en/syr.htm', note: 'Governorate populations' },
+                population: { value: 5876543, year: '2026', as_of: '2026-09', period_ar: 'أيلول 2026', source_ar: 'مصفوفة تتبع النزوح في المنظمة الدولية للهجرة', source_url: 'https://data.humdata.org/dataset/syrian-arab-republic-displacement-data-iom-dtm', note: 'تقديرات وليست تعداداً سكانياً.' },
                 officials: {
                     governor: {
                         name_ar: 'عزام محمد الغريب',
@@ -490,6 +492,8 @@ describe('pages render their content on the server', () => {
         expect(cleanFull.match(/<main[\s>]/g)).toHaveLength(1);
         expect(cleanFull).toContain('محافظة حلب');
         expect(cleanFull).toContain('عزام محمد الغريب');
+        expect(cleanFull).toContain('5,876,543');
+        expect(cleanFull).toContain('عدد السكان (تقدير أيلول 2026)');
         expect(cleanFull).toContain('فواز هلال');
         expect(cleanFull).toContain('05:15');
         expect(cleanFull).toContain('/muslim/ramadan/aleppo');

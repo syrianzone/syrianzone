@@ -140,7 +140,7 @@ export default function GovernorateShow({
                                     <strong dir="ltr" className="font-mono tabular-nums text-foreground">
                                         {formatNumber(population.value)}
                                     </strong>{' '}
-                                    نسمة{population.year ? ` (${population.year})` : ''}
+                                    نسمة (تقدير{population.period_ar ? ` ${population.period_ar}` : ''})
                                 </>
                             ) : null}
                             {governorate.area_sqkm !== null ? (
@@ -195,7 +195,7 @@ export default function GovernorateShow({
                                 {population && (
                                     <div className="border-b border-border/50 pb-3 sm:border-b-0 sm:pb-0">
                                         <dt className="text-xs text-muted-foreground">
-                                            عدد السكان{population.year ? ` (تقدير ${population.year})` : ''}
+                                            عدد السكان (تقدير{population.period_ar ? ` ${population.period_ar}` : ''})
                                         </dt>
                                         <dd className="mt-1 text-base font-bold text-foreground">
                                             <span dir="ltr" className="font-mono tabular-nums">
@@ -211,7 +211,7 @@ export default function GovernorateShow({
                                                     rel="noopener noreferrer"
                                                     className="inline-flex items-center gap-1 text-primary underline underline-offset-2 hover:no-underline"
                                                 >
-                                                    <span>المصدر</span>
+                                                    <span>{population.source_ar ?? 'المصدر'}</span>
                                                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
                                                 </a>
                                             </dd>

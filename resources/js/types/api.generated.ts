@@ -13186,12 +13186,18 @@ export interface operations {
                                 population: {
                                     value: number;
                                     year: string | null;
+                                    as_of: string | null;
+                                    period_ar: string | null;
+                                    source_ar: string | null;
                                     source_url: string | null;
                                     note: string | null;
                                 } | null;
                             }[];
                             populationMeta: {
                                 year: string | null;
+                                as_of: string | null;
+                                period_ar: string | null;
+                                source_ar: string | null;
                                 source_url: string | null;
                                 note: string | null;
                                 total: number;
@@ -13276,6 +13282,9 @@ export interface operations {
                             population: {
                                 value: number;
                                 year: string | null;
+                                as_of: string | null;
+                                period_ar: string | null;
+                                source_ar: string | null;
                                 source_url: string | null;
                                 note: string | null;
                             } | null;

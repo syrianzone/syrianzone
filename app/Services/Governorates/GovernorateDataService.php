@@ -8,12 +8,13 @@ use App\Models\GovtOfficial;
 use App\Models\GovtTenure;
 use App\Models\PhonebookEntry;
 use App\Models\Place;
-use App\Models\Population\PopulationDemographic;
+use App\Services\Atlas\AtlasData;
 use App\Services\Places\PlaceGovernorates;
 use App\Services\Places\PlaceUrls;
 use App\Services\Wildlife\WildlifeData;
 use App\Support\ArabicSearch;
 use App\Support\Facts;
+use App\Support\Seo\Preview\Arabic;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -240,6 +241,7 @@ final class GovernorateDataService
         private readonly GovernorateGeometry $geometry,
         private readonly PlaceGovernorates $placeGovernorates,
         private readonly WildlifeData $wildlife,
+        private readonly AtlasData $atlas,
     ) {}
 
     /**
@@ -287,14 +289,14 @@ final class GovernorateDataService
      *
      * @return array{
      *     governorates: list<array<string, mixed>>,
-     *     populationMeta: ?array{year: ?string, source_url: ?string, note: ?string, total: int},
+     *     populationMeta: ?array{year: ?string, as_of: ?string, period_ar: ?string, source_ar: ?string, source_url: ?string, note: ?string, total: int},
      *     svgMap: array<string, mixed>,
      *     iconCredit: array{name_ar: string, x_url: string, instagram_url: string}
      * }
      */
     public function forHub(): array
     {
-        $populations = $this->populationMap();
+        $populations = $this->populationsFromAtlas();
         $ordered = Facts::governorates();
         usort($ordered, fn (array $a, array $b) => ((int) $a['sort_order']) <=> ((int) $b['sort_order']));
 
@@ -327,25 +329,22 @@ final class GovernorateDataService
     }
 
     /**
-     * The national population total, with the first year, source and note
-     * found walking the governorates in display order; null when none has a
-     * figure.
+     * The national population total, with the dataset's period and citation;
+     * null when no governorate has a figure. Every governorate's figure comes
+     * from the same release (the current DTM round), so the first one's
+     * citation is the total's.
      *
      * Its own method with a complete shape so the API docs take the types from
-     * here. Inferred from a loop's `??=` instead, year, source_url and note
-     * were documented as always null, and generated clients rejected the
-     * response.
+     * here.
      *
-     * @param  array<string, array{value: int, year: ?string, source_url: ?string, note: ?string}>  $populations
+     * @param  array<string, array{value: int, year: ?string, as_of: ?string, period_ar: ?string, source_ar: ?string, source_url: ?string, note: ?string}>  $populations
      * @param  list<string>  $orderedIds
-     * @return ?array{year: ?string, source_url: ?string, note: ?string, total: int}
+     * @return ?array{year: ?string, as_of: ?string, period_ar: ?string, source_ar: ?string, source_url: ?string, note: ?string, total: int}
      */
     private function populationSummary(array $populations, array $orderedIds): ?array
     {
         $total = 0;
-        $year = null;
-        $sourceUrl = null;
-        $note = null;
+        $first = null;
 
         foreach ($orderedIds as $id) {
             $pop = $populations[$id] ?? null;
@@ -354,14 +353,22 @@ final class GovernorateDataService
             }
 
             $total += $pop['value'];
-            $year ??= $pop['year'];
-            $sourceUrl ??= $pop['source_url'];
-            $note ??= $pop['note'];
+            $first ??= $pop;
         }
 
-        return $total > 0
-            ? ['year' => $year, 'source_url' => $sourceUrl, 'note' => $note, 'total' => $total]
-            : null;
+        if ($first === null || $total <= 0) {
+            return null;
+        }
+
+        return [
+            'year' => $first['year'],
+            'as_of' => $first['as_of'],
+            'period_ar' => $first['period_ar'],
+            'source_ar' => $first['source_ar'],
+            'source_url' => $first['source_url'],
+            'note' => $first['note'],
+            'total' => $total,
+        ];
     }
 
     /**
@@ -377,7 +384,7 @@ final class GovernorateDataService
         }
 
         $canonicalId = (string) $gov['id'];
-        $populations = $this->populationMap();
+        $populations = $this->populationsFromAtlas();
         $officials = $this->officialsFor($canonicalId, (string) $gov['name_ar']);
 
         $otherGovernorates = [];
@@ -463,7 +470,7 @@ final class GovernorateDataService
      *
      * @return array{
      *     governor: ?array{name_ar: string, title_ar: string, slug: ?string, portrait_url: ?string, source_url: ?string},
-     *     population: ?array{value: int, year: ?string, source_url: ?string, note: ?string},
+     *     population: ?array{value: int, year: ?string, as_of: ?string, period_ar: ?string, source_ar: ?string, source_url: ?string, note: ?string},
      *     area_sqkm: ?int,
      *     national_emergency: list<array{id: string, name_ar: string, category_ar: string, number: string, is_whatsapp: bool, source_url: ?string}>,
      *     phonebook: list<array{id: string, name_ar: string, category_ar: string, number: string, is_whatsapp: bool, source_url: ?string}>,
@@ -486,7 +493,7 @@ final class GovernorateDataService
 
         $canonicalId = (string) $gov['id'];
         $nameAr = (string) $gov['name_ar'];
-        $populations = $this->populationMap();
+        $populations = $this->populationsFromAtlas();
         $entries = $this->activePhonebookEntries();
 
         $hasImsakiya = false;
@@ -509,53 +516,30 @@ final class GovernorateDataService
     }
 
     /**
-     * Governorate-level population from the existing `population_demographics` table
-     * (reusing the population atlas data — never duplicating it).
+     * Each governorate's population from the atlas (`AtlasData`): the current
+     * IOM DTM round, an estimate with its month and source. Empty when no
+     * round is imported; the pages then show no population.
      *
-     * Prefers governorate-level rows (`note = 'Governorate populations'`, `source_id = 4`,
-     * https://www.geo-ref.net/en/syr.htm); falls back to any `data_type = 'population'` row
-     * only if no governorate-level row exists for that governorate.
-     *
-     * @return array<string, array{value: int, year: ?string, source_url: ?string, note: ?string}>
+     * @return array<string, array{value: int, year: ?string, as_of: ?string, period_ar: ?string, source_ar: ?string, source_url: ?string, note: ?string}>
      */
-    private function populationMap(): array
+    private function populationsFromAtlas(): array
     {
-        try {
-            $rows = PopulationDemographic::query()
-                ->where('data_type', 'population')
-                ->get(['source_id', 'note', 'date', 'source_url', 'city_name', 'value']);
-        } catch (\Throwable) {
-            return [];
-        }
-
-        $preferred = [];
-        $fallback = [];
-
-        foreach ($rows as $row) {
-            $gov = Facts::governorateByAnyName((string) $row->city_name);
-            if ($gov === null || (int) $row->value <= 0) {
-                continue;
-            }
-
-            $govId = (string) $gov['id'];
-            $entry = [
-                'value' => (int) $row->value,
-                'year' => $row->date ? $row->date->format('Y') : null,
-                'source_url' => filled($row->source_url) ? (string) $row->source_url : null,
-                'note' => filled($row->note) ? (string) $row->note : null,
+        $map = [];
+        foreach ($this->atlas->populations() as $id => $population) {
+            $asOf = $population['as_of'];
+            $dataset = $population['dataset'];
+            $map[$id] = [
+                'value' => $population['value'],
+                'year' => $asOf === null ? null : substr($asOf, 0, 4),
+                'as_of' => $asOf,
+                'period_ar' => $asOf === null ? null : Arabic::yearMonth($asOf),
+                'source_ar' => $dataset['publisher_ar'],
+                'source_url' => $dataset['landing_url'],
+                'note' => $dataset['caveat_ar'],
             ];
-
-            $isGovernorateLevel = (int) $row->source_id === 4
-                || stripos((string) $row->note, 'governorate') !== false;
-
-            if ($isGovernorateLevel) {
-                $preferred[$govId] = $entry;
-            } elseif (! isset($fallback[$govId])) {
-                $fallback[$govId] = $entry;
-            }
         }
 
-        return $preferred + $fallback;
+        return $map;
     }
 
     /**

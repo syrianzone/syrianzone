@@ -20510,6 +20510,24 @@
                                                                             "null"
                                                                         ]
                                                                     },
+                                                                    "as_of": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "period_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "source_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
                                                                     "source_url": {
                                                                         "type": [
                                                                             "string",
@@ -20526,6 +20544,9 @@
                                                                 "required": [
                                                                     "value",
                                                                     "year",
+                                                                    "as_of",
+                                                                    "period_ar",
+                                                                    "source_ar",
                                                                     "source_url",
                                                                     "note"
                                                                 ]
@@ -20557,6 +20578,24 @@
                                                                 "null"
                                                             ]
                                                         },
+                                                        "as_of": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "period_ar": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "source_ar": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
                                                         "source_url": {
                                                             "type": [
                                                                 "string",
@@ -20575,6 +20614,9 @@
                                                     },
                                                     "required": [
                                                         "year",
+                                                        "as_of",
+                                                        "period_ar",
+                                                        "source_ar",
                                                         "source_url",
                                                         "note",
                                                         "total"
@@ -20815,6 +20857,24 @@
                                                                 "null"
                                                             ]
                                                         },
+                                                        "as_of": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "period_ar": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "source_ar": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
                                                         "source_url": {
                                                             "type": [
                                                                 "string",
@@ -20831,6 +20891,9 @@
                                                     "required": [
                                                         "value",
                                                         "year",
+                                                        "as_of",
+                                                        "period_ar",
+                                                        "source_ar",
                                                         "source_url",
                                                         "note"
                                                     ]

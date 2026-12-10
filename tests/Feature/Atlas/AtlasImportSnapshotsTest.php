@@ -2,7 +2,9 @@
 
 use App\Models\Atlas\AtlasAdmin3;
 use App\Models\Atlas\AtlasDataset;
+use App\Models\Atlas\AtlasIndicator;
 use App\Models\Atlas\AtlasUnit;
+use App\Models\Atlas\AtlasValue;
 use Database\Seeders\AtlasSeeder;
 
 /*
@@ -12,7 +14,9 @@ use Database\Seeders\AtlasSeeder;
 |
 | `atlas:import all` on the real files in storage/app/seed_data/atlas/: the
 | official report's 70 districts in the 14 governorates, every OCHA
-| sub-district assigned once, and the national counts of 30 July 2025.
+| sub-district assigned once, and the national counts of 30 July 2025; DTM
+| Round 20's national totals at both levels; rainfall for every unit; and
+| the climate of the 14 capitals.
 |
 */
 
@@ -74,7 +78,7 @@ it('records the new districts the way the report and doc 03 describe them', func
 });
 
 it('cites the report as one current dataset', function () {
-    $dataset = AtlasDataset::query()->sole();
+    $dataset = AtlasDataset::query()->where('source', 'admin-divisions')->sole();
 
     expect($dataset->source)->toBe('admin-divisions')
         ->and($dataset->version)->toBe('2025-07-30')
@@ -87,4 +91,84 @@ it('is a no-op the second time', function () {
     $this->artisan('atlas:import', ['source' => 'all'])
         ->expectsOutputToContain('already imported, unchanged')
         ->assertSuccessful();
+});
+
+it('reproduces DTM Round 20: 28,418,563 people, 5,646,202 IDPs, 2,258,714 IDP returnees, 1,434,042 arrivals', function () {
+    $dataset = AtlasDataset::query()->where('source', 'dtm-baseline')->sole();
+    expect($dataset->version)->toBe('round-20')
+        ->and($dataset->is_current)->toBeTrue()
+        ->and($dataset->reference_period)->toBe('2026-09')
+        ->and($dataset->title_ar)->toBe('تقييم خط الأساس في سوريا، الجولة 20 (أيلول 2026)');
+
+    $sum = fn (string $indicator, string $level) => (int) round(AtlasValue::query()
+        ->where('dataset_id', $dataset->id)->where('indicator_key', $indicator)
+        ->whereIn('unit_id', AtlasUnit::query()->where('level', $level)->select('id'))->sum('value'));
+
+    foreach (['governorate', 'district'] as $level) {
+        expect([$sum('population_total', $level), $sum('idps', $level), $sum('idp_returnees', $level), $sum('abroad_arrivals', $level)])
+            ->toBe([28418563, 5646202, 2258714, 1434042]);
+    }
+
+    // Every unit has a figure, and the doc 04 examples hold.
+    expect(AtlasValue::query()->where('dataset_id', $dataset->id)->where('indicator_key', 'population_total')->count())->toBe(85);
+    $population = AtlasValue::query()->where('dataset_id', $dataset->id)->where('indicator_key', 'population_total')->pluck('value', 'unit_id');
+    expect(round($population['gov:rural-damascus'] / 1e6, 2))->toBe(6.04)
+        ->and(round($population['gov:aleppo'] / 1e6, 2))->toBe(5.88)
+        ->and(round($population['gov:damascus'] / 1e6, 2))->toBe(1.9)
+        ->and($population['dist:damascus'])->toBe($population['gov:damascus']);
+});
+
+it('places the 22 changed districts\' rainfall on their parent district, and Banyas on Tartus', function () {
+    $dataset = AtlasDataset::query()->where('source', 'wfp-rainfall')->sole();
+    $values = AtlasValue::query()->where('dataset_id', $dataset->id)->where('indicator_key', 'rainfall_season_mm')->get()->keyBy('unit_id');
+
+    expect($values)->toHaveCount(85)
+        ->and($values->whereNotNull('estimated_from')->count())->toBe(22)
+        ->and($values['dist:tartus/banyas']->estimated_from)->toBe('SY10')
+        ->and($values['dist:aleppo/al-atarib']->estimated_from)->toBe('SY0200')
+        ->and($values['dist:aleppo/al-atarib']->value)->toBe($values['dist:aleppo/jebel-saman']->value)
+        ->and($values['dist:damascus']->estimated_from)->toBeNull();
+
+    $changed = AtlasUnit::query()->where('level', 'district')->whereNotIn('status', ['1:1'])->whereNotNull('status')->pluck('id')->sort()->values()->all();
+    expect($values->whereNotNull('estimated_from')->keys()->sort()->values()->all())->toBe($changed);
+});
+
+it('compares each capital\'s last 12 months with 1991–2020', function () {
+    $dataset = AtlasDataset::query()->where('source', 'era5-climate')->sole();
+    $values = AtlasValue::query()->where('dataset_id', $dataset->id)->get();
+
+    expect($values->pluck('unit_id')->unique()->count())->toBe(14)
+        ->and($values->where('indicator_key', 'temperature_12m_c')->every(fn (AtlasValue $v) => $v->value > 5 && $v->value < 30))->toBeTrue()
+        ->and($values->where('indicator_key', 'temperature_anomaly_c')->every(fn (AtlasValue $v) => abs($v->value) < 4))->toBeTrue();
+});
+
+it('cites every current dataset with https links, a licence and dates', function () {
+    $datasets = AtlasDataset::query()->where('is_current', true)->get();
+
+    expect($datasets->pluck('source')->sort()->values()->all())->toBe(['admin-divisions', 'dtm-baseline', 'era5-climate', 'wfp-rainfall']);
+    foreach ($datasets->where('source', '!=', 'admin-divisions') as $dataset) {
+        expect($dataset->landing_url)->toStartWith('https://')
+            ->and($dataset->download_url)->toStartWith('https://')
+            ->and($dataset->licence)->not->toBeEmpty()
+            ->and($dataset->retrieved_at)->not->toBeNull()
+            ->and($dataset->publisher_ar)->not->toBeEmpty()
+            ->and($dataset->method_ar)->not->toBeEmpty();
+    }
+});
+
+it('writes increasing breaks for every mapped measure, and the fixed ones', function () {
+    $indicators = AtlasIndicator::query()->get()->keyBy('key');
+
+    foreach ($indicators->where('scale', 'sequential') as $indicator) {
+        foreach (['governorate', 'district'] as $level) {
+            $breaks = $indicator->breaks[$level] ?? [];
+            if ($indicator->source === 'era5-climate') {
+                continue;
+            }
+            expect(count($breaks))->toBeGreaterThanOrEqual(3, "{$indicator->key} {$level}");
+            expect($breaks)->toBe(collect($breaks)->sort()->unique()->values()->all());
+        }
+    }
+    expect($indicators['rainfall_pct_normal']->breaks)->toBe(['governorate' => [60, 85, 115, 140], 'district' => [60, 85, 115, 140]])
+        ->and($indicators['residents']->breaks)->toBeNull();
 });

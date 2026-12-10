@@ -163,7 +163,7 @@ it('runs through artisan and reports an already-imported release', function () {
     $this->artisan('atlas:import', ['source' => 'admin-divisions'])
         ->expectsOutputToContain('admin-divisions 2025-07-30: imported (14 governorates, 3 district units, 4 OCHA sub-districts)')
         ->assertSuccessful();
-    $this->artisan('atlas:import', ['source' => 'all'])
+    $this->artisan('atlas:import', ['source' => 'admin-divisions'])
         ->expectsOutputToContain('already imported, unchanged')
         ->assertSuccessful();
     $this->artisan('atlas:import', ['source' => 'nope'])->assertFailed();

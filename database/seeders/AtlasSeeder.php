@@ -14,6 +14,8 @@ class AtlasSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(AtlasIndicatorSeeder::class);
+
         if (Artisan::call('atlas:import', ['source' => 'all']) !== 0) {
             throw new RuntimeException('atlas:import all failed: '.trim(Artisan::output()));
         }

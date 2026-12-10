@@ -5,7 +5,10 @@ namespace App\Services\Atlas\Import;
 use App\Models\Atlas\AtlasAdmin3;
 use App\Models\Atlas\AtlasDataset;
 use App\Models\Atlas\AtlasUnit;
+use App\Models\Atlas\AtlasValue;
+use App\Services\Atlas\AtlasBreaks;
 use App\Services\Atlas\AtlasCache;
+use App\Services\Atlas\AtlasIndicators;
 use App\Support\Facts;
 use Illuminate\Support\Facades\DB;
 
@@ -16,9 +19,15 @@ use Illuminate\Support\Facades\DB;
  *
  * It reads only committed files under `storage/app/seed_data/atlas/`:
  *
- *   districts.json                         the hand-reviewed crosswalk
- *   admin-divisions/<as_of>/report.json    the report's national table
- *   cod-ab/admin3.csv                      OCHA's admin-3 list
+ *   districts.json                                 the hand-reviewed crosswalk
+ *   admin-divisions/<as_of>/report.json            the report's national table
+ *   admin-divisions/<as_of>/official-areas.json    each district's drawn area (optional;
+ *                                                  scripts/atlas/build-geometry.mjs --report)
+ *   cod-ab/admin3.csv                              OCHA's admin-3 list
+ *
+ * Its measures (administrative units, sub-districts, area) are values of the
+ * report's dataset, like any other source's, so their breaks come from the
+ * same table.
  *
  * Every check runs before anything is written, and the writes share one
  * transaction, so a bad file leaves the database as it was. A release that is
@@ -49,13 +58,17 @@ class AdminDivisionsImporter
         $report = $this->readJson($this->directory()."/admin-divisions/{$version}/report.json");
         $admin3 = $this->readAdmin3($this->directory().'/cod-ab/admin3.csv');
 
-        $plan = $this->plan($crosswalk, $report, $admin3);
+        $areasPath = $this->directory()."/admin-divisions/{$version}/official-areas.json";
+        $drawn = is_file($areasPath) ? $this->readJson($areasPath)['districts'] ?? [] : [];
+
+        $plan = $this->plan($crosswalk, $report, $admin3, is_array($drawn) ? $drawn : []);
 
         $existing = AtlasDataset::query()->where('source', self::SOURCE)->where('version', $version)->first();
         if ($existing !== null && ! $force) {
             return ['status' => 'unchanged', 'version' => $version] + $plan['summary'];
         }
 
+        AtlasIndicators::sync();
         DB::transaction(function () use ($plan, $crosswalk, $report, $version) {
             $keep = array_column($plan['units'], 'id');
             foreach ($plan['units'] as $unit) {
@@ -88,6 +101,13 @@ class AdminDivisionsImporter
             );
             AtlasDataset::query()->where('source', self::SOURCE)->whereKeyNot($dataset->getKey())->update(['is_current' => false]);
             $dataset->forceFill(['is_current' => true])->save();
+
+            AtlasValue::query()->where('dataset_id', $dataset->getKey())->delete();
+            $values = array_map(fn (array $value) => ['dataset_id' => $dataset->getKey(), 'estimated_from' => null] + $value, $this->values($plan['units']));
+            foreach (array_chunk($values, 500) as $chunk) {
+                AtlasValue::query()->insert($chunk);
+            }
+            AtlasBreaks::recompute(self::SOURCE);
         });
 
         AtlasCache::forget();
@@ -101,9 +121,10 @@ class AdminDivisionsImporter
      * @param  array<string, mixed>  $crosswalk
      * @param  array<string, mixed>  $report
      * @param  array<string, array{adm2_pcode: string, adm1_pcode: string, area_km2: float}>  $admin3
+     * @param  array<string, mixed>  $drawn  official-areas.json `districts`: district id → `drawn_km2`
      * @return array{units: list<array<string, mixed>>, admin3: list<array<string, mixed>>, summary: array{governorates: int, districts: int, admin3: int}}
      */
-    private function plan(array $crosswalk, array $report, array $admin3): array
+    private function plan(array $crosswalk, array $report, array $admin3, array $drawn = []): array
     {
         $version = $this->string($crosswalk, 'as_of');
         $national = is_array($report['national'] ?? null) ? $report['national'] : [];
@@ -276,8 +297,12 @@ class AdminDivisionsImporter
                 }
             }
         }
+        // The drawn area (official-areas.json) wins: it is the geometry the map shows, split pieces included.
         foreach ($districtRows as &$districtRow) {
-            $districtRow['area_km2'] = isset($hasSplit[$districtRow['id']]) ? null : round($areas[$districtRow['id']] ?? 0, 1);
+            $drawnKm2 = $drawn[substr($districtRow['id'], 5)]['drawn_km2'] ?? null;
+            $districtRow['area_km2'] = is_numeric($drawnKm2)
+                ? (float) $drawnKm2
+                : (isset($hasSplit[$districtRow['id']]) ? null : round($areas[$districtRow['id']] ?? 0, 1));
         }
         unset($districtRow);
 
@@ -339,6 +364,40 @@ class AdminDivisionsImporter
             'admin3' => $admin3Rows,
             'summary' => ['governorates' => count($governorates), 'districts' => count($districtRows) + 1, 'admin3' => count($admin3Rows)],
         ];
+    }
+
+    /**
+     * The report's measures for each unit: administrative units (cities, towns
+     * and municipalities), sub-districts and area. Damascus has no
+     * sub-districts or units in the report's sense, so it has only an area.
+     *
+     * @param  list<array<string, mixed>>  $units
+     * @return list<array{indicator_key: string, unit_id: string, value: float}>
+     */
+    private function values(array $units): array
+    {
+        $values = [];
+        foreach ($units as $unit) {
+            $measures = [];
+            if ($unit['area_km2'] !== null) {
+                $measures['area_km2'] = $unit['area_km2'];
+            }
+            $counts = $unit['admin']['counts'] ?? null;
+            if ($unit['governorate_id'] !== 'damascus' && is_array($counts)) {
+                if ($unit['level'] === AtlasUnit::LEVEL_GOVERNORATE) {
+                    $measures['admin_units'] = $counts['units'];
+                    $measures['subdistricts'] = $counts['subdistricts'];
+                } else {
+                    $measures['admin_units'] = array_sum(array_map(fn (string $key) => (int) ($counts[$key] ?? 0), self::COUNT_KEYS));
+                    $measures['subdistricts'] = count($unit['admin']['nahiyas']);
+                }
+            }
+            foreach ($measures as $indicator => $value) {
+                $values[] = ['indicator_key' => $indicator, 'unit_id' => $unit['id'], 'value' => (float) $value];
+            }
+        }
+
+        return $values;
     }
 
     /** @return array<string, mixed> */

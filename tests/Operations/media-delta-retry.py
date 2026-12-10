@@ -84,6 +84,7 @@ final class S3Client {
         $readOnly = $this->side === 'source' || getenv('MEDIA_DELTA_PHASE') === 'baseline';
         $identity = 'test-'.$this->side.($readOnly ? '-read' : '-write');
         if ($settings['credentials'] !== ['key'=>$identity.'-id', 'secret'=>$identity.'-secret']) throw new \RuntimeException('Unexpected credentials');
+        if (($settings['retries'] ?? null) !== ($readOnly ? null : 0)) throw new \RuntimeException('Unexpected SDK retry settings');
         if ($this->side === 'target' && getenv('MEDIA_DELTA_PHASE') === 'final') throw new \RuntimeException('Final opened target');
     }
     function getHandlerList(): object {
@@ -136,8 +137,8 @@ final class S3Client {
         $previous = $items[$key] ?? null;
         $records = file(getenv('FIXTURE_WRITE_JOURNAL'), FILE_IGNORE_NEW_LINES);
         $intent = json_decode(end($records), true);
-        if (($attrs['@retries'] ?? null) !== 0 || $intent !== [$previous === null ? 'create' : 'replace', $key]) {
-            throw new \RuntimeException('Expected a recorded, single-attempt PUT');
+        if ($intent !== [$previous === null ? 'create' : 'replace', $key]) {
+            throw new \RuntimeException('Expected a recorded PUT');
         }
         if ($previous ? ($attrs['IfMatch'] ?? null) !== $this->etag($previous['body']) : ($attrs['IfNoneMatch'] ?? null) !== '*') {
             throw new \RuntimeException('Missing conditional write');

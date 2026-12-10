@@ -5,6 +5,7 @@ use Aws\CommandInterface;
 use Aws\Exception\AwsException;
 use Aws\MockHandler;
 use Aws\Result;
+use GuzzleHttp\Exception\RequestException;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Http\UploadedFile;
@@ -60,29 +61,40 @@ test('Artisan emits the full name for an abbreviated media command', function ()
     expect($status)->toBe(1)->and($command)->toBe('accounts:purge-deleted');
 });
 
-test('the guarded R2 disk persists a mutation until its outcome is known', function () {
+test('the guarded R2 disk persists an ambiguous mutation without retrying', function (string $retryMode) {
     $gate = sys_get_temp_dir().'/media-mutations-'.bin2hex(random_bytes(8));
     $journal = $gate.'/r2-mutations';
     mkdir($journal, 0700, recursive: true);
     $records = fn () => glob($journal.'/*.json');
     $handler = new MockHandler;
+    $writeAttempts = 0;
     $handler->append(
         function () use ($records) {
             expect($records())->toBeEmpty();
 
             return new Result;
         },
-        function (CommandInterface $command) use ($records) {
-            expect($command['@retries'])->toBe(0)->and($records())->toHaveCount(1);
+        function () use ($records) {
+            expect($records())->toHaveCount(1);
             $intent = json_decode(file_get_contents($records()[0]), true, flags: JSON_THROW_ON_ERROR);
             expect($intent['operation'])->toBe('PutObject')->and($intent['keys'])->toBe(['sample']);
 
             return new Result;
         },
         function (CommandInterface $command) use ($records) {
-            expect($command['@retries'])->toBe(0)->and($records())->toHaveCount(1);
+            expect($records())->toHaveCount(1);
 
             return new AwsException('Lost the delete response', $command);
+        },
+        function ($command, $request) use (&$writeAttempts) {
+            $writeAttempts++;
+
+            return new AwsException('Lost the PUT response', $command, previous: new RequestException('Socket timed out', $request));
+        },
+        function () use (&$writeAttempts) {
+            $writeAttempts++;
+
+            return new Result;
         },
     );
     config([
@@ -95,6 +107,7 @@ test('the guarded R2 disk persists a mutation until its outcome is known', funct
             'key' => 'fixture-key',
             'secret' => 'fixture-secret',
             'handler' => $handler,
+            'retries' => ['mode' => $retryMode, 'max_attempts' => 3],
         ],
     ]);
 
@@ -105,6 +118,13 @@ test('the guarded R2 disk persists a mutation until its outcome is known', funct
         expect($disk->delete('sample'))->toBeFalse()->and($records())->toHaveCount(1);
         $intent = json_decode(file_get_contents($records()[0]), true, flags: JSON_THROW_ON_ERROR);
         expect($intent['operation'])->toBe('DeleteObject')->and($intent['keys'])->toBe(['sample']);
+        unlink($records()[0]);
+
+        expect($disk->put('pending-upload', 'fixture data'))->toBeFalse()
+            ->and($writeAttempts)->toBe(1)
+            ->and($records())->toHaveCount(1);
+        $intent = json_decode(file_get_contents($records()[0]), true, flags: JSON_THROW_ON_ERROR);
+        expect($intent['operation'])->toBe('PutObject')->and($intent['keys'])->toBe(['pending-upload']);
     } finally {
         foreach ($records() as $record) {
             unlink($record);
@@ -112,4 +132,4 @@ test('the guarded R2 disk persists a mutation until its outcome is known', funct
         rmdir($journal);
         rmdir($gate);
     }
-});
+})->with(['legacy', 'standard', 'adaptive']);

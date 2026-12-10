@@ -21,8 +21,6 @@ final readonly class MediaMutationJournal
             }
 
             $path = $this->record($command);
-            // A successful retry could hide an earlier request with an unknown outcome.
-            $command['@retries'] = 0;
 
             return $next($command, $request)->then(
                 function ($result) use ($path) {
@@ -31,7 +29,7 @@ final readonly class MediaMutationJournal
                     return $result;
                 },
                 function ($error) use ($path) {
-                    if ($error instanceof AwsException && in_array($error->getStatusCode(), [400, 401, 403, 404, 409, 412, 422], true)) {
+                    if ($error instanceof AwsException && in_array($error->getStatusCode(), [401, 403, 404, 409, 412, 422], true)) {
                         @unlink($path);
                     }
 

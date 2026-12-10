@@ -71,6 +71,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Storage::extend('guarded-media-s3', function ($app, array $config) {
+            // S3's standard retry middleware can ignore a command's retry limit.
+            $config['retries'] = 0;
             $disk = $app['filesystem']->createS3Driver($config);
             $journal = new MediaMutationJournal(config('filesystems.media_writer_gate').'/r2-mutations');
             $disk->getClient()->getHandlerList()->prependInit($journal, 'mediaMutationJournal');

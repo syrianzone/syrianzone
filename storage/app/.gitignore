@@ -4,4 +4,10 @@
 !seed_data/
 !seed_data/population.csv
 !seed_data/rainfall_yearly.json
+# Atlas snapshots are import inputs and are committed; the downloaded source
+# caches they are cut from are not.
+!seed_data/atlas/
+!seed_data/atlas/**
+seed_data/atlas/sources/
+seed_data/atlas/admin-divisions/*/maps/
 !.gitignore

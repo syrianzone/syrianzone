@@ -29,6 +29,37 @@ final class Http {
     function status(): int { return getenv('FIXTURE_OPEN_GATE') ? 401 : 503; }
     function header($name): string { return $name === 'Retry-After' ? '5' : ''; }
 }
+final class Storage {
+    static function disk(string $disk): self {
+        if ($disk !== 'r2') throw new \RuntimeException('Unexpected probe disk');
+        return new self;
+    }
+    function getClient(): object {
+        return new class {
+            private array $request;
+            function createMultipartUpload(array $request): array {
+                if ($request['Bucket'] !== 'syrianzone-media' || ! preg_match('#^_handover-probe/[a-f0-9]{32}$#D', $request['Key'])) {
+                    throw new \RuntimeException('Unexpected probe target');
+                }
+                if (getenv('FIXTURE_WRITE_DENIED')) throw new \RuntimeException('Write denied');
+                $this->request = $request + ['UploadId' => 'fixture-upload'];
+                return ['UploadId' => 'fixture-upload'];
+            }
+            function uploadPart(array $request): void {
+                if ($request !== $this->request + ['PartNumber' => 1, 'Body' => 'media writer probe']) {
+                    throw new \RuntimeException('Unexpected probe part');
+                }
+                if (getenv('FIXTURE_PART_FAILED')) throw new \RuntimeException('Upload failed');
+            }
+            function abortMultipartUpload(array $request): void {
+                if ($request !== $this->request || getenv('FIXTURE_ABORT_FAILED')) {
+                    throw new \RuntimeException('Abort failed');
+                }
+                file_put_contents('probe-aborted', 'yes');
+            }
+        };
+    }
+}
 namespace GuzzleHttp\Promise;
 final class Utils {
     static function unwrap(array $responses): array { return $responses; }
@@ -222,10 +253,15 @@ esac
     write("target", {})
     run(copy, "", 1, "6", "6")
     assert target() == {}
-    results = [json.loads(run(copy, "", 0, str(part), "6").stderr.splitlines()[-1]) for part in range(6)]
-    assert sum(result["created"] for result in results) == len(partitioned)
-    assert all(result["remaining_from_inventory"] == 0 for result in results)
-    assert target() == partitioned
+    copied = {}
+    for part in range(6):
+        write("target", {})
+        result = json.loads(run(copy, "", 0, str(part), "6").stderr.splitlines()[-1])
+        keys = target()
+        assert result["remaining_from_inventory"] == 0 and result["created"] == len(keys)
+        assert not copied.keys() & keys.keys()
+        copied.update(keys)
+    assert copied == partitioned
     write("source", source)
     write("target", base)
 
@@ -257,6 +293,11 @@ esac
 
     metadata_only_change = base | {"manifest": obj("A", CacheControl="private", ContentDisposition="attachment")}
     assert versions(metadata_only_change) == versions(base)
+    write("source", metadata_only_change)
+    refused = run(env, data, 1)
+    assert refused.stdout == "" and "Metadata differs on unchanged inventory entries: 1" in refused.stderr
+    assert target() == base
+    write("source", source)
     write("target", metadata_only_change)
     refused = run(env, data, 1)
     assert refused.stdout == "" and "unverified destination metadata" in refused.stderr
@@ -277,6 +318,10 @@ esac
     intermediate = target()
     assert intermediate["manifest"]["body"] == "B"
     assert "sz-media-handover" in intermediate["manifest"]["metadata"]
+    write("source", source | {"manifest": obj("B", **matching_headers)})
+    run(env, data, 0)
+    intermediate = target()
+    assert intermediate["manifest"]["body"] == "B" and intermediate["manifest"]["headers"] == matching_headers
     intermediate["independent"] = obj("newer")
     del intermediate["deleted"]
     write("target", intermediate)
@@ -323,6 +368,9 @@ esac
             ({"FIXTURE_BACKUP_ENDPOINT": target_endpoint}, 1, "unexpected bucket or endpoint"),
             ({"FIXTURE_NO_LEGACY": "1"}, 1, "unexpected bucket or endpoint"),
             ({"FIXTURE_OPEN_GATE": "1"}, 1, "gate did not respond"),
+            ({"FIXTURE_WRITE_DENIED": "1"}, 1, "Destination media write probe failed"),
+            ({"FIXTURE_PART_FAILED": "1"}, 1, "Destination media write probe failed"),
+            ({"FIXTURE_ABORT_FAILED": "1"}, 1, "Destination media write probe failed"),
             ({"FIXTURE_SOURCE_RUNNING": "true"}, 1, ""),
             ({"FIXTURE_RUNNING_RELEASE": "b" * 40}, 1, ""),
             ({"FIXTURE_MOUNTED_RELEASE": str(fixture / "releases" / ("b" * 40))}, 1, ""),
@@ -331,6 +379,7 @@ esac
         ):
             (target_gate / "admitted").unlink(missing_ok=True)
             (target_gate / "closed").touch()
+            (fixture / "probe-aborted").unlink(missing_ok=True)
             verified = subprocess.run(
                 [release_helper, "activate", source_gate, target_gate, sealed,
                  verifier, fixture, source_gate.name, target_gate.name, release],
@@ -339,6 +388,7 @@ esac
             assert verified.returncode == status and message in verified.stderr, verified.stderr
             assert (target_gate / "admitted").exists() == (status == 0)
             assert (target_gate / "closed").exists() == (status == 1)
+            assert (fixture / "probe-aborted").exists() == (status == 0 or "FIXTURE_PART_FAILED" in overrides)
     write("source", source | {"after-fence": obj("failed fence")})
     assert json.loads(run(audit, seal, 1).stderr)["changed_since_fence"] == 1
     assert target() == latest

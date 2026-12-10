@@ -81,5 +81,26 @@ if ($probe->status() !== 503 || $probe->header('Retry-After') !== '5') {
     fwrite(STDERR, "The destination HTTP writer gate did not respond\n");
     exit(1);
 }
-echo "Destination media disk, backup disk and closed writer gate verified\n";
+
+try {
+    $client = Illuminate\Support\Facades\Storage::disk('r2')->getClient();
+    $request = [
+        'Bucket' => $media['bucket'],
+        'Key' => '_handover-probe/'.bin2hex(random_bytes(16)),
+        '@http' => ['timeout' => 5, 'connect_timeout' => 2],
+        '@retries' => 0,
+    ];
+    $upload = $client->createMultipartUpload($request);
+    $request['UploadId'] = $upload['UploadId'];
+    try {
+        $client->uploadPart($request + ['PartNumber' => 1, 'Body' => 'media writer probe']);
+    } finally {
+        // Ending without completion keeps the probe out of the public object namespace.
+        $client->abortMultipartUpload($request);
+    }
+} catch (Throwable) {
+    fwrite(STDERR, "Destination media write probe failed\n");
+    exit(1);
+}
+echo "Destination media write access, backup configuration and closed writer gate verified\n";
 PHP

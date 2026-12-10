@@ -303,6 +303,24 @@ jobs:
                 });
             }
 
+            function countMetadataDifferences($source, $target, string $bucket, array $old, array $new): int
+            {
+                $different = 0;
+                foreach (array_chunk($old, 8, preserve_keys: true) as $batch) {
+                    $targetBatch = [];
+                    foreach ($batch as $key => $version) {
+                        $targetBatch[$key] = $new[$key];
+                    }
+                    $sourceMetadata = mediaMetadataBatch($source, $bucket, $batch);
+                    $targetMetadata = mediaMetadataBatch($target, $bucket, $targetBatch);
+                    foreach ($sourceMetadata as $key => $metadata) {
+                        $different += (int) ($metadata !== $targetMetadata[$key]);
+                    }
+                }
+
+                return $different;
+            }
+
             function handoverOwnsVersion(string $key, array $version, array $metadata, string $stamp): bool
             {
                 [$size, $etag] = $version;
@@ -444,14 +462,7 @@ jobs:
                         exit(1);
                     }
                     $step = 'compare object metadata';
-                    $differentMetadata = 0;
-                    foreach (array_chunk($old, 8, preserve_keys: true) as $batch) {
-                        $sourceMetadata = mediaMetadataBatch($source, $bucket, $batch);
-                        $targetMetadata = mediaMetadataBatch($target, $bucket, array_intersect_key($new, $batch));
-                        foreach ($sourceMetadata as $key => $metadata) {
-                            $differentMetadata += (int) ($metadata !== $targetMetadata[$key]);
-                        }
-                    }
+                    $differentMetadata = countMetadataDifferences($source, $target, $bucket, $old, $new);
                     if ($differentMetadata !== 0) {
                         fwrite(STDERR, "Cannot save parity while metadata differs: $differentMetadata\n");
                         exit(1);
@@ -480,27 +491,39 @@ jobs:
                     fwrite(STDERR, "Inventory removals require reconciliation. Source removals: $removedFromSource. New target-only keys: $unsnapshottedTargetOnly\n");
                     exit(1);
                 }
+                $step = 'compare metadata for unchanged inventory entries';
+                $unchanged = array_filter($old, fn ($version, $key) => $version === ($before['source'][$key] ?? null)
+                    && isset($new[$key]) && $new[$key] === ($before['destination'][$key] ?? null), ARRAY_FILTER_USE_BOTH);
+                $differentMetadata = countMetadataDifferences($source, $target, $bucket, $unchanged, $new);
+                if ($differentMetadata !== 0) {
+                    fwrite(STDERR, "Metadata differs on unchanged inventory entries: $differentMetadata. Reconcile privately before retrying.\n");
+                    exit(1);
+                }
                 $step = 'reconcile fenced objects';
                 $examined = $copied = $protected = $raced = 0;
                 foreach ($old as $key => $version) {
                     $key = (string) $key;
                     $current = $new[$key] ?? null;
                     $destinationChanged = $before !== null && $current !== ($before['destination'][$key] ?? null);
-                    if ($before !== null && $version === ($before['source'][$key] ?? null) && ! $destinationChanged) {
+                    if (isset($unchanged[$key])) {
                         continue;
                     }
                     $examined++;
+                    $currentMetadata = $current === null ? null : currentMediaMetadata($target, $bucket, $key, $current);
                     if ($destinationChanged) {
                         $owned = $current !== null
-                            && handoverOwnsVersion($key, $current, currentMediaMetadata($target, $bucket, $key, $current), $stamp);
+                            && handoverOwnsVersion($key, $current, $currentMetadata, $stamp);
                         if (! $owned) {
-                            if ($current !== $version) {
+                            if ($current !== $version || comparableMediaMetadata($currentMetadata)
+                                !== comparableMediaMetadata(currentMediaMetadata($source, $bucket, $key, $version))) {
                                 $protected++;
                             }
                             continue;
                         }
                     }
-                    if (sameMedia($source, $target, $bucket, $key, $version, $current)) {
+                    if (sameMedia($source, $target, $bucket, $key, $version, $current)
+                        && comparableMediaMetadata($currentMetadata)
+                            === comparableMediaMetadata(currentMediaMetadata($source, $bucket, $key, $version))) {
                         continue;
                     }
                     try {
@@ -579,12 +602,12 @@ jobs:
             PHP
               )
               delta_input | /opt/syrianzone/media-writer-handover.sh "/opt/syrianzone/media-writer-gates/$app" \
-                "/opt/syrianzone/media-writer-gates/$other" 15 50 bash -ec '
+                "/opt/syrianzone/media-writer-gates/$other" 15 195 bash -ec '
                   docker exec "$1" php -d display_errors=0 -d log_errors=0 -r "$2"
                   shift 2
                   exec "$@"
                 ' _ "$app" "$probe" "${run_delta[@]}" --name "$delta_name" "$runtime" \
-                -k 2 40 php -d display_errors=0 -d log_errors=0 -r "$program" -- "$MEDIA_DELTA_PHASE" > "$result"
+                -k 2 180 php -d display_errors=0 -d log_errors=0 -r "$program" -- "$MEDIA_DELTA_PHASE" > "$result"
             else
               delta_input | "${run_delta[@]}" --name "$delta_name" "$runtime" \
                 -k 2 420 php -d display_errors=0 -d log_errors=0 -r "$program" -- "$MEDIA_DELTA_PHASE" > "$result"

@@ -5,6 +5,7 @@ namespace App\Services\Recipes;
 use App\Models\Recipe;
 use App\Support\Images\ImageSanitizer;
 use App\Support\Images\UnprocessableImage;
+use App\Support\MediaStore;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -126,7 +127,7 @@ final class RecipeImageService
         )));
 
         if ($paths !== []) {
-            $this->disk()->delete($paths);
+            MediaStore::delete(Recipe::mediaDisk(), $paths);
         }
     }
 

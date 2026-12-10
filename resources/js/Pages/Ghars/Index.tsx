@@ -212,7 +212,7 @@ export default function GharsIndex({ plants, stats, campaignsCount = 0, sources,
                             </p>
                         </div>
                         <Button asChild className="shrink-0 gap-2">
-                            <Link href="/ghars/advisor">
+                            <Link href="/ghars/advisor" prefetch>
                                 <Compass className="h-4 w-4" aria-hidden="true" />
                                 ابدأ محرك الاقتراحات
                             </Link>
@@ -239,7 +239,7 @@ export default function GharsIndex({ plants, stats, campaignsCount = 0, sources,
                                 </p>
                             </div>
                             <Button variant="outline" asChild className="shrink-0 gap-2">
-                                <Link href="/ghars/campaigns">
+                                <Link href="/ghars/campaigns" prefetch>
                                     <TreePine className="h-4 w-4" aria-hidden="true" />
                                     تصفّح الحملات الوطنية
                                 </Link>
@@ -264,7 +264,7 @@ export default function GharsIndex({ plants, stats, campaignsCount = 0, sources,
                                 </p>
                             </div>
                             <Button variant="outline" asChild className="shrink-0 gap-2">
-                                <Link href="/ghars/vegetation">
+                                <Link href="/ghars/vegetation" prefetch>
                                     <Layers className="h-4 w-4" aria-hidden="true" />
                                     استكشف خريطة الغطاء النباتي
                                 </Link>

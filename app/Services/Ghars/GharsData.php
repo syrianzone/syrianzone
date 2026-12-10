@@ -26,6 +26,11 @@ final class GharsData
         private readonly ?GovernorateGeometry $geometry = null,
     ) {}
 
+    private function generation(): string
+    {
+        return Cache::rememberForever(self::GENERATION_KEY, fn (): string => (string) Str::uuid());
+    }
+
     /**
      * Every public plant record, in the guide's order.
      *
@@ -33,9 +38,7 @@ final class GharsData
      */
     public function all(): array
     {
-        $generation = Cache::rememberForever(self::GENERATION_KEY, fn (): string => (string) Str::uuid());
-
-        return Cache::remember('ghars:published:'.$generation, self::CACHE_TTL, fn (): array => GharsPlant::query()
+        return Cache::remember('ghars:published:'.$this->generation(), self::CACHE_TTL, fn (): array => GharsPlant::query()
             ->whereNotNull('record')
             ->where('is_hidden', false)
             ->orderBy('position')
@@ -72,38 +75,42 @@ final class GharsData
      */
     public function forHub(): array
     {
-        $all = $this->all();
-        $urls = [];
-        $families = [];
-        foreach ($all as $plant) {
-            if (! empty($plant['family'])) {
-                $families[$plant['family']] = true;
-            }
-            foreach ($plant['sources'] as $source) {
-                $urls[$source['url']] = true;
-            }
-        }
-
-        $meta = Facts::json('ghars')['meta'] ?? [];
-        $campaigns = Facts::json('ghars-campaigns')['campaigns'] ?? [];
         $month = (int) now()->format('n');
+        $key = 'ghars:hub:'.$this->generation().':m'.$month;
 
-        return [
-            'plants' => array_map(self::card(...), $all),
-            'stats' => [
-                'total' => count($all),
-                'native' => count(array_filter($all, fn (array $p): bool => ($p['originInSyria'] ?? '') === 'native')),
-                'plantNow' => count(array_filter(
-                    $all,
-                    fn (array $p): bool => in_array($month, $p['care']['plantingMonths'] ?? [], true),
-                )),
-                'families' => count($families),
-                'sources' => count($urls),
-            ],
-            'campaignsCount' => count($campaigns),
-            'sources' => array_values($meta['sources'] ?? []),
-            'partners' => array_values($meta['partners'] ?? []),
-        ];
+        return Cache::remember($key, self::CACHE_TTL, function () use ($month): array {
+            $all = $this->all();
+            $urls = [];
+            $families = [];
+            foreach ($all as $plant) {
+                if (! empty($plant['family'])) {
+                    $families[$plant['family']] = true;
+                }
+                foreach ($plant['sources'] as $source) {
+                    $urls[$source['url']] = true;
+                }
+            }
+
+            $meta = Facts::json('ghars')['meta'] ?? [];
+            $campaigns = Facts::json('ghars-campaigns')['campaigns'] ?? [];
+
+            return [
+                'plants' => array_map(self::card(...), $all),
+                'stats' => [
+                    'total' => count($all),
+                    'native' => count(array_filter($all, fn (array $p): bool => ($p['originInSyria'] ?? '') === 'native')),
+                    'plantNow' => count(array_filter(
+                        $all,
+                        fn (array $p): bool => in_array($month, $p['care']['plantingMonths'] ?? [], true),
+                    )),
+                    'families' => count($families),
+                    'sources' => count($urls),
+                ],
+                'campaignsCount' => count($campaigns),
+                'sources' => array_values($meta['sources'] ?? []),
+                'partners' => array_values($meta['partners'] ?? []),
+            ];
+        });
     }
 
     /**
@@ -113,32 +120,36 @@ final class GharsData
      */
     public function forCampaigns(): array
     {
-        $file = Facts::json('ghars-campaigns');
-        $campaigns = array_values($file['campaigns'] ?? []);
-        $govs = [];
-        $totalSeedlings = 0;
+        $mtime = (int) @filemtime(resource_path('data/ghars-campaigns.json'));
 
-        foreach ($campaigns as $campaign) {
-            $totalSeedlings += (int) ($campaign['seedlingsCount'] ?? 0);
-            $govId = (string) ($campaign['governorateId'] ?? '');
-            if ($govId !== '' && $govId !== 'syria') {
-                $govs[$govId] = true;
+        return Cache::remember('ghars:campaigns:'.$mtime, self::CACHE_TTL, function (): array {
+            $file = Facts::json('ghars-campaigns');
+            $campaigns = array_values($file['campaigns'] ?? []);
+            $govs = [];
+            $totalSeedlings = 0;
+
+            foreach ($campaigns as $campaign) {
+                $totalSeedlings += (int) ($campaign['seedlingsCount'] ?? 0);
+                $govId = (string) ($campaign['governorateId'] ?? '');
+                if ($govId !== '' && $govId !== 'syria') {
+                    $govs[$govId] = true;
+                }
             }
-        }
 
-        return [
-            'campaigns' => $campaigns,
-            'stats' => [
-                'total' => count($campaigns),
-                'active' => count(array_filter(
-                    $campaigns,
-                    fn (array $c): bool => in_array($c['status'] ?? '', ['active', 'ongoing'], true),
-                )),
-                'totalSeedlings' => $totalSeedlings,
-                'governorates' => count($govs),
-            ],
-            'lastReviewed' => (string) ($file['meta']['lastReviewed'] ?? ''),
-        ];
+            return [
+                'campaigns' => $campaigns,
+                'stats' => [
+                    'total' => count($campaigns),
+                    'active' => count(array_filter(
+                        $campaigns,
+                        fn (array $c): bool => in_array($c['status'] ?? '', ['active', 'ongoing'], true),
+                    )),
+                    'totalSeedlings' => $totalSeedlings,
+                    'governorates' => count($govs),
+                ],
+                'lastReviewed' => (string) ($file['meta']['lastReviewed'] ?? ''),
+            ];
+        });
     }
 
     /**
@@ -150,31 +161,35 @@ final class GharsData
      */
     public function forVegetation(): array
     {
-        $data = Facts::json('ghars-vegetation');
-        $geometry = $this->geometry ?? app(GovernorateGeometry::class);
-        $svgMap = $geometry->svgMap();
+        $mtime = (int) @filemtime(resource_path('data/ghars-vegetation.json'));
 
-        $bounds = $data['landCover']['bounds'] ?? null;
-        $rasterBox = null;
-        if (is_array($bounds) && count($bounds) === 4) {
-            [$lonMin, $latMin, $lonMax, $latMax] = $bounds;
-            $topLeft = $geometry->projectPoint((float) $latMax, (float) $lonMin);
-            $bottomRight = $geometry->projectPoint((float) $latMin, (float) $lonMax);
-            if ($topLeft !== null && $bottomRight !== null) {
-                $rasterBox = [
-                    'x' => $topLeft['x'],
-                    'y' => $topLeft['y'],
-                    'width' => round($bottomRight['x'] - $topLeft['x'], 2),
-                    'height' => round($bottomRight['y'] - $topLeft['y'], 2),
-                ];
+        return Cache::remember('ghars:vegetation:'.$mtime, self::CACHE_TTL, function (): array {
+            $data = Facts::json('ghars-vegetation');
+            $geometry = $this->geometry ?? app(GovernorateGeometry::class);
+            $svgMap = $geometry->svgMap();
+
+            $bounds = $data['landCover']['bounds'] ?? null;
+            $rasterBox = null;
+            if (is_array($bounds) && count($bounds) === 4) {
+                [$lonMin, $latMin, $lonMax, $latMax] = $bounds;
+                $topLeft = $geometry->projectPoint((float) $latMax, (float) $lonMin);
+                $bottomRight = $geometry->projectPoint((float) $latMin, (float) $lonMax);
+                if ($topLeft !== null && $bottomRight !== null) {
+                    $rasterBox = [
+                        'x' => $topLeft['x'],
+                        'y' => $topLeft['y'],
+                        'width' => round($bottomRight['x'] - $topLeft['x'], 2),
+                        'height' => round($bottomRight['y'] - $topLeft['y'], 2),
+                    ];
+                }
             }
-        }
 
-        return [
-            'vegetation' => $data,
-            'svgMap' => $svgMap,
-            'rasterBox' => $rasterBox,
-        ];
+            return [
+                'vegetation' => $data,
+                'svgMap' => $svgMap,
+                'rasterBox' => $rasterBox,
+            ];
+        });
     }
 
     /**

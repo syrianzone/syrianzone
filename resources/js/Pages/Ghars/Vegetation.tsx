@@ -313,7 +313,7 @@ export default function Vegetation({ vegetation, svgMap, rasterBox }: GharsVeget
                                                         aria-hidden="true"
                                                     />
                                                     <span>{cls.nameAr}</span>
-                                                    <span className="tabular-nums opacity-75">
+                                                    <span className={active ? 'tabular-nums' : 'tabular-nums text-muted-foreground'}>
                                                         ({formatPct(pct)})
                                                     </span>
                                                 </FilterChip>
@@ -666,9 +666,9 @@ export default function Vegetation({ vegetation, svgMap, rasterBox }: GharsVeget
                                     </div>
                                 )}
 
-                                <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs leading-relaxed text-foreground">
+                                <div className="rounded-2xl border border-warning/30 bg-warning/10 p-4 text-xs leading-relaxed text-foreground">
                                     <p className="mb-1.5 flex items-center gap-1.5 font-bold">
-                                        <Info className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                                        <Info className="h-4 w-4 text-warning" aria-hidden="true" />
                                         تنبيه منهجي مهم
                                     </p>
                                     <p className="text-muted-foreground">
@@ -767,7 +767,7 @@ export default function Vegetation({ vegetation, svgMap, rasterBox }: GharsVeget
                                 <div className="space-y-2 rounded-xl border border-border/60 bg-muted/30 p-3.5 text-xs leading-relaxed text-muted-foreground">
                                     <p className="flex items-start gap-1.5 text-foreground">
                                         <AlertTriangle
-                                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+                                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning"
                                             aria-hidden="true"
                                         />
                                         <span>{vegetation.historical.treeCoverLoss.caveatAr}</span>
@@ -886,13 +886,13 @@ export default function Vegetation({ vegetation, svgMap, rasterBox }: GharsVeget
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 text-xs text-muted-foreground">
                             <span>آخر مراجعة للبيانات: {formatReviewDate(vegetation.meta.lastReviewed)}</span>
                             <div className="flex flex-wrap gap-3">
-                                <Link href="/ghars/campaigns" className="text-primary hover:underline">
+                                <Link href="/ghars/campaigns" prefetch className="text-primary hover:underline">
                                     الحملات الوطنية للتشجير
                                 </Link>
-                                <Link href="/ghars/advisor" className="text-primary hover:underline">
+                                <Link href="/ghars/advisor" prefetch className="text-primary hover:underline">
                                     محرك الزراعة المنزلية
                                 </Link>
-                                <Link href="/ghars" className="text-primary hover:underline">
+                                <Link href="/ghars" prefetch className="text-primary hover:underline">
                                     دليل غرس للنباتات
                                 </Link>
                             </div>

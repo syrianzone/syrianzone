@@ -723,10 +723,10 @@ export default function GharsAdvisor({ plants, month }: GharsAdvisorProps) {
                                         <li
                                             key={label}
                                             className={cn(
-                                                'flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition-opacity',
+                                                'flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition-colors',
                                                 done || active
-                                                    ? 'border-border/70 bg-muted/30 opacity-100'
-                                                    : 'border-transparent opacity-45',
+                                                    ? 'border-border/70 bg-muted/30 text-foreground'
+                                                    : 'border-transparent text-muted-foreground',
                                             )}
                                         >
                                             {done ? (

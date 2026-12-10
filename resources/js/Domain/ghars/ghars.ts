@@ -1,7 +1,7 @@
 import { normalizeArabic } from '@/Lib/arabic';
 import { SYRIAN_MONTHS_AR } from '@/Lib/syrian-date';
 import { shareOrCopy } from '@/Lib/webShare';
-import { MEDIA_BASE } from '@/Domain/govapps/media';
+import { mediaUrl } from '@/Lib/media';
 
 /**
  * The Ghars Syrian plants & home-planting guide (/ghars): types, vocabularies
@@ -314,7 +314,7 @@ function r2Variant(key: string, width: number): string {
 }
 
 export function imageUrl(image: Pick<PlantImage, 'commonsFile' | 'r2Key'>, width = 960): string {
-    if (image.r2Key) return `${MEDIA_BASE}/${r2Variant(image.r2Key, width)}`;
+    if (image.r2Key) return mediaUrl(r2Variant(image.r2Key, width));
     return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(image.commonsFile)}?width=${width}`;
 }
 

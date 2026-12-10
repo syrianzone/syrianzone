@@ -296,7 +296,7 @@ export default function GharsShow({ plant: p, related }: GharsShowProps) {
                                                             ? 'rounded-xl border border-primary/40 bg-primary/10 px-2.5 py-2 text-center'
                                                             : active
                                                               ? 'rounded-xl border border-border bg-muted/40 px-2.5 py-2 text-center'
-                                                              : 'rounded-xl border border-border/50 bg-background px-2.5 py-2 text-center opacity-60'
+                                                              : 'rounded-xl border border-border/50 bg-muted/25 px-2.5 py-2 text-center'
                                                     }
                                                 >
                                                     <p className="text-xs font-semibold text-foreground">{monthName}</p>
@@ -454,7 +454,7 @@ export default function GharsShow({ plant: p, related }: GharsShowProps) {
                                     تحقّق من ملاءمة {p.nameAr} وقارنه بباقي النباتات السورية عبر محرك الزراعة المنزلية.
                                 </p>
                                 <Button asChild size="sm" className="mt-3 w-full gap-1.5">
-                                    <Link href={`/ghars/advisor?goals=${p.category}`}>
+                                    <Link href={`/ghars/advisor?goals=${p.category}`} prefetch>
                                         <Compass className="h-4 w-4" aria-hidden="true" />
                                         افحص ملاءمته لبيتي
                                     </Link>
@@ -469,7 +469,7 @@ export default function GharsShow({ plant: p, related }: GharsShowProps) {
                                 <h2 id="ghars-related" className="text-lg font-bold text-foreground">
                                     نباتات أخرى في دليل غرس
                                 </h2>
-                                <Link href="/ghars" className="text-sm text-primary hover:underline">
+                                <Link href="/ghars" prefetch className="text-sm text-primary hover:underline">
                                     كل النباتات
                                 </Link>
                             </div>

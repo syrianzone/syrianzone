@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Link } from '@inertiajs/react';
 import { Droplets, ShieldAlert, Sun } from 'lucide-react';
+import { cn } from '@/Lib/utils';
 import {
     CATEGORY_LABEL_ONE,
     WATER_LABELS,
@@ -30,7 +31,12 @@ export const PlantCard = memo(function PlantCard({
     const primarySun = plant.care.sunlight[0];
 
     return (
-        <li className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:border-foreground/25 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background">
+        <li
+            className={cn(
+                'group relative flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:border-foreground/25 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background',
+                !priority && '[content-visibility:auto] [contain-intrinsic-size:auto_360px]',
+            )}
+        >
             <div className="aspect-[4/3] overflow-hidden bg-muted">
                 <img
                     src={imageUrl(plant.image, 500)}
@@ -51,6 +57,7 @@ export const PlantCard = memo(function PlantCard({
                     <h3 className="text-base font-bold leading-snug text-foreground">
                         <Link
                             href={`/ghars/${plant.slug}`}
+                            prefetch
                             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
                         >
                             {plant.nameAr}

@@ -134,12 +134,20 @@ final class S3Client {
         $items = $this->state();
         $key = $attrs['Key'];
         $previous = $items[$key] ?? null;
+        if (getenv('MEDIA_DELTA_PHASE') === 'handover') {
+            $records = file('write-journal', FILE_IGNORE_NEW_LINES);
+            $intent = json_decode(end($records), true);
+            if (($attrs['@retries'] ?? null) !== 0 || $intent !== [$previous === null ? 'create' : 'replace', $key]) {
+                throw new \RuntimeException('Expected a recorded, single-attempt PUT');
+            }
+        }
         if ($previous ? ($attrs['IfMatch'] ?? null) !== $this->etag($previous['body']) : ($attrs['IfNoneMatch'] ?? null) !== '*') {
             throw new \RuntimeException('Missing conditional write');
         }
         $body = stream_get_contents($attrs['Body']);
         $items[$key] = ['body'=>$body,'metadata'=>$attrs['Metadata'] ?? []];
         $headers = array_intersect_key($attrs, array_flip(['CacheControl', 'ContentDisposition']));
+        if ($key === getenv('FIXTURE_STALE_METADATA')) $headers['CacheControl'] = 'stale';
         if ($headers !== []) $items[$key]['headers'] = $headers;
         file_put_contents('target.json', json_encode($items));
         if ($key === getenv('FIXTURE_LOST_RESPONSE')) throw new \RuntimeException('Lost response after committed write');
@@ -211,6 +219,8 @@ esac
     release = "a" * 40
     (fixture / "active-container").write_text("syrianzone-app-green\n")
     (fixture / "deploy.log").write_text(f"2026-01-01T00:00:00Z deployed {release} (green)\n")
+    journal = fixture / "write-journal"
+    journal.touch()
 
     def write(side, state):
         (fixture / (side + ".json")).write_text(json.dumps(state))
@@ -224,6 +234,8 @@ esac
         if phase != "final":
             target_scope = "read" if phase == "baseline" else "write"
             credentials += f"test-target-{target_scope}-id\ntest-target-{target_scope}-secret\n"
+        if phase == "handover":
+            arguments = (journal, *arguments)
         result = subprocess.run(["php", "-r", program, "--", phase, *arguments], cwd=fixture, env=env,
                                 input=credentials + data, text=True, capture_output=True)
         assert result.returncode == status, result.stderr
@@ -318,10 +330,24 @@ esac
     intermediate = target()
     assert intermediate["manifest"]["body"] == "B"
     assert "sz-media-handover" in intermediate["manifest"]["metadata"]
+    # The fixture knows the earlier write completed, even though its response was lost.
+    with journal.open("a") as records:
+        records.write(json.dumps(["done", "manifest"]) + "\n")
     write("source", source | {"manifest": obj("B", **matching_headers)})
+    refused = run(env | {"FIXTURE_LOST_RESPONSE": "manifest"}, data, 1)
+    assert refused.stdout == ""
+    older = target()
+    assert older["manifest"]["headers"] == matching_headers
+    updated_headers = matching_headers | {"CacheControl": "public, max-age=120"}
+    write("source", source | {"manifest": obj("B", **updated_headers)})
+    refused = run(env, data, 1)
+    assert refused.stdout == "" and "A destination write is unresolved" in refused.stderr
+    assert target() == older
+    with journal.open("a") as records:
+        records.write(json.dumps(["done", "manifest"]) + "\n")
     run(env, data, 0)
     intermediate = target()
-    assert intermediate["manifest"]["body"] == "B" and intermediate["manifest"]["headers"] == matching_headers
+    assert intermediate["manifest"]["body"] == "B" and intermediate["manifest"]["headers"] == updated_headers
     intermediate["independent"] = obj("newer")
     del intermediate["deleted"]
     write("target", intermediate)
@@ -335,8 +361,11 @@ esac
     assert latest["manifest"]["headers"] == {"CacheControl": "public, max-age=120"}
     assert latest["independent"]["body"] == "newer" and "deleted" not in latest
     assert latest["late-upload"]["body"] == "accepted"
-    del latest["late-upload"]
+    late_upload = latest.pop("late-upload")
     write("target", latest)
+    refused = run(env, data, 1)
+    assert refused.stdout == "" and "Previously attempted creates are now missing from the destination: 1" in refused.stderr
+    assert target() == latest
     audit = env | {"FIXTURE_CURRENT_ENDPOINT": target_endpoint, "MEDIA_DELTA_PHASE": "final", "FIXTURE_RUNNING_RELEASE": release}
     assert json.loads(run(audit, seal, 0).stderr)["changed_since_fence"] == 0
     assert target() == latest
@@ -392,16 +421,23 @@ esac
     write("source", source | {"after-fence": obj("failed fence")})
     assert json.loads(run(audit, seal, 1).stderr)["changed_since_fence"] == 1
     assert target() == latest
-    orphaned = latest | {"orphaned-delta": obj("partially copied and later deleted")}
+    orphaned = latest | {"orphaned-delta": obj("partially copied and later deleted"), "late-upload": late_upload}
     write("target", orphaned)
     assert "New target-only keys: 1" in run(env, data, 1).stderr
     assert target() == orphaned
 
     # Approved cleanup of a replaced baseline object restores the exact prior version.
     write("source", source | {"manifest": obj("C")})
-    write("target", (intermediate | {"manifest": base["manifest"]}))
+    write("target", intermediate | {"manifest": base["manifest"], "late-upload": late_upload})
     run(env, data, 0)
     assert target()["manifest"]["body"] == "C"
     assert target()["independent"]["body"] == "newer" and "deleted" not in target()
 
-print("Metadata conflicts, lost response, restored baseline retry, independent updates and deletions, source-only audit, and admission checks passed.")
+    write("source", base | {"manifest": obj("B", **matching_headers)})
+    write("target", base | {"manifest": obj("A", **matching_headers)})
+    journal.write_text("")
+    refused = run(env | {"FIXTURE_STALE_METADATA": "manifest"}, data, 1)
+    assert refused.stdout == "" and "Destination metadata changed after the conditional write" in refused.stderr
+    assert json.loads(journal.read_text()) == ["replace", "manifest"]
+
+print("Metadata conflicts, unresolved writes, missing prior creates, restored baseline retry, independent updates and deletions, source-only audit, and admission checks passed.")

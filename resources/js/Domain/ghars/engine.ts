@@ -99,6 +99,31 @@ function seasonalAdvice(plant: PlantAdvisorItem, currentMonth: number): { status
     };
 }
 
+const SUN_RANK: Record<SunlightLevel, number> = { shade: 0, partial: 1, full: 2 };
+
+/**
+ * The warning for a recoverable light mismatch: whether the plant wants more
+ * or less light than the user's spot gets, judged against the closest level
+ * the plant accepts.
+ */
+function adjacentLightNote(available: SunlightLevel, accepted: SunlightLevel[]): string {
+    const have = SUN_RANK[available];
+    const nearest = accepted.reduce(
+        (best, level) => (Math.abs(SUN_RANK[level] - have) < Math.abs(best - have) ? SUN_RANK[level] : best),
+        SUN_RANK[accepted[0] ?? available],
+    );
+
+    if (nearest > have) {
+        return available === 'shade'
+            ? 'الإضاءة أقل مما يفضّله فيبطؤ نموه أو يقلّ إزهاره'
+            : 'يحتاج شمساً مباشرة أطول مما يصل مكانك فيبطؤ نموه أو يقلّ إزهاره وإثماره';
+    }
+
+    return available === 'full'
+        ? 'يفضّل إضاءة ألطف قليلاً من الشمس المباشرة الطويلة'
+        : 'يفضّل ظلاً أو إضاءة غير مباشرة أهدأ من الشمس الجزئية';
+}
+
 /**
  * Deterministic scoring engine ranking all Syrian home-growable plants from
  * best (100) to worst (0) for the user's location, growing space, sunlight,
@@ -192,11 +217,7 @@ export function scorePlant(
         } else {
             sunScore = 7;
             cap = Math.min(cap, 58);
-            cons.push(
-                answers.sunlight === 'shade'
-                    ? 'الإضاءة أقل مما يفضّله فيبطؤ نموه أو يقلّ إزهاره'
-                    : 'يفضّل إضاءة ألطف قليلاً من الشمس المباشرة الطويلة',
-            );
+            cons.push(adjacentLightNote(answers.sunlight, plant.care.sunlight));
         }
     }
 

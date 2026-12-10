@@ -9,6 +9,7 @@ import {
     type PlantCardData,
 } from '@/Domain/ghars/ghars';
 import { CareLevelBadge, OriginBadge } from './Badges';
+import { PhotoCredit } from './PhotoCredit';
 
 /** The card's rendered width: one column on phones, up to four on wide screens. */
 const CARD_SIZES = '(min-width: 1280px) 272px, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw';
@@ -83,6 +84,7 @@ export const PlantCard = memo(function PlantCard({
                     <OriginBadge origin={plant.originInSyria} />
                     <CareLevelBadge level={plant.care.careLevel} />
                 </div>
+                <PhotoCredit image={plant.image} className="border-t border-border/50 pt-2" />
             </div>
         </li>
     );

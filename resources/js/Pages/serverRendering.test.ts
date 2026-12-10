@@ -1227,10 +1227,19 @@ describe('pages render their content on the server', () => {
         expect(hub).toContain('href="/ghars/advisor"');
         expect(hub).toContain('href="/ghars/syrian-oregano"');
 
-        const advisor = await renderOnServer('Ghars/Advisor', { plants: all }, '/ghars/advisor');
+        const advisor = await renderOnServer('Ghars/Advisor', { plants: all, month: 12 }, '/ghars/advisor');
         expect(advisor.match(/<h1[\s>]/g)).toHaveLength(1);
         expect(advisor.match(/<main[\s>]/g)).toHaveLength(1);
         expect(advisor).toContain('محرك الزراعة المنزلية');
+
+        // A shared results link renders its results on the server, so hydration matches.
+        const shared = await renderOnServer(
+            'Ghars/Advisor',
+            { plants: all, month: 12 },
+            '/ghars/advisor?gov=latakia&space=balcony&sun=full&care=beginner&water=moderate',
+        );
+        expect(shared).toContain('مشاركة نتائجي');
+        expect(shared).toContain('href="/ghars/damask-rose"');
 
         const campaignsFile = JSON.parse(
             readFileSync(resolve(process.cwd(), 'resources/data/ghars-campaigns.json'), 'utf8'),

@@ -189,6 +189,7 @@ final class GharsData
 
         return [
             'plants' => array_map(self::advisorItem(...), $all),
+            'month' => (int) now()->format('n'),
         ];
     }
 
@@ -269,6 +270,9 @@ final class GharsData
             'image' => [
                 'commonsFile' => $plant['image']['commonsFile'],
                 'r2Key' => $plant['image']['r2Key'] ?? null,
+                // Every photo shown carries its credit (docs/modules/ghars.md).
+                'author' => $plant['image']['author'],
+                'license' => $plant['image']['license'],
             ],
         ];
     }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
     AlertTriangle,
     ArrowLeft,
@@ -63,6 +63,7 @@ import {
     type WaterAvailability,
 } from '@/Domain/ghars/engine';
 import { OriginBadge, TierBadge } from './_components/Badges';
+import { PhotoCredit } from './_components/PhotoCredit';
 
 type Phase = 'wizard' | 'analyzing' | 'results';
 
@@ -96,11 +97,14 @@ const RESULT_VIEWS = [
 
 type ResultView = (typeof RESULT_VIEWS)[number]['id'];
 
-function initialState(): { answers: AdvisorAnswers; phase: Phase } {
-    if (typeof window === 'undefined') {
-        return { answers: DEFAULT_ANSWERS, phase: 'wizard' };
-    }
-    const decoded = decodeAnswersFromQuery(window.location.search);
+/**
+ * A shared results link carries the answers in its query. It is read from the
+ * Inertia page URL, which the server and the browser both have, so the server
+ * renders the same results the first browser render hydrates.
+ */
+function initialState(pageUrl: string): { answers: AdvisorAnswers; phase: Phase } {
+    const queryStart = pageUrl.indexOf('?');
+    const decoded = decodeAnswersFromQuery(queryStart === -1 ? '' : pageUrl.slice(queryStart));
     return {
         answers: decoded.answers,
         phase: decoded.hasPreset ? 'results' : 'wizard',
@@ -112,21 +116,24 @@ function RecommendationRow({ item, rank }: { item: PlantRecommendation; rank: nu
 
     return (
         <li className="flex flex-col gap-4 rounded-2xl border border-border/70 bg-card p-4 transition-colors hover:border-foreground/25 sm:flex-row">
-            <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl bg-muted sm:w-44">
-                <img
-                    src={imageUrl(plant.image, 500)}
-                    srcSet={imageSrcSet(plant.image)}
-                    sizes="(min-width: 640px) 176px, 100vw"
-                    alt=""
-                    width={500}
-                    height={375}
-                    loading={rank <= 4 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    className="h-full w-full object-cover"
-                />
-                <span className="absolute start-2 top-2 rounded-lg bg-background/90 px-2 py-0.5 text-xs font-bold tabular-nums text-foreground shadow-sm">
-                    #{rank}
-                </span>
+            <div className="w-full shrink-0 space-y-1 sm:w-44">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-muted">
+                    <img
+                        src={imageUrl(plant.image, 500)}
+                        srcSet={imageSrcSet(plant.image)}
+                        sizes="(min-width: 640px) 176px, 100vw"
+                        alt=""
+                        width={500}
+                        height={375}
+                        loading={rank <= 4 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                    />
+                    <span className="absolute start-2 top-2 rounded-lg bg-background/90 px-2 py-0.5 text-xs font-bold tabular-nums text-foreground shadow-sm">
+                        #{rank}
+                    </span>
+                </div>
+                <PhotoCredit image={plant.image} />
             </div>
 
             <div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -220,15 +227,17 @@ function RecommendationRow({ item, rank }: { item: PlantRecommendation; rank: nu
     );
 }
 
-export default function GharsAdvisor({ plants }: GharsAdvisorProps) {
-    const init = useMemo(() => initialState(), []);
+export default function GharsAdvisor({ plants, month }: GharsAdvisorProps) {
+    const { url: pageUrl } = usePage();
+    const [init] = useState(() => initialState(pageUrl));
     const [answers, setAnswers] = useState<AdvisorAnswers>(init.answers);
     const [phase, setPhase] = useState<Phase>(init.phase);
     const [step, setStep] = useState(1);
     const [analysisStage, setAnalysisStage] = useState(0);
     const [view, setView] = useState<ResultView>('all');
 
-    const currentMonth = useMemo(() => new Date().getMonth() + 1, []);
+    // The server's month, so seasonal notes match between SSR and hydration.
+    const currentMonth = month;
     const ranked = useMemo(() => rankPlants(plants, answers, currentMonth), [plants, answers, currentMonth]);
 
     const visible = useMemo(() => {

@@ -86,6 +86,23 @@ describe('Ghars home-planting engine', () => {
         expect(withKids.cons[0]).toContain('سمّية');
     });
 
+    it('tells a partial-sun balcony that a full-sun plant needs more light, and a shade plant less', () => {
+        const answers: AdvisorAnswers = { ...DEFAULT_ANSWERS, sunlight: 'partial' };
+        const rose = rankPlants(PLANTS, answers, 3).find((r) => r.plant.slug === 'damask-rose')!;
+
+        expect(rose.cons.join(' ')).toContain('يحتاج شمساً مباشرة أطول');
+        expect(rose.cons.join(' ')).not.toContain('ألطف');
+
+        const rosePlant = PLANTS.find((p) => p.slug === 'damask-rose')!;
+        const shadePlant: PlantAdvisorItem = {
+            ...rosePlant,
+            slug: 'shade-only',
+            care: { ...rosePlant.care, sunlight: ['shade'] },
+        };
+        const shady = rankPlants([shadePlant], answers, 3)[0];
+        expect(shady.cons.join(' ')).toContain('يفضّل ظلاً');
+    });
+
     it('round-trips advisor answers cleanly through URL query parameters', () => {
         const input: AdvisorAnswers = {
             governorateId: 'latakia',

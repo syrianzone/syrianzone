@@ -43,7 +43,9 @@ supply and household safety needs.
      open taxonomic and cultivation references.
 2. **Photos & copyright.** Photos come from Wikimedia Commons under `CC0 1.0`,
    `Public domain`, `CC BY` or `CC BY-SA`, with the author and license copied
-   from the file page and always displayed below the image. `ghars:mirror-images`
+   from the file page and always displayed below the image: a compact credit
+   line (`_components/PhotoCredit.tsx`) on grid cards and advisor results, and
+   the full linked credit on the plant page. `ghars:mirror-images`
    mirrors them to R2 at 500, 960 and 1280 px while preserving credits.
 3. **Partner data attribution (e.g. `florasyria.com`).** Every plant uses its
    canonical accepted `scientific` name and `powoId` as a stable join key. When
@@ -56,3 +58,25 @@ supply and household safety needs.
    a non-empty `care.toxicityNoteAr` (enforced by `GharsRules`), which is shown
    prominently on its detail page and surfaced as a warning when the user checks
    "children or pets at home" in `/ghars/advisor`.
+
+## Vegetation condition levels (`/ghars/vegetation`)
+
+`resources/data/ghars-vegetation.json` → `currentCondition.governorates.<id>`
+stores the FAO GIEWS ASIS indicators of the latest dekad (`vhi`, `mvhi`, `asi`,
+`ndvi`) and the `level` that colours the condition map. The level is derived
+from `asi` (Agricultural Stress Index, % of cropland under drought stress) and
+`vhi` (Vegetation Health Index, 0–1), checked in this order; the first match wins:
+
+| Level | Rule |
+|---|---|
+| `severe-decline` | `asi ≥ 50` or `vhi < 0.35` |
+| `notable-decline` | `asi ≥ 10` or `vhi < 0.45` |
+| `major-improvement` | `vhi ≥ 0.65` |
+| `above-normal` | `vhi ≥ 0.55` |
+| `normal` | anything else |
+
+Decline outranks improvement. A `null` indicator is skipped; with both missing
+the level is `normal`. `mvhi` and `ndvi` are shown for context only. The rule
+lives in `vegetationConditionLevel()` (`resources/js/Domain/ghars/ghars.ts`) and
+`vegetation.test.ts` fails if a stored `level` disagrees with it, so when you
+paste a new dekad, recompute each `level` with that function.

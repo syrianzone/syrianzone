@@ -14,6 +14,8 @@ test('the ghars hub is public and sends compact cards, not full care records', f
             ->has('plants', $count)
             ->where('stats.total', $count)
             ->has('sources')
+            ->has('plants.0.image.author')
+            ->has('plants.0.image.license')
             ->missing('plants.0.careTipsAr')
             ->missing('plants.0.sources'));
 });
@@ -28,6 +30,9 @@ test('the home-planting advisor receives the scoring payload for every plant', f
             ->has('plants', $count)
             ->has('plants.0.climate')
             ->has('plants.0.care.plantingMonths')
+            ->where('month', (int) now()->format('n'))
+            ->has('plants.0.image.author')
+            ->has('plants.0.image.license')
             ->missing('plants.0.sources'));
 });
 

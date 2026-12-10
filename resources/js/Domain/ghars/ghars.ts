@@ -128,7 +128,7 @@ export type PlantCardData = Pick<
     'slug' | 'nameAr' | 'altNamesAr' | 'nameEn' | 'scientific' | 'category' | 'originInSyria'
 > & {
     care: Pick<PlantCare, 'spaces' | 'sunlight' | 'waterNeed' | 'careLevel' | 'potFriendly' | 'petAndChildSafe'>;
-    image: Pick<PlantImage, 'commonsFile' | 'r2Key'>;
+    image: Pick<PlantImage, 'commonsFile' | 'r2Key' | 'author' | 'license'>;
 };
 
 /** Scoring payload for `/ghars/advisor` (`GharsData::advisorItem`). */
@@ -198,6 +198,8 @@ export function campaignSuggestionUrl(): string {
 
 export interface GharsAdvisorProps {
     plants: PlantAdvisorItem[];
+    /** The current month (1–12) on the server, for seasonal planting notes. */
+    month: number;
 }
 
 export interface GharsShowProps {
@@ -417,6 +419,34 @@ export const VEGETATION_CONDITION_META: Record<VegetationConditionLevel, Vegetat
         badgeClass: 'bg-green-700/15 text-green-800 dark:text-green-300 border-green-700/30',
     },
 };
+
+/**
+ * How a governorate's dekadal FAO GIEWS ASIS indicators map to its condition
+ * level (docs/modules/ghars.md §Vegetation condition levels). Decline is
+ * checked first and wins: a high Agricultural Stress Index (share of cropland
+ * under drought stress, %) or a low Vegetation Health Index (0–1) marks
+ * decline whatever the other value is. A missing (null) indicator is skipped;
+ * with neither, the governorate reads as `normal`.
+ */
+export const VEGETATION_LEVEL_RULES = {
+    severeAsiMin: 50,
+    severeVhiBelow: 0.35,
+    notableAsiMin: 10,
+    notableVhiBelow: 0.45,
+    majorVhiMin: 0.65,
+    aboveVhiMin: 0.55,
+} as const;
+
+export function vegetationConditionLevel(indicators: { vhi: number | null; asi: number | null }): VegetationConditionLevel {
+    const { vhi, asi } = indicators;
+    const r = VEGETATION_LEVEL_RULES;
+
+    if ((asi !== null && asi >= r.severeAsiMin) || (vhi !== null && vhi < r.severeVhiBelow)) return 'severe-decline';
+    if ((asi !== null && asi >= r.notableAsiMin) || (vhi !== null && vhi < r.notableVhiBelow)) return 'notable-decline';
+    if (vhi !== null && vhi >= r.majorVhiMin) return 'major-improvement';
+    if (vhi !== null && vhi >= r.aboveVhiMin) return 'above-normal';
+    return 'normal';
+}
 
 export interface VegetationLandCoverClass {
     id: number;

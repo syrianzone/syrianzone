@@ -589,6 +589,11 @@ export default function Vegetation({ vegetation, svgMap, rasterBox }: GharsVeget
                                             );
                                         })}
                                     </div>
+                                    <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+                                        قاعدة التصنيف (تُقدَّم حالات التراجع عند التداخل): تراجع شديد (ASI ≥ 50% أو
+                                        VHI &lt; 0.35)، تراجع ملحوظ (ASI ≥ 10% أو VHI &lt; 0.45)، تحسن كبير (VHI ≥
+                                        0.65)، أفضل من المعتاد (VHI ≥ 0.55)، وضمن المعتاد فيما عدا ذلك.
+                                    </p>
                                 </div>
                             </div>
 

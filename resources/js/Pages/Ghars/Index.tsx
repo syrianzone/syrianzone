@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
-import { BookOpenCheck, Compass, ExternalLink, Plus, Sprout, TreePine } from 'lucide-react';
+import { BookOpenCheck, Compass, ExternalLink, Layers, Plus, Sprout, TreePine } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import SmartFilterSearch from '@/Components/SmartFilterSearch';
 import { PageBody, PageHeader } from '@/Components/layout';
@@ -219,31 +219,58 @@ export default function GharsIndex({ plants, stats, campaignsCount = 0, sources,
                         </Button>
                     </section>
 
-                    <section
-                        aria-labelledby="ghars-campaigns-banner"
-                        className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border/70 bg-card p-5 sm:flex-row sm:items-center"
-                    >
-                        <div className="space-y-1">
-                            <h2
-                                id="ghars-campaigns-banner"
-                                className="flex items-center gap-2 text-base font-bold text-foreground"
-                            >
-                                <TreePine className="h-5 w-5 text-primary" aria-hidden="true" />
-                                الحملات الوطنية للتشجير والغرس
-                            </h2>
-                            <p className="text-sm leading-relaxed text-muted-foreground">
-                                تابع حملات التشجير والغرس النشطة في المحافظات السورية
-                                {campaignsCount > 0 ? ` (${campaignsCount} حملات ومبادرات مرصودة)` : ''}، مع أعداد الغراس
-                                المستهدفة والمزروعة وروابط المتابعة الموثّقة.
-                            </p>
-                        </div>
-                        <Button variant="outline" asChild className="shrink-0 gap-2">
-                            <Link href="/ghars/campaigns">
-                                <TreePine className="h-4 w-4" aria-hidden="true" />
-                                تصفّح الحملات الوطنية
-                            </Link>
-                        </Button>
-                    </section>
+                    <div className="grid gap-4 lg:grid-cols-2">
+                        <section
+                            aria-labelledby="ghars-campaigns-banner"
+                            className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border/70 bg-card p-5 sm:flex-row sm:items-center lg:flex-col lg:items-start"
+                        >
+                            <div className="space-y-1">
+                                <h2
+                                    id="ghars-campaigns-banner"
+                                    className="flex items-center gap-2 text-base font-bold text-foreground"
+                                >
+                                    <TreePine className="h-5 w-5 text-primary" aria-hidden="true" />
+                                    الحملات الوطنية للتشجير والغرس
+                                </h2>
+                                <p className="text-sm leading-relaxed text-muted-foreground">
+                                    تابع حملات التشجير والغرس النشطة في المحافظات السورية
+                                    {campaignsCount > 0 ? ` (${campaignsCount} حملات ومبادرات مرصودة)` : ''}، مع أعداد الغراس
+                                    المستهدفة والمزروعة وروابط المتابعة الموثّقة.
+                                </p>
+                            </div>
+                            <Button variant="outline" asChild className="shrink-0 gap-2">
+                                <Link href="/ghars/campaigns">
+                                    <TreePine className="h-4 w-4" aria-hidden="true" />
+                                    تصفّح الحملات الوطنية
+                                </Link>
+                            </Button>
+                        </section>
+
+                        <section
+                            aria-labelledby="ghars-vegetation-banner"
+                            className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border/70 bg-card p-5 sm:flex-row sm:items-center lg:flex-col lg:items-start"
+                        >
+                            <div className="space-y-1">
+                                <h2
+                                    id="ghars-vegetation-banner"
+                                    className="flex items-center gap-2 text-base font-bold text-foreground"
+                                >
+                                    <Layers className="h-5 w-5 text-primary" aria-hidden="true" />
+                                    الغطاء النباتي في سوريا
+                                </h2>
+                                <p className="text-sm leading-relaxed text-muted-foreground">
+                                    خريطة تفاعلية للغطاء الأرضي بدقة 10 أمتار (FAO 2024)، ورصد الحالة الراهنة للجفاف
+                                    والاخضرار، وسجل خسارة الغطاء الشجري 2001–2025.
+                                </p>
+                            </div>
+                            <Button variant="outline" asChild className="shrink-0 gap-2">
+                                <Link href="/ghars/vegetation">
+                                    <Layers className="h-4 w-4" aria-hidden="true" />
+                                    استكشف خريطة الغطاء النباتي
+                                </Link>
+                            </Button>
+                        </section>
+                    </div>
 
                     <section aria-label="إحصائيات دليل غرس" className="rounded-2xl border border-border/70 bg-card p-5">
                         <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">

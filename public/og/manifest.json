@@ -1,5 +1,5 @@
 {
-  "recipe": "f40a114fedfb422a",
+  "recipe": "b6ea0bd75580d9ba",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -27,6 +27,7 @@
     "ghars": "8570d5329b",
     "ghars-advisor": "ddb5dc8922",
     "ghars-campaigns": "5e0fe593ff",
+    "ghars-vegetation": "62baf354c1",
     "atlas": "11390fe05e",
     "syofficial": "c830f22d22",
     "phonebook": "93137e7ca7",

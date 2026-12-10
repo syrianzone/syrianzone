@@ -90,6 +90,7 @@ test('the hub lists every plant as ItemList structured data and the sitemap incl
         ->assertSee('https://syrian.zone/ghars', escape: false)
         ->assertSee('https://syrian.zone/ghars/advisor', escape: false)
         ->assertSee('https://syrian.zone/ghars/campaigns', escape: false)
+        ->assertSee('https://syrian.zone/ghars/vegetation', escape: false)
         ->assertSee('https://syrian.zone/ghars/damask-rose', escape: false);
 });
 
@@ -102,4 +103,14 @@ test('the national planting campaigns page lists sourced campaigns and governora
             ->component('Ghars/Campaigns')
             ->has('campaigns', count($campaigns))
             ->where('stats.total', count($campaigns)));
+});
+
+test('the Syria vegetation cover page renders FAO land cover, current condition, and historical data', function () {
+    $this->get('/ghars/vegetation')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Ghars/Vegetation')
+            ->has('vegetation.landCover.classes', 11)
+            ->has('svgMap.shapes', 14)
+            ->where('vegetation.historical.treeCoverLoss.totalKm2', 430));
 });

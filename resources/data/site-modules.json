@@ -781,6 +781,15 @@
      "target": "/ghars/campaigns",
      "iconKey": "ghars",
      "iconUrl": null
+    },
+    {
+     "id": "ghars_vegetation",
+     "title": "الغطاء النباتي في سوريا",
+     "href": "/ghars/vegetation",
+     "type": "web",
+     "target": "/ghars/vegetation",
+     "iconKey": "ghars",
+     "iconUrl": null
     }
    ],
    "description": "دليل توعوي موثّق المصادر لنباتات سوريا القابلة للزراعة المنزلية مع محرك اقتراحات حسب المحافظة والمناخ والمكان وأسلوب المعيشة",

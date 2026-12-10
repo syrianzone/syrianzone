@@ -28,6 +28,11 @@ class GharsController extends Controller
         return Inertia::render('Ghars/Campaigns', $this->data->forCampaigns());
     }
 
+    public function vegetation(): Response
+    {
+        return Inertia::render('Ghars/Vegetation', $this->data->forVegetation());
+    }
+
     public function show(string $slug): Response
     {
         $payload = $this->data->forPlant($slug);

@@ -362,3 +362,158 @@ export function sharePlant(p: Plant) {
         { successMessage: 'تم نسخ رابط الصفحة', failureMessage: 'تعذّرت مشاركة الصفحة' },
     );
 }
+
+export type VegetationConditionLevel =
+    | 'severe-decline'
+    | 'notable-decline'
+    | 'normal'
+    | 'above-normal'
+    | 'major-improvement';
+
+export const VEGETATION_CONDITION_LEVELS: readonly VegetationConditionLevel[] = [
+    'severe-decline',
+    'notable-decline',
+    'normal',
+    'above-normal',
+    'major-improvement',
+];
+
+export interface VegetationConditionMeta {
+    labelAr: string;
+    shortAr: string;
+    color: string;
+    badgeClass: string;
+}
+
+export const VEGETATION_CONDITION_META: Record<VegetationConditionLevel, VegetationConditionMeta> = {
+    'severe-decline': {
+        labelAr: 'تراجع شديد عن المعتاد',
+        shortAr: 'تراجع شديد',
+        color: '#dc2626',
+        badgeClass: 'bg-destructive/15 text-destructive border-destructive/30',
+    },
+    'notable-decline': {
+        labelAr: 'تراجع ملحوظ',
+        shortAr: 'تراجع ملحوظ',
+        color: '#ea580c',
+        badgeClass: 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30',
+    },
+    normal: {
+        labelAr: 'ضمن المعدل المعتاد',
+        shortAr: 'ضمن المعتاد',
+        color: '#eab308',
+        badgeClass: 'bg-yellow-500/15 text-yellow-800 dark:text-yellow-300 border-yellow-500/30',
+    },
+    'above-normal': {
+        labelAr: 'أفضل من المعتاد',
+        shortAr: 'أفضل من المعتاد',
+        color: '#22c55e',
+        badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+    },
+    'major-improvement': {
+        labelAr: 'تحسن كبير مقارنة بالمعتاد',
+        shortAr: 'تحسن كبير',
+        color: '#15803d',
+        badgeClass: 'bg-green-700/15 text-green-800 dark:text-green-300 border-green-700/30',
+    },
+};
+
+export interface VegetationLandCoverClass {
+    id: number;
+    nameAr: string;
+    color: string;
+    group: string;
+}
+
+export interface VegetationSource {
+    title: string;
+    url: string;
+}
+
+export interface VegetationData {
+    meta: {
+        lastReviewed: string;
+        giewsDate: string;
+    };
+    landCover: {
+        year: number;
+        resolutionMeters: number;
+        overallAccuracyPct: number;
+        license: string;
+        bounds: [number, number, number, number];
+        gridSize: [number, number];
+        imageUrl: string;
+        gridUrl: string;
+        classes: VegetationLandCoverClass[];
+        national: {
+            totalKm2: number;
+            classes: Record<string, number>;
+        };
+        governorates: Record<
+            string,
+            {
+                totalKm2: number;
+                classes: Record<string, number>;
+            }
+        >;
+        sources: VegetationSource[];
+    };
+    currentCondition: {
+        asOf: string;
+        dekadLabelAr: string;
+        disclaimerAr: string;
+        governorates: Record<
+            string,
+            {
+                vhi: number | null;
+                mvhi: number | null;
+                asi: number | null;
+                ndvi: number | null;
+                level: VegetationConditionLevel;
+            }
+        >;
+        sources: VegetationSource[];
+    };
+    historical: {
+        periodLabel: string;
+        treeCoverLoss: {
+            fireKm2: number;
+            otherKm2: number;
+            totalKm2: number;
+            caveatAr: string;
+            concentrationNoteAr: string;
+        };
+        croplandShifts: {
+            irrigatedDropPct: number;
+            irrigatedShareBeforePct: number;
+            irrigatedShareAfterPct: number;
+            yieldDropRangeAr: string;
+            summaryAr: string;
+        };
+        sources: VegetationSource[];
+    };
+}
+
+export interface VegetationSvgShape {
+    id: string;
+    name_ar: string;
+    path: string;
+    label_x: number;
+    label_y: number;
+}
+
+export interface GharsVegetationProps {
+    vegetation: VegetationData;
+    svgMap: {
+        viewBox: string;
+        width: number;
+        height: number;
+        shapes: VegetationSvgShape[];
+    };
+    rasterBox: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+    } | null;
+}

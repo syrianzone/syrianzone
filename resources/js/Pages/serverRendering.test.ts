@@ -1252,6 +1252,31 @@ describe('pages render their content on the server', () => {
         expect(campaignsPage).toContain('الحملات الوطنية للتشجير والغرس');
         expect(campaignsPage).toContain('معاً لنعيد إدلب خضراء 2');
 
+        const vegetationFile = JSON.parse(
+            readFileSync(resolve(process.cwd(), 'resources/data/ghars-vegetation.json'), 'utf8'),
+        ) as Record<string, unknown>;
+        const vegetationPage = await renderOnServer(
+            'Ghars/Vegetation',
+            {
+                vegetation: vegetationFile,
+                svgMap: {
+                    viewBox: '0 0 800 580',
+                    width: 800,
+                    height: 580,
+                    shapes: [
+                        { id: 'latakia', name_ar: 'اللاذقية', path: 'M0 0 L10 10 Z', label_x: 5, label_y: 5 },
+                        { id: 'hama', name_ar: 'حماة', path: 'M10 10 L20 20 Z', label_x: 15, label_y: 15 },
+                    ],
+                },
+                rasterBox: { x: 20, y: 20, width: 760, height: 540 },
+            },
+            '/ghars/vegetation',
+        );
+        expect(vegetationPage.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(vegetationPage.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(vegetationPage).toContain('الغطاء النباتي في سوريا');
+        expect(vegetationPage).toContain('430');
+
         const rose = all.find((p) => p.slug === 'damask-rose');
         const page = await renderOnServer(
             'Ghars/Show',

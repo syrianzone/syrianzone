@@ -30,7 +30,7 @@ final class GharsRules
     public const LIFESPANS = ['annual', 'perennial'];
 
     /** Sub-paths reserved under `/ghars/*` so no plant slug can shadow them. */
-    public const RESERVED_SLUGS = ['advisor', 'campaigns'];
+    public const RESERVED_SLUGS = ['advisor', 'campaigns', 'vegetation'];
 
     public const SLUG = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
 

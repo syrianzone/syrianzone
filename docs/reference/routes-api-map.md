@@ -833,6 +833,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/games` |  | closure |  |
 | GET | `/ghars/advisor` |  | GharsController@advisor |  |
 | GET | `/ghars/campaigns` |  | GharsController@campaigns |  |
+| GET | `/ghars/vegetation` |  | GharsController@vegetation |  |
 | GET | `/ghars/{slug}` |  | GharsController@show |  |
 | GET | `/ghars` |  | GharsController@index |  |
 | GET | `/govapps/{id}` |  | GovAppController@show |  |

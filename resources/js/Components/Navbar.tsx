@@ -494,6 +494,7 @@ function NavTopLink({
   imageDark,
   external,
   active,
+  compact = false,
 }: {
   href: string;
   label: string;
@@ -502,10 +503,12 @@ function NavTopLink({
   imageDark?: string;
   external?: boolean;
   active?: boolean;
+  compact?: boolean;
 }) {
   const cls = cn(
     NAV_TRIGGER_CLASS,
     'bg-transparent hover:bg-accent/50',
+    compact && 'px-2 xl:px-2',
     active && 'text-primary bg-accent/50',
   );
   const content = (
@@ -560,8 +563,8 @@ function NavTopLink({
  */
 const MoreTrigger = React.forwardRef<
   HTMLButtonElement,
-  { label: string; open: boolean; active?: boolean; showGridIcon?: boolean; controlsId?: string; onToggle: () => void }
->(function MoreTrigger({ label, open, active, showGridIcon = true, controlsId = 'sz-more-panel', onToggle }, ref) {
+  { label: string; open: boolean; active?: boolean; showGridIcon?: boolean; compact?: boolean; controlsId?: string; onToggle: () => void }
+>(function MoreTrigger({ label, open, active, showGridIcon = true, compact = false, controlsId = 'sz-more-panel', onToggle }, ref) {
   return (
     <button
       ref={ref}
@@ -572,6 +575,7 @@ const MoreTrigger = React.forwardRef<
       className={cn(
         NAV_TRIGGER_CLASS,
         'bg-transparent px-3 hover:bg-accent/50',
+        compact && 'px-2 xl:px-2',
         (open || active) && 'text-primary bg-accent/50',
       )}
     >
@@ -938,7 +942,7 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
             <>
               <NavTopLink href={transitHref} icon={Bus} label="الرئيسية" active={pathname === transitHref} />
               <NavTopLink href={studioHref} icon={Sparkles} label="إضافة خط / الاستوديو" active={isActive(studioPath, pathname)} />
-              <MoreTrigger label="أقسام الموقع" open={openMenuId === 'hub-more'} onToggle={() => toggleMenu('hub-more')} />
+              <MoreTrigger label="أقسام الموقع" compact open={openMenuId === 'hub-more'} onToggle={() => toggleMenu('hub-more')} />
             </>
           ) : isMuslimPage ? (
             <>
@@ -946,12 +950,13 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
                 <NavTopLink
                   key={item.href}
                   href={item.href}
-                  icon={item.icon}
+                  icon={'exact' in item && item.exact ? item.icon : undefined}
                   label={item.label}
+                  compact
                   active={'exact' in item && item.exact ? pathname === item.href : isActive(item.href, pathname)}
                 />
               ))}
-              <MoreTrigger label="أقسام الموقع" open={openMenuId === 'hub-more'} onToggle={() => toggleMenu('hub-more')} />
+              <MoreTrigger label="أقسام الموقع" compact open={openMenuId === 'hub-more'} onToggle={() => toggleMenu('hub-more')} />
             </>
           ) : isGamesPage ? (
             <>
@@ -964,7 +969,7 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
                   active={'exact' in item && item.exact ? pathname === item.href : isActive(item.href, pathname)}
                 />
               ))}
-              <MoreTrigger label="أقسام الموقع" open={openMenuId === 'hub-more'} onToggle={() => toggleMenu('hub-more')} />
+              <MoreTrigger label="أقسام الموقع" compact open={openMenuId === 'hub-more'} onToggle={() => toggleMenu('hub-more')} />
             </>
           ) : (
             <>
@@ -1117,9 +1122,9 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
             <Button
               asChild
               variant="outline"
-              className="h-9 w-9 gap-2 px-0 sm:h-10 sm:w-10 xl:w-auto xl:px-4"
+              className="h-9 w-9 shrink-0 whitespace-nowrap gap-2 px-0 sm:h-10 sm:w-10 xl:w-auto xl:px-3.5"
             >
-              <a href="/auth/google" aria-label="تسجيل الدخول" className="flex items-center gap-2">
+              <a href="/auth/google" aria-label="تسجيل الدخول" className="flex items-center gap-2 whitespace-nowrap">
                 <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24">
                   <path
                     fill="currentColor"

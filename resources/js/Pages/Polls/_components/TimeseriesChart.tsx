@@ -11,9 +11,6 @@ import TimeseriesShareCard from "./TimeseriesShareCard"
 // loaded on demand; the fixed-height box around it keeps the layout still.
 const TimeseriesLines = lazy(() => import("./TimeseriesLines"))
 
-const CHART_BACKGROUND = '#020817'
-const CHART_FOREGROUND = '#f8fafc'
-
 interface HistoryPoint {
     date: string
     votes: number
@@ -305,11 +302,10 @@ export function TimeseriesChart({ history, candidates, title }: TimeseriesChartP
                 </div>
             </CardHeader>
             <CardContent>
-                {/* 
-                    Inline styles for backgroundColor and color keep the card's own
-                    palette, so 'lab()' colours never reach html2canvas.
-                */}
-                <div id={chartId} style={{ backgroundColor: CHART_BACKGROUND, color: CHART_FOREGROUND, padding: '16px', borderRadius: '8px' }}>
+                <div
+                    id={chartId}
+                    className="rounded-lg bg-card text-foreground [&_.recharts-cartesian-grid_line]:stroke-[hsl(var(--border))] [&_.recharts-cartesian-axis-line]:stroke-[hsl(var(--border))] [&_.recharts-cartesian-axis-tick-line]:stroke-[hsl(var(--border))] [&_.recharts-cartesian-axis-tick-value]:fill-[hsl(var(--muted-foreground))] [&_.recharts-default-tooltip]:!bg-popover [&_.recharts-default-tooltip]:!border-border [&_.recharts-default-tooltip]:!text-popover-foreground [&_.recharts-tooltip-label]:!text-foreground [&_.recharts-tooltip-item]:!text-popover-foreground [&_.recharts-legend-item-text]:!text-foreground"
+                >
                     <div className="h-[300px] w-full" dir="ltr">
                         <Suspense fallback={null}>
                             <TimeseriesLines
@@ -321,13 +317,18 @@ export function TimeseriesChart({ history, candidates, title }: TimeseriesChartP
                     </div>
 
                     {/* Candidate Selector Pills */}
-                    <div className="mt-6" data-chart-controls data-share-exclude>
-                        <div className="text-sm font-semibold mb-3 text-gray-400">اختر للعرض:</div>
+                    <div className="mt-6 border-t border-border pt-4" data-chart-controls data-share-exclude>
+                        <div className="text-sm font-semibold mb-3 text-muted-foreground">اختر للعرض:</div>
                         <div role="group" aria-label="المرشحون المعروضون في المخطط" className="flex flex-wrap gap-2">
                             <button
                                 type="button"
                                 aria-pressed={selectedCandidates.includes("all")}
-                                className={`cursor-pointer px-3 py-1 rounded-full text-xs border transition-colors ${selectedCandidates.includes("all") ? "bg-primary text-primary-foreground border-primary" : "bg-transparent text-gray-400 border-gray-700 hover:border-gray-500"}`}
+                                className={cn(
+                                    "cursor-pointer px-3 py-1 rounded-full text-xs border transition-colors",
+                                    selectedCandidates.includes("all")
+                                        ? "bg-primary text-primary-foreground border-primary"
+                                        : "bg-transparent text-muted-foreground border-border hover:bg-muted/50 hover:text-foreground",
+                                )}
                                 onClick={() => toggleCandidate("all")}
                             >
                                 الكل (أفضل 5)
@@ -341,8 +342,13 @@ export function TimeseriesChart({ history, candidates, title }: TimeseriesChartP
                                         key={candidate.candidateId}
                                         aria-pressed={isSelected}
                                         onClick={() => toggleCandidate(candidate.candidateId)}
-                                        className={`cursor-pointer px-3 py-1 rounded-full text-xs border flex items-center gap-2 transition-colors ${isSelected ? "text-white" : "text-gray-400"}`}
-                                        style={{ borderColor: isSelected ? color : '#374151', backgroundColor: isSelected ? '#1e293b' : 'transparent' }}
+                                        className={cn(
+                                            "cursor-pointer px-3 py-1 rounded-full text-xs border flex items-center gap-2 transition-colors",
+                                            isSelected
+                                                ? "bg-muted text-foreground font-medium"
+                                                : "bg-transparent text-muted-foreground border-border hover:bg-muted/50 hover:text-foreground",
+                                        )}
+                                        style={isSelected ? { borderColor: color } : undefined}
                                     >
                                         <span aria-hidden="true" className="w-2 h-2 rounded-full" style={{ backgroundColor: color }}></span>
                                         {candidate.name}

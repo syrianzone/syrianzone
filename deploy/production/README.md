@@ -11,6 +11,7 @@ manual because `/opt/caddy/Caddyfile` is shared with other sites on the host.
 | `docker-compose.yml` | `/opt/syrianzone/docker-compose.yml` | Yes (validated before swap) |
 | `deploy.sh` | `/opt/syrianzone/deploy.sh` (executable) | Yes |
 | `deploy-fast.sh` | `/opt/syrianzone/deploy-fast.sh` (executable) | Yes |
+| `media-writer-deploy-lock.sh` | `/opt/syrianzone/media-writer-deploy-lock.sh` | Yes |
 | `render-override.sh` | `/opt/syrianzone/render-override.sh` (executable) | Yes |
 | `Caddyfile.syrian.zone` | the `syrian.zone { … }` block of `/opt/caddy/Caddyfile` | Manual (shared Caddyfile) |
 
@@ -21,15 +22,19 @@ Why: [docs/adr/0003-zero-downtime-deploys.md](../../docs/adr/0003-zero-downtime-
 ## Rollback after the dedicated media switch
 
 Once the dedicated writer admits traffic, roll back only to a compatible release.
+Finish the [writer handover](media-writer-handover.md) and retire its gate layout
+before using this procedure. The handover deployment installs
+`media-writer-deploy-lock.sh`. Both deploy scripts use that lock.
+
 Keep the dedicated writer settings. Run the preflight below from the VPS with the
 candidate's full release SHA and an existing test key present only in the dedicated
 bucket. It runs the exact image with the production settings in a one-off container.
-The container has a distinct name, exposes no ports, and runs PHP without starting
-the web server. The host deploy lock covers the preflight and the subsequent deploy.
+The host deploy lock covers the preflight and the subsequent deploy.
 
 ```bash
 set -euo pipefail
 cd /opt/syrianzone
+test -r ./media-writer-deploy-lock.sh
 source ./media-writer-deploy-lock.sh
 [[ $sha =~ ^[a-f0-9]{40}$ && -n $probe_key ]]
 case "$(cat active-container)" in
@@ -46,6 +51,10 @@ $app = require 'bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 $media = config('filesystems.disks.r2');
 $backup = config('filesystems.disks.r2-backups');
+if (! method_exists(App\Services\Account\AccountDeletion::class, 'retryPendingAvatarErasures')) {
+    fwrite(STDERR, "Rollback image cannot retry incomplete avatar erasures\n");
+    exit(1);
+}
 if (config('filesystems.media_disk') !== 'r2'
     || $media['bucket'] !== 'syrianzone-media'
     || $media['endpoint'] !== 'https://d69c5af248d8b85a46b531ad9a43f830.r2.cloudflarestorage.com'

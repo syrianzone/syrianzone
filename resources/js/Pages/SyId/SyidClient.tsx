@@ -333,7 +333,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                             href="/syid/logo"
                             className="group flex items-center gap-4 rounded-xl border border-border bg-card p-5 hover:border-primary/50 transition-colors shadow-2xs"
                         >
-                            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/30 p-2.5">
+                            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-muted/35 p-2.5">
                                 <img
                                     src={facts.logo.hero_image.path}
                                     alt={facts.logo.hero_image.alt_ar}
@@ -360,7 +360,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                             href="/syid/flag"
                             className="group flex items-center gap-4 rounded-xl border border-border bg-card p-5 hover:border-primary/50 transition-colors shadow-2xs"
                         >
-                            <div className="flex h-20 w-24 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/30 p-2 overflow-hidden">
+                            <div className="flex h-20 w-24 shrink-0 items-center justify-center rounded-xl bg-muted/35 p-2 overflow-hidden">
                                 <img
                                     src={facts.flag.hero_image.path}
                                     alt={facts.flag.hero_image.alt_ar}
@@ -445,7 +445,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                             return (
                                                 <div
                                                     key={color.hex}
-                                                    className="p-3 rounded-lg flex flex-col justify-between min-h-[140px] border border-black/10 transition-all hover:scale-[1.02]"
+                                                    className="p-3 rounded-lg flex flex-col justify-between min-h-[140px] ring-1 ring-inset ring-foreground/10 transition-all hover:scale-[1.02]"
                                                     style={{
                                                         backgroundColor: color.hex,
                                                         color: color.textColor
@@ -499,7 +499,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                         <Card className="border border-border/80 rounded-xl overflow-hidden flex flex-col justify-between p-6">
                             <div className="space-y-4">
                                 <figure className="space-y-2">
-                                    <div className="flex justify-center bg-muted/20 p-4 rounded-lg border border-border">
+                                    <div className="flex justify-center bg-muted/35 p-4 rounded-xl">
                                         <img
                                             src="/syid-assets/materials/qomra2.webp"
                                             alt="خط قمرة الرسمي المعتمد في الهوية البصرية السورية"
@@ -519,7 +519,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                     </p>
                                 </div>
 
-                                <div className="flex items-center justify-between p-3 rounded-lg bg-muted/40 border border-border">
+                                <div className="flex items-center justify-between p-3 rounded-xl bg-muted/35">
                                     <div className="flex items-center gap-2 text-xs">
                                         <Tag className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                                         <span>رمز الخصم (25%):</span>
@@ -584,7 +584,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                             </TabsList>
                                             <TabsContent value="ttf" className="space-y-2 mt-4">
                                                 {HAYYAKUM_WEIGHTS.map((weight) => (
-                                                    <div key={`ttf-${weight.file}`} className="flex items-center justify-between p-2.5 rounded-lg border border-border bg-muted/20">
+                                                    <div key={`ttf-${weight.file}`} className="flex items-center justify-between p-2.5 rounded-xl bg-muted/35">
                                                         <div>
                                                             <span className="font-medium text-sm block">{weight.nameAr}</span>
                                                             <span className="text-[11px] text-muted-foreground font-mono">{weight.file}.ttf</span>
@@ -603,7 +603,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                             </TabsContent>
                                             <TabsContent value="woff" className="space-y-2 mt-4">
                                                 {HAYYAKUM_WEIGHTS.map((weight) => (
-                                                    <div key={`woff-${weight.file}`} className="flex items-center justify-between p-2.5 rounded-lg border border-border bg-muted/20">
+                                                    <div key={`woff-${weight.file}`} className="flex items-center justify-between p-2.5 rounded-xl bg-muted/35">
                                                         <div>
                                                             <span className="font-medium text-sm block">{weight.nameAr}</span>
                                                             <span className="text-[11px] text-muted-foreground font-mono">{weight.file}.woff</span>
@@ -622,7 +622,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                             </TabsContent>
                                             <TabsContent value="woff2" className="space-y-2 mt-4">
                                                 {HAYYAKUM_WEIGHTS.map((weight) => (
-                                                    <div key={`woff2-${weight.file}`} className="flex items-center justify-between p-2.5 rounded-lg border border-border bg-muted/20">
+                                                    <div key={`woff2-${weight.file}`} className="flex items-center justify-between p-2.5 rounded-xl bg-muted/35">
                                                         <div>
                                                             <span className="font-medium text-sm block">{weight.nameAr}</span>
                                                             <span className="text-[11px] text-muted-foreground font-mono">{weight.file}.woff2</span>
@@ -759,7 +759,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                 href="/syid-assets/materials/syrian-flag.dwg"
                                 download
                                 onClick={() => trackEvent('syid_asset_action', { action: 'download', format: 'dwg', slug: 'flag-proportions' })}
-                                className="inline-flex items-center gap-2 bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border text-xs font-medium h-9 px-4 rounded-lg transition-colors"
+                                className="inline-flex items-center gap-2 bg-secondary text-secondary-foreground hover:bg-secondary/80 text-xs font-medium h-9 px-4 rounded-lg transition-colors"
                             >
                                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>ملف DWG</span>
@@ -795,7 +795,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                     width={facts.flag.guide.preview_width}
                                     height={facts.flag.guide.preview_height}
                                     loading="lazy"
-                                    className="max-h-44 w-auto rounded-md border border-border object-contain"
+                                    className="max-h-44 w-auto rounded-lg shadow-xs object-contain"
                                 />
                                 <figcaption className="text-[11px] text-muted-foreground text-center">
                                     دليل النسب الهندسية ومعايرة الألوان للعلم السوري (PDF)
@@ -866,7 +866,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                     href="/syid-assets/downloads/syrian-arab-republic-eagle-emblem.pdf"
                                     download="شعار-الجمهورية-العربية-السورية.pdf"
                                     onClick={() => trackEvent('syid_asset_action', { action: 'download', format: 'pdf', slug: 'emblem' })}
-                                    className="inline-flex items-center justify-center gap-2 bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border font-medium text-xs h-10 px-3 rounded-lg transition-colors"
+                                    className="inline-flex items-center justify-center gap-2 bg-secondary text-secondary-foreground hover:bg-secondary/80 font-medium text-xs h-10 px-3 rounded-lg transition-colors"
                                 >
                                     <FileDown className="h-4 w-4" aria-hidden="true" />
                                     <span>تحميل PDF متّجه</span>
@@ -876,7 +876,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                     target="_blank"
                                     rel="noreferrer"
                                     onClick={() => trackEvent('syid_asset_action', { action: 'download', format: 'zip', slug: 'emblem-pack' })}
-                                    className="inline-flex items-center justify-center gap-2 bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border font-medium text-xs h-10 px-3 rounded-lg transition-colors"
+                                    className="inline-flex items-center justify-center gap-2 bg-secondary text-secondary-foreground hover:bg-secondary/80 font-medium text-xs h-10 px-3 rounded-lg transition-colors"
                                 >
                                     <Download className="h-4 w-4" aria-hidden="true" />
                                     <span>تحميل الحزمة (ZIP)</span>
@@ -1064,7 +1064,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                 </div>
 
                                 <CardContent className="p-4">
-                                    <div className="h-[460px] w-full rounded-lg overflow-hidden border border-border relative">
+                                    <div className="h-[460px] w-full rounded-xl overflow-hidden bg-muted/25 relative">
                                         <Suspense fallback={
                                             <div className="h-full w-full flex items-center justify-center bg-muted/30 text-xs text-muted-foreground">
                                                 جارٍ تحميل الخريطة...
@@ -1080,7 +1080,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             onClick={() => trackEvent('syid_asset_action', { action: 'export_map', format: 'geojson', slug: 'full-r2' })}
-                                            className="flex items-center justify-between p-3 rounded-lg bg-muted/20 border border-border hover:bg-muted/50 transition-colors"
+                                            className="flex items-center justify-between p-3 rounded-xl bg-muted/35 hover:bg-muted/65 transition-colors"
                                         >
                                             <span className="font-medium">تحميل GeoJSON بدقة كاملة (R2)</span>
                                             <FileDown className="h-3.5 w-3.5 text-primary" />
@@ -1090,7 +1090,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                             href="https://upload.wikimedia.org/wikipedia/commons/8/88/Blank_Syria_map.svg"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="flex items-center justify-between p-3 rounded-lg bg-muted/20 border border-border hover:bg-muted/50 transition-colors"
+                                            className="flex items-center justify-between p-3 rounded-xl bg-muted/35 hover:bg-muted/65 transition-colors"
                                         >
                                             <span className="font-medium">خريطة سوريا صماء (Wikimedia)</span>
                                             <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
@@ -1100,7 +1100,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                             href="https://upload.wikimedia.org/wikipedia/commons/2/2d/Syria_physical_location_map.svg"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="flex items-center justify-between p-3 rounded-lg bg-muted/20 border border-border hover:bg-muted/50 transition-colors"
+                                            className="flex items-center justify-between p-3 rounded-xl bg-muted/35 hover:bg-muted/65 transition-colors"
                                         >
                                             <span className="font-medium">خريطة تضاريس سوريا (Wikimedia)</span>
                                             <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
@@ -1110,7 +1110,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                             </>
                         ) : (
                             <CardContent className="p-8">
-                                <div className="h-[380px] w-full rounded-xl bg-muted/20 border border-dashed border-border flex flex-col items-center justify-center p-6 text-center space-y-4">
+                                <div className="h-[380px] w-full rounded-xl bg-muted/35 flex flex-col items-center justify-center p-6 text-center space-y-4">
                                     <div className="p-3.5 rounded-full bg-primary/10 text-primary">
                                         <MapIcon className="h-8 w-8" />
                                     </div>

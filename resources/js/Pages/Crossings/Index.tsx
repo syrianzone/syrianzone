@@ -184,17 +184,17 @@ export default function CrossingsPage() {
 
                         {counts && (
                             <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-emerald-700 dark:text-emerald-400">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-2 py-1 text-success">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-success" />
                                     مفتوح <span className="tabular-nums">{counts.open}</span>
                                 </span>
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-2 py-1 text-red-700 dark:text-red-400">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-2 py-1 text-destructive">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-destructive" />
                                     مغلق <span className="tabular-nums">{counts.closed}</span>
                                 </span>
                                 {counts.opening > 0 && (
-                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-amber-700 dark:text-amber-400">
-                                        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/30 bg-warning/10 px-2 py-1 text-warning">
+                                        <span className="h-1.5 w-1.5 rounded-full bg-warning" />
                                         قيد الافتتاح <span className="tabular-nums">{counts.opening}</span>
                                     </span>
                                 )}

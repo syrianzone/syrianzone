@@ -230,7 +230,7 @@ export default function CompassResult({
                 </div>
               </div>
               {!computed.hasStrongMatch && (
-                <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+                <div className="mt-3 flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
                   <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
                   <span>
                     لا توجد شخصية قريبة بدرجة كافية (أقوى توافق {Math.round(top.score * 100)}%).

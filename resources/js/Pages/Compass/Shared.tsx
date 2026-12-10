@@ -2,6 +2,7 @@ import React from 'react';
 
 import CompassResult from './CompassResult';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
 import type { AnswerMap, Figure, QuizVersion, Spectrum } from '@/Domain/compass/types';
 
 interface Props {
@@ -16,15 +17,18 @@ interface Props {
 export default function Shared({ version, answers, figures = [], personas = [] }: Props) {
     return (
         <MainLayout>
-            
-            <div className="min-h-screen flex flex-col bg-background text-foreground">
-                <section className="bg-card py-8 border-b border-border">
-                    <div className="container mx-auto px-4 text-center">
-                        <h1 className="text-2xl md:text-3xl font-bold text-foreground">بوصلة سوريا</h1>
-                        <p className="text-sm text-muted-foreground mt-1">نتيجة مشتركة</p>
-                    </div>
-                </section>
-                <div className="flex-1 container mx-auto px-3 sm:px-4 py-6 max-w-3xl">
+            <div dir="rtl">
+                <PageHeader
+                    width="narrow"
+                    breadcrumbs={[
+                        { label: 'بوصلة سوريا', href: '/compass' },
+                        { label: 'نتيجة مشتركة' },
+                    ]}
+                    title="بوصلة سوريا"
+                    description="نتيجة مشتركة"
+                    divider
+                />
+                <PageBody width="narrow" className="pt-6">
                     <CompassResult
                         answers={answers}
                         version={version}
@@ -36,7 +40,7 @@ export default function Shared({ version, answers, figures = [], personas = [] }
                         personas={personas}
                         readOnly
                     />
-                </div>
+                </PageBody>
             </div>
         </MainLayout>
     );

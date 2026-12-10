@@ -77,7 +77,7 @@ export default function ResultsView({ summary, stats, onPlayAgain, onOpenStats }
 
   return (
     <section
-      className="mx-auto max-w-lg px-4 py-5 sm:py-8 space-y-4"
+      className="mx-auto max-w-lg py-2 sm:py-4 space-y-4"
       aria-labelledby="fakenewstest-results-title"
     >
       {/* Completed 12-segment story bar */}
@@ -110,13 +110,13 @@ export default function ResultsView({ summary, stats, onPlayAgain, onOpenStats }
             </Badge>
           </div>
 
-          <h1
+          <h2
             id="fakenewstest-results-title"
             tabIndex={-1}
             className="font-display text-2xl font-extrabold text-foreground focus:outline-none"
           >
             {summary.rank.title}
-          </h1>
+          </h2>
 
           <p className="text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
             {summary.rank.subtitle}
@@ -132,10 +132,10 @@ export default function ResultsView({ summary, stats, onPlayAgain, onOpenStats }
               <div
                 key={item.claim.id}
                 className={cn(
-                  'flex h-8 items-center justify-center rounded-md border',
+                  'flex h-8 items-center justify-center rounded-md',
                   item.correct
-                    ? 'border-success/35 bg-success/10 text-success'
-                    : 'border-destructive/35 bg-destructive/10 text-destructive',
+                    ? 'bg-success/15 text-success'
+                    : 'bg-destructive/15 text-destructive',
                 )}
               >
                 {item.correct ? (
@@ -270,7 +270,7 @@ export default function ResultsView({ summary, stats, onPlayAgain, onOpenStats }
                   {hardestClaims.map(({ claim, wrongPct }) => (
                     <div
                       key={claim.id}
-                      className="flex items-start justify-between gap-3 rounded-lg border border-border bg-muted/30 p-3"
+                      className="flex items-start justify-between gap-3 rounded-xl bg-muted/35 p-3"
                     >
                       <p className="text-xs font-medium text-foreground leading-relaxed">
                         <BdiText text={claim.text} />
@@ -318,7 +318,7 @@ export default function ResultsView({ summary, stats, onPlayAgain, onOpenStats }
               return (
                 <article
                   key={item.claim.id}
-                  className="rounded-lg border border-border bg-muted/25 p-3.5 space-y-2"
+                  className="rounded-xl bg-muted/35 p-3.5 space-y-2"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">

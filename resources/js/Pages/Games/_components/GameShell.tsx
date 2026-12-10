@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from '@inertiajs/react';
-import { BookOpen, ChevronRight, Maximize2, Minimize2 } from 'lucide-react';
+import { BookOpen, Maximize2, Minimize2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -9,7 +8,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/Components/ui/dialog';
-import { PageShell, type ShellWidth } from '@/Components/layout';
+import { PageBreadcrumbs, PageShell, type ShellWidth } from '@/Components/layout';
 import { GameHeaderActions } from './gameHeaderActions';
 import HeaderButton from './HeaderButton';
 import { gameBySlug } from '../../../Domain/games/games';
@@ -75,13 +74,13 @@ export default function GameShell({
           className={fit ? 'flex min-h-0 flex-1 flex-col py-3' : 'py-6'}
         >
           {!focus && (
-            <Link
-              href="/games"
-              className="mb-2 inline-flex shrink-0 items-center gap-1 text-xs font-bold text-muted-foreground no-underline transition-colors hover:text-primary"
-            >
-              <ChevronRight className="h-4 w-4" />
-              كل الألعاب
-            </Link>
+            <PageBreadcrumbs
+              items={[
+                { label: 'الألعاب', href: '/games' },
+                { label: title },
+              ]}
+              className="mb-2.5 shrink-0"
+            />
           )}
 
           <div className={`${fit ? 'mb-2' : 'mb-5'} flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2`}>
@@ -90,7 +89,7 @@ export default function GameShell({
                 <Icon className="h-7 w-7" />
               </span>
             )}
-            <h1 className={focus ? "sr-only" : "min-w-0 flex-1 text-2xl font-bold"}>{title}</h1>
+            <h1 className={focus ? "sr-only" : "min-w-0 flex-1 font-display text-2xl font-extrabold tracking-tight"}>{title}</h1>
 
             {/* Let the rules sit beside the title when they are the only action. */}
             <div

@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
+import { Badge } from '@/Components/ui/badge';
 import { trackEvent } from '@/Lib/analyticsConsent';
 import {
   fetchFakeNewsStats,
@@ -58,7 +60,10 @@ export default function FakeNewsTestIndex({ initialStats = null }: FakeNewsTestP
       viewChangedRef.current = true;
       return;
     }
-    rootRef.current?.querySelector<HTMLElement>('h1')?.focus();
+    const heading =
+      rootRef.current?.querySelector<HTMLElement>('h2[tabindex="-1"]') ??
+      rootRef.current?.querySelector<HTMLElement>('h1');
+    heading?.focus();
   }, [phase, index]);
 
   // Hydrate saved local run after mount so SSR and initial client render match.
@@ -211,52 +216,67 @@ export default function FakeNewsTestIndex({ initialStats = null }: FakeNewsTestP
   return (
     <MainLayout>
       {/* Cards are dragged and flown out past the column; clip only at the page edge. */}
-      <div ref={rootRef} className="min-h-[calc(100vh-8rem)] overflow-x-clip bg-background text-foreground">
+      <div
+        ref={rootRef}
+        dir="rtl"
+        className="min-h-[calc(100svh-var(--sz-navbar-h))] overflow-x-clip bg-background text-foreground"
+      >
         <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
           {announcement}
         </p>
 
-        {phase === 'opening' && (
-          <OpeningView
-            stats={stats}
-            resumableCount={savedRun ? savedRun.answers.length : null}
-            onStart={handleStart}
-            onResume={resumeSavedRun}
-          />
-        )}
+        <PageHeader
+          width="narrow"
+          breadcrumbs={[{ label: 'أمان', href: '/aman' }, { label: 'هل تميّزها؟' }]}
+          title="هل تميّزها؟"
+          description="أخبار حقيقية تبدو غريبة، وشائعات تبدو رسمية. اسحب البطاقة يميناً للصحيح ويساراً للخطأ، واكتشف الحقيقة فوراً."
+          meta={<Badge variant="secondary">نسخة سوريا</Badge>}
+          divider
+        />
 
-        {phase === 'playing' && activeClaim && (
-          <SwipeCardDeck
-            claim={activeClaim}
-            upcomingClaims={upcomingClaims}
-            answers={answers}
-            order={order}
-            index={index}
-            total={order.length}
-            onDecide={handleDecide}
-          />
-        )}
+        <PageBody width="narrow" className="pt-6">
+          {phase === 'opening' && (
+            <OpeningView
+              stats={stats}
+              resumableCount={savedRun ? savedRun.answers.length : null}
+              onStart={handleStart}
+              onResume={resumeSavedRun}
+            />
+          )}
 
-        {phase === 'reveal' && activeClaim && latestAnswer && (
-          <RevealPanel
-            claim={activeClaim}
-            userAnswer={latestAnswer.userAnswer}
-            answers={answers}
-            order={order}
-            index={index}
-            total={order.length}
-            onNext={handleNext}
-          />
-        )}
+          {phase === 'playing' && activeClaim && (
+            <SwipeCardDeck
+              claim={activeClaim}
+              upcomingClaims={upcomingClaims}
+              answers={answers}
+              order={order}
+              index={index}
+              total={order.length}
+              onDecide={handleDecide}
+            />
+          )}
 
-        {phase === 'results' && (
-          <ResultsView
-            summary={summary}
-            stats={stats}
-            onPlayAgain={handleReplay}
-            onOpenStats={() => setStatsOpen(true)}
-          />
-        )}
+          {phase === 'reveal' && activeClaim && latestAnswer && (
+            <RevealPanel
+              claim={activeClaim}
+              userAnswer={latestAnswer.userAnswer}
+              answers={answers}
+              order={order}
+              index={index}
+              total={order.length}
+              onNext={handleNext}
+            />
+          )}
+
+          {phase === 'results' && (
+            <ResultsView
+              summary={summary}
+              stats={stats}
+              onPlayAgain={handleReplay}
+              onOpenStats={() => setStatsOpen(true)}
+            />
+          )}
+        </PageBody>
 
         <ClaimStatsDialog
           open={statsOpen}

@@ -2,13 +2,14 @@ import { promisesApi } from '@/Domain/promises/api';
 import { useEffect, useRef, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@/Components/ui/card';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { ArrowRight, CheckCircle2, Loader2, Plus, Trash2 } from 'lucide-react';
+import { CheckCircle2, Loader2, Plus, Trash2 } from 'lucide-react';
 import { SubmissionSignInPrompt } from '@/Components/auth/SubmissionSignInPrompt';
 import { notify } from '@/Lib/notify';
 import { apiErrorMessage, apiFieldErrors } from '@/Lib/api';
@@ -150,19 +151,19 @@ export default function PromisesSuggest({ venues, earliestDate, today }: Props) 
 
     return (
         <MainLayout>
-            <div className="container mx-auto max-w-3xl space-y-6 px-4 py-8">
-                <nav aria-label="مسار التنقل">
-                    <Link href="/promises" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />عداد الوعود
-                    </Link>
-                </nav>
+            <div dir="rtl">
+                <PageHeader
+                    width="narrow"
+                    breadcrumbs={[
+                        { label: 'عداد الوعود', href: '/promises' },
+                        { label: 'اقترح وعداً' },
+                    ]}
+                    title="اقترح وعداً"
+                    description="سمعت مسؤولاً يعد بشيء علناً منذ 8 كانون الأول 2024؟ أرسله مع رابط المصدر، وسيتحقق منه المحررون قبل إضافته إلى العداد."
+                    divider
+                />
 
-                <header className="space-y-2">
-                    <h1 className="text-2xl font-black text-foreground md:text-3xl">اقترح وعداً</h1>
-                    <p className="leading-relaxed text-muted-foreground">
-                        سمعت مسؤولاً يعد بشيء علناً منذ 8 كانون الأول 2024؟ أرسله مع رابط المصدر، وسيتحقق منه المحررون قبل إضافته إلى العداد.
-                    </p>
-                </header>
+                <PageBody width="narrow" className="space-y-6 pt-6">
 
                 {!user ? (
                     <SubmissionSignInPrompt
@@ -319,6 +320,7 @@ export default function PromisesSuggest({ venues, earliestDate, today }: Props) 
                         </Button>
                     </form>
                 )}
+                </PageBody>
             </div>
         </MainLayout>
     );

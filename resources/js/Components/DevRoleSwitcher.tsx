@@ -68,7 +68,7 @@ export function DevRoleSwitcher() {
                                     )}
                                 >
                                     <Icon className="h-4 w-4" />
-                                    <span className="flex-1 text-right">{role.label}</span>
+                                    <span className="flex-1 text-start">{role.label}</span>
                                     {isActive && <span className="text-xs">✓</span>}
                                 </button>
                             );

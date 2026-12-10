@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, router, usePage, useRemember } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent } from '@/Components/ui/card';
@@ -9,8 +10,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import SmartFilterSearch from '@/Components/SmartFilterSearch';
 import {
     ArrowLeft,
-    ArrowLeftRight,
-    ArrowRight,
     Building2,
     CalendarDays,
     ExternalLink,
@@ -116,42 +115,30 @@ export default function GovtCvsMovements({
 
     return (
         <MainLayout>
-            <section className="relative overflow-hidden border-b border-border/40 bg-gradient-to-b from-primary/10 via-background to-background py-12 md:py-16">
-                <div className="container relative z-10 mx-auto max-w-4xl px-4 text-center">
-                    <div className="mb-3 flex justify-center">
-                        <Button asChild variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
-                            <Link href="/govtcvs">
-                                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                                العودة إلى دليل السير الذاتية للمسؤولين
-                            </Link>
-                        </Button>
-                    </div>
-                    <div className="mb-4 flex items-center justify-center gap-3">
-                        <span
-                            className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary md:h-12 md:w-12"
-                            aria-hidden="true"
-                        >
-                            <ArrowLeftRight className="h-6 w-6 md:h-7 md:w-7" />
-                        </span>
-                        <h1 className="text-3xl font-black leading-tight tracking-tight text-foreground md:text-5xl">
-                            سجل التعيينات والتنقلات
-                        </h1>
-                    </div>
-                    <p className="mx-auto max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-                        رصد زمني للتعيينات والاستلام والتسليم والإعفاءات في المناصب الحكومية السورية منذ{' '}
-                        <span dir="ltr" className="tabular-nums font-medium text-foreground">
-                            8
-                        </span>{' '}
-                        كانون الأول{' '}
-                        <span dir="ltr" className="tabular-nums font-medium text-foreground">
-                            2024
-                        </span>
-                        .
-                    </p>
-                </div>
-            </section>
+            <div dir="rtl">
+                <PageHeader
+                    breadcrumbs={[
+                        { label: 'السير الذاتية للمسؤولين', href: '/govtcvs' },
+                        { label: 'سجل التعيينات والتنقلات' },
+                    ]}
+                    title="سجل التعيينات والتنقلات"
+                    description={
+                        <>
+                            رصد زمني للتعيينات والاستلام والتسليم والإعفاءات في المناصب الحكومية السورية منذ{' '}
+                            <span dir="ltr" className="tabular-nums font-medium text-foreground">
+                                8
+                            </span>{' '}
+                            كانون الأول{' '}
+                            <span dir="ltr" className="tabular-nums font-medium text-foreground">
+                                2024
+                            </span>
+                            .
+                        </>
+                    }
+                    divider
+                />
 
-            <div className="container mx-auto max-w-7xl space-y-6 px-4 py-8">
+                <PageBody className="space-y-6 pt-6">
                 <div className="scroll-mt-20 rounded-xl border border-input bg-card shadow-sm transition-colors focus-within:border-foreground/25">
                     <div
                         className="flex flex-nowrap gap-1.5 overflow-x-auto overflow-y-hidden overscroll-x-contain border-b border-border/70 p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible"
@@ -449,6 +436,7 @@ export default function GovtCvsMovements({
                         )}
                     </>
                 )}
+                </PageBody>
             </div>
         </MainLayout>
     );

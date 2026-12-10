@@ -107,6 +107,11 @@ role (`role="region"` + `aria-label`) or it counts as "content outside landmarks
   `text-primary` on the theme background.
 - Prefer tinted surfaces (`bg-primary/5 text-primary`) over solid
   `bg-primary text-primary-foreground` for small text.
+- **Do not use row-level `opacity-*` to dim inactive/disabled rows**
+  (`opacity-60`, `opacity-65`) when the row contains text or status badges:
+  opacity compounds onto foreground colours and drops small-text contrast below
+  4.5:1 across themes. Use a subtle surface tint (`bg-muted/35`) and an explicit
+  status badge instead.
 
 ## Motion
 
@@ -159,4 +164,4 @@ named, and dynamic changes are announced.
 - [ ] Field errors wired with `aria-invalid`/`aria-describedby`/`role="alert"`.
 - [ ] Logical RTL utilities; no hardcoded colours; tokens only.
 - [ ] Real tabs/chips/comboboxes use the shared primitives, not ad-hoc ARIA.
-- [ ] `axe` sweep still reports 0; `tsc`/`vitest` unaffected.
+- [ ] `axe` sweep still reports 0 (including `--admin` whenever `/dashboard` or `/admin/*` pages change); `tsc`/`vitest` unaffected.

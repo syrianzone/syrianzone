@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "@inertiajs/react";
 import MainLayout from "@/Layouts/MainLayout";
+import { PageBody, PageHeader } from "@/Components/layout";
 import TierBoard, { type Candidate, type CandidateGroup } from "@/Domain/polls/TierBoard";
 import { Button } from "@/Components/ui/button";
 import type { Poll } from "@/Domain/polls/types";
@@ -15,22 +16,25 @@ interface PollShowProps {
 export default function PollShow({ poll, candidates, groups, voteDay }: PollShowProps) {
   return (
     <MainLayout>
-      <div className="max-w-screen-lg mx-auto px-4 pt-6">
-        <div className="text-center mb-6">
-          <h1 className="text-3xl font-extrabold text-foreground mb-2">{poll.title}</h1>
-          <p className="text-muted-foreground text-sm mb-4">
-            اسحب البطاقات لترتيبها ضمن المستويات (من S إلى F)، أو اضغط على البطاقة لاختيار المستوى مباشرة، ثم شارك تقييمك!
-          </p>
-          <div className="flex justify-center gap-4">
-            <Button asChild variant="outline" size="lg">
+      <div dir="rtl">
+        <PageHeader
+          breadcrumbs={[
+            { label: 'الاستطلاعات', href: '/polls' },
+            { label: poll.title },
+          ]}
+          title={poll.title}
+          description="اسحب البطاقات لترتيبها ضمن المستويات (من S إلى F)، أو اضغط على البطاقة لاختيار المستوى مباشرة، ثم شارك تقييمك!"
+          actions={
+            <Button asChild variant="outline" size="sm">
               <Link href={`/polls/${poll.slug}/leaderboard`}>
                 عرض النتائج العامة
               </Link>
             </Button>
-          </div>
-        </div>
+          }
+          divider
+        />
 
-        <div className="mb-12">
+        <PageBody className="pt-6">
           <TierBoard
             initialCandidates={candidates}
             groups={groups}
@@ -38,7 +42,7 @@ export default function PollShow({ poll, candidates, groups, voteDay }: PollShow
             voteDay={voteDay}
             pollSlug={poll.slug}
           />
-        </div>
+        </PageBody>
       </div>
     </MainLayout>
   );

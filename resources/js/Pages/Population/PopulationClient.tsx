@@ -353,13 +353,13 @@ export default function PopulationClient({
                                         <div className="flex h-4 w-full gap-1 bg-muted rounded-full overflow-hidden">
                                             <div className="flex justify-end w-1/2">
                                                 <div
-                                                    className="h-full bg-primary transition-all duration-500 rounded-r-full"
+                                                    className="h-full bg-primary transition-all duration-500 rounded-s-full"
                                                     style={{ width: `${(v1 / max) * 100}%` }}
                                                 />
                                             </div>
                                             <div className="flex justify-start w-1/2">
                                                 <div
-                                                    className="h-full bg-primary/60 transition-all duration-500 rounded-l-full"
+                                                    className="h-full bg-primary/60 transition-all duration-500 rounded-e-full"
                                                     style={{ width: `${(v2 / max) * 100}%` }}
                                                 />
                                             </div>

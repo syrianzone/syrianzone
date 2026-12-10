@@ -233,6 +233,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                 <PageHeader
                     title="دليل الهاتف والواتساب"
                     description="أرقام التواصل والشكاوى والطوارئ للجهات الرسمية والخدمية السورية."
+                    divider
                     actions={
                         <>
                             {canManage && (
@@ -257,7 +258,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                     }
                 />
 
-                <PageBody>
+                <PageBody className="pt-6">
                     <div className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:items-center">
                         <DirectorySearch
                             className="sm:max-w-xs"
@@ -326,13 +327,13 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                             <button
                                                 type="button"
                                                 onClick={() => handleCopy(item)}
-                                                className="w-full text-center py-2 bg-muted/50 hover:bg-muted/80 rounded-xl border border-border/60 font-mono text-base font-extrabold text-foreground tracking-wide transition-colors cursor-pointer group flex items-center justify-center gap-2"
+                                                className="w-full text-center py-2 bg-muted/45 hover:bg-muted/75 rounded-xl font-mono text-base font-extrabold text-foreground tracking-wide transition-colors cursor-pointer group flex items-center justify-center gap-2"
                                                 title="انقر لنسخ الرقم"
                                             >
                                                 <bdi dir="ltr">{item.number}</bdi>
                                                 <span className="sr-only">— نسخ رقم {item.name_ar}</span>
                                                 {copiedId === item.id ? (
-                                                    <Check className="h-4 w-4 text-emerald-500 animate-in zoom-in-50" aria-hidden="true" />
+                                                    <Check className="h-4 w-4 text-success animate-in zoom-in-50" aria-hidden="true" />
                                                 ) : (
                                                     <Copy className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" aria-hidden="true" />
                                                 )}
@@ -357,11 +358,11 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                                         variant="outline"
                                                         size="sm"
                                                         asChild
-                                                        className="flex-1 flex items-center justify-center gap-1.5 text-xs h-8 px-2 border-emerald-500/30 hover:bg-emerald-500/10 text-emerald-600"
+                                                        className="flex-1 flex items-center justify-center gap-1.5 text-xs h-8 px-2 border-success/30 hover:bg-success/10 text-success"
                                                         title="مراسلة عبر واتساب"
                                                     >
                                                         <a href={getWhatsAppUrl(item.number)} target="_blank" rel="noopener noreferrer" onClick={() => trackContact('whatsapp', item)}>
-                                                            <MessageSquare className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
+                                                            <MessageSquare className="h-3.5 w-3.5 text-success" aria-hidden="true" />
                                                             <span>واتساب</span>
                                                         </a>
                                                     </Button>
@@ -426,7 +427,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                         >
                                             <bdi dir="ltr">{item.number}</bdi>
                                             {copiedId === item.id ? (
-                                                <Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
+                                                <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
                                             ) : (
                                                 <Copy className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
                                             )}
@@ -436,7 +437,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                     <div className="flex items-center justify-between gap-2">
                                         <div className="flex items-center gap-2 min-w-0">
                                             {item.is_whatsapp ? (
-                                                <Badge className="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[10px] font-semibold whitespace-nowrap">
+                                                <Badge className="bg-success/10 text-success border border-success/20 text-[10px] font-semibold whitespace-nowrap">
                                                     اتصال + واتساب
                                                 </Badge>
                                             ) : (
@@ -477,7 +478,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                                     variant="ghost"
                                                     size="icon"
                                                     asChild
-                                                    className="h-8 w-8 text-emerald-500 hover:text-emerald-600"
+                                                    className="h-8 w-8 text-success hover:text-success/80"
                                                     title="مراسلة عبر واتساب"
                                                 >
                                                     <a href={getWhatsAppUrl(item.number)} target="_blank" rel="noopener noreferrer" onClick={() => trackContact('whatsapp', item)}>
@@ -521,7 +522,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                     <TableCell className="font-mono text-sm font-extrabold tabular-nums text-foreground"><bdi dir="ltr">{item.number}</bdi></TableCell>
                                     <TableCell>
                                         {item.is_whatsapp ? (
-                                            <Badge className="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[10px] font-semibold whitespace-nowrap">
+                                            <Badge className="bg-success/10 text-success border border-success/20 text-[10px] font-semibold whitespace-nowrap">
                                                 اتصال + واتساب
                                             </Badge>
                                         ) : (
@@ -555,7 +556,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                                 title="نسخ الرقم"
                                             >
                                                 {copiedId === item.id ? (
-                                                    <Check className="h-4 w-4 text-emerald-500" aria-hidden="true" />
+                                                    <Check className="h-4 w-4 text-success" aria-hidden="true" />
                                                 ) : (
                                                     <Copy className="h-4 w-4" aria-hidden="true" />
                                                 )}
@@ -578,7 +579,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                                     variant="ghost"
                                                     size="icon"
                                                     asChild
-                                                    className="h-8 w-8 text-emerald-500 hover:text-emerald-600"
+                                                    className="h-8 w-8 text-success hover:text-success/80"
                                                     title="مراسلة عبر واتساب"
                                                 >
                                                     <a href={getWhatsAppUrl(item.number)} target="_blank" rel="noopener noreferrer" onClick={() => trackContact('whatsapp', item)}>

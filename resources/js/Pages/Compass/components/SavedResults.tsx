@@ -87,7 +87,7 @@ export default function SavedResults({
               <button
                 type="button"
                 onClick={() => onOpen(r)}
-                className="min-w-0 flex-1 text-right rounded-md px-1 -mx-1 hover:bg-muted/50 transition-colors"
+                className="min-w-0 flex-1 text-start rounded-md px-1 -mx-1 hover:bg-muted/50 transition-colors"
               >
                 <p className="text-sm font-medium truncate">
                   {spectrumName(r.spectrum)}

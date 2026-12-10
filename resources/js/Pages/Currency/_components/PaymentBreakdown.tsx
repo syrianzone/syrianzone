@@ -62,7 +62,7 @@ export function PaymentBreakdown({ newAmount }: PaymentBreakdownProps) {
                     </p>
                 ) : (
                     <>
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 px-3.5 py-2.5 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/35 px-3.5 py-2.5 text-sm">
                             <span>
                                 المبلغ المطلوب بالعملة الجديدة:{' '}
                                 <strong className="text-foreground tabular-nums">
@@ -87,7 +87,7 @@ export function PaymentBreakdown({ newAmount }: PaymentBreakdownProps) {
                                     return (
                                         <li
                                             key={row.denomination}
-                                            className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-3"
+                                            className="flex min-w-0 items-center gap-3 rounded-xl bg-muted/35 p-3"
                                         >
                                             {info ? (
                                                 <img
@@ -97,10 +97,10 @@ export function PaymentBreakdown({ newAmount }: PaymentBreakdownProps) {
                                                     height={info.front_image.height}
                                                     loading="lazy"
                                                     decoding="async"
-                                                    className="h-12 w-24 shrink-0 rounded-md border border-border/60 object-cover"
+                                                    className="h-12 w-24 shrink-0 rounded-md object-cover"
                                                 />
                                             ) : (
-                                                <div className="flex h-12 w-24 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-xs font-bold">
+                                                <div className="flex h-12 w-24 shrink-0 items-center justify-center rounded-md bg-background/80 text-xs font-bold">
                                                     {formatCurrencyNumber(row.denomination, 0)}
                                                 </div>
                                             )}
@@ -125,7 +125,7 @@ export function PaymentBreakdown({ newAmount }: PaymentBreakdownProps) {
                         )}
 
                         {!result.exact && (
-                            <Alert variant="warning">
+                            <Alert variant="warning" className="border-0 bg-warning/10">
                                 <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                                 <AlertDescription className="space-y-1 text-xs leading-relaxed text-foreground/90">
                                     <p className="font-semibold text-foreground">

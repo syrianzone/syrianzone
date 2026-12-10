@@ -30,7 +30,7 @@ Before submitting code changes or opening pull requests, please read our core en
    - Backend: Follow Laravel standard conventions (`app/`, PSR-12 formatting).
    - Frontend: Use React 19 + TypeScript (`resources/js/`) with TailwindCSS utility classes.
 3. **Seed Dev Data**: Use `php artisan db:seed --class=StagingSeeder` to test your changes against realistic mock data.
-4. **Run the Quality Gate**: Run [`bash scripts/gate.sh`](scripts/gate.sh) before opening a PR (runs `tsc`, ESLint, Vitest, Vite client + SSR build, answer-card tests, Pest, and advisory Pint). For UI changes, also run `python3 scripts/a11y_axe_audit.py --base http://localhost:8000`.
+4. **Run the Quality Gate**: Run [`bash scripts/gate.sh`](scripts/gate.sh) before opening a PR (runs `tsc`, `api:types:check`, ESLint, Vitest, Vite client + SSR build, answer-card tests, `og:check`, Pest, and advisory Pint). For UI changes, also run `python3 scripts/a11y_axe_audit.py --base http://localhost:8000` (add `--admin` when touching `/dashboard` or `/admin/*`).
 5. **Commit & Push**:
    ```bash
    git commit -m "feat(module): description of changes"

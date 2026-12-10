@@ -214,7 +214,7 @@ function LiveClockDisplay({
         : serverToday?.hijriAr || '\u00A0';
 
     return (
-        <div className="text-center py-4 bg-muted/30 rounded-2xl border border-border/50">
+        <div className="text-center py-5 bg-muted/35 rounded-2xl">
             <div className="text-5xl font-bold text-foreground font-mono tracking-wider mb-2 tabular-nums">
                 {timeText}
             </div>
@@ -257,9 +257,9 @@ function LivePrayerSchedule({
     return (
         <>
             {schedule?.next ? (
-                <div className="bg-primary/5 border border-primary/10 rounded-xl p-4 mb-4 flex items-center justify-between min-h-[76px]">
+                <div className="bg-primary/10 rounded-xl p-4 mb-4 flex items-center justify-between min-h-[76px]">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 bg-primary/10 rounded-lg text-primary">
+                        <div className="p-2 bg-primary/15 rounded-lg text-primary">
                             <PrayerIcon prayer={schedule.next.key} className="h-5 w-5" />
                         </div>
                         <div>
@@ -276,7 +276,7 @@ function LivePrayerSchedule({
                     </div>
                 </div>
             ) : (
-                <div className="mb-4 min-h-[76px] rounded-xl border border-border/40 bg-muted/20" aria-hidden="true" />
+                <div className="mb-4 min-h-[76px] rounded-xl bg-muted/35" aria-hidden="true" />
             )}
 
             {loading || !prayerTimes ? (
@@ -289,19 +289,19 @@ function LivePrayerSchedule({
                     <div className="min-h-[348px]" aria-hidden="true" />
                 )
             ) : (
-                <div className="space-y-2 min-h-[348px]">
+                <div className="divide-y divide-border/60 min-h-[348px]">
                     {PRAYER_EVENTS.map((ev) => {
                         const isActive = schedule?.active?.key === ev.key;
                         const isNext = schedule?.next?.key === ev.key;
                         return (
                             <div
                                 key={ev.key}
-                                className={`flex items-center justify-between p-3 rounded-xl transition-all border ${
+                                className={`flex items-center justify-between px-3 py-3 transition-colors ${
                                     isActive
-                                        ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                                        ? 'rounded-xl bg-primary text-primary-foreground shadow-xs'
                                         : isNext
-                                        ? 'bg-primary/5 text-foreground border-primary/30 ring-1 ring-primary/10'
-                                        : 'bg-muted/10 text-foreground border-border/50 hover:bg-muted/20'
+                                        ? 'rounded-xl bg-primary/10 text-foreground'
+                                        : 'rounded-lg text-foreground hover:bg-muted/35'
                                 }`}
                             >
                                 <div className="flex items-center gap-3">
@@ -552,13 +552,13 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                             </Link>
                         </CardContent>
                     </Card>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 items-stretch">
                         
                         <div className="space-y-6 flex flex-col">
                             
                             <Card className="border-border bg-card/60 backdrop-blur-sm shadow-sm overflow-hidden">
                                 <CardContent className="p-6">
-                                    <div className="flex justify-between items-center mb-6">
+                                    <div className="flex justify-between items-center mb-5">
                                         <div className="flex items-center gap-2 text-muted-foreground text-sm font-medium">
                                             <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
                                             <span>{placeLabel}</span>
@@ -576,7 +576,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                         fallbackDate={startOfToday}
                                     />
 
-                                    <div className="mt-4 p-4 bg-muted/20 rounded-2xl border border-border/40 flex items-center justify-between min-h-[70px]">
+                                    <div className="mt-3 p-3.5 bg-muted/35 rounded-xl flex items-center justify-between min-h-[64px]">
                                         <div className="flex items-center gap-3">
                                             {weather ? (
                                                 <>
@@ -590,7 +590,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                                 <div className="h-9" aria-hidden="true" />
                                             )}
                                         </div>
-                                        <Badge variant="outline" className="text-[10px] h-5 bg-card border-border/60">
+                                        <Badge variant="secondary" className="text-[10px] h-5">
                                             الطقس في {placeLabel}
                                         </Badge>
                                     </div>
@@ -599,7 +599,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
 
                             {nextHoliday && (
                                 <Card className="border-primary/20 bg-gradient-to-br from-primary/5 via-card to-card shadow-sm overflow-hidden relative flex-1 flex flex-col justify-center">
-                                    <div className="absolute top-0 end-0 bg-primary/10 text-primary px-3 py-1 text-xs font-semibold rounded-es-lg border-b border-s border-primary/20">
+                                    <div className="absolute top-0 end-0 bg-primary/10 text-primary px-3 py-1 text-xs font-semibold rounded-es-lg">
                                         المناسبة القادمة
                                     </div>
                                     <CardContent className="p-6">
@@ -658,7 +658,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                                     href={nextEvent.eventLink}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="text-[11px] font-bold text-primary hover:underline inline-flex items-center gap-0.5 bg-primary/10 px-2.5 py-1 rounded border border-primary/20 hover:bg-primary/15 transition-colors shrink-0"
+                                                    className="text-[11px] font-bold text-primary hover:underline inline-flex items-center gap-0.5 bg-primary/10 px-2.5 py-1 rounded-md hover:bg-primary/15 transition-colors shrink-0"
                                                 >
                                                     <span>التفاصيل</span>
                                                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -671,7 +671,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
 
                         </div>
 
-                        <div className="space-y-6">
+                        <div className="flex flex-col">
                             
                             <Card className="border-border bg-card/60 backdrop-blur-sm shadow-sm h-full flex flex-col justify-between">
                                 <CardContent className="p-6 flex-1 flex flex-col justify-between">
@@ -724,12 +724,12 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
 
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-6">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 items-stretch">
                         
                         <Card className="border-border bg-card/60 backdrop-blur-sm shadow-sm h-full flex flex-col justify-between">
                             <CardContent className="p-6 flex flex-col justify-between h-full">
                                 <div>
-                                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 border-b border-border/60 pb-3">
+                                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5 border-b border-border/60 pb-3">
                                         <div>
                                             <h2 className="font-bold text-lg text-foreground flex items-center gap-2">
                                                 <Calendar className="h-5 w-5 text-primary" />
@@ -737,7 +737,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                             </h2>
                                         </div>
                                         <div className="flex items-center gap-4">
-                                            <div className="flex items-center gap-2 bg-muted/40 px-3 py-1.5 rounded-lg border border-border/50">
+                                            <div className="flex items-center gap-2 bg-muted/35 px-3 py-1.5 rounded-lg">
                                                 <Switch
                                                     id="hide-passed"
                                                     dir="rtl"
@@ -757,7 +757,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                             <p>لا توجد عطلات رسمية متبقية لهذا العام.</p>
                                         </div>
                                     ) : (
-                                        <div className="space-y-3">
+                                        <div className="divide-y divide-border/60">
                                             {filteredHolidays.map((holiday, idx) => {
                                                 const isPast = holiday.date < startOfToday;
                                                 const daysDiff = Math.ceil((holiday.date.getTime() - startOfToday.getTime()) / (1000 * 60 * 60 * 24));
@@ -765,7 +765,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                                 return (
                                                     <div 
                                                         key={idx}
-                                                        className={`flex items-center justify-between p-3 rounded-xl border border-border/50 transition-colors gap-4 bg-muted/10 ${isPast ? '' : 'hover:bg-muted/30'}`}
+                                                        className={`flex items-center justify-between py-3 px-2 rounded-lg transition-colors gap-4 ${isPast ? '' : 'hover:bg-muted/35'}`}
                                                     >
                                                         <div className="space-y-1 min-w-0">
                                                             <div className="flex items-center gap-1.5 flex-wrap">
@@ -818,7 +818,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                         href="https://sana.sy/presidency/2299819/" 
                                         target="_blank" 
                                         rel="noopener noreferrer"
-                                        className="text-xs text-primary hover:underline inline-flex items-center gap-1 font-semibold bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/20 transition-all hover:bg-primary/15"
+                                        className="text-xs text-primary hover:underline inline-flex items-center gap-1 font-semibold bg-primary/10 px-3 py-1.5 rounded-lg transition-all hover:bg-primary/15"
                                     >
                                         <span>عرض المرسوم في المصدر</span>
                                         <ExternalLink className="h-3 w-3" />
@@ -830,7 +830,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                         <Card className="border-border bg-card/60 backdrop-blur-sm shadow-sm h-full flex flex-col justify-between">
                             <CardContent className="p-6 flex flex-col justify-between h-full">
                                 <div>
-                                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 border-b border-border/60 pb-3">
+                                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5 border-b border-border/60 pb-3">
                                         <div>
                                             <h2 className="font-bold text-lg text-foreground flex items-center gap-2">
                                                 <Sparkles className="h-5 w-5 text-primary" />
@@ -838,7 +838,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                             </h2>
                                         </div>
                                         <div className="flex items-center gap-4">
-                                            <div className="flex items-center gap-2 bg-muted/40 px-3 py-1.5 rounded-lg border border-border/50">
+                                            <div className="flex items-center gap-2 bg-muted/35 px-3 py-1.5 rounded-lg">
                                                 <Switch
                                                     id="show-other-govs"
                                                     dir="rtl"
@@ -871,11 +871,11 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                             </button>
                                         </div>
                                     ) : (
-                                        <div className="space-y-3">
+                                        <div className="divide-y divide-border/60">
                                             {events.map((event) => (
                                                 <div 
                                                     key={event.id}
-                                                    className="flex items-center justify-between p-3 rounded-xl border border-border/50 bg-muted/10 hover:bg-muted/30 transition-colors gap-4"
+                                                    className="flex items-center justify-between py-3 px-2 rounded-lg hover:bg-muted/35 transition-colors gap-4"
                                                 >
                                                     <div className="space-y-1 min-w-0">
                                                         <div className="flex items-center gap-1.5 flex-wrap">
@@ -917,7 +917,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                                             target="_blank" 
                                                             rel="noopener noreferrer"
                                                             aria-label={`فتح رابط فعالية ${event.name} في نافذة جديدة`}
-                                                            className="text-primary hover:text-primary-foreground hover:bg-primary p-1.5 rounded-lg border border-primary/25 hover:border-primary transition-all"
+                                                            className="text-primary hover:text-primary-foreground hover:bg-primary p-1.5 rounded-lg bg-primary/10 transition-all"
                                                         >
                                                             <ExternalLink className="h-3.5 w-3.5" />
                                                         </a>
@@ -936,7 +936,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                         href="https://app.f3alia.com" 
                                         target="_blank" 
                                         rel="noopener noreferrer"
-                                        className="text-xs text-primary hover:underline inline-flex items-center gap-1 font-semibold bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/20 transition-all hover:bg-primary/15"
+                                        className="text-xs text-primary hover:underline inline-flex items-center gap-1 font-semibold bg-primary/10 px-3 py-1.5 rounded-lg transition-all hover:bg-primary/15"
                                     >
                                         <span>عرض المزيد في المصدر</span>
                                         <ExternalLink className="h-3 w-3" />

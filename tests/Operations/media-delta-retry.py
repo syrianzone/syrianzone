@@ -408,8 +408,10 @@ esac
         gate.mkdir(parents=True)
         (gate / "writers.lock").touch()
         (gate / "closed").touch()
-    sealed = fixture / "sealed"
+    sealed = fixture / ".media-cutover-170-dedicated.sealed"
     sealed.write_text(seal)
+    audited = fixture / ".media-cutover-170-dedicated.audited"
+    audit_line = f"{hashlib.sha256(seal.encode()).hexdigest()}  .media-cutover-170-dedicated.sealed\n"
 
     wrong_lock = fixture / "wrong-lock"
     wrong_lock.mkdir()
@@ -421,6 +423,26 @@ esac
     verifier_env = audit | {"FIXTURE_GATE_DIR": str(target_gate), "PATH": f"{commands}:{os.environ['PATH']}"}
     with (wrong_lock / "writers.lock").open("w") as unrelated_lock:
         fcntl.flock(unrelated_lock, fcntl.LOCK_EX)
+        # Missing or mismatched final source audit must block activation.
+        audited.unlink(missing_ok=True)
+        missing_audit = subprocess.run(
+            [release_helper, "activate", source_gate, target_gate, sealed,
+             verifier, fixture, source_gate.name, target_gate.name, release],
+            env=verifier_env, text=True, capture_output=True,
+        )
+        assert missing_audit.returncode == 1 and "must pass the final audit" in missing_audit.stderr, missing_audit.stderr
+        assert not (target_gate / "admitted").exists() and (target_gate / "closed").exists()
+
+        audited.write_text("0" * 64 + "  .media-cutover-170-dedicated.sealed\n")
+        stale_audit = subprocess.run(
+            [release_helper, "activate", source_gate, target_gate, sealed,
+             verifier, fixture, source_gate.name, target_gate.name, release],
+            env=verifier_env, text=True, capture_output=True,
+        )
+        assert stale_audit.returncode == 1 and "must pass the final audit" in stale_audit.stderr, stale_audit.stderr
+        assert not (target_gate / "admitted").exists() and (target_gate / "closed").exists()
+
+        audited.write_text(audit_line)
         for overrides, status, message in (
             ({"FIXTURE_GATE_DIR": str(fixture)}, 1, "cannot open its writer lock"),
             ({"FIXTURE_GATE_DIR": str(wrong_lock)}, 1, "unexpected writer lock or closed marker"),

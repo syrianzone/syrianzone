@@ -61,6 +61,7 @@ case "$action" in
     "$@"
     if [[ -e $seal ]]; then
       mv -- "$seal" "$seal.rolled-back"
+      rm -f -- "${seal%.sealed}.audited"
       sync -- "$(dirname "$seal")"
     fi
     rm -f -- "$transfer_started"

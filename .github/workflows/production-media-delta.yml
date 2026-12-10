@@ -81,6 +81,10 @@ jobs:
                   echo 'The previous app container is still draining' >&2
                   exit 1
                 fi
+                if [ ! -f "/opt/syrianzone/media-writer-gates/$app/closed" ] || [ -e "/opt/syrianzone/media-writer-gates/$app/admitted" ]; then
+                  echo 'Run the final source audit while the destination gate is still closed and before admitting deletions' >&2
+                  exit 1
+                fi
                 ;;
               handover)
                 previous=$snapshot
@@ -746,6 +750,12 @@ jobs:
             if [ "$MEDIA_DELTA_PHASE" = baseline ]; then
               test -s "$result"
               mv "$result" "$snapshot"
+            elif [ "$MEDIA_DELTA_PHASE" = final ]; then
+              audited=/opt/syrianzone/.media-cutover-170-dedicated.audited
+              sha256sum .media-cutover-170-dedicated.sealed > "$result"
+              sync "$result" /opt/syrianzone
+              mv "$result" "$audited"
+              sync /opt/syrianzone
             elif [ "$MEDIA_DELTA_PHASE" = handover ]; then
               test -s "$result"
               source_gate="/opt/syrianzone/media-writer-gates/$app"

@@ -26,6 +26,10 @@ marker_identity=$(stat -Lc '%d:%i' "$target_gate/closed")
 test "$(cat active-container)" = "$target_app"
 test "$(docker inspect -f '{{.State.Running}}' "$source_app")" = false
 test "$(docker inspect -f '{{.State.Health.Status}}' "$target_app")" = healthy
+if [[ ! -s .media-cutover-170-dedicated.audited ]] || [[ $(cat .media-cutover-170-dedicated.audited) != "$(sha256sum .media-cutover-170-dedicated.sealed)" ]]; then
+    echo 'The sealed source inventory must pass the final audit before admitting destination writes' >&2
+    exit 1
+fi
 mounted_release=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/var/www/html"}}{{.Source}}{{end}}{{end}}' "$target_app")
 if [[ -n $mounted_release ]]; then
     test "$mounted_release" = "$PWD/releases/$release"

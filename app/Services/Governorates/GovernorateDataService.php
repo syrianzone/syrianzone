@@ -9,6 +9,7 @@ use App\Models\GovtTenure;
 use App\Models\PhonebookEntry;
 use App\Models\Place;
 use App\Models\Population\PopulationDemographic;
+use App\Services\Ghars\GharsData;
 use App\Services\Places\PlaceGovernorates;
 use App\Services\Places\PlaceUrls;
 use App\Services\Wildlife\WildlifeData;
@@ -240,6 +241,7 @@ final class GovernorateDataService
         private readonly GovernorateGeometry $geometry,
         private readonly PlaceGovernorates $placeGovernorates,
         private readonly WildlifeData $wildlife,
+        private readonly GharsData $ghars,
     ) {}
 
     /**
@@ -418,6 +420,7 @@ final class GovernorateDataService
             'crossings' => $this->crossingsFor($canonicalId),
             'places' => $this->placesFor($canonicalId),
             'wildlife' => $this->wildlife->forGovernorate($canonicalId),
+            'ghars' => $this->ghars->forGovernorate($canonicalId),
             'nationalEmergency' => $this->nationalEmergencyFor($phonebookEntries),
             'phonebook' => $this->phonebookFor($canonicalId, (string) $gov['name_ar'], $phonebookEntries),
             'otherGovernorates' => $otherGovernorates,

@@ -754,6 +754,49 @@
    "groupOrder": 4
   },
   {
+   "id": "ghars",
+   "title": "غرس",
+   "subtitle": "دليل نباتات سوريا ومحرك الزراعة المنزلية",
+   "href": "/ghars",
+   "type": "web",
+   "target": "/ghars",
+   "iconKey": "ghars",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [
+    {
+     "id": "ghars_advisor",
+     "title": "محرك الزراعة المنزلية",
+     "href": "/ghars/advisor",
+     "type": "web",
+     "target": "/ghars/advisor",
+     "iconKey": "ghars",
+     "iconUrl": null
+    },
+    {
+     "id": "ghars_campaigns",
+     "title": "الحملات الوطنية للتشجير",
+     "href": "/ghars/campaigns",
+     "type": "web",
+     "target": "/ghars/campaigns",
+     "iconKey": "ghars",
+     "iconUrl": null
+    },
+    {
+     "id": "ghars_vegetation",
+     "title": "الغطاء النباتي في سوريا",
+     "href": "/ghars/vegetation",
+     "type": "web",
+     "target": "/ghars/vegetation",
+     "iconKey": "ghars",
+     "iconUrl": null
+    }
+   ],
+   "description": "دليل توعوي موثّق المصادر لنباتات سوريا القابلة للزراعة المنزلية مع محرك اقتراحات حسب المحافظة والمناخ والمكان وأسلوب المعيشة",
+   "group": "maps",
+   "groupOrder": 6
+  },
+  {
    "id": "telecom_map",
    "title": "خريطة الاتصالات",
    "subtitle": "التغطية الخلوية والألياف الضوئية والكابلات البحرية وستارلينك وسيلك لينك",

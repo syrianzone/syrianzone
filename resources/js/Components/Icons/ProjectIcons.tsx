@@ -54,6 +54,7 @@ export const GovernoratesIcon = projectIcon('governorates');
 export const TelecomMapIcon = projectIcon('telecom_map');
 export const MinistriesIcon = projectIcon('ministries');
 export const WildIcon = projectIcon('wild');
+export const GharsIcon = projectIcon('ghars');
 export const AmanIcon = projectIcon('aman');
 export const AmanChecklistIcon = projectIcon('aman_checklist');
 export const AmanReelsIcon = projectIcon('aman_reels');

@@ -25,7 +25,7 @@ case "${1:-}" in
   *) echo "usage: $0 [--check]" >&2; exit 64 ;;
 esac
 
-if ! command -v xcodegen >/dev/null; then
+if ! $check && ! command -v xcodegen >/dev/null; then
   echo "error: xcodegen not found. Install it with: brew install xcodegen" >&2
   exit 1
 fi

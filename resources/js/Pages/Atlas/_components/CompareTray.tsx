@@ -50,7 +50,7 @@ export function CompareTray({
         </div>
       </div>
 
-      <div role="region" aria-label="جدول المقارنة" tabIndex={0} className="mt-3 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <div role="region" aria-label="جدول المقارنة" tabIndex={0} className="relative mt-3 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <table className="w-full min-w-[34rem] text-sm">
           <thead>
             <tr className="border-b border-border">

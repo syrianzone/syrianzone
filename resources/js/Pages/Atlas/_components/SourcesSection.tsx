@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
 import { LIVE_SOURCES, orderedDatasets, periodAr, sourceAnchor } from '@/Domain/atlas/datasets';
 import type { AtlasDataset } from '@/Domain/atlas/units';
@@ -7,8 +8,12 @@ import type { AtlasDataset } from '@/Domain/atlas/units';
  * card's citations are, then the live layer's sources. Each entry names its
  * publisher, links its dataset, and gives its licence, dates, method and
  * caveat, so every figure on the page can be traced to its origin.
+ *
+ * Memoized: it reads only `datasets` and `citations`, so a page state change
+ * that does not touch them (hovering a unit, typing a search) must not rebuild
+ * the whole list under the fold.
  */
-export function SourcesSection({ datasets, citations }: { datasets: readonly AtlasDataset[]; citations: ReadonlyMap<string, number> }) {
+export const SourcesSection = memo(function SourcesSection({ datasets, citations }: { datasets: readonly AtlasDataset[]; citations: ReadonlyMap<string, number> }) {
   return (
     <ol className="divide-y divide-border border-y border-border">
       {orderedDatasets(datasets).map((dataset) => (
@@ -44,7 +49,7 @@ export function SourcesSection({ datasets, citations }: { datasets: readonly Atl
       ))}
     </ol>
   );
-}
+});
 
 function Entry({
   n,

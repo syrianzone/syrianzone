@@ -1,4 +1,4 @@
-import { useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
+import { memo, useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '@/Lib/utils';
 import { figureOf, swatchFor, type AtlasIndicator } from '@/Domain/atlas/indicators';
 import type { AtlasLevel, AtlasUnit } from '@/Domain/atlas/units';
@@ -24,8 +24,11 @@ export interface UnitGroup {
  * row's bar takes the same class token as the unit's fill, so the list
  * doubles as the legend in context. Below `lg` the selected row opens its
  * card inline (`detail`), so a phone never loses its place.
+ *
+ * Memoized: hovering a unit or changing the comparison must not rebuild the
+ * list; only the search, the level, the measure and the selection change it.
  */
-export function UnitList({
+export const UnitList = memo(function UnitList({
   groups,
   indicator,
   level,
@@ -138,7 +141,7 @@ export function UnitList({
       )}
     </div>
   );
-}
+});
 
 function Value({ value, indicator }: { value: number; indicator: AtlasIndicator }) {
   const { digits, word } = figureOf(value, indicator, true);

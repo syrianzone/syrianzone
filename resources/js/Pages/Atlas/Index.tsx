@@ -203,6 +203,10 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
   }, [selectedId, focused, closeDetail, unfocus]);
 
   const levelTabs = useTabList<AtlasLevel>({ ids: LEVELS, active: level, onChange: setLevel });
+  // One object per level: UnitList is memoized, and a fresh panel-prop object
+  // on every page state change (a hover, a keystroke) would defeat it.
+  const { panelProps } = levelTabs;
+  const unitListPanelProps = useMemo(() => (live ? undefined : panelProps(level)), [live, level, panelProps]);
 
   // The list: the level's units, searched, then ranked or in the official order.
   const listGroups = useMemo<UnitGroup[]>(() => {
@@ -354,7 +358,7 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
             onSelect={select}
             onHover={preview}
             detail={narrow ? detail('inline') : null}
-            panelProps={live ? undefined : levelTabs.panelProps(level)}
+            panelProps={unitListPanelProps}
           />
         </aside>
 

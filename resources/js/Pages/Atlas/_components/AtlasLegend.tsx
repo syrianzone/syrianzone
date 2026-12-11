@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { cn } from '@/Lib/utils';
 import { legendOf, unitOf, type AtlasIndicator } from '@/Domain/atlas/indicators';
 import type { AtlasLevel } from '@/Domain/atlas/units';
@@ -7,7 +8,7 @@ import type { AtlasLevel } from '@/Domain/atlas/units';
  * the same breaks the map and the list's bars use, and the hatch that marks
  * no data (colour is never the only carrier: every range is written out).
  */
-export function AtlasLegend({
+export const AtlasLegend = memo(function AtlasLegend({
   indicator,
   level,
   estimate,
@@ -50,4 +51,4 @@ export function AtlasLegend({
       {estimate && <p className="mt-1.5 text-muted-foreground">الأرقام تقديرية.</p>}
     </div>
   );
-}
+});

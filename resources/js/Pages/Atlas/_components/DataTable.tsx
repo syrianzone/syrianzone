@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from '@inertiajs/react';
 import { ResponsiveTable } from '@/Components/directory/ResponsiveTable';
 import { TableCell, TableHead, TableRow } from '@/Components/ui/table';
@@ -28,7 +29,7 @@ const MOBILE_COLUMNS = ['population_total', 'idps', 'rainfall_pct_normal'];
  * order, each followed by its districts. It is the page's readable,
  * crawlable form of the map, and links each governorate to its own page.
  */
-export function DataTable({ summary }: { summary: AtlasSummary }) {
+export const DataTable = memo(function DataTable({ summary }: { summary: AtlasSummary }) {
   const byKey = new Map(summary.indicators.map((indicator) => [indicator.key, indicator]));
   const columns = COLUMNS.map((key) => byKey.get(key)).filter((indicator): indicator is AtlasIndicator => indicator !== undefined);
   const values = summary.values as Record<string, Record<string, number>>;
@@ -99,4 +100,4 @@ export function DataTable({ summary }: { summary: AtlasSummary }) {
       )}
     />
   );
-}
+});

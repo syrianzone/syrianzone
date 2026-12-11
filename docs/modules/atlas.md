@@ -42,8 +42,9 @@ pages link in with `/atlas?u=gov:{id}&f={id}`.
 
 - **Selecting** a unit, from the list or the map, opens its card and focuses
   its governorate: the drawing moves to the governorate's focus box (a CSS
-  transform on one group, `motion-reduce:` off) and its district lines and
-  names appear. From the keyboard, focus moves to the card's heading. Escape
+  transform on the wrapper around the SVG, `motion-reduce:` off) and its
+  district lines and names appear. From the keyboard, focus moves to the card's
+  heading. Escape
   closes the card, then leaves the focus; so do «سوريا» in the focus bar and a
   click on the sea or the neighbours.
 - **The level** (governorates or districts) decides what is filled and listed;

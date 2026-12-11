@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from '@inertiajs/react';
 import {
     ArrowUpDown,
     CheckCircle2,
@@ -10,18 +10,28 @@ import {
     Globe,
     Printer,
     RotateCcw,
-    Search,
     ShieldCheck,
+    Wrench,
 } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { EmptyState, KpiGrid, PageBody, PageHeader, PageToolbar } from '@/Components/layout';
+import { DirectorySearch } from '@/Components/directory/DirectorySearch';
+import { ProgressiveListFooter } from '@/Components/directory/ProgressiveListFooter';
 import { ResponsiveTable } from '@/Components/directory/ResponsiveTable';
+import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card';
 import { FilterChip } from '@/Components/ui/filter-chip';
-import { Input } from '@/Components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/Components/ui/select';
 import { TableCell, TableHead, TableRow } from '@/Components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
 import {
     formatResponseMs,
     GOVWEB_AXIS_META,
@@ -41,8 +51,9 @@ import type {
     GovWebIndexPayload,
     GovWebSiteSummary,
 } from '@/Domain/govweb/types';
+import { notify } from '@/Lib/notify';
 import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
-import { useTabList } from '@/Lib/useTabList';
+import { useProgressiveList } from '@/Lib/useProgressiveList';
 import { cn } from '@/Lib/utils';
 
 type TabId = 'leaderboard' | 'checklist';
@@ -73,9 +84,11 @@ export default function GovWebIndex({
     const [searchQuery, setSearchQuery] = useState('');
     const [categoryFilter, setCategoryFilter] = useState<GovWebCategory | ''>('');
     const [healthFilter, setHealthFilter] = useState<GovWebHealthStatus | ''>('');
+    const [auditedOnly, setAuditedOnly] = useState(false);
     const [sortBy, setSortBy] = useState<SortKey>('score_desc');
     const [selfCheck, setSelfCheck] = useState<Record<string, SelfCheckStatus>>({});
     const [selfCheckLoaded, setSelfCheckLoaded] = useState(false);
+    const tabsSectionRef = useRef<HTMLElement | null>(null);
 
     useEffect(() => {
         setSelfCheck(loadSelfCheck());
@@ -90,13 +103,6 @@ export default function GovWebIndex({
             // Ignore storage quota errors in restricted browsing modes.
         }
     }, [selfCheck, selfCheckLoaded]);
-
-    const tabs = useTabList<TabId>({
-        ids: ['leaderboard', 'checklist'],
-        active: activeTab,
-        onChange: setActiveTab,
-        dir: 'rtl',
-    });
 
     const govSyUpPercent = useMemo(() => {
         const auditedGovSy = sites.filter(
@@ -115,6 +121,7 @@ export default function GovWebIndex({
     const filteredSites = useMemo(() => {
         const needle = searchQuery.trim().toLowerCase();
         const list = sites.filter((site) => {
+            if (auditedOnly && site.latest_health_status === 'unchecked') return false;
             if (categoryFilter && site.category !== categoryFilter) return false;
             if (healthFilter && site.latest_health_status !== healthFilter) return false;
             if (!needle) return true;
@@ -140,7 +147,33 @@ export default function GovWebIndex({
             const sb = b.latest_score ?? -1;
             return sb - sa || a.name_ar.localeCompare(b.name_ar, 'ar');
         });
-    }, [sites, categoryFilter, healthFilter, searchQuery, sortBy]);
+    }, [sites, auditedOnly, categoryFilter, healthFilter, searchQuery, sortBy]);
+
+    const hasActiveFilters = Boolean(searchQuery || categoryFilter || healthFilter || auditedOnly);
+
+    const resetFilters = () => {
+        setSearchQuery('');
+        setCategoryFilter('');
+        setHealthFilter('');
+        setAuditedOnly(false);
+    };
+
+    const progressiveSites = useProgressiveList(filteredSites, {
+        initial: 24,
+        step: 24,
+        resetKey: `${searchQuery}|${categoryFilter}|${healthFilter}|${auditedOnly}|${sortBy}`,
+    });
+
+    const selectHealthFromOverview = (status: GovWebHealthStatus) => {
+        setActiveTab('leaderboard');
+        setAuditedOnly(false);
+        setHealthFilter((prev) => (prev === status ? '' : status));
+        const section = tabsSectionRef.current;
+        if (section && typeof window !== 'undefined') {
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+    };
 
     const selfCheckStats = useMemo(() => {
         const perAxis: Record<GovWebAxisKey, { score: number | null; answered: number; total: number }> = {
@@ -213,6 +246,7 @@ export default function GovWebIndex({
                 // Ignore storage errors.
             }
         }
+        notify.info('تم مسح التقييم الذاتي.');
     };
 
     const healthCounts: Record<GovWebHealthStatus, number> = {
@@ -226,13 +260,8 @@ export default function GovWebIndex({
 
     return (
         <MainLayout>
-            <Head title="مرصد المواقع الحكومية" />
             <div dir="rtl">
                 <PageHeader
-                    breadcrumbs={[
-                        { label: 'الرئيسية', href: '/' },
-                        { label: 'مرصد المواقع الحكومية' },
-                    ]}
                     title="مرصد المواقع الحكومية"
                     description={
                         <>
@@ -278,6 +307,11 @@ export default function GovWebIndex({
                     meta={
                         <>
                             <Badge variant="outline">الإصدار {guide.version}</Badge>
+                            {summary.ministries_average_score !== null && (
+                                <Badge variant="outline" className="tabular-nums">
+                                    متوسط الوزارات: {summary.ministries_average_score}/100
+                                </Badge>
+                            )}
                             {summary.last_checked_at && (
                                 <Badge variant="secondary">
                                     آخر فحص شهري:{' '}
@@ -298,15 +332,19 @@ export default function GovWebIndex({
                             ملخص مؤشرات المرصد
                         </h2>
                         <KpiGrid
-                            className="lg:grid-cols-6"
+                            className="mb-0"
                             items={[
                                 {
                                     label: 'المواقع المرصودة',
-                                    value: String(summary.total_sites),
+                                    value: <span className="tabular-nums">{summary.total_sites}</span>,
                                 },
                                 {
                                     label: 'نسبة عمل .gov.sy',
-                                    value: govSyUpPercent !== null ? `${govSyUpPercent}%` : '—',
+                                    value: (
+                                        <span className="tabular-nums">
+                                            {govSyUpPercent !== null ? `${govSyUpPercent}%` : '—'}
+                                        </span>
+                                    ),
                                     tone:
                                         govSyUpPercent === null
                                             ? undefined
@@ -318,7 +356,11 @@ export default function GovWebIndex({
                                 },
                                 {
                                     label: 'المتوسط العام للامتثال',
-                                    value: summary.average_score !== null ? `${summary.average_score}/100` : '—',
+                                    value: (
+                                        <span className="tabular-nums">
+                                            {summary.average_score !== null ? `${summary.average_score}/100` : '—'}
+                                        </span>
+                                    ),
                                     tone:
                                         summary.average_score === null
                                             ? undefined
@@ -329,36 +371,19 @@ export default function GovWebIndex({
                                                 : 'destructive',
                                 },
                                 {
-                                    label: 'متوسط الوزارات',
-                                    value:
-                                        summary.ministries_average_score !== null
-                                            ? `${summary.ministries_average_score}/100`
-                                            : '—',
-                                    tone:
-                                        summary.ministries_average_score === null
-                                            ? undefined
-                                            : summary.ministries_average_score >= 80
-                                              ? 'success'
-                                              : summary.ministries_average_score >= 55
-                                                ? 'warning'
-                                                : 'destructive',
-                                },
-                                {
                                     label: 'وسيط زمن الاستجابة',
-                                    value: formatResponseMs(summary.median_response_time_ms),
+                                    value: (
+                                        <span className="tabular-nums">
+                                            {formatResponseMs(summary.median_response_time_ms)}
+                                        </span>
+                                    ),
                                     tone: 'info',
-                                },
-                                {
-                                    label: 'آخر فحص شهري',
-                                    value: summary.last_checked_at
-                                        ? formatGregorianSyrianShort(summary.last_checked_at)
-                                        : 'لم يُنفّذ بعد',
                                 },
                             ]}
                         />
                     </section>
 
-                    {/* 4-Axis Compliance Bars + Health Distribution */}
+                    {/* 4-Axis Compliance Bars + Interactive Health Distribution */}
                     <section
                         aria-labelledby="govweb-overview-heading"
                         className="grid gap-4 lg:grid-cols-2"
@@ -382,11 +407,18 @@ export default function GovWebIndex({
                                         <div key={axis.key} className="grid gap-1.5">
                                             <div className="flex items-center justify-between gap-2 text-sm">
                                                 <span className="font-medium text-foreground">{axis.label_ar}</span>
-                                                <span className={cn('font-display font-bold', scoreToneClass(avg))}>
+                                                <span className={cn('font-display font-bold tabular-nums', scoreToneClass(avg))}>
                                                     {avg !== null ? `${avg}%` : '—'}
                                                 </span>
                                             </div>
-                                            <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                                            <div
+                                                role="progressbar"
+                                                aria-label={axis.label_ar}
+                                                aria-valuenow={pct}
+                                                aria-valuemin={0}
+                                                aria-valuemax={100}
+                                                className="h-2 w-full overflow-hidden rounded-full bg-muted"
+                                            >
                                                 <div
                                                     className={cn('h-full rounded-full transition-all', scoreBarClass(avg))}
                                                     style={{ width: `${pct}%` }}
@@ -402,157 +434,190 @@ export default function GovWebIndex({
                             <CardHeader className="pb-3">
                                 <CardTitle className="text-base">توزيع الحالة التشغيلية للمواقع</CardTitle>
                                 <CardDescription>
-                                    تصنيف الحالة من آخر فحص آلي ثنائي الطبقة ({summary.audited_sites} موقعاً مفحوصاً من أصل{' '}
+                                    اضغط على أي حالة لتصفية الجدول مباشرة ({summary.audited_sites} موقعاً مفحوصاً من أصل{' '}
                                     {summary.total_sites}).
                                 </CardDescription>
                             </CardHeader>
-                            <CardContent className="grid gap-3">
+                            <CardContent className="grid gap-2">
                                 {GOVWEB_HEALTH_ORDER.filter((h) => h !== 'unchecked' || healthCounts[h] > 0).map((status) => {
                                     const meta = GOVWEB_HEALTH_META[status];
                                     const count = healthCounts[status];
                                     const pct =
                                         summary.total_sites > 0 ? Math.round((count / summary.total_sites) * 100) : 0;
+                                    const selected = healthFilter === status;
                                     return (
-                                        <div key={status} className="grid gap-1">
+                                        <button
+                                            key={status}
+                                            type="button"
+                                            aria-pressed={selected}
+                                            onClick={() => selectHealthFromOverview(status)}
+                                            className={cn(
+                                                'grid gap-1.5 rounded-lg px-2.5 py-2 text-start transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                                selected && 'bg-muted/70 ring-1 ring-primary/40',
+                                            )}
+                                        >
                                             <div className="flex items-center justify-between gap-2 text-sm">
-                                                <div className="flex items-center gap-2">
-                                                    <Badge variant={meta.badgeVariant}>{meta.labelAr}</Badge>
-                                                </div>
-                                                <span className="text-muted-foreground">
+                                                <Badge variant={meta.badgeVariant}>{meta.labelAr}</Badge>
+                                                <span className="tabular-nums text-muted-foreground">
                                                     <strong className="text-foreground">{count}</strong> ({pct}%)
                                                 </span>
                                             </div>
                                             <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                                                 <div
-                                                    className={cn('h-full rounded-full', meta.barClass)}
+                                                    className={cn('h-full rounded-full transition-all', meta.barClass)}
                                                     style={{ width: `${pct}%` }}
                                                 />
                                             </div>
-                                        </div>
+                                        </button>
                                     );
                                 })}
                             </CardContent>
                         </Card>
                     </section>
 
-                    {/* Accessible Tabs via useTabList */}
-                    <section aria-label="أقسام مرصد المواقع الحكومية" className="grid gap-5">
-                        <div
-                            {...tabs.tabListProps}
-                            aria-label="التبديل بين المرصد وقائمة التحقق"
-                            className="inline-flex w-full flex-wrap gap-2 border-b border-border pb-3 print:hidden"
+                    {/* Tabs: Leaderboard vs Self-Check */}
+                    <section
+                        ref={tabsSectionRef}
+                        aria-label="أقسام مرصد المواقع الحكومية"
+                        className="scroll-mt-20"
+                    >
+                        <Tabs
+                            dir="rtl"
+                            value={activeTab}
+                            onValueChange={(value) => setActiveTab(value as TabId)}
+                            className="grid gap-5"
                         >
-                            <button
-                                type="button"
-                                {...tabs.tabProps('leaderboard')}
-                                className={cn(
-                                    'inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                    activeTab === 'leaderboard'
-                                        ? 'bg-primary text-primary-foreground'
-                                        : 'border border-border bg-card text-foreground hover:bg-muted/50',
-                                )}
+                            <TabsList
+                                aria-label="التبديل بين المرصد وقائمة التحقق"
+                                className="no-scrollbar flex h-auto w-full justify-start gap-1 overflow-x-auto p-1 sm:w-fit print:hidden"
                             >
-                                <ShieldCheck className="size-4" aria-hidden="true" />
-                                <span>المرصد والترتيب ({sites.length})</span>
-                            </button>
-                            <button
-                                type="button"
-                                {...tabs.tabProps('checklist')}
-                                className={cn(
-                                    'inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                    activeTab === 'checklist'
-                                        ? 'bg-primary text-primary-foreground'
-                                        : 'border border-border bg-card text-foreground hover:bg-muted/50',
-                                )}
-                            >
-                                <ClipboardCheck className="size-4" aria-hidden="true" />
-                                <span>قائمة تحقق دليل الهيئة ({rules.length} بنداً)</span>
-                            </button>
-                        </div>
+                                <TabsTrigger value="leaderboard" className="gap-2 px-4 py-2">
+                                    <ShieldCheck className="size-4" aria-hidden="true" />
+                                    <span>المرصد والترتيب ({sites.length})</span>
+                                </TabsTrigger>
+                                <TabsTrigger value="checklist" className="gap-2 px-4 py-2">
+                                    <ClipboardCheck className="size-4" aria-hidden="true" />
+                                    <span>قائمة تحقق دليل الهيئة ({rules.length} بنداً)</span>
+                                </TabsTrigger>
+                            </TabsList>
 
-                        {/* Tab 1: Leaderboard */}
-                        {activeTab === 'leaderboard' && (
-                            <div {...tabs.panelProps('leaderboard')} className="grid gap-4">
-                                <div className="grid gap-3 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4">
-                                    <div className="flex flex-wrap items-center gap-3">
-                                        <div className="relative min-w-[14rem] flex-1">
-                                            <Search
-                                                className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                                                aria-hidden="true"
-                                            />
-                                            <Input
-                                                type="search"
+                            {/* Tab 1: Leaderboard */}
+                            <TabsContent value="leaderboard" className="mt-0 grid gap-4">
+                                <Card>
+                                    <CardContent className="grid gap-3 p-4">
+                                        <div className="flex flex-wrap items-center gap-3">
+                                            <DirectorySearch
                                                 value={searchQuery}
-                                                onChange={(e) => setSearchQuery(e.target.value)}
+                                                onChange={setSearchQuery}
                                                 placeholder="ابحث باسم الجهة أو النطاق (مثل mohe.gov.sy)..."
-                                                aria-label="البحث في المواقع الحكومية"
-                                                className="ps-9"
+                                                ariaLabel="البحث في المواقع الحكومية"
+                                                className="min-w-[14rem] flex-1"
                                             />
-                                        </div>
 
-                                        <div className="flex items-center gap-2">
-                                            <ArrowUpDown className="size-4 text-muted-foreground" aria-hidden="true" />
-                                            <label htmlFor="govweb-sort" className="sr-only">
-                                                ترتيب النتائج
-                                            </label>
-                                            <select
-                                                id="govweb-sort"
-                                                value={sortBy}
-                                                onChange={(e) => setSortBy(e.target.value as SortKey)}
-                                                className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                            >
-                                                <option value="score_desc">الأعلى تقييماً</option>
-                                                <option value="score_asc">الأقل تقييماً</option>
-                                                <option value="ttfb_asc">الأسرع استجابة</option>
-                                                <option value="name_asc">أبجدياً</option>
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    {availableCategories.length > 0 && (
-                                        <div role="group" aria-label="تصفية حسب التصنيف" className="flex flex-wrap items-center gap-1.5">
-                                            <FilterChip
-                                                active={categoryFilter === ''}
-                                                onClick={() => setCategoryFilter('')}
-                                            >
-                                                كل التصنيفات
-                                            </FilterChip>
-                                            {availableCategories.map((cat) => (
-                                                <FilterChip
-                                                    key={cat}
-                                                    active={categoryFilter === cat}
-                                                    onClick={() => setCategoryFilter(categoryFilter === cat ? '' : cat)}
+                                            <div className="flex items-center gap-2">
+                                                <ArrowUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                                                <Select
+                                                    dir="rtl"
+                                                    value={sortBy}
+                                                    onValueChange={(value) => setSortBy(value as SortKey)}
                                                 >
-                                                    {GOVWEB_CATEGORY_LABELS[cat]}
+                                                    <SelectTrigger
+                                                        aria-label="ترتيب النتائج"
+                                                        className="h-9 w-44 bg-background"
+                                                    >
+                                                        <SelectValue />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="score_desc">الأعلى تقييماً</SelectItem>
+                                                        <SelectItem value="score_asc">الأقل تقييماً</SelectItem>
+                                                        <SelectItem value="ttfb_asc">الأسرع استجابة</SelectItem>
+                                                        <SelectItem value="name_asc">أبجدياً</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                        </div>
+
+                                        {availableCategories.length > 0 && (
+                                            <div role="group" aria-label="تصفية حسب التصنيف" className="flex flex-wrap items-center gap-1.5">
+                                                <FilterChip
+                                                    active={categoryFilter === ''}
+                                                    onClick={() => setCategoryFilter('')}
+                                                >
+                                                    كل التصنيفات
+                                                </FilterChip>
+                                                {availableCategories.map((cat) => (
+                                                    <FilterChip
+                                                        key={cat}
+                                                        active={categoryFilter === cat}
+                                                        onClick={() => setCategoryFilter(categoryFilter === cat ? '' : cat)}
+                                                    >
+                                                        {GOVWEB_CATEGORY_LABELS[cat]}
+                                                    </FilterChip>
+                                                ))}
+                                            </div>
+                                        )}
+
+                                        <div role="group" aria-label="تصفية حسب الحالة التشغيلية" className="flex flex-wrap items-center gap-1.5">
+                                            <FilterChip
+                                                active={healthFilter === '' && !auditedOnly}
+                                                onClick={() => {
+                                                    setHealthFilter('');
+                                                    setAuditedOnly(false);
+                                                }}
+                                                variant="secondary"
+                                            >
+                                                كل الحالات
+                                            </FilterChip>
+                                            {summary.audited_sites > 0 && summary.unchecked_count > 0 && (
+                                                <FilterChip
+                                                    active={auditedOnly && healthFilter === ''}
+                                                    onClick={() => {
+                                                        setHealthFilter('');
+                                                        setAuditedOnly((prev) => !prev);
+                                                    }}
+                                                    variant="outline"
+                                                >
+                                                    المفحوصة فقط ({summary.audited_sites})
+                                                </FilterChip>
+                                            )}
+                                            {GOVWEB_HEALTH_ORDER.map((status) => (
+                                                <FilterChip
+                                                    key={status}
+                                                    active={healthFilter === status}
+                                                    onClick={() => {
+                                                        setAuditedOnly(false);
+                                                        setHealthFilter(healthFilter === status ? '' : status);
+                                                    }}
+                                                    variant="outline"
+                                                >
+                                                    {GOVWEB_HEALTH_META[status].labelAr} ({healthCounts[status]})
                                                 </FilterChip>
                                             ))}
                                         </div>
-                                    )}
-
-                                    <div role="group" aria-label="تصفية حسب الحالة التشغيلية" className="flex flex-wrap items-center gap-1.5">
-                                        <FilterChip
-                                            active={healthFilter === ''}
-                                            onClick={() => setHealthFilter('')}
-                                            variant="secondary"
-                                        >
-                                            كل الحالات
-                                        </FilterChip>
-                                        {GOVWEB_HEALTH_ORDER.map((status) => (
-                                            <FilterChip
-                                                key={status}
-                                                active={healthFilter === status}
-                                                onClick={() => setHealthFilter(healthFilter === status ? '' : status)}
-                                                variant="outline"
-                                            >
-                                                {GOVWEB_HEALTH_META[status].labelAr} ({healthCounts[status]})
-                                            </FilterChip>
-                                        ))}
-                                    </div>
-                                </div>
+                                    </CardContent>
+                                </Card>
 
                                 <PageToolbar
-                                    count={`المعروض: ${filteredSites.length} من أصل ${sites.length} موقعاً حكومياً`}
-                                />
+                                    className="mb-0"
+                                    count={
+                                        <span className="tabular-nums">
+                                            المعروض: {filteredSites.length} من أصل {sites.length} موقعاً حكومياً
+                                        </span>
+                                    }
+                                >
+                                    {hasActiveFilters && (
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={resetFilters}
+                                            className="h-8 gap-1.5 text-xs"
+                                        >
+                                            <RotateCcw className="size-3.5" aria-hidden="true" />
+                                            <span>إعادة ضبط الفلاتر</span>
+                                        </Button>
+                                    )}
+                                </PageToolbar>
 
                                 {filteredSites.length === 0 ? (
                                     <EmptyState
@@ -560,24 +625,17 @@ export default function GovWebIndex({
                                         title="لا توجد مواقع مطابقة للبحث"
                                         description="جرّب تغيير التصنيف أو الحالة التشغيلية أو مسح نص البحث."
                                         action={
-                                            (searchQuery || categoryFilter || healthFilter) && (
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    onClick={() => {
-                                                        setSearchQuery('');
-                                                        setCategoryFilter('');
-                                                        setHealthFilter('');
-                                                    }}
-                                                >
+                                            hasActiveFilters && (
+                                                <Button type="button" variant="outline" onClick={resetFilters}>
                                                     إعادة ضبط الفلاتر
                                                 </Button>
                                             )
                                         }
                                     />
                                 ) : (
+                                    <>
                                     <ResponsiveTable<GovWebSiteSummary>
-                                        items={filteredSites}
+                                        items={progressiveSites.visibleItems}
                                         getKey={(site) => site.id}
                                         mobileLabel="قائمة المواقع الحكومية المرصودة"
                                         desktopHeader={
@@ -605,6 +663,7 @@ export default function GovWebIndex({
                                                         <div className="grid gap-0.5">
                                                             <Link
                                                                 href={`/gov-web/${site.slug}`}
+                                                                prefetch
                                                                 className="font-semibold text-foreground hover:text-primary hover:underline"
                                                             >
                                                                 {site.name_ar}
@@ -661,17 +720,16 @@ export default function GovWebIndex({
                                                             <span className="text-xs text-muted-foreground">غير مقيّم</span>
                                                         )}
                                                     </TableCell>
-                                                    <TableCell className="text-sm text-muted-foreground">
+                                                    <TableCell className="text-sm tabular-nums text-muted-foreground">
                                                         {formatResponseMs(site.latest_response_time_ms)}
                                                     </TableCell>
                                                     <TableCell className="text-end">
-                                                        <Link
-                                                            href={`/gov-web/${site.slug}`}
-                                                            className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-                                                        >
-                                                            <span>التفاصيل</span>
-                                                            <ChevronLeft className="size-4" aria-hidden="true" />
-                                                        </Link>
+                                                        <Button asChild variant="ghost" size="sm" className="gap-1 text-primary">
+                                                            <Link href={`/gov-web/${site.slug}`} prefetch>
+                                                                <span>التفاصيل</span>
+                                                                <ChevronLeft className="size-4" aria-hidden="true" />
+                                                            </Link>
+                                                        </Button>
                                                     </TableCell>
                                                 </TableRow>
                                             );
@@ -684,6 +742,7 @@ export default function GovWebIndex({
                                                         <div className="min-w-0">
                                                             <Link
                                                                 href={`/gov-web/${site.slug}`}
+                                                                prefetch
                                                                 className="block font-semibold text-foreground hover:text-primary"
                                                             >
                                                                 {site.name_ar}
@@ -708,25 +767,29 @@ export default function GovWebIndex({
                                                                 {GOVWEB_CATEGORY_LABELS[site.category]}
                                                             </Badge>
                                                         </div>
-                                                        <Link
-                                                            href={`/gov-web/${site.slug}`}
-                                                            className="inline-flex items-center gap-1 text-xs font-medium text-primary"
-                                                        >
-                                                            <span>تقرير المطابقة</span>
-                                                            <ChevronLeft className="size-3.5" aria-hidden="true" />
-                                                        </Link>
+                                                        <Button asChild variant="ghost" size="sm" className="h-8 gap-1 px-2 text-xs text-primary">
+                                                            <Link href={`/gov-web/${site.slug}`} prefetch>
+                                                                <span>تقرير المطابقة</span>
+                                                                <ChevronLeft className="size-3.5" aria-hidden="true" />
+                                                            </Link>
+                                                        </Button>
                                                     </div>
                                                 </div>
                                             );
                                         }}
                                     />
+                                    <ProgressiveListFooter
+                                        hasMore={progressiveSites.hasMore}
+                                        remaining={progressiveSites.remaining}
+                                        onShowMore={progressiveSites.showMore}
+                                        sentinelRef={progressiveSites.sentinelRef}
+                                    />
+                                    </>
                                 )}
-                            </div>
-                        )}
+                            </TabsContent>
 
-                        {/* Tab 2: Interactive NANS Guidelines Self-Check */}
-                        {activeTab === 'checklist' && (
-                            <div {...tabs.panelProps('checklist')} className="grid gap-6">
+                            {/* Tab 2: Interactive NANS Guidelines Self-Check */}
+                            <TabsContent value="checklist" className="mt-0 grid gap-6">
                                 <Card>
                                     <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                         <div>
@@ -769,40 +832,42 @@ export default function GovWebIndex({
                                             </Button>
                                         </div>
                                     </CardHeader>
-                                    <CardContent className="grid gap-4 border-t border-border pt-4 sm:grid-cols-4">
-                                        <div className="rounded-lg border border-border bg-muted/35 p-3">
-                                            <div className="text-xs text-muted-foreground">النتيجة التقديرية</div>
-                                            <div
-                                                className={cn(
-                                                    'mt-1 font-display text-2xl font-extrabold',
-                                                    scoreToneClass(selfCheckStats.overallScore),
-                                                )}
-                                            >
-                                                {selfCheckStats.overallScore !== null
-                                                    ? `${selfCheckStats.overallScore}/100`
-                                                    : '—'}
-                                            </div>
-                                        </div>
-                                        <div className="rounded-lg border border-border bg-muted/35 p-3">
-                                            <div className="text-xs text-muted-foreground">البنود المُجابة</div>
-                                            <div className="mt-1 font-display text-2xl font-extrabold text-foreground">
-                                                {selfCheckStats.totalAnswered}/{selfCheckStats.totalRules}
-                                            </div>
-                                        </div>
-                                        <div className="rounded-lg border border-border bg-muted/35 p-3">
-                                            <div className="text-xs text-muted-foreground">مطابق</div>
-                                            <div className="mt-1 font-display text-2xl font-extrabold text-success">
-                                                {selfCheckStats.passCount}
-                                            </div>
-                                        </div>
-                                        <div className="rounded-lg border border-border bg-muted/35 p-3">
-                                            <div className="text-xs text-muted-foreground">غير مطابق</div>
-                                            <div className="mt-1 font-display text-2xl font-extrabold text-destructive">
-                                                {selfCheckStats.failCount}
-                                            </div>
-                                        </div>
-                                    </CardContent>
                                 </Card>
+
+                                <KpiGrid
+                                    className="mb-0"
+                                    items={[
+                                        {
+                                            label: 'النتيجة التقديرية',
+                                            value:
+                                                selfCheckStats.overallScore !== null
+                                                    ? `${selfCheckStats.overallScore}/100`
+                                                    : '—',
+                                            tone:
+                                                selfCheckStats.overallScore === null
+                                                    ? undefined
+                                                    : selfCheckStats.overallScore >= 80
+                                                      ? 'success'
+                                                      : selfCheckStats.overallScore >= 55
+                                                        ? 'warning'
+                                                        : 'destructive',
+                                        },
+                                        {
+                                            label: 'البنود المُجابة',
+                                            value: `${selfCheckStats.totalAnswered}/${selfCheckStats.totalRules}`,
+                                        },
+                                        {
+                                            label: 'مطابق',
+                                            value: String(selfCheckStats.passCount),
+                                            tone: 'success',
+                                        },
+                                        {
+                                            label: 'غير مطابق',
+                                            value: String(selfCheckStats.failCount),
+                                            tone: 'destructive',
+                                        },
+                                    ]}
+                                />
 
                                 {axes.map((axis) => {
                                     const axisRules = rules.filter((r) => r.axis === axis.key);
@@ -846,10 +911,13 @@ export default function GovWebIndex({
                                                                     {rule.description_ar}
                                                                 </p>
                                                                 {current === 'fail' && (
-                                                                    <p className="mt-1 rounded-md border border-border bg-muted/35 p-2.5 text-xs text-foreground">
-                                                                        <strong>توصية الإصلاح: </strong>
-                                                                        {rule.fix_hint_ar}
-                                                                    </p>
+                                                                    <Alert variant="info" role="note" className="mt-1 p-3 text-xs">
+                                                                        <Wrench className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                                                                        <AlertDescription className="text-xs">
+                                                                            <strong className="font-semibold">توصية الإصلاح: </strong>
+                                                                            {rule.fix_hint_ar}
+                                                                        </AlertDescription>
+                                                                    </Alert>
                                                                 )}
                                                             </div>
 
@@ -907,41 +975,43 @@ export default function GovWebIndex({
                                         </Card>
                                     );
                                 })}
-                            </div>
-                        )}
+                            </TabsContent>
+                        </Tabs>
                     </section>
 
-                    {/* Methodology & Transparency Footer */}
-                    <footer className="rounded-[calc(var(--radius)+4px)] border border-border bg-card p-5 text-sm leading-relaxed text-muted-foreground">
-                        <div className="flex items-start gap-3">
-                            <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-                            <div className="grid gap-1.5">
-                                <p className="font-semibold text-foreground">منهجية الفحص الشهري ثنائي الطبقة</p>
+                    {/* Methodology & Transparency Note */}
+                    <Alert variant="default" role="note" className="p-5">
+                        <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+                        <div className="grid gap-1.5">
+                            <AlertTitle className="text-sm">منهجية الفحص الشهري ثنائي الطبقة</AlertTitle>
+                            <AlertDescription className="grid gap-2 text-muted-foreground">
                                 <p>
                                     يفحص المرصد كل موقع حكومي شهرياً عبر طبقتين: الطبقة الأولى تتحقق من DNS وشهادة TLS
                                     وترويسات الأمان وصحة المحتوى (لكشف صفحات الخطأ الوهمية والصفحات الافتراضية والحجب
                                     الجغرافي)، بينما تفحص الطبقة الثانية الموقع داخل متصفح حقيقي عبر Playwright وaxe-core
                                     لقياس التجاوب على الهاتف ومعايير إمكانية الوصول WCAG 2.1.
                                 </p>
-                                <p className="flex flex-wrap items-center gap-3 pt-1 text-xs">
+                                <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
                                     <Link
                                         href="/ministries"
-                                        className="inline-flex items-center gap-1 text-primary hover:underline"
+                                        prefetch
+                                        className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                                     >
                                         <span>دليل الوزارات السورية</span>
-                                        <ExternalLink className="size-3" aria-hidden="true" />
+                                        <ChevronLeft className="size-3.5" aria-hidden="true" />
                                     </Link>
                                     <Link
                                         href="/syofficial"
-                                        className="inline-flex items-center gap-1 text-primary hover:underline"
+                                        prefetch
+                                        className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                                     >
                                         <span>دليل الحسابات الرسمية</span>
-                                        <ExternalLink className="size-3" aria-hidden="true" />
+                                        <ChevronLeft className="size-3.5" aria-hidden="true" />
                                     </Link>
-                                </p>
-                            </div>
+                                </div>
+                            </AlertDescription>
                         </div>
-                    </footer>
+                    </Alert>
                 </PageBody>
             </div>
         </MainLayout>

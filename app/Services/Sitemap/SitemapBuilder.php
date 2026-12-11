@@ -7,6 +7,7 @@ use App\Models\City;
 use App\Models\GovApp;
 use App\Models\GovtOfficial;
 use App\Models\GovtTenure;
+use App\Models\GovWebSite;
 use App\Models\OfficialCategory;
 use App\Models\OfficialEntity;
 use App\Models\PhonebookCategory;
@@ -49,6 +50,7 @@ class SitemapBuilder
             $this->promiseUrls(),
             $this->govtCvUrls(),
             $this->ministryUrls(),
+            $this->govWebUrls(),
             $this->govAppUrls(),
             $this->crossingUrls(),
             $this->abroadUrls(),
@@ -423,6 +425,27 @@ class SitemapBuilder
         }
 
         return $urls;
+    }
+
+    /**
+     * One compliance report page per active site in the Government Website Observatory (`/gov-web/{slug}`).
+     *
+     * @return SitemapUrl[]
+     */
+    private function govWebUrls(): array
+    {
+        return GovWebSite::query()
+            ->where('is_active', true)
+            ->orderBy('slug')
+            ->get(['slug', 'latest_checked_at', 'updated_at'])
+            ->map(fn (GovWebSite $site) => new SitemapUrl(
+                '/gov-web/'.$site->slug,
+                0.7,
+                'monthly',
+                $this->latestOf([$site->latest_checked_at, $site->updated_at]),
+            ))
+            ->values()
+            ->all();
     }
 
     /**

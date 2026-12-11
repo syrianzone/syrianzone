@@ -8,11 +8,12 @@ use App\Support\Seo\Preview\Resolvers\AmanPreview;
 use App\Support\Seo\Preview\Resolvers\AtlasPreview;
 use App\Support\Seo\Preview\Resolvers\CompassSharePreview;
 use App\Support\Seo\Preview\Resolvers\CrossingPreview;
-use App\Support\Seo\Preview\Resolvers\GharsPlantPreview;
 use App\Support\Seo\Preview\Resolvers\CurrencyPreview;
+use App\Support\Seo\Preview\Resolvers\GharsPlantPreview;
 use App\Support\Seo\Preview\Resolvers\GovAppPreview;
 use App\Support\Seo\Preview\Resolvers\GovernoratePreview;
 use App\Support\Seo\Preview\Resolvers\GovtOfficialPreview;
+use App\Support\Seo\Preview\Resolvers\GovWebSitePreview;
 use App\Support\Seo\Preview\Resolvers\GuessWhoRoomPreview;
 use App\Support\Seo\Preview\Resolvers\HouseMemberPreview;
 use App\Support\Seo\Preview\Resolvers\MealPlanSharedPreview;
@@ -50,6 +51,7 @@ final class Previews
         PromisePreview::class,
         GovtOfficialPreview::class,
         MinistryPreview::class,
+        GovWebSitePreview::class,
         GovAppPreview::class,
         HouseMemberPreview::class,
         PlaceHubPreview::class,

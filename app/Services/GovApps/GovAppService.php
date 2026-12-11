@@ -5,6 +5,7 @@ namespace App\Services\GovApps;
 use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Directories\DirectoryActionException;
 use App\Models\GovApp;
+use App\Models\GovWebSite;
 use App\Models\OfficialEntity;
 use App\Services\Directories\SquareWebpImageService;
 use App\Support\Auth\Actor;
@@ -85,6 +86,31 @@ class GovAppService
             ->where('id', $id)
             ->where('is_active', true)
             ->firstOrFail();
+    }
+
+    /**
+     * Latest `/gov-web` compliance summary for this app's web portal, if tracked.
+     *
+     * @return array{slug: string, url: string, score: int|null, health_status: string, gov_web_url: string}|null
+     */
+    public function govWebSummary(GovApp $app): ?array
+    {
+        $site = GovWebSite::query()
+            ->where('is_active', true)
+            ->where('gov_app_id', (string) $app->id)
+            ->first();
+
+        if (! $site instanceof GovWebSite) {
+            return null;
+        }
+
+        return [
+            'slug' => (string) $site->slug,
+            'url' => (string) $site->url,
+            'score' => $site->latest_score !== null ? (int) $site->latest_score : null,
+            'health_status' => (string) $site->latest_health_status,
+            'gov_web_url' => '/gov-web/'.$site->slug,
+        ];
     }
 
     /**

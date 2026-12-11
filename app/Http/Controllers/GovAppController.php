@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\GovWebSite;
 use App\Services\GovApps\GovAppPresenter;
 use App\Services\GovApps\GovAppService;
 use App\Support\Seo\Preview\Resolvers\GovAppPreview;
@@ -41,21 +40,10 @@ class GovAppController extends Controller
 
         $related = $service->relatedApps($app);
 
-        $govWebSite = GovWebSite::query()
-            ->where('is_active', true)
-            ->where('gov_app_id', (string) $app->id)
-            ->first();
-
         return Inertia::render('GovApps/Show', [
             'app' => $presenter->publicDetail($app),
             'relatedApps' => $presenter->publicItems($related),
-            'govWeb' => $govWebSite ? [
-                'slug' => (string) $govWebSite->slug,
-                'url' => (string) $govWebSite->url,
-                'score' => $govWebSite->latest_score !== null ? (int) $govWebSite->latest_score : null,
-                'health_status' => (string) $govWebSite->latest_health_status,
-                'gov_web_url' => '/gov-web/'.$govWebSite->slug,
-            ] : null,
+            'govWeb' => $service->govWebSummary($app),
         ]);
     }
 }

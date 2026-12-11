@@ -93,3 +93,6 @@ walk(if type == "object" and (.enum | type) == "array"
 | .paths["/v1/ministries/{slug}"].get.responses["200"].content["application/json"].schema.properties.data
     |= (del(.properties.hierarchy, .properties.gov_web)
         | if has("required") then .required -= ["hierarchy", "gov_web"] else . end)
+| .paths["/v1/governorates/{id}"].get.responses["200"].content["application/json"].schema.properties.data
+    |= (del(.properties.govWeb)
+        | if has("required") then .required -= ["govWeb"] else . end)

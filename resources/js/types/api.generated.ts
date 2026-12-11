@@ -357,6 +357,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/atlas/units/{unit}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One unit's population, IDPs, IDP returnees and arrivals from abroad in
+         *     every DTM round from round 2, oldest first
+         */
+        get: operations["v1.atlas.units.history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/atlas/units/{unit}": {
         parameters: {
             query?: never;
@@ -6943,6 +6963,59 @@ export interface operations {
                          * @enum {string}
                          */
                         code: "unavailable";
+                    };
+                };
+            };
+        };
+    };
+    "v1.atlas.units.history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            unit_id: string;
+                            indicators: string[];
+                            releases: {
+                                version: string;
+                                reference_period: string | null;
+                                published_at: string | null;
+                                is_current: boolean;
+                                values: {
+                                    [key: string]: number;
+                                };
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };

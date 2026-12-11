@@ -95,7 +95,7 @@ it('is a no-op the second time', function () {
 });
 
 it('reproduces DTM Round 20: 28,418,563 people, 5,646,202 IDPs, 2,258,714 IDP returnees, 1,434,042 arrivals', function () {
-    $dataset = AtlasDataset::query()->where('source', 'dtm-baseline')->sole();
+    $dataset = AtlasDataset::query()->where('source', 'dtm-baseline')->where('is_current', true)->sole();
     expect($dataset->version)->toBe('round-20')
         ->and($dataset->is_current)->toBeTrue()
         ->and($dataset->reference_period)->toBe('2026-09')
@@ -117,6 +117,24 @@ it('reproduces DTM Round 20: 28,418,563 people, 5,646,202 IDPs, 2,258,714 IDP re
         ->and(round($population['gov:aleppo'] / 1e6, 2))->toBe(5.88)
         ->and(round($population['gov:damascus'] / 1e6, 2))->toBe(1.9)
         ->and($population['dist:damascus'])->toBe($population['gov:damascus']);
+});
+
+it('keeps DTM rounds 2 to 19 as earlier releases, so a unit has a history ending at round 20', function () {
+    $rounds = AtlasDataset::query()->where('source', 'dtm-baseline')->where('is_current', false)->orderBy('reference_period')->pluck('version')->all();
+    expect($rounds)->toBe(['round-2', 'round-3', 'round-4', 'round-5', 'round-6', 'round-7', 'round-9', 'round-10', 'round-11', 'round-12', 'round-14', 'round-15', 'round-16', 'round-17', 'round-18', 'round-19']);
+
+    $history = app(AtlasData::class)->history('population_total', 'gov:aleppo');
+    expect($history)->toHaveCount(17)
+        ->and($history[0]['version'])->toBe('round-2')
+        ->and($history[0]['reference_period'])->toBe('2025-03')
+        ->and(end($history)['version'])->toBe('round-20')
+        ->and(end($history)['is_current'])->toBeTrue();
+
+    // Each earlier round's governorates add up to its national total (checked on import), e.g. round 19's.
+    $round19 = AtlasDataset::query()->where('version', 'round-19')->sole();
+    $national = (int) round(AtlasValue::query()->where('dataset_id', $round19->id)->where('indicator_key', 'population_total')
+        ->whereIn('unit_id', AtlasUnit::query()->where('level', 'governorate')->select('id'))->sum('value'));
+    expect($national)->toBe(28415514);
 });
 
 it('gives the governorate pages Round 20 for all 14 governorates, and the atlas page a summary of under 20 KB gzipped', function () {

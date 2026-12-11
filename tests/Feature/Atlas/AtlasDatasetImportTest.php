@@ -9,6 +9,8 @@ use App\Services\Atlas\AtlasCache;
 use App\Services\Atlas\Import\AdminDivisionsImporter;
 use App\Services\Atlas\Import\AtlasImportException;
 use App\Services\Atlas\Import\ClimateImporter;
+use App\Services\Atlas\AtlasData;
+use App\Services\Atlas\Import\DtmHistoryImporter;
 use App\Services\Atlas\Import\DtmImporter;
 use App\Services\Atlas\Import\RainfallImporter;
 use App\Support\Facts;
@@ -199,6 +201,40 @@ describe('dtm', function () {
     });
 });
 
+describe('dtm-history', function () {
+    it('imports earlier rounds as releases that are never current, so a unit has a history', function () {
+        (new DtmImporter(DATASET_FIXTURE))->import();
+        $results = (new DtmHistoryImporter(DATASET_FIXTURE))->importAll();
+
+        expect($results)->toBe([['status' => 'imported', 'version' => 'round-0', 'values' => 48]]);
+        expect(AtlasDataset::query()->where('source', 'dtm-baseline')->where('is_current', true)->sole()->version)->toBe('round-1');
+        // The map still shows round 1.
+        expect(currentValues('population_total')['gov:aleppo'])->toBe(4135.0);
+
+        expect(collect(app(AtlasData::class)->history('population_total', 'gov:aleppo'))->map(fn (array $row) => [$row['version'], $row['value'], $row['is_current']])->all())
+            ->toBe([['round-0', 3315, false], ['round-1', 4135, true]]);
+        expect(app(AtlasData::class)->history('idp_returnees', 'dist:aleppo/jebel-saman')[0]['value'])->toBe(200);
+
+        // A second run is a no-op; forced, it re-imports the earlier round but never touches the current one.
+        expect((new DtmHistoryImporter(DATASET_FIXTURE))->importAll()[0]['status'])->toBe('unchanged')
+            ->and((new DtmHistoryImporter(DATASET_FIXTURE))->importAll(force: true)[0]['status'])->toBe('imported');
+    });
+
+    it('fails when the governorates do not add up to the round\'s national totals', function () {
+        $dir = datasetFixture(function (string $dir) {
+            $csv = "{$dir}/dtm-history/round-0/units.csv";
+            file_put_contents($csv, str_replace('gov:damascus,1000,250', 'gov:damascus,1001,250', (string) file_get_contents($csv)));
+        });
+        try {
+            expect(fn () => (new DtmHistoryImporter($dir))->importAll())
+                ->toThrow(AtlasImportException::class, "the governorates' residents add up to 3901, provenance.json says 3900");
+            expect(AtlasDataset::query()->where('version', 'round-0')->exists())->toBeFalse();
+        } finally {
+            File::deleteDirectory($dir);
+        }
+    });
+});
+
 describe('rainfall', function () {
     it('takes governorates and 1:1 districts exactly, and the others from their parent', function () {
         $result = (new RainfallImporter(DATASET_FIXTURE))->import();
@@ -304,6 +340,7 @@ it('breaks: five quantile classes, rounded, never an empty class', function () {
 it('runs every source through artisan and prints the change report', function () {
     $this->app->bind(AdminDivisionsImporter::class, fn () => new AdminDivisionsImporter(DATASET_FIXTURE));
     $this->app->bind(DtmImporter::class, fn () => new DtmImporter(DATASET_FIXTURE));
+    $this->app->bind(DtmHistoryImporter::class, fn () => new DtmHistoryImporter(DATASET_FIXTURE));
     $this->app->bind(RainfallImporter::class, fn () => new RainfallImporter(DATASET_FIXTURE));
     $dir = datasetFixture(fn (string $dir) => writeClimate($dir));
     $this->app->bind(ClimateImporter::class, fn () => new ClimateImporter($dir));
@@ -311,6 +348,7 @@ it('runs every source through artisan and prints the change report', function ()
     try {
         $this->artisan('atlas:import', ['source' => 'all'])
             ->expectsOutputToContain('dtm round-1: imported')
+            ->expectsOutputToContain('dtm-history: 1 earlier rounds, 1 imported (round-0).')
             ->expectsOutputToContain('rainfall 2026-09-21: imported')
             ->expectsOutputToContain('climate 2026-11: imported')
             ->assertSuccessful();

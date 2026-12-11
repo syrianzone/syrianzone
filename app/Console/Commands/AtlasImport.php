@@ -7,6 +7,7 @@ use App\Services\Atlas\AtlasIndicators;
 use App\Services\Atlas\Import\AdminDivisionsImporter;
 use App\Services\Atlas\Import\AtlasImportException;
 use App\Services\Atlas\Import\ClimateImporter;
+use App\Services\Atlas\Import\DtmHistoryImporter;
 use App\Services\Atlas\Import\DtmImporter;
 use App\Services\Atlas\Import\RainfallImporter;
 use Illuminate\Console\Command;
@@ -29,10 +30,10 @@ use Illuminate\Console\Command;
 class AtlasImport extends Command
 {
     /** Sources in import order (the units come first); `all` runs every one. */
-    public const SOURCES = ['admin-divisions', 'dtm', 'rainfall', 'climate'];
+    public const SOURCES = ['admin-divisions', 'dtm', 'dtm-history', 'rainfall', 'climate'];
 
     protected $signature = 'atlas:import
-        {source : admin-divisions, dtm, rainfall, climate, or all}
+        {source : admin-divisions, dtm, dtm-history, rainfall, climate, or all}
         {--force : Re-import a release that is already in the database}
         {--accept-large-changes : Import even when a governorate moves more than 15 %}';
 
@@ -56,6 +57,11 @@ class AtlasImport extends Command
             try {
                 if ($name === 'admin-divisions') {
                     $this->reportAdminDivisions(app(AdminDivisionsImporter::class)->import($force));
+
+                    continue;
+                }
+                if ($name === 'dtm-history') {
+                    $this->reportHistory(app(DtmHistoryImporter::class)->importAll($force));
 
                     continue;
                 }
@@ -85,6 +91,18 @@ class AtlasImport extends Command
             $result['governorates'],
             $result['districts'],
             $result['admin3'],
+        ));
+    }
+
+    /** @param  list<array{status: string, version: string, values: int}>  $results */
+    private function reportHistory(array $results): void
+    {
+        $imported = array_values(array_filter($results, fn (array $result) => $result['status'] === 'imported'));
+        $this->info(sprintf(
+            'dtm-history: %d earlier rounds, %d imported%s.',
+            count($results),
+            count($imported),
+            $imported === [] ? '' : ' ('.implode(', ', array_column($imported, 'version')).')',
         ));
     }
 

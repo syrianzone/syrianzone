@@ -7,6 +7,7 @@ import { cn } from '@/Lib/utils';
 import { figureOf, figureText, unitOf, type AtlasIndicator } from '@/Domain/atlas/indicators';
 import { sourceAnchor } from '@/Domain/atlas/datasets';
 import { STATUS_NOTES, adminCountsLine, unitTrail, type AtlasSummary, type AtlasUnit } from '@/Domain/atlas/units';
+import { HISTORY_MEASURES, HistoryChart } from './HistoryChart';
 import { LiveStrip } from './LiveStrip';
 
 /** The rows of «كل الأرقام», in the card's order. */
@@ -83,6 +84,9 @@ export function UnitDetail({
   const activeFigure = active === undefined ? null : figureOf(active, indicator);
   const activeUnit = unitOf(indicator);
   const estimatedActive = estimatedFrom(indicator.key);
+  // The rounds chart follows the active measure when the rounds report it, else the population.
+  const historyIndicator = (HISTORY_MEASURES as readonly string[]).includes(indicator.key) ? indicator : indicators.get('population_total');
+  const hasDtm = valueOf('population_total') !== undefined;
 
   return (
     <div
@@ -180,6 +184,12 @@ export function UnitDetail({
           </div>
         )}
       </dl>
+
+      {hasDtm && historyIndicator && (
+        <div className="border-b border-border py-3">
+          <HistoryChart unitId={unit.id} indicator={historyIndicator} />
+        </div>
+      )}
 
       <div className="border-b border-border py-3">
         <LiveStrip unitId={unit.id} />

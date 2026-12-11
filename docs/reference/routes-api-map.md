@@ -46,6 +46,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
 | GET | `/api/v1/atlas/environment` | `api.v1.atlas.environment` | AtlasController@environment | `throttle:public-api` |
+| GET | `/api/v1/atlas/units/{unit}/history` | `api.v1.atlas.units.history` | AtlasController@history | `throttle:public-api` |
 | GET | `/api/v1/atlas/units/{unit}` | `api.v1.atlas.units.show` | AtlasController@unit | `throttle:public-api` |
 | GET | `/api/v1/atlas` | `api.v1.atlas.index` | AtlasController@index | `throttle:public-api` |
 

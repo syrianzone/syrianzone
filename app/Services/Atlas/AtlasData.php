@@ -23,6 +23,9 @@ final class AtlasData
     /** A safety net only: every import forgets the keys. */
     private const TTL = 86400;
 
+    /** The DTM measures the history charts: what every round from round 2 reports. */
+    public const HISTORY_INDICATORS = ['population_total', 'idps', 'idp_returnees', 'abroad_arrivals'];
+
     private const EMPTY_SUMMARY = ['as_of' => null, 'datasets' => [], 'indicators' => [], 'units' => [], 'values' => [], 'estimated' => []];
 
     private const DATASET_COLUMNS = [
@@ -148,7 +151,7 @@ final class AtlasData
 
     /**
      * One measure of one unit across every release of its source, oldest
-     * first: the "since round 1" charts (PR 7).
+     * first.
      *
      * @return list<array{version: string, reference_period: string|null, published_at: string|null, is_current: bool, value: int|float, estimated_from: string|null}>
      */
@@ -173,6 +176,52 @@ final class AtlasData
             'value' => self::number((float) $row->value),
             'estimated_from' => $row->estimated_from,
         ])->values()->all();
+    }
+
+    /**
+     * One unit's DTM figures in every round, oldest first, for the card's
+     * chart: the measures of HISTORY_INDICATORS per release. A round without
+     * a figure for the unit is left out. Null for an unknown unit.
+     *
+     * @return array{unit_id: string, indicators: list<string>, releases: list<array{version: string, reference_period: string|null, published_at: string|null, is_current: bool, values: array<string, int|float>}>}|null
+     */
+    public function unitHistory(string $unitId): ?array
+    {
+        $unit = rescue(fn () => AtlasUnit::query()->find($unitId), report: false);
+        if (! $unit instanceof AtlasUnit) {
+            return null;
+        }
+
+        $rows = AtlasValue::query()
+            ->join('atlas_datasets', 'atlas_datasets.id', '=', 'atlas_values.dataset_id')
+            ->where('atlas_datasets.source', AtlasIndicators::DTM)
+            ->where('atlas_values.unit_id', $unitId)
+            ->whereIn('atlas_values.indicator_key', self::HISTORY_INDICATORS)
+            ->orderBy('atlas_datasets.reference_period')
+            ->orderBy('atlas_datasets.id')
+            ->get([
+                'atlas_datasets.id', 'atlas_datasets.version', 'atlas_datasets.reference_period', 'atlas_datasets.published_at', 'atlas_datasets.is_current',
+                'atlas_values.indicator_key', 'atlas_values.value',
+            ]);
+
+        $releases = [];
+        foreach ($rows as $row) {
+            $id = (int) $row->id;
+            $releases[$id] ??= [
+                'version' => (string) $row->version,
+                'reference_period' => $row->reference_period,
+                'published_at' => $row->published_at === null ? null : substr((string) $row->published_at, 0, 10),
+                'is_current' => (bool) $row->is_current,
+                'values' => [],
+            ];
+            $releases[$id]['values'][(string) $row->indicator_key] = self::number((float) $row->value);
+        }
+
+        return [
+            'unit_id' => $unit->id,
+            'indicators' => self::HISTORY_INDICATORS,
+            'releases' => array_values($releases),
+        ];
     }
 
     /** @return array<string, mixed> */

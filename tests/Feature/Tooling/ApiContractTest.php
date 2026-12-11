@@ -329,6 +329,7 @@ describe('Atlas', function () {
         'atlas' => ['/api/v1/atlas', '/v1/atlas'],
         'one level' => ['/api/v1/atlas?level=district', '/v1/atlas'],
         'governorate' => ['/api/v1/atlas/units/gov:aleppo', '/v1/atlas/units/{unit}'],
+        'history' => ['/api/v1/atlas/units/gov:aleppo/history', '/v1/atlas/units/{unit}/history'],
     ]);
 
     it('documents the live readings', function () {

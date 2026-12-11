@@ -81,19 +81,8 @@ abstract class DatasetImporter
     public function import(bool $force = false, bool $acceptLargeChanges = false): array
     {
         $snapshot = $this->newestSnapshot();
-        $provenance = $this->readJson("{$snapshot}/provenance.json");
-        if (($provenance['source'] ?? null) !== $this->source()) {
-            throw new AtlasImportException("{$snapshot}/provenance.json is for ".json_encode($provenance['source'] ?? null).", not {$this->source()}");
-        }
-        $version = $this->string($provenance, 'version');
-        if ($version !== basename($snapshot)) {
-            throw new AtlasImportException("{$snapshot}: provenance version {$version} does not match the folder");
-        }
-        foreach (['landing_url', 'download_url'] as $key) {
-            if (! str_starts_with($this->string($provenance, $key), 'https://')) {
-                throw new AtlasImportException("provenance {$key} must be an https URL");
-            }
-        }
+        $provenance = $this->provenance($snapshot);
+        $version = $provenance['version'];
 
         $base = ['source' => $this->source(), 'version' => $version, 'indicator' => $this->reportedIndicator()];
         $existing = AtlasDataset::query()->where('source', $this->source())->where('version', $version)->first();
@@ -110,44 +99,87 @@ abstract class DatasetImporter
         $changes = $this->changes($values, $version);
         $this->guard($changes, $acceptLargeChanges);
 
-        $citation = $this->citation($provenance);
-        DB::transaction(function () use ($provenance, $version, $values, $citation) {
-            $dataset = AtlasDataset::query()->updateOrCreate(
-                ['source' => $this->source(), 'version' => $version],
-                [
-                    'publisher_ar' => $citation['publisher_ar'],
-                    'publisher_en' => $provenance['publisher'] ?? null,
-                    'title_ar' => $citation['title_ar'],
-                    'landing_url' => $provenance['landing_url'],
-                    'download_url' => $provenance['download_url'],
-                    'licence' => $provenance['licence'] ?? null,
-                    'reference_period' => $provenance['reference_period'] ?? null,
-                    'published_at' => $provenance['published_at'] ?? null,
-                    'retrieved_at' => $provenance['retrieved_at'] ?? null,
-                    'sha256' => $provenance['sha256'] ?? null,
-                    'method_ar' => $citation['method_ar'],
-                    'caveat_ar' => $citation['caveat_ar'],
-                ],
-            );
-            AtlasValue::query()->where('dataset_id', $dataset->getKey())->delete();
-            $rows = array_map(fn (array $value) => [
-                'dataset_id' => $dataset->getKey(),
-                'indicator_key' => $value['indicator'],
-                'unit_id' => $value['unit'],
-                'value' => round($value['value'], 4),
-                'estimated_from' => $value['estimated_from'] ?? null,
-            ], $values);
-            foreach (array_chunk($rows, 500) as $chunk) {
-                AtlasValue::query()->insert($chunk);
-            }
-            AtlasDataset::query()->where('source', $this->source())->whereKeyNot($dataset->getKey())->update(['is_current' => false]);
-            $dataset->forceFill(['is_current' => true])->save();
+        DB::transaction(function () use ($provenance, $version, $values) {
+            $this->write($provenance, $version, $values, current: true);
             AtlasBreaks::recompute($this->source());
         });
 
         AtlasCache::forget();
 
         return ['status' => 'imported', 'values' => count($values), 'changes' => $changes] + $base;
+    }
+
+    /**
+     * A snapshot's provenance.json, checked: it is this source's, its version
+     * is the folder's name, and its links are https.
+     *
+     * @return array<string, mixed>
+     */
+    protected function provenance(string $snapshot): array
+    {
+        $provenance = $this->readJson("{$snapshot}/provenance.json");
+        if (($provenance['source'] ?? null) !== $this->source()) {
+            throw new AtlasImportException("{$snapshot}/provenance.json is for ".json_encode($provenance['source'] ?? null).", not {$this->source()}");
+        }
+        $version = $this->string($provenance, 'version');
+        if ($version !== basename($snapshot)) {
+            throw new AtlasImportException("{$snapshot}: provenance version {$version} does not match the folder");
+        }
+        foreach (['landing_url', 'download_url'] as $key) {
+            if (! str_starts_with($this->string($provenance, $key), 'https://')) {
+                throw new AtlasImportException("provenance {$key} must be an https URL");
+            }
+        }
+
+        return $provenance;
+    }
+
+    /**
+     * Writes one release: its dataset row (created or updated) and its values,
+     * replacing any it had. A current release becomes the source's only
+     * current one; an earlier one (the DTM history) leaves the current alone.
+     * The caller holds the transaction.
+     *
+     * @param  array<string, mixed>  $provenance
+     * @param  list<array{indicator: string, unit: string, value: float, estimated_from?: string|null}>  $values
+     */
+    protected function write(array $provenance, string $version, array $values, bool $current): AtlasDataset
+    {
+        $citation = $this->citation($provenance);
+        $dataset = AtlasDataset::query()->updateOrCreate(
+            ['source' => $this->source(), 'version' => $version],
+            [
+                'publisher_ar' => $citation['publisher_ar'],
+                'publisher_en' => $provenance['publisher'] ?? null,
+                'title_ar' => $citation['title_ar'],
+                'landing_url' => $provenance['landing_url'],
+                'download_url' => $provenance['download_url'],
+                'licence' => $provenance['licence'] ?? null,
+                'reference_period' => $provenance['reference_period'] ?? null,
+                'published_at' => $provenance['published_at'] ?? null,
+                'retrieved_at' => $provenance['retrieved_at'] ?? null,
+                'sha256' => $provenance['sha256'] ?? null,
+                'method_ar' => $citation['method_ar'],
+                'caveat_ar' => $citation['caveat_ar'],
+            ],
+        );
+        AtlasValue::query()->where('dataset_id', $dataset->getKey())->delete();
+        $rows = array_map(fn (array $value) => [
+            'dataset_id' => $dataset->getKey(),
+            'indicator_key' => $value['indicator'],
+            'unit_id' => $value['unit'],
+            'value' => round($value['value'], 4),
+            'estimated_from' => $value['estimated_from'] ?? null,
+        ], $values);
+        foreach (array_chunk($rows, 500) as $chunk) {
+            AtlasValue::query()->insert($chunk);
+        }
+        if ($current) {
+            AtlasDataset::query()->where('source', $this->source())->whereKeyNot($dataset->getKey())->update(['is_current' => false]);
+            $dataset->forceFill(['is_current' => true])->save();
+        }
+
+        return $dataset;
     }
 
     /** The newest snapshot folder that holds a provenance.json. */
@@ -172,7 +204,7 @@ abstract class DatasetImporter
      *
      * @param  list<array{indicator: string, unit: string, value: float, estimated_from?: string|null}>  $values
      */
-    private function check(array $values): void
+    protected function check(array $values): void
     {
         if ($values === []) {
             throw new AtlasImportException('The snapshot gives no values');

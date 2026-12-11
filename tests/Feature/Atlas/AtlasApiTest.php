@@ -3,6 +3,7 @@
 use App\Models\Atlas\AtlasIndicator;
 use App\Services\Atlas\AtlasData;
 use App\Services\Atlas\Import\AdminDivisionsImporter;
+use App\Services\Atlas\Import\DtmHistoryImporter;
 use App\Services\Atlas\Import\DtmImporter;
 use App\Services\Atlas\Import\RainfallImporter;
 use App\Support\Facts;
@@ -168,6 +169,31 @@ describe('GET /api/v1/atlas/units/{unit}', function () {
 
         $this->getJson('/api/v1/atlas/units/gov:atlantis')->assertNotFound()->assertJsonPath('code', 'not_found');
         $this->getJson('/api/v1/atlas/units/aleppo')->assertNotFound();
+    });
+});
+
+describe('GET /api/v1/atlas/units/{unit}/history', function () {
+    it('serves a unit\'s DTM figures in every round, oldest first', function () {
+        importAtlasApiFixture();
+        (new DtmHistoryImporter(DATASET_FIXTURE))->importAll();
+
+        $history = $this->getJson('/api/v1/atlas/units/gov:aleppo/history')->assertOk();
+        expect($history->json('data.unit_id'))->toBe('gov:aleppo')
+            ->and($history->json('data.indicators'))->toBe(['population_total', 'idps', 'idp_returnees', 'abroad_arrivals'])
+            ->and(array_column($history->json('data.releases'), 'version'))->toBe(['round-0', 'round-1'])
+            ->and($history->json('data.releases.0.values.population_total'))->toBe(3315)
+            ->and($history->json('data.releases.1.is_current'))->toBeTrue();
+
+        // A district id carries a slash, and the history route is matched before the unit's.
+        $this->getJson('/api/v1/atlas/units/dist:aleppo/jebel-saman/history')->assertOk()
+            ->assertJsonPath('data.releases.0.values.idp_returnees', 200);
+        $this->getJson('/api/v1/atlas/units/dist:damascus/history')->assertOk()->assertJsonPath('data.unit_id', 'dist:damascus');
+    });
+
+    it('answers 404 for an unknown unit', function () {
+        importAtlasApiFixture();
+
+        $this->getJson('/api/v1/atlas/units/gov:atlantis/history')->assertNotFound()->assertJsonPath('code', 'not_found');
     });
 });
 

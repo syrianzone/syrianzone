@@ -39,3 +39,25 @@ export function useAtlasEnvironment(unit: string | null, enabled: boolean) {
     retry: 1,
   });
 }
+
+/**
+ * One unit's DTM figures in every round from round 2,
+ * `GET /api/v1/atlas/units/{unit}/history`, for the card's chart.
+ */
+export type AtlasUnitHistory = NonNullable<paths['/v1/atlas/units/{unit}/history']['get']['responses'][200]['content']['application/json']['data']>;
+export type AtlasRelease = AtlasUnitHistory['releases'][number];
+
+export async function fetchUnitHistory(unit: string, signal?: AbortSignal): Promise<AtlasUnitHistory> {
+  const response = await api.get<ApiEnvelope<AtlasUnitHistory>>(`${ATLAS_URL}/units/${unit}/history`, { signal });
+  return response.data;
+}
+
+/** A unit's rounds change only with an import: asked once per unit and kept for the visit. */
+export function useUnitHistory(unit: string) {
+  return useQuery<AtlasUnitHistory>({
+    queryKey: ['atlas', 'history', unit],
+    queryFn: ({ signal }) => fetchUnitHistory(unit, signal),
+    staleTime: Infinity,
+    retry: 1,
+  });
+}

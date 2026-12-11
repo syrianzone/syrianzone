@@ -4276,6 +4276,133 @@
                 }
             }
         },
+        "/v1/atlas/units/{unit}/history": {
+            "get": {
+                "operationId": "v1.atlas.units.history",
+                "summary": "One unit's population, IDPs, IDP returnees and arrivals from abroad in\nevery DTM round from round 2, oldest first",
+                "tags": [
+                    "Atlas"
+                ],
+                "parameters": [
+                    {
+                        "name": "unit",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
+                                            "properties": {
+                                                "unit_id": {
+                                                    "type": "string"
+                                                },
+                                                "indicators": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "releases": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "version": {
+                                                                "type": "string"
+                                                            },
+                                                            "reference_period": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "published_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "is_current": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "values": {
+                                                                "type": "object",
+                                                                "additionalProperties": {
+                                                                    "type": "number"
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "version",
+                                                            "reference_period",
+                                                            "published_at",
+                                                            "is_current",
+                                                            "values"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "unit_id",
+                                                "indicators",
+                                                "releases"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
         "/v1/atlas/units/{unit}": {
             "get": {
                 "operationId": "v1.atlas.units.show",

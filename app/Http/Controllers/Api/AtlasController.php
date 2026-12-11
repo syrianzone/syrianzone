@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 
 /**
  * The atlas's public API (doc 05 § API): the current figures of every unit,
- * one unit with its citations, and the live weather and air quality. The
+ * one unit with its citations, one unit's DTM rounds, and the live weather and air quality. The
  * page reads the same `AtlasData::summary()` as its Inertia prop.
  */
 class AtlasController extends Controller
@@ -45,6 +45,21 @@ class AtlasController extends Controller
     public function unit(Request $request, AtlasData $atlas, string $unit): JsonResponse
     {
         $found = $atlas->unit($unit);
+        abort_if($found === null, 404, self::UNKNOWN_UNIT);
+
+        $response = Envelope::make($found);
+        CachedJson::share($request, $response, self::DATA_MAX_AGE);
+
+        return $response;
+    }
+
+    /**
+     * One unit's population, IDPs, IDP returnees and arrivals from abroad in
+     * every DTM round from round 2, oldest first.
+     */
+    public function history(Request $request, AtlasData $atlas, string $unit): JsonResponse
+    {
+        $found = $atlas->unitHistory($unit);
         abort_if($found === null, 404, self::UNKNOWN_UNIT);
 
         $response = Envelope::make($found);

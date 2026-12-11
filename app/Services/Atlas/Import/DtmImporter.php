@@ -153,32 +153,46 @@ class DtmImporter extends DatasetImporter
 
         $values = [];
         foreach ($sums as $unit => $sum) {
-            $total = $sum['total_population'];
-            $arrivals = $sum['arrivals_origin'] + $sum['arrivals_elsewhere'];
-            $measures = [
-                'population_total' => $total,
-                'residents' => $sum['residents'],
-                'idps' => $sum['idps'],
-                'idp_returnees' => $sum['idp_returnees'],
-                'idp_returnees_year' => $sum['idp_returnees_year'],
-                'abroad_arrivals' => $arrivals,
-                'abroad_arrivals_origin' => $sum['arrivals_origin'],
-                'abroad_arrivals_elsewhere' => $sum['arrivals_elsewhere'],
-                'abroad_arrivals_year' => $sum['arrivals_origin_year'] + $sum['arrivals_elsewhere_year'],
-            ];
-            if ($total > 0) {
-                $measures['idp_share'] = $sum['idps'] / $total * 100;
-                $measures['returns_per_1000'] = ($sum['idp_returnees'] + $arrivals) / $total * 1000;
-            }
-            $area = $units[$unit]->area_km2 ?? null;
-            if ($area !== null && $area > 0) {
-                $measures['density'] = $total / $area;
-            }
-            foreach ($measures as $indicator => $value) {
+            foreach (self::measures($sum, $units[$unit]->area_km2 ?? null) as $indicator => $value) {
                 $values[] = ['indicator' => $indicator, 'unit' => $unit, 'value' => (float) $value];
             }
         }
 
         return $values;
+    }
+
+    /**
+     * A unit's measures from its summed groups. The year-to-date groups are
+     * optional: the earlier rounds of the history do not report them.
+     *
+     * @param  array<string, int>  $sum
+     * @return array<string, int|float>
+     */
+    public static function measures(array $sum, ?float $area): array
+    {
+        $total = $sum['total_population'];
+        $arrivals = $sum['arrivals_origin'] + $sum['arrivals_elsewhere'];
+        $measures = [
+            'population_total' => $total,
+            'residents' => $sum['residents'],
+            'idps' => $sum['idps'],
+            'idp_returnees' => $sum['idp_returnees'],
+            'abroad_arrivals' => $arrivals,
+            'abroad_arrivals_origin' => $sum['arrivals_origin'],
+            'abroad_arrivals_elsewhere' => $sum['arrivals_elsewhere'],
+        ];
+        if (isset($sum['idp_returnees_year'], $sum['arrivals_origin_year'], $sum['arrivals_elsewhere_year'])) {
+            $measures['idp_returnees_year'] = $sum['idp_returnees_year'];
+            $measures['abroad_arrivals_year'] = $sum['arrivals_origin_year'] + $sum['arrivals_elsewhere_year'];
+        }
+        if ($total > 0) {
+            $measures['idp_share'] = $sum['idps'] / $total * 100;
+            $measures['returns_per_1000'] = ($sum['idp_returnees'] + $arrivals) / $total * 1000;
+        }
+        if ($area !== null && $area > 0) {
+            $measures['density'] = $total / $area;
+        }
+
+        return $measures;
     }
 }

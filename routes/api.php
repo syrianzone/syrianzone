@@ -407,6 +407,10 @@ Route::prefix('v1')->group(function () {
             ->name('api.v1.atlas.index');
         Route::get('/atlas/environment', [AtlasController::class, 'environment'])
             ->name('api.v1.atlas.environment');
+        // Before units.show, whose pattern would take `gov:aleppo/history` for a unit id.
+        Route::get('/atlas/units/{unit}/history', [AtlasController::class, 'history'])
+            ->where('unit', AtlasRules::UNIT_PATTERN)
+            ->name('api.v1.atlas.units.history');
         Route::get('/atlas/units/{unit}', [AtlasController::class, 'unit'])
             ->where('unit', AtlasRules::UNIT_PATTERN)
             ->name('api.v1.atlas.units.show');

@@ -9,7 +9,7 @@ import type { AtlasDataset } from './units';
  */
 
 /** The order sources are listed and numbered in: population first, then climate, then administration. */
-const SOURCE_ORDER = ['dtm-baseline', 'wfp-rainfall', 'era5-climate', 'admin-divisions'];
+const SOURCE_ORDER = ['dtm-baseline', 'worldpop', 'wfp-rainfall', 'era5-climate', 'admin-divisions'];
 
 /** The live layer's sources: fetched, never stored, so they are not datasets (AtlasLive). */
 export const LIVE_SOURCES = [
@@ -56,11 +56,12 @@ export function citationNumbers(datasets: readonly AtlasDataset[]): Map<string, 
 }
 
 /** Figures that are estimates by their method, not counts: the legend, the card and the table say «تقدير». */
-export const ESTIMATE_SOURCES = new Set(['dtm-baseline']);
+export const ESTIMATE_SOURCES = new Set(['dtm-baseline', 'worldpop']);
 
 /** One sentence on how an estimated source's figures were made, under the measure picker. */
 export const ESTIMATE_NOTES: Record<string, string> = {
   'dtm-baseline': 'أرقام تقديرية جمعتها المنظمة الدولية للهجرة من مخبرين رئيسيين، وليست تعداداً سكانياً.',
+  worldpop: 'تقدير نموذجي من WorldPop يوزّع السكان بحسب المباني المرصودة، مستقل عن تقديرات المنظمة الدولية للهجرة ولا يرصد النزوح والعودة الأخيرة.',
 };
 
 function monthYear(part: string): string | null {

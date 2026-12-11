@@ -13,6 +13,7 @@ use App\Services\Atlas\AtlasData;
 use App\Services\Atlas\Import\DtmHistoryImporter;
 use App\Services\Atlas\Import\DtmImporter;
 use App\Services\Atlas\Import\RainfallImporter;
+use App\Services\Atlas\Import\WorldPopImporter;
 use App\Support\Facts;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
@@ -235,6 +236,38 @@ describe('dtm-history', function () {
     });
 });
 
+describe('worldpop', function () {
+    it('loads the modelled population of every unit, with its density', function () {
+        $result = (new WorldPopImporter(DATASET_FIXTURE))->import();
+
+        expect($result)->toMatchArray(['status' => 'imported', 'source' => 'worldpop', 'version' => '2026']);
+        expect(currentValues('population_modelled'))->toMatchArray(['gov:aleppo' => 4000.0, 'dist:aleppo/jebel-saman' => 3000.0, 'dist:damascus' => 2000.0]);
+        $density = currentValues('density_modelled');
+        $population = currentValues('population_modelled');
+        expect($density)->not->toBeEmpty();
+        foreach ($density as $unit => $value) {
+            expect($value)->toBe(round($population[$unit] / AtlasUnit::query()->find($unit)->area_km2, 4));
+        }
+        expect(AtlasIndicator::query()->find('population_modelled')->breaks)->not->toBeNull();
+    });
+
+    it('fails when a unit is missing or the districts do not add up to their governorate', function () {
+        $dir = datasetFixture(fn (string $dir) => file_put_contents("{$dir}/worldpop/2026/units.csv", str_replace("gov:homs,500\n", '', (string) file_get_contents("{$dir}/worldpop/2026/units.csv"))));
+        try {
+            expect(fn () => (new WorldPopImporter($dir))->import())->toThrow(AtlasImportException::class, 'units.csv has no population for gov:homs');
+        } finally {
+            File::deleteDirectory($dir);
+        }
+
+        $dir = datasetFixture(fn (string $dir) => file_put_contents("{$dir}/worldpop/2026/units.csv", str_replace('gov:aleppo,4000', 'gov:aleppo,4500', (string) file_get_contents("{$dir}/worldpop/2026/units.csv"))));
+        try {
+            expect(fn () => (new WorldPopImporter($dir))->import())->toThrow(AtlasImportException::class, 'gov:aleppo: its districts add up to 4000, the governorate to 4500');
+        } finally {
+            File::deleteDirectory($dir);
+        }
+    });
+});
+
 describe('rainfall', function () {
     it('takes governorates and 1:1 districts exactly, and the others from their parent', function () {
         $result = (new RainfallImporter(DATASET_FIXTURE))->import();
@@ -341,6 +374,7 @@ it('runs every source through artisan and prints the change report', function ()
     $this->app->bind(AdminDivisionsImporter::class, fn () => new AdminDivisionsImporter(DATASET_FIXTURE));
     $this->app->bind(DtmImporter::class, fn () => new DtmImporter(DATASET_FIXTURE));
     $this->app->bind(DtmHistoryImporter::class, fn () => new DtmHistoryImporter(DATASET_FIXTURE));
+    $this->app->bind(WorldPopImporter::class, fn () => new WorldPopImporter(DATASET_FIXTURE));
     $this->app->bind(RainfallImporter::class, fn () => new RainfallImporter(DATASET_FIXTURE));
     $dir = datasetFixture(fn (string $dir) => writeClimate($dir));
     $this->app->bind(ClimateImporter::class, fn () => new ClimateImporter($dir));
@@ -349,6 +383,7 @@ it('runs every source through artisan and prints the change report', function ()
         $this->artisan('atlas:import', ['source' => 'all'])
             ->expectsOutputToContain('dtm round-1: imported')
             ->expectsOutputToContain('dtm-history: 1 earlier rounds, 1 imported (round-0).')
+            ->expectsOutputToContain('worldpop 2026: imported')
             ->expectsOutputToContain('rainfall 2026-09-21: imported')
             ->expectsOutputToContain('climate 2026-11: imported')
             ->assertSuccessful();

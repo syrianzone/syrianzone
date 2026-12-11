@@ -137,6 +137,16 @@ it('keeps DTM rounds 2 to 19 as earlier releases, so a unit has a history ending
     expect($national)->toBe(28415514);
 });
 
+it('sums WorldPop R2025A over every unit: 26.07 million in 2026', function () {
+    $dataset = AtlasDataset::query()->where('source', 'worldpop')->sole();
+    expect($dataset->version)->toBe('2026')->and($dataset->licence)->toBe('CC BY 4.0');
+
+    $population = AtlasValue::query()->where('dataset_id', $dataset->id)->where('indicator_key', 'population_modelled')->pluck('value', 'unit_id');
+    expect($population)->toHaveCount(85);
+    $national = $population->filter(fn ($value, string $unit) => str_starts_with($unit, 'gov:'))->sum();
+    expect(round($national / 1e6, 2))->toBe(26.07);
+});
+
 it('gives the governorate pages Round 20 for all 14 governorates, and the atlas page a summary of under 20 KB gzipped', function () {
     $atlas = app(AtlasData::class);
 
@@ -176,7 +186,7 @@ it('compares each capital\'s last 12 months with 1991–2020', function () {
 it('cites every current dataset with https links, a licence and dates', function () {
     $datasets = AtlasDataset::query()->where('is_current', true)->get();
 
-    expect($datasets->pluck('source')->sort()->values()->all())->toBe(['admin-divisions', 'dtm-baseline', 'era5-climate', 'wfp-rainfall']);
+    expect($datasets->pluck('source')->sort()->values()->all())->toBe(['admin-divisions', 'dtm-baseline', 'era5-climate', 'wfp-rainfall', 'worldpop']);
     foreach ($datasets->where('source', '!=', 'admin-divisions') as $dataset) {
         expect($dataset->landing_url)->toStartWith('https://')
             ->and($dataset->download_url)->toStartWith('https://')

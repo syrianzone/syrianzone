@@ -10,6 +10,7 @@ use App\Services\Atlas\Import\ClimateImporter;
 use App\Services\Atlas\Import\DtmHistoryImporter;
 use App\Services\Atlas\Import\DtmImporter;
 use App\Services\Atlas\Import\RainfallImporter;
+use App\Services\Atlas\Import\WorldPopImporter;
 use Illuminate\Console\Command;
 
 /**
@@ -30,10 +31,10 @@ use Illuminate\Console\Command;
 class AtlasImport extends Command
 {
     /** Sources in import order (the units come first); `all` runs every one. */
-    public const SOURCES = ['admin-divisions', 'dtm', 'dtm-history', 'rainfall', 'climate'];
+    public const SOURCES = ['admin-divisions', 'dtm', 'dtm-history', 'worldpop', 'rainfall', 'climate'];
 
     protected $signature = 'atlas:import
-        {source : admin-divisions, dtm, dtm-history, rainfall, climate, or all}
+        {source : admin-divisions, dtm, dtm-history, worldpop, rainfall, climate, or all}
         {--force : Re-import a release that is already in the database}
         {--accept-large-changes : Import even when a governorate moves more than 15 %}';
 
@@ -67,6 +68,7 @@ class AtlasImport extends Command
                 }
                 $importer = match ($name) {
                     'dtm' => app(DtmImporter::class),
+                    'worldpop' => app(WorldPopImporter::class),
                     'rainfall' => app(RainfallImporter::class),
                     'climate' => app(ClimateImporter::class),
                 };

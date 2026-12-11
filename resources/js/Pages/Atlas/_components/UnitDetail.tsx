@@ -13,6 +13,7 @@ import { LiveStrip } from './LiveStrip';
 /** The rows of «كل الأرقام», in the card's order. */
 const FIGURES: readonly { key: string; parts?: readonly string[] }[] = [
   { key: 'population_total' },
+  { key: 'population_modelled' },
   { key: 'idps' },
   { key: 'idp_returnees' },
   { key: 'abroad_arrivals', parts: ['abroad_arrivals_origin', 'abroad_arrivals_elsewhere'] },

@@ -17,6 +17,8 @@ final class AtlasIndicators
 {
     public const DTM = 'dtm-baseline';
 
+    public const WORLDPOP = 'worldpop';
+
     public const RAINFALL = 'wfp-rainfall';
 
     public const CLIMATE = 'era5-climate';
@@ -43,6 +45,8 @@ final class AtlasIndicators
         // Population (DTM).
         ['key' => 'population_total', 'group' => 'population', 'source' => self::DTM, 'label_ar' => 'عدد السكان (تقدير)', 'unit_ar' => 'نسمة', 'kind' => 'count', 'scale' => 'sequential', 'decimals' => 0],
         ['key' => 'density', 'group' => 'population', 'source' => self::DTM, 'label_ar' => 'الكثافة السكانية', 'unit_ar' => 'نسمة/كم²', 'kind' => 'density', 'scale' => 'sequential', 'decimals' => 0],
+        ['key' => 'population_modelled', 'group' => 'population', 'source' => self::WORLDPOP, 'label_ar' => 'عدد السكان (نموذج WorldPop)', 'unit_ar' => 'نسمة', 'kind' => 'count', 'scale' => 'sequential', 'decimals' => 0],
+        ['key' => 'density_modelled', 'group' => 'population', 'source' => self::WORLDPOP, 'label_ar' => 'الكثافة السكانية (نموذج WorldPop)', 'unit_ar' => 'نسمة/كم²', 'kind' => 'density', 'scale' => 'sequential', 'decimals' => 0],
         ['key' => 'residents', 'group' => 'population', 'source' => self::DTM, 'label_ar' => 'المقيمون', 'unit_ar' => 'نسمة', 'kind' => 'count', 'scale' => 'none', 'decimals' => 0],
 
         // Displacement and return (DTM).

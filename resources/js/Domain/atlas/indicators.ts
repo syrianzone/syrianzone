@@ -14,7 +14,7 @@ export type MeasureGroup = 'population' | 'displacement' | 'climate' | 'admin';
 
 /** The tabs and, under each, the measures the map can be coloured by (doc 06 § The sidebar). */
 export const GROUPS: readonly { id: MeasureGroup; label: string; measures: readonly string[] }[] = [
-  { id: 'population', label: 'السكان', measures: ['population_total', 'density'] },
+  { id: 'population', label: 'السكان', measures: ['population_total', 'density', 'population_modelled', 'density_modelled'] },
   { id: 'displacement', label: 'النزوح والعودة', measures: ['idps', 'idp_returnees', 'abroad_arrivals', 'idp_share'] },
   { id: 'climate', label: 'المناخ', measures: ['rainfall_season_mm', 'rainfall_pct_normal', 'temperature_now_c', 'us_aqi'] },
   { id: 'admin', label: 'الإدارة', measures: ['admin_units', 'subdistricts', 'area_km2'] },

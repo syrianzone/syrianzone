@@ -38,7 +38,16 @@ final class GovWebPresenter
      *     latest_checked_at: string|null,
      *     latest_axis_scores: array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int}|null,
      *     manual_checks_count: int,
-     *     notes_ar: string|null
+     *     notes_ar: string|null,
+     *     ministry_context: array{
+     *         slug: string,
+     *         name_ar: string,
+     *         status: string,
+     *         kind: string,
+     *         is_defunct: bool,
+     *         lineage_summary_ar: string|null,
+     *         successors: list<array{slug: string, name_ar: string, url: string}>
+     *     }|null
      * }
      */
     public function site(GovWebSite $site): array
@@ -101,20 +110,7 @@ final class GovWebPresenter
         }
 
         $status = (string) ($ministry['status'] ?? 'current');
-        $successors = [];
-        foreach (is_array($ministry['successors'] ?? null) ? $ministry['successors'] : [] as $succSlug) {
-            if (! is_string($succSlug) || $succSlug === '') {
-                continue;
-            }
-            $succ = $bySlug[$succSlug] ?? null;
-            if (is_array($succ)) {
-                $successors[] = [
-                    'slug' => $succSlug,
-                    'name_ar' => (string) ($succ['name_ar'] ?? $succSlug),
-                    'url' => '/ministries/'.$succSlug,
-                ];
-            }
-        }
+        $successors = $this->resolveCurrentSuccessors($ministrySlug, $bySlug);
 
         return [
             'slug' => $ministrySlug,
@@ -127,6 +123,60 @@ final class GovWebPresenter
                 : null,
             'successors' => $successors,
         ];
+    }
+
+    /**
+     * Follow successor links from a historical ministry until reaching active
+     * (`status === 'current'`) replacement ministries, guarding against cycles.
+     *
+     * @param  array<string, array<string, mixed>>  $bySlug
+     * @return list<array{slug: string, name_ar: string, url: string}>
+     */
+    private function resolveCurrentSuccessors(string $startSlug, array $bySlug): array
+    {
+        $start = $bySlug[$startSlug] ?? null;
+        if (! is_array($start)) {
+            return [];
+        }
+
+        $queue = is_array($start['successors'] ?? null) ? array_values($start['successors']) : [];
+        $visited = [$startSlug => true];
+        $resolved = [];
+        $seenResolved = [];
+
+        while ($queue !== []) {
+            $slug = array_shift($queue);
+            if (! is_string($slug) || $slug === '' || isset($visited[$slug])) {
+                continue;
+            }
+            $visited[$slug] = true;
+
+            $node = $bySlug[$slug] ?? null;
+            if (! is_array($node)) {
+                continue;
+            }
+
+            if ((string) ($node['status'] ?? 'current') === 'current') {
+                if (! isset($seenResolved[$slug])) {
+                    $seenResolved[$slug] = true;
+                    $resolved[] = [
+                        'slug' => $slug,
+                        'name_ar' => (string) ($node['name_ar'] ?? $slug),
+                        'url' => '/ministries/'.$slug,
+                    ];
+                }
+
+                continue;
+            }
+
+            foreach (is_array($node['successors'] ?? null) ? $node['successors'] : [] as $next) {
+                if (is_string($next) && $next !== '' && ! isset($visited[$next])) {
+                    $queue[] = $next;
+                }
+            }
+        }
+
+        return $resolved;
     }
 
     /** @return array<string, array<string, mixed>> */

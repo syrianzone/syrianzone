@@ -485,14 +485,97 @@ final class GovWebService
                 continue;
             }
 
-            if (GovWebSite::query()->where('canonical_host', $host)->exists()) {
-                $skipped++;
+            $baseSlug = Str::slug((string) ($site->slug ?: str_replace('.', '-', $host)));
+            $candidateSlug = $baseSlug !== '' ? $baseSlug : str_replace('.', '-', $host);
+
+            $existingByHost = GovWebSite::query()->where('canonical_host', $host)->first();
+            if ($existingByHost !== null) {
+                // Never overwrite rows owned by OfficialEntity or GovApp; only refresh
+                // unowned rows previously imported from SyrianSite.
+                if ($existingByHost->official_entity_id !== null || $existingByHost->gov_app_id !== null) {
+                    $skipped++;
+
+                    continue;
+                }
+
+                $didUpdate = DB::transaction(function () use ($existingByHost, $site, $url, $host): bool {
+                    /** @var GovWebSite|null $locked */
+                    $locked = GovWebSite::query()->whereKey($existingByHost->id)->lockForUpdate()->first();
+                    if ($locked === null || $locked->official_entity_id !== null || $locked->gov_app_id !== null) {
+                        return false;
+                    }
+
+                    $locked->fill([
+                        'name_ar' => trim((string) $site->name),
+                        'url' => $url,
+                        'canonical_host' => $host,
+                        'is_gov_sy' => true,
+                    ]);
+
+                    if (! $locked->isDirty()) {
+                        return false;
+                    }
+
+                    if ($locked->isDirty('url')) {
+                        $this->resetLatestSnapshot($locked);
+                    }
+                    $locked->save();
+
+                    return true;
+                }, 5);
+
+                if ($didUpdate) {
+                    $updated++;
+                } else {
+                    $skipped++;
+                }
 
                 continue;
             }
 
-            $baseSlug = Str::slug((string) ($site->slug ?: str_replace('.', '-', $host)));
-            $slug = $this->uniqueSlug($baseSlug !== '' ? $baseSlug : str_replace('.', '-', $host));
+            $existingBySlug = GovWebSite::query()
+                ->where('slug', $candidateSlug)
+                ->whereNull('official_entity_id')
+                ->whereNull('gov_app_id')
+                ->first();
+
+            if ($existingBySlug !== null) {
+                $didUpdate = DB::transaction(function () use ($existingBySlug, $site, $url, $host): bool {
+                    /** @var GovWebSite|null $locked */
+                    $locked = GovWebSite::query()->whereKey($existingBySlug->id)->lockForUpdate()->first();
+                    if ($locked === null || $locked->official_entity_id !== null || $locked->gov_app_id !== null) {
+                        return false;
+                    }
+
+                    $locked->fill([
+                        'name_ar' => trim((string) $site->name),
+                        'url' => $url,
+                        'canonical_host' => $host,
+                        'is_gov_sy' => true,
+                    ]);
+
+                    if (! $locked->isDirty()) {
+                        return false;
+                    }
+
+                    if ($locked->isDirty('url')) {
+                        $this->resetLatestSnapshot($locked);
+                    }
+                    $locked->save();
+
+                    return true;
+                }, 5);
+
+                if ($didUpdate) {
+                    $updated++;
+                } else {
+                    $skipped++;
+                }
+
+                continue;
+            }
+
+            $slug = $this->uniqueSlug($candidateSlug);
 
             GovWebSite::create([
                 'slug' => $slug,

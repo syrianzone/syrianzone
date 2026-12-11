@@ -195,8 +195,8 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                 </div>
 
                                 <div className="p-3.5 bg-card rounded-xl border border-border">
-                                    <span className="font-bold text-foreground block mb-0.5">SourceM7</span>
-                                    <span className="text-muted-foreground">أسهم في تطوير أطلس سوريا، وتطوير الصفحة الرئيسية وتصميمها.</span>
+                                    <span className="font-bold text-foreground block mb-0.5">Mohammad Aladlan (@mohamad0x)</span>
+                                    <span className="text-muted-foreground">أسهم في تطوير أطلس سوريا وجمع البيانات، وتطوير صفحتي الحياة البرية وترانزيت.</span>
                                 </div>
 
                                 <div className="p-3.5 bg-card rounded-xl border border-border">

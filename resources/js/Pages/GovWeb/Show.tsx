@@ -19,9 +19,11 @@ import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card';
 import { FilterChip } from '@/Components/ui/filter-chip';
 import {
+    formatGovWebRatingTitle,
     formatResponseMs,
     GOVWEB_AXIS_META,
     GOVWEB_CATEGORY_LABELS,
+    GOVWEB_DEFUNCT_MINISTRY_LABELS,
     GOVWEB_HEALTH_META,
     GOVWEB_RULE_STATUS_META,
     scoreBadgeVariant,
@@ -55,6 +57,11 @@ export default function GovWebShow({
 }: GovWebShowPayload) {
     const [ruleFilter, setRuleFilter] = useState<RuleFilter>('all');
     const healthMeta = GOVWEB_HEALTH_META[site.latest_health_status];
+    const ratingTitle = formatGovWebRatingTitle(site.name_ar);
+    const defunctContext = site.ministry_context?.is_defunct ? site.ministry_context : null;
+    const defunctLabel = defunctContext
+        ? (GOVWEB_DEFUNCT_MINISTRY_LABELS[defunctContext.status] ?? 'جهة سابقة')
+        : null;
 
     const statusCounts = useMemo(() => {
         const counts = {
@@ -285,14 +292,15 @@ export default function GovWebShow({
                     breadcrumbs={[
                         { label: 'الرئيسية', href: '/' },
                         { label: 'مرصد المواقع الحكومية', href: '/gov-web' },
-                        { label: site.name_ar },
+                        { label: ratingTitle },
                     ]}
-                    title={site.name_ar}
+                    title={ratingTitle}
                     subtitle={site.name_en ?? undefined}
                     meta={
                         <>
                             <Badge variant={healthMeta.badgeVariant}>{healthMeta.labelAr}</Badge>
                             <Badge variant="outline">{GOVWEB_CATEGORY_LABELS[site.category]}</Badge>
+                            {defunctLabel && <Badge variant="warning">{defunctLabel}</Badge>}
                             {site.is_gov_sy ? (
                                 <Badge variant="saffron">نطاق رسمي .gov.sy</Badge>
                             ) : (
@@ -331,6 +339,38 @@ export default function GovWebShow({
                             <h2 id="site-score-summary" className="sr-only">
                                 ملخص درجة الامتثال والحالة التقنية
                             </h2>
+
+                            {defunctContext && (
+                                <Alert variant="warning" role="note">
+                                    <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                    <div className="grid gap-1.5">
+                                        <AlertTitle className="text-sm">
+                                            سياق مؤسسي: {defunctLabel}
+                                        </AlertTitle>
+                                        <AlertDescription className="grid gap-2 text-xs leading-relaxed">
+                                            <p>
+                                                {defunctContext.lineage_summary_ar ??
+                                                    'يعود هذا النطاق إلى وزارة أو جهة أُعيدت هيكلتها ضمن التشكيل الحكومي الحالي، ويستمر رصده تقنياً لتتبّع استمرارية الخدمات والتحويلات.'}
+                                            </p>
+                                            {defunctContext.successors.length > 0 && (
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span className="font-semibold text-foreground">الجهة الحالية البديلة:</span>
+                                                    {defunctContext.successors.map((succ) => (
+                                                        <Link
+                                                            key={succ.slug}
+                                                            href={succ.url}
+                                                            prefetch
+                                                            className="font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary"
+                                                        >
+                                                            {succ.name_ar}
+                                                        </Link>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </AlertDescription>
+                                    </div>
+                                </Alert>
+                            )}
 
                             <Card>
                                 <CardContent className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">

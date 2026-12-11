@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
 import {
+    ArrowUpLeft,
     Building2,
     Bus,
     ChevronLeft,
@@ -25,6 +26,7 @@ import MainLayout from '@/Layouts/MainLayout';
 import { PageBody, PageHeader } from '@/Components/layout';
 import { ResponsiveTable } from '@/Components/directory/ResponsiveTable';
 import { Badge } from '@/Components/ui/badge';
+import { Button } from '@/Components/ui/button';
 import { Card, CardContent } from '@/Components/ui/card';
 import { TableCell, TableHead, TableRow } from '@/Components/ui/table';
 import { PRAYER_KEYS, PRAYER_LABELS } from '@/Domain/prayer/methods';
@@ -55,6 +57,7 @@ export default function GovernorateShow({
     ghars = [],
     nationalEmergency = [],
     phonebook,
+    govWeb = null,
     otherGovernorates,
     iconCredit,
 }: GovernorateShowProps) {
@@ -111,6 +114,19 @@ export default function GovernorateShow({
                         ) : undefined
                     }
                     title={`محافظة ${governorate.name_ar}`}
+                    actions={
+                        govWeb ? (
+                            <Button asChild variant="outline" size="sm" className="gap-1.5">
+                                <Link href={govWeb.gov_web_url} prefetch>
+                                    <span>
+                                        تقييم الموقع الرسمي
+                                        {govWeb.score !== null ? ` (${govWeb.score}/100)` : ''}
+                                    </span>
+                                    <ArrowUpLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                                </Link>
+                            </Button>
+                        ) : undefined
+                    }
                     meta={
                         <>
                             <Badge variant="secondary" className="text-xs">

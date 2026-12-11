@@ -64,6 +64,22 @@ export interface GovWebAxisAverages {
     content_services: number | null;
 }
 
+export interface GovWebMinistrySuccessor {
+    slug: string;
+    name_ar: string;
+    url: string;
+}
+
+export interface GovWebMinistryContext {
+    slug: string;
+    name_ar: string;
+    status: 'current' | 'merged' | 'split' | 'abolished' | string;
+    kind: 'ministry' | 'sovereign' | string;
+    is_defunct: boolean;
+    lineage_summary_ar: string | null;
+    successors: GovWebMinistrySuccessor[];
+}
+
 export interface GovWebSiteSummary {
     id: string;
     slug: string;
@@ -87,6 +103,7 @@ export interface GovWebSiteSummary {
     latest_axis_scores: GovWebAxisScores | null;
     manual_checks_count: number;
     notes_ar: string | null;
+    ministry_context?: GovWebMinistryContext | null;
 }
 
 export interface GovWebSummaryMetrics {

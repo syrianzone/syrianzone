@@ -8,6 +8,7 @@ use App\Models\GovApp;
 use App\Models\GovWebAudit;
 use App\Models\GovWebSite;
 use App\Models\OfficialEntity;
+use App\Models\SyrianSite;
 use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
 use App\Support\Facts;
@@ -198,12 +199,20 @@ final class GovWebService
         $updated = 0;
         $skipped = 0;
 
+        // Prefer current ministries/sovereign bodies when an official_entity_id
+        // is shared with a historical (merged/split/abolished) portfolio.
         $ministryByEntityId = [];
+        $ministryStatusByEntityId = [];
         foreach (Facts::ministries()['ministries'] ?? [] as $ministry) {
             $entityId = $ministry['official_entity_id'] ?? null;
             $slug = $ministry['slug'] ?? null;
-            if (is_string($entityId) && $entityId !== '' && is_string($slug) && $slug !== '') {
+            $status = (string) ($ministry['status'] ?? 'current');
+            if (! is_string($entityId) || $entityId === '' || ! is_string($slug) || $slug === '') {
+                continue;
+            }
+            if (! isset($ministryByEntityId[$entityId]) || ($status === 'current' && ($ministryStatusByEntityId[$entityId] ?? '') !== 'current')) {
                 $ministryByEntityId[$entityId] = $slug;
+                $ministryStatusByEntityId[$entityId] = $status;
             }
         }
 
@@ -451,6 +460,51 @@ final class GovWebService
                 'gov_app_id' => (string) $app->id,
                 'ministry_slug' => $ministrySlug,
                 'is_gov_sy' => self::isGovSyHost($host),
+                'is_active' => true,
+                'latest_health_status' => 'unchecked',
+            ]);
+            $created++;
+        }
+
+        // Also include verified `.gov.sy` portals listed in the Syrian Sites directory
+        // that are not already tracked through OfficialEntity or GovApp.
+        $syrianGovSites = SyrianSite::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        foreach ($syrianGovSites as $site) {
+            $url = $this->normalizeHttpUrl((string) $site->url);
+            if ($url === null) {
+                continue;
+            }
+
+            $host = self::extractCanonicalHost($url);
+            if ($host === '' || ! self::isGovSyHost($host)) {
+                continue;
+            }
+
+            if (GovWebSite::query()->where('canonical_host', $host)->exists()) {
+                $skipped++;
+
+                continue;
+            }
+
+            $baseSlug = Str::slug((string) ($site->slug ?: str_replace('.', '-', $host)));
+            $slug = $this->uniqueSlug($baseSlug !== '' ? $baseSlug : str_replace('.', '-', $host));
+
+            GovWebSite::create([
+                'slug' => $slug,
+                'name_ar' => trim((string) $site->name),
+                'name_en' => null,
+                'url' => $url,
+                'canonical_host' => $host,
+                'category' => 'authority',
+                'official_entity_id' => null,
+                'gov_app_id' => null,
+                'ministry_slug' => null,
+                'is_gov_sy' => true,
                 'is_active' => true,
                 'latest_health_status' => 'unchecked',
             ]);

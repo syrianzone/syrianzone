@@ -188,6 +188,14 @@ export interface GovernorateShowProps {
     ghars?: GovernoratePlant[];
     /** National 3-digit emergency hotlines (active DB entries or official fallback). */
     nationalEmergency?: GovernoratePhonebookItem[];
+    /** Official website compliance rating in `/gov-web`, if tracked. */
+    govWeb?: {
+        slug: string;
+        url: string;
+        score: number | null;
+        health_status: string;
+        gov_web_url: string;
+    } | null;
     phonebook: GovernoratePhonebookItem[];
     otherGovernorates: OtherGovernorateLink[];
     iconCredit: IconCredit;

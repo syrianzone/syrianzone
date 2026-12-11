@@ -1034,6 +1034,7 @@ class MinistryDirectoryService
                         $query->orWhere('official_entity_id', $officialEntityId);
                     }
                 })
+                ->orderByRaw('CASE WHEN gov_app_id IS NULL THEN 0 ELSE 1 END')
                 ->orderByRaw('CASE WHEN ministry_slug = ? THEN 0 ELSE 1 END', [$slug])
                 ->first();
         } catch (\Throwable) {

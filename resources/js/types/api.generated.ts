@@ -14223,6 +14223,13 @@ export interface operations {
                                 is_whatsapp: boolean;
                                 source_url: string | null;
                             }[];
+                            govWeb: {
+                                slug: string;
+                                url: string;
+                                score: number | null;
+                                health_status: string;
+                                gov_web_url: string;
+                            } | null;
                             otherGovernorates: {
                                 id: string;
                                 name_ar: string;

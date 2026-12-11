@@ -4,6 +4,7 @@ namespace App\Services\GovWeb;
 
 use App\Models\GovWebAudit;
 use App\Models\GovWebSite;
+use App\Support\Facts;
 
 /**
  * Canonical array representations for tracked government websites, audit
@@ -11,6 +12,9 @@ use App\Models\GovWebSite;
  */
 final class GovWebPresenter
 {
+    /** @var array<string, array<string, mixed>>|null */
+    private ?array $ministriesBySlug = null;
+
     /**
      * @return array{
      *     id: string,
@@ -66,7 +70,80 @@ final class GovWebPresenter
             'latest_axis_scores' => $axisScores,
             'manual_checks_count' => count($manualChecks),
             'notes_ar' => $site->notes_ar !== null ? (string) $site->notes_ar : null,
+            'ministry_context' => $this->ministryContext($site->ministry_slug),
         ];
+    }
+
+    /**
+     * Resolve current vs. defunct (merged/split/abolished) ministry context
+     * from `resources/data/government/ministries.json`.
+     *
+     * @return array{
+     *     slug: string,
+     *     name_ar: string,
+     *     status: string,
+     *     kind: string,
+     *     is_defunct: bool,
+     *     lineage_summary_ar: string|null,
+     *     successors: list<array{slug: string, name_ar: string, url: string}>
+     * }|null
+     */
+    private function ministryContext(?string $ministrySlug): ?array
+    {
+        if (! is_string($ministrySlug) || $ministrySlug === '') {
+            return null;
+        }
+
+        $bySlug = $this->ministriesBySlug();
+        $ministry = $bySlug[$ministrySlug] ?? null;
+        if (! is_array($ministry)) {
+            return null;
+        }
+
+        $status = (string) ($ministry['status'] ?? 'current');
+        $successors = [];
+        foreach (is_array($ministry['successors'] ?? null) ? $ministry['successors'] : [] as $succSlug) {
+            if (! is_string($succSlug) || $succSlug === '') {
+                continue;
+            }
+            $succ = $bySlug[$succSlug] ?? null;
+            if (is_array($succ)) {
+                $successors[] = [
+                    'slug' => $succSlug,
+                    'name_ar' => (string) ($succ['name_ar'] ?? $succSlug),
+                    'url' => '/ministries/'.$succSlug,
+                ];
+            }
+        }
+
+        return [
+            'slug' => $ministrySlug,
+            'name_ar' => (string) ($ministry['name_ar'] ?? $ministrySlug),
+            'status' => $status,
+            'kind' => (string) ($ministry['kind'] ?? 'ministry'),
+            'is_defunct' => $status !== 'current',
+            'lineage_summary_ar' => isset($ministry['lineage_summary_ar']) && is_string($ministry['lineage_summary_ar'])
+                ? $ministry['lineage_summary_ar']
+                : null,
+            'successors' => $successors,
+        ];
+    }
+
+    /** @return array<string, array<string, mixed>> */
+    private function ministriesBySlug(): array
+    {
+        if ($this->ministriesBySlug !== null) {
+            return $this->ministriesBySlug;
+        }
+
+        $map = [];
+        foreach (Facts::ministries()['ministries'] ?? [] as $ministry) {
+            if (is_array($ministry) && is_string($ministry['slug'] ?? null) && $ministry['slug'] !== '') {
+                $map[$ministry['slug']] = $ministry;
+            }
+        }
+
+        return $this->ministriesBySlug = $map;
     }
 
     /**

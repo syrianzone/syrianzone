@@ -295,12 +295,20 @@ final class GovtOfficialEditor
             $url = '/storage/'.$rel;
         }
 
-        $official->update([
-            'portrait_url' => $url,
-            'version' => ((int) $official->version) + 1,
-        ]);
+        return DB::transaction(function () use ($official, $url): GovtOfficial {
+            $locked = GovtOfficial::query()->whereKey($official->id)->lockForUpdate()->first();
 
-        return $official->fresh();
+            if ($locked === null) {
+                throw GovtCvActionException::notFound('المسؤول');
+            }
+
+            $locked->update([
+                'portrait_url' => $url,
+                'version' => ((int) $locked->version) + 1,
+            ]);
+
+            return $locked->fresh();
+        });
     }
 
     /**

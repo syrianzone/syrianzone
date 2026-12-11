@@ -276,3 +276,37 @@ it('leaves the existing saved photo unchanged when storage put returns false', f
     expect($response->isError())->toBeTrue();
     expect($speaker->fresh()->image_url)->toBe('https://cdn.example.org/existing.webp');
 });
+
+it('advances official version from the fresh locked row if edited during remote image download', function () {
+    $official = GovtOfficial::create([
+        'slug' => 'concurrent-official',
+        'full_name_ar' => 'مسؤول متزامن',
+        'display_name_ar' => 'مسؤول متزامن',
+        'office_status' => 'in_office',
+        'highest_tier' => 'minister',
+        'publish_status' => 'draft',
+        'version' => 1,
+    ]);
+
+    $mock = Mockery::mock(SafeRemoteImageFetcher::class);
+    $mock->shouldReceive('fetch')
+        ->once()
+        ->with('https://example.org/concurrent.png')
+        ->andReturnUsing(function () use ($official) {
+            // Simulate concurrent edits bumping version 1 -> 3 while the image downloads.
+            GovtOfficial::whereKey($official->id)->update(['version' => 3]);
+
+            return samplePngBytes(24, 24);
+        });
+    app()->instance(SafeRemoteImageFetcher::class, $mock);
+
+    agentToken(capabilityUser([PermissionCatalogue::GOVTCVS_EDIT]), [PermissionCatalogue::GOVTCVS_EDIT]);
+
+    $payload = toolPayload(callTool(UploadGovtOfficialPortraitTool::class, [
+        'id' => $official->id,
+        'image_url' => 'https://example.org/concurrent.png',
+    ]));
+
+    expect($payload['uploaded'])->toBeTrue()
+        ->and($official->fresh()->version)->toBe(4);
+});

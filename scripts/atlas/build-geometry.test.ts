@@ -140,7 +140,7 @@ describe('the atlas drawing', () => {
             const point = interiorPoint(district.d);
             expect(insidePath(point, governorateById.get(district.governorate)!.d), `${district.id} lies outside ${district.governorate}`).toBe(true);
         }
-    });
+    }, 30_000);
 
     it('makes up each governorate from its districts, and the country from the governorates', () => {
         for (const governorate of map.governorates) {

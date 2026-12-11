@@ -79,7 +79,7 @@ test('a plant page carries its own Arabic title, description, canonical and shar
     expect($html)
         ->toContain('>الورد الجوري الدمشقي في سوريا | غرس</title>')
         ->toContain('<link rel="canonical" href="https://syrian.zone/ghars/damask-rose"')
-        ->toContain('/og/r/ghars/damask-rose.png');
+        ->toContain('/og/r/ghars/damask-rose.jpg');
     preg_match('/<meta name="description" content="([^"]*)"/u', $html, $m);
     expect(mb_strlen(html_entity_decode($m[1])))->toBeLessThanOrEqual(160)->toBeGreaterThan(80);
 });

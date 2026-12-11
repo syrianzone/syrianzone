@@ -7,6 +7,7 @@ use App\Models\McpToolCall;
 use App\Models\PromiseSpeaker;
 use App\Support\Permissions\PermissionCatalogue;
 use App\Support\Security\SafeRemoteImageFetcher;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -226,4 +227,52 @@ it('rejects invalid payloads and enforces capabilities on MCP image upload tools
     expect(callTool(UploadPromiseSpeakerPhotoTool::class, [
         'speaker_id' => $speaker->id,
     ])->isError())->toBeTrue();
+});
+
+it('rejects tiny base64 images whose dimensions exceed the safety bounds before decoding', function () {
+    $official = GovtOfficial::create([
+        'slug' => 'bomb-official',
+        'full_name_ar' => 'مسؤول أبعاد',
+        'display_name_ar' => 'مسؤول أبعاد',
+        'office_status' => 'in_office',
+        'highest_tier' => 'minister',
+        'publish_status' => 'draft',
+        'version' => 1,
+    ]);
+
+    agentToken(capabilityUser([PermissionCatalogue::GOVTCVS_EDIT]), [PermissionCatalogue::GOVTCVS_EDIT]);
+
+    // Minimal PNG signature + 9000x9000 IHDR chunk (33 bytes total) — must fail before GD decode.
+    $ihdrData = pack('NNCCCCC', 9000, 9000, 8, 2, 0, 0, 0);
+    $fakeGiantPng = "\x89PNG\r\n\x1a\n".pack('N', 13).'IHDR'.$ihdrData.pack('N', crc32('IHDR'.$ihdrData));
+
+    $response = callTool(UploadGovtOfficialPortraitTool::class, [
+        'id' => $official->id,
+        'image_base64' => base64_encode($fakeGiantPng),
+    ]);
+
+    expect($response->isError())->toBeTrue();
+    expect($official->fresh()->portrait_url)->toBeNull();
+});
+
+it('leaves the existing saved photo unchanged when storage put returns false', function () {
+    $speaker = PromiseSpeaker::create([
+        'name' => 'متحدث مخزن',
+        'image_url' => 'https://cdn.example.org/existing.webp',
+        'status' => 'approved',
+    ]);
+
+    $failingDisk = Mockery::mock(Filesystem::class);
+    $failingDisk->shouldReceive('put')->once()->andReturn(false);
+    Storage::shouldReceive('disk')->with('public')->andReturn($failingDisk);
+
+    agentToken(capabilityUser([PermissionCatalogue::PROMISES_SPEAKERS]), [PermissionCatalogue::PROMISES_SPEAKERS]);
+
+    $response = callTool(UploadPromiseSpeakerPhotoTool::class, [
+        'speaker_id' => $speaker->id,
+        'image_base64' => base64_encode(samplePngBytes()),
+    ]);
+
+    expect($response->isError())->toBeTrue();
+    expect($speaker->fresh()->image_url)->toBe('https://cdn.example.org/existing.webp');
 });

@@ -121,11 +121,15 @@ class PromiseSpeakerService
         if (config('filesystems.media_disk', 'public') === 'r2' && ! empty(config('filesystems.disks.r2.bucket'))) {
             $path = "promises/speakers/{$filename}";
             $disk = Storage::disk('r2');
-            $disk->put($path, $webp, 'public');
+            if (! $disk->put($path, $webp, 'public')) {
+                throw new \RuntimeException("Failed to write speaker photo to R2 at {$path}.");
+            }
             $url = $disk->url($path);
         } else {
             $rel = "images/promises/speakers/{$filename}";
-            Storage::disk('public')->put($rel, $webp);
+            if (! Storage::disk('public')->put($rel, $webp)) {
+                throw new \RuntimeException("Failed to write speaker photo to public disk at {$rel}.");
+            }
             $url = '/storage/'.$rel;
         }
 

@@ -17,6 +17,17 @@ final class McpImagePayload
 {
     public const MAX_BYTES = 5 * 1024 * 1024;
 
+    public const MAX_EDGE = 8000;
+
+    public const MAX_PIXELS = 24_000_000;
+
+    /** @var list<int> */
+    private const ALLOWED_TYPES = [
+        IMAGETYPE_JPEG,
+        IMAGETYPE_PNG,
+        IMAGETYPE_WEBP,
+    ];
+
     /**
      * Validation rules for MCP tools accepting either `image_base64` or `image_url`.
      *
@@ -47,7 +58,10 @@ final class McpImagePayload
         }
 
         if ($hasBase64) {
-            return $this->decodeBase64($imageBase64, $maxBytes);
+            $binary = $this->decodeBase64($imageBase64, $maxBytes);
+            $this->assertValidImage($binary, 'image_base64');
+
+            return $binary;
         }
 
         $bytes = app(SafeRemoteImageFetcher::class)->fetch((string) $imageUrl);
@@ -64,7 +78,47 @@ final class McpImagePayload
             ]);
         }
 
+        $this->assertValidImage($bytes, 'image_url');
+
         return $bytes;
+    }
+
+    /**
+     * Enforce supported raster type and dimension/pixel caps before GD decodes the bitmap.
+     *
+     * @throws ValidationException
+     */
+    private function assertValidImage(string $binary, string $field): void
+    {
+        $info = @getimagesizefromstring($binary);
+
+        if (
+            $info === false
+            || ! isset($info[0], $info[1], $info[2])
+            || ! in_array($info[2], self::ALLOWED_TYPES, true)
+            || $info[0] < 1
+            || $info[1] < 1
+        ) {
+            throw ValidationException::withMessages([
+                $field => ['The image must be a valid JPEG, PNG, or WebP file.'],
+            ]);
+        }
+
+        $width = (int) $info[0];
+        $height = (int) $info[1];
+
+        if ($width > self::MAX_EDGE || $height > self::MAX_EDGE || ($width * $height) > self::MAX_PIXELS) {
+            throw ValidationException::withMessages([
+                $field => [sprintf(
+                    'The image dimensions (%dx%d) exceed the maximum allowed bounds (%dx%d or %d pixels).',
+                    $width,
+                    $height,
+                    self::MAX_EDGE,
+                    self::MAX_EDGE,
+                    self::MAX_PIXELS,
+                )],
+            ]);
+        }
     }
 
     /**

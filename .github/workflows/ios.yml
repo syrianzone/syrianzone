@@ -68,7 +68,7 @@ jobs:
               run_screenshots=true
             fi
           else
-            files=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename')
+            files=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[] | .filename, (.previous_filename // empty)')
             if grep -qE '^(mobile/ios/|\.github/workflows/ios\.yml$)' <<<"$files"; then
               ios_changed=true
             else

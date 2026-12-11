@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+{# PORT NOTE: app()->getLocale() is the constant ar (core.md 12). #}
+<html lang="ar" dir="rtl" suppressHydrationWarning>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {# Lets the OS text-size setting scale the root font size: every size is
+         rem-based and no root font-size is set, so the layout scales with it. #}
+    <meta name="text-scale" content="scale">
+    {# Lets the browser theme native UI and the pre-CSS canvas. The inline
+         theme script below rewrites it to the resolved theme's scheme. #}
+    <meta name="color-scheme" content="light dark">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    {# PORT NOTE: the Sentry meta tags are dropped (DECISIONS). #}
+
+    {# Per-page SEO and share-preview tags, printed here on every response.
+         They never depend on the React tree or on the SSR process: a page that
+         renders nothing on the server, or an SSR outage, still sends a
+         complete <head> to crawlers and link-preview scrapers. Each tag
+         carries `inertia` so <SeoHead> replaces it, rather than duplicating
+         it, during client-side navigation. See docs/guidelines/seo.md. #}
+    {# PORT NOTE: `meta` was the view composer's SeoMeta::resolve. It is the shared `seo` prop here (inertia.md 6).
+       `app_name` is config('app.name'): its PHP default is in src/config/app.rs. #}
+    {% set meta = page.props.seo if page.props.seo is defined else none %}
+    <title inertia>{{ meta.title if meta is not none else app_name }}</title>
+
+    {% if meta is not none %}
+    <meta name="description" content="{{ meta.description }}" inertia>
+    <link rel="canonical" href="{{ meta.canonical }}" inertia>
+    <meta name="robots" content="{{ meta.robots }}" inertia>
+    <meta property="og:site_name" content="{{ root.site_name }}" inertia>
+    <meta property="og:locale" content="ar_SY" inertia>
+    <meta property="og:title" content="{{ meta.og_title }}" inertia>
+    <meta property="og:description" content="{{ meta.description }}" inertia>
+    <meta property="og:type" content="{{ meta.type }}" inertia>
+    <meta property="og:url" content="{{ meta.url }}" inertia>
+    <meta property="og:image" content="{{ meta.image }}" inertia>
+    <meta property="og:image:type" content="{{ meta.image_type }}" inertia>
+    <meta property="og:image:width" content="{{ meta.image_width }}" inertia>
+    <meta property="og:image:height" content="{{ meta.image_height }}" inertia>
+    <meta property="og:image:alt" content="{{ meta.og_title }}" inertia>
+    <meta name="twitter:card" content="summary_large_image" inertia>
+    <meta name="twitter:title" content="{{ meta.og_title }}" inertia>
+    <meta name="twitter:description" content="{{ meta.description }}" inertia>
+    <meta name="twitter:image" content="{{ meta.image }}" inertia>
+    {% set twitter_site = meta.twitter_site if meta.twitter_site is not none else root.twitter_site %}
+    {# PORT NOTE: `!empty(..)` is also false for the string "0", MiniJinja truthiness is not, so the three tests of
+       this view that were `!empty(..)` or a bare `@if (config(..))` compare with "0" too. #}
+    {% if twitter_site and twitter_site != "0" %}
+    <meta name="twitter:site" content="{{ twitter_site }}" inertia>
+    {% endif %}
+    {% if meta.json_ld and meta.json_ld != "0" %}
+    {# No nonce here on purpose: JSON-LD is a non-executable data block, so
+         script-src does not apply to it, and SeoHead re-injects the same block
+         client-side after navigation, where no server nonce exists. #}
+    <script type="application/ld+json" inertia>{{ meta.json_ld|safe }}</script>
+    {% endif %}
+    {% endif %}
+
+    {# PORT NOTE: PHP called ClientHints::isSyrianIp(request()) here. The view has no request, so it reads the shared
+       `client` prop (ClientHints::fromRequest, whose syrianIp is the same call). A read through a missing prop is a
+       500 under SemiStrict, and PHP could not fail here, so a page without `client` counts as not Syrian. #}
+    {% set is_syrian_ip = page.props.client.syrianIp if page.props.client is defined and page.props.client.syrianIp is defined else false %}
+
+    {# The theme record shared with Lib/theme.ts and Lib/font.ts. Everything
+       the pre-paint script may name (storage keys, the system preference id,
+       the font defaults, which theme ids are dark) comes from this one file. #}
+    {% set theme_facts = root.themes %}
+    {% set theme_key = theme_facts.theme.key %}
+    {% set system_theme = theme_facts.theme.system %}
+    {% set light_default_theme = theme_facts.theme.defaults.light %}
+    {% set dark_default_theme = theme_facts.theme.defaults.dark %}
+    {% set theme_cookie = theme_facts.theme.cookie %}
+    {% set font_key = theme_facts.font.key %}
+    {% set font_cookie = theme_facts.font.cookie %}
+    {% set legacy_settings_key = theme_facts.legacySettingsKey %}
+    {% set syrian_default_font = theme_facts.font.defaults.syrian %}
+    {% set other_default_font = theme_facts.font.defaults.other %}
+    {% set dark_theme_ids = theme_facts.themes|selectattr("isDark")|map(attribute="id")|list %}
+
+    {# Fonts. IBM Plex Sans Arabic is self-hosted (public/fonts, declared in
+         app.css): the Google Fonts stylesheet was render-blocking and cost two
+         preconnects and a second origin. The family itself is picked at runtime
+         from localStorage (the key in resources/data/themes.json, see
+         Lib/font.ts), so the server only knows the *default* cohort, from
+         IS_SYRIAN_IP below. Preload the one weight nearly all text uses (400)
+         only for the cohort whose default is the webfont: visitors defaulted to
+         the system stack must not download a file they will never render with. A
+         repeat visitor on a non-Syrian IP who explicitly chose the system stack
+         still fetches this one file. #}
+    {% if not is_syrian_ip %}
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/ibm-plex-sans-arabic/ibm-plex-sans-arabic-regular.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/beiruti/Beiruti-VariableFont_wght.woff2">
+    {% endif %}
+
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon-v2.svg" />
+    <link rel="icon" type="image/png" href="/assets/favicon-v2.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon-v2.png" />
+
+    <!-- Theme & Font Flash Prevention: the minimum that must settle before the
+         first paint. Ids, storage keys and defaults come from
+         resources/data/themes.json (Lib/theme.ts and Lib/font.ts read the same
+         file); this script only resolves and applies them. -->
+    <script nonce="{{ csp_nonce() }}">
+        window.IS_SYRIAN_IP = {{ "true" if is_syrian_ip else "false" }};
+        (function(){
+            try {
+                function legacySetting(name) {
+                    try {
+                        var blob = localStorage.getItem({{ legacy_settings_key|tojson }});
+                        return blob ? (JSON.parse(blob) || {})[name] : null;
+                    } catch (e) {
+                        return null;
+                    }
+                }
+                // Mirror a stored preference into its cookie, so the server
+                // renders the next page with it (App\Support\ClientHints) and
+                // nothing changes when React hydrates. Covers preferences saved
+                // before the cookies existed and ones changed in another tab.
+                // The value is what getThemePreference()/getFontPreference()
+                // read (the storage key alone, not the legacy blob); nothing
+                // stored clears the cookie, and the server uses the default.
+                // Never lets the theme and font below go unapplied: a cookie it
+                // cannot decode (`sz_font=%`) counts as unset and is rewritten,
+                // and any other failure only skips the mirroring.
+                function mirrorCookie(name, value) {
+                    try {
+                        var current = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+                        var stored = null;
+                        if (current) {
+                            try { stored = decodeURIComponent(current[1]); } catch (e) { stored = undefined; }
+                        }
+                        if (stored === value) return;
+                        document.cookie = name + '=' + (value === null ? '' : encodeURIComponent(value)) + '; path=/; samesite=lax'
+                            + (value === null ? '; max-age=0' : '; max-age=31536000')
+                            + (location.protocol === 'https:' ? '; secure' : '');
+                    } catch (e) {}
+                }
+                var root = document.documentElement;
+
+                mirrorCookie({{ theme_cookie|tojson }}, localStorage.getItem({{ theme_key|tojson }}));
+                mirrorCookie({{ font_cookie|tojson }}, localStorage.getItem({{ font_key|tojson }}));
+
+                var theme = localStorage.getItem({{ theme_key|tojson }}) || legacySetting('theme');
+                if (!theme || theme === {{ system_theme|tojson }}) {
+                    theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? {{ dark_default_theme|tojson }} : {{ light_default_theme|tojson }};
+                }
+                var scheme = {{ dark_theme_ids|tojson }}.indexOf(theme) !== -1 ? 'dark' : 'light';
+                root.setAttribute('data-theme', theme);
+                root.setAttribute('data-scheme', scheme);
+                var schemeMeta = document.querySelector('meta[name="color-scheme"]');
+                if (schemeMeta) {
+                    schemeMeta.setAttribute('content', scheme);
+                }
+
+                var syrianFont = {{ syrian_default_font|tojson }};
+                var otherFont = {{ other_default_font|tojson }};
+                var font = localStorage.getItem({{ font_key|tojson }}) || legacySetting('fontFamily');
+                if (font !== syrianFont && font !== otherFont) {
+                    font = window.IS_SYRIAN_IP ? syrianFont : otherFont;
+                }
+                root.setAttribute('data-font', font);
+            } catch(e) {}
+        })();
+    </script>
+
+    <script nonce="{{ csp_nonce() }}">
+        window.REVERB_CONFIG = window.REVERB_CONFIG || {
+            host: "{{ root.reverb.host }}",
+            port: {{ root.reverb.port }},
+            scheme: "{{ root.reverb.scheme }}",
+            key: "{{ root.reverb.key }}",
+        };
+    </script>
+
+    {# PORT NOTE: the second @php block (the Vite entries of the page, DEFERRED_PREFIXES) is `vite_entries` in
+       src/http/middleware/handle_inertia_requests.rs. Its `root_view` passes the tags as `vite_tags`. The manifest
+       test of that block is not ported: `vite()` skips an entry that the manifest lacks (same HTML), but it logs one
+       warning for each such request, and the manifest cache that PHP reloaded on a new mtime is the framework's
+       cache, filled at startup outside debug mode. #}
+    {{ vite_react_refresh() }}
+    {{ vite_tags }}
+    {{ inertia_head }}
+</head>
+<body class="font-sans antialiased">
+    {{ inertia }}
+
+    <!-- bfcache: force reload if browser restores a cached Inertia XHR response (shows raw JSON) -->
+    {# PORT NOTE: the JS comment below had a long dash before "force a fresh load". PORTING rule 9 bans the
+       character in the file, so it is a comma. Only the comment text on the wire changes. #}
+    <script nonce="{{ csp_nonce() }}">
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                // Page was restored from back/forward cache.
+                // If the Inertia app root has no rendered children, the browser is
+                // displaying the raw JSON payload, force a fresh load.
+                var root = document.getElementById('app');
+                if (!root || !root.firstChild) {
+                    window.location.reload();
+                }
+            }
+        });
+    </script>
+
+    <script nonce="{{ csp_nonce() }}">
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(function(reg) {
+                        console.log('Service Worker registered with scope: ', reg.scope);
+                    })
+                    .catch(function(err) {
+                        console.error('Service Worker registration failed: ', err);
+                    });
+            });
+        }
+    </script>
+
+    <!-- Google Analytics: the id is runtime config, so staging omits it and
+         loads nothing. Only the id is exposed here; Lib/analyticsConsent.ts is
+         the one place that fetches gtag.js, and only after the visitor agrees. -->
+    {% if root.ga_id and root.ga_id != "0" %}
+    <script nonce="{{ csp_nonce() }}">window.GA_ID = "{{ root.ga_id }}";</script>
+    {% endif %}
+</body>
+</html>
+{# PORT STATUS
+     source:     resources/views/app.blade.php (254 lines)
+     confidence: medium
+     todos:      0
+     notes:      needs root_view of inertia.md 15 (data `page`, `root`, markup `inertia`, `inertia_head`, `vite_tags`) and the shared props `client` and `seo`; `root.themes` is the whole themes record, so root_data must call `facts::themes()?` and return laravel::Result<Value> (facts.rs:365 returns a Result, inertia.md 15 omits the `?`), and the `client` prop needs `client_hints::from_request(request)?` for the same reason; app.rs calls `.with_head(|head, _| { head.defaults(Head::new().exact_title("")); head.errors(Head::new().exact_title("")); })` (inertia.md 2), so the `inertia_head` markup prints no second title element (the_home_page_is_an_html_document_with_the_page_object of tests/foundation/pilot_routes.rs counts the title tags); the skeleton branch (`root is not defined`) is gone: handle_inertia_requests.rs always passes `root` and `vite_tags`; these forms come from inertia.md 5 and the minijinja 2.24.0 source, not from verified.md: `|tojson`, `selectattr("isDark")|map(attribute="id")|list`, the inline if, `is defined`, `is not none`, `!=` on a string, and the whitespace control dashes on comment and block tags
+     review:     10 fixed, 0 rejected
+#}

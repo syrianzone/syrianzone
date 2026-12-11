@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ATLAS_MAP, GOVERNORATE_SHAPES, focusTransform, sliceFit, uncoveredArea } from './geometry';
+import { ATLAS_MAP, GOVERNORATE_SHAPES, focusTransform, readableLabelScale, sliceFit, uncoveredArea } from './geometry';
 
 const { width, height, safe } = ATLAS_MAP;
 
@@ -35,6 +35,26 @@ describe('the atlas slice fit', () => {
 
   it('falls back to viewBox units before the pane has been measured', () => {
     expect(sliceFit(0, 0)).toEqual({ s: 1, dx: 0, dy: 0 });
+  });
+});
+
+describe('the atlas name floor', () => {
+  it('grows a district name to a legible size on a phone focus', () => {
+    const pane = { width: 390, height: 464 };
+    const fit = sliceFit(pane.width, pane.height);
+    const t = focusTransform(GOVERNORATE_SHAPES.get('aleppo')!.focus, safe, pane);
+    // The generator stores a district name at `9 / focusZoom` drawing units.
+    const stored = 9 / t.k;
+    expect(stored * fit.s * t.k).toBeLessThan(9);
+
+    const scale = readableLabelScale(9, stored, fit, t.k);
+    expect(scale).toBeGreaterThan(1);
+    expect(stored * scale * fit.s * t.k).toBeCloseTo(9, 6);
+  });
+
+  it('leaves a name alone when it already draws large enough, and before measurement', () => {
+    expect(readableLabelScale(9, 10, { s: 2, dx: 0, dy: 0 }, 2)).toBe(1);
+    expect(readableLabelScale(9, 1, { s: 0, dx: 0, dy: 0 }, 2)).toBe(1);
   });
 });
 

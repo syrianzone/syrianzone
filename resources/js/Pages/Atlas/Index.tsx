@@ -132,7 +132,14 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
     const l = params.get('l');
     if (isLevel(l)) setLevel(l);
     const u = params.get('u');
-    if (u && byId.has(u)) setSelectedId(u);
+    const unit = u === null ? undefined : byId.get(u);
+    if (unit) {
+      setSelectedId(unit.id);
+      // A district link restores its level and its governorate too: the list
+      // shows governorates by default, so the selected row would not exist.
+      if (isLevel(unit.level)) setLevel(unit.level);
+      setFocused(unit.governorate_id);
+    }
     const f = params.get('f');
     if (f && GOVERNORATE_SHAPES.has(f)) setFocused(f);
     setCompared(parseCompared(params.get('c'), (id) => byId.has(id)));
@@ -240,6 +247,13 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
   }, [atlas.units, byId, focused, query, shownLevel, sort, values]);
 
   const matchCount = listGroups.reduce((n, group) => n + group.rows.length, 0);
+  // A search, or a focused governorate at the district level, can filter the
+  // selected unit out of the list. Below `lg` its card lives in its row, so
+  // without this the figures would vanish; render the card under the list.
+  const selectedInList = useMemo(
+    () => selectedId !== null && listGroups.some((group) => group.rows.some((row) => row.unit.id === selectedId)),
+    [listGroups, selectedId],
+  );
   const max = useMemo(() => {
     let found = 0;
     for (const unit of atlas.units) {
@@ -360,6 +374,7 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
             detail={narrow ? detail('inline') : null}
             panelProps={unitListPanelProps}
           />
+          {narrow && selected && !selectedInList && detail('inline')}
         </aside>
 
         <div className="relative aspect-[1000/831] w-full shrink-0 overflow-hidden bg-background max-lg:max-h-[55vh] lg:aspect-auto lg:h-auto lg:min-h-0 lg:flex-1">

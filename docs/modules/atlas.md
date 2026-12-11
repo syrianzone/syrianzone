@@ -37,8 +37,10 @@ State lives in `Index.tsx`: `measure`, `level`, `selectedId`, `hoveredId`,
 `focused` (a governorate id), `query`, `sort`, `compared` (up to three unit
 ids). The URL carries
 `?m=<measure>&l=district&u=<unit id>&f=<governorate>&c=<unit id>,<unit id>`, read once after mount
-and then written with `history.replaceState` only when it changes. Governorate
-pages link in with `/atlas?u=gov:{id}&f={id}`.
+and then written with `history.replaceState` only when it changes. `u` also
+restores that unit's level and governorate, so a district link such as
+`/atlas?u=dist:aleppo/dayr-hafir` opens alone. Governorate pages link in with
+`/atlas?u=gov:{id}&f={id}`.
 
 - **Selecting** a unit, from the list or the map, opens its card and focuses
   its governorate: the drawing moves to the governorate's focus box (a CSS
@@ -122,11 +124,12 @@ imported: running `atlas:import all` after a deploy is always enough.
 
 `GET /api/v1/atlas/environment` (`AtlasLive`): weather cached 10 minutes, air
 quality an hour, the last good answer served marked `stale` when Open-Meteo
-fails, and `503` when neither part has an answer. Nothing is invented and
-nothing is stored. The page asks for it only when a live measure is shown or a
-governorate's card opens (one call serves all 14); a district's reading waits
-for a click. Loading, failure and staleness all stay inside the strip that
-asked: no toast.
+fails, and `503` when neither part has an answer. An answer whose points are
+all null is no answer: it never replaces the kept reading. Nothing is invented
+and nothing is stored. The page asks for it only when a live measure is shown
+or a governorate's card opens (one call serves all 14); a district's reading
+waits for a click. Loading, failure and staleness all stay inside the strip
+that asked: no toast, and each source's age sits beside its own figure.
 
 ## Colour
 

@@ -6,6 +6,7 @@ import {
   ATLAS_MAP,
   GOVERNORATE_SHAPES,
   focusTransform,
+  readableLabelScale,
   scaleBarAt,
   sliceFit,
   uncoveredArea,
@@ -121,6 +122,11 @@ export const AtlasMap = memo(function AtlasMap({
   // `fit.s` is CSS px per drawing unit: grow the name in units until it draws
   // at a legible size, and leave the desktop size alone.
   const labelSize = Math.min(MAX_LABEL_UNITS, Math.max(governorateLabel.size, MIN_LABEL_PX / fit.s));
+  // District names are generated at `9 / focusZoom` drawing units, so on a
+  // phone pane they draw at `9 * fit.s` px (about 3.5 px), fewer with the card
+  // covering part of the map. Grow each name in units until the floor holds.
+  // The scale is per label, since a governorate's names share its stored size.
+  const districtLabelScale = (size: number) => (focus === null ? 1 : readableLabelScale(MIN_LABEL_PX, size, fit, t.k));
 
   const governorateShapes = useMemo<Shape[]>(
     () => governorates.map((shape) => ({ unitId: `gov:${shape.id}`, governorate: shape.id, d: shape.d })),
@@ -273,21 +279,24 @@ export const AtlasMap = memo(function AtlasMap({
 
             {districtLabels.length > 0 && (
               <g className="pointer-events-none fill-foreground/80 stroke-card" style={{ paintOrder: 'stroke' }}>
-                {districtLabels.map((shape) => (
-                  <text
-                    key={shape.id}
-                    x={shape.label.x}
-                    y={shape.label.y}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    fontSize={shape.label.size}
-                    fontWeight={500}
-                    strokeWidth={2.5 / t.k}
-                    strokeLinejoin="round"
-                  >
-                    {names.get(`dist:${shape.id}`) ?? ''}
-                  </text>
-                ))}
+                {districtLabels.map((shape) => {
+                  const scale = districtLabelScale(shape.label.size);
+                  return (
+                    <text
+                      key={shape.id}
+                      x={shape.label.x}
+                      y={shape.label.y}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      fontSize={shape.label.size * scale}
+                      fontWeight={500}
+                      strokeWidth={(2.5 / t.k) * scale}
+                      strokeLinejoin="round"
+                    >
+                      {names.get(`dist:${shape.id}`) ?? ''}
+                    </text>
+                  );
+                })}
               </g>
             )}
           </g>

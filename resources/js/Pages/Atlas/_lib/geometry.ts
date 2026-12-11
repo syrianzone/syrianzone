@@ -103,6 +103,17 @@ export function sliceFit(paneWidth: number, paneHeight: number): SliceFit {
 }
 
 /**
+ * How much a name stored at `size` drawing units must grow so it draws at
+ * least `minPx` on screen at this fit and focus zoom (`k`), never shrunk. A
+ * drawing sizes its names in map units, so a phone-width pane would otherwise
+ * draw them a few pixels tall.
+ */
+export function readableLabelScale(minPx: number, size: number, fit: SliceFit, zoom = 1): number {
+  const px = size * fit.s * zoom;
+  return px > 0 && px < minPx ? minPx / px : 1;
+}
+
+/**
  * The safe area less what a card over the pane's right edge covers, for a pane
  * of `paneWidth` × `paneHeight` px drawing the map with `xMidYMid slice`.
  */

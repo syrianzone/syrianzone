@@ -69,7 +69,12 @@ export function LiveStrip({ unitId }: { unitId: string }) {
   const sky = weather?.weather_code === null || weather?.weather_code === undefined ? null : weatherCodeAr(weather.weather_code);
   const wind = windFromAr(weather?.wind_direction_deg);
   const category = aqiCategory(air?.us_aqi);
-  const age = query.data?.stale && now !== null ? minutesSince(query.data.observed_at, now) : null;
+  // Each source keeps its own age: weather may be fresh while air quality is
+  // yesterday's saved answer, and one combined timestamp would hide that. The
+  // source's flag says it is kept; the unit's reading carries its own time.
+  const source = (key: 'weather' | 'air') => query.data?.sources.find((candidate) => candidate.key === key);
+  const weatherAge = source('weather')?.stale && now !== null ? minutesSince(weather?.observed_at, now) : null;
+  const airAge = source('air')?.stale && now !== null ? minutesSince(air?.observed_at, now) : null;
 
   return (
     <div className="space-y-2 text-xs">
@@ -101,6 +106,9 @@ export function LiveStrip({ unitId }: { unitId: string }) {
                 </>
               )}
             </p>
+            {weatherAge !== null && (
+              <p className="text-muted-foreground">آخر قراءة للطقس قبل {minutesPhrase(weatherAge)}.</p>
+            )}
           </div>
         </div>
       )}
@@ -121,12 +129,7 @@ export function LiveStrip({ unitId }: { unitId: string }) {
             </>
           )}
           <span className="block">تقدير نموذجي (CAMS) وليس قياساً من محطة أرضية.</span>
-        </p>
-      )}
-
-      {age !== null && (
-        <p role="status" className="text-muted-foreground">
-          آخر قراءة قبل {minutesPhrase(age)}.
+          {airAge !== null && <span className="block">آخر قراءة لجودة الهواء قبل {minutesPhrase(airAge)}.</span>}
         </p>
       )}
     </div>

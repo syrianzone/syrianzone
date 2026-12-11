@@ -191,14 +191,22 @@ async function main() {
     const sums = new Map()
     for (let year = from; year <= to; year++) {
       const window = await read(finalUrl(`${year}${date.slice(4)}`), { cache: true })
-      for (const [id, list] of cells) sums.set(id, (sums.get(id) ?? 0) + meanOver(window.values, list))
+      for (const [id, list] of cells) {
+        const mean = meanOver(window.values, list)
+        if (!Number.isFinite(mean)) throw new Error(`No CHIRPS cells for ${id} in ${year}${date.slice(4)}: refusing to sum a missing dekad as zero`)
+        sums.set(id, (sums.get(id) ?? 0) + mean)
+      }
       process.stdout.write(`\rnormal ${date.slice(5)} ${year} `)
     }
     normal.set(date, new Map([...sums].map(([id, sum]) => [id, sum / (to - from + 1)])))
   }
   process.stdout.write('\n')
 
-  const sum = (map, list, id) => list.reduce((total, date) => total + map.get(date).get(id), 0)
+  const sum = (map, list, id) => list.reduce((total, date) => {
+    const value = map.get(date)?.get(id)
+    if (!Number.isFinite(value)) throw new Error(`No CHIRPS figure for ${id} on ${date}: refusing to sum a missing dekad as zero`)
+    return total + value
+  }, 0)
   const ours = new Map()
   for (const [id, list] of cells) {
     const r3Normal = sum(normal, r3Dekads, id)

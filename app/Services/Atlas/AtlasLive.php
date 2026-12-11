@@ -19,10 +19,10 @@ use Illuminate\Support\Facades\Cache;
  *
  * Weather is cached 10 minutes and air quality an hour. When an upstream
  * fails, its last answer (kept a day) is served marked `stale`, and the
- * upstream is not asked again for a minute. A part with no answer at all is
- * null in every unit; when both parts have none, `environment()` throws and
- * the caller answers 503. Nothing is ever filled in: a reading the upstream
- * lacks is null.
+ * upstream is not asked again for a minute. A part with no answer at all — a
+ * failure, or an answer whose points are all null — is null in every unit;
+ * when both parts have none, `environment()` throws and the caller answers
+ * 503. Nothing is ever filled in: a reading the upstream lacks is null.
  */
 final class AtlasLive
 {
@@ -133,7 +133,9 @@ final class AtlasLive
 
     /**
      * One part's readings: fresh from the cache or the upstream; on failure the
-     * last good answer marked stale; or null when there is none.
+     * last good answer marked stale; or null when there is none. An answer
+     * whose points are all null is no answer: it is not cached as fresh, so it
+     * cannot replace the last good reading.
      *
      * @param  callable(): array<string, array<string, mixed>|null>  $fetch
      * @return array{readings: array<string, array<string, mixed>|null>, stale: bool}|null
@@ -143,15 +145,21 @@ final class AtlasLive
         $key = self::KEY.":{$part}:{$scope}";
         $cached = Cache::get($key);
         if (is_array($cached)) {
-            return $cached['readings'] === null ? null : $cached;
+            $readings = $cached['readings'] ?? null;
+
+            return is_array($readings) && $this->hasReading($readings) ? $cached : null;
         }
 
         try {
             $readings = $fetch();
         } catch (UpstreamUnavailable $e) {
             report($e);
+            $readings = null;
+        }
+
+        if (! is_array($readings) || ! $this->hasReading($readings)) {
             $last = Cache::get("{$key}:last");
-            $answer = is_array($last) ? ['readings' => $last, 'stale' => true] : ['readings' => null, 'stale' => true];
+            $answer = is_array($last) && $this->hasReading($last) ? ['readings' => $last, 'stale' => true] : ['readings' => null, 'stale' => true];
             Cache::put($key, $answer, self::RETRY_AFTER);
 
             return $answer['readings'] === null ? null : $answer;
@@ -162,6 +170,12 @@ final class AtlasLive
         Cache::put("{$key}:last", $readings, self::LAST_TTL);
 
         return $answer;
+    }
+
+    /** Whether a part's answer carries at least one reading. */
+    private function hasReading(array $readings): bool
+    {
+        return array_filter($readings, fn (mixed $reading) => $reading !== null) !== [];
     }
 
     /** @return array<string, array{lat: float, lng: float}> keyed by `gov:…`, in the official order */

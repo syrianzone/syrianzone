@@ -196,6 +196,38 @@ it('treats an answer with the wrong number of points as a failure', function () 
         ->and(collect($live['sources'])->firstWhere('key', 'weather')['available'])->toBeFalse();
 });
 
+it('treats an answer whose points are all null as no answer, and keeps the last good one', function () {
+    $count = count(Facts::governorates());
+    $blank = false;
+    fakeOpenMeteo(
+        forecast: function () use (&$blank, $count) {
+            return Http::response(array_fill(0, $count, forecastAnswer(current: $blank ? ['temperature_2m' => null] : [])));
+        },
+    );
+
+    app(AtlasLive::class)->environment();
+
+    $this->travel(11)->minutes();
+    $blank = true;
+    $live = app(AtlasLive::class)->environment();
+
+    expect($live['units']['gov:aleppo']['weather']['temperature_c'])->toBe(5.1)
+        ->and(collect($live['sources'])->firstWhere('key', 'weather'))->toMatchArray(['stale' => true, 'available' => true]);
+});
+
+it('reports a part whose points are all null as unavailable when there is no kept answer', function () {
+    $count = count(Facts::governorates());
+    fakeOpenMeteo(
+        forecast: fn () => Http::response(array_fill(0, $count, forecastAnswer(current: ['temperature_2m' => null]))),
+        air: fn () => Http::response(array_fill(0, $count, airAnswer())),
+    );
+
+    $live = app(AtlasLive::class)->environment();
+
+    expect($live['units']['gov:aleppo']['weather'])->toBeNull()
+        ->and(collect($live['sources'])->firstWhere('key', 'weather'))->toMatchArray(['available' => false, 'observed_at' => null]);
+});
+
 it('reads a district at its most populous community', function () {
     (new AdminDivisionsImporter(DATASET_FIXTURE))->import();
     (new DtmImporter(DATASET_FIXTURE))->import();

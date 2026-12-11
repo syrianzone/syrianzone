@@ -26,21 +26,34 @@ export function landingUrl(dataset) {
 
 /**
  * A resource's bytes, cached under `cacheDir` by file name (the source caches
- * are gitignored). A cached copy is reused only while its size equals the
- * size HDX reports, so a re-published file is downloaded again.
+ * are gitignored). HDX can replace a file at the same URL with a new one of
+ * the same size, so a size match proves nothing: the cached copy carries a
+ * sidecar with the resource version (`last_modified`, or `created` when HDX
+ * has no modification time) and is reused only for that exact version. A
+ * cache without it, or a resource without a version, is downloaded again.
  */
 export async function downloadResource(resource, cacheDir) {
   const name = decodeURIComponent(new URL(resource.url).pathname.split('/').pop())
   const path = join(cacheDir, name)
-  if (existsSync(path)) {
-    const cached = new Uint8Array(readFileSync(path))
-    if (!resource.size || cached.length === resource.size) return { bytes: cached, name, path, sha256: sha256(cached) }
+  const metaPath = `${path}.meta.json`
+  const version = resource.last_modified ?? resource.created ?? null
+  if (version !== null && existsSync(path) && existsSync(metaPath)) {
+    try {
+      const meta = JSON.parse(readFileSync(metaPath, 'utf8'))
+      const cached = new Uint8Array(readFileSync(path))
+      if (meta.version === version && cached.length === meta.size && (!resource.size || cached.length === resource.size)) {
+        return { bytes: cached, name, path, sha256: sha256(cached) }
+      }
+    } catch {
+      // An unreadable sidecar or a torn cache is downloaded again.
+    }
   }
   const response = await fetch(resource.url)
   if (!response.ok) throw new Error(`GET ${resource.url} → HTTP ${response.status}`)
   const bytes = new Uint8Array(await response.arrayBuffer())
   mkdirSync(cacheDir, { recursive: true })
   writeFileSync(path, bytes)
+  writeFileSync(metaPath, `${JSON.stringify({ version, size: bytes.length, sha256: sha256(bytes) })}\n`)
 
   return { bytes, name, path, sha256: sha256(bytes) }
 }

@@ -1202,6 +1202,107 @@ describe('pages render their content on the server', () => {
         expect(page).toContain('href="/governorates/homs"');
         expect(page).toContain('Charles J. Sharp');
     });
+
+    it('renders the ghars hub, home-planting advisor and a plant page with headings, citations and sources', async () => {
+        const ghars = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/ghars.json'), 'utf8')) as {
+            meta: { sources: Array<{ title: string; url: string }>; partners: Array<{ id: string; nameAr: string; url: string }> };
+            plants: Array<{ slug: string; originInSyria: string; family: string; care: { plantingMonths: number[] } }>;
+        };
+        const all = ghars.plants;
+        const hub = await renderOnServer(
+            'Ghars/Index',
+            {
+                plants: all,
+                stats: {
+                    total: all.length,
+                    native: all.filter((p) => p.originInSyria === 'native').length,
+                    plantNow: all.filter((p) => p.care.plantingMonths.includes(12)).length,
+                    families: new Set(all.map((p) => p.family)).size,
+                    sources: 5,
+                },
+                sources: ghars.meta.sources,
+                partners: ghars.meta.partners,
+            },
+            '/ghars',
+        );
+        expect(hub.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(hub.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(hub).toContain('غرس — نباتات سوريا المنزلية');
+        expect(hub).toContain('href="/ghars/advisor"');
+        expect(hub).toContain('href="/ghars/syrian-oregano"');
+
+        const advisor = await renderOnServer('Ghars/Advisor', { plants: all, month: 12 }, '/ghars/advisor');
+        expect(advisor.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(advisor.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(advisor).toContain('محرك الزراعة المنزلية');
+
+        // A shared results link renders its results on the server, so hydration matches.
+        const shared = await renderOnServer(
+            'Ghars/Advisor',
+            { plants: all, month: 12 },
+            '/ghars/advisor?gov=latakia&space=balcony&sun=full&care=beginner&water=moderate',
+        );
+        expect(shared).toContain('مشاركة نتائجي');
+        expect(shared).toContain('href="/ghars/damask-rose"');
+
+        const campaignsFile = JSON.parse(
+            readFileSync(resolve(process.cwd(), 'resources/data/ghars-campaigns.json'), 'utf8'),
+        ) as {
+            meta: { lastReviewed: string };
+            campaigns: Array<{ title: string }>;
+        };
+        const campaignsPage = await renderOnServer(
+            'Ghars/Campaigns',
+            {
+                campaigns: campaignsFile.campaigns,
+                stats: { total: campaignsFile.campaigns.length, active: 8, totalSeedlings: 3109300, governorates: 6 },
+                lastReviewed: campaignsFile.meta.lastReviewed,
+            },
+            '/ghars/campaigns',
+        );
+        expect(campaignsPage.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(campaignsPage.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(campaignsPage).toContain('الحملات الوطنية للتشجير والغرس');
+        expect(campaignsPage).toContain('معاً لنعيد إدلب خضراء 2');
+
+        const vegetationFile = JSON.parse(
+            readFileSync(resolve(process.cwd(), 'resources/data/ghars-vegetation.json'), 'utf8'),
+        ) as Record<string, unknown>;
+        const vegetationPage = await renderOnServer(
+            'Ghars/Vegetation',
+            {
+                vegetation: vegetationFile,
+                svgMap: {
+                    viewBox: '0 0 800 580',
+                    width: 800,
+                    height: 580,
+                    shapes: [
+                        { id: 'latakia', name_ar: 'اللاذقية', path: 'M0 0 L10 10 Z', label_x: 5, label_y: 5 },
+                        { id: 'hama', name_ar: 'حماة', path: 'M10 10 L20 20 Z', label_x: 15, label_y: 15 },
+                    ],
+                },
+                rasterBox: { x: 20, y: 20, width: 760, height: 540 },
+            },
+            '/ghars/vegetation',
+        );
+        expect(vegetationPage.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(vegetationPage.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(vegetationPage).toContain('الغطاء النباتي في سوريا');
+        expect(vegetationPage).toContain('430');
+
+        const rose = all.find((p) => p.slug === 'damask-rose');
+        const page = await renderOnServer(
+            'Ghars/Show',
+            { plant: rose, related: all.filter((p) => p.slug !== 'damask-rose').slice(0, 3) },
+            '/ghars/damask-rose',
+        );
+        expect(page.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(page.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(page).toContain('الورد الجوري الدمشقي');
+        expect(page).toContain('href="#src-1"');
+        expect(page).toContain('id="src-1"');
+        expect(page).toContain('H. Zell');
+    });
     it('renders the abroad directory with one h1, crawlable country links and every resource link', async () => {
         // The props AbroadDirectory builds on the server, from the committed seed.
         const abroad = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/abroad.json'), 'utf8')) as {

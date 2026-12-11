@@ -7,6 +7,7 @@ use App\Models\CompassFigure;
 use App\Models\CompassPersona;
 use App\Support\Auth\Actor;
 use App\Support\Compass\CompassStats;
+use App\Support\MediaStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -120,7 +121,7 @@ final class CompassEditor
             $disk = str_starts_with($imagePath, 'images/compass/')
                 ? 'public'
                 : ($this->usesR2() ? 'r2' : 'public');
-            Storage::disk($disk)->delete($imagePath);
+            MediaStore::delete($disk, $imagePath);
         } catch (\Throwable $e) {
             report($e);
         }

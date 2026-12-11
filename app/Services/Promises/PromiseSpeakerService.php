@@ -7,8 +7,14 @@ use App\Exceptions\Promises\PromiseActionException;
 use App\Models\Promise;
 use App\Models\PromiseSpeaker;
 use App\Support\Auth\Actor;
+use App\Support\Images\ImageSanitizer;
+use App\Support\Images\UnprocessableImage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Intervention\Image\Encoders\WebpEncoder;
 
 /**
  * The people promises are attributed to, as staff manage them. Transport-free,
@@ -23,6 +29,8 @@ use Illuminate\Support\Collection;
  */
 class PromiseSpeakerService
 {
+    public const PHOTO_EDGE = 800;
+
     public function __construct(
         private readonly SpeakerDirectory $directory,
         private readonly PromisePolicy $policy,
@@ -84,6 +92,48 @@ class PromiseSpeakerService
         $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
 
         $speaker->update($this->attributes($data));
+
+        return $speaker->fresh()->loadCount('promises');
+    }
+
+    /**
+     * Sanitize raw image bytes to WebP and store as a speaker's photo on R2
+     * (or local public disk fallback) under `promises/speakers/`.
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws ValidationException when the bytes cannot be decoded
+     */
+    public function uploadPhotoBytes(Actor $actor, PromiseSpeaker $speaker, string $binary): PromiseSpeaker
+    {
+        $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
+
+        try {
+            $webp = (string) ImageSanitizer::load($binary, self::PHOTO_EDGE)
+                ->encode(new WebpEncoder(quality: 85));
+        } catch (UnprocessableImage) {
+            throw ValidationException::withMessages([
+                'image' => ['تعذرت معالجة الصورة، جرّب صورة بأبعاد أصغر أو بصيغة JPG'],
+            ]);
+        }
+
+        $filename = Str::uuid().'.webp';
+
+        if (config('filesystems.media_disk', 'public') === 'r2' && ! empty(config('filesystems.disks.r2.bucket'))) {
+            $path = "promises/speakers/{$filename}";
+            $disk = Storage::disk('r2');
+            if (! $disk->put($path, $webp, 'public')) {
+                throw new \RuntimeException("Failed to write speaker photo to R2 at {$path}.");
+            }
+            $url = $disk->url($path);
+        } else {
+            $rel = "images/promises/speakers/{$filename}";
+            if (! Storage::disk('public')->put($rel, $webp)) {
+                throw new \RuntimeException("Failed to write speaker photo to public disk at {$rel}.");
+            }
+            $url = '/storage/'.$rel;
+        }
+
+        $speaker->update(['image_url' => $url]);
 
         return $speaker->fresh()->loadCount('promises');
     }

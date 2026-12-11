@@ -1,5 +1,10 @@
 <?php
 
+$dedicatedMediaEndpoint = 'https://d69c5af248d8b85a46b531ad9a43f830.r2.cloudflarestorage.com';
+$dedicatedMedia = env('R2_MEDIA_ENDPOINT') === $dedicatedMediaEndpoint
+    && env('R2_MEDIA_URL') === 'https://media.syrian.zone'
+    && filled(env('R2_MEDIA_ACCESS_KEY_ID')) && filled(env('R2_MEDIA_SECRET_ACCESS_KEY'));
+
 return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
@@ -7,6 +12,8 @@ return [
     // disk used for user-facing media (place photos, avatars); tests rely on the
     // 'public' default so Storage::fake('public') keeps working untouched
     'media_disk' => env('MEDIA_DISK', 'public'),
+
+    'media_writer_gate' => env('MEDIA_WRITER_GATE_DIRECTORY'),
 
     // Every public base of the media store, the current one and each earlier
     // one. A stored row keeps the url it was written with, so its host stays ours
@@ -16,6 +23,9 @@ return [
         'https://media.syrian.zone',
         'https://pub-1d51b625c56e4fd085c58a79672e1b15.r2.dev',
     ],
+
+    'legacy_media_disk' => $dedicatedMedia
+        && filled(env('R2_LEGACY_ACCESS_KEY_ID')) && filled(env('R2_LEGACY_SECRET_ACCESS_KEY')) ? 'r2-legacy' : null,
 
     'disks' => [
 
@@ -50,16 +60,28 @@ return [
         ],
 
         'r2' => [
-            'driver' => 's3',
-            'key' => env('R2_ACCESS_KEY_ID'),
-            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'driver' => env('MEDIA_WRITER_GATE_DIRECTORY') ? 'guarded-media-s3' : 's3',
+            'key' => $dedicatedMedia ? env('R2_MEDIA_ACCESS_KEY_ID') : env('R2_ACCESS_KEY_ID'),
+            'secret' => $dedicatedMedia ? env('R2_MEDIA_SECRET_ACCESS_KEY') : env('R2_SECRET_ACCESS_KEY'),
             'region' => 'auto',
             'bucket' => env('R2_BUCKET'),
-            'url' => env('R2_URL'),
-            'endpoint' => env('R2_ENDPOINT'),
+            'url' => $dedicatedMedia ? env('R2_MEDIA_URL') : env('R2_URL'),
+            'endpoint' => $dedicatedMedia ? $dedicatedMediaEndpoint : env('R2_ENDPOINT'),
             'use_path_style_endpoint' => true,
             'throw' => false,
             'report' => false,
+        ],
+
+        // Used only by app-authorized deletion of retained public copies.
+        'r2-legacy' => [
+            'driver' => 's3',
+            'key' => env('R2_LEGACY_ACCESS_KEY_ID'),
+            'secret' => env('R2_LEGACY_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => 'syrianzone-media',
+            'endpoint' => 'https://d9fdae5f330dc2177f98aecf7725ce71.r2.cloudflarestorage.com',
+            'use_path_style_endpoint' => true,
+            'throw' => true,
         ],
 
         'backups' => [

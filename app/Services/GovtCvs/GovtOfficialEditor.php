@@ -257,10 +257,22 @@ final class GovtOfficialEditor
      */
     public function uploadPortrait(Actor $actor, GovtOfficial $official, UploadedFile $file): GovtOfficial
     {
+        return $this->uploadPortraitBytes($actor, $official, (string) file_get_contents($file->getRealPath()));
+    }
+
+    /**
+     * Sanitize raw image bytes to WebP and store as an official's portrait on R2
+     * (or local public disk fallback) under `govtcvs/portraits/`.
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws ValidationException when the bytes cannot be decoded
+     */
+    public function uploadPortraitBytes(Actor $actor, GovtOfficial $official, string $binary): GovtOfficial
+    {
         $this->policy->authorize($actor, GovtCvPolicy::EDIT);
 
         try {
-            $webp = (string) ImageSanitizer::load((string) file_get_contents($file->getRealPath()), self::PORTRAIT_EDGE)
+            $webp = (string) ImageSanitizer::load($binary, self::PORTRAIT_EDGE)
                 ->encode(new WebpEncoder(quality: 85));
         } catch (UnprocessableImage) {
             throw ValidationException::withMessages(['image' => ['تعذرت معالجة الصورة، جرّب صورة بأبعاد أصغر أو بصيغة JPG']]);
@@ -271,20 +283,32 @@ final class GovtOfficialEditor
         if (config('filesystems.media_disk', 'public') === 'r2' && ! empty(config('filesystems.disks.r2.bucket'))) {
             $path = "govtcvs/portraits/{$filename}";
             $disk = Storage::disk('r2');
-            $disk->put($path, $webp, 'public');
+            if (! $disk->put($path, $webp, 'public')) {
+                throw new \RuntimeException("Failed to write official portrait to R2 at {$path}.");
+            }
             $url = $disk->url($path);
         } else {
             $rel = "images/govtcvs/portraits/{$filename}";
-            Storage::disk('public')->put($rel, $webp);
+            if (! Storage::disk('public')->put($rel, $webp)) {
+                throw new \RuntimeException("Failed to write official portrait to public disk at {$rel}.");
+            }
             $url = '/storage/'.$rel;
         }
 
-        $official->update([
-            'portrait_url' => $url,
-            'version' => ((int) $official->version) + 1,
-        ]);
+        return DB::transaction(function () use ($official, $url): GovtOfficial {
+            $locked = GovtOfficial::query()->whereKey($official->id)->lockForUpdate()->first();
 
-        return $official->fresh();
+            if ($locked === null) {
+                throw GovtCvActionException::notFound('المسؤول');
+            }
+
+            $locked->update([
+                'portrait_url' => $url,
+                'version' => ((int) $locked->version) + 1,
+            ]);
+
+            return $locked->fresh();
+        });
     }
 
     /**

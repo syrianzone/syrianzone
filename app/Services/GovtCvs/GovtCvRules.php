@@ -3,6 +3,7 @@
 namespace App\Services\GovtCvs;
 
 use App\Models\GovtOfficial;
+use App\Support\Images\McpImagePayload;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 
@@ -224,6 +225,16 @@ final class GovtCvRules
             // the edge cap refuses a decompression bomb before GD allocates the bitmap
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192', 'dimensions:max_width=8000,max_height=8000'],
         ];
+    }
+
+    /**
+     * Uploading a portrait via MCP using base64 bytes or an HTTPS URL.
+     *
+     * @return array<string, mixed>
+     */
+    public function portraitUploadPayload(): array
+    {
+        return [...$this->officialKey(), ...McpImagePayload::rules()];
     }
 
     /**

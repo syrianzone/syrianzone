@@ -8,6 +8,7 @@ use App\Support\Seo\Preview\Resolvers\AmanPreview;
 use App\Support\Seo\Preview\Resolvers\AtlasPreview;
 use App\Support\Seo\Preview\Resolvers\CompassSharePreview;
 use App\Support\Seo\Preview\Resolvers\CrossingPreview;
+use App\Support\Seo\Preview\Resolvers\GharsPlantPreview;
 use App\Support\Seo\Preview\Resolvers\CurrencyPreview;
 use App\Support\Seo\Preview\Resolvers\GovAppPreview;
 use App\Support\Seo\Preview\Resolvers\GovernoratePreview;
@@ -58,6 +59,7 @@ final class Previews
         TransitCityPreview::class,
         CrossingPreview::class,
         WildSpeciesPreview::class,
+        GharsPlantPreview::class,
         GovernoratePreview::class,
         AtlasPreview::class,
         PrayerCityPreview::class,

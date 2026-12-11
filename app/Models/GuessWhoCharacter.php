@@ -129,13 +129,6 @@ class GuessWhoCharacter extends Model
         }
         [$diskName, $key] = $stored;
 
-        try {
-            $disk = Storage::disk($diskName);
-            if ($disk->exists($key)) {
-                $disk->delete($key);
-            }
-        } catch (\Throwable $e) {
-            report($e);
-        }
+        MediaStore::delete($diskName, $key);
     }
 }

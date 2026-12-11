@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Storage;
+
 /**
  * The media store (the Cloudflare R2 bucket) as other code needs to know it.
  */
@@ -29,5 +31,29 @@ final class MediaStore
         $hosts = array_map(fn ($base) => is_string($base) ? parse_url($base, PHP_URL_HOST) : null, $bases);
 
         return array_values(array_unique(array_map('strtolower', array_filter($hosts, 'is_string'))));
+    }
+
+    /** @return list<string> */
+    public static function deletionDisks(string $disk): array
+    {
+        $legacy = config('filesystems.legacy_media_disk');
+
+        return $disk === 'r2' && $legacy === 'r2-legacy' ? [$disk, $legacy] : [$disk];
+    }
+
+    /** Delete keys after the caller has checked ownership and references. */
+    public static function delete(string $disk, string|array $keys): bool
+    {
+        $deleted = true;
+        foreach (self::deletionDisks($disk) as $copy) {
+            try {
+                $deleted = Storage::disk($copy)->delete($keys) && $deleted;
+            } catch (\Throwable $error) {
+                report($error);
+                $deleted = false;
+            }
+        }
+
+        return $deleted;
     }
 }

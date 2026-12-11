@@ -5,6 +5,8 @@
 # waits for /healthcheck, switches Caddy traffic, and drains the old colour.
 set -euo pipefail
 cd /opt/syrianzone
+# shellcheck source=media-writer-deploy-lock.sh
+source ./media-writer-deploy-lock.sh
 
 SHA="${1:?usage: deploy-fast.sh <git sha>}"
 TMP_DIR="/opt/syrianzone/releases/${SHA}.tmp"
@@ -47,7 +49,16 @@ if [ -z "$ACTIVE" ]; then
     ACTIVE=green
   fi
 fi
+verify_media_writer_deploy_source "$ACTIVE"
 if [ "$ACTIVE" = blue ]; then IDLE=green; else IDLE=blue; fi
+
+if [[ -n $media_writer_source ]]; then
+  source_release=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/var/www/html"}}{{.Source}}{{end}}{{end}}' "syrianzone-app-${ACTIVE}")
+  if [[ $source_release == "$REL_DIR" || $source_release -ef $REL_DIR ]]; then
+    echo 'The fenced deploy requires a release directory separate from the original source' >&2
+    exit 1
+  fi
+fi
 
 BASE_TAG="$(get_env BASE_DOCKER_TAG)"
 if [ -z "$BASE_TAG" ] && [ -n "$ACTIVE" ]; then

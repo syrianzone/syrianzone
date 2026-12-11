@@ -21,7 +21,7 @@ class LlmsTxt
     private const SECTIONS = [
         'بيانات وأدلة' => [
             '/promises', '/govtcvs', '/ministries', '/syofficial', '/phonebook', '/govapps', '/sites',
-            '/house', '/justice', '/crossings', '/atlas', '/governorates', '/wild', '/abroad',
+            '/house', '/justice', '/crossings', '/atlas', '/governorates', '/wild', '/ghars', '/ghars/advisor', '/ghars/campaigns', '/ghars/vegetation', '/abroad',
         ],
         'خدمات يومية' => [
             '/recipes', '/transit', '/mishwar', '/currency', '/roznama', '/muslim/prayer', '/muslim/ramadan',
@@ -64,6 +64,7 @@ class LlmsTxt
                 .'ولكل منفذ حدودي صفحة على '.$base.'/crossings/{slug}، '
                 .'ولكل بلد إقامة في دليل السوريين في الخارج صفحة على '.$base.'/abroad/{country}، '
                 .'ولكل نوع في دليل الحياة البرية صفحة على '.$base.'/wild/{slug}، '
+                .'ولكل نبات في دليل غرس للزراعة المنزلية صفحة على '.$base.'/ghars/{slug}، '
                 .'ولكل عضو في مجلس الشعب صفحة على '.$base.'/house/members/{member_number}، '
                 .'ولكل محافظة سورية صفحة شاملة على '.$base.'/governorates/{id}، '
                 .'ولأرقام أطلس سوريا (السكان والنزوح والهطول والتقسيمات الإدارية لكل محافظة ومنطقة، مع مصادرها) واجهة JSON على '.$base.'/api/v1/atlas، '

@@ -8,7 +8,7 @@ Architectural overview of the Syrian Zone visual identity, theme tokens, typogra
 
 Colour is always expressed through HSL CSS custom properties (`--background`, `--foreground`, `--primary`, `--primary-foreground`, `--muted`, `--muted-foreground`, `--card`, `--border`, `--accent`, …) declared in `resources/css/app.css` and mapped to Tailwind CSS v4 utilities via `@theme`. Literal hex or `rgb()` values in components are forbidden.
 
-The active theme is represented by two attributes on `document.documentElement`, applied synchronously before first paint (`resources/views/app.blade.php`) and updated at runtime via `applyTheme()` in `resources/js/Lib/theme.ts`:
+The active theme is represented by two attributes on `document.documentElement`, applied synchronously before first paint by the static `BOOT` script in `app/Support/Security/InlineScripts.php` (reading `#sz-boot` JSON in `resources/views/app.blade.php` so public HTML stays edge-cacheable with SHA-256 CSP hashes) and updated at runtime via `applyTheme()` in `resources/js/Lib/theme.ts`:
 
 - `data-theme`: the active concrete theme id.
 - `data-scheme`: `light` or `dark` (the single selector that shared dark tokens and Tailwind's `dark:` variant key off; CSS never enumerates dark theme ids).
@@ -22,7 +22,7 @@ The active theme is represented by two attributes on `document.documentElement`,
 | `standard` (6) | `light`, `dark`, `dark-blue`, `dark-purple`, `dark-green`, `high-contrast` | Classic light/dark variants + AAA-oriented high contrast |
 | `heritage` (2) | `damascus-rose`, `jasmine` | Syrian heritage palettes |
 
-Every concrete theme must maintain WCAG AA contrast in both directions (`--primary` vs. `--primary-foreground`, and `--muted-foreground` on `--background`). Theme switching is owned exclusively by `Components/AppearanceMenu`.
+Every concrete theme must maintain WCAG AA contrast in both directions (`--primary` vs. `--primary-foreground`, and `--muted-foreground` on `--background`). Do not dim inactive table rows containing text or status badges with row-level `opacity-*` (`opacity-60`/`opacity-65`) — use subtle surface tints (`bg-muted/35`) instead. Theme switching is owned exclusively by `Components/AppearanceMenu`.
 
 ---
 
@@ -45,7 +45,7 @@ Before building a new component, reuse the existing primitives under `resources/
 | Layer | Directory | Key Primitives |
 |---|---|---|
 | **Brand** | `Components/brand/` | `Logo` (variants + mono/custom colour overrides), `Node`, `Pattern` (`orbit`, `nodes`, `arcs`, `bowls`, `dots`, `tracks`), `Rings`, `SectionHeading`, `StatusBadge` (`done`, `progress`, `warning`, `late`, `pending`) |
-| **Layout** | `Components/layout/` | `PageShell` (3 width presets: `narrow` `48rem`, `default` `76rem` matching Navbar/Footer, `full` flush), `PageBody`, `PageHeader` (with breadcrumbs), `PageToolbar`, `SplitLayout`, `KpiGrid`, `CardGrid`, `EmptyState`, `ReaderLayout`, `FlowLayout` — plus `Components/SiteFooter.tsx`. `resources/js/layoutStructure.test.ts` guards against `<PageHeader>` nested inside `<PageBody>` and Navbar `.container` + `max-w-[76rem]` conflicts |
+| **Layout** | `Components/layout/` | `PageShell` (3 width presets: `narrow` `48rem`, `default` `76rem` matching Navbar/Footer, `full` flush), `PageBody`, `PageHeader`, `PageBreadcrumbs`, `PageToolbar`, `SplitLayout`, `KpiGrid`, `CardGrid`, `EmptyState`, `ReaderLayout`, `FlowLayout` — plus `Components/SiteFooter.tsx`. `resources/js/layoutStructure.test.ts` guards against `<PageHeader>` nested inside `<PageBody>` and Navbar `.container` + `max-w-[76rem]` conflicts |
 | **Admin** | `Components/admin/` | `AdminLayout`, `AdminSubNav` — unified Inertia admin console shell wrapping all `/admin/*` pages, paired with the workspace switcher to `/dashboard` (also in `UserNav.tsx`) |
 | **Directory** | `Components/directory/` | `useDirectory`, `DirectorySearch`, `DirectoryFacetFilter`, `DirectoryFilterChips`, `DirectoryUnderlineTabs`, `DirectoryViewToggle`, `DirectoryResultCount`, `DirectoryEmptyState`, `DirectoryLoadMore`, `ResponsiveTable`, `ProgressiveListFooter`, `SortableList`, `CategoryDialog` |
 | **Share** | `Components/share/` | `BrandShareFrame` (branded RTL card canvas), `ShareImageDialog` (preview, PNG export via `Lib/exportElementAsPng.ts`, Web Share / copy via `Lib/webShare.ts`) |

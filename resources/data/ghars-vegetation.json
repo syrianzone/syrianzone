@@ -1,0 +1,502 @@
+{
+    "meta": {
+        "lastReviewed": "2026-12-10",
+        "giewsDate": "2026-11-21"
+    },
+    "landCover": {
+        "year": 2024,
+        "resolutionMeters": 10,
+        "overallAccuracyPct": 85,
+        "license": "CC BY 4.0",
+        "bounds": [
+            35.613889,
+            32.316353,
+            42.38512,
+            37.319161
+        ],
+        "gridSize": [
+            1178,
+            871
+        ],
+        "imageUrl": "/assets/ghars/syria-landcover-2024.png",
+        "gridUrl": "/assets/ghars/syria-landcover-2024-grid.png",
+        "classes": [
+            {
+                "id": 1,
+                "nameAr": "الغابات الكثيفة",
+                "color": "#14532d",
+                "group": "forest"
+            },
+            {
+                "id": 2,
+                "nameAr": "الغابات المفتوحة",
+                "color": "#16a34a",
+                "group": "forest"
+            },
+            {
+                "id": 3,
+                "nameAr": "أراضي الشجيرات",
+                "color": "#65a30d",
+                "group": "shrub-grass"
+            },
+            {
+                "id": 4,
+                "nameAr": "المراعي والأراضي العشبية",
+                "color": "#a3e635",
+                "group": "shrub-grass"
+            },
+            {
+                "id": 5,
+                "nameAr": "الغابات المزروعة",
+                "color": "#059669",
+                "group": "forest"
+            },
+            {
+                "id": 6,
+                "nameAr": "البساتين",
+                "color": "#ea580c",
+                "group": "agriculture"
+            },
+            {
+                "id": 7,
+                "nameAr": "المحاصيل البعلية",
+                "color": "#eab308",
+                "group": "agriculture"
+            },
+            {
+                "id": 8,
+                "nameAr": "المحاصيل المروية",
+                "color": "#4ade80",
+                "group": "agriculture"
+            },
+            {
+                "id": 9,
+                "nameAr": "الأراضي الجرداء وقليلة الغطاء النباتي",
+                "color": "#d6b48c",
+                "group": "barren"
+            },
+            {
+                "id": 10,
+                "nameAr": "المناطق العمرانية",
+                "color": "#94a3b8",
+                "group": "urban"
+            },
+            {
+                "id": 11,
+                "nameAr": "المسطحات المائية",
+                "color": "#2563eb",
+                "group": "water"
+            }
+        ],
+        "national": {
+            "totalKm2": 188170.8,
+            "classes": {
+                "1": 1279.4,
+                "2": 1050.3,
+                "3": 1746.2,
+                "4": 439.9,
+                "5": 2787.6,
+                "6": 6709.3,
+                "7": 49305,
+                "8": 6622.1,
+                "9": 113126,
+                "10": 3618,
+                "11": 1487
+            }
+        },
+        "governorates": {
+            "hasakah": {
+                "totalKm2": 23153.6,
+                "classes": {
+                    "1": 1.2,
+                    "2": 0.9,
+                    "3": 1,
+                    "4": 59.7,
+                    "5": 0,
+                    "6": 44.3,
+                    "7": 13244.1,
+                    "8": 770.7,
+                    "9": 8618.7,
+                    "10": 364.5,
+                    "11": 48.4
+                }
+            },
+            "aleppo": {
+                "totalKm2": 19881.9,
+                "classes": {
+                    "1": 83.8,
+                    "2": 183.8,
+                    "3": 257.6,
+                    "4": 50.2,
+                    "5": 142.1,
+                    "6": 1390.7,
+                    "7": 11667.9,
+                    "8": 1171.9,
+                    "9": 3525.2,
+                    "10": 796.1,
+                    "11": 612.8
+                }
+            },
+            "raqqa": {
+                "totalKm2": 17622.5,
+                "classes": {
+                    "1": 2.3,
+                    "2": 0.1,
+                    "3": 0,
+                    "4": 29.4,
+                    "5": 0.3,
+                    "6": 74.5,
+                    "7": 7215.5,
+                    "8": 1883.3,
+                    "9": 7506.5,
+                    "10": 336.5,
+                    "11": 574
+                }
+            },
+            "sweida": {
+                "totalKm2": 6361.4,
+                "classes": {
+                    "1": 1.8,
+                    "2": 8,
+                    "3": 39.8,
+                    "4": 0,
+                    "5": 2,
+                    "6": 331.5,
+                    "7": 2403.3,
+                    "8": 9.7,
+                    "9": 3482.6,
+                    "10": 80.2,
+                    "11": 2.5
+                }
+            },
+            "damascus": {
+                "totalKm2": 116.7,
+                "classes": {
+                    "1": 0.8,
+                    "2": 0.8,
+                    "3": 0.4,
+                    "4": 0,
+                    "5": 0.1,
+                    "6": 5.7,
+                    "7": 4.5,
+                    "8": 1.4,
+                    "9": 24,
+                    "10": 78.9,
+                    "11": 0
+                }
+            },
+            "daraa": {
+                "totalKm2": 3835.2,
+                "classes": {
+                    "1": 2.1,
+                    "2": 8.1,
+                    "3": 20.3,
+                    "4": 0,
+                    "5": 3.1,
+                    "6": 342.6,
+                    "7": 2738.5,
+                    "8": 84,
+                    "9": 462.7,
+                    "10": 168.4,
+                    "11": 5.5
+                }
+            },
+            "deir-ez-zor": {
+                "totalKm2": 25157.8,
+                "classes": {
+                    "1": 0.8,
+                    "2": 0,
+                    "3": 0,
+                    "4": 289.3,
+                    "5": 0,
+                    "6": 6.3,
+                    "7": 1010.5,
+                    "8": 1401.4,
+                    "9": 22141.2,
+                    "10": 210.2,
+                    "11": 98
+                }
+            },
+            "hama": {
+                "totalKm2": 11094.9,
+                "classes": {
+                    "1": 197.9,
+                    "2": 300.2,
+                    "3": 185.6,
+                    "4": 6.5,
+                    "5": 227.7,
+                    "6": 779.2,
+                    "7": 4447.7,
+                    "8": 650.4,
+                    "9": 4035.1,
+                    "10": 254.5,
+                    "11": 10.1
+                }
+            },
+            "homs": {
+                "totalKm2": 43236.5,
+                "classes": {
+                    "1": 34.7,
+                    "2": 106.6,
+                    "3": 304.7,
+                    "4": 3,
+                    "5": 91.4,
+                    "6": 1245.6,
+                    "7": 2216.2,
+                    "8": 114.1,
+                    "9": 38816.4,
+                    "10": 246.4,
+                    "11": 57.4
+                }
+            },
+            "idlib": {
+                "totalKm2": 5414.2,
+                "classes": {
+                    "1": 72.4,
+                    "2": 182,
+                    "3": 237.4,
+                    "4": 0,
+                    "5": 415.9,
+                    "6": 878.7,
+                    "7": 2767.2,
+                    "8": 172.3,
+                    "9": 327.5,
+                    "10": 331.3,
+                    "11": 29.6
+                }
+            },
+            "latakia": {
+                "totalKm2": 2386.3,
+                "classes": {
+                    "1": 614.1,
+                    "2": 87.6,
+                    "3": 63.8,
+                    "4": 0,
+                    "5": 871.1,
+                    "6": 616,
+                    "7": 3.8,
+                    "8": 2.2,
+                    "9": 15.6,
+                    "10": 91.9,
+                    "11": 20.2
+                }
+            },
+            "quneitra": {
+                "totalKm2": 1716.1,
+                "classes": {
+                    "1": 39.1,
+                    "2": 112.4,
+                    "3": 408.7,
+                    "4": 0,
+                    "5": 14.3,
+                    "6": 272.1,
+                    "7": 728.9,
+                    "8": 22.8,
+                    "9": 65.5,
+                    "10": 40.1,
+                    "11": 12.2
+                }
+            },
+            "rural-damascus": {
+                "totalKm2": 26264.2,
+                "classes": {
+                    "1": 18.5,
+                    "2": 10.9,
+                    "3": 187.3,
+                    "4": 1.5,
+                    "5": 6,
+                    "6": 306.6,
+                    "7": 841.6,
+                    "8": 292,
+                    "9": 24059.4,
+                    "10": 532,
+                    "11": 8.5
+                }
+            },
+            "tartus": {
+                "totalKm2": 1872.8,
+                "classes": {
+                    "1": 209.4,
+                    "2": 48.5,
+                    "3": 38.3,
+                    "4": 0,
+                    "5": 1013.5,
+                    "6": 411.9,
+                    "7": 8,
+                    "8": 44.8,
+                    "9": 4.2,
+                    "10": 86.6,
+                    "11": 7.7
+                }
+            }
+        },
+        "sources": [
+            {
+                "title": "FAO Land Cover Syria 2024 — Catalog & Methodology",
+                "url": "https://data.fao.org/catalog/iso/a4225e44-f542-426e-add3-d3e5ff233800"
+            },
+            {
+                "title": "FAO Data Apps — Interactive Land Cover Syria 2024 Map",
+                "url": "https://data.apps.fao.org/?lang=en&share=f-119f5d03-1dce-4388-99c2-c7a1bc215a5c"
+            },
+            {
+                "title": "FAO GeoTIFF Dataset (LCLU.LC-SYR-FAO-2024.tif, 95.38 MB, CC BY 4.0)",
+                "url": "https://storage.googleapis.com/fao-gismgr-lclu-data/DATA/LCLU/MAP/LCLU.LC-SYR-FAO-2024.tif"
+            }
+        ]
+    },
+    "currentCondition": {
+        "asOf": "2026-11-21",
+        "dekadLabelAr": "العشرية الثالثة من تشرين الثاني 2026 (21 تشرين الثاني 2026)",
+        "disclaimerAr": "تركّز مؤشرات FAO الزراعية (ASIS / VHI / NDVI) أساساً على المحاصيل والمراعي بمقارنة الفترة الحالية بمثيلتها تاريخياً لتجنّب التضليل الموسمي، وليست تقييماً شاملاً لصحة كل غابات سوريا.",
+        "governorates": {
+            "aleppo": {
+                "vhi": 0.509,
+                "mvhi": 0.634,
+                "asi": 2.479,
+                "ndvi": 0.319,
+                "level": "normal"
+            },
+            "quneitra": {
+                "vhi": 0.449,
+                "mvhi": 0.46,
+                "asi": 18.124,
+                "ndvi": 0.365,
+                "level": "notable-decline"
+            },
+            "sweida": {
+                "vhi": 0.441,
+                "mvhi": 0.365,
+                "asi": 26.667,
+                "ndvi": 0.243,
+                "level": "notable-decline"
+            },
+            "damascus": {
+                "vhi": 0.396,
+                "mvhi": 0.34,
+                "asi": 100,
+                "ndvi": 0.231,
+                "level": "severe-decline"
+            },
+            "rural-damascus": {
+                "vhi": 0.492,
+                "mvhi": 0.387,
+                "asi": 38.298,
+                "ndvi": 0.266,
+                "level": "notable-decline"
+            },
+            "daraa": {
+                "vhi": 0.457,
+                "mvhi": 0.461,
+                "asi": 26.829,
+                "ndvi": 0.248,
+                "level": "notable-decline"
+            },
+            "deir-ez-zor": {
+                "vhi": 0.446,
+                "mvhi": 0.431,
+                "asi": 20,
+                "ndvi": 0.28,
+                "level": "notable-decline"
+            },
+            "hama": {
+                "vhi": 0.385,
+                "mvhi": 0.437,
+                "asi": 34.586,
+                "ndvi": 0.326,
+                "level": "notable-decline"
+            },
+            "hasakah": {
+                "vhi": 0.603,
+                "mvhi": 0.602,
+                "asi": 3.704,
+                "ndvi": 0.268,
+                "level": "above-normal"
+            },
+            "homs": {
+                "vhi": 0.429,
+                "mvhi": 0.542,
+                "asi": 7.256,
+                "ndvi": 0.362,
+                "level": "notable-decline"
+            },
+            "idlib": {
+                "vhi": 0.463,
+                "mvhi": 0.603,
+                "asi": 3.972,
+                "ndvi": 0.363,
+                "level": "normal"
+            },
+            "latakia": {
+                "vhi": 0.588,
+                "mvhi": 0.749,
+                "asi": 0,
+                "ndvi": 0.644,
+                "level": "above-normal"
+            },
+            "raqqa": {
+                "vhi": 0.544,
+                "mvhi": 0.504,
+                "asi": 2.941,
+                "ndvi": 0.331,
+                "level": "normal"
+            },
+            "tartus": {
+                "vhi": 0.654,
+                "mvhi": 0.755,
+                "asi": 0,
+                "ndvi": 0.646,
+                "level": "major-improvement"
+            }
+        },
+        "sources": [
+            {
+                "title": "FAO GIEWS Earth Observation — Syrian Arab Republic",
+                "url": "https://www.fao.org/giews/earthobservation/country/index.jsp?code=SYR&lang=en&type=11111"
+            },
+            {
+                "title": "FAO GIEWS ASIS Data Access & Dekadal CSVs",
+                "url": "https://www.fao.org/giews/earthobservation/access.jsp?lang=ar"
+            }
+        ]
+    },
+    "historical": {
+        "periodLabel": "2001–2025",
+        "treeCoverLoss": {
+            "fireKm2": 280,
+            "otherKm2": 150,
+            "totalKm2": 430,
+            "caveatAr": "تمثّل هذه الأرقام خسارة تراكمية للغطاء الشجري (2001–2025)، ولا تعني بالضرورة إزالة دائمة للغابات أو خسارة صافية بعد احتساب النمو والتجدد الطبيعي.",
+            "concentrationNoteAr": "تتركّز أكثر من 90% من خسارة الغطاء الشجري المسجّلة منذ 2011 في محافظات الساحل والشمال الغربي، ولا سيما اللاذقية (~53%) وحماة (~28%) وإدلب."
+        },
+        "croplandShifts": {
+            "irrigatedDropPct": 25,
+            "irrigatedShareBeforePct": 24,
+            "irrigatedShareAfterPct": 17,
+            "yieldDropRangeAr": "8.8% – 11.5%",
+            "summaryAr": "تُظهر تحليلات البنك الدولي (Syria Economic Monitor) ثباتاً نسبياً في المساحة الزراعية الكلية مقابل تراجعاً بنحو 25% في الأراضي المروية النشطة مقارنة بمستويات 2010 (وانخفاض حصتها من 24% إلى 17% من إجمالي الأراضي الزراعية)."
+        },
+        "sources": [
+            {
+                "title": "Global Forest Watch — Syrian Arab Republic Dashboard (2001–2025)",
+                "url": "https://www.globalforestwatch.org/dashboards/country/SYR/"
+            },
+            {
+                "title": "FAO Forest Resources Assessment (1990–2025)",
+                "url": "https://www.fao.org/forest-resources-assessment"
+            },
+            {
+                "title": "World Bank Syria Economic Monitor — Vegetation Conditions & LULC",
+                "url": "https://datapartnership.org/syria-economic-monitor/notebooks/vegetation-conditions/README.html"
+            },
+            {
+                "title": "Google Dynamic World V1 (10m Land Cover, 2015–present)",
+                "url": "https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1"
+            },
+            {
+                "title": "NASA MODIS MOD13Q1 Vegetation Indices (2000–present)",
+                "url": "https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD13Q1"
+            }
+        ]
+    }
+}

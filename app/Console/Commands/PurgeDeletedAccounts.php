@@ -16,6 +16,10 @@ class PurgeDeletedAccounts extends Command
         $due = $deletion->duePurge();
         $dryRun = (bool) $this->option('dry-run');
 
+        if (! $dryRun) {
+            $deletion->retryPendingAvatarErasures();
+        }
+
         // Ids and dates only: the output lands in logs, which must not become
         // a second copy of the names and emails being erased.
         foreach ($due as $user) {

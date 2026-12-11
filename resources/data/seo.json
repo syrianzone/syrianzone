@@ -162,6 +162,48 @@
             "changefreq": "monthly"
         },
         {
+            "path": "/ghars",
+            "title": "غرس: دليل نباتات سوريا والزراعة المنزلية",
+            "description": "دليل توعوي موثّق المصادر لنباتات سوريا القابلة للزراعة المنزلية من أعشاب وورد وأشجار وزينة، مع محرك يقترح الأنسب لمحافظتك ومكانك وأسلوب معيشتك.",
+            "card": "ghars",
+            "schema": "CollectionPage",
+            "priority": 0.8,
+            "changefreq": "monthly"
+        },
+        {
+            "path": "/ghars/advisor",
+            "title": "محرك الزراعة المنزلية في سوريا | غرس",
+            "description": "أجب عن أسئلة سريعة حول محافظتك ومكان الزراعة والشمس والمياه، واحصل على ترتيب عملي من الأفضل للأسوأ للنباتات السورية المناسبة لبيتك.",
+            "card": "ghars-advisor",
+            "schema": "WebApplication",
+            "parent": "/ghars",
+            "parentLabel": "غرس",
+            "priority": 0.8,
+            "changefreq": "monthly"
+        },
+        {
+            "path": "/ghars/campaigns",
+            "title": "الحملات الوطنية للتشجير والغرس في سوريا | غرس",
+            "description": "رصد موثّق لحملات التشجير والغرس الوطنية والمحلية في سوريا، مع أعداد الغراس المستهدفة والمزروعة في المحافظات وروابط المتابعة الرسمية.",
+            "card": "ghars-campaigns",
+            "schema": "CollectionPage",
+            "parent": "/ghars",
+            "parentLabel": "غرس",
+            "priority": 0.7,
+            "changefreq": "weekly"
+        },
+        {
+            "path": "/ghars/vegetation",
+            "title": "الغطاء النباتي في سوريا — الخريطة والرصد | غرس",
+            "description": "خريطة تفاعلية للغطاء النباتي في سوريا بدقة 10 أمتار (FAO 2024)، ورصد الحالة الراهنة للجفاف والاخضرار، وسجل خسارة الغطاء الشجري 2001–2025.",
+            "card": "ghars-vegetation",
+            "schema": "CollectionPage",
+            "parent": "/ghars",
+            "parentLabel": "غرس",
+            "priority": 0.7,
+            "changefreq": "weekly"
+        },
+        {
             "path": "/atlas",
             "title": "أطلس سوريا: السكان والنزوح والمناخ والتقسيمات الإدارية",
             "description": "المحافظات السورية ومناطقها الـ70 على خريطة: السكان والنازحون والعائدون (المنظمة الدولية للهجرة)، وهطول الموسم (برنامج الأغذية العالمي)، والتقسيمات الرسمية.",

@@ -126,7 +126,7 @@ abstract class PromisesTool extends AuditedTool
                 ->description('Optional institution id from get-promise-form-options.'),
 
             'image_url' => $schema->string()
-                ->description('Optional photo URL (http/https or a /storage/ path). Uploads are dashboard-only.')
+                ->description('Optional photo URL (http/https or a /storage/ path). To upload image bytes or mirror a remote photo to R2, use upload-promise-speaker-photo.')
                 ->max(2048),
 
             'x_handle' => $schema->string()

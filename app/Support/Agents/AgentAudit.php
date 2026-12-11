@@ -70,6 +70,30 @@ final class AgentAudit
      */
     public function redact(array $arguments): array
     {
-        return Redactor::redact($arguments);
+        return $this->summarizeBinaryPayloads(Redactor::redact($arguments));
+    }
+
+    /**
+     * Keep large base64 upload payloads out of the audit table while recording
+     * their presence and size.
+     *
+     * @param  array<mixed>  $data
+     * @return array<mixed>
+     */
+    private function summarizeBinaryPayloads(array $data): array
+    {
+        foreach ($data as $key => $value) {
+            if (is_string($key) && str_ends_with(strtolower($key), '_base64') && is_string($value)) {
+                $data[$key] = sprintf('[base64 omitted: %d chars]', strlen($value));
+
+                continue;
+            }
+
+            if (is_array($value)) {
+                $data[$key] = $this->summarizeBinaryPayloads($value);
+            }
+        }
+
+        return $data;
     }
 }

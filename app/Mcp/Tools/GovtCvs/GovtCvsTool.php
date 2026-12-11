@@ -170,7 +170,7 @@ abstract class GovtCvsTool extends AuditedTool
                 ->items($schema->string()->max(64)),
 
             'portrait_url' => $schema->string()
-                ->description('Optional portrait URL (http/https, /storage/, or /images/ path). Max 500 characters.')
+                ->description('Optional portrait URL (http/https, /storage/, or /images/ path). Max 500 characters. To upload image bytes or mirror a remote portrait to R2, use upload-govt-official-portrait.')
                 ->max(500),
 
             'cv_completeness' => $schema->string()

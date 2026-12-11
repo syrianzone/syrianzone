@@ -19285,6 +19285,57 @@ internal enum Operations {
                             internal typealias WildlifePayload = [Operations.V1_governorates_show.Output.Ok.Body.JsonPayload.DataPayload.WildlifePayloadPayload]
                             /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/wildlife`.
                             internal var wildlife: Operations.V1_governorates_show.Output.Ok.Body.JsonPayload.DataPayload.WildlifePayload
+                            /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/GharsPayload`.
+                            internal struct GharsPayloadPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/GharsPayload/slug`.
+                                internal var slug: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/GharsPayload/nameAr`.
+                                internal var nameAr: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/GharsPayload/category`.
+                                internal var category: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/GharsPayload/originInSyria`.
+                                internal var originInSyria: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/GharsPayload/careLevel`.
+                                internal var careLevel: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/GharsPayload/url`.
+                                internal var url: Swift.String
+                                /// Creates a new `GharsPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - slug:
+                                ///   - nameAr:
+                                ///   - category:
+                                ///   - originInSyria:
+                                ///   - careLevel:
+                                ///   - url:
+                                internal init(
+                                    slug: Swift.String,
+                                    nameAr: Swift.String,
+                                    category: Swift.String,
+                                    originInSyria: Swift.String,
+                                    careLevel: Swift.String,
+                                    url: Swift.String
+                                ) {
+                                    self.slug = slug
+                                    self.nameAr = nameAr
+                                    self.category = category
+                                    self.originInSyria = originInSyria
+                                    self.careLevel = careLevel
+                                    self.url = url
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case slug
+                                    case nameAr
+                                    case category
+                                    case originInSyria
+                                    case careLevel
+                                    case url
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/ghars`.
+                            internal typealias GharsPayload = [Operations.V1_governorates_show.Output.Ok.Body.JsonPayload.DataPayload.GharsPayloadPayload]
+                            /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/ghars`.
+                            internal var ghars: Operations.V1_governorates_show.Output.Ok.Body.JsonPayload.DataPayload.GharsPayload
                             /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/NationalEmergencyPayload`.
                             internal struct NationalEmergencyPayloadPayload: Codable, Hashable, Sendable {
                                 /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/NationalEmergencyPayload/id`.
@@ -19480,6 +19531,7 @@ internal enum Operations {
                             ///   - crossings:
                             ///   - places:
                             ///   - wildlife:
+                            ///   - ghars:
                             ///   - nationalEmergency:
                             ///   - phonebook:
                             ///   - otherGovernorates:
@@ -19493,6 +19545,7 @@ internal enum Operations {
                                 crossings: Operations.V1_governorates_show.Output.Ok.Body.JsonPayload.DataPayload.CrossingsPayload,
                                 places: Operations.V1_governorates_show.Output.Ok.Body.JsonPayload.DataPayload.PlacesPayload? = nil,
                                 wildlife: Operations.V1_governorates_show.Output.Ok.Body.JsonPayload.DataPayload.WildlifePayload,
+                                ghars: Operations.V1_governorates_show.Output.Ok.Body.JsonPayload.DataPayload.GharsPayload,
                                 nationalEmergency: Operations.V1_governorates_show.Output.Ok.Body.JsonPayload.DataPayload.NationalEmergencyPayload,
                                 phonebook: Operations.V1_governorates_show.Output.Ok.Body.JsonPayload.DataPayload.PhonebookPayload,
                                 otherGovernorates: Operations.V1_governorates_show.Output.Ok.Body.JsonPayload.DataPayload.OtherGovernoratesPayload,
@@ -19506,6 +19559,7 @@ internal enum Operations {
                                 self.crossings = crossings
                                 self.places = places
                                 self.wildlife = wildlife
+                                self.ghars = ghars
                                 self.nationalEmergency = nationalEmergency
                                 self.phonebook = phonebook
                                 self.otherGovernorates = otherGovernorates
@@ -19520,6 +19574,7 @@ internal enum Operations {
                                 case crossings
                                 case places
                                 case wildlife
+                                case ghars
                                 case nationalEmergency
                                 case phonebook
                                 case otherGovernorates

@@ -8,6 +8,7 @@ use App\Models\PromiseSource;
 use App\Models\PromiseSpeaker;
 use App\Models\PromiseUpdate;
 use App\Support\Governorates;
+use App\Support\Images\McpImagePayload;
 use App\Support\RejectionReason;
 use Illuminate\Validation\Rule;
 
@@ -359,6 +360,16 @@ final class PromiseRules
     public function speakerReplacement(): array
     {
         return [...$this->speakerId(), ...$this->speaker(required: true)];
+    }
+
+    /**
+     * Uploading a speaker photo via MCP using base64 bytes or an HTTPS URL.
+     *
+     * @return array<string, mixed>
+     */
+    public function speakerPhotoUploadPayload(): array
+    {
+        return [...$this->speakerId(), ...McpImagePayload::rules()];
     }
 
     /**

@@ -13784,6 +13784,14 @@ export interface operations {
                                 historical: boolean;
                                 url: string;
                             }[];
+                            ghars: {
+                                slug: string;
+                                nameAr: string;
+                                category: string;
+                                originInSyria: string;
+                                careLevel: string;
+                                url: string;
+                            }[];
                             nationalEmergency: {
                                 id: string;
                                 name_ar: string;

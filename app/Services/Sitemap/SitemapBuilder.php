@@ -22,6 +22,7 @@ use App\Models\SyrianSite;
 use App\Models\User;
 use App\Services\Abroad\AbroadDirectory;
 use App\Services\ExternalData\ExternalSheetCache;
+use App\Services\Ghars\GharsData;
 use App\Services\Places\PlaceHubService;
 use App\Services\Places\PlaceIndexability;
 use App\Services\Wildlife\WildlifeData;
@@ -52,6 +53,7 @@ class SitemapBuilder
             $this->crossingUrls(),
             $this->abroadUrls(),
             $this->wildlifeUrls(),
+            $this->gharsUrls(),
             $this->governorateUrls(),
             $this->prayerCityUrls(),
             $this->ramadanCityUrls(),
@@ -236,6 +238,26 @@ class SitemapBuilder
             }
             $reviewed = ! empty($species['lastReviewed']) ? Carbon::parse((string) $species['lastReviewed']) : null;
             $urls[] = new SitemapUrl('/wild/'.$slug, 0.6, 'monthly', $reviewed);
+        }
+
+        return $urls;
+    }
+
+    /**
+     * One page per plant in the Ghars Syrian plants guide (`/ghars/{slug}`).
+     *
+     * @return SitemapUrl[]
+     */
+    private function gharsUrls(): array
+    {
+        $urls = [];
+        foreach (app(GharsData::class)->all() as $plant) {
+            $slug = trim((string) ($plant['slug'] ?? ''));
+            if ($slug === '') {
+                continue;
+            }
+            $reviewed = ! empty($plant['lastReviewed']) ? Carbon::parse((string) $plant['lastReviewed']) : null;
+            $urls[] = new SitemapUrl('/ghars/'.$slug, 0.6, 'monthly', $reviewed);
         }
 
         return $urls;

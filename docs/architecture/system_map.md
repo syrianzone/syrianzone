@@ -9,22 +9,26 @@ High-level navigation map for the **Syrian Zone** codebase: a unified, same-orig
 ```mermaid
 graph TD
     User([User Browser])
-    Proxy[Nginx container<br/>php:8.4-fpm-nginx + s6]
-    Laravel[Laravel 13 App Engine]
-    Inertia[Inertia.js Bridge]
+    Edge[Cloudflare Edge<br/>HTML/API Cache + Early Hints]
+    Caddy[Shared Caddy<br/>Blue/Green Health Checks]
+    Proxy[Nginx container<br/>base-php8.4-node22 + s6]
+    Laravel[Laravel 13 App Engine<br/>PHP-FPM + OPcache JIT]
+    SSR[Inertia SSR Cluster<br/>Node 22, up to 4 workers]
     React[React 19 Views]
-    DB[(MySQL / MariaDB<br/>+ spatial columns)]
-    Cache[(Laravel Cache)]
+    DB[(MySQL 8.4<br/>+ spatial columns)]
+    Valkey[(Valkey 8<br/>Cache / Sessions / Queue)]
     R2[(Cloudflare R2<br/>assets / geojson / backups)]
     Reverb[Reverb WebSockets :6001]
     Queue[Queue Worker + Scheduler<br/>s6 longruns]
 
-    User <-->|HTTP / Page Requests & Assets| Proxy
+    User <-->|HTTP / Edge-Cached HTML & Assets| Edge
+    Edge <-->|Origin Miss / Authenticated / XHR| Caddy
+    Caddy <-->|Blue/Green Upstream| Proxy
     Proxy <-->|FastCGI| Laravel
-    Laravel <-->|Blade Root View| Inertia
-    Inertia <-->|React Page Props| React
+    Laravel <-->|SSR Render :13714| SSR
+    Laravel <-->|Inertia Props| React
     Laravel <-->|Eloquent ORM / Spatial SQL| DB
-    Laravel <-->|Cache Driver| Cache
+    Laravel <-->|Cache / Session / Queue| Valkey
     Laravel -->|Flysystem S3 driver| R2
     React <-->|Echo + pusher-js| Reverb
     Queue --> Laravel
@@ -34,20 +38,22 @@ graph TD
 
 | Layer | Technology |
 |---|---|
-| Backend | Laravel 13, PHP 8.3+ (runtime image PHP 8.4), Eloquent ORM |
+| Edge & CDN | Cloudflare (stateless guest HTML caching via `PublicHtmlEdgeCache`, public `/api/v1/*` cache rule, 103 Early Hints, Smart Tiered Cache, 0-RTT, CI cache purge) |
+| Backend | Laravel 13, PHP 8.3+ (runtime image PHP 8.4 with dynamic FPM pool + OPcache tracing JIT), Eloquent ORM |
 | Admin & personal hubs | Unified Inertia Admin Console (`/admin/*`, wrapped by `Components/admin/AdminLayout.tsx` + `AdminSubNav.tsx`, incl. `/admin/users`, `/admin/polls`, `/admin/suggestions`, `/admin/transit`, `/admin/crossings`, `/admin/sites`, `/admin/house`, and all module consoles; `/superadmin` 301-redirects to `/admin/users`) + Personal & Contributor Hub at `/dashboard` |
-| Frontend bridge | Inertia.js v3 (Laravel ↔ React page props), SSR enabled (`ssr.tsx`) |
+| Frontend bridge | Inertia.js v3 (Laravel ↔ React page props, persistent `MainLayout`, hover prefetch), multi-worker SSR cluster (`ssr.tsx`, `docker/s6/ssr-cluster.mjs`) |
 | View layer | React 19.2, TypeScript (strict), Tailwind CSS v4, shadcn-style components (Radix + CVA), Lucide icons |
 | State/data | Zustand for map/studio stores; TanStack react-query (staleTime 5 min) for API data; the one API client in `resources/js/Lib/api.ts` |
 | Mapping | MapLibre GL JS (shared canvas, RTL plugin and basemap styles in `Components/map/`) and Leaflet/react-leaflet (shared Leaflet bits in `Components/map/leaflet/`) |
 | Realtime | Laravel Reverb (websockets) — Guess Who state relay, echo client in `resources/js/echo.js` |
-| Database | MySQL/MariaDB with spatial geometry columns (production); sqlite in tests (no spatial) |
+| Database | MySQL 8.4 with spatial geometry columns (production); sqlite in tests (no spatial) |
+| Cache / Sessions / Queue | Valkey (`valkey/valkey:8-alpine`, 256 MB `volatile-lru` with AOF persistence in production); array/sqlite in tests |
 | Search | Laravel Scout, `collection` driver by default (`SCOUT_DRIVER`) |
 | Storage | Cloudflare R2 via Flysystem S3 driver (media, transit geojson, tierlist assets, spatie backups) |
 | Auth | Google OAuth via Socialite; Sanctum bearer tokens (agent/MCP surface); capability middleware aliases (`transit_admin`, `places_admin`, …, `superadmin`) |
 | Monitoring | Sentry (Laravel + @sentry/react, CI sourcemap upload), Prometheus `/api/v1/metrics` |
 | Backups | spatie/laravel-backup every 6h → local + R2 |
-| Bundler | Vite 8 (`laravel-vite-plugin`, SSR build, Bun in Docker stage 1) |
+| Bundler | Vite 8 / Rolldown (`laravel-vite-plugin`, SSR build, Brotli-9/Gzip-9 precompression via Bun) |
 
 ---
 
@@ -71,7 +77,7 @@ syrianzone/
 ├── bootstrap/app.php            # Middleware config, aliases, CSRF exceptions, DomainActionException rendering, AutoLoginDevUser
 ├── config/                      # Standard Laravel config + reverb/scout/sentry/backup/inertia
 ├── database/migrations/         # Schema per module (see reference/database-schema.md)
-├── docker/                      # s6-overlay longruns: queue-worker, scheduler, reverb-server; nginx conf
+├── docker/                      # s6-overlay longruns (queue, scheduler, reverb, inertia-ssr cluster, post-boot), php/zz-opcache-prod.ini, nginx conf
 ├── docs/                        # This documentation tree
 ├── public/                      # Static files, flag-replacer extension, .well-known assetlinks
 ├── resources/
@@ -89,7 +95,7 @@ syrianzone/
 ├── routes/                      # web.php, api.php, channels.php, console.php, ai.php (MCP servers)
 ├── scripts/                     # gate.sh (the CI gate), a11y_axe_audit.py, build-map-glyphs.mjs, optimize_geojson_floats.py…
 ├── tests/                       # Pest (Feature + Unit suites) and Vitest (*.test.ts, incl. layering + layoutStructure + a11yStructure)
-├── Dockerfile                   # Multi-stage: bun build → serversideup php:8.4-fpm-nginx + s6
+├── Dockerfile / Dockerfile.base # Multi-stage app build on pre-baked base-php8.4-node22 (plus hybrid fast-release path in deploy.yml)
 ├── mobile/                      # Native apps: android/ (Kotlin) and ios/ (SwiftUI + TCA)
 └── _legacy/                     # Retired mobile apps kept for reference only (not built by CI)
 ```
@@ -102,7 +108,7 @@ syrianzone/
 Browser → Nginx → Laravel controller → returns `Inertia::render('Page/Name', props)` → React 19 page component hydrates. Subsequent navigation is XHR-based SPA navigation.
 
 ### API data flow
-React pages fetch JSON from `/api/v1/*` (and legacy `/api/*` aliases) through the typed per-resource clients in `Domain/<module>/api.ts`, which sit on the one client in `Lib/api.ts` (CSRF, JSON, one timeout) and are wrapped in react-query (offlineFirst). Rate limits defined in `AppServiceProvider` + route middleware: `voting` 10/min, `promise-voting` 30/min per guest IP or 60/min per account, `public-api` 60/min per IP, `mcp` 120/min per API token (agent surface); contributors + `app-icon` + transit v1 reads + places reads throttle 60/min; Guess Who room create 10/min, join 30/min. See [reference/api.md](../reference/api.md).
+React pages fetch JSON from `/api/v1/*` through the typed per-resource clients in `Domain/<module>/api.ts`, which sit on the one client in `Lib/api.ts` (CSRF, JSON, one timeout) and are wrapped in react-query (offlineFirst). Rate limits defined in `AppServiceProvider` + route middleware: `voting` 10/min, `promise-voting` 30/min per guest IP or 60/min per account, `public-api` 60/min per IP, `mcp` 120/min per API token (agent surface); contributors + `app-icon` + transit v1 reads + places reads throttle 60/min; Guess Who room create 10/min, join 30/min. See [reference/api.md](../reference/api.md).
 
 ### Spatial query flow (transit/places)
 Controllers issue raw spatial SQL (`ST_AsGeoJSON`, `ST_Distance_Sphere`) against MySQL/MariaDB geometry columns; results cached (e.g. city geojson 1h) and large static datasets served from R2 CDN.
@@ -133,10 +139,12 @@ Controllers issue raw spatial SQL (`ST_AsGeoJSON`, `ST_Distance_Sphere`) against
 | Ministries (وزارات سوريا) | `/ministries`, `/ministries/{slug}` | MinistryController, `app/Services/Ministries/MinistryDirectoryService` | Ministries/ | — |
 | Govt CVs (السير الذاتية للمسؤولين) | `/govtcvs`, `/govtcvs/movements`, `/govtcvs/{slug}`; admin `/admin/govtcvs*` | GovtCvController, GovtCvAdminController, `app/Services/GovtCvs/*` | GovtCvs/, Admin/GovtCvs/ | [runbooks/govtcvs-official-updates.md](../runbooks/govtcvs-official-updates.md) |
 | Governorates (المحافظات السورية) | `/governorates`, `/governorates/{id}` | GovernorateController, `app/Services/Governorates/*` | Governorates/ | — |
-| Crossings (المعابر الحدودية) | `/crossings`, `/crossings/{slug}`, `/admin/crossings` | Inertia closures; Admin\CrossingAdminController | Crossings/, Admin/Crossings/ | — |
-| Syrians abroad (دليل السوريين في الخارج) | `/abroad`, `/abroad/{country}`; `/api/v1/abroad/*` | AbroadController, Api\AbroadApiController; `abroad:check-links` (monthly) | Abroad/ | — |
+| Crossings (المعابر الحدودية) | `/crossings`, `/crossings/{slug}`, `/admin/crossings` | Inertia closures; Admin\CrossingAdminController | Crossings/, Admin/Crossings/ | [modules/crossings.md](../modules/crossings.md) |
+| Syrians abroad (دليل السوريين في الخارج) | `/abroad`, `/abroad/{country}`; `/api/v1/abroad/*` | AbroadController, Api\AbroadApiController; `abroad:check-links` (monthly) | Abroad/ | [modules/abroad.md](../modules/abroad.md) |
 | Currency (الليرة السورية) | `/currency` | Inertia closure | Currency/ | — |
 | Wildlife (الحياة البرية) | `/wild`, `/wild/{slug}` | WildlifeController | Wild/ | [modules/wildlife.md](../modules/wildlife.md) |
+| Wasfatna recipes (وصفاتنا) | `/recipes*`, `/admin/recipes*`, `/api/v1/recipes*`, `/api/v1/admin/recipes/*` | Recipe* controllers, `app/Services/Recipes/*` | Recipes/, Admin/Recipes/ | [modules/recipes.md](../modules/recipes.md) |
+| Syria telecom map (خريطة اتصالات سوريا) | `/telecom-map` | Inertia closure | TelecomMap/ | [modules/telecom-map.md](../modules/telecom-map.md) |
 | Quizzes | `/compass`, `/compass/stats`, `/compass/s/{shareId}`, `/priorities` | CompassController; `/priorities` is a closure | Compass/, Priorities/ | — |
 | Legal & info | `/about`, `/stats`, `/privacy`, `/terms` | AboutController; the rest are closures | About.tsx, Stats.tsx, Privacy.tsx, Terms.tsx | — |
 | Standalone pages | `/roznama`, `/shawarma`, `/justice` | (Inertia closures) | Roznama/, Shawarma/, Justice/ | — |

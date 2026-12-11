@@ -44,6 +44,7 @@ use App\Mcp\Tools\GovtCvs\SaveGovtSlotTool;
 use App\Mcp\Tools\GovtCvs\UpdateGovtEvidenceTool;
 use App\Mcp\Tools\GovtCvs\UpdateGovtOfficialTool;
 use App\Mcp\Tools\GovtCvs\UpdateGovtTenureTool;
+use App\Mcp\Tools\GovtCvs\UploadGovtOfficialPortraitTool;
 use App\Mcp\Tools\GuessWho\CreateGuessWhoCharacterTool;
 use App\Mcp\Tools\GuessWho\DeleteGuessWhoCharacterTool;
 use App\Mcp\Tools\GuessWho\ListGuessWhoCategoriesTool;
@@ -111,6 +112,7 @@ use App\Mcp\Tools\Promises\UnpublishPromiseTool;
 use App\Mcp\Tools\Promises\UpdatePromiseSectorTool;
 use App\Mcp\Tools\Promises\UpdatePromiseSpeakerTool;
 use App\Mcp\Tools\Promises\UpdatePromiseTool;
+use App\Mcp\Tools\Promises\UploadPromiseSpeakerPhotoTool;
 use App\Mcp\Tools\Recipes\ApproveRecipeTool;
 use App\Mcp\Tools\Recipes\GetRecipeAdminTool;
 use App\Mcp\Tools\Recipes\ListRecipeListsAdminTool;
@@ -365,6 +367,7 @@ class AdminServer extends Server
             DismissPromiseReportTool::class,
             CreatePromiseSpeakerTool::class,
             UpdatePromiseSpeakerTool::class,
+            UploadPromiseSpeakerPhotoTool::class,
             DeletePromiseSpeakerTool::class,
             CreatePromiseSectorTool::class,
             UpdatePromiseSectorTool::class,
@@ -374,6 +377,7 @@ class AdminServer extends Server
 
             CreateGovtOfficialTool::class,
             UpdateGovtOfficialTool::class,
+            UploadGovtOfficialPortraitTool::class,
             PublishGovtOfficialTool::class,
             ArchiveGovtOfficialTool::class,
             DeleteGovtOfficialTool::class,

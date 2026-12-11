@@ -257,10 +257,22 @@ final class GovtOfficialEditor
      */
     public function uploadPortrait(Actor $actor, GovtOfficial $official, UploadedFile $file): GovtOfficial
     {
+        return $this->uploadPortraitBytes($actor, $official, (string) file_get_contents($file->getRealPath()));
+    }
+
+    /**
+     * Sanitize raw image bytes to WebP and store as an official's portrait on R2
+     * (or local public disk fallback) under `govtcvs/portraits/`.
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws ValidationException when the bytes cannot be decoded
+     */
+    public function uploadPortraitBytes(Actor $actor, GovtOfficial $official, string $binary): GovtOfficial
+    {
         $this->policy->authorize($actor, GovtCvPolicy::EDIT);
 
         try {
-            $webp = (string) ImageSanitizer::load((string) file_get_contents($file->getRealPath()), self::PORTRAIT_EDGE)
+            $webp = (string) ImageSanitizer::load($binary, self::PORTRAIT_EDGE)
                 ->encode(new WebpEncoder(quality: 85));
         } catch (UnprocessableImage) {
             throw ValidationException::withMessages(['image' => ['تعذرت معالجة الصورة، جرّب صورة بأبعاد أصغر أو بصيغة JPG']]);

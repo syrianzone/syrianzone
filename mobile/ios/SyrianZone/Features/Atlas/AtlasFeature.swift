@@ -1,4 +1,3 @@
-import Charts
 import ComposableArchitecture
 import MapKit
 import SwiftUI
@@ -19,74 +18,63 @@ struct AtlasFeature: Sendable {
     var atlas: Atlas?
     var environment: AtlasEnvironment?
     var layer: Layer = .population
-    /// Which population dataset is shown, by `source_id`; the newest by default.
-    var populationSource: Int?
+    /// Which population measure is shown, by indicator key; the DTM count by default.
+    var populationMeasure: String?
     var loading: LoadingState = .idle
 
-    /// The datasets the chosen layer can show, newest first.
-    var sources: [AtlasSource] {
-      guard let key = layer.groupKey, let groups = atlas?.groups.additionalProperties[key] else { return [] }
-      return groups.map(AtlasSource.init).sorted { ($0.date ?? "", $0.id) > ($1.date ?? "", $1.id) }
+    /// The measure the layer reads: a population estimate, IDPs, returnees or
+    /// the season's rainfall.
+    var indicator: Atlas.IndicatorsPayloadPayload? {
+      guard let atlas, let key = indicatorKey else { return nil }
+      return atlas.indicators.first { $0.key == key }
     }
 
-    /// The chosen dataset; by default the newest that covers every
-    /// governorate (city counts are not governorate figures).
-    var source: AtlasSource? {
-      let sources = sources
-      return sources.first { $0.id == populationSource } ?? sources.first(where: \.isGovernorateLevel) ?? sources.first
+    private var indicatorKey: String? {
+      switch layer {
+      case .population: populationMeasure ?? "population_total"
+      case .displaced: "idps"
+      case .returnees: "idp_returnees"
+      case .rainfall: "rainfall_season_mm"
+      case .climate: nil
+      }
+    }
+
+    /// The population measures the atlas publishes: the DTM count and WorldPop's model.
+    var measures: [AtlasMeasure] {
+      guard layer == .population, let atlas else { return [] }
+      return atlas.indicators
+        .filter { $0.group == "population" && $0.kind == "count" && $0.scale != "none" }
+        .map(AtlasMeasure.init)
+    }
+
+    /// The dataset behind the measure the layer reads, for its citation.
+    var dataset: Atlas.DatasetsPayloadPayload? {
+      guard let source = indicator?.source else { return nil }
+      return atlas?.datasets.first { $0.source == source }
     }
 
     /// One value per governorate for the chosen layer, largest first.
     var values: [AtlasValue] {
-      switch layer {
-      case .population, .displaced, .returnees:
-        guard let source else { return [] }
-        var byGovernorate: [String: AtlasValue] = [:]
-        for (name, value) in source.values {
-          guard let facts = GovernorateFacts.matching(name), byGovernorate[facts.id] == nil else { continue }
-          byGovernorate[facts.id] = AtlasValue(
-            facts: facts,
-            value: Double(value),
-            detail: nil,
-            isCity: !source.isGovernorateLevel
-          )
-        }
-        return byGovernorate.values.sorted { $0.value > $1.value }
-
-      case .rainfall:
-        return GovernorateFacts.all.compactMap { facts in
-          guard let years = atlas?.rainfallData.additionalProperties[facts.pcode], let latest = years.max(by: { $0.year < $1.year }) else { return nil }
-          return AtlasValue(facts: facts, value: latest.rainfall, detail: "عام \(latest.year)")
-        }
-        .sorted { $0.value > $1.value }
-
-      case .climate:
-        guard let cities = environment?.cities.additionalProperties else { return [] }
-        return cities.compactMap { name, city in
-          guard let facts = GovernorateFacts.matching(name), let temperature = city.currentConditions.temperatureCelsius else { return nil }
-          let detail = [
-            city.currentConditions.weatherDescription.flatMap { RoznamaData.shared.weather.descriptions[$0.lowercased()] },
-            city.droughtRisk.droughtRisk.map { "خطر الجفاف: \(Self.droughtLabel($0))" }
-          ].compactMap(\.self).joined(separator: " · ")
-          return AtlasValue(facts: facts, value: temperature, detail: detail.isEmpty ? nil : detail)
+      if layer == .climate {
+        guard let cities = environment?.units.additionalProperties else { return [] }
+        let names = Dictionary(uniqueKeysWithValues: (atlas?.units ?? []).map { ($0.id, $0.nameAr) })
+        return cities.compactMap { id, city in
+          guard
+            let temperature = city.weather?.temperatureC,
+            let name = names[id],
+            let facts = GovernorateFacts.matching(name) else { return nil }
+          let detail = city.air?.usAqi.map { "جودة الهواء: \($0)" }
+          return AtlasValue(facts: facts, value: temperature, detail: detail)
         }
         .sorted { $0.value > $1.value }
       }
-    }
 
-    /// Rainfall years for a governorate, for the chart under the list.
-    func rainfall(_ pcode: String) -> [(year: Int, rainfall: Double, average: Double)] {
-      (atlas?.rainfallData.additionalProperties[pcode] ?? []).map { ($0.year, $0.rainfall, $0.rainfallAvg) }.sorted { $0.year < $1.year }
-    }
-
-    private static func droughtLabel(_ risk: String) -> String {
-      switch risk.lowercased() {
-      case "very high": "مرتفع جداً"
-      case "high": "مرتفع"
-      case "moderate", "medium": "متوسط"
-      case "low": "منخفض"
-      default: risk
+      guard let atlas, let indicator, let byUnit = atlas.values.additionalProperties[indicator.key]?.additionalProperties else { return [] }
+      return atlas.units.compactMap { unit in
+        guard unit.level == "governorate", let value = byUnit[unit.id], let facts = GovernorateFacts.matching(unit.nameAr) else { return nil }
+        return AtlasValue(facts: facts, value: value, detail: nil)
       }
+      .sorted { $0.value > $1.value }
     }
   }
 
@@ -100,16 +88,6 @@ struct AtlasFeature: Sendable {
       case .returnees: "العائدون"
       case .rainfall: "الأمطار"
       case .climate: "المناخ"
-      }
-    }
-
-    /// The atlas group the layer reads (`groups.population`, …).
-    var groupKey: String? {
-      switch self {
-      case .population: "population"
-      case .displaced: "idp"
-      case .returnees: "idp_returnees"
-      case .rainfall, .climate: nil
       }
     }
 
@@ -153,7 +131,7 @@ struct AtlasFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .binding(\.layer):
-        state.populationSource = nil
+        state.populationMeasure = nil
         return .none
 
       case .binding:
@@ -192,55 +170,28 @@ struct AtlasFeature: Sendable {
   }
 }
 
-struct AtlasSource: Equatable, Identifiable {
-  let id: Int
-  let note: String?
-  let date: String?
-  let url: URL?
-  let values: [String: Int]
+struct AtlasMeasure: Equatable, Identifiable {
+  let key: String
+  let label: String
 
-  init(_ group: Atlas.GroupsPayload.AdditionalPropertiesPayloadPayload) {
-    id = group.sourceId
-    note = group.note
-    date = group.date
-    url = group.sourceUrl.flatMap(URL.init(string:))
-    values = group.cities.additionalProperties
+  init(_ indicator: Atlas.IndicatorsPayloadPayload) {
+    key = indicator.key
+    label = indicator.labelAr
   }
 
-  /// Every governorate has a figure: a governorate dataset. Otherwise the
-  /// figures are cities' (no Rural Damascus, Aleppo city ≠ governorate).
-  var isGovernorateLevel: Bool {
-    Set(values.keys.compactMap { GovernorateFacts.matching($0)?.id }).count >= GovernorateFacts.all.count
+  var id: String {
+    key
   }
-
-  var label: String {
-    let year = date.map { String($0.prefix(4)) }
-    return [note.map { Self.arabicNotes[$0] ?? $0 }, year].compactMap(\.self).joined(separator: " · ")
-  }
-
-  /// The datasets' notes, which the atlas publishes in English.
-  private static let arabicNotes = [
-    "City population estimates": "تقديرات سكان المدن",
-    "City proper population": "سكان المدن ضمن حدودها",
-    "Governorate populations": "سكان المحافظات",
-    "Population within 15km radius": "السكان ضمن دائرة 15 كم",
-    "WHO data for 2024 projections": "توقعات منظمة الصحة العالمية لعام 2024",
-    "OCHA UNHCR": "مكتب تنسيق الشؤون الإنسانية والمفوضية",
-    "UNHCR": "مفوضية اللاجئين",
-    "UNHCR Refugee Returnees from abroad": "مفوضية اللاجئين: العائدون من الخارج"
-  ]
 }
 
 struct AtlasValue: Equatable, Identifiable {
   let facts: GovernorateFacts
   let value: Double
   let detail: String?
-  /// The figure is for the governorate's main city, not the governorate.
-  var isCity = false
 
-  /// The row's name: the governorate, or its city for city datasets.
+  /// The row's name: the governorate.
   var name: String {
-    isCity ? "مدينة \(facts.nameAr)" : facts.nameAr
+    facts.nameAr
   }
 
   var id: String {
@@ -282,11 +233,14 @@ struct AtlasView: View {
           }
         }
 
-        if store.sources.count > 1 {
-          Section("مصدر البيانات") {
-            Picker("المصدر", selection: Binding(get: { store.source?.id }, set: { store.populationSource = $0 })) {
-              ForEach(store.sources) { source in
-                Text(source.label).tag(Optional(source.id))
+        if store.measures.count > 1 {
+          Section("التقدير") {
+            Picker("التقدير", selection: Binding(
+              get: { store.populationMeasure ?? "population_total" },
+              set: { store.populationMeasure = $0 }
+            )) {
+              ForEach(store.measures) { measure in
+                Text(measure.label).tag(measure.key)
               }
             }
             .pickerStyle(.menu)
@@ -324,30 +278,14 @@ struct AtlasView: View {
 
         Section {
           ForEach(values) { item in
-            // A city's figure is not its governorate's: no link to the governorate page.
-            if item.isCity {
+            RouteLink(state: .governorate(GovernorateDetailFeature.State(id: item.facts.id, name: item.facts.nameAr))) {
               AtlasRow(item: item, layer: layer)
-            } else {
-              RouteLink(state: .governorate(GovernorateDetailFeature.State(id: item.facts.id, name: item.facts.nameAr))) {
-                AtlasRow(item: item, layer: layer)
-              }
             }
           }
         } header: {
-          Text(values.first?.isCity == true ? "\(layer.label) · المدن الرئيسية" : layer.label)
+          Text(layer.label)
         } footer: {
-          AtlasFooter(layer: layer, source: store.source)
-        }
-
-        if layer == .rainfall, let first = values.first {
-          Section("الهطول في \(first.facts.nameAr) عبر السنين") {
-            Chart(store.state.rainfall(first.facts.pcode), id: \.year) { year in
-              BarMark(x: .value("العام", String(year.year)), y: .value("الهطول", year.rainfall))
-                .foregroundStyle(.cyan.gradient)
-            }
-            .frame(height: 160)
-            .padding(.vertical, 6)
-          }
+          AtlasFooter(layer: layer, dataset: store.dataset)
         }
       }
       .refreshable { await store.send(.refresh).finish() }
@@ -395,22 +333,24 @@ private enum AtlasFormat {
 
 private struct AtlasFooter: View {
   let layer: AtlasFeature.Layer
-  let source: AtlasSource?
+  let dataset: Atlas.DatasetsPayloadPayload?
   @Environment(\.openURL) private var openURL
 
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
       switch layer {
       case .rainfall:
-        Text("مجموع الهطول السنوي لآخر عام متاح.")
+        Text("مجموع هطول الموسم حتى آخر dekad متاح.")
       case .climate:
-        Text("الحرارة الآن في مراكز المحافظات، من Open-Meteo وNASA POWER.")
+        Text("الحرارة الآن في مراكز المحافظات، من Open-Meteo.")
       default:
-        if let source {
-          Text(source.label)
-          if let url = source.url {
-            Button("المصدر") { openURL(url) }.font(.footnote)
-          }
+        EmptyView()
+      }
+      if let dataset {
+        let year = dataset.referencePeriod.map { String($0.prefix(4)) }
+        Text([dataset.titleAr ?? dataset.publisherAr, year].compactMap(\.self).joined(separator: " · "))
+        if let url = dataset.landingUrl.flatMap(URL.init(string:)) {
+          Button("المصدر") { openURL(url) }.font(.footnote)
         }
       }
     }

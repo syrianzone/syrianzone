@@ -6,13 +6,10 @@ import { PageBody, PageHeader } from '@/Components/layout';
 import { Card, CardContent } from '@/Components/ui/card';
 import { SyriaGovernoratesMap } from './_components/SyriaGovernoratesMap';
 import type { GovernoratesHubProps } from './_types';
+import { formatNumber } from '@/Lib/number';
 
 function nationalIdPrefixOf(gov: { national_id_prefix?: string; pcode: string }): string {
     return gov.national_id_prefix || gov.pcode.replace(/^SY/i, '');
-}
-
-function formatNumber(n: number): string {
-    return n.toLocaleString('en-US');
 }
 
 export default function GovernoratesIndex({

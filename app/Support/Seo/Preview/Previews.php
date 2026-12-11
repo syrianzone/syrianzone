@@ -5,6 +5,7 @@ namespace App\Support\Seo\Preview;
 use App\Support\Seo\Og\CardSource;
 use App\Support\Seo\Preview\Resolvers\AbroadCountryPreview;
 use App\Support\Seo\Preview\Resolvers\AmanPreview;
+use App\Support\Seo\Preview\Resolvers\AtlasPreview;
 use App\Support\Seo\Preview\Resolvers\CompassSharePreview;
 use App\Support\Seo\Preview\Resolvers\CrossingPreview;
 use App\Support\Seo\Preview\Resolvers\CurrencyPreview;
@@ -58,6 +59,7 @@ final class Previews
         CrossingPreview::class,
         WildSpeciesPreview::class,
         GovernoratePreview::class,
+        AtlasPreview::class,
         PrayerCityPreview::class,
         RamadanCityPreview::class,
         RoznamaPreview::class,

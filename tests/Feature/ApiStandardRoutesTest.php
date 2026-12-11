@@ -115,7 +115,7 @@ test('/api/v1/polls/{idOrSlug}/ballots and /api/v1/polls/{idOrSlug}/leaderboard 
 test('the atlas answers under /api/v1/atlas', function () {
     $this->getJson('/api/v1/atlas')
         ->assertOk()
-        ->assertJsonStructure(['data' => ['groups', 'rainfall_data']]);
+        ->assertJsonStructure(['data' => ['as_of', 'datasets', 'indicators', 'units', 'values', 'estimated']]);
 
     $this->getJson('/api/v1/app-icon?store=invalid')
         ->assertStatus(400)

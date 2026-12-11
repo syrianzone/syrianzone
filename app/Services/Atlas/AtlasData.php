@@ -8,7 +8,6 @@ use App\Models\Atlas\AtlasUnit;
 use App\Models\Atlas\AtlasValue;
 use App\Support\JsonMap;
 use Illuminate\Support\Facades\Cache;
-use stdClass;
 
 /**
  * What the atlas's pages and API read: the current release of each source,
@@ -42,18 +41,32 @@ final class AtlasData
      * carries (rainfall in the changed districts). A unit's `admin` leaves out
      * its list of nahiyas, which `unit()` gives: the page shows their count.
      *
+     * `$level` (`governorate` or `district`) keeps only that level's units and
+     * their values; datasets and indicators (with both levels' breaks) stay.
+     *
      * @return array{
      *     as_of: string|null,
      *     datasets: list<array{id: int, source: string, version: string, publisher_ar: string|null, publisher_en: string|null, title_ar: string|null, landing_url: string|null, download_url: string|null, licence: string|null, reference_period: string|null, published_at: string|null, retrieved_at: string|null, method_ar: string|null, caveat_ar: string|null}>,
      *     indicators: list<array{key: string, group: string, source: string, label_ar: string, unit_ar: string|null, kind: string, scale: string, breaks: array{governorate: list<int|float>, district: list<int|float>}|null, decimals: int}>,
-     *     units: list<array{id: string, level: string, governorate_id: string, name_ar: string, name_en: string|null, status: string|null, ocha_pcode: string|null, carved_from: list<string>|null, area_km2: float|null, admin: array<string, mixed>}>,
-     *     values: array<string, array<string, int|float>>|stdClass,
-     *     estimated: array<string, array<string, string>>|stdClass
+     *     units: list<array{id: string, level: string, governorate_id: string, name_ar: string, name_en: string|null, status: string|null, ocha_pcode: string|null, carved_from: list<string>|null, area_km2: float|null, admin: array{counts?: array<string, int>, notes_ar?: list<string>, area_note?: string, displaced_units?: list<array{governorate: string, name_ar: string, class: string, host_district: string, host_nahia_ar?: string}>}}>,
+     *     values: array<string, array<string, int|float>>,
+     *     estimated: array<string, array<string, string>>
      * }
      */
-    public function summary(): array
+    public function summary(?string $level = null): array
     {
         $summary = $this->remember(AtlasCache::SUMMARY, fn () => $this->buildSummary(), self::EMPTY_SUMMARY, fn (array $built) => $built['units'] === []);
+
+        if ($level !== null) {
+            $summary['units'] = array_values(array_filter($summary['units'], fn (array $unit) => $unit['level'] === $level));
+            $kept = array_flip(array_column($summary['units'], 'id'));
+            $only = fn (array $byMeasure) => array_filter(
+                array_map(fn (array $byUnit) => array_intersect_key($byUnit, $kept), $byMeasure),
+                fn (array $byUnit) => $byUnit !== [],
+            );
+            $summary['values'] = $only($summary['values']);
+            $summary['estimated'] = $only($summary['estimated']);
+        }
 
         $summary['values'] = JsonMap::of(array_map(fn (array $byUnit) => JsonMap::of($byUnit), $summary['values']));
         $summary['estimated'] = JsonMap::of(array_map(fn (array $byUnit) => JsonMap::of($byUnit), $summary['estimated']));
@@ -88,7 +101,7 @@ final class AtlasData
      * for the API and the MCP tool. Null for an unknown unit.
      *
      * @return array{
-     *     unit: array{id: string, level: string, governorate_id: string, name_ar: string, name_en: string|null, status: string|null, ocha_pcode: string|null, carved_from: list<string>|null, area_km2: float|null, admin: array<string, mixed>},
+     *     unit: array{id: string, level: string, governorate_id: string, name_ar: string, name_en: string|null, status: string|null, ocha_pcode: string|null, carved_from: list<string>|null, area_km2: float|null, admin: array{counts?: array<string, int>, nahiyas?: list<string>, notes_ar?: list<string>, area_note?: string, displaced_units?: list<array{governorate: string, name_ar: string, class: string, host_district: string, host_nahia_ar?: string}>}},
      *     values: list<array{indicator: string, group: string, label_ar: string, unit_ar: string|null, kind: string, value: int|float, estimated_from: string|null, dataset_id: int}>,
      *     datasets: list<array{id: int, source: string, version: string, publisher_ar: string|null, publisher_en: string|null, title_ar: string|null, landing_url: string|null, download_url: string|null, licence: string|null, reference_period: string|null, published_at: string|null, retrieved_at: string|null, method_ar: string|null, caveat_ar: string|null}>
      * }|null
@@ -279,7 +292,7 @@ final class AtlasData
             ->all();
     }
 
-    /** @return array{id: string, level: string, governorate_id: string, name_ar: string, name_en: string|null, status: string|null, ocha_pcode: string|null, carved_from: list<string>|null, area_km2: float|null, admin: array<string, mixed>} */
+    /** @return array{id: string, level: string, governorate_id: string, name_ar: string, name_en: string|null, status: string|null, ocha_pcode: string|null, carved_from: list<string>|null, area_km2: float|null, admin: array{counts?: array<string, int>, nahiyas?: list<string>, notes_ar?: list<string>, area_note?: string, displaced_units?: list<array{governorate: string, name_ar: string, class: string, host_district: string, host_nahia_ar?: string}>}} */
     private function unitRow(AtlasUnit $unit, bool $withNahiyas = true): array
     {
         $admin = $unit->admin ?? [];

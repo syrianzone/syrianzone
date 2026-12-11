@@ -2,9 +2,9 @@
 
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\AmanController;
-use App\Http\Controllers\Api\PopulationAtlasController;
 use App\Http\Controllers\ApiTokenAdminController;
 use App\Http\Controllers\AssetUploadController;
+use App\Http\Controllers\AtlasController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CandidateController;
@@ -324,7 +324,7 @@ Route::get('/house/members/{member_number}', [ExternalDataController::class, 'ho
 Route::get('/alignment', [ExternalDataController::class, 'alignment']);
 Route::get('/govapps', [GovAppController::class, 'index']);
 Route::get('/govapps/{id}', [GovAppController::class, 'show'])->where('id', '[a-z0-9-]+');
-Route::get('/atlas', [PopulationAtlasController::class, 'renderIndex']);
+Route::get('/atlas', [AtlasController::class, 'index']);
 Route::redirect('/population', '/atlas', 301);
 
 // The music section (/syriafy, legacy /spotify) was removed. Soft-land any

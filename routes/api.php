@@ -2,10 +2,10 @@
 
 use App\Http\Controllers\AmanController;
 use App\Http\Controllers\AnswersController;
+use App\Http\Controllers\Api\AtlasController;
 use App\Http\Controllers\Api\CompassResultController;
 use App\Http\Controllers\Api\CompassShareController;
 use App\Http\Controllers\Api\CompassStatsController;
-use App\Http\Controllers\Api\PopulationAtlasController;
 use App\Http\Controllers\Api\V1\GlobalSearchController;
 use App\Http\Controllers\Api\V1\PoiSearchController;
 use App\Http\Controllers\Api\V1\TransitController;
@@ -41,6 +41,7 @@ use App\Http\Controllers\SiteNavigationAdminController;
 use App\Http\Controllers\TransitStudioController;
 use App\Http\Controllers\UserSettingsController;
 use App\Http\Controllers\WeatherController;
+use App\Services\Atlas\AtlasRules;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -401,11 +402,14 @@ Route::prefix('v1')->group(function () {
         ->middleware('throttle:10,1')
         ->name('api.v1.metrics.index');
 
-    Route::middleware('throttle:60,1')->group(function () {
-        Route::get('/atlas', [PopulationAtlasController::class, 'getData'])
+    Route::middleware('throttle:public-api')->group(function () {
+        Route::get('/atlas', [AtlasController::class, 'index'])
             ->name('api.v1.atlas.index');
-        Route::get('/atlas/environment', [PopulationAtlasController::class, 'getEnvironmentalDetails'])
+        Route::get('/atlas/environment', [AtlasController::class, 'environment'])
             ->name('api.v1.atlas.environment');
+        Route::get('/atlas/units/{unit}', [AtlasController::class, 'unit'])
+            ->where('unit', AtlasRules::UNIT_PATTERN)
+            ->name('api.v1.atlas.units.show');
     });
 
     Route::prefix('fakenews')->group(function () {

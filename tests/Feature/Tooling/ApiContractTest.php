@@ -6,8 +6,12 @@ use App\Models\Place;
 use App\Models\Promise;
 use App\Models\PromiseSpeaker;
 use App\Models\User;
+use App\Services\Atlas\Import\AdminDivisionsImporter;
+use App\Services\Atlas\Import\DtmImporter;
+use App\Services\Atlas\Import\RainfallImporter;
 use App\Services\Promises\PromiseEditor;
 use App\Support\Auth\Actor;
+use App\Support\Facts;
 use Database\Seeders\AbroadSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
@@ -305,6 +309,50 @@ describe('Transit', function () {
             ['type' => 'Feature', 'properties' => ['type' => 'stop', 'nameAr' => 'موقف الساعة'], 'geometry' => ['type' => 'Point', 'coordinates' => [36.72, 34.73]]],
         ]);
         assertMatchesContract($res, 'GET', '/v1/transit/studio/routes/{routeId}/from-route');
+    });
+});
+
+describe('Atlas', function () {
+    beforeEach(function () {
+        // The fixture atlas: Aleppo with two districts and Damascus, one DTM
+        // round and three dekads of rain, so values, estimates and both
+        // levels are all in the answer.
+        Cache::flush();
+        (new AdminDivisionsImporter(DATASET_FIXTURE))->import();
+        (new DtmImporter(DATASET_FIXTURE))->import();
+        (new RainfallImporter(DATASET_FIXTURE))->import();
+    });
+
+    it('documents each published response', function (string $url, string $path) {
+        assertMatchesContract($this->getJson($url)->assertOk(), 'GET', $path);
+    })->with([
+        'atlas' => ['/api/v1/atlas', '/v1/atlas'],
+        'one level' => ['/api/v1/atlas?level=district', '/v1/atlas'],
+        'governorate' => ['/api/v1/atlas/units/gov:aleppo', '/v1/atlas/units/{unit}'],
+    ]);
+
+    it('documents the live readings', function () {
+        Http::preventStrayRequests();
+        $count = count(Facts::governorates());
+        Http::fake([
+            'air-quality-api.open-meteo.com/*' => Http::response(array_fill(0, $count, [
+                'utc_offset_seconds' => 10800,
+                'current' => ['time' => '2026-12-10T22:00', 'us_aqi' => 33, 'pm2_5' => 6.5, 'pm10' => 7.5, 'dust' => 0.0],
+            ])),
+            'api.open-meteo.com/*' => Http::response(array_fill(0, $count, [
+                'utc_offset_seconds' => 10800,
+                'current' => [
+                    'time' => '2026-12-10T22:45', 'temperature_2m' => 5.1, 'apparent_temperature' => 2.6, 'relative_humidity_2m' => 92,
+                    'weather_code' => 1, 'wind_speed_10m' => 7.4, 'wind_direction_10m' => 256, 'is_day' => 0,
+                ],
+                'daily' => [
+                    'time' => ['2026-12-10', '2026-12-11'], 'temperature_2m_max' => [13.2, 13.4], 'temperature_2m_min' => [0.8, 2.5],
+                    'precipitation_sum' => [0.0, 1.2], 'weather_code' => [45, 3],
+                ],
+            ])),
+        ]);
+
+        assertMatchesContract($this->getJson('/api/v1/atlas/environment')->assertOk(), 'GET', '/v1/atlas/environment');
     });
 });
 

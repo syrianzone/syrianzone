@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Atlas\AtlasCache;
+use App\Services\Atlas\AtlasIndicators;
 use App\Services\Atlas\Import\AdminDivisionsImporter;
 use App\Services\Atlas\Import\AtlasImportException;
 use App\Services\Atlas\Import\ClimateImporter;
@@ -19,6 +21,10 @@ use Illuminate\Console\Command;
  * Every dataset import prints a change report (each governorate's value
  * against the current release). A DTM governorate moving more than 15 % stops
  * the import until it is re-run with --accept-large-changes.
+ *
+ * Every run first writes the measures' definitions (AtlasIndicators), so a
+ * measure added in code reaches a database whose releases are all imported
+ * already: running `atlas:import all` after a deploy is always enough.
  */
 class AtlasImport extends Command
 {
@@ -38,13 +44,15 @@ class AtlasImport extends Command
         $sources = $source === 'all' ? self::SOURCES : [$source];
         $force = (bool) $this->option('force');
 
+        if (! in_array($source, [...self::SOURCES, 'all'], true)) {
+            $this->error("Unknown source {$source}. Expected one of: ".implode(', ', self::SOURCES).', all');
+
+            return self::FAILURE;
+        }
+        AtlasIndicators::sync();
+        AtlasCache::forget();
+
         foreach ($sources as $name) {
-            if (! in_array($name, self::SOURCES, true)) {
-                $this->error("Unknown source {$name}. Expected one of: ".implode(', ', self::SOURCES).', all');
-
-                return self::FAILURE;
-            }
-
             try {
                 if ($name === 'admin-divisions') {
                     $this->reportAdminDivisions(app(AdminDivisionsImporter::class)->import($force));

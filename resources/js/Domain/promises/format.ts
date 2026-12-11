@@ -118,11 +118,8 @@ export function calendarCounterCaption(
     }
 }
 
-/** "1,250" — grouped Western digits for targets and progress values. */
-export function formatNumber(value: number | null | undefined): string {
-    if (value === null || value === undefined) return '';
-    return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value);
-}
+/** "1,250" — grouped Western digits for targets and progress values (`Lib/number.ts`). */
+export { formatNumber } from '@/Lib/number';
 
 /**
  * The image URL for a speaker. Officials-directory images may be stored as a

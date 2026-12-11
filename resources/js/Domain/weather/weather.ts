@@ -62,6 +62,38 @@ export function weatherCodeAr(code: number): string | null {
   return FORECAST_CODES_AR[code] ?? null;
 }
 
+/**
+ * A WMO weather code (Open-Meteo) as the OpenWeather icon code `WeatherIcon`
+ * draws, so both upstreams share one set of icons. Null for an unknown code.
+ */
+export function wmoIconCode(code: number | null | undefined, isDay: boolean | null = true): string | null {
+  if (code === null || code === undefined) return null;
+  const suffix = isDay === false ? 'n' : 'd';
+  const icon =
+    code === 0 ? '01'
+      : code === 1 ? '02'
+        : code === 2 ? '03'
+          : code === 3 ? '04'
+            : code === 45 || code === 48 ? '50'
+              : (code >= 51 && code <= 57) || (code >= 80 && code <= 82) ? '09'
+                : code >= 61 && code <= 67 ? '10'
+                  : (code >= 71 && code <= 77) || code === 85 || code === 86 ? '13'
+                    : code >= 95 && code <= 99 ? '11'
+                      : null;
+  return icon === null ? null : `${icon}${suffix}`;
+}
+
+const WIND_FROM_AR = ['شمالية', 'شمالية شرقية', 'شرقية', 'جنوبية شرقية', 'جنوبية', 'جنوبية غربية', 'غربية', 'شمالية غربية'];
+
+/**
+ * The direction a wind blows from, in degrees, as Arabic names it («رياح
+ * شمالية غربية»): the adjective for one of eight compass points.
+ */
+export function windFromAr(degrees: number | null | undefined): string | null {
+  if (degrees === null || degrees === undefined || !Number.isFinite(degrees)) return null;
+  return WIND_FROM_AR[Math.round((((degrees % 360) + 360) % 360) / 45) % 8];
+}
+
 export const WEATHER_URL = `${API_V1}/weather`;
 
 /** Client-side cache window for the current conditions (sessionStorage, per point). */

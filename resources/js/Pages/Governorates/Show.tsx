@@ -29,10 +29,7 @@ import { TableCell, TableHead, TableRow } from '@/Components/ui/table';
 import { PRAYER_KEYS, PRAYER_LABELS } from '@/Domain/prayer/methods';
 import { GROUP_LABEL_ONE, STATUS_LABELS } from '@/Domain/wildlife/wildlife';
 import type { GovernorateShowProps } from './_types';
-
-function formatNumber(n: number): string {
-    return n.toLocaleString('en-US');
-}
+import { formatNumber } from '@/Lib/number';
 
 function cleanPhoneHref(phone: string, isWhatsapp: boolean): string {
     const digits = phone.replace(/[^\d+]/g, '');
@@ -247,7 +244,7 @@ export default function GovernorateShow({
                                         {governorate.lat.toFixed(4)}, {governorate.lng.toFixed(4)}
                                     </dd>
                                     <dd className="mt-1 text-[11px] text-muted-foreground">
-                                        <Link href="/atlas" className="text-primary underline underline-offset-2 hover:no-underline">
+                                        <Link href={`/atlas?u=gov:${governorate.id}&f=${governorate.id}`} className="text-primary underline underline-offset-2 hover:no-underline">
                                             عرض في أطلس سوريا
                                         </Link>
                                     </dd>

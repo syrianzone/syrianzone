@@ -9,12 +9,8 @@ use App\Models\OfficialEntity;
 use App\Models\PhonebookCategory;
 use App\Models\PhonebookEntry;
 use App\Models\Place;
-use App\Models\Population\PopulationDemographic;
-use App\Models\Population\PopulationEnvironmentalLog;
-use App\Models\Population\PopulationRainfall;
 use App\Models\Recipe;
 use App\Models\Stop;
-use App\Services\Population\SyriaClimateService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -26,7 +22,7 @@ use Illuminate\Support\Str;
 |--------------------------------------------------------------------------
 |
 | Navigation, the site-wide search, transit search, geocoding, the fake news
-| counters, the population atlas, the compass aggregate, the store icon lookup
+| counters, the empty atlas, the compass aggregate, the store icon lookup
 | and the Guess Who room endpoints: each is called with data that fills every
 | part of its shape, and its real body is validated against the schema
 | docs/reference/openapi.json documents (tests/Support/Contract.php).
@@ -188,91 +184,12 @@ describe('aman', function () {
     });
 });
 
-describe('population atlas', function () {
-    beforeEach(function () {
-        PopulationDemographic::create([
-            'data_type' => 'population', 'source_id' => 4, 'city_name' => 'Damascus',
-            'value' => 2_500_000, 'source_url' => 'https://example.test/census', 'date' => '2024-01-31', 'note' => 'Governorate level',
-        ]);
-        PopulationRainfall::create(['pcode' => 'SY01', 'year' => 2023, 'rainfall' => 212.5, 'rainfall_avg' => 230.1]);
-
-        // The readings as the climate service writes them, from a fixed
-        // upstream answer, so the documented keys are the real ones.
-        $city = PopulationEnvironmentalLog::create([
-            'city_name' => 'Damascus', 'lat' => 33.51, 'lon' => 36.29, 'population_ref' => 2_500_000,
-            'current_conditions' => [], 'forecast_summary' => [], 'climate_trends' => [],
-            'air_quality' => [], 'drought_risk' => [], 'historical_summary' => [], 'last_updated_at' => now(),
-        ]);
-        // A city the weather source never answered for: every reading empty.
-        PopulationEnvironmentalLog::create([
-            'city_name' => 'Homs', 'lat' => 34.73, 'lon' => 36.71, 'population_ref' => null,
-            'current_conditions' => [], 'forecast_summary' => [], 'climate_trends' => [],
-            'air_quality' => [], 'drought_risk' => [], 'historical_summary' => [], 'last_updated_at' => now(),
-        ]);
-
-        $days = ['2023-01-01', '2023-07-01', '2024-01-01', '2024-07-01'];
-        Http::fake([
-            'archive-api.open-meteo.com/*' => Http::response(['daily' => [
-                'time' => $days,
-                'temperature_2m_max' => [12.1, 37.4, 11.0, 38.2],
-                'temperature_2m_min' => [2.3, 19.8, 1.9, 21.0],
-                'temperature_2m_mean' => [7.0, 28.9, 6.5, 30.1],
-                'precipitation_sum' => [14.2, 0, 22.8, 0],
-                'wind_speed_10m_max' => [18.4, 22.1, 30.6, 19.9],
-                'surface_pressure_mean' => [938.2, 931.0, 940.1, 930.4],
-            ]]),
-            'api.open-meteo.com/*' => Http::response([
-                'current' => [
-                    'temperature_2m' => 21.4, 'apparent_temperature' => 20.1, 'relative_humidity_2m' => 43,
-                    'precipitation' => 0, 'wind_speed_10m' => 7.2, 'wind_direction_10m' => 250,
-                    'pressure_msl' => 1014.2, 'surface_pressure' => 935.6, 'cloud_cover' => 20, 'weather_code' => 2,
-                ],
-                'daily' => [
-                    'temperature_2m_max' => [24.0, 25.5], 'temperature_2m_min' => [11.2, 12.0], 'precipitation_sum' => [0, 1.4],
-                ],
-            ]),
-        ]);
-        app(SyriaClimateService::class)->processCity($city);
-        Cache::flush();
-    });
-
-    it('documents the master data, beside the keys the previous client reads', function () {
-        $res = $this->getJson('/api/v1/atlas')->assertOk();
-
-        expect($res->json('data.groups.population.0.cities'))->toBe(['Damascus' => 2_500_000])
-            ->and($res->json('data.groups.environmental.0'))->toBe(['source_id' => 1, 'cities' => ['Damascus' => 1, 'Homs' => 1]])
-            ->and($res->json('data.rainfall_data.SY01.0.year'))->toBe(2023)
-            ->and($res->json())->not->toHaveKey('groups')
-            ->and($res->json())->not->toHaveKey('rainfall_data');
-        assertMatchesContract($res, 'GET', '/v1/atlas');
-    });
-
-    it('documents the environmental report, an unanswered city included', function () {
-        $res = $this->getJson('/api/v1/atlas/environment')->assertOk();
-
-        expect($res->json('data.cities.Damascus.current_conditions.temperature_celsius'))->toBe(21.4)
-            ->and($res->json('data.cities.Damascus.air_quality.factors'))->toHaveKeys(['wind_speed_m_s', 'humidity_percent', 'cloud_cover_percent', 'pressure_msl_hpa'])
-            ->and($res->json('data.cities.Damascus.drought_risk.drought_risk'))->toBeString()
-            ->and($res->json('data.metadata.cities_analyzed'))->toBe(2)
-            // an empty reading is an object, like a filled one
-            ->and($res->getContent())->toContain('"current_conditions":{}')
-            ->and($res->json())->not->toHaveKey('cities')
-            ->and($res->json())->not->toHaveKey('metadata')
-            ->and($res->json())->not->toHaveKey('summary')
-            ->and($res->json())->not->toHaveKey('country_level');
-        assertMatchesContract($res, 'GET', '/v1/atlas/environment');
-    });
-
-    it('answers an empty atlas with objects', function () {
-        PopulationDemographic::query()->delete();
-        PopulationRainfall::query()->delete();
-        PopulationEnvironmentalLog::query()->delete();
-        Cache::flush();
-
+describe('atlas', function () {
+    it('answers an empty atlas with objects, before anything is imported', function () {
         $empty = $this->getJson('/api/v1/atlas')->assertOk();
-        expect($empty->getContent())->toContain('"data":{"groups":{},"rainfall_data":{}}');
+
+        expect($empty->getContent())->toContain('"values":{}')->toContain('"estimated":{}');
         assertMatchesContract($empty, 'GET', '/v1/atlas');
-        assertMatchesContract($this->getJson('/api/v1/atlas/environment')->assertOk(), 'GET', '/v1/atlas/environment');
     });
 });
 

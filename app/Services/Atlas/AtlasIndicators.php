@@ -25,8 +25,13 @@ final class AtlasIndicators
 
     public const AIR = 'open-meteo-air';
 
+    public const WEATHER = 'open-meteo-weather';
+
     /** Rainfall against normal, in % of normal: very dry, dry, near normal, wet, very wet. */
     public const PERCENT_OF_NORMAL_BREAKS = [60, 85, 115, 140];
+
+    /** The temperature now, in °C: cold, cool, mild, warm, hot. */
+    public const TEMPERATURE_NOW_BREAKS = [5, 15, 25, 35];
 
     /** The US AQI's six published categories (good … hazardous). */
     public const US_AQI_BREAKS = [51, 101, 151, 201, 301];
@@ -62,7 +67,9 @@ final class AtlasIndicators
         ['key' => 'precipitation_12m_mm', 'group' => 'climate', 'source' => self::CLIMATE, 'label_ar' => 'هطول آخر 12 شهراً', 'unit_ar' => 'مم', 'kind' => 'mm', 'scale' => 'none', 'decimals' => 0],
         ['key' => 'precipitation_12m_pct_normal', 'group' => 'climate', 'source' => self::CLIMATE, 'label_ar' => 'هطول آخر 12 شهراً مقارنةً بمعدل 1991–2020', 'unit_ar' => '%', 'kind' => 'percent_of_normal', 'scale' => 'none', 'decimals' => 0],
 
-        // Climate: air quality, live and never stored (PR 4); defined here for its fixed categories.
+        // Climate: the weather and air quality now, live and never stored (AtlasLive); defined here
+        // for their fixed classes, so the legend and the fills read them like every other measure.
+        ['key' => 'temperature_now_c', 'group' => 'climate', 'source' => self::WEATHER, 'label_ar' => 'الحرارة الآن', 'unit_ar' => '°م', 'kind' => 'celsius_now', 'scale' => 'diverging', 'decimals' => 0],
         ['key' => 'us_aqi', 'group' => 'climate', 'source' => self::AIR, 'label_ar' => 'جودة الهواء', 'unit_ar' => 'مؤشر AQI الأمريكي', 'kind' => 'aqi', 'scale' => 'categorical', 'decimals' => 0],
 
         // Administration (the official report).
@@ -72,7 +79,7 @@ final class AtlasIndicators
     ];
 
     /** Kinds whose values may be below zero. */
-    public const SIGNED_KINDS = ['celsius', 'celsius_delta'];
+    public const SIGNED_KINDS = ['celsius', 'celsius_delta', 'celsius_now'];
 
     /** Writes the definitions. Breaks written by an import are kept; fixed breaks are (re)written here, and a measure that is no map fill has none. */
     public static function sync(): void
@@ -95,6 +102,7 @@ final class AtlasIndicators
     {
         return match ($kind) {
             'percent_of_normal' => self::PERCENT_OF_NORMAL_BREAKS,
+            'celsius_now' => self::TEMPERATURE_NOW_BREAKS,
             'aqi' => self::US_AQI_BREAKS,
             default => null,
         };

@@ -43,6 +43,7 @@ const SWEEP_SKIPS = [
     '/v1/answers' => 'Needs its upstream fixture.',
     '/v1/events/today' => 'Needs its upstream fixture.',
     '/v1/app-icon' => 'Needs a store id and its upstream fixture: covered in AppIconTest.',
+    '/v1/atlas/environment' => 'Needs its upstream fixture: covered in AtlasApiTest and ApiContractTest.',
 ];
 
 /** @return list<array{0: string, 1: bool}> [path, needs a signed-in user] */

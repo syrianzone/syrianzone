@@ -1,0 +1,300 @@
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { cn } from '@/Lib/utils';
+import { swatchFor, type AtlasIndicator } from '@/Domain/atlas/indicators';
+import { drawingId, type AtlasLevel } from '@/Domain/atlas/units';
+import {
+  ATLAS_MAP,
+  GOVERNORATE_SHAPES,
+  focusTransform,
+  scaleBarAt,
+  uncoveredArea,
+  type AtlasDistrictsGeometry,
+} from '../_lib/geometry';
+
+const { width, height, outline, sea, neighbours, governorates, governorateLabel, governorateLines, safe } = ATLAS_MAP;
+
+/** One pattern per page: the atlas is the only drawing that hatches. */
+const HATCH_ID = 'atlas-no-data';
+
+/** Values keyed by unit id; `null` while the live layer is still loading. */
+type Values = Readonly<Record<string, number>> | null;
+
+interface Shape {
+  unitId: string;
+  governorate: string;
+  d: string;
+}
+
+/**
+ * The atlas, drawn rather than rendered (doc 02 § Rendering): one SVG of fixed
+ * paths, coloured by the class tokens of the measure shown. The fills are
+ * the governorates or the districts; the lines are drawn once each, never by
+ * stroking the fills, so a shared border is one hairline.
+ *
+ * Selecting a governorate moves the drawing to its focus box with a CSS
+ * transform on one group: no pan, no wheel zoom, nothing to trap a scroll.
+ * The drawing is hidden from assistive technology and has no focusable parts:
+ * the list beside it is the keyboard and screen-reader route to every unit.
+ */
+export function AtlasMap({
+  level,
+  indicator,
+  values,
+  districts,
+  focused,
+  selectedId,
+  hoveredId,
+  names,
+  coveredRight = 0,
+  onSelect,
+  onHover,
+  onUnfocus,
+}: {
+  level: AtlasLevel;
+  indicator: AtlasIndicator;
+  values: Values;
+  districts: AtlasDistrictsGeometry | null;
+  /** Unit id → Arabic name: the drawing files carry ids only. */
+  names: ReadonlyMap<string, string>;
+  /** Pixels of the pane's right edge a card covers: the focused governorate is centred in the rest. */
+  coveredRight?: number;
+  /** The focused governorate's id (`aleppo`), or null for the whole country. */
+  focused: string | null;
+  selectedId: string | null;
+  hoveredId: string | null;
+  onSelect: (unitId: string) => void;
+  /** Previews a unit; the page ignores it on devices that cannot hover. */
+  onHover: (unitId: string | null) => void;
+  onUnfocus: () => void;
+}) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [pane, setPane] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const observer = new ResizeObserver(([entry]) => setPane({ width: entry.contentRect.width, height: entry.contentRect.height }));
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, []);
+
+  const focus = focused === null ? null : (GOVERNORATE_SHAPES.get(focused)?.focus ?? null);
+  const t = focusTransform(focus, uncoveredArea(pane.width, pane.height, coveredRight));
+  const bar = scaleBarAt(t.k);
+
+  const governorateShapes = useMemo<Shape[]>(
+    () => governorates.map((shape) => ({ unitId: `gov:${shape.id}`, governorate: shape.id, d: shape.d })),
+    [],
+  );
+  const districtShapes = useMemo<Shape[] | null>(
+    () => districts?.districts.map((shape) => ({ unitId: `dist:${shape.id}`, governorate: shape.governorate, d: shape.d })) ?? null,
+    [districts],
+  );
+
+  // At the district level the districts are the fills once their chunk is in;
+  // until then the governorates stand in, uncoloured, so the map never empties.
+  const fills = level === 'district' ? districtShapes : governorateShapes;
+  const pending = level === 'district' && districtShapes === null;
+
+  const shapeOf = (unitId: string | null): string | null => {
+    if (unitId === null) return null;
+    if (unitId.startsWith('gov:')) return GOVERNORATE_SHAPES.get(drawingId(unitId))?.d ?? null;
+    return districtShapes?.find((shape) => shape.unitId === unitId)?.d ?? null;
+  };
+  const selectedPath = shapeOf(selectedId);
+  const hoveredPath = hoveredId === selectedId ? null : shapeOf(hoveredId);
+
+  // District borders: every governorate's at the district level, and the
+  // focused one's at either level, so a focused governorate shows its parts.
+  const lines = districts === null
+    ? []
+    : Object.entries(districts.districtLines).filter(([id]) => level === 'district' || id === focused);
+
+  // District names belong to focus mode only: seventy names cannot be set nationally.
+  const districtLabels = districts !== null && focused !== null
+    ? districts.districts.filter((shape) => shape.governorate === focused)
+    : [];
+
+  return (
+    <svg
+      ref={svgRef}
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      focusable="false"
+      className="h-full w-full select-none"
+    >
+      <defs>
+        <pattern id={HATCH_ID} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1={0} y1={0} x2={0} y2={6} strokeWidth={2} className="stroke-muted-foreground/35" />
+        </pattern>
+      </defs>
+
+      {/* The neighbours' land, flat: a click outside Syria returns to the country. */}
+      <rect width={width} height={height} className="fill-muted" onClick={onUnfocus} />
+
+      <g
+        className="transition-transform duration-300 ease-out motion-reduce:transition-none"
+        style={{ transform: `translate(${t.x}px, ${t.y}px) scale(${t.k})`, transformOrigin: '0 0' }}
+      >
+        <path d={sea} className="fill-background" onClick={onUnfocus} />
+        <path d={outline} className="fill-card" />
+
+        {fills !== null && (
+          <Fills
+            shapes={fills}
+            indicator={indicator}
+            level={level}
+            values={pending ? null : values}
+            focused={focused}
+            onSelect={onSelect}
+            onHover={onHover}
+          />
+        )}
+        {pending && (
+          <g>
+            {governorateShapes.map((shape) => (
+              <path key={shape.unitId} d={shape.d} className="fill-card" />
+            ))}
+          </g>
+        )}
+
+        <g fill="none" strokeLinejoin="round" className="pointer-events-none">
+          {lines.map(([id, d]) => (
+            <path key={id} d={d} strokeWidth={0.6} vectorEffect="non-scaling-stroke" className="stroke-card" />
+          ))}
+          <path d={governorateLines} strokeWidth={1} vectorEffect="non-scaling-stroke" className="stroke-foreground/35" />
+          <path d={outline} strokeWidth={1.8} vectorEffect="non-scaling-stroke" className="stroke-foreground/65" />
+
+          {hoveredPath && (
+            <path d={hoveredPath} strokeWidth={1.5} vectorEffect="non-scaling-stroke" className="stroke-foreground/70" />
+          )}
+          {selectedPath && (
+            <>
+              <path d={selectedPath} strokeWidth={5} vectorEffect="non-scaling-stroke" className="stroke-card" />
+              <path d={selectedPath} strokeWidth={2.5} vectorEffect="non-scaling-stroke" className="stroke-foreground" />
+            </>
+          )}
+        </g>
+
+        <g
+          className={cn('pointer-events-none fill-muted-foreground transition-opacity duration-300 motion-reduce:transition-none', focus && 'opacity-0')}
+        >
+          {neighbours.map((label) => {
+            const water = label.key === 'sea';
+            return (
+              <text
+                key={label.key}
+                x={label.x}
+                y={label.y}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fontSize={water ? 10 : 12}
+                fontWeight={water ? 500 : 600}
+                letterSpacing={water ? 0.3 : 0.6}
+                opacity={water ? 0.8 : 1}
+              >
+                {label.text}
+              </text>
+            );
+          })}
+        </g>
+
+        {/* Governorate names, hidden on phone-width panes and in focus mode,
+            where the focused governorate's districts are named instead. */}
+        {focus === null && (
+          <g className="pointer-events-none fill-foreground/80 stroke-card max-sm:hidden" style={{ paintOrder: 'stroke' }}>
+            {governorates.map((shape) => (
+              <text
+                key={shape.id}
+                x={shape.label.x}
+                y={shape.label.y}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fontSize={governorateLabel.size}
+                fontWeight={500}
+                strokeWidth={2.5}
+                strokeLinejoin="round"
+              >
+                {names.get(`gov:${shape.id}`) ?? ''}
+              </text>
+            ))}
+          </g>
+        )}
+
+        {districtLabels.length > 0 && (
+          <g className="pointer-events-none fill-foreground/80 stroke-card" style={{ paintOrder: 'stroke' }}>
+            {districtLabels.map((shape) => (
+              <text
+                key={shape.id}
+                x={shape.label.x}
+                y={shape.label.y}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fontSize={shape.label.size}
+                fontWeight={500}
+                strokeWidth={2.5 / t.k}
+                strokeLinejoin="round"
+              >
+                {names.get(`dist:${shape.id}`) ?? ''}
+              </text>
+            ))}
+          </g>
+        )}
+      </g>
+
+      {/* An honest scale at the zoom shown, set inside the area every pane aspect shows:
+          bottom-right, since the legend holds the bottom-left corner. */}
+      <g transform={`translate(${safe.right - 18 - bar.px} ${safe.bottom - 18})`} className="fill-muted-foreground/85 stroke-muted-foreground/60">
+        <line x1={0} y1={0} x2={bar.px} y2={0} strokeWidth={1.4} />
+        <line x1={0} y1={-4} x2={0} y2={4} strokeWidth={1.4} />
+        <line x1={bar.px} y1={-4} x2={bar.px} y2={4} strokeWidth={1.4} />
+        <text x={bar.px / 2} y={-8} textAnchor="middle" fontSize={9} fontWeight={500} letterSpacing={0.3} stroke="none">
+          {bar.km} كم
+        </text>
+      </g>
+    </svg>
+  );
+}
+
+/** The fills, apart from the outlines so a hover redraws one path, not seventy. */
+const Fills = memo(function Fills({
+  shapes,
+  indicator,
+  level,
+  values,
+  focused,
+  onSelect,
+  onHover,
+}: {
+  shapes: Shape[];
+  indicator: AtlasIndicator;
+  level: AtlasLevel;
+  values: Values;
+  focused: string | null;
+  onSelect: (unitId: string) => void;
+  onHover: (unitId: string | null) => void;
+}) {
+  return (
+    <g strokeLinejoin="round">
+      {shapes.map((shape) => {
+        const value = values?.[shape.unitId];
+        const missing = values !== null && value === undefined;
+        const fill = values === null ? 'fill-card' : swatchFor(indicator, level, value).fill;
+        const dimmed = focused !== null && shape.governorate !== focused;
+
+        return (
+          <g
+            key={shape.unitId}
+            className={cn('cursor-pointer transition-opacity duration-300 motion-reduce:transition-none', dimmed && 'opacity-45')}
+            onClick={() => onSelect(shape.unitId)}
+            onMouseEnter={() => onHover(shape.unitId)}
+            onMouseLeave={() => onHover(null)}
+          >
+            <path d={shape.d} className={fill} />
+            {missing && <path d={shape.d} fill={`url(#${HATCH_ID})`} />}
+          </g>
+        );
+      })}
+    </g>
+  );
+});

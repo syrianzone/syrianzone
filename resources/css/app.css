@@ -454,6 +454,23 @@ html body[data-scroll-locked] {
     --color-chart-3: hsl(var(--chart-3));
     --color-chart-4: hsl(var(--chart-4));
     --color-chart-5: hsl(var(--chart-5));
+    --color-atlas-seq-1: var(--atlas-seq-1);
+    --color-atlas-seq-2: var(--atlas-seq-2);
+    --color-atlas-seq-3: var(--atlas-seq-3);
+    --color-atlas-seq-4: var(--atlas-seq-4);
+    --color-atlas-seq-5: var(--atlas-seq-5);
+    --color-atlas-div-dry-2: var(--atlas-div-dry-2);
+    --color-atlas-div-dry-1: var(--atlas-div-dry-1);
+    --color-atlas-div-mid: var(--atlas-div-mid);
+    --color-atlas-div-wet-1: var(--atlas-div-wet-1);
+    --color-atlas-div-wet-2: var(--atlas-div-wet-2);
+    --color-atlas-aqi-1: var(--atlas-aqi-1);
+    --color-atlas-aqi-2: var(--atlas-aqi-2);
+    --color-atlas-aqi-3: var(--atlas-aqi-3);
+    --color-atlas-aqi-4: var(--atlas-aqi-4);
+    --color-atlas-aqi-5: var(--atlas-aqi-5);
+    --color-atlas-aqi-6: var(--atlas-aqi-6);
+    --color-atlas-none: var(--atlas-none);
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
@@ -1099,6 +1116,44 @@ html body[data-scroll-locked] {
     --chart-4: 285 51.5% 74.1%;
     --chart-5: 224 15.9% 71.6%;
     --radius: 0.75rem;
+}
+
+/* The atlas's choropleth classes (/atlas, docs/modules/atlas.md § Colour).
+   Derived from each theme's own tokens, so every theme and scheme gets its
+   ramps with no per-theme values: they resolve on <html>, where the theme's
+   attributes are. The sequential hue is the maps family where a theme defines
+   one, and the info colour otherwise. Lib/atlasPalette.test.ts checks them in
+   all 14 themes. */
+:root {
+    --atlas-hue: var(--sz-maps, var(--info));
+    --atlas-seq-1: color-mix(in oklab, hsl(var(--atlas-hue)) 14%, hsl(var(--card)));
+    --atlas-seq-2: color-mix(in oklab, hsl(var(--atlas-hue)) 32%, hsl(var(--card)));
+    --atlas-seq-3: color-mix(in oklab, hsl(var(--atlas-hue)) 52%, hsl(var(--card)));
+    --atlas-seq-4: color-mix(in oklab, hsl(var(--atlas-hue)) 76%, hsl(var(--card)));
+    --atlas-seq-5: color-mix(in oklab, hsl(var(--atlas-hue)) 80%, hsl(var(--foreground)));
+    /* Diverging, read from low to high: dry (warning) to wet (info) for rainfall,
+       and the same ramp reversed for the temperature now. */
+    --atlas-div-dry-2: color-mix(in oklab, hsl(var(--warning)) 85%, hsl(var(--card)));
+    --atlas-div-dry-1: color-mix(in oklab, hsl(var(--warning)) 40%, hsl(var(--card)));
+    --atlas-div-mid: color-mix(in oklab, hsl(var(--muted-foreground)) 10%, hsl(var(--card)));
+    --atlas-div-wet-1: color-mix(in oklab, hsl(var(--info)) 40%, hsl(var(--card)));
+    --atlas-div-wet-2: color-mix(in oklab, hsl(var(--info)) 85%, hsl(var(--card)));
+    /* The US AQI's six categories: good, moderate, unhealthy for sensitive
+       groups, unhealthy, very unhealthy, hazardous. */
+    --atlas-aqi-1: color-mix(in oklab, hsl(var(--success)) 45%, hsl(var(--card)));
+    --atlas-aqi-2: color-mix(in oklab, hsl(var(--warning)) 35%, hsl(var(--card)));
+    --atlas-aqi-3: color-mix(in oklab, hsl(var(--warning)) 80%, hsl(var(--card)));
+    --atlas-aqi-4: color-mix(in oklab, hsl(var(--destructive)) 55%, hsl(var(--card)));
+    --atlas-aqi-5: color-mix(in oklab, hsl(var(--destructive)) 90%, hsl(var(--card)));
+    --atlas-aqi-6: color-mix(in oklab, hsl(var(--destructive)) 70%, hsl(var(--foreground)));
+    /* No data: the muted ground, hatched in the drawing. */
+    --atlas-none: hsl(var(--muted));
+}
+
+/* The no-data hatch outside the drawing (the legend's swatch, the list's bar),
+   matching the SVG pattern in Pages/Atlas/_components/AtlasMap.tsx. */
+.sz-atlas-hatch {
+    background-image: repeating-linear-gradient(45deg, hsl(var(--muted-foreground) / 0.35) 0 1.5px, transparent 1.5px 4px);
 }
 
 /* Mobile menu reveal: the full-screen sheet opens as a circle growing from the

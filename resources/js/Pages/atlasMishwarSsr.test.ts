@@ -36,38 +36,62 @@ async function renderOnServer(component: string, props: Record<string, unknown>,
     return (rendered as unknown as { body: string }).body.replace(/ data-page="[^"]*"/, '');
 }
 
+
+/** A small `AtlasData::summary()`: the 14 governorates, one district, one DTM release. */
+function atlasFixture() {
+    const governorates = GOVERNORATES.map((gov) => ({
+        id: `gov:${gov.id}`, level: 'governorate', governorate_id: gov.id, name_ar: gov.nameAr, name_en: gov.nameEn,
+        status: null, ocha_pcode: gov.pcode, carved_from: null, area_km2: 1000, admin: { counts: { cities: 1, towns: 2, municipalities: 3 } },
+    }));
+    const district = {
+        id: 'dist:aleppo/dayr-hafir', level: 'district', governorate_id: 'aleppo', name_ar: 'دير حافر', name_en: 'Dayr Hafir',
+        status: 'new', ocha_pcode: null, carved_from: ['SY0202'], area_km2: 900, admin: { counts: { cities: 1, towns: 0, municipalities: 2, localities: 40, occupied: 0 } },
+    };
+    const population = Object.fromEntries(governorates.map((unit, i) => [unit.id, 900_000 + i * 100_000]));
+    population['gov:aleppo'] = 4_118_000;
+    population[district.id] = 150_000;
+
+    return {
+        as_of: '2026-12-10',
+        datasets: [{
+            id: 2, source: 'dtm-baseline', version: 'round-20', publisher_ar: 'مصفوفة تتبع النزوح في المنظمة الدولية للهجرة', publisher_en: 'IOM',
+            title_ar: 'تقييم خط الأساس في سوريا، الجولة 20 (أيلول 2026)', landing_url: 'https://data.humdata.org/dataset/syrian-arab-republic-displacement-data-iom-dtm',
+            download_url: null, licence: 'CC BY', reference_period: '2026-09', published_at: '2026-12-01', retrieved_at: '2026-12-10',
+            method_ar: 'تقديرات المخبرين الرئيسيين.', caveat_ar: 'تقديرات وليست تعداداً.',
+        }],
+        indicators: [{
+            key: 'population_total', group: 'population', source: 'dtm-baseline', label_ar: 'عدد السكان (تقدير)', unit_ar: 'نسمة',
+            kind: 'count', scale: 'sequential', breaks: { governorate: [1_100_000, 1_400_000, 1_600_000, 2_300_000], district: [120_000, 180_000, 300_000, 590_000] }, decimals: 0,
+        }],
+        units: [...governorates, district],
+        values: { population_total: population },
+        estimated: {},
+    };
+}
+
 describe('atlas and mishwar SSR content & crawlability', () => {
-    it('renders /atlas with real population figures, 14 governorate links, and exactly one h1 and main', async () => {
-        const html = await renderOnServer(
-            'Population/Index',
-            {
-                initialSummary: {
-                    source_id: 4,
-                    note: 'Governorate populations',
-                    date: '2021-01-01',
-                    source_url: 'https://www.geo-ref.net/en/syr.htm',
-                    total: 6221000,
-                    governorates: [
-                        { id: 'damascus', name_ar: 'دمشق', dataset_name_en: 'Damascus', value: 2103000, url: '/governorates/damascus' },
-                        { id: 'aleppo', name_ar: 'حلب', dataset_name_en: 'Aleppo', value: 4118000, url: '/governorates/aleppo' },
-                    ],
-                },
-            },
-            '/atlas',
-        );
+    it('renders /atlas whole on the server: a coloured map, its legend, the list, the table and the sources', async () => {
+        const html = await renderOnServer('Atlas/Index', { atlas: atlasFixture() }, '/atlas');
 
         const cleanHtml = html.replace(/<!-- -->/g, '');
         expect(cleanHtml.match(/<h1[\s>]/g)).toHaveLength(1);
         expect(cleanHtml.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(cleanHtml).toContain('أطلس سوريا');
 
-        // Real demographic figures and metadata are present on SSR (not an empty spinner shell)
-        expect(cleanHtml).not.toContain('جاري تحميل بيانات الأطلس');
-        expect(cleanHtml).toContain('6,221,000');
-        expect(cleanHtml).toContain('2,103,000');
+        // No loading screen: the map is coloured and the figures are there on first paint.
+        expect(cleanHtml).not.toContain('جاري تحميل');
+        expect(cleanHtml).not.toContain('animate-spin');
+        expect(cleanHtml).toContain('fill-atlas-seq-');
+        // The legend, from the same breaks as the fills.
+        expect(cleanHtml).toContain('أقل من 1.1 مليون');
+        expect(cleanHtml).toContain('لا بيانات');
+        // The ranked list and the full table.
+        expect(cleanHtml).toContain('aria-current');
         expect(cleanHtml).toContain('4,118,000');
-        expect(cleanHtml).toContain('Governorate populations');
-        expect(cleanHtml).toContain('2021-01-01');
-        expect(cleanHtml).toContain('https://www.geo-ref.net/en/syr.htm');
+        expect(cleanHtml).toContain('دير حافر');
+        // The sources, with the release's publisher and its link.
+        expect(cleanHtml).toContain('id="source-dtm-baseline"');
+        expect(cleanHtml).toContain('https://data.humdata.org/dataset/syrian-arab-republic-displacement-data-iom-dtm');
 
         // Crawlable internal links to all 14 governorate profile pages
         for (const gov of GOVERNORATES) {
@@ -75,13 +99,17 @@ describe('atlas and mishwar SSR content & crawlability', () => {
         }
     });
 
-    it('keeps exactly one h1 and one main on /atlas when initialSummary is null', async () => {
-        const html = await renderOnServer('Population/Index', { initialSummary: null }, '/atlas');
+    it('keeps exactly one h1 and one main on /atlas before anything is imported', async () => {
+        const html = await renderOnServer(
+            'Atlas/Index',
+            { atlas: { as_of: null, datasets: [], indicators: [], units: [], values: {}, estimated: {} } },
+            '/atlas',
+        );
 
         const cleanHtml = html.replace(/<!-- -->/g, '');
         expect(cleanHtml.match(/<h1[\s>]/g)).toHaveLength(1);
         expect(cleanHtml.match(/<main[\s>]/g)).toHaveLength(1);
-        expect(cleanHtml).toContain('أطلس سوريا التفاعلي');
+        expect(cleanHtml).toContain('لم تُستورد بيانات الأطلس بعد');
     });
 
     it('renders /mishwar with approved place links, governorate hub links, and no empty-state text on SSR', async () => {

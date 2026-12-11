@@ -45,8 +45,9 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
-| GET | `/api/v1/atlas/environment` | `api.v1.atlas.environment` | PopulationAtlasController@getEnvironmentalDetails | `throttle:60,1` |
-| GET | `/api/v1/atlas` | `api.v1.atlas.index` | PopulationAtlasController@getData | `throttle:60,1` |
+| GET | `/api/v1/atlas/environment` | `api.v1.atlas.environment` | AtlasController@environment | `throttle:public-api` |
+| GET | `/api/v1/atlas/units/{unit}` | `api.v1.atlas.units.show` | AtlasController@unit | `throttle:public-api` |
+| GET | `/api/v1/atlas` | `api.v1.atlas.index` | AtlasController@index | `throttle:public-api` |
 
 ## API: /api/v1/auth
 
@@ -812,7 +813,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/aman/reels` |  | AmanController@reels |  |
 | GET | `/aman/simulator` |  | AmanController@simulator |  |
 | GET | `/aman` |  | AmanController@index |  |
-| GET | `/atlas` |  | PopulationAtlasController@renderIndex |  |
+| GET | `/atlas` |  | AtlasController@index |  |
 | GET | `/auth/google/callback` |  | AuthController@handleProviderCallback |  |
 | GET | `/auth/google` | `login` | AuthController@redirectToProvider |  |
 | GET | `/board` |  | BoardController@renderIndex |  |

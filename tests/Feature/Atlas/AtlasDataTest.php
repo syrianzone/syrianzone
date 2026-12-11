@@ -120,11 +120,28 @@ describe('after an import', function () {
         app(AtlasData::class)->populations();
         expect(Cache::has(AtlasCache::SUMMARY))->toBeTrue()
             ->and(Cache::has(AtlasCache::POPULATION))->toBeTrue();
+        $generation = AtlasCache::generation();
 
         (new DtmImporter(DATASET_FIXTURE))->import(force: true);
 
         expect(Cache::has(AtlasCache::SUMMARY))->toBeFalse()
-            ->and(Cache::has(AtlasCache::POPULATION))->toBeFalse();
+            ->and(Cache::has(AtlasCache::POPULATION))->toBeFalse()
+            ->and(AtlasCache::generation())->toBe($generation + 1);
+    });
+
+    it('does not repopulate the cache when an import lands during a build', function () {
+        $key = 'atlas:race';
+        $remember = new ReflectionMethod(AtlasData::class, 'remember');
+
+        // The build reads the old release; the import finishes before it puts.
+        $result = $remember->invoke(app(AtlasData::class), $key, function () {
+            AtlasCache::forget();
+
+            return ['old' => true];
+        }, [], fn (array $built) => $built === []);
+
+        expect($result)->toBe(['old' => true])
+            ->and(Cache::has($key))->toBeFalse();
     });
 
     it('gives one unit every figure with the dataset it comes from', function () {

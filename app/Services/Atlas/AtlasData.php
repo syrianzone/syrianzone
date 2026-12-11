@@ -377,6 +377,7 @@ final class AtlasData
      */
     private function remember(string $key, callable $build, array $none, callable $isEmpty): array
     {
+        $generation = AtlasCache::generation();
         $cached = Cache::get($key);
         if (is_array($cached)) {
             return $cached;
@@ -390,7 +391,9 @@ final class AtlasData
             return $none;
         }
 
-        if (! $isEmpty($built)) {
+        // An import between the read and the write has already forgotten the
+        // keys; this build is of the old release, so it must not put them back.
+        if (! $isEmpty($built) && AtlasCache::generation() === $generation) {
             Cache::put($key, $built, self::TTL);
         }
 

@@ -48,8 +48,15 @@ function editJson(string $path, callable $edit): void
 function addDtmRound(string $dir, float $factor, callable $where): void
 {
     File::copyDirectory("{$dir}/dtm/round-1", "{$dir}/dtm/round-2");
+    rescaleDtm($dir, 'round-2', $factor, $where);
+    editJson("{$dir}/dtm/round-2/provenance.json", fn (array $p) => ['version' => 'round-2', 'round' => 2, 'reference_period' => '2026-02'] + $p);
+}
+
+/** Scales every count of the rows `$where` selects in one DTM round, and its provenance totals. */
+function rescaleDtm(string $dir, string $round, float $factor, callable $where): void
+{
     $totals = [];
-    editCsv("{$dir}/dtm/round-2/locations.csv", function (array $rows) use ($factor, $where, &$totals) {
+    editCsv("{$dir}/dtm/{$round}/locations.csv", function (array $rows) use ($factor, $where, &$totals) {
         $header = $rows[0];
         foreach (array_slice($rows, 1, null, true) as $i => $row) {
             $named = array_combine($header, $row);
@@ -67,5 +74,5 @@ function addDtmRound(string $dir, float $factor, callable $where): void
 
         return $rows;
     });
-    editJson("{$dir}/dtm/round-2/provenance.json", fn (array $p) => ['version' => 'round-2', 'round' => 2, 'reference_period' => '2026-02', 'totals' => $totals] + $p);
+    editJson("{$dir}/dtm/{$round}/provenance.json", fn (array $p) => ['totals' => $totals] + $p);
 }

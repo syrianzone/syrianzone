@@ -122,7 +122,7 @@ class RainfallImporter extends DatasetImporter
             $push(AtlasUnit::governorateId($governorate['id']), $unit, null);
         }
 
-        $this->chirps = $this->readChirps($snapshot);
+        $this->chirps = $this->readChirps($snapshot, $provenance);
         $shares = $this->admin2Shares();
         $districts = AtlasUnit::query()->where('level', AtlasUnit::LEVEL_DISTRICT)->get(['id', 'governorate_id', 'status', 'ocha_pcode', 'carved_from']);
         foreach ($districts as $district) {
@@ -155,15 +155,31 @@ class RainfallImporter extends DatasetImporter
 
     /**
      * The snapshot's per-district CHIRPS figures in the shape of a WFP unit
-     * (`rfh`, `rfh_avg`, `r3q`), or none when the snapshot has no file.
+     * (`rfh`, `rfh_avg`, `r3q`), or none when the snapshot has no file, or
+     * when the file was calculated from a different WFP release: a refresh
+     * that replaced the WFP input but did not get as far as re-running CHIRPS
+     * must not mix the two. A sidecar with no `wfp` stamp predates the check.
      *
+     * @param  array<string, mixed>  $provenance
      * @return array<string, array{rfh: float, rfh_avg: float, r3q: float}>
      */
-    private function readChirps(string $snapshot): array
+    private function readChirps(string $snapshot, array $provenance): array
     {
         $path = "{$snapshot}/chirps-districts.csv";
         if (! is_file($path)) {
             return [];
+        }
+        $metaPath = "{$snapshot}/chirps.json";
+        if (is_file($metaPath)) {
+            $meta = json_decode((string) file_get_contents($metaPath), true);
+            $wfp = is_array($meta) && is_array($meta['wfp'] ?? null) ? $meta['wfp'] : null;
+            if ($wfp !== null) {
+                $stale = ($wfp['sha256'] ?? null) !== ($provenance['sha256'] ?? null)
+                    || (isset($wfp['version']) && $wfp['version'] !== ($provenance['version'] ?? null));
+                if ($stale) {
+                    return [];
+                }
+            }
         }
         $figures = [];
         foreach ($this->readCsv($path, self::CHIRPS_COLUMNS) as $row) {

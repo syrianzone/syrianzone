@@ -6,10 +6,10 @@ use App\Models\Atlas\AtlasUnit;
 use App\Models\Atlas\AtlasValue;
 use App\Services\Atlas\AtlasBreaks;
 use App\Services\Atlas\AtlasCache;
+use App\Services\Atlas\AtlasData;
 use App\Services\Atlas\Import\AdminDivisionsImporter;
 use App\Services\Atlas\Import\AtlasImportException;
 use App\Services\Atlas\Import\ClimateImporter;
-use App\Services\Atlas\AtlasData;
 use App\Services\Atlas\Import\DtmHistoryImporter;
 use App\Services\Atlas\Import\DtmImporter;
 use App\Services\Atlas\Import\RainfallImporter;
@@ -135,6 +135,23 @@ describe('dtm', function () {
             expect(AtlasDataset::query()->where('source', 'dtm-baseline')->count())->toBe(1);
 
             expect((new DtmImporter($dir))->import(acceptLargeChanges: true)['version'])->toBe('round-2');
+        } finally {
+            File::deleteDirectory($dir);
+        }
+    });
+
+    it('guards a forced correction of the current round against itself', function () {
+        $dir = datasetFixture(fn (string $dir) => addDtmRound($dir, 1.5, fn (array $row) => true));
+        try {
+            (new DtmImporter($dir))->import();
+            $before = currentValues('population_total')['gov:aleppo'];
+            // The same version, corrected: the guard must compare it with the
+            // stored copy of that version, not skip it as "not the current one".
+            rescaleDtm($dir, 'round-2', 1.5, fn (array $row) => true);
+
+            expect(fn () => (new DtmImporter($dir))->import(force: true))
+                ->toThrow(AtlasImportException::class, 'gov:aleppo +50.0%');
+            expect(currentValues('population_total')['gov:aleppo'])->toBe($before);
         } finally {
             File::deleteDirectory($dir);
         }
@@ -308,13 +325,18 @@ describe('rainfall', function () {
     });
 
     it('gives the changed districts their own CHIRPS figures when the snapshot has them', function () {
-        $dir = datasetFixture(fn (string $dir) => file_put_contents(
-            "{$dir}/rainfall/2026-09-21/chirps-districts.csv",
-            "district_id,parent,cells,season_mm,season_normal_mm,pct_normal,chirps_season_mm,chirps_normal_mm,chirps_pct_normal\n"
-            ."aleppo/al-atarib,SY0200,12,71.5,60.25,114.29,70,61,112\n"
-            ."aleppo/jebel-saman,SY0200,40,58,55,105.45,57,56,103\n"
-            ."damascus,SY0100,4,99,99,100,99,99,100\n",
-        ));
+        $dir = datasetFixture(function (string $dir) {
+            file_put_contents(
+                "{$dir}/rainfall/2026-09-21/chirps-districts.csv",
+                "district_id,parent,cells,season_mm,season_normal_mm,pct_normal,chirps_season_mm,chirps_normal_mm,chirps_pct_normal\n"
+                ."aleppo/al-atarib,SY0200,12,71.5,60.25,114.29,70,61,112\n"
+                ."aleppo/jebel-saman,SY0200,40,58,55,105.45,57,56,103\n"
+                ."damascus,SY0100,4,99,99,100,99,99,100\n",
+            );
+            file_put_contents("{$dir}/rainfall/2026-09-21/chirps.json", json_encode([
+                'wfp' => ['version' => '2026-09-21', 'sha256' => str_repeat('0', 64)],
+            ]));
+        });
         try {
             (new RainfallImporter($dir))->import();
         } finally {
@@ -330,6 +352,28 @@ describe('rainfall', function () {
             ->and(currentValues('rainfall_pct_normal')['dist:aleppo/al-atarib'])->toBe(114.29);
         expect(AtlasValue::query()->where('indicator_key', 'rainfall_season_mm')->whereNotNull('estimated_from')->count())->toBe(0);
         expect(AtlasDataset::query()->where('source', 'wfp-rainfall')->sole()->caveat_ar)->toContain('ومعايَرة على رقم البرنامج');
+    });
+
+    it('ignores district figures calculated from a different WFP release', function () {
+        $dir = datasetFixture(function (string $dir) {
+            file_put_contents(
+                "{$dir}/rainfall/2026-09-21/chirps-districts.csv",
+                "district_id,parent,cells,season_mm,season_normal_mm,pct_normal,chirps_season_mm,chirps_normal_mm,chirps_pct_normal\n"
+                ."aleppo/al-atarib,SY0200,12,71.5,60.25,114.29,70,61,112\n",
+            );
+            file_put_contents("{$dir}/rainfall/2026-09-21/chirps.json", json_encode([
+                'wfp' => ['version' => '2026-09-21', 'sha256' => str_repeat('f', 64)],
+            ]));
+        });
+        try {
+            (new RainfallImporter($dir))->import();
+        } finally {
+            File::deleteDirectory($dir);
+        }
+
+        // The sidecar was calibrated against another WFP file: fall back to the parent.
+        expect(currentValues('rainfall_season_mm')['dist:aleppo/al-atarib'])->toBe(63.0)
+            ->and(AtlasValue::query()->where('indicator_key', 'rainfall_season_mm')->where('unit_id', 'dist:aleppo/al-atarib')->value('estimated_from'))->toBe('SY0200');
     });
 
     it('rejects a bad snapshot', function (callable $edit, string $message) {

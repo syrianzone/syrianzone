@@ -63,7 +63,13 @@ export function useDistricts(needed: boolean): DistrictsState & { retry: () => v
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!needed || state.status === 'ready') return;
+    // Back on governorates before the chunk arrived: drop the pending state so
+    // the map does not keep saying "loading" for a drawing it no longer needs.
+    if (!needed) {
+      setState((current) => (current.status === 'loading' ? { status: 'idle', data: null } : current));
+      return;
+    }
+    if (state.status === 'ready') return;
     let current = true;
     setState({ status: 'loading', data: null });
     loadDistricts().then(
@@ -128,6 +134,24 @@ export function uncoveredArea(paneWidth: number, paneHeight: number, coveredRigh
 }
 
 /**
+ * The part of `area` a pane of `width` × `height` actually shows under
+ * `xMidYMid slice`: a short landscape pane crops the drawing's top and bottom,
+ * so a focus fitted to the whole safe height would still run off the pane.
+ */
+export function visibleArea(area: Area, pane: { width: number; height: number }): Area {
+  if (pane.width <= 0 || pane.height <= 0) return area;
+  const fit = sliceFit(pane.width, pane.height);
+  const visible = {
+    left: Math.max(area.left, -fit.dx / fit.s),
+    right: Math.min(area.right, (pane.width - fit.dx) / fit.s),
+    top: Math.max(area.top, -fit.dy / fit.s),
+    bottom: Math.min(area.bottom, (pane.height - fit.dy) / fit.s),
+  };
+
+  return visible.right > visible.left && visible.bottom > visible.top ? visible : area;
+}
+
+/**
  * The transform that brings a focus box into the drawing's safe area: the
  * scale and the offset for `translate(x, y) scale(k)` on the wrapper around
  * the drawing.
@@ -138,6 +162,9 @@ export function uncoveredArea(paneWidth: number, paneHeight: number, coveredRigh
  * the offsets, hence the `(1 - k)` terms. Without this, a focused governorate
  * lands somewhere beside the centre — further off the more the pane's aspect
  * differs from the drawing's (a phone pane is much narrower).
+ *
+ * The area is intersected with what the pane shows, so a short landscape pane
+ * (a phone held sideways, or the `55vh` map cap) cannot clip the focus.
  */
 export function focusTransform(
   box: Box | null,
@@ -145,7 +172,7 @@ export function focusTransform(
   pane: { width: number; height: number } = { width: 0, height: 0 },
 ): { x: number; y: number; k: number } {
   if (box === null) return { x: 0, y: 0, k: 1 };
-  const safe = area;
+  const safe = visibleArea(area, pane);
   const k = Math.min((safe.right - safe.left) / box.w, (safe.bottom - safe.top) / box.h);
   const cx = (safe.left + safe.right) / 2;
   const cy = (safe.top + safe.bottom) / 2;

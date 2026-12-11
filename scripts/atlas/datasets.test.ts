@@ -188,6 +188,24 @@ describe('the committed DTM snapshot', () => {
     });
 });
 
+describe('the rainfall season reader', () => {
+    const row = (date: string) => ({
+        date, adm_level: '1', PCODE: 'SY02', n_pixels: '10',
+        rfh: '1', rfh_avg: '2', r1h: '1', r1h_avg: '2', r3h: '1', r3h_avg: '2',
+        rfq: '1', r1q: '1', r3q: '100', version: 'final',
+    });
+    const season = [row('2026-09-01'), row('2026-09-11'), row('2026-09-21')];
+
+    it('reads a complete season', () => {
+        expect(currentSeason(RAINFALL_HEADER, season, { governoratePcodes: ['SY02'] }).season.dekads).toBe(3);
+    });
+
+    it('rejects a duplicate unit/dekad row rather than summing it twice', () => {
+        expect(() => currentSeason(RAINFALL_HEADER, [...season, row('2026-09-21')], { governoratePcodes: ['SY02'] }))
+            .toThrow('1:SY02 2026-09-21: the dekad is given twice');
+    });
+});
+
 describe('the committed rainfall snapshot', () => {
     const dekad = newest('rainfall');
     const provenance = readJson(ATLAS, 'rainfall', dekad, 'provenance.json');

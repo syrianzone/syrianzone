@@ -96,7 +96,7 @@ abstract class DatasetImporter
         AtlasIndicators::sync();
         $values = $this->values($snapshot, $provenance);
         $this->check($values);
-        $changes = $this->changes($values, $version);
+        $changes = $this->changes($values);
         $this->guard($changes, $acceptLargeChanges);
 
         DB::transaction(function () use ($provenance, $version, $values) {
@@ -235,14 +235,16 @@ abstract class DatasetImporter
 
     /**
      * Each governorate's reported measure: the current release's value against this one's.
+     * A forced re-import of the current version is compared with the stored
+     * copy of that same version, so a correction still meets the guard.
      *
      * @param  list<array{indicator: string, unit: string, value: float, estimated_from?: string|null}>  $values
      * @return list<array{unit: string, name: string, old: float|null, new: float|null, percent: float|null}>
      */
-    private function changes(array $values, string $version): array
+    private function changes(array $values): array
     {
         $indicator = $this->reportedIndicator();
-        $current = AtlasDataset::query()->where('source', $this->source())->where('is_current', true)->where('version', '!=', $version)->first();
+        $current = AtlasDataset::query()->where('source', $this->source())->where('is_current', true)->first();
         $old = $current === null ? [] : AtlasValue::query()->where('dataset_id', $current->getKey())->where('indicator_key', $indicator)
             ->pluck('value', 'unit_id')->map(fn ($value) => (float) $value)->all();
         $new = [];

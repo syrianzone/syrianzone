@@ -112,7 +112,8 @@ describe('the atlas palette', () => {
     expect(contrastRatio(sequential[4], card), `${id} seq-5`).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(aqi[5], card), `${id} aqi-6`).toBeGreaterThanOrEqual(3);
     // The two ends of the diverging ramp are its strongest classes.
-    expect(Math.max(contrastRatio(diverging[0], card), contrastRatio(diverging[4], card)), `${id} diverging ends`).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(diverging[0], card), `${id} diverging dry end`).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(diverging[4], card), `${id} diverging wet end`).toBeGreaterThanOrEqual(3);
   });
 
   it.each(THEMES.map((theme) => [theme.id, theme.isDark] as const))('%s: the selected outline shows on every class', (id, isDark) => {

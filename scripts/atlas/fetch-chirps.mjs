@@ -259,6 +259,9 @@ async function main() {
     prelim_url: `${CHC}/prelim/global_dekad/tifs/`,
     licence: 'Public domain (CHIRPS v2.0)',
     method: 'mean of the cells whose centres fall in the district, summed over dekads, scaled by WFP over CHIRPS for the parent',
+    // Which WFP snapshot these figures were calibrated against: the importer
+    // refuses a sidecar whose input digest is not the snapshot's.
+    wfp: { version: snapshot.name, sha256: snapshot.provenance.sha256 ?? null },
     season: { start: season.start, latest_dekad: latest, dekads: seasonDekads.length },
     three_months: { from: r3Dekads[0], to: latest },
     normal_years: NORMAL_YEARS,

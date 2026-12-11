@@ -71,8 +71,10 @@ export function currentSeason(header, rows, { governoratePcodes }) {
   const units = new Map()
   for (const row of season) {
     const key = `${row.adm_level}:${row.PCODE}`
-    if (!units.has(key)) units.set(key, new Set())
-    units.get(key).add(row.date)
+    const dates = units.get(key) ?? new Set()
+    if (dates.has(row.date)) throw new Error(`${key} ${row.date}: the dekad is given twice`)
+    dates.add(row.date)
+    units.set(key, dates)
     for (const column of ['rfh', 'rfh_avg', 'r3q']) {
       if (row[column] === null || !Number.isFinite(Number(row[column])) || Number(row[column]) < 0) throw new Error(`${row.PCODE} ${row.date}: ${column} is ${row[column]}`)
     }
@@ -80,7 +82,6 @@ export function currentSeason(header, rows, { governoratePcodes }) {
   for (const [key, dates] of units) {
     const missing = dekads.filter((date) => !dates.has(date))
     if (missing.length) throw new Error(`${key} lacks the dekads ${missing.join(', ')}`)
-    if (dates.size !== dekads.length) throw new Error(`${key} has a dekad twice`)
   }
   const governorates = [...units.keys()].filter((key) => key.startsWith('1:')).map((key) => key.slice(2))
   const missing = governoratePcodes.filter((pcode) => !governorates.includes(pcode))

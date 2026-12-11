@@ -72,8 +72,12 @@ in tests, in CI and on a fresh database.
    is no `syrianzone-app` container):
 
    ```bash
-   docker exec "$(cat /opt/syrianzone/active-container)" php artisan atlas:import dtm
+   docker exec "$(cat /opt/syrianzone/active-container)" php artisan atlas:import <source>
    ```
+
+   Use the source (and flags) you imported in step 3 — `dtm`, `dtm-history`,
+   `worldpop`, `rainfall`, `climate`, or `all`. A run never imports another
+   source, so a rainfall refresh needs `rainfall`, not `dtm`.
 
    The import is idempotent and only adds rows, so it is safe while the
    previous release is still serving traffic (blue/green,
@@ -152,8 +156,11 @@ A snapshot without `chirps-districts.csv` still imports: the 22 then take the
 figure of the OCHA district they are mostly made of, recorded in
 `atlas_values.estimated_from` and shown as «تقدير من بيانات المنطقة الأم
 (تقسيم 2020)» (Banyas, `SY1002`, which WFP lacks, takes Tartus governorate's).
-Preliminary CHIRPS dekads are used, and the dataset's caveat says from which
-dekad.
+`chirps.json` records the WFP input's `sha256` and version; the importer ignores
+the district file when either differs from the snapshot's `provenance.json`, so
+a corrected WFP release cannot be mixed with figures calculated from the old
+one. Preliminary CHIRPS dekads are used, and the dataset's caveat says from
+which dekad.
 
 ## The DTM history
 

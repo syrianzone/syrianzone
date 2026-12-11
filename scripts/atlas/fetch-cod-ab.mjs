@@ -36,11 +36,8 @@ async function main() {
   const zip = new Uint8Array(await response.arrayBuffer())
   const files = unzipSync(zip)
 
-  mkdirSync(SOURCES_DIR, { recursive: true })
-  for (const [name, bytes] of Object.entries(files)) {
-    if (name.endsWith('.geojson')) writeFileSync(join(SOURCES_DIR, name.split('/').pop()), bytes)
-  }
-
+  // Validate the archive in memory before replacing anything: a rejected
+  // refresh must leave the previous geometry, CSV and provenance together.
   const admin3 = JSON.parse(new TextDecoder().decode(files['syr_admin3.geojson']))
   if (admin3.features.length !== 272) throw new Error(`Expected 272 admin-3 units, found ${admin3.features.length}`)
   const rows = admin3.features
@@ -59,6 +56,11 @@ async function main() {
     if (!/^SY\d{6}$/.test(row.pcode ?? '')) throw new Error(`Unexpected admin-3 legacy pcode: ${row.pcode}`)
   }
   const columns = Object.keys(rows[0])
+
+  mkdirSync(SOURCES_DIR, { recursive: true })
+  for (const [name, bytes] of Object.entries(files)) {
+    if (name.endsWith('.geojson')) writeFileSync(join(SOURCES_DIR, name.split('/').pop()), bytes)
+  }
 
   mkdirSync(OUT_DIR, { recursive: true })
   writeFileSync(join(OUT_DIR, 'admin3.csv'), `${[csvLine(columns), ...rows.map((row) => csvLine(columns.map((c) => row[c])))].join('\n')}\n`)

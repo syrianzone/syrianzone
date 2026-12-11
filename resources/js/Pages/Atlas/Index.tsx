@@ -109,6 +109,8 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
 
   const indicator = indicators.get(measure) as AtlasIndicator;
   const live = isLive(indicator);
+  /** Which part of the live answer feeds the measure on the map. */
+  const liveKey = indicator.source === 'open-meteo-air' ? 'air' : 'weather';
   // A live measure exists for the governorates only: the level switch goes away with it.
   const shownLevel: AtlasLevel = live ? 'governorate' : level;
 
@@ -422,6 +424,11 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
             {live && environment.isError && (
               <p role="status" className="rounded-md bg-card/95 px-2.5 py-1 text-xs text-muted-foreground shadow-sm">
                 تعذّر جلب القراءات الحيّة الآن.
+              </p>
+            )}
+            {live && !environment.isError && environment.data?.sources.some((source) => source.key === liveKey && source.stale) === true && (
+              <p role="status" className="rounded-md bg-card/95 px-2.5 py-1 text-xs text-muted-foreground shadow-sm">
+                القراءات الحيّة على الخريطة محفوظة من قراءة سابقة.
               </p>
             )}
             {comparedUnits.length > 0 && (

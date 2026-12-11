@@ -96,6 +96,24 @@ describe('the atlas focus transform', () => {
     expect(centre.y).toBeCloseTo(((area.top + area.bottom) / 2) * fit.s + fit.dy, 6);
   });
 
+  it('keeps a focused governorate inside a short landscape pane', () => {
+    // The narrow map is capped at 55vh: at 844×390 that is 844×214.5, so the
+    // slice crops the drawing's height and the whole safe height is not visible.
+    const pane = { width: 844, height: 214.5 };
+    for (const shape of GOVERNORATE_SHAPES.values()) {
+      const t = focusTransform(shape.focus, safe, pane);
+      for (const x of [shape.focus.x, shape.focus.x + shape.focus.w]) {
+        for (const y of [shape.focus.y, shape.focus.y + shape.focus.h]) {
+          const point = mapped({ x, y }, t, pane);
+          expect(point.x, shape.id).toBeGreaterThanOrEqual(-0.01);
+          expect(point.x, shape.id).toBeLessThanOrEqual(pane.width + 0.01);
+          expect(point.y, shape.id).toBeGreaterThanOrEqual(-0.01);
+          expect(point.y, shape.id).toBeLessThanOrEqual(pane.height + 0.01);
+        }
+      }
+    }
+  });
+
   it('never squeezes the safe area for a narrow uncovered strip', () => {
     expect(uncoveredArea(900, 780, 0)).toEqual(safe);
     expect(uncoveredArea(0, 0, 500)).toEqual(safe);

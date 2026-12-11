@@ -59,7 +59,7 @@ restores that unit's level and governorate, so a district link such as
   centred in the part of the pane it leaves free); below `lg` it opens inline
   under the selected list row, so nothing scrolls the page on its own.
 - **The DTM rounds**: a unit's card draws its population (or the active DTM
-  measure) across every round from round 2, fetched from
+  measure) across each available round from round 2, fetched from
   `/api/v1/atlas/units/{unit}/history` when the card opens. The line is
   decoration; a sentence gives the first and newest figure and a disclosure
   lists every round.
@@ -118,7 +118,10 @@ A missing value is no data (hatched, «لا بيانات»), never zero.
 
 `atlas:import` writes the measure definitions (`AtlasIndicators`) on every run,
 so a measure added in code reaches a database whose releases are already
-imported: running `atlas:import all` after a deploy is always enough.
+imported. A release that is already imported is skipped, though, so its values
+and class breaks are not written: re-import the sources that hold the new
+measure with `--force` (for example `php artisan atlas:import dtm --force`),
+or the measure stays empty.
 
 ### The live layer
 

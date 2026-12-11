@@ -36,7 +36,13 @@ export function LiveStrip({ unitId }: { unitId: string }) {
   const query = useAtlasEnvironment(unitId, asked);
   const live = query.data?.units[unitId];
   const [now, setNow] = useState<number | null>(null);
-  useEffect(() => setNow(Date.now()), [query.dataUpdatedAt]);
+  // Advance the clock while a stale age is on screen: a page left open must
+  // not keep saying "five minutes ago" an hour later.
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, [query.dataUpdatedAt]);
 
   if (!asked) {
     return (

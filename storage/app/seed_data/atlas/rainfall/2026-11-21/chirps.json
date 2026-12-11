@@ -7,6 +7,10 @@
   "prelim_url": "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/prelim/global_dekad/tifs/",
   "licence": "Public domain (CHIRPS v2.0)",
   "method": "mean of the cells whose centres fall in the district, summed over dekads, scaled by WFP over CHIRPS for the parent",
+  "wfp": {
+    "version": "2026-11-21",
+    "sha256": "1f1a0eeab175703cc88eea3b242c38eb242ce534cacb399c0e3065139a6955e3"
+  },
   "season": {
     "start": "2026-09-01",
     "latest_dekad": "2026-11-21",

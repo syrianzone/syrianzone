@@ -31,6 +31,10 @@ if (app()->environment('production')) {
         ->monthlyOn(1, '04:00')
         ->withoutOverlapping(60)
         ->onOneServer();
+    Schedule::command('gov-web:scan --sync')
+        ->monthlyOn(1, '03:00')
+        ->withoutOverlapping(120)
+        ->onOneServer();
 }
 
 // Sync hotel data from HalaSyria every 2 days at 03:00

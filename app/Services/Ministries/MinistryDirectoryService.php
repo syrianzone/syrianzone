@@ -4,8 +4,12 @@ namespace App\Services\Ministries;
 
 use App\Models\GovApp;
 use App\Models\GovtOfficial;
+use App\Models\GovtTenure;
+use App\Models\GovWebSite;
+use App\Models\MinistrySubordinateBody;
 use App\Models\OfficialEntity;
 use App\Models\Promise;
+use App\Services\GovtCvs\GovtCvVocabulary;
 use App\Support\ArabicSearch;
 use App\Support\Facts;
 use App\Support\JsonMap;
@@ -148,7 +152,7 @@ class MinistryDirectoryService
      * Full Inertia payload for `/ministries/{slug}`, or null when slug does
      * not exist. Also the public API's `data`, so the shape is the contract.
      *
-     * @return array{meta: array{updated_at: string, source_name_ar: string, source_url: string, source_json_url: string}, eras: list<array{id: string, label_ar: string, short_label_ar: string, period_ar: string, start_date: string, end_date: string|null, summary_ar: string, source_url: string}>, ministry: array{slug: string, kind: string, name_ar: string, name_en: string, status: string, sort_order: int, official_entity_id: string|null, entity_image: string|null, entity_description_ar: string|null, predecessors: list<array{slug: string, name_ar: string, status: string, kind: string}>, successors: list<array{slug: string, name_ar: string, status: string, kind: string}>, lineage_summary_ar: string|null, jard_url: string, current_holder: array{name: string, title: string, era: string, start_date: string|null, end_date: string|null, is_current: bool, decree: string|null, notes: string|null, source_url: string, source_label: string, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, bio_summary_ar: string|null, office_status: string|null, cv_completeness: string|null}|null, holders: list<array{name: string, title: string, era: string, start_date: string|null, end_date: string|null, is_current: bool, decree: string|null, notes: string|null, source_url: string, source_label: string, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, bio_summary_ar: string|null, office_status: string|null, cv_completeness: string|null}>, deputies: list<array{name: string, title: string, era: string, start_date: string|null, end_date: string|null, is_current: bool, decree: string|null, notes: string|null, source_url: string, source_label: string, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, bio_summary_ar: string|null, office_status: string|null, cv_completeness: string|null}>, lineage_events: list<array{date: string, kind: string, label_ar: string, decree?: string, related_slugs: list<string>, source_url: string, related_ministries: list<array{slug: string, name_ar: string, status: string, kind: string}>}>}, official_accounts: array{primary: array{id: string, name_ar: string, name_en: string, description_ar: string|null, image: string|null, socials: array<string, string>, syofficial_url: string}|null, affiliated: list<array{id: string, name_ar: string, name_en: string, description_ar: string|null, image: string|null, socials: array<string, string>, syofficial_url: string}>}, gov_apps: list<array{id: string, name_ar: string, description_ar: string|null, icon: string|null, has_guide: bool, url: string, website: string|null}>, promises: list<array{id: string, number: int, title: string, status: string, display_state: string, statement_date: string|null, deadline_date: string|null, speaker_name: string, speaker_slug: string|null, is_current_minister: bool, url: string}>, sources: list<array{label_ar: string, url: string}>, siblings: list<array{slug: string, name_ar: string, status: string, kind: string}>}|null
+     * @return array{meta: array{updated_at: string, source_name_ar: string, source_url: string, source_json_url: string}, eras: list<array{id: string, label_ar: string, short_label_ar: string, period_ar: string, start_date: string, end_date: string|null, summary_ar: string, source_url: string}>, ministry: array{slug: string, kind: string, name_ar: string, name_en: string, status: string, sort_order: int, official_entity_id: string|null, entity_image: string|null, entity_description_ar: string|null, predecessors: list<array{slug: string, name_ar: string, status: string, kind: string}>, successors: list<array{slug: string, name_ar: string, status: string, kind: string}>, lineage_summary_ar: string|null, jard_url: string, current_holder: array{name: string, title: string, era: string, start_date: string|null, end_date: string|null, is_current: bool, decree: string|null, notes: string|null, source_url: string, source_label: string, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, bio_summary_ar: string|null, office_status: string|null, cv_completeness: string|null}|null, holders: list<array{name: string, title: string, era: string, start_date: string|null, end_date: string|null, is_current: bool, decree: string|null, notes: string|null, source_url: string, source_label: string, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, bio_summary_ar: string|null, office_status: string|null, cv_completeness: string|null}>, deputies: list<array{name: string, title: string, era: string, start_date: string|null, end_date: string|null, is_current: bool, decree: string|null, notes: string|null, source_url: string, source_label: string, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, bio_summary_ar: string|null, office_status: string|null, cv_completeness: string|null}>, lineage_events: list<array{date: string, kind: string, label_ar: string, decree?: string, related_slugs: list<string>, source_url: string, related_ministries: list<array{slug: string, name_ar: string, status: string, kind: string}>}>}, hierarchy: array{leadership_tiers: list<array{tier: string, tier_label_ar: string, members: list<array{name_ar: string, role_title_ar: string, tier: string, tier_label_ar: string, is_acting: bool, started_at: string|null, first_seen_at: string|null, last_seen_at: string|null, mentions_count: int, decree: string|null, source_url: string|null, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, institution_name_ar: string|null}>}>, subordinate_bodies: list<array{id: string, slug: string, name_ar: string, name_en: string|null, kind: string, description_ar: string|null, official_entity_id: string|null, syofficial_url: string|null, website: string|null, head_name_ar: string|null, head_title_ar: string|null, head_govtcvs_slug: string|null, head_govtcvs_url: string|null, head_portrait_url: string|null, source_url: string|null, first_seen_at: string|null, last_seen_at: string|null}>, stats: array{leadership_count: int, subordinate_bodies_count: int}}, official_accounts: array{primary: array{id: string, name_ar: string, name_en: string, description_ar: string|null, image: string|null, socials: array<string, string>, syofficial_url: string}|null, affiliated: list<array{id: string, name_ar: string, name_en: string, description_ar: string|null, image: string|null, socials: array<string, string>, syofficial_url: string}>}, gov_web: array{slug: string, url: string, score: int|null, automated_score: int|null, health_status: string, checked_at: string|null, gov_web_url: string}|null, gov_apps: list<array{id: string, name_ar: string, description_ar: string|null, icon: string|null, has_guide: bool, url: string, website: string|null}>, promises: list<array{id: string, number: int, title: string, status: string, display_state: string, statement_date: string|null, deadline_date: string|null, speaker_name: string, speaker_slug: string|null, is_current_minister: bool, url: string}>, sources: list<array{label_ar: string, url: string}>, siblings: list<array{slug: string, name_ar: string, status: string, kind: string}>}|null
      */
     public function showPayload(string $slug): ?array
     {
@@ -175,7 +179,9 @@ class MinistryDirectoryService
             ...($raw['related_entity_ids'] ?? []),
         ])));
 
+        $hierarchy = $this->buildHierarchy($slug, $raw, $entityIds, $officialsBySlug);
         $officialAccounts = $this->buildOfficialAccounts($raw, $entitiesById);
+        $govWeb = $this->loadGovWebSummary($slug, isset($raw['official_entity_id']) ? (string) $raw['official_entity_id'] : null);
         $govApps = $this->loadRelatedGovApps($entityIds);
         $promises = $this->loadRelatedPromises($raw['holders'] ?? [], $officialsBySlug);
         $sources = $this->collectSources($raw, $facts['meta']);
@@ -200,12 +206,36 @@ class MinistryDirectoryService
             'meta' => $facts['meta'],
             'eras' => $facts['eras'],
             'ministry' => $ministry,
+            'hierarchy' => $hierarchy,
             'official_accounts' => $officialAccounts,
+            'gov_web' => $govWeb,
             'gov_apps' => $govApps,
             'promises' => $promises,
             'sources' => $sources,
             'siblings' => $siblings,
         ];
+    }
+
+    /**
+     * Live leadership tiers (non-minister current tenures merged with current static
+     * deputies) and active subordinate bodies for a single ministry slug.
+     *
+     * @return array{leadership_tiers: list<array{tier: string, tier_label_ar: string, members: list<array{name_ar: string, role_title_ar: string, tier: string, tier_label_ar: string, is_acting: bool, started_at: string|null, first_seen_at: string|null, last_seen_at: string|null, mentions_count: int, decree: string|null, source_url: string|null, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, institution_name_ar: string|null}>}>, subordinate_bodies: list<array{id: string, slug: string, name_ar: string, name_en: string|null, kind: string, description_ar: string|null, official_entity_id: string|null, syofficial_url: string|null, website: string|null, head_name_ar: string|null, head_title_ar: string|null, head_govtcvs_slug: string|null, head_govtcvs_url: string|null, head_portrait_url: string|null, source_url: string|null, first_seen_at: string|null, last_seen_at: string|null}>, stats: array{leadership_count: int, subordinate_bodies_count: int}}|null
+     */
+    public function hierarchyFor(string $slug): ?array
+    {
+        $raw = $this->findRaw($slug);
+        if ($raw === null) {
+            return null;
+        }
+
+        $entityIds = array_values(array_unique(array_filter([
+            $raw['official_entity_id'] ?? null,
+            ...($raw['related_entity_ids'] ?? []),
+        ])));
+        $officialsBySlug = $this->loadOfficialsFor([$raw]);
+
+        return $this->buildHierarchy($slug, $raw, $entityIds, $officialsBySlug);
     }
 
     /**
@@ -538,6 +568,257 @@ class MinistryDirectoryService
     }
 
     /**
+     * Build live leadership tiers (non-minister current tenures merged with
+     * current static deputies, preferring DB tenure records on collision) and
+     * active subordinate bodies for a ministry.
+     *
+     * @param  array<string, mixed>  $raw
+     * @param  list<string>  $entityIds
+     * @param  array<string, GovtOfficial>  $officialsBySlug
+     * @return array{leadership_tiers: list<array{tier: string, tier_label_ar: string, members: list<array{name_ar: string, role_title_ar: string, tier: string, tier_label_ar: string, is_acting: bool, started_at: string|null, first_seen_at: string|null, last_seen_at: string|null, mentions_count: int, decree: string|null, source_url: string|null, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, institution_name_ar: string|null}>}>, subordinate_bodies: list<array{id: string, slug: string, name_ar: string, name_en: string|null, kind: string, description_ar: string|null, official_entity_id: string|null, syofficial_url: string|null, website: string|null, head_name_ar: string|null, head_title_ar: string|null, head_govtcvs_slug: string|null, head_govtcvs_url: string|null, head_portrait_url: string|null, source_url: string|null, first_seen_at: string|null, last_seen_at: string|null}>, stats: array{leadership_count: int, subordinate_bodies_count: int}}
+     */
+    private function buildHierarchy(
+        string $slug,
+        array $raw,
+        array $entityIds,
+        array $officialsBySlug,
+    ): array {
+        $byTier = [];
+        $seenSlugs = [];
+        $seenNames = [];
+
+        if ($entityIds !== []) {
+            try {
+                /** @var Collection<int, GovtTenure> $tenures */
+                $tenures = GovtTenure::query()
+                    ->where('status', 'current')
+                    ->whereIn('institution_id', $entityIds)
+                    ->where('tier', '!=', 'minister')
+                    ->where('tier', '!=', 'presidency')
+                    ->whereHas('official', fn ($q) => $q->published())
+                    ->with([
+                        'official.officialEntity',
+                        'official.candidate',
+                        'official.promiseSpeaker.candidate',
+                        'official.promiseSpeaker.officialEntity',
+                        'evidenceLinks',
+                    ])
+                    ->get();
+
+                foreach ($tenures as $tenure) {
+                    $official = $tenure->official;
+                    if (! $official instanceof GovtOfficial) {
+                        continue;
+                    }
+
+                    $nameAr = (string) ($official->display_name_ar ?: $official->full_name_ar);
+                    $tier = (string) $tenure->tier;
+                    $tierLabel = (string) (GovtCvVocabulary::label('tiers', $tier) ?? $tier);
+
+                    $sourceUrl = null;
+                    foreach ($tenure->evidenceLinks as $link) {
+                        if (is_string($link->source_url) && trim($link->source_url) !== '') {
+                            $sourceUrl = trim($link->source_url);
+                            break;
+                        }
+                    }
+
+                    $byTier[$tier][] = [
+                        'name_ar' => $nameAr,
+                        'role_title_ar' => (string) $tenure->role_title_ar,
+                        'tier' => $tier,
+                        'tier_label_ar' => $tierLabel,
+                        'is_acting' => (bool) $tenure->is_acting,
+                        'started_at' => $tenure->started_at?->format('Y-m-d'),
+                        'first_seen_at' => $tenure->first_operational_seen_at?->format('Y-m-d'),
+                        'last_seen_at' => $tenure->last_operational_seen_at?->format('Y-m-d'),
+                        'mentions_count' => (int) ($tenure->operational_mentions_count ?? 0),
+                        'decree' => $tenure->start_decree_ref,
+                        'source_url' => $sourceUrl,
+                        'govtcvs_slug' => $official->slug,
+                        'govtcvs_url' => '/govtcvs/'.$official->slug,
+                        'portrait_url' => $official->resolvedPortrait(),
+                        'institution_name_ar' => $tenure->institution_name_ar,
+                    ];
+
+                    if ($official->slug !== '') {
+                        $seenSlugs[$official->slug] = true;
+                    }
+                    $foldedDisplay = ArabicSearch::fold($nameAr);
+                    if ($foldedDisplay !== '') {
+                        $seenNames[$foldedDisplay] = true;
+                    }
+                    $foldedFull = ArabicSearch::fold((string) $official->full_name_ar);
+                    if ($foldedFull !== '') {
+                        $seenNames[$foldedFull] = true;
+                    }
+                }
+            } catch (\Throwable) {
+                // Keep hierarchy resilient if govt_tenures table is unavailable.
+            }
+        }
+
+        // Merge current static deputies from ministries.json, deduplicating against live DB tenures.
+        foreach ($raw['deputies'] ?? [] as $deputy) {
+            if (! ($deputy['is_current'] ?? false)) {
+                continue;
+            }
+
+            $rawCvSlug = is_string($deputy['govtcvs_slug'] ?? null) && trim($deputy['govtcvs_slug']) !== ''
+                ? trim($deputy['govtcvs_slug'])
+                : null;
+            $nameAr = (string) ($deputy['name'] ?? '');
+            $foldedName = ArabicSearch::fold($nameAr);
+
+            if ($rawCvSlug !== null && isset($seenSlugs[$rawCvSlug])) {
+                continue;
+            }
+            if ($foldedName !== '' && isset($seenNames[$foldedName])) {
+                continue;
+            }
+
+            $official = $rawCvSlug !== null ? ($officialsBySlug[$rawCvSlug] ?? null) : null;
+            $tier = 'deputy_minister';
+            $tierLabel = (string) (GovtCvVocabulary::label('tiers', $tier) ?? 'معاون وزير');
+            $sourceUrl = is_string($deputy['source_url'] ?? null) && trim($deputy['source_url']) !== ''
+                ? trim($deputy['source_url'])
+                : null;
+
+            $byTier[$tier][] = [
+                'name_ar' => $nameAr,
+                'role_title_ar' => (string) ($deputy['title'] ?? ''),
+                'tier' => $tier,
+                'tier_label_ar' => $tierLabel,
+                'is_acting' => false,
+                'started_at' => $deputy['start_date'] ?? null,
+                'first_seen_at' => null,
+                'last_seen_at' => null,
+                'mentions_count' => 0,
+                'decree' => $deputy['decree'] ?? null,
+                'source_url' => $sourceUrl,
+                'govtcvs_slug' => $official ? $official->slug : null,
+                'govtcvs_url' => $official ? '/govtcvs/'.$official->slug : null,
+                'portrait_url' => $official?->resolvedPortrait(),
+                'institution_name_ar' => null,
+            ];
+
+            if ($rawCvSlug !== null) {
+                $seenSlugs[$rawCvSlug] = true;
+            }
+            if ($foldedName !== '') {
+                $seenNames[$foldedName] = true;
+            }
+        }
+
+        // Order tiers by GovtCvVocabulary::tierRank() ascending.
+        $tierKeys = array_keys($byTier);
+        usort($tierKeys, function (string $a, string $b): int {
+            $cmp = GovtCvVocabulary::tierRank($a) <=> GovtCvVocabulary::tierRank($b);
+
+            return $cmp !== 0 ? $cmp : strcmp($a, $b);
+        });
+
+        $leadershipTiers = [];
+        $leadershipCount = 0;
+
+        foreach ($tierKeys as $tier) {
+            $members = $byTier[$tier];
+            usort($members, function (array $a, array $b): int {
+                $cmp = $b['mentions_count'] <=> $a['mentions_count'];
+
+                return $cmp !== 0 ? $cmp : strcmp($a['name_ar'], $b['name_ar']);
+            });
+
+            $leadershipCount += count($members);
+            $leadershipTiers[] = [
+                'tier' => $tier,
+                'tier_label_ar' => (string) (GovtCvVocabulary::label('tiers', $tier) ?? $tier),
+                'members' => array_values($members),
+            ];
+        }
+
+        $subordinateBodies = $this->loadSubordinateBodies($slug);
+
+        return [
+            'leadership_tiers' => $leadershipTiers,
+            'subordinate_bodies' => $subordinateBodies,
+            'stats' => [
+                'leadership_count' => $leadershipCount,
+                'subordinate_bodies_count' => count($subordinateBodies),
+            ],
+        ];
+    }
+
+    /**
+     * @return list<array{id: string, slug: string, name_ar: string, name_en: string|null, kind: string, description_ar: string|null, official_entity_id: string|null, syofficial_url: string|null, website: string|null, head_name_ar: string|null, head_title_ar: string|null, head_govtcvs_slug: string|null, head_govtcvs_url: string|null, head_portrait_url: string|null, source_url: string|null, first_seen_at: string|null, last_seen_at: string|null}>
+     */
+    private function loadSubordinateBodies(string $slug): array
+    {
+        try {
+            /** @var Collection<int, MinistrySubordinateBody> $rows */
+            $rows = MinistrySubordinateBody::query()
+                ->active()
+                ->where('ministry_slug', $slug)
+                ->with([
+                    'officialEntity',
+                    'headOfficial.officialEntity',
+                    'headOfficial.candidate',
+                    'headOfficial.promiseSpeaker.candidate',
+                    'headOfficial.promiseSpeaker.officialEntity',
+                ])
+                ->orderBy('sort_order')
+                ->orderBy('name_ar')
+                ->get();
+
+            return $rows->map(function (MinistrySubordinateBody $body): array {
+                $entity = $body->officialEntity;
+                $syofficialUrl = null;
+                $website = null;
+
+                if ($entity instanceof OfficialEntity) {
+                    $syofficialUrl = '/syofficial?q='.urlencode((string) ($entity->name_ar ?: $entity->name));
+                    $rawWebsite = is_array($entity->socials) ? ($entity->socials['website'] ?? null) : null;
+                    if (is_string($rawWebsite)) {
+                        $trimmed = trim($rawWebsite);
+                        if ((str_starts_with($trimmed, 'https://') || str_starts_with($trimmed, 'http://'))
+                            && filter_var($trimmed, FILTER_VALIDATE_URL) !== false) {
+                            $website = $trimmed;
+                        }
+                    }
+                }
+
+                $publishedHead = ($body->headOfficial instanceof GovtOfficial && $body->headOfficial->publish_status === 'published')
+                    ? $body->headOfficial
+                    : null;
+
+                return [
+                    'id' => $body->id,
+                    'slug' => $body->slug,
+                    'name_ar' => $body->name_ar,
+                    'name_en' => $body->name_en,
+                    'kind' => $body->kind,
+                    'description_ar' => $body->description_ar,
+                    'official_entity_id' => $body->official_entity_id,
+                    'syofficial_url' => $syofficialUrl,
+                    'website' => $website,
+                    'head_name_ar' => $publishedHead
+                        ? (string) ($publishedHead->display_name_ar ?: $publishedHead->full_name_ar)
+                        : $body->head_name_ar,
+                    'head_title_ar' => $body->head_title_ar,
+                    'head_govtcvs_slug' => $publishedHead?->slug,
+                    'head_govtcvs_url' => $publishedHead ? '/govtcvs/'.$publishedHead->slug : null,
+                    'head_portrait_url' => $publishedHead?->resolvedPortrait(),
+                    'source_url' => $body->source_url,
+                    'first_seen_at' => $body->first_seen_at?->format('Y-m-d'),
+                    'last_seen_at' => $body->last_seen_at?->format('Y-m-d'),
+                ];
+            })->values()->all();
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /**
      * @param  array<string, mixed>  $raw
      * @param  array<string, OfficialEntity>  $entitiesById
      * @return array{primary: ?array<string, mixed>, affiliated: list<array<string, mixed>>}
@@ -732,5 +1013,42 @@ class MinistryDirectoryService
         }
 
         return array_values($byUrl);
+    }
+
+    /**
+     * Latest Government Website Observatory (`/gov-web`) summary for this ministry, if tracked.
+     *
+     * @return array{slug: string, url: string, score: int|null, automated_score: int|null, health_status: string, checked_at: string|null, gov_web_url: string}|null
+     */
+    private function loadGovWebSummary(string $slug, ?string $officialEntityId): ?array
+    {
+        try {
+            $site = GovWebSite::query()
+                ->where('is_active', true)
+                ->where(function ($query) use ($slug, $officialEntityId): void {
+                    $query->where('ministry_slug', $slug);
+                    if (is_string($officialEntityId) && $officialEntityId !== '') {
+                        $query->orWhere('official_entity_id', $officialEntityId);
+                    }
+                })
+                ->orderByRaw('CASE WHEN ministry_slug = ? THEN 0 ELSE 1 END', [$slug])
+                ->first();
+        } catch (\Throwable) {
+            return null;
+        }
+
+        if (! $site instanceof GovWebSite) {
+            return null;
+        }
+
+        return [
+            'slug' => (string) $site->slug,
+            'url' => (string) $site->url,
+            'score' => $site->latest_score !== null ? (int) $site->latest_score : null,
+            'automated_score' => $site->latest_automated_score !== null ? (int) $site->latest_automated_score : null,
+            'health_status' => (string) $site->latest_health_status,
+            'checked_at' => $site->latest_checked_at?->toIso8601String(),
+            'gov_web_url' => '/gov-web/'.$site->slug,
+        ];
     }
 }

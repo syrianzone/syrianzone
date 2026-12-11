@@ -20,6 +20,7 @@ use App\Http\Controllers\GovAppController;
 use App\Http\Controllers\GovAppsAdminController;
 use App\Http\Controllers\GovtCvAdminController;
 use App\Http\Controllers\GovtCvController;
+use App\Http\Controllers\GovWebController;
 use App\Http\Controllers\GuessWhoAdminController;
 use App\Http\Controllers\GuessWhoController;
 use App\Http\Controllers\HomeController;
@@ -122,6 +123,9 @@ Route::get('/govtcvs/{slug}', [GovtCvController::class, 'show'])->where('slug', 
 // Syrian ministries, historical portfolios & sovereign bodies (وزارات سوريا).
 Route::get('/ministries', [MinistryController::class, 'index']);
 Route::get('/ministries/{slug}', [MinistryController::class, 'show'])->where('slug', '[a-z0-9-]+');
+// Government Website Observatory (مرصد المواقع الحكومية).
+Route::get('/gov-web', [GovWebController::class, 'index'])->name('gov-web.index');
+Route::get('/gov-web/{slug}', [GovWebController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('gov-web.show');
 Route::get('/priorities', function () {
     return Inertia::render('Priorities/Index');
 });

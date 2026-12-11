@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CivicContentApiController;
 use App\Http\Controllers\Api\CompassPublicApiController;
 use App\Http\Controllers\Api\GovAppsApiController;
 use App\Http\Controllers\Api\GovernoratesApiController;
+use App\Http\Controllers\Api\GovWebApiController;
 use App\Http\Controllers\Api\MinistriesApiController;
 use App\Http\Controllers\Api\PhonebookApiController;
 use App\Http\Controllers\Api\PromisesPublicApiController;
@@ -55,6 +56,15 @@ Route::middleware('throttle:public-api')->group(function () {
     Route::get('/ministries/{slug}', [MinistriesApiController::class, 'show'])
         ->where('slug', '[a-z0-9-]+')
         ->name('api.v1.ministries.show');
+
+    // Government Website Observatory (/gov-web): NANS guidelines & monthly audits.
+    Route::get('/gov-web', [GovWebApiController::class, 'index'])
+        ->name('api.v1.gov-web.index');
+    Route::get('/gov-web/rules', [GovWebApiController::class, 'rules'])
+        ->name('api.v1.gov-web.rules');
+    Route::get('/gov-web/{slug}', [GovWebApiController::class, 'show'])
+        ->where('slug', '[a-z0-9-]+')
+        ->name('api.v1.gov-web.show');
 
     Route::get('/governorates', [GovernoratesApiController::class, 'index'])
         ->name('api.v1.governorates.index');

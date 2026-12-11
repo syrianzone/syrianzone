@@ -1,12 +1,17 @@
 <?php
 
 use App\Models\Atlas\AtlasIndicator;
+use App\Services\Weather\AirQualityService;
+use App\Services\Weather\WeatherService;
 use App\Services\Atlas\AtlasData;
+use App\Services\Atlas\AtlasLive;
 use App\Services\Atlas\Import\AdminDivisionsImporter;
 use App\Services\Atlas\Import\DtmHistoryImporter;
 use App\Services\Atlas\Import\DtmImporter;
 use App\Services\Atlas\Import\RainfallImporter;
 use App\Support\Facts;
+use App\Support\Seo\Preview\Previews;
+use App\Support\Seo\Preview\Resolvers\AtlasPreview;
 use App\Support\Seo\SeoMeta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -101,6 +106,47 @@ describe('the page', function () {
             ->and($dataset['isBasedOn'])->toHaveCount(3)
             ->and(collect($dataset['isBasedOn'])->pluck('url')->filter()->every(fn (string $url) => str_starts_with($url, 'https://')))->toBeTrue()
             ->and($dataset['temporalCoverage'])->toMatch('#^\d{4}-\d{2}(-\d{2})?/\d{4}-\d{2}(-\d{2})?$#');
+    });
+});
+
+describe('a shared link to one unit', function () {
+    it('previews as that unit, with its figures and its own card', function () {
+        importAtlasApiFixture();
+
+        $meta = seoMetaFor('/atlas?u=gov:aleppo');
+        $card = Previews::cardSource('atlas-unit')->card('gov_aleppo');
+
+        expect($meta['title'])->toBe('حلب — السكان والنزوح والمناخ | أطلس سوريا')
+            ->and($meta['description'])->toContain('عدد السكان نحو 4,135')
+            ->and($meta['description'])->toContain('والنازحون داخلياً 150')
+            ->and($meta['url'])->toBe('https://syrian.zone/atlas?u=gov:aleppo')
+            ->and($meta['canonical'])->toBe('https://syrian.zone/atlas')
+            ->and($meta['image'])->toBe('https://syrian.zone/og/r/atlas-unit/gov_aleppo.png?v='.$card->version());
+
+        expect($card->model)->toMatchArray(['kind' => 'split', 'title' => 'حلب'])
+            ->and($card->model['art'])->toBe(['type' => 'map', 'highlight' => 'aleppo'])
+            ->and($card->model['meta']['value'])->toBe('4,135')
+            ->and(array_column($card->model['pills'], 'label'))->toBe(['محافظة', 'النازحون 150', 'العائدون 385']);
+    });
+
+    it('names a district\'s governorate and marks its main town', function () {
+        importAtlasApiFixture();
+        app()->bind(AtlasLive::class, fn () => new AtlasLive(app(WeatherService::class), app(AirQualityService::class), DATASET_FIXTURE));
+
+        $card = Previews::cardSource('atlas-unit')->card('dist_aleppo_jebel-saman');
+        expect($card->model['subtitle'])->toBe('منطقة في محافظة حلب')
+            ->and($card->model['art']['highlight'])->toBe('aleppo')
+            ->and($card->model['art']['point'])->toBe([36.31, 37.2057]);
+    });
+
+    it('falls back to the page for an unknown unit or key', function () {
+        importAtlasApiFixture();
+
+        expect(seoMetaFor('/atlas?u=gov:atlantis')['title'])->toBe(seoMetaFor('/atlas')['title'])
+            ->and(Previews::cardSource('atlas-unit')->card('gov_atlantis'))->toBeNull()
+            ->and(Previews::cardSource('atlas-unit')->card('nonsense'))->toBeNull()
+            ->and(AtlasPreview::unitIdOf('dist_aleppo_dayr-hafir'))->toBe('dist:aleppo/dayr-hafir')
+            ->and(AtlasPreview::cardKey('dist:aleppo/dayr-hafir'))->toBe('dist_aleppo_dayr-hafir');
     });
 });
 

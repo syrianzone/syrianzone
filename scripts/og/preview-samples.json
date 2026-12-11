@@ -116,5 +116,19 @@
         "model": { "kind": "split", "url": "syrian.zone/sites", "title": "Supercalifragilisticexpialidocious.syrian.zone", "subtitle": "عنوان لاتيني طويل بلا فراغات", "art": { "type": "icon", "icon": "sites" } }
       }
     ]
+  },
+  {
+    "group": "Atlas",
+    "note": "Drawn on demand by AtlasPreview for /atlas?u={unit}: the unit's name, its DTM figures, and the map with its governorate filled (a district's main town marked).",
+    "items": [
+      {
+        "name": "/atlas?u=gov:aleppo",
+        "model": {"kind": "split", "url": "syrian.zone/atlas", "kicker": {"icon": "atlas", "label": "أطلس سوريا"}, "pills": [{"label": "محافظة", "glyph": "MapPin"}, {"label": "النازحون 885 ألف"}, {"label": "العائدون 970 ألف"}], "title": "حلب", "meta": {"glyph": "Users", "label": "السكان (تقدير أيلول 2026)", "value": "5.88 مليون"}, "art": {"type": "map", "highlight": "aleppo"}}
+      },
+      {
+        "name": "/atlas?u=dist:hama/masyaf",
+        "model": {"kind": "split", "url": "syrian.zone/atlas", "kicker": {"icon": "atlas", "label": "أطلس سوريا"}, "pills": [{"label": "منطقة", "glyph": "MapPin"}, {"label": "النازحون 973"}, {"label": "العائدون 192"}], "title": "مصياف", "subtitle": "منطقة في محافظة حماة", "meta": {"glyph": "Users", "label": "السكان (تقدير أيلول 2026)", "value": "208 ألف"}, "art": {"type": "map", "highlight": "hama", "point": [35.0662, 36.3421]}}
+      }
+    ]
   }
 ]

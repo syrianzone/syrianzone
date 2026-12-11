@@ -307,6 +307,31 @@ describe('rainfall', function () {
             ->and(currentValues('rainfall_season_mm')['dist:aleppo/al-atarib'])->toBe(9.0);
     });
 
+    it('gives the changed districts their own CHIRPS figures when the snapshot has them', function () {
+        $dir = datasetFixture(fn (string $dir) => file_put_contents(
+            "{$dir}/rainfall/2026-09-21/chirps-districts.csv",
+            "district_id,parent,cells,season_mm,season_normal_mm,pct_normal,chirps_season_mm,chirps_normal_mm,chirps_pct_normal\n"
+            ."aleppo/al-atarib,SY0200,12,71.5,60.25,114.29,70,61,112\n"
+            ."aleppo/jebel-saman,SY0200,40,58,55,105.45,57,56,103\n"
+            ."damascus,SY0100,4,99,99,100,99,99,100\n",
+        ));
+        try {
+            (new RainfallImporter($dir))->import();
+        } finally {
+            File::deleteDirectory($dir);
+        }
+
+        $season = currentValues('rainfall_season_mm');
+        // The changed districts take their own figure, with no parent; a 1:1 district keeps WFP's.
+        expect($season['dist:aleppo/al-atarib'])->toBe(71.5)
+            ->and($season['dist:aleppo/jebel-saman'])->toBe(58.0)
+            ->and($season['dist:damascus'])->toBe(33.0)
+            ->and(currentValues('rainfall_season_normal_mm')['dist:aleppo/al-atarib'])->toBe(60.25)
+            ->and(currentValues('rainfall_pct_normal')['dist:aleppo/al-atarib'])->toBe(114.29);
+        expect(AtlasValue::query()->where('indicator_key', 'rainfall_season_mm')->whereNotNull('estimated_from')->count())->toBe(0);
+        expect(AtlasDataset::query()->where('source', 'wfp-rainfall')->sole()->caveat_ar)->toContain('ومعايَرة على رقم البرنامج');
+    });
+
     it('rejects a bad snapshot', function (callable $edit, string $message) {
         $dir = datasetFixture($edit);
         try {

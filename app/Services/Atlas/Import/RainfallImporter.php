@@ -16,16 +16,24 @@ use App\Support\Facts;
  *
  * Governorates are WFP's admin-1 figures. A district that maps 1:1 to an OCHA
  * district takes WFP's admin-2 figure. Every other district (doc 03: reduced,
- * grown, new, reconstituted) takes the figure of the OCHA district it is
- * mostly made of, or its governorate's when WFP has no figure for that
- * district (Banyas, SY1002), with `estimated_from` naming that parent
- * (doc 04 § E).
+ * grown, new, reconstituted) takes its own figure from the snapshot's
+ * `chirps-districts.csv` (scripts/atlas/fetch-chirps.mjs: the CHIRPS cells
+ * WFP uses, averaged over the official polygon and scaled by WFP's figure for
+ * the 2020 district it is mostly made of, so it reads like its neighbours). A snapshot without that file falls back to the figure
+ * of the OCHA district it is mostly made of, or its governorate's when WFP
+ * has no figure for that district (Banyas, SY1002), with `estimated_from`
+ * naming that parent (doc 04 § E).
  */
 class RainfallImporter extends DatasetImporter
 {
     public const COLUMNS = ['date', 'adm_level', 'adm_id', 'PCODE', 'n_pixels', 'rfh', 'rfh_avg', 'r1h', 'r1h_avg', 'r3h', 'r3h_avg', 'rfq', 'r1q', 'r3q', 'version'];
 
     public const VERSIONS = ['final', 'prelim'];
+
+    public const CHIRPS_COLUMNS = ['district_id', 'parent', 'cells', 'season_mm', 'season_normal_mm', 'pct_normal', 'chirps_season_mm', 'chirps_normal_mm', 'chirps_pct_normal'];
+
+    /** The snapshot's per-district CHIRPS figures, keyed by unit id; empty when it has none. Set by values(), read by citation(). */
+    private array $chirps = [];
 
     public function source(): string
     {
@@ -50,7 +58,10 @@ class RainfallImporter extends DatasetImporter
             'publisher_ar' => 'برنامج الأغذية العالمي، اعتماداً على بيانات CHIRPS من مركز مخاطر المناخ (جامعة كاليفورنيا، سانتا باربرا)',
             'title_ar' => 'مؤشرات الهطول المطري على مستوى المحافظات والمناطق في سوريا',
             'method_ar' => 'هطول الموسم مجموع الهطول منذ 1 أيلول، ويُقارن بمعدل الفترة نفسها. والهطول مقارنةً بالمعدل هو هطول آخر ثلاثة أشهر نسبةً إلى معدلها.',
-            'caveat_ar' => 'تقديرات من الأقمار الصناعية ومحطات الرصد (CHIRPS)، وليست قياساً مباشراً. المناطق التي تغيّرت في تقسيم 2025 تأخذ قيمة المنطقة الأم في تقسيم 2020.'
+            'caveat_ar' => 'تقديرات من الأقمار الصناعية ومحطات الرصد (CHIRPS)، وليست قياساً مباشراً. '
+                .($this->chirps !== []
+                    ? 'المناطق التي تغيّرت في تقسيم 2025 محسوبة من خلايا CHIRPS نفسها ضمن حدودها الرسمية، ومعايَرة على رقم البرنامج للمنطقة التي كانت تضم معظمها في تقسيم 2020.'
+                    : 'المناطق التي تغيّرت في تقسيم 2025 تأخذ قيمة المنطقة الأم في تقسيم 2020.')
                 .($prelim ? ' أرقام الدكادات منذ '.$prelim.' أولية.' : ''),
         ];
     }
@@ -111,6 +122,7 @@ class RainfallImporter extends DatasetImporter
             $push(AtlasUnit::governorateId($governorate['id']), $unit, null);
         }
 
+        $this->chirps = $this->readChirps($snapshot);
         $shares = $this->admin2Shares();
         $districts = AtlasUnit::query()->where('level', AtlasUnit::LEVEL_DISTRICT)->get(['id', 'governorate_id', 'status', 'ocha_pcode', 'carved_from']);
         foreach ($districts as $district) {
@@ -120,6 +132,11 @@ class RainfallImporter extends DatasetImporter
                     throw new AtlasImportException("No rainfall for {$district->id}, which is OCHA's {$district->ocha_pcode}");
                 }
                 $push($district->id, $unit, null);
+
+                continue;
+            }
+            if (isset($this->chirps[$district->id])) {
+                $push($district->id, $this->chirps[$district->id], null);
 
                 continue;
             }
@@ -134,6 +151,31 @@ class RainfallImporter extends DatasetImporter
         }
 
         return $values;
+    }
+
+    /**
+     * The snapshot's per-district CHIRPS figures in the shape of a WFP unit
+     * (`rfh`, `rfh_avg`, `r3q`), or none when the snapshot has no file.
+     *
+     * @return array<string, array{rfh: float, rfh_avg: float, r3q: float}>
+     */
+    private function readChirps(string $snapshot): array
+    {
+        $path = "{$snapshot}/chirps-districts.csv";
+        if (! is_file($path)) {
+            return [];
+        }
+        $figures = [];
+        foreach ($this->readCsv($path, self::CHIRPS_COLUMNS) as $row) {
+            $where = "chirps-districts.csv {$row['district_id']}";
+            $figures[AtlasUnit::districtId($row['district_id'])] = [
+                'rfh' => $this->number($row['season_mm'], "{$where} season_mm"),
+                'rfh_avg' => $this->number($row['season_normal_mm'], "{$where} season_normal_mm"),
+                'r3q' => $this->number($row['pct_normal'], "{$where} pct_normal"),
+            ];
+        }
+
+        return $figures;
     }
 
     /**

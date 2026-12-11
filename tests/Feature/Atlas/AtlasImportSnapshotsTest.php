@@ -159,19 +159,25 @@ it('gives the governorate pages Round 20 for all 14 governorates, and the atlas 
         ->and(strlen(gzencode(json_encode($summary, JSON_UNESCAPED_UNICODE))))->toBeLessThan(20 * 1024);
 });
 
-it('places the 22 changed districts\' rainfall on their parent district, and Banyas on Tartus', function () {
+it('gives the 22 changed districts their own CHIRPS rainfall, and the 1:1 districts WFP\'s', function () {
     $dataset = AtlasDataset::query()->where('source', 'wfp-rainfall')->sole();
     $values = AtlasValue::query()->where('dataset_id', $dataset->id)->where('indicator_key', 'rainfall_season_mm')->get()->keyBy('unit_id');
 
     expect($values)->toHaveCount(85)
-        ->and($values->whereNotNull('estimated_from')->count())->toBe(22)
-        ->and($values['dist:tartus/banyas']->estimated_from)->toBe('SY10')
-        ->and($values['dist:aleppo/al-atarib']->estimated_from)->toBe('SY0200')
-        ->and($values['dist:aleppo/al-atarib']->value)->toBe($values['dist:aleppo/jebel-saman']->value)
-        ->and($values['dist:damascus']->estimated_from)->toBeNull();
+        ->and($values->whereNotNull('estimated_from')->count())->toBe(0)
+        // Once one figure, now each its own: al-Atarib (new, from Jebel Saman) is wetter than what is left of Jebel Saman.
+        ->and($values['dist:aleppo/al-atarib']->value)->toBeGreaterThan($values['dist:aleppo/jebel-saman']->value)
+        ->and($values['dist:homs/taldou']->value)->not->toBe($values['dist:homs/homs']->value);
 
-    $changed = AtlasUnit::query()->where('level', 'district')->whereNotIn('status', ['1:1'])->whereNotNull('status')->pluck('id')->sort()->values()->all();
-    expect($values->whereNotNull('estimated_from')->keys()->sort()->values()->all())->toBe($changed);
+    // A 1:1 district is WFP's figure exactly: Afrin is OCHA's SY0203.
+    $wfp = 0.0;
+    foreach (array_map('str_getcsv', file(storage_path('app/seed_data/atlas/rainfall/2026-11-21/rainfall.csv'), FILE_IGNORE_NEW_LINES)) as $row) {
+        if (($row[3] ?? null) === 'SY0203' && $row[1] === '2') {
+            $wfp += (float) $row[5];
+        }
+    }
+    expect(round((float) $values['dist:aleppo/afrin']->value, 2))->toBe(round($wfp, 2));
+    expect($dataset->caveat_ar)->toContain('ومعايَرة على رقم البرنامج');
 });
 
 it('compares each capital\'s last 12 months with 1991–2020', function () {

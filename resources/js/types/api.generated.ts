@@ -13701,6 +13701,19 @@ export interface operations {
                                 } | null;
                                 manual_checks_count: number;
                                 notes_ar: string | null;
+                                ministry_context: {
+                                    slug: string;
+                                    name_ar: string;
+                                    status: string;
+                                    kind: string;
+                                    is_defunct: boolean;
+                                    lineage_summary_ar: string | null;
+                                    successors: {
+                                        slug: string;
+                                        name_ar: string;
+                                        url: string;
+                                    }[];
+                                } | null;
                             }[];
                             rules: {
                                 id: string;
@@ -13868,6 +13881,19 @@ export interface operations {
                                 } | null;
                                 manual_checks_count: number;
                                 notes_ar: string | null;
+                                ministry_context: {
+                                    slug: string;
+                                    name_ar: string;
+                                    status: string;
+                                    kind: string;
+                                    is_defunct: boolean;
+                                    lineage_summary_ar: string | null;
+                                    successors: {
+                                        slug: string;
+                                        name_ar: string;
+                                        url: string;
+                                    }[];
+                                } | null;
                             };
                             latest_audit: {
                                 id: string;

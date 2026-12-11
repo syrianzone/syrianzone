@@ -878,7 +878,8 @@ final class GovWebService
      *         latest_checked_at: string|null,
      *         latest_axis_scores: array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int}|null,
      *         manual_checks_count: int,
-     *         notes_ar: string|null
+     *         notes_ar: string|null,
+     *         ministry_context: array{slug: string, name_ar: string, status: string, kind: string, is_defunct: bool, lineage_summary_ar: string|null, successors: list<array{slug: string, name_ar: string, url: string}>}|null
      *     }>,
      *     rules: list<array{id: string, clause: string, axis: string, check_mode: string, weight: int, title_ar: string, description_ar: string, fix_hint_ar: string}>
      * }
@@ -958,7 +959,8 @@ final class GovWebService
      *         latest_checked_at: string|null,
      *         latest_axis_scores: array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int}|null,
      *         manual_checks_count: int,
-     *         notes_ar: string|null
+     *         notes_ar: string|null,
+     *         ministry_context: array{slug: string, name_ar: string, status: string, kind: string, is_defunct: bool, lineage_summary_ar: string|null, successors: list<array{slug: string, name_ar: string, url: string}>}|null
      *     },
      *     latest_audit: array{
      *         id: string,

@@ -34,7 +34,9 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: ios-${{ github.ref }}
+  # Keep unrelated PR label events out of the active run's concurrency group
+  # so they don't cancel in-progress checks before skipping `generated`.
+  group: ${{ (github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name != 'ios-screenshots') && format('ios-noop-{0}', github.run_id) || format('ios-{0}', github.ref) }}
   cancel-in-progress: true
 
 jobs:
@@ -66,8 +68,8 @@ jobs:
               run_screenshots=true
             fi
           else
-            if gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename' \
-              | grep -qE '^(mobile/ios/|\.github/workflows/ios\.yml$)'; then
+            files=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename')
+            if grep -qE '^(mobile/ios/|\.github/workflows/ios\.yml$)' <<<"$files"; then
               ios_changed=true
             else
               ios_changed=false
@@ -85,13 +87,13 @@ jobs:
 
       - uses: swift-actions/setup-swift@7ca6abe6b3b0e8b5421b88be48feee39cbf52c6a # v2
         with:
-          swift-version: '6.0'
+          swift-version: '6.2'
 
       - name: cache swift-openapi-generator build
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: mobile/ios/Tools/.build
-          key: ios-tools-${{ runner.os }}-${{ runner.arch }}-swift6.0-${{ hashFiles('mobile/ios/Tools/Package.resolved') }}
+          key: ios-tools-${{ runner.os }}-${{ runner.arch }}-swift6.2-${{ hashFiles('mobile/ios/Tools/Package.resolved') }}
 
       # the data exports in generate.sh import the website's own modules
       - name: install frontend dependencies
@@ -149,9 +151,9 @@ jobs:
           path: |
             mobile/ios/DerivedData/Build
             mobile/ios/DerivedData/ModuleCache.noindex
-          key: ios-build-${{ runner.os }}-xcode27-${{ hashFiles('mobile/ios/SyrianZone.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'mobile/ios/project.yml', 'mobile/ios/SyrianZone/Generated/*.swift') }}
+          key: ios-build-${{ runner.os }}-xcode27-${{ hashFiles('mobile/ios/SyrianZone.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}-${{ hashFiles('mobile/ios/project.yml') }}-${{ hashFiles('mobile/ios/SyrianZone/Generated/*.swift') }}
           restore-keys: |
-            ios-build-${{ runner.os }}-xcode27-${{ hashFiles('mobile/ios/SyrianZone.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'mobile/ios/project.yml') }}-
+            ios-build-${{ runner.os }}-xcode27-${{ hashFiles('mobile/ios/SyrianZone.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}-${{ hashFiles('mobile/ios/project.yml') }}-
             ios-build-${{ runner.os }}-xcode27-${{ hashFiles('mobile/ios/SyrianZone.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}-
 
       - name: build and run unit tests

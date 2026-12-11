@@ -31,10 +31,10 @@ if (app()->environment('production')) {
         ->monthlyOn(1, '04:00')
         ->withoutOverlapping(60)
         ->onOneServer();
-    Schedule::command('gov-web:scan --sync')
-        ->monthlyOn(1, '03:00')
-        ->withoutOverlapping(120)
-        ->onOneServer();
+
+    // Note: `gov-web:scan` requires Python + Playwright/Chromium which are not
+    // shipped in the lean PHP production container; monthly scans run externally
+    // and publish snapshots via the `record-gov-web-audit` MCP tool.
 }
 
 // Sync hotel data from HalaSyria every 2 days at 03:00

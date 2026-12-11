@@ -324,6 +324,14 @@ final class GovWebService
             }
 
             if ($existing !== null) {
+                // If an OfficialEntity already owns this row (e.g. a ministry website linked to
+                // an app on the same host), preserve entity-owned name/URL/category fields.
+                if ($existing->official_entity_id !== null && $existing->category !== 'govapp') {
+                    $skipped++;
+
+                    continue;
+                }
+
                 $existing->fill([
                     'name_ar' => trim((string) ($app->name_ar ?: $app->name)),
                     'name_en' => trim((string) $app->name) !== '' ? trim((string) $app->name) : $existing->name_en,
@@ -408,25 +416,6 @@ final class GovWebService
             $ruleResults[] = $row;
         }
 
-        $manualChecks = is_array($site->manual_checks) ? $site->manual_checks : [];
-
-        if ($ruleResults !== []) {
-            $computed = $this->catalog->computeScores($ruleResults, $manualChecks);
-            $overallScore = $computed['overall_score'];
-            $automatedScore = $computed['automated_score'];
-            $axisScores = $computed['axis_scores'];
-        } else {
-            $automatedScore = max(0, min(100, (int) ($data['automated_score'] ?? $data['overall_score'] ?? 0)));
-            $overallScore = max(0, min(100, (int) ($data['overall_score'] ?? $automatedScore)));
-            $rawAxis = is_array($data['axis_scores'] ?? null) ? $data['axis_scores'] : [];
-            $axisScores = [
-                'identity_domain' => max(0, min(100, (int) ($rawAxis['identity_domain'] ?? 0))),
-                'security_tls' => max(0, min(100, (int) ($rawAxis['security_tls'] ?? 0))),
-                'design_accessibility' => max(0, min(100, (int) ($rawAxis['design_accessibility'] ?? 0))),
-                'content_services' => max(0, min(100, (int) ($rawAxis['content_services'] ?? 0))),
-            ];
-        }
-
         $soft404Flags = array_values(array_map(
             'strval',
             is_array($data['soft_404_flags'] ?? null) ? $data['soft_404_flags'] : [],
@@ -437,14 +426,32 @@ final class GovWebService
             $data,
             $checkedAt,
             $runMonth,
-            $overallScore,
-            $automatedScore,
-            $axisScores,
             $ruleResults,
             $soft404Flags,
         ): GovWebAudit {
+            /** @var GovWebSite $locked */
+            $locked = GovWebSite::query()->whereKey($site->id)->lockForUpdate()->firstOrFail();
+            $manualChecks = is_array($locked->manual_checks) ? $locked->manual_checks : [];
+
+            if ($ruleResults !== []) {
+                $computed = $this->catalog->computeScores($ruleResults, $manualChecks);
+                $overallScore = $computed['overall_score'];
+                $automatedScore = $computed['automated_score'];
+                $axisScores = $computed['axis_scores'];
+            } else {
+                $automatedScore = max(0, min(100, (int) ($data['automated_score'] ?? $data['overall_score'] ?? 0)));
+                $overallScore = max(0, min(100, (int) ($data['overall_score'] ?? $automatedScore)));
+                $rawAxis = is_array($data['axis_scores'] ?? null) ? $data['axis_scores'] : [];
+                $axisScores = [
+                    'identity_domain' => max(0, min(100, (int) ($rawAxis['identity_domain'] ?? 0))),
+                    'security_tls' => max(0, min(100, (int) ($rawAxis['security_tls'] ?? 0))),
+                    'design_accessibility' => max(0, min(100, (int) ($rawAxis['design_accessibility'] ?? 0))),
+                    'content_services' => max(0, min(100, (int) ($rawAxis['content_services'] ?? 0))),
+                ];
+            }
+
             $audit = GovWebAudit::create([
-                'site_id' => $site->id,
+                'site_id' => $locked->id,
                 'run_month' => $runMonth,
                 'checked_at' => $checkedAt,
                 'vantage' => (string) ($data['vantage'] ?? 'external'),
@@ -465,8 +472,8 @@ final class GovWebService
                 'notes_ar' => isset($data['notes_ar']) && trim((string) $data['notes_ar']) !== '' ? trim((string) $data['notes_ar']) : null,
             ]);
 
-            if ($site->latest_checked_at === null || $checkedAt->greaterThanOrEqualTo($site->latest_checked_at)) {
-                $site->forceFill([
+            if ($locked->latest_checked_at === null || $checkedAt->greaterThanOrEqualTo($locked->latest_checked_at)) {
+                $locked->forceFill([
                     'latest_audit_id' => $audit->id,
                     'latest_score' => $audit->overall_score,
                     'latest_automated_score' => $audit->automated_score,
@@ -483,7 +490,7 @@ final class GovWebService
 
     /**
      * Merge human-verified manual compliance checks onto a site and recompute
-     * the latest audit's overall & axis scores when an audit exists.
+     * the latest audit's overall & axis scores when an audit with rule results exists.
      *
      * @param  list<array{rule_id: string, status: string, note_ar?: string|null}>  $checks
      *
@@ -494,8 +501,8 @@ final class GovWebService
     {
         $this->authorize($actor, PermissionCatalogue::GOVWEB_EDIT);
 
-        $merged = is_array($site->manual_checks) ? $site->manual_checks : [];
         $nowIso = now()->toIso8601String();
+        $validatedUpdates = [];
 
         foreach ($checks as $check) {
             $ruleId = trim((string) ($check['rule_id'] ?? ''));
@@ -507,34 +514,43 @@ final class GovWebService
                 ? trim((string) $check['note_ar'])
                 : null;
 
-            $merged[$ruleId] = [
+            $validatedUpdates[$ruleId] = [
                 'status' => (string) $check['status'],
                 'note_ar' => $note,
                 'verified_at' => $nowIso,
             ];
         }
 
-        return DB::transaction(function () use ($site, $merged): GovWebSite {
-            $site->manual_checks = $merged;
+        return DB::transaction(function () use ($site, $validatedUpdates): GovWebSite {
+            /** @var GovWebSite $locked */
+            $locked = GovWebSite::query()->whereKey($site->id)->lockForUpdate()->firstOrFail();
+            $merged = array_merge(
+                is_array($locked->manual_checks) ? $locked->manual_checks : [],
+                $validatedUpdates,
+            );
+            $locked->manual_checks = $merged;
 
-            $latestAudit = $site->latestAudit()->first();
-            if ($latestAudit !== null) {
-                $computed = $this->catalog->computeScores(
-                    is_array($latestAudit->rule_results) ? $latestAudit->rule_results : [],
-                    $merged,
-                );
+            $latestAudit = $locked->latestAudit()->first();
+            $ruleResults = $latestAudit !== null && is_array($latestAudit->rule_results)
+                ? $latestAudit->rule_results
+                : [];
+
+            // Only recompute overall & axis scores when rule_results exist; otherwise
+            // preserve precomputed imported scores rather than zeroing out axes.
+            if ($latestAudit !== null && $ruleResults !== []) {
+                $computed = $this->catalog->computeScores($ruleResults, $merged);
 
                 $latestAudit->forceFill([
                     'overall_score' => $computed['overall_score'],
                     'axis_scores' => $computed['axis_scores'],
                 ])->save();
 
-                $site->latest_score = $computed['overall_score'];
+                $locked->latest_score = $computed['overall_score'];
             }
 
-            $site->save();
+            $locked->save();
 
-            return $site->fresh(['latestAudit']) ?? $site;
+            return $locked->fresh(['latestAudit']) ?? $locked;
         });
     }
 

@@ -853,6 +853,26 @@ export default function GovWebIndex({
                                                                 )}
                                                             </div>
 
+                                                            <div className="hidden print:inline-flex shrink-0 items-center">
+                                                                <Badge
+                                                                    variant={
+                                                                        current === 'pass'
+                                                                            ? 'success'
+                                                                            : current === 'fail'
+                                                                              ? 'destructive'
+                                                                              : 'outline'
+                                                                    }
+                                                                >
+                                                                    {current === 'pass'
+                                                                        ? 'مطابق'
+                                                                        : current === 'fail'
+                                                                          ? 'غير مطابق'
+                                                                          : current === 'na'
+                                                                            ? 'لا ينطبق'
+                                                                            : 'لم يُجب'}
+                                                                </Badge>
+                                                            </div>
+
                                                             <div
                                                                 role="group"
                                                                 aria-label={`تقييم البند ${rule.clause}: ${rule.title_ar}`}

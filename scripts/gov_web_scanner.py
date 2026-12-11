@@ -24,6 +24,7 @@ import concurrent.futures
 import datetime as dt
 import html.parser
 import http.client
+import ipaddress
 import json
 import os
 import re
@@ -253,6 +254,34 @@ def check_tls(host: str, timeout: int) -> tuple[bool | None, str | None, str | N
         return None, None, f"TLS port 443 unreachable: {exc}"
 
 
+def is_public_url(url: str) -> tuple[bool, str | None]:
+    """Ensure URL uses http/https and every resolved IP is globally routable (SSRF protection)."""
+    try:
+        parsed = urllib.parse.urlparse(url)
+    except Exception:
+        return False, "Invalid URL"
+    if parsed.scheme.lower() not in ("http", "https"):
+        return False, f"Disallowed scheme: {parsed.scheme}"
+    host = (parsed.hostname or "").strip().rstrip(".")
+    if not host:
+        return False, "Missing hostname"
+    try:
+        infos = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+    except OSError as exc:
+        return False, f"DNS resolution failed: {exc}"
+    if not infos:
+        return False, "DNS returned no addresses"
+    for info in infos:
+        ip_str = info[4][0]
+        try:
+            ip_obj = ipaddress.ip_address(ip_str)
+        except ValueError:
+            return False, f"Unparseable IP: {ip_str}"
+        if not ip_obj.is_global or ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_multicast or ip_obj.is_reserved or ip_obj.is_unspecified:
+            return False, f"Blocked non-public address ({ip_str})"
+    return True, None
+
+
 class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
         return None
@@ -281,6 +310,11 @@ def fetch_with_redirects(
     error_message: str | None = None
 
     for _ in range(max_redirects + 1):
+        safe, reason = is_public_url(current)
+        if not safe:
+            error_kind = "ssrf_blocked"
+            error_message = reason or "Blocked non-public target"
+            break
         req = urllib.request.Request(
             current,
             headers={
@@ -401,6 +435,19 @@ def run_layer_b_browser(url: str, timeout: int, axe_source: str | None) -> dict[
                 user_agent=USER_AGENT,
             )
             page = context.new_page()
+
+            def _guard_route(route: Any) -> None:
+                req_url = route.request.url
+                if req_url.startswith(("data:", "blob:", "about:")):
+                    route.continue_()
+                    return
+                ok, _ = is_public_url(req_url)
+                if ok:
+                    route.continue_()
+                else:
+                    route.abort("blockedbyclient")
+
+            page.route("**/*", _guard_route)
             page.goto(url, wait_until="domcontentloaded", timeout=timeout * 1000)
             page.wait_for_timeout(1200)
 
@@ -520,6 +567,7 @@ def scan_site(
     if not re.match(r"^https?://", url, re.I):
         url = "https://" + url
 
+    request_host = (urllib.parse.urlparse(url).hostname or "").strip().lower().rstrip(".")
     orig_host = canonical_host(url)
     gov_sy = is_gov_sy(orig_host)
     checked_at = dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")
@@ -544,7 +592,7 @@ def scan_site(
         orig_host,
     )
 
-    dns_ok = check_dns(orig_host) if orig_host else False
+    dns_ok = check_dns(request_host) if request_host else False
     if not dns_ok:
         add_rule("sec-tls-valid", "fail", "تعذر حل اسم النطاق عبر DNS")
         add_rule("cnt-real-content", "fail", "النطاق غير محلول عبر DNS")
@@ -567,8 +615,32 @@ def scan_site(
             "notes_ar": "تعذّر الوصول إلى النطاق بسبب فشل حل DNS.",
         }
 
-    # 2. TLS certificate check
-    tls_valid, tls_expires_at, tls_err = check_tls(orig_host, timeout)
+    # SSRF guard on initial target before any TLS/HTTP connection
+    public_ok, public_err = is_public_url(url)
+    if not public_ok:
+        add_rule("sec-tls-valid", "fail", "تم رفض عنوان غير عام")
+        add_rule("cnt-real-content", "fail", "عنوان الهدف غير مسموح به للفحص العام")
+        return {
+            "slug": slug,
+            "run_month": run_month,
+            "checked_at": checked_at,
+            "vantage": vantage,
+            "health_status": "down",
+            "http_status": None,
+            "final_url": url,
+            "response_time_ms": None,
+            "tls_valid": False,
+            "tls_expires_at": None,
+            "rule_results": rules,
+            "axe_violations_count": None,
+            "axe_summary": None,
+            "soft_404_flags": ["ssrf_blocked"],
+            "scanner_version": SCANNER_VERSION,
+            "notes_ar": f"تم حظر الفحص لأسباب أمنية: {public_err}",
+        }
+
+    # 2. TLS certificate check (using exact request_host, preserving www.)
+    tls_valid, tls_expires_at, tls_err = check_tls(request_host, timeout)
 
     # 3. HTTP fetch (verified first; if TLS invalid, retry unverified so we can still inspect content)
     fetch = fetch_with_redirects(url, timeout=timeout, verify_tls=True)

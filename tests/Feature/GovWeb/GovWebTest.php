@@ -330,3 +330,75 @@ it('keeps gov_web_rules.json structurally valid with 4 axes summing to 100', fun
         $seenIds[] = $rule['id'];
     }
 });
+
+it('preserves entity-owned ministry fields across repeated directory syncs when an app shares the same host', function () {
+    OfficialCategory::create([
+        'id' => 'ministries',
+        'label_ar' => 'الوزارات',
+        'label_en' => 'Ministries',
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+    OfficialEntity::create([
+        'id' => 'min-test-sync',
+        'category_id' => 'ministries',
+        'name' => 'Ministry of Energy',
+        'name_ar' => 'وزارة الطاقة',
+        'socials' => ['website' => 'https://moenergy.gov.sy/'],
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+    GovApp::create([
+        'id' => 'energy-portal',
+        'name' => 'Energy Portal',
+        'name_ar' => 'بوابة الطاقة',
+        'official_entity_id' => 'min-test-sync',
+        'links' => ['official' => 'https://moenergy.gov.sy/services'],
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+
+    $service = app(GovWebService::class);
+    $actor = Actor::system();
+
+    $service->syncFromDirectories($actor);
+    $service->syncFromDirectories($actor);
+
+    $site = GovWebSite::query()->where('official_entity_id', 'min-test-sync')->firstOrFail();
+    expect($site->name_ar)->toBe('وزارة الطاقة')
+        ->and($site->url)->toBe('https://moenergy.gov.sy/')
+        ->and($site->category)->toBe('ministry')
+        ->and($site->gov_app_id)->toBe('energy-portal');
+});
+
+it('preserves precomputed imported scores when manual checks are added to an audit without rule_results', function () {
+    $service = app(GovWebService::class);
+    $actor = Actor::system();
+
+    $site = $service->upsertSite($actor, null, [
+        'slug' => 'imported-site',
+        'name_ar' => 'موقع مستورد',
+        'url' => 'https://imported.gov.sy',
+        'category' => 'authority',
+    ]);
+
+    $service->recordAudit($actor, $site, [
+        'health_status' => 'up',
+        'overall_score' => 80,
+        'automated_score' => 80,
+        'axis_scores' => [
+            'identity_domain' => 90,
+            'security_tls' => 80,
+            'design_accessibility' => 75,
+            'content_services' => 75,
+        ],
+    ]);
+
+    $updated = $service->updateManualChecks($actor, $site, [
+        ['rule_id' => 'a11y-manual-keyboard-nav', 'status' => 'pass', 'note_ar' => 'مفحوص يدوياً'],
+    ]);
+
+    expect($updated->latest_score)->toBe(80)
+        ->and($updated->latestAudit?->overall_score)->toBe(80)
+        ->and($updated->latestAudit?->axis_scores['identity_domain'])->toBe(90);
+});

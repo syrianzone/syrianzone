@@ -79,8 +79,9 @@ role (`role="region"` + `aria-label`) or it counts as "content outside landmarks
 - **No nested interactive elements** — a `role="button"` card must not contain a
   `<button>`; move the inner control out as a sibling (see `TierBoard.tsx`).
 - **Maps** are canvases: provide a keyboard-operable equivalent (a list of
-  selectable features that triggers the same selection). See the Atlas province
-  table (`role="checkbox"` buttons) and the Transit route sidebar.
+  selectable features that triggers the same selection). See the `/atlas` unit
+  list (`Pages/Atlas/_components/UnitList.tsx`: one `<button aria-current>` per
+  governorate or district, beside an `aria-hidden` SVG) and the Transit route sidebar.
 - **Scrollable regions** with no focusable content need `tabIndex={0}` (handled
   centrally in `Components/ui/scroll-area.tsx`).
 

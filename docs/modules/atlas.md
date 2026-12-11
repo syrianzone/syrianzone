@@ -1,46 +1,176 @@
-# Population & Climate Atlas
+# Atlas of Syria
 
-Canonical route: `/atlas` (legacy `/population` 301-redirects to `/atlas`) · Controller: `App\Http\Controllers\Api\PopulationAtlasController` · Page: `Pages/Population`
+Canonical route: `/atlas` (`/population` 301-redirects; deep links `?m=&l=&u=&f=`) · Page: `Pages/Atlas` · Controllers: `App\Http\Controllers\AtlasController`, `Api\AtlasController` · Data: `App\Services\Atlas\AtlasData`, `AtlasLive`
 
-Interactive choropleth atlas of Syria combining population data and environmental/climate indicators, rendered with Leaflet/react-leaflet on a GeoJSON Syria map (includes full-Golan geometry).
+The 14 governorates and the 70 official districts (المناطق, plus Damascus) on a
+drawn map, coloured by one measure at a time: population, displacement and
+return, rainfall and the weather now, and the official administrative units.
+Every figure on the page names its source, its date and its licence.
 
-## API endpoints
+The plan it was built from, with the decisions and the measurements behind
+them, is [plans/atlas-revamp/](../plans/atlas-revamp/README.md).
 
-| Endpoint | Purpose |
+## The page
+
+| Part | Where |
 |---|---|
-| `GET /atlas` | Renders the Inertia page (canonical; `GET /population` 301-redirects here) |
-| `GET /api/v1/atlas` | Master dataset for the map client |
-| `GET /api/v1/atlas/environment` | Environmental report data |
+| Page state, URL, layout | `Pages/Atlas/Index.tsx` |
+| The drawing | `_components/AtlasMap.tsx`, `_lib/geometry.ts` |
+| The legend | `_components/AtlasLegend.tsx` |
+| Measure tabs and chips, level switch | `_components/MeasurePicker.tsx` |
+| The ranked list | `_components/UnitList.tsx` |
+| The card, and its live weather | `_components/UnitDetail.tsx`, `_components/LiveStrip.tsx` |
+| The table and the sources, under the app | `_components/DataTable.tsx`, `_components/SourcesSection.tsx` |
+| Types, classes, formatting, citations, the live call | `Domain/atlas/{units,indicators,datasets,api}.ts` |
 
-## Data model
+The layout is `/crossings`'s: one DOM order, two layouts. From `lg` the sidebar
+(title, measure, level, source line, search, list) docks on the start side and
+the map fills the rest, with the list as the only inner scroller; below `lg`
+the map sits on top at 55vh and everything else follows in the page's flow.
+Under the app, in `PageShell`, come the full table (governorates, each followed
+by its districts) and «المصادر والمنهجية». Both are server-rendered, so the
+page has text a crawler and a screen reader can read in order, and the
+footer.
 
-Three table families (created 2026_01_17):
+State lives in `Index.tsx`: `measure`, `level`, `selectedId`, `hoveredId`,
+`focused` (a governorate id), `query`, `sort`. The URL carries
+`?m=<measure>&l=district&u=<unit id>&f=<governorate>`, read once after mount
+and then written with `history.replaceState` only when it changes. Governorate
+pages link in with `/atlas?u=gov:{id}&f={id}`.
 
-1. **Observations** — climate/population observations keyed by `data_type` + `source_id`, per city_name with value, source_url, date, note. Sources are cited per datapoint.
-2. **Rainfall** — per pcode/year: rainfall + rainfall_avg (long-term average for anomaly comparison). Weather source: Open-Meteo archive API (`SyriaClimateService`), with OpenWeatherMap as fallback elsewhere.
-3. **City environmental snapshot** — lat/lon, population_ref, plus denormalized JSON columns: `current_conditions`, `forecast_summary`, `climate_trends`, `air_quality`, `drought_risk`, `historical_summary`.
+- **Selecting** a unit, from the list or the map, opens its card and focuses
+  its governorate: the drawing moves to the governorate's focus box (a CSS
+  transform on one group, `motion-reduce:` off) and its district lines and
+  names appear. From the keyboard, focus moves to the card's heading. Escape
+  closes the card, then leaves the focus; so do «سوريا» in the focus bar and a
+  click on the sea or the neighbours.
+- **The level** (governorates or districts) decides what is filled and listed;
+  the focus decides only the camera. A live measure exists for governorates
+  only, so the level switch is not offered with it.
+- **Hover** previews (an outline on the map, the row's hover) only on
+  `(hover: hover)` devices, through the one `preview()` handler, as `/crossings`
+  does.
+- **The card** floats over the map's start side from `lg` (and the focus is
+  centred in the part of the pane it leaves free); below `lg` it opens inline
+  under the selected list row, so nothing scrolls the page on its own.
 
-## Seeding
+## The drawing
 
-```bash
-php artisan db:seed --class=PopulationAtlasSeeder
-```
+Generated, not rendered, like `/crossings`: `scripts/atlas/build-geometry.mjs`
+(`npm run map:atlas`) regroups OCHA COD-AB admin 3 into the official districts
+through the reviewed crosswalk `storage/app/seed_data/atlas/districts.json`,
+and writes `resources/data/atlas-map.json` (the governorates, the sea, the
+outline, labels, focus boxes; imported by the page, so it is in the SSR HTML)
+and `resources/data/atlas-districts.json` (the 71 district units; loaded with
+`import()`, its own chunk, the first time a view needs it). The frame is the
+/crossings frame. See [plans/atlas-revamp/02](../plans/atlas-revamp/02-geometry-and-svg-map.md)
+for the generator, its tests and budgets.
 
-The seeder reads two files from `storage/app/seed_data/` and then creates the 14 governorate environmental logs inline. Rerunning does not duplicate rows, but it clears existing weather reports and resets `last_updated_at` to yesterday. Run `php artisan population:update-climate` afterward to refresh those reports.
+Layers, bottom to top: the neighbours (`fill-muted`), the sea
+(`fill-background`), the unit fills, the district lines (`stroke-card`, drawn
+once per governorate), the governorate lines, the outline, the hover and
+selection outlines (the selection is `stroke-foreground` over a `stroke-card`
+halo, so it shows on every class), the names. Lines use
+`vector-effect="non-scaling-stroke"`. The SVG is `aria-hidden` with no
+focusable parts: the list is the keyboard and screen-reader route to every unit.
 
-| File | Tracked | If missing |
+While the districts chunk loads, the governorates stand in uncoloured and a
+`role="status"` line says so; a failed load shows an `Alert` with a retry
+button. Leaflet is no longer loaded on `/atlas`.
+
+## Data
+
+All figures come from the `atlas_*` tables through `AtlasData::summary()`, the
+page's one Inertia prop (`atlas`, about 16 KB gzipped) and the body of
+`GET /api/v1/atlas`. Each release of each source is a row of `atlas_datasets`;
+only the current one is read. The importers, the snapshots and the refresh
+cadence are in [runbooks/atlas-data-refresh.md](../runbooks/atlas-data-refresh.md).
+
+| Source | Measures | Level |
 |---|---|---|
-| `population.csv` | Yes (excepted in `storage/app/.gitignore`) | The seeder fails with an error and a non-zero exit code, as it does for a file with a header but no data rows. Restore it with `git checkout -- storage/app/seed_data/population.csv`. |
-| `rainfall_yearly.json` | Yes (excepted in `storage/app/.gitignore`) | The seeder warns and the rainfall layer stays empty. |
+| IOM DTM Baseline Assessment (`dtm-baseline`) | population (estimate), density, IDPs, IDP returnees, arrivals from abroad, share of IDPs | both |
+| WFP rainfall, CHIRPS (`wfp-rainfall`) | season rainfall, rainfall against normal | both (22 changed districts carry their parent's value, `estimated`) |
+| Open-Meteo ERA5 (`era5-climate`) | 12-month temperature and rainfall against 1991–2020 | governorates (card and table only) |
+| The official administrative-divisions report (`admin-divisions`) | administrative units, sub-districts, area | both |
+| Open-Meteo forecast and air quality, live (`AtlasLive`) | the temperature now, US AQI, PM2.5, dust | governorates; a district on request |
 
-`population.csv` columns: `data_type, source_id, source_url, date, note, city_name, population`. `date` is a year (`2020`, stored as `2020-01-01`), a full date, or `unknown` (stored as null).
+**One band table.** Each measure's class breaks are in `atlas_indicators.breaks`
+(written by the importers; fixed for rainfall against normal, the temperature
+now and the AQI categories). The map fills, the legend and the list's bars all
+call `Domain/atlas/indicators.ts` on those breaks (`classOf`, `swatchFor`,
+`legendOf`), so they cannot disagree, and nothing is recomputed in the browser.
+A missing value is no data (hatched, «لا بيانات»), never zero.
 
-`rainfall_yearly.json` is an object keyed by district code (`pcode`), each value a list of `{"year": 2020, "rainfall": 123.4, "rainfall_avg": 110.2}` entries (the committed snapshot covers 2021-2025 across 75 district codes). A file that is present but is not a non-empty JSON object (for example `[]` or `{}`) makes the seeder fail.
+`atlas:import` writes the measure definitions (`AtlasIndicators`) on every run,
+so a measure added in code reaches a database whose releases are already
+imported: running `atlas:import all` after a deploy is always enough.
 
-The hourly `population:update-climate` job only refreshes existing environmental logs, so it cannot bootstrap an empty database. Run the seeder first.
+### The live layer
 
-## Notes
+`GET /api/v1/atlas/environment` (`AtlasLive`): weather cached 10 minutes, air
+quality an hour, the last good answer served marked `stale` when Open-Meteo
+fails, and `503` when neither part has an answer. Nothing is invented and
+nothing is stored. The page asks for it only when a live measure is shown or a
+governorate's card opens (one call serves all 14); a district's reading waits
+for a click. Loading, failure and staleness all stay inside the strip that
+asked: no toast.
 
-- Aggregation scripts live in `scripts/syria_environmental_data_aggregator.py` and `scripts/optimize_geojson_floats.py` (geojson precision trimming before upload to R2).
-- Map UI: zoom locked to 6–11 (`MapClient.tsx`); province table / comparison headers render canonical Arabic governorate names (`Domain/geography/governorates.ts`, which reads `resources/data/governorates.json`; hyphens are treated as spaces for matching); the legend is generated from the same band table the fill colours use (`constants/data-config.ts` + `utils/color-calculator.ts`): the page's data-driven thresholds replace both at once, so no legend entry can describe a boundary the map does not draw.
-- Community contributions credited in root README (SourceM7 — data collection; Golan boundary improvements).
+## Colour
+
+The ramps are tokens in `resources/css/app.css` (`--atlas-seq-1…5`,
+`--atlas-div-*`, `--atlas-aqi-1…6`, `--atlas-none`), `color-mix(in oklab, …)`
+of each theme's own colours, mapped to `fill-atlas-*` / `bg-atlas-*` in
+`@theme`:
+
+- sequential: the maps family hue (`--sz-maps`, or `--info` in themes without
+  one) over the card colour;
+- diverging: dry (`--warning`) to wet (`--info`) for rainfall against normal,
+  read the other way for the temperature now (cold is the wet end);
+- AQI: success, warning, then destructive and deeper.
+
+`Lib/atlasPalette.test.ts` resolves them in all 14 themes and checks that
+neighbouring classes differ (ΔE in OKLab ≥ 0.04), that the strongest classes
+reach 3:1 against the card, and that the selection outline shows on every class.
+
+## API
+
+| Endpoint | Returns | Cache |
+|---|---|---|
+| `GET /api/v1/atlas` | `{ data: { as_of, datasets, indicators, units, values, estimated } }`; `?level=governorate\|district` keeps one level | `CachedJson::share`, 1 h, ETag |
+| `GET /api/v1/atlas/units/{unit}` | one unit, every current figure, the datasets they cite; `404` for an unknown id | 1 h |
+| `GET /api/v1/atlas/environment` | `{ data: { observed_at, stale, sources, units } }`; `?unit=dist:…` for one district; `503` when Open-Meteo has nothing | 10 min (1 min when stale) |
+
+All are `throttle:public-api`. The shapes are documented from `AtlasData`'s
+`@return` types and checked against real answers in
+`tests/Feature/Tooling/ApiContractTest.php`.
+
+The iOS app's `Features/Atlas/AtlasFeature.swift` (paused) still reads the
+shape this API had before the revamp; it needs updating before iOS ships again.
+
+## SEO
+
+`resources/data/seo.json` (`schema: Dataset`, card `atlas`).
+`App\Support\Seo\Preview\Resolvers\AtlasPreview` describes the `Dataset` from
+the current releases: `temporalCoverage`, `spatialCoverage`, `isBasedOn` (each
+release's page, licence and publisher), and `distribution` (`/api/v1/atlas`,
+JSON). `/llms.txt` points to the API.
+
+## Tests
+
+| Test | Covers |
+|---|---|
+| `tests/Feature/Atlas/AtlasApiTest.php` | the page's prop, the three endpoints (envelope, level filter, ETag/304, 404, 422, 503), the JSON-LD, the measures synced on re-import |
+| `tests/Feature/Atlas/AtlasDataTest.php`, `AtlasLiveTest.php`, `Atlas*ImportTest.php`, `AtlasImportSnapshotsTest.php` | the readers, the live layer, the importers, the real snapshots |
+| `tests/Feature/Tooling/ApiContractTest.php` (`Atlas`) | real answers against the documented schema |
+| `resources/js/Pages/atlasMishwarSsr.test.ts` | SSR: one `h1`, one `main`, fills, legend, list, table, sources, 14 governorate links, no loading screen |
+| `resources/js/Domain/atlas/indicators.test.ts` | classes, the legend and the fills from one set of breaks, figures, ranks, periods, citation numbers |
+| `resources/js/Lib/atlasPalette.test.ts` | the ramps in all 14 themes |
+| `scripts/atlas/*.test.ts` | the drawing and the datasets |
+
+## Still on the old tables
+
+The `pop_*` tables, `PopulationAtlas`, `SyriaClimateService`,
+`PopulationAtlasSeeder` and the hourly `population:update-climate` job are no
+longer read by any page or endpoint. They go in a later release (stage 6 of the
+plan), because a migration must not break the release still serving traffic
+during a deploy ([ADR-0003](../adr/0003-zero-downtime-deploys.md)).

@@ -1,6 +1,6 @@
 # Atlas of Syria
 
-Canonical route: `/atlas` (`/population` 301-redirects; deep links `?m=&l=&u=&f=`) · Page: `Pages/Atlas` · Controllers: `App\Http\Controllers\AtlasController`, `Api\AtlasController` · Data: `App\Services\Atlas\AtlasData`, `AtlasLive`
+Canonical route: `/atlas` (`/population` 301-redirects; deep links `?m=&l=&u=&f=&c=`) · Page: `Pages/Atlas` · Controllers: `App\Http\Controllers\AtlasController`, `Api\AtlasController` · Data: `App\Services\Atlas\AtlasData`, `AtlasLive`
 
 The 14 governorates and the 70 official districts (المناطق, plus Damascus) on a
 drawn map, coloured by one measure at a time: population, displacement and
@@ -19,9 +19,10 @@ them, is [plans/atlas-revamp/](../plans/atlas-revamp/README.md).
 | The legend | `_components/AtlasLegend.tsx` |
 | Measure tabs and chips, level switch | `_components/MeasurePicker.tsx` |
 | The ranked list | `_components/UnitList.tsx` |
-| The card, and its live weather | `_components/UnitDetail.tsx`, `_components/LiveStrip.tsx` |
+| The card, its live weather and its DTM rounds | `_components/UnitDetail.tsx`, `_components/LiveStrip.tsx`, `_components/HistoryChart.tsx` |
+| The compare tray, under the map | `_components/CompareTray.tsx`, `Domain/atlas/compare.ts` |
 | The table and the sources, under the app | `_components/DataTable.tsx`, `_components/SourcesSection.tsx` |
-| Types, classes, formatting, citations, the live call | `Domain/atlas/{units,indicators,datasets,api}.ts` |
+| Types, classes, formatting, citations, the live and history calls | `Domain/atlas/{units,indicators,datasets,api}.ts` |
 
 The layout is `/crossings`'s: one DOM order, two layouts. From `lg` the sidebar
 (title, measure, level, source line, search, list) docks on the start side and
@@ -33,8 +34,9 @@ page has text a crawler and a screen reader can read in order, and the
 footer.
 
 State lives in `Index.tsx`: `measure`, `level`, `selectedId`, `hoveredId`,
-`focused` (a governorate id), `query`, `sort`. The URL carries
-`?m=<measure>&l=district&u=<unit id>&f=<governorate>`, read once after mount
+`focused` (a governorate id), `query`, `sort`, `compared` (up to three unit
+ids). The URL carries
+`?m=<measure>&l=district&u=<unit id>&f=<governorate>&c=<unit id>,<unit id>`, read once after mount
 and then written with `history.replaceState` only when it changes. Governorate
 pages link in with `/atlas?u=gov:{id}&f={id}`.
 
@@ -53,6 +55,15 @@ pages link in with `/atlas?u=gov:{id}&f={id}`.
 - **The card** floats over the map's start side from `lg` (and the focus is
   centred in the part of the pane it leaves free); below `lg` it opens inline
   under the selected list row, so nothing scrolls the page on its own.
+- **The DTM rounds**: a unit's card draws its population (or the active DTM
+  measure) across every round from round 2, fetched from
+  `/api/v1/atlas/units/{unit}/history` when the card opens. The line is
+  decoration; a sentence gives the first and newest figure and a disclosure
+  lists every round.
+- **Comparing**: «أضف إلى المقارنة» on a card puts the unit in the tray (three
+  at most), which sits under the map, above the table: one column per unit,
+  one row per stored figure, the highest of each row marked. A pill on the
+  map («المقارنة (n) ↓») leads down to it.
 
 ## The drawing
 
@@ -88,8 +99,9 @@ cadence are in [runbooks/atlas-data-refresh.md](../runbooks/atlas-data-refresh.m
 
 | Source | Measures | Level |
 |---|---|---|
-| IOM DTM Baseline Assessment (`dtm-baseline`) | population (estimate), density, IDPs, IDP returnees, arrivals from abroad, share of IDPs | both |
-| WFP rainfall, CHIRPS (`wfp-rainfall`) | season rainfall, rainfall against normal | both (22 changed districts carry their parent's value, `estimated`) |
+| IOM DTM Baseline Assessment (`dtm-baseline`) | population (estimate), density, IDPs, IDP returnees, arrivals from abroad, share of IDPs | both; rounds 2–19 kept as earlier releases for the card's chart |
+| WorldPop R2025A (`worldpop`) | modelled population and density, an independent check on DTM | both |
+| WFP rainfall, CHIRPS (`wfp-rainfall`) | season rainfall, rainfall against normal | both (the 22 changed districts from CHIRPS over their official polygons, scaled to WFP through their parent) |
 | Open-Meteo ERA5 (`era5-climate`) | 12-month temperature and rainfall against 1991–2020 | governorates (card and table only) |
 | The official administrative-divisions report (`admin-divisions`) | administrative units, sub-districts, area | both |
 | Open-Meteo forecast and air quality, live (`AtlasLive`) | the temperature now, US AQI, PM2.5, dust | governorates; a district on request |
@@ -138,6 +150,7 @@ reach 3:1 against the card, and that the selection outline shows on every class.
 |---|---|---|
 | `GET /api/v1/atlas` | `{ data: { as_of, datasets, indicators, units, values, estimated } }`; `?level=governorate\|district` keeps one level | `CachedJson::share`, 1 h, ETag |
 | `GET /api/v1/atlas/units/{unit}` | one unit, every current figure, the datasets they cite; `404` for an unknown id | 1 h |
+| `GET /api/v1/atlas/units/{unit}/history` | `{ data: { unit_id, indicators, releases } }`: the unit's population, IDPs, IDP returnees and arrivals in every DTM round, oldest first | 1 h |
 | `GET /api/v1/atlas/environment` | `{ data: { observed_at, stale, sources, units } }`; `?unit=dist:…` for one district; `503` when Open-Meteo has nothing | 10 min (1 min when stale) |
 
 All are `throttle:public-api`. The shapes are documented from `AtlasData`'s
@@ -155,17 +168,24 @@ the current releases: `temporalCoverage`, `spatialCoverage`, `isBasedOn` (each
 release's page, licence and publisher), and `distribution` (`/api/v1/atlas`,
 JSON). `/llms.txt` points to the API.
 
+A link to one unit (`/atlas?u=gov:aleppo`, what «نسخ الرابط» copies) is
+shared as that unit: its own title and description (name, governorate, DTM
+population and IDPs) and a record card, `/og/r/atlas-unit/{key}.png` (key
+`gov_aleppo`, `dist_aleppo_dayr-hafir`), showing the map of Syria with its
+governorate filled and, for a district, its most populous community marked.
+The canonical stays `/atlas`.
+
 ## Tests
 
 | Test | Covers |
 |---|---|
-| `tests/Feature/Atlas/AtlasApiTest.php` | the page's prop, the three endpoints (envelope, level filter, ETag/304, 404, 422, 503), the JSON-LD, the measures synced on re-import |
+| `tests/Feature/Atlas/AtlasApiTest.php` | the page's prop, the four endpoints (envelope, level filter, ETag/304, 404, 422, 503), the JSON-LD, a unit's shared link and card, the measures synced on re-import |
 | `tests/Feature/Atlas/AtlasDataTest.php`, `AtlasLiveTest.php`, `Atlas*ImportTest.php`, `AtlasImportSnapshotsTest.php` | the readers, the live layer, the importers, the real snapshots |
 | `tests/Feature/Tooling/ApiContractTest.php` (`Atlas`) | real answers against the documented schema |
 | `resources/js/Pages/atlasMishwarSsr.test.ts` | SSR: one `h1`, one `main`, fills, legend, list, table, sources, 14 governorate links, no loading screen |
-| `resources/js/Domain/atlas/indicators.test.ts` | classes, the legend and the fills from one set of breaks, figures, ranks, periods, citation numbers |
+| `resources/js/Domain/atlas/indicators.test.ts`, `compare.test.ts`, `Pages/Atlas/_components/HistoryChart.test.ts` | classes, the legend and the fills from one set of breaks, figures, ranks, periods, citation numbers; the compare tray; the rounds chart |
 | `resources/js/Lib/atlasPalette.test.ts` | the ramps in all 14 themes |
-| `scripts/atlas/*.test.ts` | the drawing and the datasets |
+| `scripts/atlas/*.test.ts` | the drawing, the datasets, the DTM history reader, the WorldPop sums, the CHIRPS reader |
 
 ## Still on the old tables
 

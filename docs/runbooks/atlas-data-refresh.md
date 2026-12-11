@@ -17,7 +17,9 @@ in tests, in CI and on a fresh database.
 | Source | Snapshot folder | When | Fetcher |
 |---|---|---|---|
 | IOM DTM Baseline Assessment | `dtm/round-N/` | Monthly, when a new round appears on HDX (6–10 weeks after the round's month) | `node scripts/atlas/fetch-dtm.mjs` |
-| WFP rainfall (CHIRPS) | `rainfall/<newest dekad>/` | Every 2 weeks from October to May; monthly otherwise | `node scripts/atlas/fetch-rainfall.mjs` |
+| IOM DTM, earlier rounds | `dtm-history/round-N/` | When a new round replaces the current one: the old current round becomes history | `node scripts/atlas/fetch-dtm-history.mjs` |
+| WFP rainfall (CHIRPS) | `rainfall/<newest dekad>/` | Every 2 weeks from October to May; monthly otherwise | `node scripts/atlas/fetch-rainfall.mjs`, then `node scripts/atlas/fetch-chirps.mjs` (the changed districts; the first run takes an hour or more, see below) |
+| WorldPop (modelled population) | `worldpop/<year>/` | Once a year, in January (the grid is modelled to 2030; a new WorldPop release also calls for a re-run) | `node scripts/atlas/fetch-worldpop.mjs <year>` |
 | ERA5 climate (Open-Meteo) | `climate/<month>/` | Monthly | `node scripts/atlas/fetch-climate.mjs` (≈ 5 minutes: it waits for Open-Meteo's rate limit) |
 | Official administrative divisions | `admin-divisions/<date>/`, `districts.json` | When `check-admin-divisions` reports a change | `node scripts/atlas/fetch-admin-divisions.mjs`, then a review of `districts.json` |
 
@@ -46,7 +48,7 @@ in tests, in CI and on a fresh database.
 3. **Import locally and read the change report.**
 
    ```bash
-   php artisan atlas:import dtm          # or rainfall, climate, all
+   php artisan atlas:import dtm          # or dtm-history, worldpop, rainfall, climate, all
    ```
 
    It prints each governorate's value against the current release. A DTM
@@ -85,7 +87,7 @@ in tests, in CI and on a fresh database.
 
 | Reader | What | Cached |
 |---|---|---|
-| `App\Services\Atlas\AtlasData` | `summary()` (the atlas page and API), `population()` / `populations()` (the governorate pages, their API and OG/FAQ text), `unit()`, `history()` | until the next import (`AtlasCache`) |
+| `App\Services\Atlas\AtlasData` | `summary()` (the atlas page and API), `population()` / `populations()` (the governorate pages, their API and OG/FAQ text), `unit()`, `history()`, `unitHistory()` (the card's DTM rounds) | `summary()` and the populations until the next import (`AtlasCache`); the rest per request, behind the API's 1 h HTTP cache |
 | `App\Services\Atlas\AtlasLive` | weather now and tomorrow (`WeatherService::currentMany`) and air quality (`AirQualityService`, CAMS) at the 14 capitals, or at a district's most populous DTM community; never stored | weather 10 min, air 1 h; on an upstream failure the last answer (kept a day) is served marked `stale` |
 
 ## How a DTM location gets its district
@@ -111,8 +113,73 @@ until the snapshot is re-fetched.
 ## How rainfall reaches the official districts
 
 Governorates are WFP's admin-1 figures, and the 48 districts that map 1:1 to an
-OCHA district take WFP's admin-2 figure. The 22 others take the figure of the
-OCHA district they are mostly made of, recorded in `atlas_values.estimated_from`
-and shown as «تقدير من بيانات المنطقة الأم (تقسيم 2020)». WFP has no figure for
-OCHA's Banyas (`SY1002`), so Banyas takes Tartus governorate's. Preliminary
-CHIRPS dekads are used, and the dataset's caveat says from which dekad.
+OCHA district take WFP's admin-2 figure. The 22 others (new, reconstituted,
+reduced or grown) take their own figure from the snapshot's
+`chirps-districts.csv`, written by `fetch-chirps.mjs`:
+
+- It reads each dekad's CHIRPS v2.0 cells (0.05°) over Syria straight from the
+  Climate Hazards Center: final dekads from `global_dekad_EWX/data/`,
+  preliminary ones (from the snapshot's `prelim_from`) from
+  `prelim/global_dekad/tifs/`. The files are uncompressed, so one HTTP request
+  of byte ranges fetches Syria's rows, about 60 KB a dekad.
+- For every official district, OCHA district and governorate it takes the
+  mean of the cells whose centres fall inside, summed over the season's
+  dekads, over the same dekads of 1989–2018 (WFP's baseline: the normal), and
+  the last nine dekads against their normal.
+- **CHIRPS gives the shape, WFP the level.** A changed district's figure is
+  its own CHIRPS figure times WFP's figure over our CHIRPS figure for its
+  parent (the OCHA district it is mostly made of; Tartus governorate for
+  Banyas). So it reads like its neighbours, which come from WFP, and keeps
+  the rain that falls on it. The scaling matters for rainfall against normal:
+  WFP's `r3q` is not the ratio of its own published means (Menbij, 21
+  November 2026: 148.5 % against 143.2 %), and a plain ratio of ours reads up
+  to 20 points wetter than WFP's in the dry east.
+- **The check**, on the unscaled figures: the 48 1:1 districts must be within
+  5 % (or 2 mm) of WFP's season total and normal for that district, or the run
+  fails. To 21 November 2026 the worst season total is Tall Kalakh's, 3.0 %
+  (15 cells on the coast), and the worst normal al-Mayadin's, 4.4 %.
+- The file also keeps the unscaled figures (`chirps_*` columns) and each
+  district's `parent`, so a reviewer can see both.
+- It needs the OCHA boundaries under `sources/cod-ab/` (gitignored): run
+  `node scripts/atlas/fetch-cod-ab.mjs` first on a fresh checkout.
+- **It is slow the first time.** The normals need 30 years of each dekad, and
+  the CHC answers bursts with HTTP 429, which the reader waits out: the first
+  run takes an hour or more. Final dekads are cached under
+  `storage/app/seed_data/atlas/sources/chirps/` (gitignored), so a two-weekly
+  refresh reads only the new dekads and their 30 normal years.
+
+A snapshot without `chirps-districts.csv` still imports: the 22 then take the
+figure of the OCHA district they are mostly made of, recorded in
+`atlas_values.estimated_from` and shown as «تقدير من بيانات المنطقة الأم
+(تقسيم 2020)» (Banyas, `SY1002`, which WFP lacks, takes Tartus governorate's).
+Preliminary CHIRPS dekads are used, and the dataset's caveat says from which
+dekad.
+
+## The DTM history
+
+`fetch-dtm-history.mjs` reads every earlier Baseline Assessment round on HDX
+from round 2 to the one before the current snapshot, and commits only per-unit
+sums (`units.csv`: residents, IDPs, IDP returnees, both kinds of arrival and
+the round's total, per governorate and district). The workbooks changed layout
+from round to round, so `scripts/atlas/lib/dtm-history.mjs` accepts a few
+spellings of each column and records what it had to work around in each
+`provenance.json` (rows whose groups do not add up to the published total,
+which are kept as published; a duplicate row; a shifted code). Each location
+goes to the district the current round placed the same code in, else by the
+rule above. Round 1 (February 2025) is left out: a different questionnaire.
+
+`atlas:import dtm-history` loads them as releases of `dtm-baseline` that are
+never current, so the map keeps the newest round. When a new round arrives,
+fetch it with `fetch-dtm.mjs`, then re-run `fetch-dtm-history.mjs` (the old
+current round is already in the database as a release; the history folder is
+for a fresh database).
+
+## WorldPop
+
+`fetch-worldpop.mjs <year>` downloads WorldPop's constrained 100 m grid for
+Syria (Global2 R2025A, about 18 MB, cached under `sources/worldpop/`), places
+each populated cell by its centre with the same point rule as DTM, and commits
+the sum per district and governorate. 2026: 26.07 million people, 16 outside
+every district. It is a model (building footprints and census-based totals),
+not a count, and does not see recent displacement: the page shows it beside
+DTM's estimate, never instead of it.

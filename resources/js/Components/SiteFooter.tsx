@@ -31,6 +31,7 @@ const FOOTER_COLUMNS = [
         title: 'الدولة والمرصد',
         links: [
             { href: '/ministries', label: 'وزارات سوريا' },
+            { href: '/gov-web', label: 'مرصد المواقع الحكومية' },
             { href: '/govtcvs', label: 'السير الذاتية' },
             { href: '/promises', label: 'عداد الوعود' },
             { href: '/house', label: 'مجلس الشعب 2026' },

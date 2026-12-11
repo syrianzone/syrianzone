@@ -53,6 +53,7 @@ export const CurrencyIcon = projectIcon('currency');
 export const GovernoratesIcon = projectIcon('governorates');
 export const TelecomMapIcon = projectIcon('telecom_map');
 export const MinistriesIcon = projectIcon('ministries');
+export const GovWebIcon = projectIcon('gov_web');
 export const WildIcon = projectIcon('wild');
 export const GharsIcon = projectIcon('ghars');
 export const AmanIcon = projectIcon('aman');

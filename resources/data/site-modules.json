@@ -825,6 +825,21 @@
    "description": "دليل وزارات سوريا والهيئات السيادية والخط الزمني لتعاقب الوزراء والمراسيم والحسابات الرسمية (2024–2026)",
    "group": "state",
    "groupOrder": 0
+  },
+  {
+   "id": "gov_web",
+   "title": "مرصد المواقع الحكومية",
+   "subtitle": "رصد شهري لتوفّر المواقع الحكومية السورية ومطابقتها لدليل الهيئة",
+   "href": "/gov-web",
+   "type": "web",
+   "target": "/gov-web",
+   "iconKey": "gov_web",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [],
+   "description": "رصد شهري مستقل لجودة وأمان وإمكانية وصول المواقع الحكومية السورية وتوفّرها ومطابقتها للدليل الاسترشادي لهيئة تقانة المعلومات (NAITS)",
+   "group": "state",
+   "groupOrder": 6
   }
  ],
  "adminSections": [

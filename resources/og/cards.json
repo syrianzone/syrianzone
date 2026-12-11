@@ -114,7 +114,7 @@
     { "slug": "governorates", "title": "محافظات سوريا الـ14", "subtitle": "الخريطة والسكان والمحافظون ومواقيت الصلاة والخدمات", "icon": "governorates" },
     { "slug": "telecom-map", "title": "خريطة اتصالات سوريا", "subtitle": "حالة الخدمة، الألياف الضوئية، الكابلات البحرية، سيلك لينك، وستارلينك بالمصادر", "icon": "telecom_map" },
     { "slug": "ministries", "title": "وزارات سوريا", "subtitle": "الحكومة الحالية والخط الزمني للوزراء والدمج والفصل (2024–2026)", "icon": "ministries" },
-    { "slug": "gov-web", "title": "مرصد المواقع الحكومية", "subtitle": "رصد شهري لتوفّر المواقع الحكومية السورية ومطابقتها لدليل الهيئة (NAITS)", "icon": "ministries" },
+    { "slug": "gov-web", "title": "مرصد المواقع الحكومية", "subtitle": "رصد شهري لتوفّر المواقع الحكومية السورية ومطابقتها لدليل الهيئة (NAITS)", "icon": "gov_web" },
     { "slug": "recipes", "title": "وصفاتنا", "subtitle": "موسوعة وصفات المطبخ السوري التقليدي الأصيل", "icon": "recipes" },
     { "slug": "recipes-cities", "title": "وصفات المدن السورية", "subtitle": "أكلات المطبخ السوري مصنّفة حسب كل مدينة ومحافظة", "icon": "recipes" },
     { "slug": "recipes-lists", "title": "قوائم الوصفات", "subtitle": "مجموعات وصفات سورية مختارة ومنسّقة من المجتمع", "icon": "recipes" },

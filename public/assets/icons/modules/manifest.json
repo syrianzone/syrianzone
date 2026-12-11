@@ -1,5 +1,5 @@
 {
-  "version": "c71201ab",
+  "version": "95d9681c",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -80,6 +80,10 @@
     "ghars": {
       "light": "5a4a4d77",
       "dark": "01d93db3"
+    },
+    "gov_web": {
+      "light": "4b4fcc54",
+      "dark": "2750ecec"
     },
     "govapps": {
       "light": "2f9faafd",

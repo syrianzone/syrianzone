@@ -1,0 +1,23 @@
+{
+  "comment": "Test fixture for AtlasImportTest.",
+  "source": "wfp-rainfall",
+  "version": "2026-09-21",
+  "reference_period": "2026-09-01/2026-09-30",
+  "title": "Fixture rainfall",
+  "publisher": "Fixture WFP",
+  "landing_url": "https://example.org/rain",
+  "download_url": "https://example.org/rain.csv",
+  "licence": "CC BY",
+  "published_at": "2026-10-03",
+  "retrieved_at": "2026-10-04",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "season": {
+    "start": "2026-09-01",
+    "latest_dekad": "2026-09-21",
+    "end": "2026-09-30",
+    "dekads": 3,
+    "prelim_from": "2026-09-21",
+    "governorates": 14,
+    "districts": 2
+  }
+}

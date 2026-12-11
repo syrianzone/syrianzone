@@ -1,10 +1,17 @@
 import type { GovernoratePlant } from '@/Domain/ghars/ghars';
 import type { GovernorateSpecies } from '@/Domain/wildlife/wildlife';
 
+/** A governorate's population: the current IOM DTM round, an estimate (AtlasData). */
 export interface PopulationInfo {
     value: number;
     year: string | null;
+    /** The month the figure describes, `2026-09`. */
+    as_of: string | null;
+    /** That month in Arabic, «أيلول 2026». */
+    period_ar: string | null;
+    source_ar: string | null;
     source_url: string | null;
+    /** The dataset's caveat, in Arabic. */
     note: string | null;
 }
 
@@ -44,12 +51,7 @@ export interface GovernorateHubItem {
 
 export interface GovernoratesHubProps {
     governorates: GovernorateHubItem[];
-    populationMeta: {
-        year: string | null;
-        source_url: string | null;
-        note: string | null;
-        total: number;
-    } | null;
+    populationMeta: (Omit<PopulationInfo, 'value'> & { total: number }) | null;
     svgMap: SvgMapData;
     iconCredit: IconCredit;
 }

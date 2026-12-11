@@ -63,7 +63,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | [modules/guess-who.md](modules/guess-who.md) | Multiplayer Guess Who game relayed over Laravel Reverb |
 | [modules/mishwar-places.md](modules/mishwar-places.md) | Hidden Places ("مشوار") at `/mishwar` — data model, image pipeline, API, moderation |
 | [modules/muslim-corner.md](modules/muslim-corner.md) | Muslim Corner: prayer times, Quran reader, followed-recitation radio, Ramadan imsakiya |
-| [modules/population-atlas.md](modules/population-atlas.md) | Population & climate atlas at `/atlas` (legacy `/population` redirects) |
+| [modules/atlas.md](modules/atlas.md) | Atlas of Syria at `/atlas`: the drawn governorate and district map, its data (`atlas_*` tables, `AtlasData`, the live layer), colour tokens, API and tests (legacy `/population` redirects) |
 | [modules/promises.md](modules/promises.md) | Promises tracker (`عداد الوعود`) at `/promises` — data model, pages, admin, wiring |
 | [modules/recipes.md](modules/recipes.md) | Wasfatna recipes ("وصفاتنا") at `/recipes` — data model, API v1, moderation, AI/import, SEO, `food.syrian.zone` cutover |
 | [modules/settings-sync.md](modules/settings-sync.md) | Device ↔ account preference sync: conflict modal, location key families, single account writer |
@@ -86,6 +86,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 |---|---|
 | [runbooks/cloudflare-and-r2.md](runbooks/cloudflare-and-r2.md) | Cloudflare zone/account migrations (Error 1000 prevention), edge cache rules & CI purge, stale-chunk recovery, and dual-source R2 media host cutovers |
 | [runbooks/govtcvs-official-updates.md](runbooks/govtcvs-official-updates.md) | Editorial ops playbook (intentionally in Arabic) for tracking and applying official decree/cabinet updates to `/govtcvs` |
+| [runbooks/atlas-data-refresh.md](runbooks/atlas-data-refresh.md) | Refreshing the atlas's figures: check freshness, fetch a DTM / rainfall / climate snapshot, import it, read the change report, import on production |
 
 ### Security & Threat Models
 | Document | Description |

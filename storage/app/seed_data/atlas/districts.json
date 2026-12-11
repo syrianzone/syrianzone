@@ -1,0 +1,2115 @@
+{
+  "comment": "Official districts (المناطق) per the administrative-divisions report of 30 July 2025, regrouped from OCHA COD-AB admin 3. Reviewed by hand against the evidence `node scripts/atlas/crosswalk-admin-divisions.mjs` prints; `php artisan atlas:import admin-divisions` loads it. nahiyas and counts come from admin-divisions/2025-07-30/localities.csv and a test keeps them equal.",
+  "as_of": "2025-07-30",
+  "source": {
+    "title_ar": "التقسيمات الإدارية في الجمهورية العربية السورية",
+    "report_title_ar": "الجمهورية العربية السورية 30.7.2025",
+    "publisher_ar": null,
+    "publisher_en": null,
+    "publisher_note": "The report does not name its publisher. Its establishing decisions are Ministry of Local Administration and Environment decisions; credit the report by title and date until the publisher is confirmed.",
+    "url": "https://app.powerbi.com/view?r=eyJrIjoiZTI1NWRkZDAtMDAyYi00NzY0LWFhY2EtYzM0Y2QyYTg3ODNiIiwidCI6IjBhNTQ3MTVhLWU5YTYtNDU5My1iYmU0LTVlOGRiZTFlN2I5YiIsImMiOjl9",
+    "licence": "Published to the web; used with credit",
+    "retrieved_at": "2026-12-10",
+    "caveat_ar": "بحسب بيانات التقسيمات الإدارية بتاريخ 30 تموز 2025؛ قد تكون وحدات أُحدثت بعده غير مشمولة."
+  },
+  "decisions": [
+    "Each OCHA sub-district goes whole to the official district of the sub-district with its name; otherwise to the official district that covers most of it in the report's locality polygons (same governorate, steppe ignored). The two sources' polygons often disagree by 10-30 % along edges, so shares of that size are not splits.",
+    "SY050200 (As-Suqaylabiyah centre) is split: it holds both «مركز منطقة الغاب» (Al-Ghab) and «عين الكروم» (Tall Salhab), 40 % and 54 % of its area.",
+    "SY030701 (الديماس) goes to Qudsaya by name, although 56 % of it lies in Az-Zabdani's localities in the report's polygons.",
+    "SY030902 (الحجر الأسود) goes to Darayya by name, although 60 % of it lies in Rural Damascus Centre's localities in the report's polygons.",
+    "SY100001 (أرواد, the island) goes to Tartous by name; the report draws no polygon there.",
+    "«جروح» (As-Salamiyeh, Hama) lies in OCHA's Jubb al-Jarrah (SY040601), which OCHA puts in Homs governorate. Governorate edges stay OCHA's; see the district's area_note."
+  ],
+  "districts": [
+    {
+      "id": "aleppo/jebel-saman",
+      "governorate": "aleppo",
+      "name_ar": "جبل سمعان",
+      "name_en": "Jebel Saman",
+      "status": "reduced",
+      "ocha_pcode": "SY0200",
+      "carved_from": null,
+      "sort_order": 1,
+      "nahiyas": [
+        "مركز منطقة جبل سمعان",
+        "دارة عزة",
+        "حريتان",
+        "الزربة",
+        "تل الضمان",
+        "الحاضر",
+        "زمار"
+      ],
+      "counts": {
+        "cities": 5,
+        "towns": 24,
+        "municipalities": 3,
+        "localities": 317,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "aleppo/al-bab",
+      "governorate": "aleppo",
+      "name_ar": "الباب",
+      "name_en": "Al Bab",
+      "status": "reduced",
+      "ocha_pcode": "SY0202",
+      "carved_from": null,
+      "sort_order": 2,
+      "nahiyas": [
+        "مركز منطقة الباب",
+        "تادف",
+        "الراعي",
+        "العريمة"
+      ],
+      "counts": {
+        "cities": 4,
+        "towns": 10,
+        "municipalities": 0,
+        "localities": 220,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "aleppo/as-safira",
+      "governorate": "aleppo",
+      "name_ar": "السفيرة",
+      "name_en": "As-Safira",
+      "status": "1:1",
+      "ocha_pcode": "SY0207",
+      "carved_from": null,
+      "sort_order": 3,
+      "nahiyas": [
+        "مركز منطقة السفيرة",
+        "تلعرن",
+        "بنان",
+        "خناصر",
+        "الحاجب"
+      ],
+      "counts": {
+        "cities": 2,
+        "towns": 10,
+        "municipalities": 5,
+        "localities": 235,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "aleppo/menbij",
+      "governorate": "aleppo",
+      "name_ar": "منبج",
+      "name_en": "Menbij",
+      "status": "1:1",
+      "ocha_pcode": "SY0205",
+      "carved_from": null,
+      "sort_order": 4,
+      "nahiyas": [
+        "مركز منطقة منبج",
+        "الخفسة",
+        "مسكنة",
+        "أبو قلقل",
+        "أبو كهف"
+      ],
+      "counts": {
+        "cities": 3,
+        "towns": 17,
+        "municipalities": 3,
+        "localities": 520,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "aleppo/azaz",
+      "governorate": "aleppo",
+      "name_ar": "إعزاز",
+      "name_en": "A'zaz",
+      "status": "1:1",
+      "ocha_pcode": "SY0204",
+      "carved_from": null,
+      "sort_order": 5,
+      "nahiyas": [
+        "مركز منطقة اعزاز",
+        "مارع",
+        "نبل",
+        "تل رفعت",
+        "صوران",
+        "أخترين"
+      ],
+      "counts": {
+        "cities": 4,
+        "towns": 20,
+        "municipalities": 3,
+        "localities": 153,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "aleppo/ain-al-arab",
+      "governorate": "aleppo",
+      "name_ar": "عين العرب",
+      "name_en": "Ain Al Arab",
+      "status": "1:1",
+      "ocha_pcode": "SY0206",
+      "carved_from": null,
+      "sort_order": 6,
+      "nahiyas": [
+        "مركز منطقة عين العرب",
+        "صرين",
+        "شيوخ تحتاني",
+        "الجلبية"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 13,
+        "municipalities": 2,
+        "localities": 561,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "aleppo/afrin",
+      "governorate": "aleppo",
+      "name_ar": "عفرين",
+      "name_en": "Afrin",
+      "status": "1:1",
+      "ocha_pcode": "SY0203",
+      "carved_from": null,
+      "sort_order": 7,
+      "nahiyas": [
+        "مركز منطقة عفرين",
+        "جنديرس",
+        "شيخ الحديد",
+        "شران",
+        "المعبطلي",
+        "بلبل",
+        "راجو"
+      ],
+      "counts": {
+        "cities": 2,
+        "towns": 15,
+        "municipalities": 2,
+        "localities": 312,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "aleppo/jarablus",
+      "governorate": "aleppo",
+      "name_ar": "جرابلس",
+      "name_en": "Jarablus",
+      "status": "1:1",
+      "ocha_pcode": "SY0208",
+      "carved_from": null,
+      "sort_order": 8,
+      "nahiyas": [
+        "مركز منطقة جرابلس",
+        "الغندورة"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 4,
+        "municipalities": 0,
+        "localities": 106,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "aleppo/dayr-hafir",
+      "governorate": "aleppo",
+      "name_ar": "دير حافر",
+      "name_en": "Dayr Hafir",
+      "status": "new",
+      "ocha_pcode": null,
+      "carved_from": [
+        "SY0202"
+      ],
+      "sort_order": 9,
+      "nahiyas": [
+        "مركز منطقة دير حافر",
+        "رسم الحرمل الامام",
+        "كويرس شرقي"
+      ],
+      "counts": {
+        "cities": 2,
+        "towns": 3,
+        "municipalities": 0,
+        "localities": 79,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "aleppo/al-atarib",
+      "governorate": "aleppo",
+      "name_ar": "الأتارب",
+      "name_en": "Al-Atarib",
+      "status": "new",
+      "ocha_pcode": null,
+      "carved_from": [
+        "SY0200"
+      ],
+      "sort_order": 10,
+      "nahiyas": [
+        "مركز منطقة الاتارب",
+        "ابين سمعان",
+        "اورم الكبرى"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 3,
+        "municipalities": 2,
+        "localities": 24,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "rural-damascus/centre",
+      "governorate": "rural-damascus",
+      "name_ar": "مركز محافظة ريف دمشق",
+      "name_en": "Rural Damascus Centre",
+      "status": "reduced",
+      "ocha_pcode": "SY0301",
+      "carved_from": null,
+      "sort_order": 11,
+      "nahiyas": [
+        "ببيلا",
+        "عربين",
+        "الكسوة",
+        "كفر بطنا",
+        "جرمانا",
+        "المليحة"
+      ],
+      "counts": {
+        "cities": 6,
+        "towns": 12,
+        "municipalities": 16,
+        "localities": 48,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "rural-damascus/qatana",
+      "governorate": "rural-damascus",
+      "name_ar": "قطنا",
+      "name_en": "Qatana",
+      "status": "1:1",
+      "ocha_pcode": "SY0308",
+      "carved_from": null,
+      "sort_order": 12,
+      "nahiyas": [
+        "جديدة عرطوز",
+        "مركز منطقة قطنا",
+        "سعسع",
+        "مزرعة بيت جن"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 7,
+        "municipalities": 14,
+        "localities": 50,
+        "occupied": 0
+      },
+      "area_note": "OCHA's Qatana sub-districts cover land the official polygons leave without a locality, and Bait Jan and Sa'sa' reach over the official edges with Quneitra and Daraa, so the drawn district is larger than the official one."
+    },
+    {
+      "id": "rural-damascus/duma",
+      "governorate": "rural-damascus",
+      "name_ar": "دوما",
+      "name_en": "Duma",
+      "status": "1:1",
+      "ocha_pcode": "SY0302",
+      "carved_from": null,
+      "sort_order": 13,
+      "nahiyas": [
+        "السبع بيار",
+        "مركز منطقة دوما",
+        "حرستا",
+        "الضمير",
+        "حران العواميد",
+        "الغزلانية",
+        "النشابية",
+        "عدرا"
+      ],
+      "counts": {
+        "cities": 4,
+        "towns": 11,
+        "municipalities": 20,
+        "localities": 58,
+        "occupied": 0
+      },
+      "notes_ar": [
+        "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
+      ],
+      "area_note": "OCHA's Harasta (SY030201) and Ghizlaniyyeh (SY030205) reach over land the official polygons give the governorate centre district and As-Sanamayn, so the drawn district is larger than the official one."
+    },
+    {
+      "id": "rural-damascus/darayya",
+      "governorate": "rural-damascus",
+      "name_ar": "داريا",
+      "name_en": "Darayya",
+      "status": "1:1",
+      "ocha_pcode": "SY0309",
+      "carved_from": null,
+      "sort_order": 14,
+      "nahiyas": [
+        "الحجر الأسود",
+        "مركز منطقة داريا",
+        "معضمية الشام",
+        "صحنايا"
+      ],
+      "counts": {
+        "cities": 3,
+        "towns": 1,
+        "municipalities": 2,
+        "localities": 0,
+        "occupied": 0
+      },
+      "area_note": "A district of under 100 km², where OCHA's Sahnaya (SY030901) reaching over the official edge with Qatana is already a tenth of the area."
+    },
+    {
+      "id": "rural-damascus/at-tall",
+      "governorate": "rural-damascus",
+      "name_ar": "التل",
+      "name_en": "At Tall",
+      "status": "1:1",
+      "ocha_pcode": "SY0304",
+      "carved_from": null,
+      "sort_order": 15,
+      "nahiyas": [
+        "مركز منطقة التل",
+        "رنكوس",
+        "منين",
+        "صيدنايا"
+      ],
+      "counts": {
+        "cities": 2,
+        "towns": 6,
+        "municipalities": 5,
+        "localities": 9,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "rural-damascus/an-nabk",
+      "governorate": "rural-damascus",
+      "name_ar": "النبك",
+      "name_en": "An Nabk",
+      "status": "1:1",
+      "ocha_pcode": "SY0306",
+      "carved_from": null,
+      "sort_order": 16,
+      "nahiyas": [
+        "مركز منطقة النبك",
+        "ديرعطية",
+        "قارة",
+        "المشرفة"
+      ],
+      "counts": {
+        "cities": 3,
+        "towns": 1,
+        "municipalities": 4,
+        "localities": 1,
+        "occupied": 0
+      },
+      "notes_ar": [
+        "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
+      ]
+    },
+    {
+      "id": "rural-damascus/yabroud",
+      "governorate": "rural-damascus",
+      "name_ar": "يبرود",
+      "name_en": "Yabroud",
+      "status": "1:1",
+      "ocha_pcode": "SY0305",
+      "carved_from": null,
+      "sort_order": 17,
+      "nahiyas": [
+        "مركز منطقة يبرود",
+        "عسال الورد"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 3,
+        "municipalities": 2,
+        "localities": 2,
+        "occupied": 0
+      },
+      "area_note": "OCHA's Yabroud centre (SY030500) covers land the official polygons give An-Nabk and Al-Qutayfah, so the drawn district is larger than the official one."
+    },
+    {
+      "id": "rural-damascus/al-qutayfah",
+      "governorate": "rural-damascus",
+      "name_ar": "القطيفة",
+      "name_en": "Al Qutayfah",
+      "status": "1:1",
+      "ocha_pcode": "SY0303",
+      "carved_from": null,
+      "sort_order": 18,
+      "nahiyas": [
+        "جيرود",
+        "مركز منطقة القطيفة",
+        "معلولا"
+      ],
+      "counts": {
+        "cities": 4,
+        "towns": 1,
+        "municipalities": 5,
+        "localities": 5,
+        "occupied": 0
+      },
+      "notes_ar": [
+        "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
+      ]
+    },
+    {
+      "id": "rural-damascus/az-zabdani",
+      "governorate": "rural-damascus",
+      "name_ar": "الزبداني",
+      "name_en": "Az-Zabdani",
+      "status": "reduced",
+      "ocha_pcode": "SY0307",
+      "carved_from": null,
+      "sort_order": 19,
+      "nahiyas": [
+        "مركز منطقة الزبداني",
+        "سرغايا",
+        "مضايا"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 2,
+        "municipalities": 6,
+        "localities": 4,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "rural-damascus/qudsaya",
+      "governorate": "rural-damascus",
+      "name_ar": "قدسيا",
+      "name_en": "Qudsaya",
+      "status": "new",
+      "ocha_pcode": null,
+      "carved_from": [
+        "SY0301",
+        "SY0307"
+      ],
+      "sort_order": 20,
+      "nahiyas": [
+        "مركز منطقة قدسيا",
+        "الديماس",
+        "عين الفيجة"
+      ],
+      "counts": {
+        "cities": 2,
+        "towns": 3,
+        "municipalities": 8,
+        "localities": 11,
+        "occupied": 0
+      },
+      "area_note": "OCHA's Dimas sub-district (SY030701) reaches west over land the official polygons give Az-Zabadani; it goes to Qudsaya by name («الديماس» is an official Qudsaya sub-district), so the drawn district is larger than the official one."
+    },
+    {
+      "id": "homs/homs",
+      "governorate": "homs",
+      "name_ar": "حمص",
+      "name_en": "Homs",
+      "status": "reduced",
+      "ocha_pcode": "SY0401",
+      "carved_from": null,
+      "sort_order": 21,
+      "nahiyas": [
+        "مركز منطقة حمص",
+        "القريتين",
+        "شين",
+        "صدد",
+        "مهين",
+        "الفرقلس",
+        "حسياء",
+        "الرقاما",
+        "خربة تين نور",
+        "عين النسر"
+      ],
+      "counts": {
+        "cities": 2,
+        "towns": 19,
+        "municipalities": 37,
+        "localities": 330,
+        "occupied": 0
+      },
+      "area_note": "Part of the official Homs district lies in OCHA's Tadmor centre (SY040500), so the drawn district is smaller than the official one (see homs/tadmor)."
+    },
+    {
+      "id": "homs/tadmor",
+      "governorate": "homs",
+      "name_ar": "تدمر",
+      "name_en": "Tadmor",
+      "status": "1:1",
+      "ocha_pcode": "SY0405",
+      "carved_from": null,
+      "sort_order": 22,
+      "nahiyas": [
+        "مركز منطقة تدمر",
+        "السخنة"
+      ],
+      "counts": {
+        "cities": 2,
+        "towns": 0,
+        "municipalities": 5,
+        "localities": 172,
+        "occupied": 0
+      },
+      "notes_ar": [
+        "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
+      ],
+      "area_note": "OCHA's Tadmor centre (SY040500) reaches over land the official polygons give Homs district, so even without the steppe the drawn district is larger than the official one (see homs/homs)."
+    },
+    {
+      "id": "homs/ar-rastan",
+      "governorate": "homs",
+      "name_ar": "الرستن",
+      "name_en": "Ar-Rastan",
+      "status": "1:1",
+      "ocha_pcode": "SY0404",
+      "carved_from": null,
+      "sort_order": 23,
+      "nahiyas": [
+        "مركز منطقة الرستن",
+        "تلبيسة"
+      ],
+      "counts": {
+        "cities": 2,
+        "towns": 2,
+        "municipalities": 6,
+        "localities": 74,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "homs/al-qusayr",
+      "governorate": "homs",
+      "name_ar": "القصير",
+      "name_en": "Al-Qusayr",
+      "status": "1:1",
+      "ocha_pcode": "SY0402",
+      "carved_from": null,
+      "sort_order": 24,
+      "nahiyas": [
+        "مركز منطقة القصير",
+        "الحوز"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 5,
+        "municipalities": 5,
+        "localities": 95,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "homs/tall-kalakh",
+      "governorate": "homs",
+      "name_ar": "تلكلخ",
+      "name_en": "Tall Kalakh",
+      "status": "1:1",
+      "ocha_pcode": "SY0403",
+      "carved_from": null,
+      "sort_order": 25,
+      "nahiyas": [
+        "مركز منطقة تلكلخ",
+        "الحصن",
+        "حديدة",
+        "الناصرة",
+        "الحواش",
+        "نعرة"
+      ],
+      "counts": {
+        "cities": 2,
+        "towns": 7,
+        "municipalities": 14,
+        "localities": 114,
+        "occupied": 0
+      },
+      "area_note": "OCHA's Hadideh (SY040301) reaches over land the official polygons give Homs district, so the drawn district is larger than the official one."
+    },
+    {
+      "id": "homs/al-makhrim",
+      "governorate": "homs",
+      "name_ar": "المخرم الفوقاني",
+      "name_en": "Al Makhrim",
+      "status": "1:1",
+      "ocha_pcode": "SY0406",
+      "carved_from": null,
+      "sort_order": 26,
+      "nahiyas": [
+        "مركز منطقة المخرم الفوقاني",
+        "جب الجراح"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 7,
+        "municipalities": 5,
+        "localities": 147,
+        "occupied": 0
+      },
+      "notes_ar": [
+        "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
+      ],
+      "area_note": "OCHA's Jubb al-Jarrah (SY040601) also covers the official Jrouh sub-district (جروح) of As-Salamiyeh in Hama, so the drawn district is larger than the official one (see hama/as-salamiyeh)."
+    },
+    {
+      "id": "homs/taldou",
+      "governorate": "homs",
+      "name_ar": "تلدو",
+      "name_en": "Taldou",
+      "status": "new",
+      "ocha_pcode": null,
+      "carved_from": [
+        "SY0401"
+      ],
+      "sort_order": 27,
+      "nahiyas": [
+        "كفر لاها",
+        "مركز منطقة تلدو",
+        "القبو"
+      ],
+      "counts": {
+        "cities": 2,
+        "towns": 4,
+        "municipalities": 7,
+        "localities": 28,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "hama/hama",
+      "governorate": "hama",
+      "name_ar": "حماه",
+      "name_en": "Hama",
+      "status": "1:1",
+      "ocha_pcode": "SY0501",
+      "carved_from": null,
+      "sort_order": 28,
+      "nahiyas": [
+        "مركز منطقة حماه",
+        "صوران",
+        "كفر بهم",
+        "الحمراء",
+        "حر بنفسه",
+        "الربيعة",
+        "بسيرين",
+        "الحميري"
+      ],
+      "counts": {
+        "cities": 4,
+        "towns": 17,
+        "municipalities": 29,
+        "localities": 322,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "hama/as-salamiyeh",
+      "governorate": "hama",
+      "name_ar": "السلمية",
+      "name_en": "As-Salamiyeh",
+      "status": "1:1",
+      "ocha_pcode": "SY0503",
+      "carved_from": null,
+      "sort_order": 29,
+      "nahiyas": [
+        "مركز منطقة السلمية",
+        "الصبورة",
+        "السعن",
+        "بري شرقي",
+        "عقيربات",
+        "جروح"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 9,
+        "municipalities": 26,
+        "localities": 342,
+        "occupied": 0
+      },
+      "area_note": "OCHA draws the land of the official Jrouh sub-district (جروح) inside Homs governorate (Jubb al-Jarrah), so the drawn district is smaller than the official one."
+    },
+    {
+      "id": "hama/masyaf",
+      "governorate": "hama",
+      "name_ar": "مصياف",
+      "name_en": "Masyaf",
+      "status": "reduced",
+      "ocha_pcode": "SY0504",
+      "carved_from": null,
+      "sort_order": 30,
+      "nahiyas": [
+        "مركز منطقة مصياف",
+        "وادي العيون",
+        "عوج",
+        "عين حلاقيم"
+      ],
+      "counts": {
+        "cities": 2,
+        "towns": 7,
+        "municipalities": 24,
+        "localities": 89,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "hama/muhradah",
+      "governorate": "hama",
+      "name_ar": "محردة",
+      "name_en": "Muhradah",
+      "status": "1:1",
+      "ocha_pcode": "SY0505",
+      "carved_from": null,
+      "sort_order": 31,
+      "nahiyas": [
+        "مركز منطقة محردة",
+        "كفر زيتا",
+        "كرناز"
+      ],
+      "counts": {
+        "cities": 4,
+        "towns": 6,
+        "municipalities": 2,
+        "localities": 78,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "hama/al-ghab",
+      "governorate": "hama",
+      "name_ar": "الغاب",
+      "name_en": "Al-Ghab",
+      "status": "reconstituted",
+      "ocha_pcode": null,
+      "carved_from": [
+        "SY0502"
+      ],
+      "sort_order": 32,
+      "nahiyas": [
+        "مركز منطقة الغاب",
+        "افاميا",
+        "شطحة",
+        "الزيارة"
+      ],
+      "counts": {
+        "cities": 2,
+        "towns": 11,
+        "municipalities": 10,
+        "localities": 193,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "hama/tall-salhab",
+      "governorate": "hama",
+      "name_ar": "تل سلحب",
+      "name_en": "Tall Salhab",
+      "status": "new",
+      "ocha_pcode": null,
+      "carved_from": [
+        "SY0502",
+        "SY0504"
+      ],
+      "sort_order": 33,
+      "nahiyas": [
+        "تل سلحب",
+        "جب رملة",
+        "عين الكروم"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 7,
+        "municipalities": 13,
+        "localities": 110,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "latakia/latakia",
+      "governorate": "latakia",
+      "name_ar": "اللاذقية",
+      "name_en": "Lattakia",
+      "status": "1:1",
+      "ocha_pcode": "SY0600",
+      "carved_from": null,
+      "sort_order": 34,
+      "nahiyas": [
+        "مركز منطقة اللاذقية",
+        "البهلولية",
+        "ربيعة",
+        "كسب",
+        "عين البيضا",
+        "قسطل معاف",
+        "الهنادي",
+        "زغرين"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 10,
+        "municipalities": 22,
+        "localities": 461,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "latakia/jablah",
+      "governorate": "latakia",
+      "name_ar": "جبلة",
+      "name_en": "Jablah",
+      "status": "1:1",
+      "ocha_pcode": "SY0602",
+      "carved_from": null,
+      "sort_order": 35,
+      "nahiyas": [
+        "مركز منطقة جبلة",
+        "بيت ياشوط",
+        "القطيلبية",
+        "الدالية",
+        "عين شقاق",
+        "عين الشرقية",
+        "حمام القراحلة"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 11,
+        "municipalities": 21,
+        "localities": 290,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "latakia/al-haffa",
+      "governorate": "latakia",
+      "name_ar": "الحفة",
+      "name_en": "Al-Haffa",
+      "status": "1:1",
+      "ocha_pcode": "SY0603",
+      "carved_from": null,
+      "sort_order": 36,
+      "nahiyas": [
+        "مركز مدينة الحفة",
+        "صلنفة",
+        "كنسبا",
+        "المزيرعة",
+        "عين التينة"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 6,
+        "municipalities": 20,
+        "localities": 347,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "latakia/al-qardaha",
+      "governorate": "latakia",
+      "name_ar": "القرداحة",
+      "name_en": "Al-Qardaha",
+      "status": "1:1",
+      "ocha_pcode": "SY0604",
+      "carved_from": null,
+      "sort_order": 37,
+      "nahiyas": [
+        "مركز منطقة القرداحة",
+        "الفاخورة",
+        "حرف المسيترة",
+        "جوبة برغال",
+        "كلماخو"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 7,
+        "municipalities": 12,
+        "localities": 170,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "idlib/idlib",
+      "governorate": "idlib",
+      "name_ar": "إدلب",
+      "name_en": "Idleb",
+      "status": "1:1",
+      "ocha_pcode": "SY0700",
+      "carved_from": null,
+      "sort_order": 38,
+      "nahiyas": [
+        "مركز منطقة إدلب",
+        "سراقب",
+        "معرتمصرين",
+        "بنش",
+        "سرمين",
+        "تفتناز",
+        "أبو ظهور"
+      ],
+      "counts": {
+        "cities": 5,
+        "towns": 13,
+        "municipalities": 21,
+        "localities": 173,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "idlib/al-mara",
+      "governorate": "idlib",
+      "name_ar": "معرة النعمان",
+      "name_en": "Al Ma'ra",
+      "status": "reduced",
+      "ocha_pcode": "SY0702",
+      "carved_from": null,
+      "sort_order": 39,
+      "nahiyas": [
+        "مركز منطقة معرة النعمان",
+        "كفر نبل",
+        "سنجار"
+      ],
+      "counts": {
+        "cities": 2,
+        "towns": 10,
+        "municipalities": 16,
+        "localities": 183,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "idlib/khan-shaykhun",
+      "governorate": "idlib",
+      "name_ar": "خان شيخون",
+      "name_en": "Khan Shaykhun",
+      "status": "new",
+      "ocha_pcode": null,
+      "carved_from": [
+        "SY0702"
+      ],
+      "sort_order": 40,
+      "nahiyas": [
+        "مركز منطقة خان شيخون",
+        "حيش",
+        "التمانعة"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 5,
+        "municipalities": 6,
+        "localities": 83,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "idlib/ariha",
+      "governorate": "idlib",
+      "name_ar": "أريحا",
+      "name_en": "Ariha",
+      "status": "1:1",
+      "ocha_pcode": "SY0705",
+      "carved_from": null,
+      "sort_order": 41,
+      "nahiyas": [
+        "مركز منطقة أريحا",
+        "احسم",
+        "محمبل",
+        "البارة"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 6,
+        "municipalities": 22,
+        "localities": 73,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "idlib/jisr-ash-shugur",
+      "governorate": "idlib",
+      "name_ar": "جسر الشغور",
+      "name_en": "Jisr-Ash-Shugur",
+      "status": "1:1",
+      "ocha_pcode": "SY0704",
+      "carved_from": null,
+      "sort_order": 42,
+      "nahiyas": [
+        "مركز منطقة جسر الشغور",
+        "دركوش",
+        "بداما"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 8,
+        "municipalities": 11,
+        "localities": 199,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "idlib/harim",
+      "governorate": "idlib",
+      "name_ar": "حارم",
+      "name_en": "Harim",
+      "status": "1:1",
+      "ocha_pcode": "SY0703",
+      "carved_from": null,
+      "sort_order": 43,
+      "nahiyas": [
+        "سلقين",
+        "مركز منطقة حارم",
+        "كفر تخاريم",
+        "الدانا",
+        "أرمناز",
+        "قورقانيا"
+      ],
+      "counts": {
+        "cities": 5,
+        "towns": 5,
+        "municipalities": 19,
+        "localities": 148,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "hasakah/al-hasakeh",
+      "governorate": "hasakah",
+      "name_ar": "الحسكة",
+      "name_en": "Al-Hasakeh",
+      "status": "reduced",
+      "ocha_pcode": "SY0800",
+      "carved_from": null,
+      "sort_order": 44,
+      "nahiyas": [
+        "مركز منطقة الحسكة",
+        "تل تمر",
+        "بئر الحلو الوردية",
+        "الهول"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 11,
+        "municipalities": 16,
+        "localities": 872,
+        "occupied": 0
+      },
+      "notes_ar": [
+        "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
+      ]
+    },
+    {
+      "id": "hasakah/qamishli",
+      "governorate": "hasakah",
+      "name_ar": "القامشلي",
+      "name_en": "Quamishli",
+      "status": "1:1",
+      "ocha_pcode": "SY0802",
+      "carved_from": null,
+      "sort_order": 45,
+      "nahiyas": [
+        "مركز منطقة القامشلي",
+        "عامودا",
+        "القحطانية",
+        "تل حميس",
+        "اليرموك"
+      ],
+      "counts": {
+        "cities": 2,
+        "towns": 22,
+        "municipalities": 24,
+        "localities": 627,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "hasakah/ras-al-ain",
+      "governorate": "hasakah",
+      "name_ar": "رأس العين",
+      "name_en": "Ras Al Ain",
+      "status": "1:1",
+      "ocha_pcode": "SY0804",
+      "carved_from": null,
+      "sort_order": 46,
+      "nahiyas": [
+        "مركز منطقة رأس العين",
+        "الدرباسية",
+        "أبو راسين"
+      ],
+      "counts": {
+        "cities": 2,
+        "towns": 8,
+        "municipalities": 15,
+        "localities": 449,
+        "occupied": 0
+      },
+      "notes_ar": [
+        "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
+      ]
+    },
+    {
+      "id": "hasakah/al-malikeyyeh",
+      "governorate": "hasakah",
+      "name_ar": "المالكية",
+      "name_en": "Al-Malikeyyeh",
+      "status": "1:1",
+      "ocha_pcode": "SY0803",
+      "carved_from": null,
+      "sort_order": 47,
+      "nahiyas": [
+        "مركز منطقة المالكية",
+        "اليعربية",
+        "الجوادية",
+        "المعبدة"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 10,
+        "municipalities": 21,
+        "localities": 290,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "hasakah/ash-shaddadi",
+      "governorate": "hasakah",
+      "name_ar": "الشدادي",
+      "name_en": "Ash-Shaddadi",
+      "status": "new",
+      "ocha_pcode": null,
+      "carved_from": [
+        "SY0800"
+      ],
+      "sort_order": 48,
+      "nahiyas": [
+        "مركز منطقة الشدادي",
+        "مركدة",
+        "العريشة"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 4,
+        "municipalities": 15,
+        "localities": 289,
+        "occupied": 0
+      },
+      "notes_ar": [
+        "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
+      ]
+    },
+    {
+      "id": "deir-ez-zor/deir-ez-zor",
+      "governorate": "deir-ez-zor",
+      "name_ar": "دير الزور",
+      "name_en": "Deir-ez-Zor",
+      "status": "1:1",
+      "ocha_pcode": "SY0901",
+      "carved_from": null,
+      "sort_order": 49,
+      "nahiyas": [
+        "مركز منطقة دير الزور",
+        "موحسن",
+        "البصيرة",
+        "الشميطية",
+        "الصور",
+        "التبني",
+        "الكسرة",
+        "خشام"
+      ],
+      "counts": {
+        "cities": 8,
+        "towns": 19,
+        "municipalities": 25,
+        "localities": 55,
+        "occupied": 0
+      },
+      "notes_ar": [
+        "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
+      ],
+      "area_note": "Outside the steppe the district is a strip of Euphrates localities a few kilometres wide; the two sources disagree along both of its long edges, which is a large share of so narrow an area."
+    },
+    {
+      "id": "deir-ez-zor/abu-kamal",
+      "governorate": "deir-ez-zor",
+      "name_ar": "البوكمال",
+      "name_en": "Abu Kamal",
+      "status": "1:1",
+      "ocha_pcode": "SY0902",
+      "carved_from": null,
+      "sort_order": 50,
+      "nahiyas": [
+        "مركز منطقة البوكمال",
+        "هجين",
+        "السوسة",
+        "الجلاء"
+      ],
+      "counts": {
+        "cities": 8,
+        "towns": 10,
+        "municipalities": 3,
+        "localities": 19,
+        "occupied": 0
+      },
+      "notes_ar": [
+        "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
+      ]
+    },
+    {
+      "id": "deir-ez-zor/al-mayadin",
+      "governorate": "deir-ez-zor",
+      "name_ar": "الميادين",
+      "name_en": "Al Mayadin",
+      "status": "1:1",
+      "ocha_pcode": "SY0903",
+      "carved_from": null,
+      "sort_order": 51,
+      "nahiyas": [
+        "مركز منطقة الميادين",
+        "العشارة",
+        "ذيبان"
+      ],
+      "counts": {
+        "cities": 4,
+        "towns": 14,
+        "municipalities": 5,
+        "localities": 8,
+        "occupied": 0
+      },
+      "notes_ar": [
+        "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
+      ],
+      "area_note": "Outside the steppe the district is a strip of Euphrates localities a few kilometres wide; the two sources disagree along both of its long edges, which is a large share of so narrow an area."
+    },
+    {
+      "id": "tartus/dreikish",
+      "governorate": "tartus",
+      "name_ar": "الدريكيش",
+      "name_en": "Dreikish",
+      "status": "1:1",
+      "ocha_pcode": "SY1004",
+      "carved_from": null,
+      "sort_order": 52,
+      "nahiyas": [
+        "مركز منطقة الدريكيش",
+        "دوير رسلان",
+        "جنينة رسلان",
+        "حمين"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 3,
+        "municipalities": 8,
+        "localities": 117,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "tartus/safita",
+      "governorate": "tartus",
+      "name_ar": "صافيتا",
+      "name_en": "Safita",
+      "status": "1:1",
+      "ocha_pcode": "SY1003",
+      "carved_from": null,
+      "sort_order": 53,
+      "nahiyas": [
+        "مركز منطقة صافيتا",
+        "مشتى الحلو",
+        "سبة",
+        "البارقية",
+        "السيسنية"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 7,
+        "municipalities": 17,
+        "localities": 183,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "tartus/banyas",
+      "governorate": "tartus",
+      "name_ar": "بانياس",
+      "name_en": "Banyas",
+      "status": "grown",
+      "ocha_pcode": "SY1002",
+      "carved_from": [
+        "SY1006"
+      ],
+      "sort_order": 54,
+      "nahiyas": [
+        "مركز منطقة بانياس",
+        "العنازة",
+        "تالين",
+        "الروضة"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 9,
+        "municipalities": 2,
+        "localities": 154,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "tartus/tartus",
+      "governorate": "tartus",
+      "name_ar": "طرطوس",
+      "name_en": "Tartous",
+      "status": "1:1",
+      "ocha_pcode": "SY1000",
+      "carved_from": null,
+      "sort_order": 55,
+      "nahiyas": [
+        "مركز منطقة طرطوس",
+        "أرواد",
+        "خربة المعزة",
+        "الحميدية",
+        "السودا",
+        "الصفصافة",
+        "الكريمة"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 12,
+        "municipalities": 14,
+        "localities": 229,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "tartus/sheikh-badr",
+      "governorate": "tartus",
+      "name_ar": "الشيخ بدر",
+      "name_en": "Sheikh Badr",
+      "status": "1:1",
+      "ocha_pcode": "SY1005",
+      "carved_from": null,
+      "sort_order": 56,
+      "nahiyas": [
+        "مركز منطقة الشيخ بدر",
+        "برمانة المشايخ",
+        "القمصية"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 4,
+        "municipalities": 6,
+        "localities": 95,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "tartus/qadmous",
+      "governorate": "tartus",
+      "name_ar": "القدموس",
+      "name_en": "Qadmous",
+      "status": "reduced",
+      "ocha_pcode": "SY1006",
+      "carved_from": null,
+      "sort_order": 57,
+      "nahiyas": [
+        "مركز منطقة القدموس",
+        "الطواحين",
+        "حمام واصل"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 3,
+        "municipalities": 7,
+        "localities": 76,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "raqqa/ar-raqqa",
+      "governorate": "raqqa",
+      "name_ar": "الرقة",
+      "name_en": "Ar-Raqqa",
+      "status": "1:1",
+      "ocha_pcode": "SY1101",
+      "carved_from": null,
+      "sort_order": 58,
+      "nahiyas": [
+        "مركز منطقة الرقة",
+        "الكرامة",
+        "السبخة",
+        "معدان"
+      ],
+      "counts": {
+        "cities": 5,
+        "towns": 4,
+        "municipalities": 12,
+        "localities": 357,
+        "occupied": 0
+      },
+      "notes_ar": [
+        "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
+      ]
+    },
+    {
+      "id": "raqqa/ath-thawrah",
+      "governorate": "raqqa",
+      "name_ar": "الثورة",
+      "name_en": "Ath-Thawrah",
+      "status": "1:1",
+      "ocha_pcode": "SY1103",
+      "carved_from": null,
+      "sort_order": 59,
+      "nahiyas": [
+        "المنصورة",
+        "مركز منطقة الثورة",
+        "الجرنية",
+        "دبسي عفنان"
+      ],
+      "counts": {
+        "cities": 3,
+        "towns": 4,
+        "municipalities": 2,
+        "localities": 261,
+        "occupied": 0
+      },
+      "notes_ar": [
+        "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
+      ]
+    },
+    {
+      "id": "raqqa/tell-abiad",
+      "governorate": "raqqa",
+      "name_ar": "تل أبيض",
+      "name_en": "Tell Abiad",
+      "status": "1:1",
+      "ocha_pcode": "SY1102",
+      "carved_from": null,
+      "sort_order": 60,
+      "nahiyas": [
+        "سلوك",
+        "مركز منطقة تل أبيض",
+        "عين عيسى"
+      ],
+      "counts": {
+        "cities": 3,
+        "towns": 3,
+        "municipalities": 1,
+        "localities": 926,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "daraa/nawa",
+      "governorate": "daraa",
+      "name_ar": "نوى",
+      "name_en": "Nawa",
+      "status": "new",
+      "ocha_pcode": null,
+      "carved_from": [
+        "SY1203"
+      ],
+      "sort_order": 61,
+      "nahiyas": [
+        "مركز منطقة نوى",
+        "جاسم",
+        "تسيل"
+      ],
+      "counts": {
+        "cities": 2,
+        "towns": 3,
+        "municipalities": 1,
+        "localities": 8,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "daraa/daraa",
+      "governorate": "daraa",
+      "name_ar": "درعا",
+      "name_en": "Dar'a",
+      "status": "reduced",
+      "ocha_pcode": "SY1200",
+      "carved_from": null,
+      "sort_order": 62,
+      "nahiyas": [
+        "خربة غزالة",
+        "مركز منطقة درعا",
+        "المزيريب",
+        "داعل",
+        "الشجرة"
+      ],
+      "counts": {
+        "cities": 3,
+        "towns": 16,
+        "municipalities": 8,
+        "localities": 29,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "daraa/izra",
+      "governorate": "daraa",
+      "name_ar": "ازرع",
+      "name_en": "Izra'",
+      "status": "reduced",
+      "ocha_pcode": "SY1203",
+      "carved_from": null,
+      "sort_order": 63,
+      "nahiyas": [
+        "مركز منطقة ازرع",
+        "الشيخ مسكين",
+        "الحراك"
+      ],
+      "counts": {
+        "cities": 3,
+        "towns": 6,
+        "municipalities": 7,
+        "localities": 45,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "daraa/busra-ash-sham",
+      "governorate": "daraa",
+      "name_ar": "بصرى الشام",
+      "name_en": "Busra Ash-Sham",
+      "status": "new",
+      "ocha_pcode": null,
+      "carved_from": [
+        "SY1200"
+      ],
+      "sort_order": 64,
+      "nahiyas": [
+        "مركز بصرى الشام",
+        "الجيزة",
+        "المسيفرة"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 6,
+        "municipalities": 2,
+        "localities": 14,
+        "occupied": 0
+      },
+      "area_note": "OCHA's Jizeh (SY120006) reaches over land the official polygons give Daraa district, so the drawn district is larger than the official one."
+    },
+    {
+      "id": "daraa/as-sanamayn",
+      "governorate": "daraa",
+      "name_ar": "الصنمين",
+      "name_en": "As-Sanamayn",
+      "status": "1:1",
+      "ocha_pcode": "SY1202",
+      "carved_from": null,
+      "sort_order": 65,
+      "nahiyas": [
+        "مركز منطقة الصنمين",
+        "غباغب",
+        "المسمية"
+      ],
+      "counts": {
+        "cities": 3,
+        "towns": 11,
+        "municipalities": 9,
+        "localities": 41,
+        "occupied": 0
+      }
+    },
+    {
+      "id": "sweida/as-sweida",
+      "governorate": "sweida",
+      "name_ar": "السويداء",
+      "name_en": "As-Sweida",
+      "status": "1:1",
+      "ocha_pcode": "SY1300",
+      "carved_from": null,
+      "sort_order": 66,
+      "nahiyas": [
+        "مركز منطقة السويداء",
+        "السجن ( المزرعة )",
+        "المشنف",
+        "الثعلة"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 8,
+        "municipalities": 20,
+        "localities": 33,
+        "occupied": 0
+      },
+      "notes_ar": [
+        "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
+      ]
+    },
+    {
+      "id": "sweida/shahba",
+      "governorate": "sweida",
+      "name_ar": "شهبا",
+      "name_en": "Shahba",
+      "status": "1:1",
+      "ocha_pcode": "SY1303",
+      "carved_from": null,
+      "sort_order": 67,
+      "nahiyas": [
+        "مركز منطقة شهبا",
+        "شقا",
+        "عريقة",
+        "الصورة الصغيرة"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 6,
+        "municipalities": 10,
+        "localities": 47,
+        "occupied": 0
+      },
+      "notes_ar": [
+        "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
+      ]
+    },
+    {
+      "id": "sweida/salkhad",
+      "governorate": "sweida",
+      "name_ar": "صلخد",
+      "name_en": "Salkhad",
+      "status": "1:1",
+      "ocha_pcode": "SY1302",
+      "carved_from": null,
+      "sort_order": 68,
+      "nahiyas": [
+        "مركز منطقة صلخد",
+        "ملح",
+        "القريا",
+        "الغارية",
+        "ذيبين"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 6,
+        "municipalities": 8,
+        "localities": 28,
+        "occupied": 0
+      },
+      "notes_ar": [
+        "تترك السجلات الرسمية جزءاً من البادية خارج أي منطقة؛ يرسم الأطلس هذه البادية ضمن المنطقة كما ترسمها حدود أوتشا."
+      ]
+    },
+    {
+      "id": "quneitra/quneitra",
+      "governorate": "quneitra",
+      "name_ar": "القنيطرة",
+      "name_en": "Quneitra",
+      "status": "1:1",
+      "ocha_pcode": "SY1400",
+      "carved_from": null,
+      "sort_order": 69,
+      "nahiyas": [
+        "خان أرنبة",
+        "مركز منطقة القنيطرة",
+        "الخشنية",
+        "مسعدة"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 7,
+        "municipalities": 9,
+        "localities": 116,
+        "occupied": 145
+      },
+      "notes_ar": [
+        "تضم كذلك 145 تجمعاً في الجولان المحتل."
+      ]
+    },
+    {
+      "id": "quneitra/al-fiq",
+      "governorate": "quneitra",
+      "name_ar": "فيق",
+      "name_en": "Al Fiq",
+      "status": "1:1",
+      "ocha_pcode": "SY1402",
+      "carved_from": null,
+      "sort_order": 70,
+      "nahiyas": [
+        "مركز منطقة فيق",
+        "البطيحة"
+      ],
+      "counts": {
+        "cities": 1,
+        "towns": 0,
+        "municipalities": 0,
+        "localities": 10,
+        "occupied": 81
+      },
+      "notes_ar": [
+        "تضم كذلك 81 تجمعاً في الجولان المحتل."
+      ]
+    }
+  ],
+  "admin3": {
+    "SY010000": "damascus",
+    "SY020000": "aleppo/jebel-saman",
+    "SY020001": "aleppo/al-atarib",
+    "SY020002": "aleppo/jebel-saman",
+    "SY020003": "aleppo/jebel-saman",
+    "SY020004": "aleppo/jebel-saman",
+    "SY020005": "aleppo/jebel-saman",
+    "SY020006": "aleppo/jebel-saman",
+    "SY020200": "aleppo/al-bab",
+    "SY020201": "aleppo/al-bab",
+    "SY020202": "aleppo/dayr-hafir",
+    "SY020203": "aleppo/al-bab",
+    "SY020204": "aleppo/dayr-hafir",
+    "SY020205": "aleppo/dayr-hafir",
+    "SY020206": "aleppo/al-bab",
+    "SY020300": "aleppo/afrin",
+    "SY020301": "aleppo/afrin",
+    "SY020302": "aleppo/afrin",
+    "SY020303": "aleppo/afrin",
+    "SY020304": "aleppo/afrin",
+    "SY020305": "aleppo/afrin",
+    "SY020306": "aleppo/afrin",
+    "SY020400": "aleppo/azaz",
+    "SY020401": "aleppo/azaz",
+    "SY020402": "aleppo/azaz",
+    "SY020403": "aleppo/azaz",
+    "SY020404": "aleppo/azaz",
+    "SY020405": "aleppo/azaz",
+    "SY020500": "aleppo/menbij",
+    "SY020501": "aleppo/menbij",
+    "SY020502": "aleppo/menbij",
+    "SY020503": "aleppo/menbij",
+    "SY020600": "aleppo/ain-al-arab",
+    "SY020601": "aleppo/ain-al-arab",
+    "SY020602": "aleppo/ain-al-arab",
+    "SY020700": "aleppo/as-safira",
+    "SY020701": "aleppo/as-safira",
+    "SY020702": "aleppo/as-safira",
+    "SY020703": "aleppo/as-safira",
+    "SY020800": "aleppo/jarablus",
+    "SY020801": "aleppo/jarablus",
+    "SY030101": "rural-damascus/centre",
+    "SY030102": "rural-damascus/centre",
+    "SY030103": "rural-damascus/centre",
+    "SY030104": "rural-damascus/centre",
+    "SY030105": "rural-damascus/centre",
+    "SY030106": "rural-damascus/centre",
+    "SY030107": "rural-damascus/qudsaya",
+    "SY030200": "rural-damascus/duma",
+    "SY030201": "rural-damascus/duma",
+    "SY030202": "rural-damascus/duma",
+    "SY030203": "rural-damascus/duma",
+    "SY030204": "rural-damascus/duma",
+    "SY030205": "rural-damascus/duma",
+    "SY030206": "rural-damascus/duma",
+    "SY030300": "rural-damascus/al-qutayfah",
+    "SY030301": "rural-damascus/al-qutayfah",
+    "SY030302": "rural-damascus/al-qutayfah",
+    "SY030303": "rural-damascus/al-qutayfah",
+    "SY030400": "rural-damascus/at-tall",
+    "SY030401": "rural-damascus/at-tall",
+    "SY030402": "rural-damascus/at-tall",
+    "SY030500": "rural-damascus/yabroud",
+    "SY030501": "rural-damascus/yabroud",
+    "SY030600": "rural-damascus/an-nabk",
+    "SY030601": "rural-damascus/an-nabk",
+    "SY030700": "rural-damascus/az-zabdani",
+    "SY030701": "rural-damascus/qudsaya",
+    "SY030702": "rural-damascus/qudsaya",
+    "SY030703": "rural-damascus/az-zabdani",
+    "SY030704": "rural-damascus/az-zabdani",
+    "SY030800": "rural-damascus/qatana",
+    "SY030801": "rural-damascus/qatana",
+    "SY030802": "rural-damascus/qatana",
+    "SY030900": "rural-damascus/darayya",
+    "SY030901": "rural-damascus/darayya",
+    "SY030902": "rural-damascus/darayya",
+    "SY040100": "homs/homs",
+    "SY040101": "homs/taldou",
+    "SY040102": "homs/homs",
+    "SY040103": "homs/homs",
+    "SY040104": "homs/homs",
+    "SY040105": "homs/homs",
+    "SY040106": "homs/homs",
+    "SY040107": "homs/homs",
+    "SY040108": "homs/homs",
+    "SY040109": "homs/homs",
+    "SY040110": "homs/taldou",
+    "SY040111": "homs/homs",
+    "SY040200": "homs/al-qusayr",
+    "SY040300": "homs/tall-kalakh",
+    "SY040301": "homs/tall-kalakh",
+    "SY040303": "homs/tall-kalakh",
+    "SY040304": "homs/tall-kalakh",
+    "SY040400": "homs/ar-rastan",
+    "SY040401": "homs/ar-rastan",
+    "SY040500": "homs/tadmor",
+    "SY040501": "homs/tadmor",
+    "SY040600": "homs/al-makhrim",
+    "SY040601": "homs/al-makhrim",
+    "SY050100": "hama/hama",
+    "SY050101": "hama/hama",
+    "SY050102": "hama/hama",
+    "SY050103": "hama/hama",
+    "SY050201": "hama/tall-salhab",
+    "SY050202": "hama/al-ghab",
+    "SY050203": "hama/al-ghab",
+    "SY050204": "hama/al-ghab",
+    "SY050300": "hama/as-salamiyeh",
+    "SY050301": "hama/as-salamiyeh",
+    "SY050302": "hama/as-salamiyeh",
+    "SY050303": "hama/as-salamiyeh",
+    "SY050304": "hama/as-salamiyeh",
+    "SY050400": "hama/masyaf",
+    "SY050401": "hama/tall-salhab",
+    "SY050402": "hama/masyaf",
+    "SY050403": "hama/masyaf",
+    "SY050404": "hama/masyaf",
+    "SY050500": "hama/muhradah",
+    "SY050501": "hama/muhradah",
+    "SY050502": "hama/muhradah",
+    "SY060000": "latakia/latakia",
+    "SY060001": "latakia/latakia",
+    "SY060002": "latakia/latakia",
+    "SY060003": "latakia/latakia",
+    "SY060004": "latakia/latakia",
+    "SY060005": "latakia/latakia",
+    "SY060006": "latakia/latakia",
+    "SY060200": "latakia/jablah",
+    "SY060201": "latakia/jablah",
+    "SY060202": "latakia/jablah",
+    "SY060203": "latakia/jablah",
+    "SY060204": "latakia/jablah",
+    "SY060205": "latakia/jablah",
+    "SY060300": "latakia/al-haffa",
+    "SY060301": "latakia/al-haffa",
+    "SY060302": "latakia/al-haffa",
+    "SY060303": "latakia/al-haffa",
+    "SY060304": "latakia/al-haffa",
+    "SY060400": "latakia/al-qardaha",
+    "SY060401": "latakia/al-qardaha",
+    "SY060402": "latakia/al-qardaha",
+    "SY060403": "latakia/al-qardaha",
+    "SY070000": "idlib/idlib",
+    "SY070001": "idlib/idlib",
+    "SY070002": "idlib/idlib",
+    "SY070003": "idlib/idlib",
+    "SY070004": "idlib/idlib",
+    "SY070005": "idlib/idlib",
+    "SY070006": "idlib/idlib",
+    "SY070200": "idlib/al-mara",
+    "SY070201": "idlib/khan-shaykhun",
+    "SY070202": "idlib/al-mara",
+    "SY070203": "idlib/al-mara",
+    "SY070204": "idlib/khan-shaykhun",
+    "SY070205": "idlib/khan-shaykhun",
+    "SY070300": "idlib/harim",
+    "SY070301": "idlib/harim",
+    "SY070302": "idlib/harim",
+    "SY070303": "idlib/harim",
+    "SY070304": "idlib/harim",
+    "SY070305": "idlib/harim",
+    "SY070400": "idlib/jisr-ash-shugur",
+    "SY070401": "idlib/jisr-ash-shugur",
+    "SY070402": "idlib/jisr-ash-shugur",
+    "SY070403": "idlib/jisr-ash-shugur",
+    "SY070500": "idlib/ariha",
+    "SY070501": "idlib/ariha",
+    "SY070502": "idlib/ariha",
+    "SY080000": "hasakah/al-hasakeh",
+    "SY080001": "hasakah/al-hasakeh",
+    "SY080002": "hasakah/ash-shaddadi",
+    "SY080003": "hasakah/ash-shaddadi",
+    "SY080004": "hasakah/al-hasakeh",
+    "SY080005": "hasakah/ash-shaddadi",
+    "SY080006": "hasakah/al-hasakeh",
+    "SY080200": "hasakah/qamishli",
+    "SY080201": "hasakah/qamishli",
+    "SY080202": "hasakah/qamishli",
+    "SY080203": "hasakah/qamishli",
+    "SY080300": "hasakah/al-malikeyyeh",
+    "SY080301": "hasakah/al-malikeyyeh",
+    "SY080302": "hasakah/al-malikeyyeh",
+    "SY080400": "hasakah/ras-al-ain",
+    "SY080401": "hasakah/ras-al-ain",
+    "SY090100": "deir-ez-zor/deir-ez-zor",
+    "SY090101": "deir-ez-zor/deir-ez-zor",
+    "SY090102": "deir-ez-zor/deir-ez-zor",
+    "SY090103": "deir-ez-zor/deir-ez-zor",
+    "SY090104": "deir-ez-zor/deir-ez-zor",
+    "SY090105": "deir-ez-zor/deir-ez-zor",
+    "SY090106": "deir-ez-zor/deir-ez-zor",
+    "SY090200": "deir-ez-zor/abu-kamal",
+    "SY090201": "deir-ez-zor/abu-kamal",
+    "SY090202": "deir-ez-zor/abu-kamal",
+    "SY090203": "deir-ez-zor/abu-kamal",
+    "SY090300": "deir-ez-zor/al-mayadin",
+    "SY090301": "deir-ez-zor/al-mayadin",
+    "SY090302": "deir-ez-zor/al-mayadin",
+    "SY100000": "tartus/tartus",
+    "SY100001": "tartus/tartus",
+    "SY100002": "tartus/tartus",
+    "SY100003": "tartus/tartus",
+    "SY100004": "tartus/tartus",
+    "SY100005": "tartus/tartus",
+    "SY100006": "tartus/tartus",
+    "SY100200": "tartus/banyas",
+    "SY100201": "tartus/banyas",
+    "SY100206": "tartus/banyas",
+    "SY100300": "tartus/safita",
+    "SY100301": "tartus/safita",
+    "SY100302": "tartus/safita",
+    "SY100303": "tartus/safita",
+    "SY100304": "tartus/safita",
+    "SY100305": "tartus/safita",
+    "SY100400": "tartus/dreikish",
+    "SY100401": "tartus/dreikish",
+    "SY100402": "tartus/dreikish",
+    "SY100403": "tartus/dreikish",
+    "SY100500": "tartus/sheikh-badr",
+    "SY100501": "tartus/sheikh-badr",
+    "SY100502": "tartus/sheikh-badr",
+    "SY100601": "tartus/banyas",
+    "SY100602": "tartus/qadmous",
+    "SY100603": "tartus/qadmous",
+    "SY100604": "tartus/qadmous",
+    "SY110100": "raqqa/ar-raqqa",
+    "SY110101": "raqqa/ar-raqqa",
+    "SY110102": "raqqa/ar-raqqa",
+    "SY110103": "raqqa/ar-raqqa",
+    "SY110200": "raqqa/tell-abiad",
+    "SY110201": "raqqa/tell-abiad",
+    "SY110202": "raqqa/tell-abiad",
+    "SY110300": "raqqa/ath-thawrah",
+    "SY110301": "raqqa/ath-thawrah",
+    "SY110302": "raqqa/ath-thawrah",
+    "SY120000": "daraa/daraa",
+    "SY120001": "daraa/busra-ash-sham",
+    "SY120002": "daraa/daraa",
+    "SY120003": "daraa/daraa",
+    "SY120004": "daraa/daraa",
+    "SY120005": "daraa/daraa",
+    "SY120006": "daraa/busra-ash-sham",
+    "SY120007": "daraa/busra-ash-sham",
+    "SY120200": "daraa/as-sanamayn",
+    "SY120201": "daraa/as-sanamayn",
+    "SY120202": "daraa/as-sanamayn",
+    "SY120300": "daraa/izra",
+    "SY120301": "daraa/nawa",
+    "SY120302": "daraa/izra",
+    "SY120303": "daraa/nawa",
+    "SY120304": "daraa/izra",
+    "SY120305": "daraa/nawa",
+    "SY130000": "sweida/as-sweida",
+    "SY130001": "sweida/as-sweida",
+    "SY130002": "sweida/as-sweida",
+    "SY130200": "sweida/salkhad",
+    "SY130201": "sweida/salkhad",
+    "SY130202": "sweida/salkhad",
+    "SY130203": "sweida/salkhad",
+    "SY130204": "sweida/salkhad",
+    "SY130300": "sweida/shahba",
+    "SY130301": "sweida/shahba",
+    "SY130302": "sweida/shahba",
+    "SY130303": "sweida/shahba",
+    "SY140000": "quneitra/quneitra",
+    "SY140001": "quneitra/quneitra",
+    "SY140002": "quneitra/quneitra",
+    "SY140003": "quneitra/quneitra",
+    "SY140200": "quneitra/al-fiq",
+    "SY140201": "quneitra/al-fiq"
+  },
+  "splits": [
+    {
+      "admin3": "SY050200",
+      "districts": [
+        "hama/al-ghab",
+        "hama/tall-salhab"
+      ],
+      "by": "official locality polygons: the sub-district holds the official «مركز منطقة الغاب» (Al-Ghab) and «عين الكروم» (Tall Salhab)"
+    }
+  ],
+  "displaced_units": [
+    {
+      "governorate": "quneitra",
+      "name_ar": "الزوية",
+      "class": "town",
+      "host_district": "daraa/daraa",
+      "host_nahia_ar": "مركز منطقة درعا"
+    },
+    {
+      "governorate": "quneitra",
+      "name_ar": "الجولان",
+      "class": "town",
+      "host_district": "daraa/daraa",
+      "host_nahia_ar": "المزيريب"
+    },
+    {
+      "governorate": "quneitra",
+      "name_ar": "تجمع البطيحة",
+      "class": "town",
+      "host_district": "rural-damascus/duma",
+      "host_nahia_ar": "مركز منطقة دوما"
+    },
+    {
+      "governorate": "quneitra",
+      "name_ar": "تجمع عرطوز",
+      "class": "town",
+      "host_district": "rural-damascus/qatana",
+      "host_nahia_ar": "مركز منطقة قطنا"
+    },
+    {
+      "governorate": "quneitra",
+      "name_ar": "تجمع جديدة عرطوز",
+      "class": "town",
+      "host_district": "rural-damascus/qatana",
+      "host_nahia_ar": "مركز منطقة قطنا"
+    },
+    {
+      "governorate": "quneitra",
+      "name_ar": "تجمع الذيابية",
+      "class": "town",
+      "host_district": "rural-damascus/centre",
+      "host_nahia_ar": "ببيلا"
+    },
+    {
+      "governorate": "quneitra",
+      "name_ar": "تجمع السبينة",
+      "class": "town",
+      "host_district": "rural-damascus/centre",
+      "host_nahia_ar": "ببيلا"
+    },
+    {
+      "governorate": "quneitra",
+      "name_ar": "تجمع الكسوة الغربي",
+      "class": "town",
+      "host_district": "rural-damascus/centre",
+      "host_nahia_ar": "الكسوة"
+    },
+    {
+      "governorate": "quneitra",
+      "name_ar": "مفرق حجيرة",
+      "class": "town",
+      "host_district": "rural-damascus/centre",
+      "host_nahia_ar": "ببيلا"
+    },
+    {
+      "governorate": "quneitra",
+      "name_ar": "تجمع قدسيا",
+      "class": "municipality",
+      "host_district": "rural-damascus/qudsaya",
+      "host_nahia_ar": "مركز منطقة قدسيا"
+    },
+    {
+      "governorate": "quneitra",
+      "name_ar": "تجمع الحسينية",
+      "class": "municipality",
+      "host_district": "rural-damascus/qatana",
+      "host_nahia_ar": "سعسع"
+    },
+    {
+      "governorate": "quneitra",
+      "name_ar": "تجمع شبعا",
+      "class": "municipality",
+      "host_district": "rural-damascus/centre",
+      "host_nahia_ar": "المليحة"
+    }
+  ]
+}

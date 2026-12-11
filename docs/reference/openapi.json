@@ -3527,6 +3527,1227 @@
                 ]
             }
         },
+        "/v1/atlas": {
+            "get": {
+                "operationId": "v1.atlas.index",
+                "summary": "Every current dataset, measure (with its class breaks), unit and value.\n`level` keeps one level's units and values",
+                "tags": [
+                    "Atlas"
+                ],
+                "parameters": [
+                    {
+                        "name": "level",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "governorate",
+                                "district",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "as_of": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "datasets": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "source": {
+                                                                "type": "string"
+                                                            },
+                                                            "version": {
+                                                                "type": "string"
+                                                            },
+                                                            "publisher_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "publisher_en": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "title_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "landing_url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "download_url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "licence": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "reference_period": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "published_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "retrieved_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "method_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "caveat_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "source",
+                                                            "version",
+                                                            "publisher_ar",
+                                                            "publisher_en",
+                                                            "title_ar",
+                                                            "landing_url",
+                                                            "download_url",
+                                                            "licence",
+                                                            "reference_period",
+                                                            "published_at",
+                                                            "retrieved_at",
+                                                            "method_ar",
+                                                            "caveat_ar"
+                                                        ]
+                                                    }
+                                                },
+                                                "indicators": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "group": {
+                                                                "type": "string"
+                                                            },
+                                                            "source": {
+                                                                "type": "string"
+                                                            },
+                                                            "label_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "unit_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "kind": {
+                                                                "type": "string"
+                                                            },
+                                                            "scale": {
+                                                                "type": "string"
+                                                            },
+                                                            "breaks": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "governorate": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "number"
+                                                                        }
+                                                                    },
+                                                                    "district": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "number"
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "governorate",
+                                                                    "district"
+                                                                ]
+                                                            },
+                                                            "decimals": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "group",
+                                                            "source",
+                                                            "label_ar",
+                                                            "unit_ar",
+                                                            "kind",
+                                                            "scale",
+                                                            "breaks",
+                                                            "decimals"
+                                                        ]
+                                                    }
+                                                },
+                                                "units": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "level": {
+                                                                "type": "string"
+                                                            },
+                                                            "governorate_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_en": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "status": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "ocha_pcode": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "carved_from": {
+                                                                "type": [
+                                                                    "array",
+                                                                    "null"
+                                                                ],
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "area_km2": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "admin": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "counts": {
+                                                                        "type": "object",
+                                                                        "additionalProperties": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "notes_ar": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    },
+                                                                    "area_note": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "displaced_units": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "governorate": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "name_ar": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "class": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "host_district": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "host_nahia_ar": {
+                                                                                    "type": "string"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "governorate",
+                                                                                "name_ar",
+                                                                                "class",
+                                                                                "host_district"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "level",
+                                                            "governorate_id",
+                                                            "name_ar",
+                                                            "name_en",
+                                                            "status",
+                                                            "ocha_pcode",
+                                                            "carved_from",
+                                                            "area_km2",
+                                                            "admin"
+                                                        ]
+                                                    }
+                                                },
+                                                "values": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object",
+                                                        "additionalProperties": {
+                                                            "type": "number"
+                                                        }
+                                                    }
+                                                },
+                                                "estimated": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object",
+                                                        "additionalProperties": {
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "as_of",
+                                                "datasets",
+                                                "indicators",
+                                                "units",
+                                                "values",
+                                                "estimated"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/atlas/environment": {
+            "get": {
+                "operationId": "v1.atlas.environment",
+                "summary": "The weather and air quality now at the 14 governorate capitals, or at\none district's centre (`unit=dist:\u2026`). A part the upstream could not\nanswer is null and its source says `available: false`; `503` when\nneither part has an answer",
+                "tags": [
+                    "Atlas"
+                ],
+                "parameters": [
+                    {
+                        "name": "unit",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "pattern": "^(gov|dist):[a-z0-9-]+(\\/[a-z0-9-]+)?$",
+                            "maxLength": 80
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
+                                            "properties": {
+                                                "observed_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "stale": {
+                                                    "type": "boolean"
+                                                },
+                                                "sources": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "weather",
+                                                                    "air"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "landing_url": {
+                                                                "type": "string"
+                                                            },
+                                                            "licence": {
+                                                                "type": "string"
+                                                            },
+                                                            "licence_url": {
+                                                                "type": "string"
+                                                            },
+                                                            "credit": {
+                                                                "type": "string"
+                                                            },
+                                                            "note_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "observed_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "stale": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "available": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "name",
+                                                            "landing_url",
+                                                            "licence",
+                                                            "licence_url",
+                                                            "credit",
+                                                            "note_ar",
+                                                            "observed_at",
+                                                            "stale",
+                                                            "available"
+                                                        ]
+                                                    }
+                                                },
+                                                "units": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "point": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "lat": {
+                                                                        "type": "number"
+                                                                    },
+                                                                    "lng": {
+                                                                        "type": "number"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "lat",
+                                                                    "lng"
+                                                                ]
+                                                            },
+                                                            "weather": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "observed_at": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "temperature_c": {
+                                                                        "type": "number"
+                                                                    },
+                                                                    "apparent_temperature_c": {
+                                                                        "type": [
+                                                                            "number",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "humidity_pct": {
+                                                                        "type": [
+                                                                            "integer",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "wind_kmh": {
+                                                                        "type": [
+                                                                            "number",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "wind_direction_deg": {
+                                                                        "type": [
+                                                                            "integer",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "weather_code": {
+                                                                        "type": [
+                                                                            "integer",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "is_day": {
+                                                                        "type": [
+                                                                            "boolean",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "tomorrow": {
+                                                                        "type": [
+                                                                            "object",
+                                                                            "null"
+                                                                        ],
+                                                                        "properties": {
+                                                                            "max_c": {
+                                                                                "type": [
+                                                                                    "number",
+                                                                                    "null"
+                                                                                ]
+                                                                            },
+                                                                            "min_c": {
+                                                                                "type": [
+                                                                                    "number",
+                                                                                    "null"
+                                                                                ]
+                                                                            },
+                                                                            "precipitation_mm": {
+                                                                                "type": [
+                                                                                    "number",
+                                                                                    "null"
+                                                                                ]
+                                                                            },
+                                                                            "weather_code": {
+                                                                                "type": [
+                                                                                    "integer",
+                                                                                    "null"
+                                                                                ]
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "max_c",
+                                                                            "min_c",
+                                                                            "precipitation_mm",
+                                                                            "weather_code"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "observed_at",
+                                                                    "temperature_c",
+                                                                    "apparent_temperature_c",
+                                                                    "humidity_pct",
+                                                                    "wind_kmh",
+                                                                    "wind_direction_deg",
+                                                                    "weather_code",
+                                                                    "is_day",
+                                                                    "tomorrow"
+                                                                ]
+                                                            },
+                                                            "air": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "observed_at": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "us_aqi": {
+                                                                        "type": [
+                                                                            "integer",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "pm2_5": {
+                                                                        "type": [
+                                                                            "number",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "pm10": {
+                                                                        "type": [
+                                                                            "number",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "dust": {
+                                                                        "type": [
+                                                                            "number",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "observed_at",
+                                                                    "us_aqi",
+                                                                    "pm2_5",
+                                                                    "pm10",
+                                                                    "dust"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "point",
+                                                            "weather",
+                                                            "air"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "observed_at",
+                                                "stale",
+                                                "sources",
+                                                "units"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "\u062a\u0639\u0630\u0651\u0631 \u062c\u0644\u0628 \u0627\u0644\u0637\u0642\u0633 \u0648\u062c\u0648\u062f\u0629 \u0627\u0644\u0647\u0648\u0627\u0621 \u0627\u0644\u0622\u0646."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "unavailable"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/v1/atlas/units/{unit}/history": {
+            "get": {
+                "operationId": "v1.atlas.units.history",
+                "summary": "One unit's population, IDPs, IDP returnees and arrivals from abroad in\nevery DTM round from round 2, oldest first",
+                "tags": [
+                    "Atlas"
+                ],
+                "parameters": [
+                    {
+                        "name": "unit",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
+                                            "properties": {
+                                                "unit_id": {
+                                                    "type": "string"
+                                                },
+                                                "indicators": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "releases": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "version": {
+                                                                "type": "string"
+                                                            },
+                                                            "reference_period": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "published_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "is_current": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "values": {
+                                                                "type": "object",
+                                                                "additionalProperties": {
+                                                                    "type": "number"
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "version",
+                                                            "reference_period",
+                                                            "published_at",
+                                                            "is_current",
+                                                            "values"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "unit_id",
+                                                "indicators",
+                                                "releases"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/v1/atlas/units/{unit}": {
+            "get": {
+                "operationId": "v1.atlas.units.show",
+                "summary": "One unit with every current figure and the dataset each comes from",
+                "tags": [
+                    "Atlas"
+                ],
+                "parameters": [
+                    {
+                        "name": "unit",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
+                                            "properties": {
+                                                "unit": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "level": {
+                                                            "type": "string"
+                                                        },
+                                                        "governorate_id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name_ar": {
+                                                            "type": "string"
+                                                        },
+                                                        "name_en": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "status": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "ocha_pcode": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "carved_from": {
+                                                            "type": [
+                                                                "array",
+                                                                "null"
+                                                            ],
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "area_km2": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "admin": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "counts": {
+                                                                    "type": "object",
+                                                                    "additionalProperties": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "nahiyas": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "notes_ar": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "area_note": {
+                                                                    "type": "string"
+                                                                },
+                                                                "displaced_units": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "governorate": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "name_ar": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "class": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "host_district": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "host_nahia_ar": {
+                                                                                "type": "string"
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "governorate",
+                                                                            "name_ar",
+                                                                            "class",
+                                                                            "host_district"
+                                                                        ]
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "level",
+                                                        "governorate_id",
+                                                        "name_ar",
+                                                        "name_en",
+                                                        "status",
+                                                        "ocha_pcode",
+                                                        "carved_from",
+                                                        "area_km2",
+                                                        "admin"
+                                                    ]
+                                                },
+                                                "values": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "indicator": {
+                                                                "type": "string"
+                                                            },
+                                                            "group": {
+                                                                "type": "string"
+                                                            },
+                                                            "label_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "unit_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "kind": {
+                                                                "type": "string"
+                                                            },
+                                                            "value": {
+                                                                "type": "number"
+                                                            },
+                                                            "estimated_from": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "dataset_id": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "indicator",
+                                                            "group",
+                                                            "label_ar",
+                                                            "unit_ar",
+                                                            "kind",
+                                                            "value",
+                                                            "estimated_from",
+                                                            "dataset_id"
+                                                        ]
+                                                    }
+                                                },
+                                                "datasets": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "source": {
+                                                                "type": "string"
+                                                            },
+                                                            "version": {
+                                                                "type": "string"
+                                                            },
+                                                            "publisher_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "publisher_en": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "title_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "landing_url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "download_url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "licence": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "reference_period": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "published_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "retrieved_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "method_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "caveat_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "source",
+                                                            "version",
+                                                            "publisher_ar",
+                                                            "publisher_en",
+                                                            "title_ar",
+                                                            "landing_url",
+                                                            "download_url",
+                                                            "licence",
+                                                            "reference_period",
+                                                            "published_at",
+                                                            "retrieved_at",
+                                                            "method_ar",
+                                                            "caveat_ar"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "unit",
+                                                "values",
+                                                "datasets"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
         "/v1/auth/google/token": {
             "post": {
                 "operationId": "v1.auth.google.token",
@@ -21928,6 +23149,24 @@
                                                                             "null"
                                                                         ]
                                                                     },
+                                                                    "as_of": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "period_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "source_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
                                                                     "source_url": {
                                                                         "type": [
                                                                             "string",
@@ -21944,6 +23183,9 @@
                                                                 "required": [
                                                                     "value",
                                                                     "year",
+                                                                    "as_of",
+                                                                    "period_ar",
+                                                                    "source_ar",
                                                                     "source_url",
                                                                     "note"
                                                                 ]
@@ -21975,6 +23217,24 @@
                                                                 "null"
                                                             ]
                                                         },
+                                                        "as_of": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "period_ar": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "source_ar": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
                                                         "source_url": {
                                                             "type": [
                                                                 "string",
@@ -21993,6 +23253,9 @@
                                                     },
                                                     "required": [
                                                         "year",
+                                                        "as_of",
+                                                        "period_ar",
+                                                        "source_ar",
                                                         "source_url",
                                                         "note",
                                                         "total"
@@ -22233,6 +23496,24 @@
                                                                 "null"
                                                             ]
                                                         },
+                                                        "as_of": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "period_ar": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "source_ar": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
                                                         "source_url": {
                                                             "type": [
                                                                 "string",
@@ -22249,6 +23530,9 @@
                                                     "required": [
                                                         "value",
                                                         "year",
+                                                        "as_of",
+                                                        "period_ar",
+                                                        "source_ar",
                                                         "source_url",
                                                         "note"
                                                     ]
@@ -53541,538 +54825,6 @@
                         "bearer": []
                     }
                 ]
-            }
-        },
-        "/v1/atlas": {
-            "get": {
-                "operationId": "v1.atlas.index",
-                "summary": "The atlas's master data: demographic figures by source, and rainfall",
-                "tags": [
-                    "PopulationAtlas"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "type": "object",
-                                            "properties": {
-                                                "groups": {
-                                                    "type": "object",
-                                                    "additionalProperties": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "source_id": {
-                                                                    "type": "integer"
-                                                                },
-                                                                "note": {
-                                                                    "type": [
-                                                                        "string",
-                                                                        "null"
-                                                                    ]
-                                                                },
-                                                                "date": {
-                                                                    "type": [
-                                                                        "string",
-                                                                        "null"
-                                                                    ]
-                                                                },
-                                                                "source_url": {
-                                                                    "type": [
-                                                                        "string",
-                                                                        "null"
-                                                                    ]
-                                                                },
-                                                                "cities": {
-                                                                    "type": "object",
-                                                                    "additionalProperties": {
-                                                                        "type": "integer"
-                                                                    }
-                                                                }
-                                                            },
-                                                            "required": [
-                                                                "source_id",
-                                                                "cities"
-                                                            ]
-                                                        }
-                                                    }
-                                                },
-                                                "rainfall_data": {
-                                                    "type": "object",
-                                                    "additionalProperties": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "year": {
-                                                                    "type": "integer"
-                                                                },
-                                                                "rainfall": {
-                                                                    "type": "number"
-                                                                },
-                                                                "rainfall_avg": {
-                                                                    "type": "number"
-                                                                }
-                                                            },
-                                                            "required": [
-                                                                "year",
-                                                                "rainfall",
-                                                                "rainfall_avg"
-                                                            ]
-                                                        }
-                                                    }
-                                                }
-                                            },
-                                            "required": [
-                                                "groups",
-                                                "rainfall_data"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        },
-                                        "code": {
-                                            "type": "string",
-                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
-                                            "enum": [
-                                                "too_many_requests"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message",
-                                        "code"
-                                    ]
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/v1/atlas/environment": {
-            "get": {
-                "operationId": "v1.atlas.environment",
-                "summary": "The environmental report: weather and climate readings per city",
-                "tags": [
-                    "PopulationAtlas"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "type": "object",
-                                            "properties": {
-                                                "metadata": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "country": {
-                                                            "type": "string"
-                                                        },
-                                                        "report_date": {
-                                                            "type": "string"
-                                                        },
-                                                        "data_sources": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "string"
-                                                            }
-                                                        },
-                                                        "cities_analyzed": {
-                                                            "type": "integer"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "country",
-                                                        "report_date",
-                                                        "data_sources",
-                                                        "cities_analyzed"
-                                                    ]
-                                                },
-                                                "cities": {
-                                                    "type": "object",
-                                                    "additionalProperties": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "coordinates": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "latitude": {
-                                                                        "type": "number"
-                                                                    },
-                                                                    "longitude": {
-                                                                        "type": "number"
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "latitude",
-                                                                    "longitude"
-                                                                ]
-                                                            },
-                                                            "population": {
-                                                                "type": [
-                                                                    "integer",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "current_conditions": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "temperature_celsius": {
-                                                                        "type": [
-                                                                            "number",
-                                                                            "null"
-                                                                        ]
-                                                                    },
-                                                                    "feels_like_celsius": {
-                                                                        "type": [
-                                                                            "number",
-                                                                            "null"
-                                                                        ]
-                                                                    },
-                                                                    "humidity_percent": {
-                                                                        "type": [
-                                                                            "number",
-                                                                            "null"
-                                                                        ]
-                                                                    },
-                                                                    "precipitation_mm": {
-                                                                        "type": "number"
-                                                                    },
-                                                                    "wind_speed_kmh": {
-                                                                        "type": "number"
-                                                                    },
-                                                                    "wind_direction_degrees": {
-                                                                        "type": [
-                                                                            "number",
-                                                                            "null"
-                                                                        ]
-                                                                    },
-                                                                    "pressure_msl_hpa": {
-                                                                        "type": [
-                                                                            "number",
-                                                                            "null"
-                                                                        ]
-                                                                    },
-                                                                    "pressure_surface_hpa": {
-                                                                        "type": [
-                                                                            "number",
-                                                                            "null"
-                                                                        ]
-                                                                    },
-                                                                    "cloud_cover_percent": {
-                                                                        "type": [
-                                                                            "number",
-                                                                            "null"
-                                                                        ]
-                                                                    },
-                                                                    "weather_description": {
-                                                                        "type": "string"
-                                                                    }
-                                                                }
-                                                            },
-                                                            "daily_forecast_summary": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "tomorrow_max_temp_c": {
-                                                                        "type": [
-                                                                            "number",
-                                                                            "null"
-                                                                        ]
-                                                                    },
-                                                                    "tomorrow_min_temp_c": {
-                                                                        "type": [
-                                                                            "number",
-                                                                            "null"
-                                                                        ]
-                                                                    },
-                                                                    "tomorrow_precipitation_mm": {
-                                                                        "type": [
-                                                                            "number",
-                                                                            "null"
-                                                                        ]
-                                                                    }
-                                                                }
-                                                            },
-                                                            "climate_trends": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "temperature_trend_celsius": {
-                                                                        "type": "number"
-                                                                    },
-                                                                    "temperature_change_rate_per_year": {
-                                                                        "type": "number"
-                                                                    },
-                                                                    "rainfall_trend_mm": {
-                                                                        "type": "number"
-                                                                    },
-                                                                    "average_annual_rainfall_mm": {
-                                                                        "type": "number"
-                                                                    },
-                                                                    "avg_surface_pressure_hpa": {
-                                                                        "type": "number"
-                                                                    }
-                                                                }
-                                                            },
-                                                            "air_quality": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "estimated": {
-                                                                        "type": "boolean"
-                                                                    },
-                                                                    "method": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "factors": {
-                                                                        "type": "object",
-                                                                        "properties": {
-                                                                            "wind_speed_m_s": {
-                                                                                "type": "number"
-                                                                            },
-                                                                            "humidity_percent": {
-                                                                                "type": "number"
-                                                                            },
-                                                                            "cloud_cover_percent": {
-                                                                                "type": "number"
-                                                                            },
-                                                                            "pressure_msl_hpa": {
-                                                                                "type": "number"
-                                                                            }
-                                                                        },
-                                                                        "required": [
-                                                                            "wind_speed_m_s",
-                                                                            "humidity_percent",
-                                                                            "cloud_cover_percent",
-                                                                            "pressure_msl_hpa"
-                                                                        ]
-                                                                    },
-                                                                    "estimated_aqi": {
-                                                                        "type": "integer"
-                                                                    },
-                                                                    "category": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "health_recommendation": {
-                                                                        "type": "string"
-                                                                    }
-                                                                }
-                                                            },
-                                                            "drought_risk": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "dry_season_months": {
-                                                                        "type": "array",
-                                                                        "items": {
-                                                                            "type": "integer"
-                                                                        }
-                                                                    },
-                                                                    "wet_season_months": {
-                                                                        "type": "array",
-                                                                        "items": {
-                                                                            "type": "integer"
-                                                                        }
-                                                                    },
-                                                                    "annual_precipitation_mm": {
-                                                                        "type": "number"
-                                                                    },
-                                                                    "drought_risk": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "classification": {
-                                                                        "type": "string"
-                                                                    }
-                                                                }
-                                                            },
-                                                            "historical_summary": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "period_start": {
-                                                                        "type": [
-                                                                            "string",
-                                                                            "null"
-                                                                        ]
-                                                                    },
-                                                                    "period_end": {
-                                                                        "type": [
-                                                                            "string",
-                                                                            "null"
-                                                                        ]
-                                                                    },
-                                                                    "avg_max_temp_c": {
-                                                                        "type": "number"
-                                                                    },
-                                                                    "avg_min_temp_c": {
-                                                                        "type": "number"
-                                                                    },
-                                                                    "total_precipitation_mm": {
-                                                                        "type": "number"
-                                                                    },
-                                                                    "max_wind_speed_kmh": {
-                                                                        "type": "number"
-                                                                    },
-                                                                    "avg_surface_pressure_hpa": {
-                                                                        "type": "number"
-                                                                    }
-                                                                }
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "coordinates",
-                                                            "population",
-                                                            "current_conditions",
-                                                            "daily_forecast_summary",
-                                                            "climate_trends",
-                                                            "air_quality",
-                                                            "drought_risk",
-                                                            "historical_summary"
-                                                        ]
-                                                    }
-                                                },
-                                                "country_level": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "world_bank_climate_data": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "status": {
-                                                                    "type": "string"
-                                                                }
-                                                            },
-                                                            "required": [
-                                                                "status"
-                                                            ]
-                                                        },
-                                                        "climate_context": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "classification": {
-                                                                    "type": "string"
-                                                                },
-                                                                "main_climate_challenges": {
-                                                                    "type": "array",
-                                                                    "items": {
-                                                                        "type": "string"
-                                                                    }
-                                                                },
-                                                                "key_water_basins": {
-                                                                    "type": "array",
-                                                                    "items": {
-                                                                        "type": "string"
-                                                                    }
-                                                                }
-                                                            },
-                                                            "required": [
-                                                                "classification",
-                                                                "main_climate_challenges",
-                                                                "key_water_basins"
-                                                            ]
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "world_bank_climate_data",
-                                                        "climate_context"
-                                                    ]
-                                                },
-                                                "summary": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "total_cities_analyzed": {
-                                                            "type": "integer"
-                                                        },
-                                                        "data_collection_date": {
-                                                            "type": "string"
-                                                        },
-                                                        "key_findings": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "string"
-                                                            }
-                                                        },
-                                                        "recommendations": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "string"
-                                                            }
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "total_cities_analyzed",
-                                                        "data_collection_date",
-                                                        "key_findings",
-                                                        "recommendations"
-                                                    ]
-                                                }
-                                            },
-                                            "required": [
-                                                "metadata",
-                                                "cities",
-                                                "country_level",
-                                                "summary"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        },
-                                        "code": {
-                                            "type": "string",
-                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
-                                            "enum": [
-                                                "too_many_requests"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message",
-                                        "code"
-                                    ]
-                                }
-                            }
-                        }
-                    }
-                }
             }
         },
         "/v1/prayer-times": {

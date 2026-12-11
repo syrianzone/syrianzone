@@ -8,6 +8,8 @@ use App\Models\PhonebookEntry;
 use App\Models\Place;
 use App\Models\Population\PopulationDemographic;
 use App\Models\Route as TransitRoute;
+use App\Services\Atlas\Import\AdminDivisionsImporter;
+use App\Services\Atlas\Import\DtmImporter;
 use App\Services\Governorates\GovernorateDataService;
 use App\Services\Sitemap\ImageSitemapBuilder;
 use App\Services\Sitemap\SitemapBuilder;
@@ -22,6 +24,13 @@ beforeEach(function () {
     Cache::flush();
     Http::preventStrayRequests();
 });
+
+/** The atlas fixture: a DTM round with Damascus (1,300 people) and Aleppo (4,135), January 2026. */
+function importAtlasPopulation(): void
+{
+    (new AdminDivisionsImporter(DATASET_FIXTURE))->import();
+    (new DtmImporter(DATASET_FIXTURE))->import();
+}
 
 function fakeAladhanSuccess(): void
 {
@@ -67,38 +76,40 @@ test('governorates hub renders 200 with all 14 governorates, svg map, and SEO me
             ->has('svgMap.shapes', 14));
 });
 
-test('the governorates API sums the population and takes year, source and note in display order', function () {
-    // Damascus comes first in display order but has no source URL, so the
-    // source comes from Aleppo; year and note come from Damascus.
-    PopulationDemographic::create([
-        'data_type' => 'population',
-        'source_id' => 4,
-        'note' => 'Governorate populations',
-        'date' => '2021-01-01',
-        'source_url' => null,
-        'city_name' => 'Damascus',
-        'value' => 2103000,
-    ]);
-    PopulationDemographic::create([
-        'data_type' => 'population',
-        'source_id' => 4,
-        'note' => 'Other note',
-        'date' => '2019-01-01',
-        'source_url' => 'https://www.geo-ref.net/en/syr.htm',
-        'city_name' => 'Aleppo',
-        'value' => 4118000,
-    ]);
+test('the governorates API sums the atlas population and cites the DTM round', function () {
+    importAtlasPopulation();
 
-    // Strings, not nulls: the OpenAPI spec once documented these three as
-    // always null, and clients generated from it rejected the response.
+    // Strings, not nulls: the OpenAPI spec once documented these as always
+    // null, and clients generated from it rejected the response.
     $this->getJson('/api/v1/governorates')
         ->assertOk()
         ->assertJsonPath('data.populationMeta', [
-            'year' => '2021',
-            'source_url' => 'https://www.geo-ref.net/en/syr.htm',
-            'note' => 'Governorate populations',
-            'total' => 6221000,
-        ]);
+            'year' => '2026',
+            'as_of' => '2026-01',
+            'period_ar' => 'كانون الثاني 2026',
+            'source_ar' => 'مصفوفة تتبع النزوح في المنظمة الدولية للهجرة',
+            'source_url' => 'https://example.org/dtm',
+            'note' => 'تقديرات وليست تعداداً سكانياً، والمجموع الوطني أعلى من تقدير الأمم المتحدة لعدد السكان.',
+            'total' => 5435,
+        ])
+        ->assertJsonPath('data.governorates.0.id', 'damascus')
+        ->assertJsonPath('data.governorates.0.population.value', 1300)
+        ->assertJsonPath('data.governorates.1.population.value', 4135)
+        ->assertJsonPath('data.governorates.2.population', null);
+});
+
+test('the governorate pages read the current DTM round, not the old population table', function () {
+    fakeAladhanSuccess();
+    importAtlasPopulation();
+    PopulationDemographic::create([
+        'data_type' => 'population', 'source_id' => 4, 'note' => 'Governorate populations', 'date' => '2021-01-01',
+        'source_url' => 'https://www.geo-ref.net/en/syr.htm', 'city_name' => 'Aleppo', 'value' => 4118000,
+    ]);
+
+    $this->get('/governorates/aleppo')->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('population.value', 4135)
+            ->where('population.source_url', 'https://example.org/dtm'));
 });
 
 test('the governorates API has no population summary without population data', function () {
@@ -197,15 +208,7 @@ test('governorate page omits missing dynamic sections when data is absent', func
 test('governorate page populates all sections and Person JSON-LD when backed by data', function () {
     fakeAladhanSuccess();
 
-    PopulationDemographic::create([
-        'data_type' => 'population',
-        'source_id' => 4,
-        'note' => 'Governorate populations',
-        'date' => '2021-01-01',
-        'source_url' => 'https://www.geo-ref.net/en/syr.htm',
-        'city_name' => 'Aleppo',
-        'value' => 4118000,
-    ]);
+    importAtlasPopulation();
 
     $official = GovtOfficial::create([
         'slug' => 'azzam-al-gharib',
@@ -276,8 +279,9 @@ test('governorate page populates all sections and Person JSON-LD when backed by 
         ->assertSee('عزام محمد الغريب', false)
         ->assertInertia(fn ($page) => $page
             ->component('Governorates/Show')
-            ->where('population.value', 4118000)
-            ->where('population.year', '2021')
+            ->where('population.value', 4135)
+            ->where('population.year', '2026')
+            ->where('population.period_ar', 'كانون الثاني 2026')
             ->where('officials.governor.slug', 'azzam-al-gharib')
             ->where('prayer.timings.Fajr', '05:15')
             ->where('transit.routes_count', 1)

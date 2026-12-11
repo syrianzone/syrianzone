@@ -1,0 +1,24 @@
+{
+  "comment": "Test fixture for AtlasDatasetImportTest: an earlier DTM round, per unit.",
+  "source": "dtm-baseline",
+  "version": "round-0",
+  "round": 0,
+  "reference_period": "2025-12",
+  "title": "Fixture round 0",
+  "publisher": "Fixture DTM",
+  "landing_url": "https://example.org/dtm",
+  "download_url": "https://example.org/dtm/round-0.xlsx",
+  "licence": "CC BY",
+  "published_at": "2026-01-15",
+  "retrieved_at": "2026-03-02",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "locations": 4,
+  "totals": {
+    "residents": 3900,
+    "idps": 430,
+    "idp_returnees": 230,
+    "arrivals_origin": 35,
+    "arrivals_elsewhere": 10,
+    "total_population": 4605
+  }
+}

@@ -64,14 +64,6 @@ it('seeds a clean checkout from the tracked population.csv', function () {
     expect(PopulationDemographic::whereNull('date')->count())->toBe(13);
 });
 
-it('serves the seeded demographics from the master endpoint instead of empty groups', function () {
-    seedPopulationAtlas();
-
-    $groups = $this->getJson('/api/v1/atlas')->assertOk()->json('data.groups');
-
-    expect($groups)->toHaveKeys(['population', 'idp', 'idp_returnees']);
-});
-
 it('is idempotent: seeding twice does not duplicate rows', function () {
     seedPopulationAtlas();
     seedPopulationAtlas();

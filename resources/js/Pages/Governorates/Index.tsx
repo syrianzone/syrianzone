@@ -6,13 +6,10 @@ import { PageBody, PageHeader } from '@/Components/layout';
 import { Card, CardContent } from '@/Components/ui/card';
 import { SyriaGovernoratesMap } from './_components/SyriaGovernoratesMap';
 import type { GovernoratesHubProps } from './_types';
+import { formatNumber } from '@/Lib/number';
 
 function nationalIdPrefixOf(gov: { national_id_prefix?: string; pcode: string }): string {
     return gov.national_id_prefix || gov.pcode.replace(/^SY/i, '');
-}
-
-function formatNumber(n: number): string {
-    return n.toLocaleString('en-US');
 }
 
 export default function GovernoratesIndex({
@@ -38,7 +35,9 @@ export default function GovernoratesIndex({
                     <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 font-medium text-foreground">
                             <Users className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                            <span>إجمالي السكان (تقدير {populationMeta.year ?? 'مرجعي'}):</span>
+                            <span>
+                                إجمالي السكان (تقدير{populationMeta.period_ar ? ` ${populationMeta.period_ar}` : ''}):
+                            </span>
                             <strong dir="ltr" className="font-mono tabular-nums">
                                 {formatNumber(populationMeta.total)}
                             </strong>
@@ -51,7 +50,7 @@ export default function GovernoratesIndex({
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-4 hover:no-underline"
                             >
-                                <span>مصدر التقديرات السكانية</span>
+                                <span>{populationMeta.source_ar ?? 'مصدر التقديرات السكانية'}</span>
                                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
                             </a>
                         )}
@@ -129,9 +128,9 @@ export default function GovernoratesIndex({
                                                         <span dir="ltr" className="font-mono font-semibold tabular-nums text-foreground">
                                                             {formatNumber(gov.population.value)}
                                                         </span>
-                                                        {gov.population.year && (
-                                                            <span>({gov.population.year})</span>
-                                                        )}
+                                                        <span>
+                                                            (تقدير{gov.population.period_ar ? ` ${gov.population.period_ar}` : ''})
+                                                        </span>
                                                     </p>
                                                 )}
 
@@ -228,16 +227,17 @@ export default function GovernoratesIndex({
                         </Link>
                         {populationMeta?.source_url ? (
                             <>
-                                {'، '}وتقديرات السكان ({populationMeta.year ?? 'مرجعي'}) من{' '}
+                                {'، '}وتقديرات السكان
+                                {populationMeta.period_ar ? ` (${populationMeta.period_ar})` : ''} من{' '}
                                 <a
                                     href={populationMeta.source_url}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="font-medium text-primary underline underline-offset-4 hover:no-underline"
                                 >
-                                    geo-ref.net
+                                    {populationMeta.source_ar ?? 'مصدرها'}
                                 </a>
-                                .
+                                .{populationMeta.note ? ` ${populationMeta.note}` : ''}
                             </>
                         ) : (
                             '.'

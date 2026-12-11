@@ -823,12 +823,14 @@ Unauthenticated, strictly read-only, zero-PII civic datasets with ETag + `Cache-
 
 ## 8. Atlas, Contributors, Widgets & Utility Endpoints (`/api/v1/*`)
 
-All endpoints below are public and throttled at `60/min` (except `/api/v1/metrics` at `10/min`).
+All endpoints below are public and throttled at `60/min` (except `/api/v1/metrics` at `10/min`; the atlas uses the `public-api` limiter, also `60/min`).
 
 | Method & Canonical Path | Route Name | Description |
 |---|---|---|
-| `GET /api/v1/atlas` | `api.v1.atlas.index` | Master Population & Rainfall Atlas dataset (1h cache) |
-| `GET /api/v1/atlas/environment` | `api.v1.atlas.environment` | Environmental, air quality, and drought risk report (1h cache) |
+| `GET /api/v1/atlas` | `api.v1.atlas.index` | The atlas: current datasets, measures with their class breaks, governorates and districts, and every current value (`?level=governorate\|district` keeps one level; 1h cache, ETag) |
+| `GET /api/v1/atlas/units/{unit}` | `api.v1.atlas.units.show` | One unit (`gov:aleppo`, `dist:aleppo/dayr-hafir`) with every current figure and the datasets it cites; `404` for an unknown id (1h cache) |
+| `GET /api/v1/atlas/units/{unit}/history` | `api.v1.atlas.units.history` | One unit's population, IDPs, IDP returnees and arrivals from abroad in each available IOM DTM round from round 2, oldest first; `404` for an unknown id (1h cache) |
+| `GET /api/v1/atlas/environment` | `api.v1.atlas.environment` | Weather and air quality now at the 14 governorate capitals (Open-Meteo, CAMS), or `?unit=dist:…` for one district's centre; a failed part is `null` with `available: false`, a kept answer is `stale: true`, `503` when nothing is available (10 min cache). See [modules/atlas.md](../modules/atlas.md) |
 | `GET /api/v1/contributors` | `api.v1.contributors.index` | Community contributors leaderboard |
 | `GET /api/v1/contributors/{contributor}` | `api.v1.contributors.show` | Single contributor profile & approved contributions |
 | `GET /api/v1/weather` | `api.v1.weather.show` | Weather forecast for a governorate or custom `lat`/`lon` |

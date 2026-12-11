@@ -69,7 +69,7 @@
     { "slug": "ghars-advisor", "title": "محرك الزراعة المنزلية", "subtitle": "اكتشف أنسب النباتات السورية لمحافظتك ومكانك وأسلوب معيشتك", "icon": "ghars" },
     { "slug": "ghars-campaigns", "title": "الحملات الوطنية للتشجير", "subtitle": "رصد حملات الغرس والتشجير في سوريا مع أعداد الغراس وروابط المتابعة", "icon": "ghars" },
     { "slug": "ghars-vegetation", "title": "الغطاء النباتي في سوريا", "subtitle": "خريطة FAO 2024 ورصد الحالة الراهنة والتغير التاريخي 2001–2025", "icon": "ghars" },
-    { "slug": "atlas", "title": "أطلس سوريا", "subtitle": "بيانات سكانية وخرائط للمحافظات والمدن", "icon": "atlas" },
+    { "slug": "atlas", "title": "أطلس سوريا", "subtitle": "السكان والنزوح والمناخ في المحافظات والمناطق", "icon": "atlas" },
 
     { "slug": "syofficial", "title": "الحسابات الرسمية", "subtitle": "دليل الحسابات الموثّقة للوزارات والمؤسسات السورية", "icon": "syofficial" },
     { "slug": "phonebook", "title": "دليل الهاتف", "subtitle": "أرقام الطوارئ والاستعلامات والخدمات العامة", "icon": "phonebook" },

@@ -1592,6 +1592,1420 @@ internal enum Operations {
             }
         }
     }
+    /// Every current dataset, measure (with its class breaks), unit and value.
+    /// `level` keeps one level's units and values
+    ///
+    /// - Remark: HTTP `GET /v1/atlas`.
+    /// - Remark: Generated from `#/paths//v1/atlas/get(v1.atlas.index)`.
+    internal enum V1_atlas_index {
+        internal static let id: Swift.String = "v1.atlas.index"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/atlas/GET/query`.
+            internal struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/atlas/GET/query/level`.
+                internal enum LevelPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case governorate = "governorate"
+                    case district = "district"
+                    case _empty_ = ""
+                }
+                /// - Remark: Generated from `#/paths/v1/atlas/GET/query/level`.
+                internal var level: Operations.V1_atlas_index.Input.Query.LevelPayload?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - level:
+                internal init(level: Operations.V1_atlas_index.Input.Query.LevelPayload? = nil) {
+                    self.level = level
+                }
+            }
+            internal var query: Operations.V1_atlas_index.Input.Query
+            /// - Remark: Generated from `#/paths/v1/atlas/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_atlas_index.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_atlas_index.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_atlas_index.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            internal init(
+                query: Operations.V1_atlas_index.Input.Query = .init(),
+                headers: Operations.V1_atlas_index.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/as_of`.
+                            internal var asOf: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/DatasetsPayload`.
+                            internal struct DatasetsPayloadPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/DatasetsPayload/id`.
+                                internal var id: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/DatasetsPayload/source`.
+                                internal var source: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/DatasetsPayload/version`.
+                                internal var version: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/DatasetsPayload/publisher_ar`.
+                                internal var publisherAr: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/DatasetsPayload/publisher_en`.
+                                internal var publisherEn: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/DatasetsPayload/title_ar`.
+                                internal var titleAr: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/DatasetsPayload/landing_url`.
+                                internal var landingUrl: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/DatasetsPayload/download_url`.
+                                internal var downloadUrl: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/DatasetsPayload/licence`.
+                                internal var licence: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/DatasetsPayload/reference_period`.
+                                internal var referencePeriod: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/DatasetsPayload/published_at`.
+                                internal var publishedAt: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/DatasetsPayload/retrieved_at`.
+                                internal var retrievedAt: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/DatasetsPayload/method_ar`.
+                                internal var methodAr: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/DatasetsPayload/caveat_ar`.
+                                internal var caveatAr: Swift.String?
+                                /// Creates a new `DatasetsPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - id:
+                                ///   - source:
+                                ///   - version:
+                                ///   - publisherAr:
+                                ///   - publisherEn:
+                                ///   - titleAr:
+                                ///   - landingUrl:
+                                ///   - downloadUrl:
+                                ///   - licence:
+                                ///   - referencePeriod:
+                                ///   - publishedAt:
+                                ///   - retrievedAt:
+                                ///   - methodAr:
+                                ///   - caveatAr:
+                                internal init(
+                                    id: Swift.Int,
+                                    source: Swift.String,
+                                    version: Swift.String,
+                                    publisherAr: Swift.String? = nil,
+                                    publisherEn: Swift.String? = nil,
+                                    titleAr: Swift.String? = nil,
+                                    landingUrl: Swift.String? = nil,
+                                    downloadUrl: Swift.String? = nil,
+                                    licence: Swift.String? = nil,
+                                    referencePeriod: Swift.String? = nil,
+                                    publishedAt: Swift.String? = nil,
+                                    retrievedAt: Swift.String? = nil,
+                                    methodAr: Swift.String? = nil,
+                                    caveatAr: Swift.String? = nil
+                                ) {
+                                    self.id = id
+                                    self.source = source
+                                    self.version = version
+                                    self.publisherAr = publisherAr
+                                    self.publisherEn = publisherEn
+                                    self.titleAr = titleAr
+                                    self.landingUrl = landingUrl
+                                    self.downloadUrl = downloadUrl
+                                    self.licence = licence
+                                    self.referencePeriod = referencePeriod
+                                    self.publishedAt = publishedAt
+                                    self.retrievedAt = retrievedAt
+                                    self.methodAr = methodAr
+                                    self.caveatAr = caveatAr
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case id
+                                    case source
+                                    case version
+                                    case publisherAr = "publisher_ar"
+                                    case publisherEn = "publisher_en"
+                                    case titleAr = "title_ar"
+                                    case landingUrl = "landing_url"
+                                    case downloadUrl = "download_url"
+                                    case licence
+                                    case referencePeriod = "reference_period"
+                                    case publishedAt = "published_at"
+                                    case retrievedAt = "retrieved_at"
+                                    case methodAr = "method_ar"
+                                    case caveatAr = "caveat_ar"
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/datasets`.
+                            internal typealias DatasetsPayload = [Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.DatasetsPayloadPayload]
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/datasets`.
+                            internal var datasets: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.DatasetsPayload
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/IndicatorsPayload`.
+                            internal struct IndicatorsPayloadPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/IndicatorsPayload/key`.
+                                internal var key: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/IndicatorsPayload/group`.
+                                internal var group: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/IndicatorsPayload/source`.
+                                internal var source: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/IndicatorsPayload/label_ar`.
+                                internal var labelAr: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/IndicatorsPayload/unit_ar`.
+                                internal var unitAr: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/IndicatorsPayload/kind`.
+                                internal var kind: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/IndicatorsPayload/scale`.
+                                internal var scale: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/IndicatorsPayload/breaks`.
+                                internal struct BreaksPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/IndicatorsPayload/breaks/governorate`.
+                                    internal var governorate: [Swift.Double]
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/IndicatorsPayload/breaks/district`.
+                                    internal var district: [Swift.Double]
+                                    /// Creates a new `BreaksPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - governorate:
+                                    ///   - district:
+                                    internal init(
+                                        governorate: [Swift.Double],
+                                        district: [Swift.Double]
+                                    ) {
+                                        self.governorate = governorate
+                                        self.district = district
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case governorate
+                                        case district
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/IndicatorsPayload/breaks`.
+                                internal var breaks: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.IndicatorsPayloadPayload.BreaksPayload?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/IndicatorsPayload/decimals`.
+                                internal var decimals: Swift.Int
+                                /// Creates a new `IndicatorsPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - key:
+                                ///   - group:
+                                ///   - source:
+                                ///   - labelAr:
+                                ///   - unitAr:
+                                ///   - kind:
+                                ///   - scale:
+                                ///   - breaks:
+                                ///   - decimals:
+                                internal init(
+                                    key: Swift.String,
+                                    group: Swift.String,
+                                    source: Swift.String,
+                                    labelAr: Swift.String,
+                                    unitAr: Swift.String? = nil,
+                                    kind: Swift.String,
+                                    scale: Swift.String,
+                                    breaks: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.IndicatorsPayloadPayload.BreaksPayload? = nil,
+                                    decimals: Swift.Int
+                                ) {
+                                    self.key = key
+                                    self.group = group
+                                    self.source = source
+                                    self.labelAr = labelAr
+                                    self.unitAr = unitAr
+                                    self.kind = kind
+                                    self.scale = scale
+                                    self.breaks = breaks
+                                    self.decimals = decimals
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case key
+                                    case group
+                                    case source
+                                    case labelAr = "label_ar"
+                                    case unitAr = "unit_ar"
+                                    case kind
+                                    case scale
+                                    case breaks
+                                    case decimals
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/indicators`.
+                            internal typealias IndicatorsPayload = [Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.IndicatorsPayloadPayload]
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/indicators`.
+                            internal var indicators: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.IndicatorsPayload
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload`.
+                            internal struct UnitsPayloadPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/id`.
+                                internal var id: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/level`.
+                                internal var level: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/governorate_id`.
+                                internal var governorateId: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/name_ar`.
+                                internal var nameAr: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/name_en`.
+                                internal var nameEn: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/status`.
+                                internal var status: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/ocha_pcode`.
+                                internal var ochaPcode: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/carved_from`.
+                                internal var carvedFrom: [Swift.String]?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/area_km2`.
+                                internal var areaKm2: Swift.Double?
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/admin`.
+                                internal struct AdminPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/admin/counts`.
+                                    internal struct CountsPayload: Codable, Hashable, Sendable {
+                                        /// A container of undocumented properties.
+                                        internal var additionalProperties: [String: Swift.Int]
+                                        /// Creates a new `CountsPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - additionalProperties: A container of undocumented properties.
+                                        internal init(additionalProperties: [String: Swift.Int] = .init()) {
+                                            self.additionalProperties = additionalProperties
+                                        }
+                                        internal init(from decoder: any Swift.Decoder) throws {
+                                            additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                        }
+                                        internal func encode(to encoder: any Swift.Encoder) throws {
+                                            try encoder.encodeAdditionalProperties(additionalProperties)
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/admin/counts`.
+                                    internal var counts: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayloadPayload.AdminPayload.CountsPayload?
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/admin/notes_ar`.
+                                    internal var notesAr: [Swift.String]?
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/admin/area_note`.
+                                    internal var areaNote: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/admin/DisplacedUnitsPayload`.
+                                    internal struct DisplacedUnitsPayloadPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/admin/DisplacedUnitsPayload/governorate`.
+                                        internal var governorate: Swift.String
+                                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/admin/DisplacedUnitsPayload/name_ar`.
+                                        internal var nameAr: Swift.String
+                                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/admin/DisplacedUnitsPayload/class`.
+                                        internal var _class: Swift.String
+                                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/admin/DisplacedUnitsPayload/host_district`.
+                                        internal var hostDistrict: Swift.String
+                                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/admin/DisplacedUnitsPayload/host_nahia_ar`.
+                                        internal var hostNahiaAr: Swift.String?
+                                        /// Creates a new `DisplacedUnitsPayloadPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - governorate:
+                                        ///   - nameAr:
+                                        ///   - _class:
+                                        ///   - hostDistrict:
+                                        ///   - hostNahiaAr:
+                                        internal init(
+                                            governorate: Swift.String,
+                                            nameAr: Swift.String,
+                                            _class: Swift.String,
+                                            hostDistrict: Swift.String,
+                                            hostNahiaAr: Swift.String? = nil
+                                        ) {
+                                            self.governorate = governorate
+                                            self.nameAr = nameAr
+                                            self._class = _class
+                                            self.hostDistrict = hostDistrict
+                                            self.hostNahiaAr = hostNahiaAr
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case governorate
+                                            case nameAr = "name_ar"
+                                            case _class = "class"
+                                            case hostDistrict = "host_district"
+                                            case hostNahiaAr = "host_nahia_ar"
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/admin/displaced_units`.
+                                    internal typealias DisplacedUnitsPayload = [Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayloadPayload.AdminPayload.DisplacedUnitsPayloadPayload]
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/admin/displaced_units`.
+                                    internal var displacedUnits: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayloadPayload.AdminPayload.DisplacedUnitsPayload?
+                                    /// Creates a new `AdminPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - counts:
+                                    ///   - notesAr:
+                                    ///   - areaNote:
+                                    ///   - displacedUnits:
+                                    internal init(
+                                        counts: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayloadPayload.AdminPayload.CountsPayload? = nil,
+                                        notesAr: [Swift.String]? = nil,
+                                        areaNote: Swift.String? = nil,
+                                        displacedUnits: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayloadPayload.AdminPayload.DisplacedUnitsPayload? = nil
+                                    ) {
+                                        self.counts = counts
+                                        self.notesAr = notesAr
+                                        self.areaNote = areaNote
+                                        self.displacedUnits = displacedUnits
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case counts
+                                        case notesAr = "notes_ar"
+                                        case areaNote = "area_note"
+                                        case displacedUnits = "displaced_units"
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/UnitsPayload/admin`.
+                                internal var admin: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayloadPayload.AdminPayload
+                                /// Creates a new `UnitsPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - id:
+                                ///   - level:
+                                ///   - governorateId:
+                                ///   - nameAr:
+                                ///   - nameEn:
+                                ///   - status:
+                                ///   - ochaPcode:
+                                ///   - carvedFrom:
+                                ///   - areaKm2:
+                                ///   - admin:
+                                internal init(
+                                    id: Swift.String,
+                                    level: Swift.String,
+                                    governorateId: Swift.String,
+                                    nameAr: Swift.String,
+                                    nameEn: Swift.String? = nil,
+                                    status: Swift.String? = nil,
+                                    ochaPcode: Swift.String? = nil,
+                                    carvedFrom: [Swift.String]? = nil,
+                                    areaKm2: Swift.Double? = nil,
+                                    admin: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayloadPayload.AdminPayload
+                                ) {
+                                    self.id = id
+                                    self.level = level
+                                    self.governorateId = governorateId
+                                    self.nameAr = nameAr
+                                    self.nameEn = nameEn
+                                    self.status = status
+                                    self.ochaPcode = ochaPcode
+                                    self.carvedFrom = carvedFrom
+                                    self.areaKm2 = areaKm2
+                                    self.admin = admin
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case id
+                                    case level
+                                    case governorateId = "governorate_id"
+                                    case nameAr = "name_ar"
+                                    case nameEn = "name_en"
+                                    case status
+                                    case ochaPcode = "ocha_pcode"
+                                    case carvedFrom = "carved_from"
+                                    case areaKm2 = "area_km2"
+                                    case admin
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/units`.
+                            internal typealias UnitsPayload = [Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayloadPayload]
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/units`.
+                            internal var units: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayload
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/values`.
+                            internal struct ValuesPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/values/additionalProperties`.
+                                internal struct AdditionalPropertiesPayload: Codable, Hashable, Sendable {
+                                    /// A container of undocumented properties.
+                                    internal var additionalProperties: [String: Swift.Double]
+                                    /// Creates a new `AdditionalPropertiesPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - additionalProperties: A container of undocumented properties.
+                                    internal init(additionalProperties: [String: Swift.Double] = .init()) {
+                                        self.additionalProperties = additionalProperties
+                                    }
+                                    internal init(from decoder: any Swift.Decoder) throws {
+                                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                    }
+                                    internal func encode(to encoder: any Swift.Encoder) throws {
+                                        try encoder.encodeAdditionalProperties(additionalProperties)
+                                    }
+                                }
+                                /// A container of undocumented properties.
+                                internal var additionalProperties: [String: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.ValuesPayload.AdditionalPropertiesPayload]
+                                /// Creates a new `ValuesPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                internal init(additionalProperties: [String: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.ValuesPayload.AdditionalPropertiesPayload] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/values`.
+                            internal var values: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.ValuesPayload
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/estimated`.
+                            internal struct EstimatedPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/estimated/additionalProperties`.
+                                internal struct AdditionalPropertiesPayload: Codable, Hashable, Sendable {
+                                    /// A container of undocumented properties.
+                                    internal var additionalProperties: [String: Swift.String]
+                                    /// Creates a new `AdditionalPropertiesPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - additionalProperties: A container of undocumented properties.
+                                    internal init(additionalProperties: [String: Swift.String] = .init()) {
+                                        self.additionalProperties = additionalProperties
+                                    }
+                                    internal init(from decoder: any Swift.Decoder) throws {
+                                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                    }
+                                    internal func encode(to encoder: any Swift.Encoder) throws {
+                                        try encoder.encodeAdditionalProperties(additionalProperties)
+                                    }
+                                }
+                                /// A container of undocumented properties.
+                                internal var additionalProperties: [String: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.EstimatedPayload.AdditionalPropertiesPayload]
+                                /// Creates a new `EstimatedPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                internal init(additionalProperties: [String: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.EstimatedPayload.AdditionalPropertiesPayload] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/estimated`.
+                            internal var estimated: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.EstimatedPayload
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - asOf:
+                            ///   - datasets:
+                            ///   - indicators:
+                            ///   - units:
+                            ///   - values:
+                            ///   - estimated:
+                            internal init(
+                                asOf: Swift.String? = nil,
+                                datasets: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.DatasetsPayload,
+                                indicators: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.IndicatorsPayload,
+                                units: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayload,
+                                values: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.ValuesPayload,
+                                estimated: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.EstimatedPayload
+                            ) {
+                                self.asOf = asOf
+                                self.datasets = datasets
+                                self.indicators = indicators
+                                self.units = units
+                                self.values = values
+                                self.estimated = estimated
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case asOf = "as_of"
+                                case datasets
+                                case indicators
+                                case units
+                                case values
+                                case estimated
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_atlas_index.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_atlas_index.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_atlas_index.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/atlas/get(v1.atlas.index)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_atlas_index.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_atlas_index.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_atlas_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_atlas_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_atlas_index.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_atlas_index.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_atlas_index.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_atlas_index.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/atlas/get(v1.atlas.index)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_atlas_index.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_atlas_index.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Validation error
+            ///
+            /// - Remark: Generated from `#/paths//v1/atlas/get(v1.atlas.index)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Components.Responses.ValidationException)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            internal var unprocessableContent: Components.Responses.ValidationException {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The weather and air quality now at the 14 governorate capitals, or at
+    /// one district's centre (`unit=dist:…`). A part the upstream could not
+    /// answer is null and its source says `available: false`; `503` when
+    /// neither part has an answer
+    ///
+    /// - Remark: HTTP `GET /v1/atlas/environment`.
+    /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)`.
+    internal enum V1_atlas_environment {
+        internal static let id: Swift.String = "v1.atlas.environment"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/query`.
+            internal struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/query/unit`.
+                internal var unit: Swift.String?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - unit:
+                internal init(unit: Swift.String? = nil) {
+                    self.unit = unit
+                }
+            }
+            internal var query: Operations.V1_atlas_environment.Input.Query
+            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_atlas_environment.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_atlas_environment.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_atlas_environment.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            internal init(
+                query: Operations.V1_atlas_environment.Input.Query = .init(),
+                headers: Operations.V1_atlas_environment.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/observed_at`.
+                            internal var observedAt: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/stale`.
+                            internal var stale: Swift.Bool
+                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/SourcesPayload`.
+                            internal struct SourcesPayloadPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/SourcesPayload/key`.
+                                internal enum KeyPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                    case weather = "weather"
+                                    case air = "air"
+                                }
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/SourcesPayload/key`.
+                                internal var key: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.SourcesPayloadPayload.KeyPayload
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/SourcesPayload/name`.
+                                internal var name: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/SourcesPayload/landing_url`.
+                                internal var landingUrl: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/SourcesPayload/licence`.
+                                internal var licence: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/SourcesPayload/licence_url`.
+                                internal var licenceUrl: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/SourcesPayload/credit`.
+                                internal var credit: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/SourcesPayload/note_ar`.
+                                internal var noteAr: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/SourcesPayload/observed_at`.
+                                internal var observedAt: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/SourcesPayload/stale`.
+                                internal var stale: Swift.Bool
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/SourcesPayload/available`.
+                                internal var available: Swift.Bool
+                                /// Creates a new `SourcesPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - key:
+                                ///   - name:
+                                ///   - landingUrl:
+                                ///   - licence:
+                                ///   - licenceUrl:
+                                ///   - credit:
+                                ///   - noteAr:
+                                ///   - observedAt:
+                                ///   - stale:
+                                ///   - available:
+                                internal init(
+                                    key: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.SourcesPayloadPayload.KeyPayload,
+                                    name: Swift.String,
+                                    landingUrl: Swift.String,
+                                    licence: Swift.String,
+                                    licenceUrl: Swift.String,
+                                    credit: Swift.String,
+                                    noteAr: Swift.String? = nil,
+                                    observedAt: Swift.String? = nil,
+                                    stale: Swift.Bool,
+                                    available: Swift.Bool
+                                ) {
+                                    self.key = key
+                                    self.name = name
+                                    self.landingUrl = landingUrl
+                                    self.licence = licence
+                                    self.licenceUrl = licenceUrl
+                                    self.credit = credit
+                                    self.noteAr = noteAr
+                                    self.observedAt = observedAt
+                                    self.stale = stale
+                                    self.available = available
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case key
+                                    case name
+                                    case landingUrl = "landing_url"
+                                    case licence
+                                    case licenceUrl = "licence_url"
+                                    case credit
+                                    case noteAr = "note_ar"
+                                    case observedAt = "observed_at"
+                                    case stale
+                                    case available
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/sources`.
+                            internal typealias SourcesPayload = [Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.SourcesPayloadPayload]
+                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/sources`.
+                            internal var sources: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.SourcesPayload
+                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units`.
+                            internal struct UnitsPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties`.
+                                internal struct AdditionalPropertiesPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/point`.
+                                    internal struct PointPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/point/lat`.
+                                        internal var lat: Swift.Double
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/point/lng`.
+                                        internal var lng: Swift.Double
+                                        /// Creates a new `PointPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - lat:
+                                        ///   - lng:
+                                        internal init(
+                                            lat: Swift.Double,
+                                            lng: Swift.Double
+                                        ) {
+                                            self.lat = lat
+                                            self.lng = lng
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case lat
+                                            case lng
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/point`.
+                                    internal var point: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayload.AdditionalPropertiesPayload.PointPayload
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/weather`.
+                                    internal struct WeatherPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/weather/observed_at`.
+                                        internal var observedAt: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/weather/temperature_c`.
+                                        internal var temperatureC: Swift.Double
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/weather/apparent_temperature_c`.
+                                        internal var apparentTemperatureC: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/weather/humidity_pct`.
+                                        internal var humidityPct: Swift.Int?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/weather/wind_kmh`.
+                                        internal var windKmh: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/weather/wind_direction_deg`.
+                                        internal var windDirectionDeg: Swift.Int?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/weather/weather_code`.
+                                        internal var weatherCode: Swift.Int?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/weather/is_day`.
+                                        internal var isDay: Swift.Bool?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/weather/tomorrow`.
+                                        internal struct TomorrowPayload: Codable, Hashable, Sendable {
+                                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/weather/tomorrow/max_c`.
+                                            internal var maxC: Swift.Double?
+                                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/weather/tomorrow/min_c`.
+                                            internal var minC: Swift.Double?
+                                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/weather/tomorrow/precipitation_mm`.
+                                            internal var precipitationMm: Swift.Double?
+                                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/weather/tomorrow/weather_code`.
+                                            internal var weatherCode: Swift.Int?
+                                            /// Creates a new `TomorrowPayload`.
+                                            ///
+                                            /// - Parameters:
+                                            ///   - maxC:
+                                            ///   - minC:
+                                            ///   - precipitationMm:
+                                            ///   - weatherCode:
+                                            internal init(
+                                                maxC: Swift.Double? = nil,
+                                                minC: Swift.Double? = nil,
+                                                precipitationMm: Swift.Double? = nil,
+                                                weatherCode: Swift.Int? = nil
+                                            ) {
+                                                self.maxC = maxC
+                                                self.minC = minC
+                                                self.precipitationMm = precipitationMm
+                                                self.weatherCode = weatherCode
+                                            }
+                                            internal enum CodingKeys: String, CodingKey {
+                                                case maxC = "max_c"
+                                                case minC = "min_c"
+                                                case precipitationMm = "precipitation_mm"
+                                                case weatherCode = "weather_code"
+                                            }
+                                        }
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/weather/tomorrow`.
+                                        internal var tomorrow: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayload.AdditionalPropertiesPayload.WeatherPayload.TomorrowPayload?
+                                        /// Creates a new `WeatherPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - observedAt:
+                                        ///   - temperatureC:
+                                        ///   - apparentTemperatureC:
+                                        ///   - humidityPct:
+                                        ///   - windKmh:
+                                        ///   - windDirectionDeg:
+                                        ///   - weatherCode:
+                                        ///   - isDay:
+                                        ///   - tomorrow:
+                                        internal init(
+                                            observedAt: Swift.String? = nil,
+                                            temperatureC: Swift.Double,
+                                            apparentTemperatureC: Swift.Double? = nil,
+                                            humidityPct: Swift.Int? = nil,
+                                            windKmh: Swift.Double? = nil,
+                                            windDirectionDeg: Swift.Int? = nil,
+                                            weatherCode: Swift.Int? = nil,
+                                            isDay: Swift.Bool? = nil,
+                                            tomorrow: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayload.AdditionalPropertiesPayload.WeatherPayload.TomorrowPayload? = nil
+                                        ) {
+                                            self.observedAt = observedAt
+                                            self.temperatureC = temperatureC
+                                            self.apparentTemperatureC = apparentTemperatureC
+                                            self.humidityPct = humidityPct
+                                            self.windKmh = windKmh
+                                            self.windDirectionDeg = windDirectionDeg
+                                            self.weatherCode = weatherCode
+                                            self.isDay = isDay
+                                            self.tomorrow = tomorrow
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case observedAt = "observed_at"
+                                            case temperatureC = "temperature_c"
+                                            case apparentTemperatureC = "apparent_temperature_c"
+                                            case humidityPct = "humidity_pct"
+                                            case windKmh = "wind_kmh"
+                                            case windDirectionDeg = "wind_direction_deg"
+                                            case weatherCode = "weather_code"
+                                            case isDay = "is_day"
+                                            case tomorrow
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/weather`.
+                                    internal var weather: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayload.AdditionalPropertiesPayload.WeatherPayload?
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/air`.
+                                    internal struct AirPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/air/observed_at`.
+                                        internal var observedAt: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/air/us_aqi`.
+                                        internal var usAqi: Swift.Int?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/air/pm2_5`.
+                                        internal var pm25: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/air/pm10`.
+                                        internal var pm10: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/air/dust`.
+                                        internal var dust: Swift.Double?
+                                        /// Creates a new `AirPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - observedAt:
+                                        ///   - usAqi:
+                                        ///   - pm25:
+                                        ///   - pm10:
+                                        ///   - dust:
+                                        internal init(
+                                            observedAt: Swift.String? = nil,
+                                            usAqi: Swift.Int? = nil,
+                                            pm25: Swift.Double? = nil,
+                                            pm10: Swift.Double? = nil,
+                                            dust: Swift.Double? = nil
+                                        ) {
+                                            self.observedAt = observedAt
+                                            self.usAqi = usAqi
+                                            self.pm25 = pm25
+                                            self.pm10 = pm10
+                                            self.dust = dust
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case observedAt = "observed_at"
+                                            case usAqi = "us_aqi"
+                                            case pm25 = "pm2_5"
+                                            case pm10
+                                            case dust
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units/additionalProperties/air`.
+                                    internal var air: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayload.AdditionalPropertiesPayload.AirPayload?
+                                    /// Creates a new `AdditionalPropertiesPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - point:
+                                    ///   - weather:
+                                    ///   - air:
+                                    internal init(
+                                        point: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayload.AdditionalPropertiesPayload.PointPayload,
+                                        weather: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayload.AdditionalPropertiesPayload.WeatherPayload? = nil,
+                                        air: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayload.AdditionalPropertiesPayload.AirPayload? = nil
+                                    ) {
+                                        self.point = point
+                                        self.weather = weather
+                                        self.air = air
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case point
+                                        case weather
+                                        case air
+                                    }
+                                }
+                                /// A container of undocumented properties.
+                                internal var additionalProperties: [String: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayload.AdditionalPropertiesPayload]
+                                /// Creates a new `UnitsPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                internal init(additionalProperties: [String: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayload.AdditionalPropertiesPayload] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/units`.
+                            internal var units: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayload
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - observedAt:
+                            ///   - stale:
+                            ///   - sources:
+                            ///   - units:
+                            internal init(
+                                observedAt: Swift.String? = nil,
+                                stale: Swift.Bool,
+                                sources: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.SourcesPayload,
+                                units: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.UnitsPayload
+                            ) {
+                                self.observedAt = observedAt
+                                self.stale = stale
+                                self.sources = sources
+                                self.units = units
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case observedAt = "observed_at"
+                                case stale
+                                case sources
+                                case units
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload?
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload? = nil) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_atlas_environment.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_atlas_environment.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_atlas_environment.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_atlas_environment.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct ServiceUnavailable: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/503/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/503/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/503/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/503/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case unavailable = "unavailable"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/503/content/json/code`.
+                        internal var code: Operations.V1_atlas_environment.Output.ServiceUnavailable.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message:
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_atlas_environment.Output.ServiceUnavailable.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/503/content/application\/json`.
+                    case json(Operations.V1_atlas_environment.Output.ServiceUnavailable.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_atlas_environment.Output.ServiceUnavailable.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_atlas_environment.Output.ServiceUnavailable.Body
+                /// Creates a new `ServiceUnavailable`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_atlas_environment.Output.ServiceUnavailable.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)/responses/503`.
+            ///
+            /// HTTP response code: `503 serviceUnavailable`.
+            case serviceUnavailable(Operations.V1_atlas_environment.Output.ServiceUnavailable)
+            /// The associated value of the enum case if `self` is `.serviceUnavailable`.
+            ///
+            /// - Throws: An error if `self` is not `.serviceUnavailable`.
+            /// - SeeAlso: `.serviceUnavailable`.
+            internal var serviceUnavailable: Operations.V1_atlas_environment.Output.ServiceUnavailable {
+                get throws {
+                    switch self {
+                    case let .serviceUnavailable(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "serviceUnavailable",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_atlas_environment.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_atlas_environment.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_atlas_environment.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_atlas_environment.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_atlas_environment.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_atlas_environment.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_atlas_environment.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_atlas_environment.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Validation error
+            ///
+            /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Components.Responses.ValidationException)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            internal var unprocessableContent: Components.Responses.ValidationException {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Not found
+            ///
+            /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Components.Responses.ModelNotFoundException)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            internal var notFound: Components.Responses.ModelNotFoundException {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// Stateless Google OAuth token exchange for Flutter / mobile clients
     ///
     /// Accepts either a Google `id_token` or a Google `access_token`. Either way
@@ -18040,6 +19454,12 @@ internal enum Operations {
                                     internal var value: Swift.Int
                                     /// - Remark: Generated from `#/paths/v1/governorates/GET/responses/200/content/json/data/GovernoratesPayload/population/year`.
                                     internal var year: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/governorates/GET/responses/200/content/json/data/GovernoratesPayload/population/as_of`.
+                                    internal var asOf: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/governorates/GET/responses/200/content/json/data/GovernoratesPayload/population/period_ar`.
+                                    internal var periodAr: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/governorates/GET/responses/200/content/json/data/GovernoratesPayload/population/source_ar`.
+                                    internal var sourceAr: Swift.String?
                                     /// - Remark: Generated from `#/paths/v1/governorates/GET/responses/200/content/json/data/GovernoratesPayload/population/source_url`.
                                     internal var sourceUrl: Swift.String?
                                     /// - Remark: Generated from `#/paths/v1/governorates/GET/responses/200/content/json/data/GovernoratesPayload/population/note`.
@@ -18049,22 +19469,34 @@ internal enum Operations {
                                     /// - Parameters:
                                     ///   - value:
                                     ///   - year:
+                                    ///   - asOf:
+                                    ///   - periodAr:
+                                    ///   - sourceAr:
                                     ///   - sourceUrl:
                                     ///   - note:
                                     internal init(
                                         value: Swift.Int,
                                         year: Swift.String? = nil,
+                                        asOf: Swift.String? = nil,
+                                        periodAr: Swift.String? = nil,
+                                        sourceAr: Swift.String? = nil,
                                         sourceUrl: Swift.String? = nil,
                                         note: Swift.String? = nil
                                     ) {
                                         self.value = value
                                         self.year = year
+                                        self.asOf = asOf
+                                        self.periodAr = periodAr
+                                        self.sourceAr = sourceAr
                                         self.sourceUrl = sourceUrl
                                         self.note = note
                                     }
                                     internal enum CodingKeys: String, CodingKey {
                                         case value
                                         case year
+                                        case asOf = "as_of"
+                                        case periodAr = "period_ar"
+                                        case sourceAr = "source_ar"
                                         case sourceUrl = "source_url"
                                         case note
                                     }
@@ -18128,6 +19560,12 @@ internal enum Operations {
                             internal struct PopulationMetaPayload: Codable, Hashable, Sendable {
                                 /// - Remark: Generated from `#/paths/v1/governorates/GET/responses/200/content/json/data/populationMeta/year`.
                                 internal var year: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/governorates/GET/responses/200/content/json/data/populationMeta/as_of`.
+                                internal var asOf: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/governorates/GET/responses/200/content/json/data/populationMeta/period_ar`.
+                                internal var periodAr: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/governorates/GET/responses/200/content/json/data/populationMeta/source_ar`.
+                                internal var sourceAr: Swift.String?
                                 /// - Remark: Generated from `#/paths/v1/governorates/GET/responses/200/content/json/data/populationMeta/source_url`.
                                 internal var sourceUrl: Swift.String?
                                 /// - Remark: Generated from `#/paths/v1/governorates/GET/responses/200/content/json/data/populationMeta/note`.
@@ -18138,22 +19576,34 @@ internal enum Operations {
                                 ///
                                 /// - Parameters:
                                 ///   - year:
+                                ///   - asOf:
+                                ///   - periodAr:
+                                ///   - sourceAr:
                                 ///   - sourceUrl:
                                 ///   - note:
                                 ///   - total:
                                 internal init(
                                     year: Swift.String? = nil,
+                                    asOf: Swift.String? = nil,
+                                    periodAr: Swift.String? = nil,
+                                    sourceAr: Swift.String? = nil,
                                     sourceUrl: Swift.String? = nil,
                                     note: Swift.String? = nil,
                                     total: Swift.Int
                                 ) {
                                     self.year = year
+                                    self.asOf = asOf
+                                    self.periodAr = periodAr
+                                    self.sourceAr = sourceAr
                                     self.sourceUrl = sourceUrl
                                     self.note = note
                                     self.total = total
                                 }
                                 internal enum CodingKeys: String, CodingKey {
                                     case year
+                                    case asOf = "as_of"
+                                    case periodAr = "period_ar"
+                                    case sourceAr = "source_ar"
                                     case sourceUrl = "source_url"
                                     case note
                                     case total
@@ -18644,6 +20094,12 @@ internal enum Operations {
                                 internal var value: Swift.Int
                                 /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/population/year`.
                                 internal var year: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/population/as_of`.
+                                internal var asOf: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/population/period_ar`.
+                                internal var periodAr: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/population/source_ar`.
+                                internal var sourceAr: Swift.String?
                                 /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/population/source_url`.
                                 internal var sourceUrl: Swift.String?
                                 /// - Remark: Generated from `#/paths/v1/governorates/{id}/GET/responses/200/content/json/data/population/note`.
@@ -18653,22 +20109,34 @@ internal enum Operations {
                                 /// - Parameters:
                                 ///   - value:
                                 ///   - year:
+                                ///   - asOf:
+                                ///   - periodAr:
+                                ///   - sourceAr:
                                 ///   - sourceUrl:
                                 ///   - note:
                                 internal init(
                                     value: Swift.Int,
                                     year: Swift.String? = nil,
+                                    asOf: Swift.String? = nil,
+                                    periodAr: Swift.String? = nil,
+                                    sourceAr: Swift.String? = nil,
                                     sourceUrl: Swift.String? = nil,
                                     note: Swift.String? = nil
                                 ) {
                                     self.value = value
                                     self.year = year
+                                    self.asOf = asOf
+                                    self.periodAr = periodAr
+                                    self.sourceAr = sourceAr
                                     self.sourceUrl = sourceUrl
                                     self.note = note
                                 }
                                 internal enum CodingKeys: String, CodingKey {
                                     case value
                                     case year
+                                    case asOf = "as_of"
+                                    case periodAr = "period_ar"
+                                    case sourceAr = "source_ar"
                                     case sourceUrl = "source_url"
                                     case note
                                 }
@@ -41631,1164 +43099,6 @@ internal enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        internal enum AcceptableContentType: AcceptableProtocol {
-            case json
-            case other(Swift.String)
-            internal init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "application/json":
-                    self = .json
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            internal var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .json:
-                    return "application/json"
-                }
-            }
-            internal static var allCases: [Self] {
-                [
-                    .json
-                ]
-            }
-        }
-    }
-    /// The atlas's master data: demographic figures by source, and rainfall
-    ///
-    /// - Remark: HTTP `GET /v1/atlas`.
-    /// - Remark: Generated from `#/paths//v1/atlas/get(v1.atlas.index)`.
-    internal enum V1_atlas_index {
-        internal static let id: Swift.String = "v1.atlas.index"
-        internal struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/v1/atlas/GET/header`.
-            internal struct Headers: Sendable, Hashable {
-                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_atlas_index.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_atlas_index.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            internal var headers: Operations.V1_atlas_index.Input.Headers
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - headers:
-            internal init(headers: Operations.V1_atlas_index.Input.Headers = .init()) {
-                self.headers = headers
-            }
-        }
-        internal enum Output: Sendable, Hashable {
-            internal struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json`.
-                    internal struct JsonPayload: Codable, Hashable, Sendable {
-                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data`.
-                        internal struct DataPayload: Codable, Hashable, Sendable {
-                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups`.
-                            internal struct GroupsPayload: Codable, Hashable, Sendable {
-                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups/AdditionalPropertiesPayload`.
-                                internal struct AdditionalPropertiesPayloadPayload: Codable, Hashable, Sendable {
-                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups/AdditionalPropertiesPayload/source_id`.
-                                    internal var sourceId: Swift.Int
-                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups/AdditionalPropertiesPayload/note`.
-                                    internal var note: Swift.String?
-                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups/AdditionalPropertiesPayload/date`.
-                                    internal var date: Swift.String?
-                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups/AdditionalPropertiesPayload/source_url`.
-                                    internal var sourceUrl: Swift.String?
-                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups/AdditionalPropertiesPayload/cities`.
-                                    internal struct CitiesPayload: Codable, Hashable, Sendable {
-                                        /// A container of undocumented properties.
-                                        internal var additionalProperties: [String: Swift.Int]
-                                        /// Creates a new `CitiesPayload`.
-                                        ///
-                                        /// - Parameters:
-                                        ///   - additionalProperties: A container of undocumented properties.
-                                        internal init(additionalProperties: [String: Swift.Int] = .init()) {
-                                            self.additionalProperties = additionalProperties
-                                        }
-                                        internal init(from decoder: any Swift.Decoder) throws {
-                                            additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
-                                        }
-                                        internal func encode(to encoder: any Swift.Encoder) throws {
-                                            try encoder.encodeAdditionalProperties(additionalProperties)
-                                        }
-                                    }
-                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups/AdditionalPropertiesPayload/cities`.
-                                    internal var cities: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.GroupsPayload.AdditionalPropertiesPayloadPayload.CitiesPayload
-                                    /// Creates a new `AdditionalPropertiesPayloadPayload`.
-                                    ///
-                                    /// - Parameters:
-                                    ///   - sourceId:
-                                    ///   - note:
-                                    ///   - date:
-                                    ///   - sourceUrl:
-                                    ///   - cities:
-                                    internal init(
-                                        sourceId: Swift.Int,
-                                        note: Swift.String? = nil,
-                                        date: Swift.String? = nil,
-                                        sourceUrl: Swift.String? = nil,
-                                        cities: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.GroupsPayload.AdditionalPropertiesPayloadPayload.CitiesPayload
-                                    ) {
-                                        self.sourceId = sourceId
-                                        self.note = note
-                                        self.date = date
-                                        self.sourceUrl = sourceUrl
-                                        self.cities = cities
-                                    }
-                                    internal enum CodingKeys: String, CodingKey {
-                                        case sourceId = "source_id"
-                                        case note
-                                        case date
-                                        case sourceUrl = "source_url"
-                                        case cities
-                                    }
-                                }
-                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups/additionalProperties`.
-                                internal typealias AdditionalPropertiesPayload = [Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.GroupsPayload.AdditionalPropertiesPayloadPayload]
-                                /// A container of undocumented properties.
-                                internal var additionalProperties: [String: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.GroupsPayload.AdditionalPropertiesPayload]
-                                /// Creates a new `GroupsPayload`.
-                                ///
-                                /// - Parameters:
-                                ///   - additionalProperties: A container of undocumented properties.
-                                internal init(additionalProperties: [String: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.GroupsPayload.AdditionalPropertiesPayload] = .init()) {
-                                    self.additionalProperties = additionalProperties
-                                }
-                                internal init(from decoder: any Swift.Decoder) throws {
-                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
-                                }
-                                internal func encode(to encoder: any Swift.Encoder) throws {
-                                    try encoder.encodeAdditionalProperties(additionalProperties)
-                                }
-                            }
-                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups`.
-                            internal var groups: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.GroupsPayload
-                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/rainfall_data`.
-                            internal struct RainfallDataPayload: Codable, Hashable, Sendable {
-                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/rainfall_data/AdditionalPropertiesPayload`.
-                                internal struct AdditionalPropertiesPayloadPayload: Codable, Hashable, Sendable {
-                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/rainfall_data/AdditionalPropertiesPayload/year`.
-                                    internal var year: Swift.Int
-                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/rainfall_data/AdditionalPropertiesPayload/rainfall`.
-                                    internal var rainfall: Swift.Double
-                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/rainfall_data/AdditionalPropertiesPayload/rainfall_avg`.
-                                    internal var rainfallAvg: Swift.Double
-                                    /// Creates a new `AdditionalPropertiesPayloadPayload`.
-                                    ///
-                                    /// - Parameters:
-                                    ///   - year:
-                                    ///   - rainfall:
-                                    ///   - rainfallAvg:
-                                    internal init(
-                                        year: Swift.Int,
-                                        rainfall: Swift.Double,
-                                        rainfallAvg: Swift.Double
-                                    ) {
-                                        self.year = year
-                                        self.rainfall = rainfall
-                                        self.rainfallAvg = rainfallAvg
-                                    }
-                                    internal enum CodingKeys: String, CodingKey {
-                                        case year
-                                        case rainfall
-                                        case rainfallAvg = "rainfall_avg"
-                                    }
-                                }
-                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/rainfall_data/additionalProperties`.
-                                internal typealias AdditionalPropertiesPayload = [Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.RainfallDataPayload.AdditionalPropertiesPayloadPayload]
-                                /// A container of undocumented properties.
-                                internal var additionalProperties: [String: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.RainfallDataPayload.AdditionalPropertiesPayload]
-                                /// Creates a new `RainfallDataPayload`.
-                                ///
-                                /// - Parameters:
-                                ///   - additionalProperties: A container of undocumented properties.
-                                internal init(additionalProperties: [String: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.RainfallDataPayload.AdditionalPropertiesPayload] = .init()) {
-                                    self.additionalProperties = additionalProperties
-                                }
-                                internal init(from decoder: any Swift.Decoder) throws {
-                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
-                                }
-                                internal func encode(to encoder: any Swift.Encoder) throws {
-                                    try encoder.encodeAdditionalProperties(additionalProperties)
-                                }
-                            }
-                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/rainfall_data`.
-                            internal var rainfallData: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.RainfallDataPayload
-                            /// Creates a new `DataPayload`.
-                            ///
-                            /// - Parameters:
-                            ///   - groups:
-                            ///   - rainfallData:
-                            internal init(
-                                groups: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.GroupsPayload,
-                                rainfallData: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.RainfallDataPayload
-                            ) {
-                                self.groups = groups
-                                self.rainfallData = rainfallData
-                            }
-                            internal enum CodingKeys: String, CodingKey {
-                                case groups
-                                case rainfallData = "rainfall_data"
-                            }
-                        }
-                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data`.
-                        internal var data: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload
-                        /// Creates a new `JsonPayload`.
-                        ///
-                        /// - Parameters:
-                        ///   - data:
-                        internal init(data: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload) {
-                            self.data = data
-                        }
-                        internal enum CodingKeys: String, CodingKey {
-                            case data
-                        }
-                    }
-                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/application\/json`.
-                    case json(Operations.V1_atlas_index.Output.Ok.Body.JsonPayload)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.V1_atlas_index.Output.Ok.Body
-                /// Creates a new `Ok`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.V1_atlas_index.Output.Ok.Body) {
-                    self.body = body
-                }
-            }
-            ///
-            ///
-            /// - Remark: Generated from `#/paths//v1/atlas/get(v1.atlas.index)/responses/200`.
-            ///
-            /// HTTP response code: `200 ok`.
-            case ok(Operations.V1_atlas_index.Output.Ok)
-            /// The associated value of the enum case if `self` is `.ok`.
-            ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            internal var ok: Operations.V1_atlas_index.Output.Ok {
-                get throws {
-                    switch self {
-                    case let .ok(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct TooManyRequests: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content/json`.
-                    internal struct JsonPayload: Codable, Hashable, Sendable {
-                        /// Error overview.
-                        ///
-                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content/json/message`.
-                        internal var message: Swift.String
-                        /// The kind of error, by status. Switch on this, not on `message`.
-                        ///
-                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content/json/code`.
-                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case tooManyRequests = "too_many_requests"
-                        }
-                        /// The kind of error, by status. Switch on this, not on `message`.
-                        ///
-                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content/json/code`.
-                        internal var code: Operations.V1_atlas_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
-                        /// Creates a new `JsonPayload`.
-                        ///
-                        /// - Parameters:
-                        ///   - message: Error overview.
-                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
-                        internal init(
-                            message: Swift.String,
-                            code: Operations.V1_atlas_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
-                        ) {
-                            self.message = message
-                            self.code = code
-                        }
-                        internal enum CodingKeys: String, CodingKey {
-                            case message
-                            case code
-                        }
-                    }
-                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content/application\/json`.
-                    case json(Operations.V1_atlas_index.Output.TooManyRequests.Body.JsonPayload)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Operations.V1_atlas_index.Output.TooManyRequests.Body.JsonPayload {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.V1_atlas_index.Output.TooManyRequests.Body
-                /// Creates a new `TooManyRequests`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.V1_atlas_index.Output.TooManyRequests.Body) {
-                    self.body = body
-                }
-            }
-            /// Too many requests
-            ///
-            /// - Remark: Generated from `#/paths//v1/atlas/get(v1.atlas.index)/responses/429`.
-            ///
-            /// HTTP response code: `429 tooManyRequests`.
-            case tooManyRequests(Operations.V1_atlas_index.Output.TooManyRequests)
-            /// The associated value of the enum case if `self` is `.tooManyRequests`.
-            ///
-            /// - Throws: An error if `self` is not `.tooManyRequests`.
-            /// - SeeAlso: `.tooManyRequests`.
-            internal var tooManyRequests: Operations.V1_atlas_index.Output.TooManyRequests {
-                get throws {
-                    switch self {
-                    case let .tooManyRequests(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "tooManyRequests",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        internal enum AcceptableContentType: AcceptableProtocol {
-            case json
-            case other(Swift.String)
-            internal init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "application/json":
-                    self = .json
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            internal var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .json:
-                    return "application/json"
-                }
-            }
-            internal static var allCases: [Self] {
-                [
-                    .json
-                ]
-            }
-        }
-    }
-    /// The environmental report: weather and climate readings per city
-    ///
-    /// - Remark: HTTP `GET /v1/atlas/environment`.
-    /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)`.
-    internal enum V1_atlas_environment {
-        internal static let id: Swift.String = "v1.atlas.environment"
-        internal struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/header`.
-            internal struct Headers: Sendable, Hashable {
-                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_atlas_environment.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_atlas_environment.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            internal var headers: Operations.V1_atlas_environment.Input.Headers
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - headers:
-            internal init(headers: Operations.V1_atlas_environment.Input.Headers = .init()) {
-                self.headers = headers
-            }
-        }
-        internal enum Output: Sendable, Hashable {
-            internal struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json`.
-                    internal struct JsonPayload: Codable, Hashable, Sendable {
-                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data`.
-                        internal struct DataPayload: Codable, Hashable, Sendable {
-                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/metadata`.
-                            internal struct MetadataPayload: Codable, Hashable, Sendable {
-                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/metadata/country`.
-                                internal var country: Swift.String
-                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/metadata/report_date`.
-                                internal var reportDate: Swift.String
-                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/metadata/data_sources`.
-                                internal var dataSources: [Swift.String]
-                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/metadata/cities_analyzed`.
-                                internal var citiesAnalyzed: Swift.Int
-                                /// Creates a new `MetadataPayload`.
-                                ///
-                                /// - Parameters:
-                                ///   - country:
-                                ///   - reportDate:
-                                ///   - dataSources:
-                                ///   - citiesAnalyzed:
-                                internal init(
-                                    country: Swift.String,
-                                    reportDate: Swift.String,
-                                    dataSources: [Swift.String],
-                                    citiesAnalyzed: Swift.Int
-                                ) {
-                                    self.country = country
-                                    self.reportDate = reportDate
-                                    self.dataSources = dataSources
-                                    self.citiesAnalyzed = citiesAnalyzed
-                                }
-                                internal enum CodingKeys: String, CodingKey {
-                                    case country
-                                    case reportDate = "report_date"
-                                    case dataSources = "data_sources"
-                                    case citiesAnalyzed = "cities_analyzed"
-                                }
-                            }
-                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/metadata`.
-                            internal var metadata: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.MetadataPayload
-                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities`.
-                            internal struct CitiesPayload: Codable, Hashable, Sendable {
-                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties`.
-                                internal struct AdditionalPropertiesPayload: Codable, Hashable, Sendable {
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/coordinates`.
-                                    internal struct CoordinatesPayload: Codable, Hashable, Sendable {
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/coordinates/latitude`.
-                                        internal var latitude: Swift.Double
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/coordinates/longitude`.
-                                        internal var longitude: Swift.Double
-                                        /// Creates a new `CoordinatesPayload`.
-                                        ///
-                                        /// - Parameters:
-                                        ///   - latitude:
-                                        ///   - longitude:
-                                        internal init(
-                                            latitude: Swift.Double,
-                                            longitude: Swift.Double
-                                        ) {
-                                            self.latitude = latitude
-                                            self.longitude = longitude
-                                        }
-                                        internal enum CodingKeys: String, CodingKey {
-                                            case latitude
-                                            case longitude
-                                        }
-                                    }
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/coordinates`.
-                                    internal var coordinates: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.CoordinatesPayload
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/population`.
-                                    internal var population: Swift.Int?
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions`.
-                                    internal struct CurrentConditionsPayload: Codable, Hashable, Sendable {
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/temperature_celsius`.
-                                        internal var temperatureCelsius: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/feels_like_celsius`.
-                                        internal var feelsLikeCelsius: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/humidity_percent`.
-                                        internal var humidityPercent: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/precipitation_mm`.
-                                        internal var precipitationMm: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/wind_speed_kmh`.
-                                        internal var windSpeedKmh: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/wind_direction_degrees`.
-                                        internal var windDirectionDegrees: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/pressure_msl_hpa`.
-                                        internal var pressureMslHpa: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/pressure_surface_hpa`.
-                                        internal var pressureSurfaceHpa: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/cloud_cover_percent`.
-                                        internal var cloudCoverPercent: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/weather_description`.
-                                        internal var weatherDescription: Swift.String?
-                                        /// Creates a new `CurrentConditionsPayload`.
-                                        ///
-                                        /// - Parameters:
-                                        ///   - temperatureCelsius:
-                                        ///   - feelsLikeCelsius:
-                                        ///   - humidityPercent:
-                                        ///   - precipitationMm:
-                                        ///   - windSpeedKmh:
-                                        ///   - windDirectionDegrees:
-                                        ///   - pressureMslHpa:
-                                        ///   - pressureSurfaceHpa:
-                                        ///   - cloudCoverPercent:
-                                        ///   - weatherDescription:
-                                        internal init(
-                                            temperatureCelsius: Swift.Double? = nil,
-                                            feelsLikeCelsius: Swift.Double? = nil,
-                                            humidityPercent: Swift.Double? = nil,
-                                            precipitationMm: Swift.Double? = nil,
-                                            windSpeedKmh: Swift.Double? = nil,
-                                            windDirectionDegrees: Swift.Double? = nil,
-                                            pressureMslHpa: Swift.Double? = nil,
-                                            pressureSurfaceHpa: Swift.Double? = nil,
-                                            cloudCoverPercent: Swift.Double? = nil,
-                                            weatherDescription: Swift.String? = nil
-                                        ) {
-                                            self.temperatureCelsius = temperatureCelsius
-                                            self.feelsLikeCelsius = feelsLikeCelsius
-                                            self.humidityPercent = humidityPercent
-                                            self.precipitationMm = precipitationMm
-                                            self.windSpeedKmh = windSpeedKmh
-                                            self.windDirectionDegrees = windDirectionDegrees
-                                            self.pressureMslHpa = pressureMslHpa
-                                            self.pressureSurfaceHpa = pressureSurfaceHpa
-                                            self.cloudCoverPercent = cloudCoverPercent
-                                            self.weatherDescription = weatherDescription
-                                        }
-                                        internal enum CodingKeys: String, CodingKey {
-                                            case temperatureCelsius = "temperature_celsius"
-                                            case feelsLikeCelsius = "feels_like_celsius"
-                                            case humidityPercent = "humidity_percent"
-                                            case precipitationMm = "precipitation_mm"
-                                            case windSpeedKmh = "wind_speed_kmh"
-                                            case windDirectionDegrees = "wind_direction_degrees"
-                                            case pressureMslHpa = "pressure_msl_hpa"
-                                            case pressureSurfaceHpa = "pressure_surface_hpa"
-                                            case cloudCoverPercent = "cloud_cover_percent"
-                                            case weatherDescription = "weather_description"
-                                        }
-                                    }
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions`.
-                                    internal var currentConditions: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.CurrentConditionsPayload
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/daily_forecast_summary`.
-                                    internal struct DailyForecastSummaryPayload: Codable, Hashable, Sendable {
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/daily_forecast_summary/tomorrow_max_temp_c`.
-                                        internal var tomorrowMaxTempC: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/daily_forecast_summary/tomorrow_min_temp_c`.
-                                        internal var tomorrowMinTempC: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/daily_forecast_summary/tomorrow_precipitation_mm`.
-                                        internal var tomorrowPrecipitationMm: Swift.Double?
-                                        /// Creates a new `DailyForecastSummaryPayload`.
-                                        ///
-                                        /// - Parameters:
-                                        ///   - tomorrowMaxTempC:
-                                        ///   - tomorrowMinTempC:
-                                        ///   - tomorrowPrecipitationMm:
-                                        internal init(
-                                            tomorrowMaxTempC: Swift.Double? = nil,
-                                            tomorrowMinTempC: Swift.Double? = nil,
-                                            tomorrowPrecipitationMm: Swift.Double? = nil
-                                        ) {
-                                            self.tomorrowMaxTempC = tomorrowMaxTempC
-                                            self.tomorrowMinTempC = tomorrowMinTempC
-                                            self.tomorrowPrecipitationMm = tomorrowPrecipitationMm
-                                        }
-                                        internal enum CodingKeys: String, CodingKey {
-                                            case tomorrowMaxTempC = "tomorrow_max_temp_c"
-                                            case tomorrowMinTempC = "tomorrow_min_temp_c"
-                                            case tomorrowPrecipitationMm = "tomorrow_precipitation_mm"
-                                        }
-                                    }
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/daily_forecast_summary`.
-                                    internal var dailyForecastSummary: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.DailyForecastSummaryPayload
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/climate_trends`.
-                                    internal struct ClimateTrendsPayload: Codable, Hashable, Sendable {
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/climate_trends/temperature_trend_celsius`.
-                                        internal var temperatureTrendCelsius: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/climate_trends/temperature_change_rate_per_year`.
-                                        internal var temperatureChangeRatePerYear: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/climate_trends/rainfall_trend_mm`.
-                                        internal var rainfallTrendMm: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/climate_trends/average_annual_rainfall_mm`.
-                                        internal var averageAnnualRainfallMm: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/climate_trends/avg_surface_pressure_hpa`.
-                                        internal var avgSurfacePressureHpa: Swift.Double?
-                                        /// Creates a new `ClimateTrendsPayload`.
-                                        ///
-                                        /// - Parameters:
-                                        ///   - temperatureTrendCelsius:
-                                        ///   - temperatureChangeRatePerYear:
-                                        ///   - rainfallTrendMm:
-                                        ///   - averageAnnualRainfallMm:
-                                        ///   - avgSurfacePressureHpa:
-                                        internal init(
-                                            temperatureTrendCelsius: Swift.Double? = nil,
-                                            temperatureChangeRatePerYear: Swift.Double? = nil,
-                                            rainfallTrendMm: Swift.Double? = nil,
-                                            averageAnnualRainfallMm: Swift.Double? = nil,
-                                            avgSurfacePressureHpa: Swift.Double? = nil
-                                        ) {
-                                            self.temperatureTrendCelsius = temperatureTrendCelsius
-                                            self.temperatureChangeRatePerYear = temperatureChangeRatePerYear
-                                            self.rainfallTrendMm = rainfallTrendMm
-                                            self.averageAnnualRainfallMm = averageAnnualRainfallMm
-                                            self.avgSurfacePressureHpa = avgSurfacePressureHpa
-                                        }
-                                        internal enum CodingKeys: String, CodingKey {
-                                            case temperatureTrendCelsius = "temperature_trend_celsius"
-                                            case temperatureChangeRatePerYear = "temperature_change_rate_per_year"
-                                            case rainfallTrendMm = "rainfall_trend_mm"
-                                            case averageAnnualRainfallMm = "average_annual_rainfall_mm"
-                                            case avgSurfacePressureHpa = "avg_surface_pressure_hpa"
-                                        }
-                                    }
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/climate_trends`.
-                                    internal var climateTrends: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.ClimateTrendsPayload
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality`.
-                                    internal struct AirQualityPayload: Codable, Hashable, Sendable {
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/estimated`.
-                                        internal var estimated: Swift.Bool?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/method`.
-                                        internal var method: Swift.String?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/factors`.
-                                        internal struct FactorsPayload: Codable, Hashable, Sendable {
-                                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/factors/wind_speed_m_s`.
-                                            internal var windSpeedMS: Swift.Double
-                                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/factors/humidity_percent`.
-                                            internal var humidityPercent: Swift.Double
-                                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/factors/cloud_cover_percent`.
-                                            internal var cloudCoverPercent: Swift.Double
-                                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/factors/pressure_msl_hpa`.
-                                            internal var pressureMslHpa: Swift.Double
-                                            /// Creates a new `FactorsPayload`.
-                                            ///
-                                            /// - Parameters:
-                                            ///   - windSpeedMS:
-                                            ///   - humidityPercent:
-                                            ///   - cloudCoverPercent:
-                                            ///   - pressureMslHpa:
-                                            internal init(
-                                                windSpeedMS: Swift.Double,
-                                                humidityPercent: Swift.Double,
-                                                cloudCoverPercent: Swift.Double,
-                                                pressureMslHpa: Swift.Double
-                                            ) {
-                                                self.windSpeedMS = windSpeedMS
-                                                self.humidityPercent = humidityPercent
-                                                self.cloudCoverPercent = cloudCoverPercent
-                                                self.pressureMslHpa = pressureMslHpa
-                                            }
-                                            internal enum CodingKeys: String, CodingKey {
-                                                case windSpeedMS = "wind_speed_m_s"
-                                                case humidityPercent = "humidity_percent"
-                                                case cloudCoverPercent = "cloud_cover_percent"
-                                                case pressureMslHpa = "pressure_msl_hpa"
-                                            }
-                                        }
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/factors`.
-                                        internal var factors: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.AirQualityPayload.FactorsPayload?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/estimated_aqi`.
-                                        internal var estimatedAqi: Swift.Int?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/category`.
-                                        internal var category: Swift.String?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/health_recommendation`.
-                                        internal var healthRecommendation: Swift.String?
-                                        /// Creates a new `AirQualityPayload`.
-                                        ///
-                                        /// - Parameters:
-                                        ///   - estimated:
-                                        ///   - method:
-                                        ///   - factors:
-                                        ///   - estimatedAqi:
-                                        ///   - category:
-                                        ///   - healthRecommendation:
-                                        internal init(
-                                            estimated: Swift.Bool? = nil,
-                                            method: Swift.String? = nil,
-                                            factors: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.AirQualityPayload.FactorsPayload? = nil,
-                                            estimatedAqi: Swift.Int? = nil,
-                                            category: Swift.String? = nil,
-                                            healthRecommendation: Swift.String? = nil
-                                        ) {
-                                            self.estimated = estimated
-                                            self.method = method
-                                            self.factors = factors
-                                            self.estimatedAqi = estimatedAqi
-                                            self.category = category
-                                            self.healthRecommendation = healthRecommendation
-                                        }
-                                        internal enum CodingKeys: String, CodingKey {
-                                            case estimated
-                                            case method
-                                            case factors
-                                            case estimatedAqi = "estimated_aqi"
-                                            case category
-                                            case healthRecommendation = "health_recommendation"
-                                        }
-                                    }
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality`.
-                                    internal var airQuality: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.AirQualityPayload
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/drought_risk`.
-                                    internal struct DroughtRiskPayload: Codable, Hashable, Sendable {
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/drought_risk/dry_season_months`.
-                                        internal var drySeasonMonths: [Swift.Int]?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/drought_risk/wet_season_months`.
-                                        internal var wetSeasonMonths: [Swift.Int]?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/drought_risk/annual_precipitation_mm`.
-                                        internal var annualPrecipitationMm: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/drought_risk/drought_risk`.
-                                        internal var droughtRisk: Swift.String?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/drought_risk/classification`.
-                                        internal var classification: Swift.String?
-                                        /// Creates a new `DroughtRiskPayload`.
-                                        ///
-                                        /// - Parameters:
-                                        ///   - drySeasonMonths:
-                                        ///   - wetSeasonMonths:
-                                        ///   - annualPrecipitationMm:
-                                        ///   - droughtRisk:
-                                        ///   - classification:
-                                        internal init(
-                                            drySeasonMonths: [Swift.Int]? = nil,
-                                            wetSeasonMonths: [Swift.Int]? = nil,
-                                            annualPrecipitationMm: Swift.Double? = nil,
-                                            droughtRisk: Swift.String? = nil,
-                                            classification: Swift.String? = nil
-                                        ) {
-                                            self.drySeasonMonths = drySeasonMonths
-                                            self.wetSeasonMonths = wetSeasonMonths
-                                            self.annualPrecipitationMm = annualPrecipitationMm
-                                            self.droughtRisk = droughtRisk
-                                            self.classification = classification
-                                        }
-                                        internal enum CodingKeys: String, CodingKey {
-                                            case drySeasonMonths = "dry_season_months"
-                                            case wetSeasonMonths = "wet_season_months"
-                                            case annualPrecipitationMm = "annual_precipitation_mm"
-                                            case droughtRisk = "drought_risk"
-                                            case classification
-                                        }
-                                    }
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/drought_risk`.
-                                    internal var droughtRisk: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.DroughtRiskPayload
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary`.
-                                    internal struct HistoricalSummaryPayload: Codable, Hashable, Sendable {
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary/period_start`.
-                                        internal var periodStart: Swift.String?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary/period_end`.
-                                        internal var periodEnd: Swift.String?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary/avg_max_temp_c`.
-                                        internal var avgMaxTempC: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary/avg_min_temp_c`.
-                                        internal var avgMinTempC: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary/total_precipitation_mm`.
-                                        internal var totalPrecipitationMm: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary/max_wind_speed_kmh`.
-                                        internal var maxWindSpeedKmh: Swift.Double?
-                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary/avg_surface_pressure_hpa`.
-                                        internal var avgSurfacePressureHpa: Swift.Double?
-                                        /// Creates a new `HistoricalSummaryPayload`.
-                                        ///
-                                        /// - Parameters:
-                                        ///   - periodStart:
-                                        ///   - periodEnd:
-                                        ///   - avgMaxTempC:
-                                        ///   - avgMinTempC:
-                                        ///   - totalPrecipitationMm:
-                                        ///   - maxWindSpeedKmh:
-                                        ///   - avgSurfacePressureHpa:
-                                        internal init(
-                                            periodStart: Swift.String? = nil,
-                                            periodEnd: Swift.String? = nil,
-                                            avgMaxTempC: Swift.Double? = nil,
-                                            avgMinTempC: Swift.Double? = nil,
-                                            totalPrecipitationMm: Swift.Double? = nil,
-                                            maxWindSpeedKmh: Swift.Double? = nil,
-                                            avgSurfacePressureHpa: Swift.Double? = nil
-                                        ) {
-                                            self.periodStart = periodStart
-                                            self.periodEnd = periodEnd
-                                            self.avgMaxTempC = avgMaxTempC
-                                            self.avgMinTempC = avgMinTempC
-                                            self.totalPrecipitationMm = totalPrecipitationMm
-                                            self.maxWindSpeedKmh = maxWindSpeedKmh
-                                            self.avgSurfacePressureHpa = avgSurfacePressureHpa
-                                        }
-                                        internal enum CodingKeys: String, CodingKey {
-                                            case periodStart = "period_start"
-                                            case periodEnd = "period_end"
-                                            case avgMaxTempC = "avg_max_temp_c"
-                                            case avgMinTempC = "avg_min_temp_c"
-                                            case totalPrecipitationMm = "total_precipitation_mm"
-                                            case maxWindSpeedKmh = "max_wind_speed_kmh"
-                                            case avgSurfacePressureHpa = "avg_surface_pressure_hpa"
-                                        }
-                                    }
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary`.
-                                    internal var historicalSummary: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.HistoricalSummaryPayload
-                                    /// Creates a new `AdditionalPropertiesPayload`.
-                                    ///
-                                    /// - Parameters:
-                                    ///   - coordinates:
-                                    ///   - population:
-                                    ///   - currentConditions:
-                                    ///   - dailyForecastSummary:
-                                    ///   - climateTrends:
-                                    ///   - airQuality:
-                                    ///   - droughtRisk:
-                                    ///   - historicalSummary:
-                                    internal init(
-                                        coordinates: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.CoordinatesPayload,
-                                        population: Swift.Int? = nil,
-                                        currentConditions: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.CurrentConditionsPayload,
-                                        dailyForecastSummary: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.DailyForecastSummaryPayload,
-                                        climateTrends: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.ClimateTrendsPayload,
-                                        airQuality: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.AirQualityPayload,
-                                        droughtRisk: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.DroughtRiskPayload,
-                                        historicalSummary: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.HistoricalSummaryPayload
-                                    ) {
-                                        self.coordinates = coordinates
-                                        self.population = population
-                                        self.currentConditions = currentConditions
-                                        self.dailyForecastSummary = dailyForecastSummary
-                                        self.climateTrends = climateTrends
-                                        self.airQuality = airQuality
-                                        self.droughtRisk = droughtRisk
-                                        self.historicalSummary = historicalSummary
-                                    }
-                                    internal enum CodingKeys: String, CodingKey {
-                                        case coordinates
-                                        case population
-                                        case currentConditions = "current_conditions"
-                                        case dailyForecastSummary = "daily_forecast_summary"
-                                        case climateTrends = "climate_trends"
-                                        case airQuality = "air_quality"
-                                        case droughtRisk = "drought_risk"
-                                        case historicalSummary = "historical_summary"
-                                    }
-                                }
-                                /// A container of undocumented properties.
-                                internal var additionalProperties: [String: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload]
-                                /// Creates a new `CitiesPayload`.
-                                ///
-                                /// - Parameters:
-                                ///   - additionalProperties: A container of undocumented properties.
-                                internal init(additionalProperties: [String: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload] = .init()) {
-                                    self.additionalProperties = additionalProperties
-                                }
-                                internal init(from decoder: any Swift.Decoder) throws {
-                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
-                                }
-                                internal func encode(to encoder: any Swift.Encoder) throws {
-                                    try encoder.encodeAdditionalProperties(additionalProperties)
-                                }
-                            }
-                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities`.
-                            internal var cities: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload
-                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level`.
-                            internal struct CountryLevelPayload: Codable, Hashable, Sendable {
-                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level/world_bank_climate_data`.
-                                internal struct WorldBankClimateDataPayload: Codable, Hashable, Sendable {
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level/world_bank_climate_data/status`.
-                                    internal var status: Swift.String
-                                    /// Creates a new `WorldBankClimateDataPayload`.
-                                    ///
-                                    /// - Parameters:
-                                    ///   - status:
-                                    internal init(status: Swift.String) {
-                                        self.status = status
-                                    }
-                                    internal enum CodingKeys: String, CodingKey {
-                                        case status
-                                    }
-                                }
-                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level/world_bank_climate_data`.
-                                internal var worldBankClimateData: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CountryLevelPayload.WorldBankClimateDataPayload
-                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level/climate_context`.
-                                internal struct ClimateContextPayload: Codable, Hashable, Sendable {
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level/climate_context/classification`.
-                                    internal var classification: Swift.String
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level/climate_context/main_climate_challenges`.
-                                    internal var mainClimateChallenges: [Swift.String]
-                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level/climate_context/key_water_basins`.
-                                    internal var keyWaterBasins: [Swift.String]
-                                    /// Creates a new `ClimateContextPayload`.
-                                    ///
-                                    /// - Parameters:
-                                    ///   - classification:
-                                    ///   - mainClimateChallenges:
-                                    ///   - keyWaterBasins:
-                                    internal init(
-                                        classification: Swift.String,
-                                        mainClimateChallenges: [Swift.String],
-                                        keyWaterBasins: [Swift.String]
-                                    ) {
-                                        self.classification = classification
-                                        self.mainClimateChallenges = mainClimateChallenges
-                                        self.keyWaterBasins = keyWaterBasins
-                                    }
-                                    internal enum CodingKeys: String, CodingKey {
-                                        case classification
-                                        case mainClimateChallenges = "main_climate_challenges"
-                                        case keyWaterBasins = "key_water_basins"
-                                    }
-                                }
-                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level/climate_context`.
-                                internal var climateContext: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CountryLevelPayload.ClimateContextPayload
-                                /// Creates a new `CountryLevelPayload`.
-                                ///
-                                /// - Parameters:
-                                ///   - worldBankClimateData:
-                                ///   - climateContext:
-                                internal init(
-                                    worldBankClimateData: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CountryLevelPayload.WorldBankClimateDataPayload,
-                                    climateContext: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CountryLevelPayload.ClimateContextPayload
-                                ) {
-                                    self.worldBankClimateData = worldBankClimateData
-                                    self.climateContext = climateContext
-                                }
-                                internal enum CodingKeys: String, CodingKey {
-                                    case worldBankClimateData = "world_bank_climate_data"
-                                    case climateContext = "climate_context"
-                                }
-                            }
-                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level`.
-                            internal var countryLevel: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CountryLevelPayload
-                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/summary`.
-                            internal struct SummaryPayload: Codable, Hashable, Sendable {
-                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/summary/total_cities_analyzed`.
-                                internal var totalCitiesAnalyzed: Swift.Int
-                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/summary/data_collection_date`.
-                                internal var dataCollectionDate: Swift.String
-                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/summary/key_findings`.
-                                internal var keyFindings: [Swift.String]
-                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/summary/recommendations`.
-                                internal var recommendations: [Swift.String]
-                                /// Creates a new `SummaryPayload`.
-                                ///
-                                /// - Parameters:
-                                ///   - totalCitiesAnalyzed:
-                                ///   - dataCollectionDate:
-                                ///   - keyFindings:
-                                ///   - recommendations:
-                                internal init(
-                                    totalCitiesAnalyzed: Swift.Int,
-                                    dataCollectionDate: Swift.String,
-                                    keyFindings: [Swift.String],
-                                    recommendations: [Swift.String]
-                                ) {
-                                    self.totalCitiesAnalyzed = totalCitiesAnalyzed
-                                    self.dataCollectionDate = dataCollectionDate
-                                    self.keyFindings = keyFindings
-                                    self.recommendations = recommendations
-                                }
-                                internal enum CodingKeys: String, CodingKey {
-                                    case totalCitiesAnalyzed = "total_cities_analyzed"
-                                    case dataCollectionDate = "data_collection_date"
-                                    case keyFindings = "key_findings"
-                                    case recommendations
-                                }
-                            }
-                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/summary`.
-                            internal var summary: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.SummaryPayload
-                            /// Creates a new `DataPayload`.
-                            ///
-                            /// - Parameters:
-                            ///   - metadata:
-                            ///   - cities:
-                            ///   - countryLevel:
-                            ///   - summary:
-                            internal init(
-                                metadata: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.MetadataPayload,
-                                cities: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload,
-                                countryLevel: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CountryLevelPayload,
-                                summary: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.SummaryPayload
-                            ) {
-                                self.metadata = metadata
-                                self.cities = cities
-                                self.countryLevel = countryLevel
-                                self.summary = summary
-                            }
-                            internal enum CodingKeys: String, CodingKey {
-                                case metadata
-                                case cities
-                                case countryLevel = "country_level"
-                                case summary
-                            }
-                        }
-                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data`.
-                        internal var data: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload
-                        /// Creates a new `JsonPayload`.
-                        ///
-                        /// - Parameters:
-                        ///   - data:
-                        internal init(data: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload) {
-                            self.data = data
-                        }
-                        internal enum CodingKeys: String, CodingKey {
-                            case data
-                        }
-                    }
-                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/application\/json`.
-                    case json(Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.V1_atlas_environment.Output.Ok.Body
-                /// Creates a new `Ok`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.V1_atlas_environment.Output.Ok.Body) {
-                    self.body = body
-                }
-            }
-            ///
-            ///
-            /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)/responses/200`.
-            ///
-            /// HTTP response code: `200 ok`.
-            case ok(Operations.V1_atlas_environment.Output.Ok)
-            /// The associated value of the enum case if `self` is `.ok`.
-            ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            internal var ok: Operations.V1_atlas_environment.Output.Ok {
-                get throws {
-                    switch self {
-                    case let .ok(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct TooManyRequests: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content/json`.
-                    internal struct JsonPayload: Codable, Hashable, Sendable {
-                        /// Error overview.
-                        ///
-                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content/json/message`.
-                        internal var message: Swift.String
-                        /// The kind of error, by status. Switch on this, not on `message`.
-                        ///
-                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content/json/code`.
-                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case tooManyRequests = "too_many_requests"
-                        }
-                        /// The kind of error, by status. Switch on this, not on `message`.
-                        ///
-                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content/json/code`.
-                        internal var code: Operations.V1_atlas_environment.Output.TooManyRequests.Body.JsonPayload.CodePayload
-                        /// Creates a new `JsonPayload`.
-                        ///
-                        /// - Parameters:
-                        ///   - message: Error overview.
-                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
-                        internal init(
-                            message: Swift.String,
-                            code: Operations.V1_atlas_environment.Output.TooManyRequests.Body.JsonPayload.CodePayload
-                        ) {
-                            self.message = message
-                            self.code = code
-                        }
-                        internal enum CodingKeys: String, CodingKey {
-                            case message
-                            case code
-                        }
-                    }
-                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content/application\/json`.
-                    case json(Operations.V1_atlas_environment.Output.TooManyRequests.Body.JsonPayload)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Operations.V1_atlas_environment.Output.TooManyRequests.Body.JsonPayload {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.V1_atlas_environment.Output.TooManyRequests.Body
-                /// Creates a new `TooManyRequests`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.V1_atlas_environment.Output.TooManyRequests.Body) {
-                    self.body = body
-                }
-            }
-            /// Too many requests
-            ///
-            /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)/responses/429`.
-            ///
-            /// HTTP response code: `429 tooManyRequests`.
-            case tooManyRequests(Operations.V1_atlas_environment.Output.TooManyRequests)
-            /// The associated value of the enum case if `self` is `.tooManyRequests`.
-            ///
-            /// - Throws: An error if `self` is not `.tooManyRequests`.
-            /// - SeeAlso: `.tooManyRequests`.
-            internal var tooManyRequests: Operations.V1_atlas_environment.Output.TooManyRequests {
-                get throws {
-                    switch self {
-                    case let .tooManyRequests(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "tooManyRequests",
                             response: self
                         )
                     }

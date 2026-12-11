@@ -315,6 +315,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/atlas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every current dataset, measure (with its class breaks), unit and value.
+         *     `level` keeps one level's units and values
+         */
+        get: operations["v1.atlas.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/atlas/environment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The weather and air quality now at the 14 governorate capitals, or at
+         *     one district's centre (`unit=dist:…`). A part the upstream could not
+         *     answer is null and its source says `available: false`; `503` when
+         *     neither part has an answer
+         */
+        get: operations["v1.atlas.environment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/atlas/units/{unit}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One unit's population, IDPs, IDP returnees and arrivals from abroad in
+         *     every DTM round from round 2, oldest first
+         */
+        get: operations["v1.atlas.units.history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/atlas/units/{unit}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One unit with every current figure and the dataset each comes from */
+        get: operations["v1.atlas.units.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/google/token": {
         parameters: {
             query?: never;
@@ -3137,40 +3216,6 @@ export interface paths {
         put: operations["v1.admin.polls.update"];
         post?: never;
         delete: operations["v1.admin.polls.destroy"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/atlas": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The atlas's master data: demographic figures by source, and rainfall */
-        get: operations["v1.atlas.index"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/atlas/environment": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The environmental report: weather and climate readings per city */
-        get: operations["v1.atlas.environment"];
-        put?: never;
-        post?: never;
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -6742,6 +6787,366 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.atlas.index": {
+        parameters: {
+            query?: {
+                level?: "governorate" | "district" | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            as_of: string | null;
+                            datasets: {
+                                id: number;
+                                source: string;
+                                version: string;
+                                publisher_ar: string | null;
+                                publisher_en: string | null;
+                                title_ar: string | null;
+                                landing_url: string | null;
+                                download_url: string | null;
+                                licence: string | null;
+                                reference_period: string | null;
+                                published_at: string | null;
+                                retrieved_at: string | null;
+                                method_ar: string | null;
+                                caveat_ar: string | null;
+                            }[];
+                            indicators: {
+                                key: string;
+                                group: string;
+                                source: string;
+                                label_ar: string;
+                                unit_ar: string | null;
+                                kind: string;
+                                scale: string;
+                                breaks: {
+                                    governorate: number[];
+                                    district: number[];
+                                } | null;
+                                decimals: number;
+                            }[];
+                            units: {
+                                id: string;
+                                level: string;
+                                governorate_id: string;
+                                name_ar: string;
+                                name_en: string | null;
+                                status: string | null;
+                                ocha_pcode: string | null;
+                                carved_from: string[] | null;
+                                area_km2: number | null;
+                                admin: {
+                                    counts?: {
+                                        [key: string]: number;
+                                    };
+                                    notes_ar?: string[];
+                                    area_note?: string;
+                                    displaced_units?: {
+                                        governorate: string;
+                                        name_ar: string;
+                                        class: string;
+                                        host_district: string;
+                                        host_nahia_ar?: string;
+                                    }[];
+                                };
+                            }[];
+                            values: {
+                                [key: string]: {
+                                    [key: string]: number;
+                                };
+                            };
+                            estimated: {
+                                [key: string]: {
+                                    [key: string]: string;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.atlas.environment": {
+        parameters: {
+            query?: {
+                unit?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            observed_at: string | null;
+                            stale: boolean;
+                            sources: {
+                                /** @enum {string} */
+                                key: "weather" | "air";
+                                name: string;
+                                landing_url: string;
+                                licence: string;
+                                licence_url: string;
+                                credit: string;
+                                note_ar: string | null;
+                                observed_at: string | null;
+                                stale: boolean;
+                                available: boolean;
+                            }[];
+                            units: {
+                                [key: string]: {
+                                    point: {
+                                        lat: number;
+                                        lng: number;
+                                    };
+                                    weather: {
+                                        observed_at: string | null;
+                                        temperature_c: number;
+                                        apparent_temperature_c: number | null;
+                                        humidity_pct: number | null;
+                                        wind_kmh: number | null;
+                                        wind_direction_deg: number | null;
+                                        weather_code: number | null;
+                                        is_day: boolean | null;
+                                        tomorrow: {
+                                            max_c: number | null;
+                                            min_c: number | null;
+                                            precipitation_mm: number | null;
+                                            weather_code: number | null;
+                                        } | null;
+                                    } | null;
+                                    air: {
+                                        observed_at: string | null;
+                                        us_aqi: number | null;
+                                        pm2_5: number | null;
+                                        pm10: number | null;
+                                        dust: number | null;
+                                    } | null;
+                                };
+                            };
+                        } | null;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "تعذّر جلب الطقس وجودة الهواء الآن.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "unavailable";
+                    };
+                };
+            };
+        };
+    };
+    "v1.atlas.units.history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            unit_id: string;
+                            indicators: string[];
+                            releases: {
+                                version: string;
+                                reference_period: string | null;
+                                published_at: string | null;
+                                is_current: boolean;
+                                values: {
+                                    [key: string]: number;
+                                };
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.atlas.units.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            unit: {
+                                id: string;
+                                level: string;
+                                governorate_id: string;
+                                name_ar: string;
+                                name_en: string | null;
+                                status: string | null;
+                                ocha_pcode: string | null;
+                                carved_from: string[] | null;
+                                area_km2: number | null;
+                                admin: {
+                                    counts?: {
+                                        [key: string]: number;
+                                    };
+                                    nahiyas?: string[];
+                                    notes_ar?: string[];
+                                    area_note?: string;
+                                    displaced_units?: {
+                                        governorate: string;
+                                        name_ar: string;
+                                        class: string;
+                                        host_district: string;
+                                        host_nahia_ar?: string;
+                                    }[];
+                                };
+                            };
+                            values: {
+                                indicator: string;
+                                group: string;
+                                label_ar: string;
+                                unit_ar: string | null;
+                                kind: string;
+                                value: number;
+                                estimated_from: string | null;
+                                dataset_id: number;
+                            }[];
+                            datasets: {
+                                id: number;
+                                source: string;
+                                version: string;
+                                publisher_ar: string | null;
+                                publisher_en: string | null;
+                                title_ar: string | null;
+                                landing_url: string | null;
+                                download_url: string | null;
+                                licence: string | null;
+                                reference_period: string | null;
+                                published_at: string | null;
+                                retrieved_at: string | null;
+                                method_ar: string | null;
+                                caveat_ar: string | null;
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -13601,12 +14006,18 @@ export interface operations {
                                 population: {
                                     value: number;
                                     year: string | null;
+                                    as_of: string | null;
+                                    period_ar: string | null;
+                                    source_ar: string | null;
                                     source_url: string | null;
                                     note: string | null;
                                 } | null;
                             }[];
                             populationMeta: {
                                 year: string | null;
+                                as_of: string | null;
+                                period_ar: string | null;
+                                source_ar: string | null;
                                 source_url: string | null;
                                 note: string | null;
                                 total: number;
@@ -13691,6 +14102,9 @@ export interface operations {
                             population: {
                                 value: number;
                                 year: string | null;
+                                as_of: string | null;
+                                period_ar: string | null;
+                                source_ar: string | null;
                                 source_url: string | null;
                                 note: string | null;
                             } | null;
@@ -24903,186 +25317,6 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                        /**
-                         * @description The kind of error, by status. Switch on this, not on `message`.
-                         * @enum {string}
-                         */
-                        code: "too_many_requests";
-                    };
-                };
-            };
-        };
-    };
-    "v1.atlas.index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            groups: {
-                                [key: string]: {
-                                    source_id: number;
-                                    note?: string | null;
-                                    date?: string | null;
-                                    source_url?: string | null;
-                                    cities: {
-                                        [key: string]: number;
-                                    };
-                                }[];
-                            };
-                            rainfall_data: {
-                                [key: string]: {
-                                    year: number;
-                                    rainfall: number;
-                                    rainfall_avg: number;
-                                }[];
-                            };
-                        };
-                    };
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                        /**
-                         * @description The kind of error, by status. Switch on this, not on `message`.
-                         * @enum {string}
-                         */
-                        code: "too_many_requests";
-                    };
-                };
-            };
-        };
-    };
-    "v1.atlas.environment": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            metadata: {
-                                country: string;
-                                report_date: string;
-                                data_sources: string[];
-                                cities_analyzed: number;
-                            };
-                            cities: {
-                                [key: string]: {
-                                    coordinates: {
-                                        latitude: number;
-                                        longitude: number;
-                                    };
-                                    population: number | null;
-                                    current_conditions: {
-                                        temperature_celsius?: number | null;
-                                        feels_like_celsius?: number | null;
-                                        humidity_percent?: number | null;
-                                        precipitation_mm?: number;
-                                        wind_speed_kmh?: number;
-                                        wind_direction_degrees?: number | null;
-                                        pressure_msl_hpa?: number | null;
-                                        pressure_surface_hpa?: number | null;
-                                        cloud_cover_percent?: number | null;
-                                        weather_description?: string;
-                                    };
-                                    daily_forecast_summary: {
-                                        tomorrow_max_temp_c?: number | null;
-                                        tomorrow_min_temp_c?: number | null;
-                                        tomorrow_precipitation_mm?: number | null;
-                                    };
-                                    climate_trends: {
-                                        temperature_trend_celsius?: number;
-                                        temperature_change_rate_per_year?: number;
-                                        rainfall_trend_mm?: number;
-                                        average_annual_rainfall_mm?: number;
-                                        avg_surface_pressure_hpa?: number;
-                                    };
-                                    air_quality: {
-                                        estimated?: boolean;
-                                        method?: string;
-                                        factors?: {
-                                            wind_speed_m_s: number;
-                                            humidity_percent: number;
-                                            cloud_cover_percent: number;
-                                            pressure_msl_hpa: number;
-                                        };
-                                        estimated_aqi?: number;
-                                        category?: string;
-                                        health_recommendation?: string;
-                                    };
-                                    drought_risk: {
-                                        dry_season_months?: number[];
-                                        wet_season_months?: number[];
-                                        annual_precipitation_mm?: number;
-                                        drought_risk?: string;
-                                        classification?: string;
-                                    };
-                                    historical_summary: {
-                                        period_start?: string | null;
-                                        period_end?: string | null;
-                                        avg_max_temp_c?: number;
-                                        avg_min_temp_c?: number;
-                                        total_precipitation_mm?: number;
-                                        max_wind_speed_kmh?: number;
-                                        avg_surface_pressure_hpa?: number;
-                                    };
-                                };
-                            };
-                            country_level: {
-                                world_bank_climate_data: {
-                                    status: string;
-                                };
-                                climate_context: {
-                                    classification: string;
-                                    main_climate_challenges: string[];
-                                    key_water_basins: string[];
-                                };
-                            };
-                            summary: {
-                                total_cities_analyzed: number;
-                                data_collection_date: string;
-                                key_findings: string[];
-                                recommendations: string[];
-                            };
-                        };
-                    };
-                };
-            };
             /** @description Too many requests */
             429: {
                 headers: {

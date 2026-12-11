@@ -71,6 +71,81 @@ export function pathOf(points, close = true) {
   return `M${points.map(([x, y]) => `${x} ${y}`).join('L')}${close ? 'Z' : ''}`
 }
 
+/** A number of tenths as the shortest decimal text: 5 → ".5", -12 → "-1.2", 30 → "3". */
+function tenths(n) {
+  const sign = n < 0 ? '-' : ''
+  const whole = Math.floor(Math.abs(n) / 10)
+  const fraction = Math.abs(n) % 10
+
+  return `${sign}${whole || !fraction ? whole : ''}${fraction ? `.${fraction}` : ''}`
+}
+
+/** Numbers joined the way SVG path data allows: a minus sign separates on its own. */
+function joinNumbers(numbers) {
+  return numbers.reduce((text, number, i) => (i === 0 || number.startsWith('-') ? text + number : `${text} ${number}`), '')
+}
+
+/**
+ * Projected points (already rounded to tenths) as compact SVG path data: an
+ * absolute move, then relative lines (`l`), with no repeated command letters
+ * and no leading zeros. About 40 % smaller than `pathOf` before gzip and the
+ * same shape. Closed by default.
+ */
+export function compactPathOf(points, close = true) {
+  const t = points.map(([x, y]) => [Math.round(x * 10), Math.round(y * 10)])
+  const deltas = t.slice(1).flatMap(([x, y], i) => [tenths(x - t[i][0]), tenths(y - t[i][1])])
+
+  return `M${joinNumbers([tenths(t[0][0]), tenths(t[0][1])])}${deltas.length ? `l${joinNumbers(deltas)}` : ''}${close ? 'z' : ''}`
+}
+
+/**
+ * Path data of moves and lines (M, m, L, l, H, h, V, v, Z, z) back into
+ * absolute point lists, one per subpath; for tests and checks, not rendering.
+ */
+export function parsePath(d) {
+  const tokens = d.match(/[MmLlHhVvZz]|-?(?:\d+\.?\d*|\.\d+)/g) ?? []
+  const paths = []
+  let current = null
+  let command = null
+  let x = 0
+  let y = 0
+  let start = [0, 0]
+  for (let i = 0; i < tokens.length; ) {
+    const token = tokens[i]
+    if (/[A-Za-z]/.test(token)) {
+      command = token
+      i++
+      if (command === 'Z' || command === 'z') {
+        ;[x, y] = start
+        current = null
+      }
+      continue
+    }
+    const read = () => Number(tokens[i++])
+    if (command === 'M' || command === 'm') {
+      const [nx, ny] = [read(), read()]
+      ;[x, y] = command === 'm' ? [x + nx, y + ny] : [nx, ny]
+      start = [x, y]
+      current = [[x, y]]
+      paths.push(current)
+      command = command === 'm' ? 'l' : 'L'
+      continue
+    }
+    if (command === 'L') [x, y] = [read(), read()]
+    else if (command === 'l') {
+      const [dx, dy] = [read(), read()]
+      ;[x, y] = [x + dx, y + dy]
+    } else if (command === 'H') x = read()
+    else if (command === 'h') x += read()
+    else if (command === 'V') y = read()
+    else if (command === 'v') y += read()
+    else throw new Error(`unsupported path command ${command}`)
+    current.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10])
+  }
+
+  return paths
+}
+
 /** True when a projected point is inside a ring (even-odd rule). */
 export function insideRing([x, y], ring) {
   let inside = false

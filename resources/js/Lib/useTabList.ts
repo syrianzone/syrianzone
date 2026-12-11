@@ -71,12 +71,15 @@ export function useTabList<T extends string>(options: {
     onClick: () => onChange(id),
   });
 
-  const panelProps = (id: T) => ({
-    role: 'tabpanel' as const,
-    id: `${base}-panel-${id}`,
-    'aria-labelledby': `${base}-tab-${id}`,
-    tabIndex: 0,
-  });
+  const panelProps = useCallback(
+    (id: T) => ({
+      role: 'tabpanel' as const,
+      id: `${base}-panel-${id}`,
+      'aria-labelledby': `${base}-tab-${id}`,
+      tabIndex: 0,
+    }),
+    [base]
+  );
 
   return { tabListProps, tabProps, panelProps };
 }

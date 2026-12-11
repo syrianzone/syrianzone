@@ -45,6 +45,10 @@ with no network and no map engine**:
   two approximate coasts (İskenderun bay and the Cilician shore to the north,
   Tripoli–Beirut–Tyre–Haifa to the south). The generator fails loudly if that
   run stops being contiguous.
+- The frame, the sea, the neighbours' names, the label search and the scale bar
+  live in `scripts/lib/syria-drawing.mjs`, shared with the `/atlas` drawing
+  (`scripts/atlas/build-geometry.mjs`), so both put the sea, the names and a
+  lat/lng in the same place.
 - **One line is drawn**: Syria's own outline, which includes its coastline.
   Nothing in the neighbouring land gets a border the repo has no data for.
 - Neighbouring countries are one flat tone with their names beside the border

@@ -706,10 +706,10 @@ class MinistryDirectoryService
             ];
 
             if ($rawCvSlug !== null) {
-                $seenSlugs[$rawCvSlug] = true;
+                $seenDeputySlugs[$rawCvSlug] = true;
             }
             if ($foldedName !== '') {
-                $seenNames[$foldedName] = true;
+                $seenDeputyNames[$foldedName] = true;
             }
         }
 

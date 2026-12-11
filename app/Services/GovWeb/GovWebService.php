@@ -363,7 +363,13 @@ final class GovWebService
                     $attachOutcome = DB::transaction(function () use ($existingByHost, $app, $host): string {
                         /** @var GovWebSite|null $locked */
                         $locked = GovWebSite::query()->whereKey($existingByHost->id)->lockForUpdate()->first();
-                        if ($locked === null || $locked->canonical_host !== $host) {
+                        if ($locked === null) {
+                            return 'moved';
+                        }
+                        if ($locked->gov_app_id === (string) $app->id) {
+                            return 'occupied';
+                        }
+                        if ($locked->canonical_host !== $host) {
                             return 'moved';
                         }
                         if ($locked->gov_app_id !== null) {

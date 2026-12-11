@@ -287,6 +287,19 @@ class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def _collect_headers(raw_headers: Any) -> dict[str, str]:
+    collected: dict[str, str] = {}
+    if not raw_headers:
+        return collected
+    for k, v in raw_headers.items():
+        key = k.lower()
+        if key in collected and key != "location":
+            collected[key] = f"{collected[key]}, {v}"
+        else:
+            collected[key] = v
+    return collected
+
+
 def fetch_with_redirects(
     url: str,
     timeout: int,
@@ -330,7 +343,7 @@ def fetch_with_redirects(
                 if total_ttfb_ms is None:
                     total_ttfb_ms = ttfb_ms
                 last_status = resp.getcode()
-                last_headers = {k.lower(): v for k, v in resp.headers.items()}
+                last_headers = _collect_headers(resp.headers)
                 try:
                     body_bytes = resp.read(750_000)
                 except http.client.IncompleteRead as inc:
@@ -342,7 +355,7 @@ def fetch_with_redirects(
             if total_ttfb_ms is None:
                 total_ttfb_ms = ttfb_ms
             last_status = exc.code
-            last_headers = {k.lower(): v for k, v in exc.headers.items()} if exc.headers else {}
+            last_headers = _collect_headers(exc.headers)
             chain.append({"url": current, "status": last_status})
             loc = last_headers.get("location")
             if last_status in (301, 302, 303, 307, 308) and loc:

@@ -1,11 +1,17 @@
 name: ios
 
-# The native iOS app (mobile/ios). Lint runs on Linux. On macOS, one job per
-# phone builds the app, runs the unit tests and opens every screen on that
-# phone. A job fails if a screen kills the app. The screenshots are artifacts
-# a PR can show.
+# The native iOS app (mobile/ios).
+# - generated (Linux): checks that Generated/, Resources/ and SectionIcons/
+#   match docs/reference/openapi.json and the web data, and detects whether
+#   the PR actually changed mobile/ios/ so backend-only OpenAPI PRs skip macOS.
+# - lint (Linux): SwiftFormat + SwiftLint when mobile/ios/ changed.
+# - build (macOS, single runner): cached SwiftPM/DerivedData build, zero
+#   app-source warnings check, and the unit tests (run once, not per phone).
+# - screenshots (macOS, per phone): reuses the built .app without recompiling;
+#   runs on workflow_dispatch (unless links=none) or PRs labeled ios-screenshots.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
     paths:
       - 'mobile/ios/**'
       - 'docs/reference/openapi.json'
@@ -25,13 +31,81 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
-  group: ios-${{ github.ref }}
+  # Keep unrelated PR label events out of the active run's concurrency group
+  # so they don't cancel in-progress checks before skipping `generated`.
+  group: ${{ (github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name != 'ios-screenshots') && format('ios-noop-{0}', github.run_id) || format('ios-{0}', github.ref) }}
   cancel-in-progress: true
 
 jobs:
+  generated:
+    name: generated files & scope
+    if: ${{ github.event_name != 'pull_request' || github.event.action != 'labeled' || github.event.label.name == 'ios-screenshots' }}
+    runs-on: ubuntu-24.04
+    outputs:
+      ios_changed: ${{ steps.scope.outputs.ios_changed }}
+      run_screenshots: ${{ steps.scope.outputs.run_screenshots }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: detect changed scope
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          INPUT_LINKS: ${{ inputs.links }}
+          HAS_SCREENSHOTS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'ios-screenshots') }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            ios_changed=true
+            if [ "$INPUT_LINKS" = "none" ]; then
+              run_screenshots=false
+            else
+              run_screenshots=true
+            fi
+          else
+            files=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[] | .filename, (.previous_filename // empty)')
+            if grep -qE '^(mobile/ios/|\.github/workflows/ios\.yml$)' <<<"$files"; then
+              ios_changed=true
+            else
+              ios_changed=false
+            fi
+            if [ "$ios_changed" = "true" ] && [ "$HAS_SCREENSHOTS_LABEL" = "true" ]; then
+              run_screenshots=true
+            else
+              run_screenshots=false
+            fi
+          fi
+          echo "ios_changed=$ios_changed" >> "$GITHUB_OUTPUT"
+          echo "run_screenshots=$run_screenshots" >> "$GITHUB_OUTPUT"
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - uses: swift-actions/setup-swift@7ca6abe6b3b0e8b5421b88be48feee39cbf52c6a # v2
+        with:
+          swift-version: '6.2'
+
+      - name: cache swift-openapi-generator build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: mobile/ios/Tools/.build
+          key: ios-tools-${{ runner.os }}-${{ runner.arch }}-swift6.2-${{ hashFiles('mobile/ios/Tools/Package.resolved') }}
+
+      # the data exports in generate.sh import the website's own modules
+      - name: install frontend dependencies
+        run: bun install --frozen-lockfile
+
+      - name: generated files match the spec and the web data
+        working-directory: mobile/ios
+        run: scripts/generate.sh --check
+
   lint:
+    needs: generated
+    if: ${{ needs.generated.outputs.ios_changed == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -46,20 +120,15 @@ jobs:
           docker run --rm --entrypoint swiftlint -v "$PWD":/w:ro -w /w/mobile/ios
           ghcr.io/realm/swiftlint:0.65.1 lint --no-cache --quiet --strict --config .swiftlint.yml
 
-  # One job per phone: a new simulator takes about 8 minutes to boot, and two
-  # on one runner leave no memory for the build. A PR runs both phones.
-  # Every link in screenshot-links.txt is opened, and each ported section adds
-  # some: a PR in December 2026 took 45 minutes on the iPhone Duo.
+  # Build once and run the unit tests once on a single macOS runner, with
+  # SwiftPM checkouts and DerivedData cached so swift-syntax + TCA aren't
+  # compiled from scratch on every run.
   build:
-    name: ${{ matrix.device }}
+    name: build & unit tests
+    needs: generated
+    if: ${{ needs.generated.outputs.ios_changed == 'true' }}
     runs-on: xcode-27
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        device: ${{ fromJSON((github.event_name == 'pull_request' || inputs.phones == 'both') && '["iPhone 18 Pro", "iPhone Duo"]' || format('["{0}"]', inputs.phones)) }}
-    env:
-      DEVICE: ${{ matrix.device }}
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
@@ -67,24 +136,72 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-
       - name: install xcodegen
         run: command -v xcodegen || brew install xcodegen
 
-      # the data exports in generate.sh import the website's own modules
-      - name: install frontend dependencies
-        working-directory: .
-        run: bun install --frozen-lockfile
+      - name: cache SwiftPM packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: mobile/ios/DerivedData/SourcePackages
+          key: ios-spm-${{ runner.os }}-${{ hashFiles('mobile/ios/SyrianZone.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
 
-      - name: generated files match the spec and the web data
-        run: scripts/generate.sh --check
+      - name: cache DerivedData build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            mobile/ios/DerivedData/Build
+            mobile/ios/DerivedData/ModuleCache.noindex
+          key: ios-build-${{ runner.os }}-xcode27-${{ hashFiles('mobile/ios/SyrianZone.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}-${{ hashFiles('mobile/ios/project.yml') }}-${{ hashFiles('mobile/ios/SyrianZone/Generated/*.swift') }}
+          restore-keys: |
+            ios-build-${{ runner.os }}-xcode27-${{ hashFiles('mobile/ios/SyrianZone.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}-${{ hashFiles('mobile/ios/project.yml') }}-
+            ios-build-${{ runner.os }}-xcode27-${{ hashFiles('mobile/ios/SyrianZone.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}-
 
-      # the same command a developer's Mac runs: build, unit tests, screenshots
-      - name: build, test and open every screen
-        env:
-          LINKS: ${{ inputs.links }}
-        run: scripts/ci.sh --links "$LINKS" "$DEVICE"
+      - name: build and run unit tests
+        run: scripts/ci.sh --links none --derived-data DerivedData 'iPhone 18 Pro'
+
+      - name: package app bundle for screenshots
+        if: ${{ needs.generated.outputs.run_screenshots == 'true' }}
+        run: tar -cf build/SyrianZone.app.tar -C DerivedData/Build/Products/Debug-iphonesimulator SyrianZone.app
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ needs.generated.outputs.run_screenshots == 'true' }}
+        with:
+          name: ios-app-simulator
+          path: mobile/ios/build/SyrianZone.app.tar
+          retention-days: 1
+
+  # One job per phone: downloads the built .app from `build` (no recompilation)
+  # and opens the links in screenshot-links.txt (or inputs.links).
+  screenshots:
+    name: screenshots (${{ matrix.device }})
+    needs: [generated, build]
+    if: ${{ needs.generated.outputs.run_screenshots == 'true' }}
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ${{ fromJSON((github.event_name == 'pull_request' || inputs.phones == 'both') && '["iPhone 18 Pro", "iPhone Duo"]' || format('["{0}"]', inputs.phones)) }}
+    env:
+      DEVICE: ${{ matrix.device }}
+      LINKS: ${{ inputs.links }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: mobile/ios
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: ios-app-simulator
+          path: mobile/ios/build
+
+      - name: open every screen
+        run: |
+          mkdir -p build
+          tar -xf build/SyrianZone.app.tar -C build
+          scripts/screenshots.sh build/SyrianZone.app screenshots "$DEVICE"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}

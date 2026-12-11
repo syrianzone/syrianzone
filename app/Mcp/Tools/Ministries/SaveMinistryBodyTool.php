@@ -48,41 +48,50 @@ class SaveMinistryBodyTool extends MinistryTool
                 ->max(255),
 
             'name_en' => $schema->string()
-                ->description('Optional subordinate body name in English. Max 255 characters.')
-                ->max(255),
+                ->description('Optional subordinate body name in English (omit to keep existing on update; send null to clear). Max 255 characters.')
+                ->max(255)
+                ->nullable(),
 
             'kind' => $schema->string()
                 ->description('Subordinate body kind. Defaults to "directorate" on creation.')
                 ->enum(MinistrySubordinateBody::KINDS),
 
             'description_ar' => $schema->string()
-                ->description('Optional Arabic description of the body\'s mandate. Max 5000 characters.')
-                ->max(5000),
+                ->description('Optional Arabic description of the body\'s mandate (omit to keep existing; send null to clear). Max 5000 characters.')
+                ->max(5000)
+                ->nullable(),
 
             'official_entity_id' => $schema->string()
-                ->description('Optional OfficialEntity ID from SyOfficial (`official_entities.id`) to link accounts and website.')
-                ->max(255),
+                ->description('Optional OfficialEntity ID from SyOfficial (`official_entities.id`) to link accounts and website (omit to keep existing; send null to clear).')
+                ->max(255)
+                ->nullable(),
 
             'head_official_id' => $schema->string()
-                ->description('Optional GovtOfficial UUID (`govt_officials.id`) for the current head of this body.'),
+                ->description('Optional GovtOfficial UUID (`govt_officials.id`) for the current head of this body (omit to keep existing; send null to clear).')
+                ->nullable(),
 
             'head_name_ar' => $schema->string()
-                ->description('Optional fallback Arabic name of the head when no GovtOfficial record exists yet. Max 255 characters.')
-                ->max(255),
+                ->description('Optional fallback Arabic name of the head when no GovtOfficial record exists yet (omit to keep existing; send null to clear). Max 255 characters.')
+                ->max(255)
+                ->nullable(),
 
             'head_title_ar' => $schema->string()
-                ->description('Optional Arabic role title of the head (e.g. "المدير العام"). Max 255 characters.')
-                ->max(255),
+                ->description('Optional Arabic role title of the head (e.g. "المدير العام"; omit to keep existing; send null to clear). Max 255 characters.')
+                ->max(255)
+                ->nullable(),
 
             'source_url' => $schema->string()
-                ->description('Optional reference source URL (http or https). Max 2048 characters.')
-                ->max(2048),
+                ->description('Optional reference source URL (http or https; omit to keep existing; send null to clear). Max 2048 characters.')
+                ->max(2048)
+                ->nullable(),
 
             'first_seen_at' => $schema->string()
-                ->description('Optional earliest observed date for this body (YYYY-MM-DD).'),
+                ->description('Optional earliest observed date for this body (YYYY-MM-DD; omit to keep existing; send null to clear).')
+                ->nullable(),
 
             'last_seen_at' => $schema->string()
-                ->description('Optional latest observed date for this body (YYYY-MM-DD).'),
+                ->description('Optional latest observed date for this body (YYYY-MM-DD; omit to keep existing; send null to clear).')
+                ->nullable(),
 
             'sort_order' => $schema->integer()
                 ->description('Display sort order (ascending). Defaults to 0.')

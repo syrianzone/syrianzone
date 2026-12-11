@@ -584,10 +584,11 @@ class MinistryDirectoryService
         array $officialsBySlug,
     ): array {
         $byTier = [];
-        $seenSlugs = [];
-        $seenNames = [];
+        $seenDeputySlugs = [];
+        $seenDeputyNames = [];
+        $isCurrentMinistry = ($raw['status'] ?? 'current') === 'current';
 
-        if ($entityIds !== []) {
+        if ($isCurrentMinistry && $entityIds !== []) {
             try {
                 /** @var Collection<int, GovtTenure> $tenures */
                 $tenures = GovtTenure::query()
@@ -641,16 +642,18 @@ class MinistryDirectoryService
                         'institution_name_ar' => $tenure->institution_name_ar,
                     ];
 
-                    if ($official->slug !== '') {
-                        $seenSlugs[$official->slug] = true;
-                    }
-                    $foldedDisplay = ArabicSearch::fold($nameAr);
-                    if ($foldedDisplay !== '') {
-                        $seenNames[$foldedDisplay] = true;
-                    }
-                    $foldedFull = ArabicSearch::fold((string) $official->full_name_ar);
-                    if ($foldedFull !== '') {
-                        $seenNames[$foldedFull] = true;
+                    if ($tier === 'deputy_minister') {
+                        if ($official->slug !== '') {
+                            $seenDeputySlugs[$official->slug] = true;
+                        }
+                        $foldedDisplay = ArabicSearch::fold($nameAr);
+                        if ($foldedDisplay !== '') {
+                            $seenDeputyNames[$foldedDisplay] = true;
+                        }
+                        $foldedFull = ArabicSearch::fold((string) $official->full_name_ar);
+                        if ($foldedFull !== '') {
+                            $seenDeputyNames[$foldedFull] = true;
+                        }
                     }
                 }
             } catch (\Throwable) {
@@ -670,10 +673,10 @@ class MinistryDirectoryService
             $nameAr = (string) ($deputy['name'] ?? '');
             $foldedName = ArabicSearch::fold($nameAr);
 
-            if ($rawCvSlug !== null && isset($seenSlugs[$rawCvSlug])) {
+            if ($rawCvSlug !== null && isset($seenDeputySlugs[$rawCvSlug])) {
                 continue;
             }
-            if ($foldedName !== '' && isset($seenNames[$foldedName])) {
+            if ($foldedName !== '' && isset($seenDeputyNames[$foldedName])) {
                 continue;
             }
 

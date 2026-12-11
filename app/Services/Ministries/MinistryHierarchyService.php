@@ -54,10 +54,11 @@ class MinistryHierarchyService
 
         $maxSlugRetries = $explicitSlug === null ? 5 : 1;
         $saved = null;
+        $resolvedMinistrySlug = trim((string) ($data['ministry_slug'] ?? ''));
 
         for ($attempt = 1; $attempt <= $maxSlugRetries; $attempt++) {
             try {
-                $saved = DB::transaction(function () use ($data, $isUpdate, $explicitSlug): MinistrySubordinateBody {
+                $saved = DB::transaction(function () use ($data, $isUpdate, $explicitSlug, &$resolvedMinistrySlug): MinistrySubordinateBody {
                     $existing = null;
                     if ($isUpdate) {
                         $existing = MinistrySubordinateBody::query()
@@ -74,6 +75,7 @@ class MinistryHierarchyService
                     }
 
                     $ministrySlug = trim((string) ($data['ministry_slug'] ?? $existing?->ministry_slug ?? ''));
+                    $resolvedMinistrySlug = $ministrySlug;
                     if ($this->directory->findRaw($ministrySlug) === null) {
                         $sample = array_slice($this->directory->slugs(), 0, 8);
                         throw new GovtCvActionException(GovtCvActionException::NOT_FOUND, sprintf(
@@ -164,11 +166,10 @@ class MinistryHierarchyService
                 }
 
                 if ($explicitSlug !== null) {
-                    $ministrySlug = trim((string) ($data['ministry_slug'] ?? ''));
                     throw new GovtCvActionException(GovtCvActionException::SLUG_TAKEN, sprintf(
                         'Slug "%s" is already used by another subordinate body under ministry "%s". Choose a different slug or omit slug to auto-generate one.',
                         $explicitSlug,
-                        $ministrySlug,
+                        $resolvedMinistrySlug,
                     ));
                 }
 

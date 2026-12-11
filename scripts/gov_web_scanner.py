@@ -770,7 +770,7 @@ def scan_site(
     )
 
     effective_lang = (layer_b.get("lang") or inspector.html_lang or "").strip().lower()
-    if effective_lang.startswith("ar"):
+    if effective_lang == "ar" or effective_lang.startswith("ar-"):
         add_rule("id-arabic-lang", "pass", f"اللغة المعلنة: {effective_lang}", effective_lang)
     elif effective_lang:
         add_rule("id-arabic-lang", "warn", f"لغة الصفحة المعلنة ({effective_lang}) ليست العربية", effective_lang)
@@ -798,7 +798,9 @@ def scan_site(
         add_rule("sec-tls-valid", "fail", tls_err or "لا توجد شهادة TLS صالحة وموثوقة", tls_expires_at)
 
     hsts = headers.get("strict-transport-security", "")
-    if hsts and "max-age=" in hsts.lower():
+    if final_scheme != "https":
+        add_rule("sec-hsts-header", "fail", "ترويسة HSTS لا تُقبل عبر HTTP غير المشفّر")
+    elif hsts and "max-age=" in hsts.lower():
         m = re.search(r"max-age=(\d+)", hsts, re.I)
         max_age = int(m.group(1)) if m else 0
         add_rule(
@@ -811,20 +813,27 @@ def scan_site(
         add_rule("sec-hsts-header", "fail", "ترويسة Strict-Transport-Security غير موجودة")
 
     xcto = headers.get("x-content-type-options", "").lower()
+    xcto_tokens = [tok.strip() for tok in xcto.split(",") if tok.strip()]
+    has_nosniff = "nosniff" in xcto_tokens
     add_rule(
         "sec-x-content-type-options",
-        "pass" if "nosniff" in xcto else "fail",
+        "pass" if has_nosniff else "fail",
         xcto or "الترويسة مفقودة",
         xcto or None,
     )
 
-    xfo = headers.get("x-frame-options", "")
+    xfo = headers.get("x-frame-options", "").strip()
+    xfo_tokens = [tok.strip().upper() for tok in xfo.split(",") if tok.strip()]
+    has_valid_xfo = any(tok in ("DENY", "SAMEORIGIN") for tok in xfo_tokens)
     csp = headers.get("content-security-policy", "")
-    has_frame_guard = bool(xfo) or ("frame-ancestors" in csp.lower())
+    fa_match = re.search(r"(?:^|;)\s*frame-ancestors\s+([^;]+)", csp, re.I)
+    fa_sources = fa_match.group(1).strip().lower().split() if fa_match else []
+    has_valid_fa = bool(fa_sources) and "*" not in fa_sources
+    has_frame_guard = has_valid_xfo or has_valid_fa
     add_rule(
         "sec-frame-protection",
         "pass" if has_frame_guard else "fail",
-        xfo or ("frame-ancestors في CSP" if "frame-ancestors" in csp.lower() else "الترويسة مفقودة"),
+        (xfo if has_valid_xfo else ("frame-ancestors في CSP" if has_valid_fa else (xfo or "الترويسة مفقودة أو غير مقيّدة"))),
         bool(has_frame_guard),
     )
 
@@ -835,12 +844,26 @@ def scan_site(
         bool(csp),
     )
 
-    ref_pol = headers.get("referrer-policy", "")
+    ref_pol = headers.get("referrer-policy", "").strip()
+    valid_ref_tokens = {
+        "no-referrer",
+        "no-referrer-when-downgrade",
+        "origin",
+        "origin-when-cross-origin",
+        "same-origin",
+        "strict-origin",
+        "strict-origin-when-cross-origin",
+        "unsafe-url",
+    }
+    protective_ref_tokens = valid_ref_tokens - {"unsafe-url"}
+    ref_candidates = [tok.strip().lower() for tok in ref_pol.split(",") if tok.strip().lower() in valid_ref_tokens]
+    effective_ref = ref_candidates[-1] if ref_candidates else ""
+    has_protective_ref = effective_ref in protective_ref_tokens
     add_rule(
         "sec-referrer-policy",
-        "pass" if bool(ref_pol) else "fail",
-        ref_pol[:120] if ref_pol else "ترويسة Referrer-Policy غير موجودة",
-        ref_pol or None,
+        "pass" if has_protective_ref else "fail",
+        ref_pol[:120] if has_protective_ref else (f"سياسة غير محمية ({ref_pol[:80]})" if ref_pol else "ترويسة Referrer-Policy غير موجودة"),
+        effective_ref or None,
     )
 
     if final_scheme != "https":

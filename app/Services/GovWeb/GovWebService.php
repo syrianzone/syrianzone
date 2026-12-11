@@ -353,31 +353,39 @@ final class GovWebService
 
             if ($existing === null) {
                 // If an OfficialEntity already tracks the exact same host, link gov_app_id onto it
-                // rather than creating a duplicate host entry.
+                // rather than creating a duplicate host entry. Recheck canonical_host under lock in
+                // case a concurrent edit moved the selected row to another host.
                 $existingByHost = GovWebSite::query()
                     ->where('canonical_host', $host)
                     ->first();
 
                 if ($existingByHost !== null) {
-                    $didAttach = DB::transaction(function () use ($existingByHost, $app): bool {
+                    $attachOutcome = DB::transaction(function () use ($existingByHost, $app, $host): string {
                         /** @var GovWebSite|null $locked */
                         $locked = GovWebSite::query()->whereKey($existingByHost->id)->lockForUpdate()->first();
-                        if ($locked === null || $locked->gov_app_id !== null) {
-                            return false;
+                        if ($locked === null || $locked->canonical_host !== $host) {
+                            return 'moved';
+                        }
+                        if ($locked->gov_app_id !== null) {
+                            return 'occupied';
                         }
                         $locked->gov_app_id = (string) $app->id;
                         $locked->save();
 
-                        return true;
+                        return 'attached';
                     }, 5);
 
-                    if ($didAttach) {
+                    if ($attachOutcome === 'attached') {
                         $updated++;
-                    } else {
-                        $skipped++;
-                    }
 
-                    continue;
+                        continue;
+                    }
+                    if ($attachOutcome === 'occupied') {
+                        $skipped++;
+
+                        continue;
+                    }
+                    // 'moved': selected row's host changed before lock; fall through to create.
                 }
             }
 

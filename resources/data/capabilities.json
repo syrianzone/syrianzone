@@ -20,6 +20,8 @@
     "govtcvs.publish": true,
     "govtcvs.slots": true,
     "govtcvs.view": true,
+    "govweb.edit": true,
+    "govweb.scan": true,
     "guesswho.manage": true,
     "phonebook.create": true,
     "phonebook.delete": true,

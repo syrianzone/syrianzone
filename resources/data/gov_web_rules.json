@@ -1,0 +1,384 @@
+{
+    "guide": {
+        "title_ar": "دليل الإجراءات الاسترشادية لتطوير مواقع ومنصات الويب الحكومية",
+        "issuer_ar": "الهيئة الوطنية لخدمات تقانة المعلومات (NAITS) — وزارة الاتصالات وتقانة المعلومات",
+        "version": "3.0",
+        "total_clauses_in_official_guide": 86,
+        "official_url": "https://naits.gov.sy/laws",
+        "pdf_url": "https://naits.gov.sy/storage/media/laws/aldlyl-alastrshady-lttoyr-almoakaa-alhkomy/files/26c24b30-fbb5-48f4-b96b-fbe6de2836cb.pdf"
+    },
+    "axes": [
+        {
+            "key": "identity_domain",
+            "label_ar": "الهوية والنطاق",
+            "weight": 25
+        },
+        {
+            "key": "security_tls",
+            "label_ar": "الأمان والتشفير",
+            "weight": 25
+        },
+        {
+            "key": "design_accessibility",
+            "label_ar": "التصميم والوصول",
+            "weight": 25
+        },
+        {
+            "key": "content_services",
+            "label_ar": "المحتوى والخدمات",
+            "weight": 25
+        }
+    ],
+    "rules": [
+        {
+            "id": "id-gov-sy-domain",
+            "clause": "1.1",
+            "axis": "identity_domain",
+            "check_mode": "automated",
+            "weight": 6,
+            "title_ar": "استخدام النطاق الحكومي الرسمي (.gov.sy)",
+            "description_ar": "يجب استضافة المواقع والمنصات الحكومية السورية تحت النطاق الرسمي المعتمد .gov.sy لتسهيل التحقق من موثوقية الجهة.",
+            "fix_hint_ar": "سجّل نطاقاً رسمياً تحت .gov.sy عبر الهيئة الوطنية لخدمات تقانة المعلومات وحوّل النطاقات التجارية إليه بتحويل دائم 301."
+        },
+        {
+            "id": "id-https-canonical",
+            "clause": "1.2",
+            "axis": "identity_domain",
+            "check_mode": "automated",
+            "weight": 5,
+            "title_ar": "تفعيل بروتوكول HTTPS والتحويل التلقائي إليه",
+            "description_ar": "يجب أن يعمل الموقع عبر HTTPS مع تحويل تلقائي ودائم لجميع طلبات HTTP غير المشفّرة إلى النسخة الآمنة.",
+            "fix_hint_ar": "أضف قاعدة تحويل دائم (301) من http:// إلى https:// في إعدادات الخادم أو البروكسي العكسي."
+        },
+        {
+            "id": "id-valid-title",
+            "clause": "1.3",
+            "axis": "identity_domain",
+            "check_mode": "automated",
+            "weight": 4,
+            "title_ar": "عنوان صفحة واضح ومعبّر (<title>)",
+            "description_ar": "يجب أن تحمل كل صفحة عنواناً وصفياً واضحاً يعرّف بالجهة أو الخدمة، دون عناوين افتراضية مثل Home أو Index أو Welcome.",
+            "fix_hint_ar": "عيّن وسم <title> بالعربية بحيث يتضمن اسم الوزارة أو الجهة ووصفاً مختصراً للصفحة الحالية."
+        },
+        {
+            "id": "id-arabic-lang",
+            "clause": "1.4",
+            "axis": "identity_domain",
+            "check_mode": "automated",
+            "weight": 5,
+            "title_ar": "تحديد اللغة العربية في وسم الصفحة (lang=\"ar\")",
+            "description_ar": "إعلان لغة الصفحة الرسمية عبر السمة lang=\"ar\" يساعد قارئات الشاشة ومحركات البحث على معالجة المحتوى العربي بدقة.",
+            "fix_hint_ar": "أضف السمة lang=\"ar\" إلى عنصر <html> الجذري في القالب الأساسي للموقع."
+        },
+        {
+            "id": "id-official-favicon",
+            "clause": "1.5",
+            "axis": "identity_domain",
+            "check_mode": "automated",
+            "weight": 3,
+            "title_ar": "توفير أيقونة رسمية للموقع (Favicon)",
+            "description_ar": "إدراج أيقونة رسمية للموقع عبر وسوم <link rel=\"icon\"> يعزز التعرف البصري على الجهة في ألسنة المتصفح والمفضلة.",
+            "fix_hint_ar": "أضف أيقونة واضحة بشعار الجهة أو الشعار الرسمي بصيغة SVG/PNG عبر <link rel=\"icon\" href=\"...\"> و<link rel=\"apple-touch-icon\">."
+        },
+        {
+            "id": "id-no-cross-host-hijack",
+            "clause": "1.6",
+            "axis": "identity_domain",
+            "check_mode": "automated",
+            "weight": 2,
+            "title_ar": "عدم التحويل إلى نطاق خارجي غير رسمي",
+            "description_ar": "يجب ألا يحوّل النطاق الحكومي الزوار تلقائياً إلى نطاقات تجارية غير مرتبطة أو صفحات استضافة خارجية.",
+            "fix_hint_ar": "تحقق من قواعد إعادة التوجيه وسجلات DNS وتأكد من أن الرابط النهائي يبقى ضمن نطاق الجهة الرسمي."
+        },
+        {
+            "id": "id-manual-visual-identity",
+            "clause": "1.7",
+            "axis": "identity_domain",
+            "check_mode": "manual",
+            "weight": 4,
+            "title_ar": "الالتزام بالهوية البصرية السورية الرسمية والشعار المعتمد",
+            "description_ar": "استخدام الشعار الرسمي المعتمد وألوان الهوية البصرية والخطوط العربية المتسقة وفق المعايير الحكومية.",
+            "fix_hint_ar": "راجع دليل الهوية البصرية السورية ووحّد الشعار والألوان والخطوط في الترويسة والتذييل."
+        },
+        {
+            "id": "id-manual-ownership-footer",
+            "clause": "1.8",
+            "axis": "identity_domain",
+            "check_mode": "manual",
+            "weight": 3,
+            "title_ar": "توضيح التبعية المؤسسية وحقوق الموقع في التذييل",
+            "description_ar": "عرض الاسم الرسمي الكامل للجهة وتبعيتها الوزارية وعنوانها الرسمي في تذييل جميع الصفحات.",
+            "fix_hint_ar": "أضف في التذييل الاسم الرسمي للجهة، الوزارة التابعة لها، العنوان، وروابط القنوات الرسمية الموثقة."
+        },
+        {
+            "id": "sec-tls-valid",
+            "clause": "2.1",
+            "axis": "security_tls",
+            "check_mode": "automated",
+            "weight": 6,
+            "title_ar": "شهادة تشفير TLS صالحة وموثوقة وغير منتهية",
+            "description_ar": "يجب أن تكون شهادة TLS صادرة عن جهة موثوقة وصالحة للنطاق ومجدّدة قبل انتهاء صلاحيتها بوقت كافٍ.",
+            "fix_hint_ar": "ثبّت شهادة TLS صالحة مع سلسلة الثقة الكاملة (fullchain) وفعّل التجديد التلقائي عبر ACME/Certbot."
+        },
+        {
+            "id": "sec-hsts-header",
+            "clause": "2.2",
+            "axis": "security_tls",
+            "check_mode": "automated",
+            "weight": 4,
+            "title_ar": "ترويسة Strict-Transport-Security (HSTS)",
+            "description_ar": "تُلزم ترويسة HSTS المتصفحات بالتواصل الآمن عبر HTTPS فقط وتمنع هجمات خفض التشفير.",
+            "fix_hint_ar": "أضف الترويسة Strict-Transport-Security: max-age=31536000; includeSubDomains إلى استجابات HTTPS."
+        },
+        {
+            "id": "sec-x-content-type-options",
+            "clause": "2.3",
+            "axis": "security_tls",
+            "check_mode": "automated",
+            "weight": 3,
+            "title_ar": "ترويسة X-Content-Type-Options: nosniff",
+            "description_ar": "تمنع المتصفح من تخمين نوع المحتوى (MIME sniffing) وتحدّ من تنفيذ ملفات ضارة كسكربتات.",
+            "fix_hint_ar": "أضف الترويسة X-Content-Type-Options: nosniff في إعدادات الخادم لجميع الاستجابات."
+        },
+        {
+            "id": "sec-frame-protection",
+            "clause": "2.4",
+            "axis": "security_tls",
+            "check_mode": "automated",
+            "weight": 3,
+            "title_ar": "الحماية من اختطاف النقرات (X-Frame-Options / frame-ancestors)",
+            "description_ar": "منع تضمين صفحات الموقع داخل إطارات iframe خارجية عبر X-Frame-Options أو توجيه frame-ancestors في CSP.",
+            "fix_hint_ar": "أضف X-Frame-Options: SAMEORIGIN أو التوجيه frame-ancestors 'self' ضمن Content-Security-Policy."
+        },
+        {
+            "id": "sec-csp-header",
+            "clause": "2.5",
+            "axis": "security_tls",
+            "check_mode": "automated",
+            "weight": 4,
+            "title_ar": "سياسة أمان المحتوى (Content-Security-Policy)",
+            "description_ar": "تحديد المصادر الموثوقة للسكربتات والأنماط والصور للحد من ثغرات حقن الشيفرة (XSS).",
+            "fix_hint_ar": "فعّل ترويسة Content-Security-Policy مضبوطة على نطاق الموقع ومصادر الأصول الموثوقة فقط."
+        },
+        {
+            "id": "sec-referrer-policy",
+            "clause": "2.6",
+            "axis": "security_tls",
+            "check_mode": "automated",
+            "weight": 2,
+            "title_ar": "سياسة المُحيل (Referrer-Policy)",
+            "description_ar": "التحكم بالبيانات المُرسلة في ترويسة Referer لحماية خصوصية الروابط الداخلية للمواطنين.",
+            "fix_hint_ar": "أضف الترويسة Referrer-Policy: strict-origin-when-cross-origin في إعدادات الخادم."
+        },
+        {
+            "id": "sec-no-mixed-content",
+            "clause": "2.7",
+            "axis": "security_tls",
+            "check_mode": "automated",
+            "weight": 3,
+            "title_ar": "خلو الصفحة من المحتوى المختلط غير الآمن (Mixed Content)",
+            "description_ar": "يجب تحميل جميع الصور والسكربتات وملفات التنسيق عبر HTTPS أو مسارات نسبية دون روابط http://.",
+            "fix_hint_ar": "حدّث جميع روابط الأصول والوسائط المضمنة إلى https:// أو مسارات نسبية وأضف upgrade-insecure-requests عند الحاجة."
+        },
+        {
+            "id": "sec-manual-waf-backup",
+            "clause": "2.8",
+            "axis": "security_tls",
+            "check_mode": "manual",
+            "weight": 4,
+            "title_ar": "جدار حماية التطبيقات (WAF) والنسخ الاحتياطي الدوري",
+            "description_ar": "حماية المنصة بجدار حماية لتطبيقات الويب مع خطة نسخ احتياطي آلية ومفحوصة للاستعادة.",
+            "fix_hint_ar": "فعّل WAF وحدد جدول نسخ احتياطي يومي مشفر مع اختبار دوري للاستعادة."
+        },
+        {
+            "id": "sec-manual-vulnerability-disclosure",
+            "clause": "2.9",
+            "axis": "security_tls",
+            "check_mode": "manual",
+            "weight": 3,
+            "title_ar": "قناة الإبلاغ الأمني والتحديث الدوري للبرمجيات",
+            "description_ar": "توفير بريد أو ملف security.txt للإبلاغ المسؤول عن الثغرات وتطبيق التحديثات الأمنية لنظام الإدارة.",
+            "fix_hint_ar": "انشر ملف /.well-known/security.txt وحدّث نظام إدارة المحتوى والإضافات بانتظام."
+        },
+        {
+            "id": "a11y-rtl-dir",
+            "clause": "3.1",
+            "axis": "design_accessibility",
+            "check_mode": "automated",
+            "weight": 5,
+            "title_ar": "اتجاه العرض من اليمين إلى اليسار (dir=\"rtl\")",
+            "description_ar": "ضبط السمة dir=\"rtl\" على العنصر الجذري لضمان اتساق التخطيط العربي وحقول الإدخال والجداول.",
+            "fix_hint_ar": "أضف dir=\"rtl\" إلى عنصر <html> واستخدم خصائص CSS المنطقية (margin-inline-start/end)."
+        },
+        {
+            "id": "a11y-mobile-viewport",
+            "clause": "3.2",
+            "axis": "design_accessibility",
+            "check_mode": "automated",
+            "weight": 4,
+            "title_ar": "وسم العرض المتجاوب للهواتف (Viewport Meta)",
+            "description_ar": "وجود وسم <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> دون تعطيل التكبير.",
+            "fix_hint_ar": "أضف <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> وتجنب user-scalable=no."
+        },
+        {
+            "id": "a11y-no-horizontal-overflow",
+            "clause": "3.3",
+            "axis": "design_accessibility",
+            "check_mode": "automated",
+            "weight": 4,
+            "title_ar": "تجاوب كامل على الهاتف دون تمرير أفقي",
+            "description_ar": "يجب ألا تتجاوز عناصر الصفحة عرض شاشة الهاتف (390 بكسل) لضمان سهولة القراءة والاستخدام.",
+            "fix_hint_ar": "استخدم حاويات مرنة (max-w-full) ولف الجداول العريضة داخل حاوية overflow-x-auto على الشاشات الصغيرة."
+        },
+        {
+            "id": "a11y-axe-critical-serious",
+            "clause": "3.4",
+            "axis": "design_accessibility",
+            "check_mode": "automated",
+            "weight": 5,
+            "title_ar": "خلو الصفحة من مخالفات إمكانية الوصول الحرجة والخطيرة (WCAG AA)",
+            "description_ar": "فحص الصفحة بـ axe-core ضد معايير WCAG 2.1 A/AA للتحقق من عدم وجود مخالفات حرجة أو خطيرة.",
+            "fix_hint_ar": "أصلح مخالفات التباين، أضف أسماء وصول (aria-label) للأزرار والأيقونات، واحرص على بنية عناوين متسلسلة."
+        },
+        {
+            "id": "a11y-image-alt-coverage",
+            "clause": "3.5",
+            "axis": "design_accessibility",
+            "check_mode": "automated",
+            "weight": 3,
+            "title_ar": "توفير النص البديل (alt) للصور",
+            "description_ar": "إرفاق سمة alt وصفية لجميع الصور المعلوماتية، أو alt=\"\" للصور الزخرفية، لدعم قارئات الشاشة.",
+            "fix_hint_ar": "أضف سمة alt واضحة لكل عنصر <img> يعرض محتوى أو شعاراً، واستخدم alt=\"\" للعناصر الزخرفية."
+        },
+        {
+            "id": "a11y-no-broken-images",
+            "clause": "3.6",
+            "axis": "design_accessibility",
+            "check_mode": "automated",
+            "weight": 2,
+            "title_ar": "سلامة الصور وعدم وجود صور مكسورة",
+            "description_ar": "تحميل جميع الصور الظاهرة في الصفحة الرئيسية بنجاح دون أخطاء 404 أو أبعاد صفرية.",
+            "fix_hint_ar": "أصلح مسارات الصور المكسورة وتأكد من استضافتها على مسار دائم يعمل عبر HTTPS."
+        },
+        {
+            "id": "a11y-fast-ttfb",
+            "clause": "3.7",
+            "axis": "design_accessibility",
+            "check_mode": "automated",
+            "weight": 2,
+            "title_ar": "سرعة استجابة الخادم (TTFB)",
+            "description_ar": "استجابة الخادم الأولية خلال أقل من 1500 مللي ثانية لضمان تجربة تصفح سلسة عبر شبكات الإنترنت المختلفة.",
+            "fix_hint_ar": "فعّل التخزين المؤقت للصفحات (Page Cache) وضغط Gzip/Brotli وحسّن استعلامات قاعدة البيانات."
+        },
+        {
+            "id": "a11y-manual-keyboard-nav",
+            "clause": "3.8",
+            "axis": "design_accessibility",
+            "check_mode": "manual",
+            "weight": 4,
+            "title_ar": "قابلية التنقل الكامل بلوحة المفاتيح ووضوح التركيز",
+            "description_ar": "إمكانية الوصول إلى القوائم والنماذج والأزرار بمفتاح Tab مع مؤشر تركيز مرئي ورابط تخطي إلى المحتوى.",
+            "fix_hint_ar": "أضف رابط «تخطّي إلى المحتوى» وحافظ على أنماط focus-visible الواضحة دون إزالتها بـ outline: none."
+        },
+        {
+            "id": "a11y-manual-contrast-readability",
+            "clause": "3.9",
+            "axis": "design_accessibility",
+            "check_mode": "manual",
+            "weight": 3,
+            "title_ar": "وضوح التباين وجودة الطباعة العربية",
+            "description_ar": "تحقيق نسبة تباين لا تقل عن 4.5:1 للنصوص العادية و3:1 للعناوين مع خط عربي مقروء وتباعد أسطر مريح.",
+            "fix_hint_ar": "تحقق من تباين النصوص فوق الخلفيات والصور واعتمد حجماً أساسياً لا يقل عن 16 بكسل للنصوص."
+        },
+        {
+            "id": "a11y-manual-accessibility-statement",
+            "clause": "3.10",
+            "axis": "design_accessibility",
+            "check_mode": "manual",
+            "weight": 3,
+            "title_ar": "نشر بيان إمكانية الوصول",
+            "description_ar": "تخصيص صفحة توضّح التزام الجهة بمعايير الوصول وتتيح للمستخدمين الإبلاغ عن أي عائق في التصفح.",
+            "fix_hint_ar": "أنشئ صفحة «بيان إمكانية الوصول» واربطها من تذييل الموقع مع وسيلة تواصل مخصصة."
+        },
+        {
+            "id": "cnt-real-content",
+            "clause": "4.1",
+            "axis": "content_services",
+            "check_mode": "automated",
+            "weight": 6,
+            "title_ar": "محتوى فعلي وخلو الموقع من صفحات الخطأ الوهمية أو الافتراضية",
+            "description_ar": "يجب أن يعرض الموقع محتوى حقيقياً للجهة، وألا يعيد صفحة فارغة أو صفحة «قريباً» أو صفحة خادم افتراضية أو خطأ 404 وهمياً.",
+            "fix_hint_ar": "تأكد من نشر المحتوى الرسمي للجهة وإزالة صفحات الاستضافة الافتراضية، وأعد رمز HTTP 404 حقيقياً للروابط غير الموجودة."
+        },
+        {
+            "id": "cnt-meta-description-og",
+            "clause": "4.2",
+            "axis": "content_services",
+            "check_mode": "automated",
+            "weight": 4,
+            "title_ar": "البيانات الوصفية لمحركات البحث والمشاركة (Meta Description / Open Graph)",
+            "description_ar": "تضمين وسم وصف meta description ووسوم Open Graph لتحسين ظهور الجهة في نتائج البحث وروابط المشاركة.",
+            "fix_hint_ar": "أضف <meta name=\"description\"> ووسوم og:title وog:description وog:image في ترويسة HTML."
+        },
+        {
+            "id": "cnt-contact-complaints",
+            "clause": "4.3",
+            "axis": "content_services",
+            "check_mode": "automated",
+            "weight": 4,
+            "title_ar": "روابط واضحة للتواصل والشكاوى والدعم",
+            "description_ar": "توفير رابط ظاهر ومباشر لصفحة «اتصل بنا» أو الشكاوى أو أرقام الهاتف والبريد الرسمي للجهة.",
+            "fix_hint_ar": "أضف رابطاً واضحاً لصفحة «اتصل بنا» و«الشكاوى والمقترحات» مع بريد إلكتروني رسمي تحت نطاق الجهة."
+        },
+        {
+            "id": "cnt-privacy-terms",
+            "clause": "4.4",
+            "axis": "content_services",
+            "check_mode": "automated",
+            "weight": 3,
+            "title_ar": "روابط سياسة الخصوصية وشروط الاستخدام",
+            "description_ar": "إتاحة رابط ظاهر لسياسة الخصوصية وحماية البيانات وشروط استخدام البوابة الحكومية.",
+            "fix_hint_ar": "انشر صفحة واضحة لسياسة الخصوصية وشروط الاستخدام وأضف رابطها الدائم في تذييل الموقع."
+        },
+        {
+            "id": "cnt-manual-freshness",
+            "clause": "4.5",
+            "axis": "content_services",
+            "check_mode": "manual",
+            "weight": 5,
+            "title_ar": "حداثة المحتوى والتحديث الدوري للأخبار والقرارات",
+            "description_ar": "تحديث أخبار الجهة وقراراتها وإعلاناتها بانتظام وعدم ترك الموقع بمحتوى متقادم أو منقطع.",
+            "fix_hint_ar": "اعتمد خطة تحريرية شهرية لتحديث الأخبار والقرارات وإظهار تاريخ آخر تحديث لكل صفحة."
+        },
+        {
+            "id": "cnt-manual-eservices",
+            "clause": "4.6",
+            "axis": "content_services",
+            "check_mode": "manual",
+            "weight": 5,
+            "title_ar": "اكتمال دليل الخدمات الإلكترونية ووضوح المتطلبات",
+            "description_ar": "عرض الخدمات المقدمة للمواطنين مع الوثائق المطلوبة والخطوات والروابط الفعالة لكل خدمة.",
+            "fix_hint_ar": "نظّم قسماً مخصصاً للخدمات يشرح المتطلبات والخطوات والوقت المتوقع ويختبر جميع الروابط دورياً."
+        },
+        {
+            "id": "cnt-manual-open-data",
+            "clause": "4.7",
+            "axis": "content_services",
+            "check_mode": "manual",
+            "weight": 4,
+            "title_ar": "إتاحة البيانات المفتوحة والتقارير بصيغ قابلة لإعادة الاستخدام",
+            "description_ar": "نشر الإحصاءات والتقارير والقرارات بصيغ رقمية قابلة للبحث والنسخ بدلاً من الصور الممسوحة ضوئياً فقط.",
+            "fix_hint_ar": "وفّر البيانات الإحصائية والقرارات بصيغ CSV/JSON أو صفحات HTML مهيكلة إلى جانب ملفات PDF النصية."
+        },
+        {
+            "id": "cnt-manual-feedback-mechanism",
+            "clause": "4.8",
+            "axis": "content_services",
+            "check_mode": "manual",
+            "weight": 4,
+            "title_ar": "آلية التغذية الراجعة وقياس رضا المواطنين",
+            "description_ar": "توفير نموذج تقييم للخدمات أو تتبع للشكاوى يتيح للمواطن متابعة طلبه برقم مرجعي.",
+            "fix_hint_ar": "أضف نموذج تقييم مختصراً في صفحات الخدمات وآلية إصدار رقم تتبع للشكاوى المقدمة."
+        }
+    ]
+}

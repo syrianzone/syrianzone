@@ -32,6 +32,10 @@ const ACTOR_SYSTEM_CALL_SITES = [
         'count' => 3,
         'rule' => 'An operator-run console import; only someone with shell access can run it.',
     ],
+    'app/Console/Commands/GovWebScanCommand.php' => [
+        'count' => 1,
+        'rule' => 'A scheduled monthly / operator-run console scan; only scheduler or shell access can run it.',
+    ],
 ];
 
 it('calls Actor::system() only at the reviewed call sites', function () {

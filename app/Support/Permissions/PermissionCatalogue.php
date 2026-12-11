@@ -50,6 +50,10 @@ final class PermissionCatalogue
 
     public const GOVAPPS_REORDER = 'govapps.reorder';
 
+    public const GOVWEB_EDIT = 'govweb.edit';
+
+    public const GOVWEB_SCAN = 'govweb.scan';
+
     public const ABROAD_CREATE = 'abroad.create';
 
     public const ABROAD_EDIT = 'abroad.edit';
@@ -183,6 +187,10 @@ final class PermissionCatalogue
                 self::GOVAPPS_DELETE => 'حذف التطبيقات',
                 self::GOVAPPS_REORDER => 'السحب والإفلات للترتيب',
             ],
+            'govweb' => [
+                self::GOVWEB_EDIT => 'إدارة مواقع مرصد المواقع الحكومية والتحقق اليدوي من بنود الدليل',
+                self::GOVWEB_SCAN => 'تسجيل فحوصات مرصد المواقع الحكومية ومزامنة الدليل',
+            ],
             'abroad' => [
                 self::ABROAD_CREATE => 'إضافة مصادر دليل السوريين في الخارج',
                 self::ABROAD_EDIT => 'تعديل المصادر وتأكيد التحقق منها ومراجعة الاقتراحات',
@@ -279,6 +287,7 @@ final class PermissionCatalogue
         return [
             'syofficial' => ['label' => 'الحسابات الرسمية', 'icon' => 'syofficial'],
             'govapps' => ['label' => 'التطبيقات الحكومية', 'icon' => 'govapps'],
+            'govweb' => ['label' => 'مرصد المواقع الحكومية', 'icon' => 'sites'],
             'abroad' => ['label' => 'السوريون في الخارج', 'icon' => 'abroad'],
             'transit' => ['label' => 'ترانزيت', 'icon' => 'transit'],
             'places' => ['label' => 'مشوار', 'icon' => 'places'],

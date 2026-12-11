@@ -1573,6 +1573,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/gov-web": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tracked Syrian government websites, summary KPIs, axis averages, and guidelines catalog */
+        get: operations["v1.gov-web.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/gov-web/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** NANS Government Website Guidelines catalog (axes and rules) */
+        get: operations["v1.gov-web.rules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/gov-web/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detailed compliance report, rule breakdown, and monthly scan history for one website */
+        get: operations["v1.gov-web.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/governorates": {
         parameters: {
             query?: never;
@@ -6354,7 +6405,7 @@ export interface operations {
                     name: string;
                     /** @enum {string} */
                     ttl: "7d" | "30d" | "90d" | "180d";
-                    permissions: ("syofficial.create" | "syofficial.edit" | "syofficial.toggle" | "syofficial.delete" | "syofficial.reorder" | "govapps.create" | "govapps.edit" | "govapps.toggle" | "govapps.delete" | "govapps.reorder" | "abroad.create" | "abroad.edit" | "abroad.toggle" | "transit.review_drafts" | "transit.approve" | "transit.reject" | "transit.edit_routes" | "transit.delete_routes" | "places.review" | "places.approve" | "places.edit" | "places.moderate_photos" | "places.delete" | "phonebook.create" | "phonebook.edit" | "phonebook.toggle" | "phonebook.delete" | "phonebook.reorder" | "polls.create" | "polls.edit" | "polls.delete" | "compass.stats" | "compass.figures" | "compass.personas" | "promises.create" | "promises.edit" | "promises.rule" | "promises.review" | "promises.speakers" | "promises.delete" | "govtcvs.view" | "govtcvs.create" | "govtcvs.edit" | "govtcvs.publish" | "govtcvs.slots" | "govtcvs.delete" | "wildlife.edit" | "wildlife.publish" | "wildlife.delete" | "recipes.review" | "recipes.approve" | "recipes.edit" | "recipes.delete" | "recipes.ai" | "recipes.import" | "users.ban" | "guesswho.manage" | "assets.manage" | "site.popup" | "site.navigation" | "civic.crossings" | "civic.sites" | "civic.house")[];
+                    permissions: ("syofficial.create" | "syofficial.edit" | "syofficial.toggle" | "syofficial.delete" | "syofficial.reorder" | "govapps.create" | "govapps.edit" | "govapps.toggle" | "govapps.delete" | "govapps.reorder" | "govweb.edit" | "govweb.scan" | "abroad.create" | "abroad.edit" | "abroad.toggle" | "transit.review_drafts" | "transit.approve" | "transit.reject" | "transit.edit_routes" | "transit.delete_routes" | "places.review" | "places.approve" | "places.edit" | "places.moderate_photos" | "places.delete" | "phonebook.create" | "phonebook.edit" | "phonebook.toggle" | "phonebook.delete" | "phonebook.reorder" | "polls.create" | "polls.edit" | "polls.delete" | "compass.stats" | "compass.figures" | "compass.personas" | "promises.create" | "promises.edit" | "promises.rule" | "promises.review" | "promises.speakers" | "promises.delete" | "govtcvs.view" | "govtcvs.create" | "govtcvs.edit" | "govtcvs.publish" | "govtcvs.slots" | "govtcvs.delete" | "wildlife.edit" | "wildlife.publish" | "wildlife.delete" | "recipes.review" | "recipes.approve" | "recipes.edit" | "recipes.delete" | "recipes.ai" | "recipes.import" | "users.ban" | "guesswho.manage" | "assets.manage" | "site.popup" | "site.navigation" | "civic.crossings" | "civic.sites" | "civic.house")[];
                 };
             };
         };
@@ -13562,6 +13613,370 @@ export interface operations {
             };
         };
     };
+    "v1.gov-web.index": {
+        parameters: {
+            query?: {
+                category?: "ministry" | "governorate" | "authority" | "university" | "govapp" | "media" | "embassy" | "other" | null;
+                health?: "up" | "degraded" | "down" | "geo_blocked" | "soft_404" | "unchecked" | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            guide: {
+                                title_ar: string;
+                                issuer_ar: string;
+                                version: string;
+                                total_clauses_in_official_guide: number;
+                                official_url: string;
+                                pdf_url: string;
+                            };
+                            axes: {
+                                key: string;
+                                label_ar: string;
+                                weight: number;
+                            }[];
+                            summary: {
+                                total_sites: number;
+                                gov_sy_total: number;
+                                audited_sites: number;
+                                up_count: number;
+                                degraded_count: number;
+                                geo_blocked_count: number;
+                                soft_404_count: number;
+                                down_count: number;
+                                unchecked_count: number;
+                                average_score: number | null;
+                                ministries_average_score: number | null;
+                                median_response_time_ms: number | null;
+                                last_checked_at: string | null;
+                            };
+                            axis_averages: {
+                                identity_domain: number | null;
+                                security_tls: number | null;
+                                design_accessibility: number | null;
+                                content_services: number | null;
+                            };
+                            category_breakdown: {
+                                category: string;
+                                count: number;
+                                audited_count: number;
+                                average_score: number | null;
+                            }[];
+                            sites: {
+                                id: string;
+                                slug: string;
+                                name_ar: string;
+                                name_en: string | null;
+                                url: string;
+                                canonical_host: string;
+                                category: string;
+                                official_entity_id: string | null;
+                                gov_app_id: string | null;
+                                ministry_slug: string | null;
+                                is_gov_sy: boolean;
+                                is_active: boolean;
+                                latest_audit_id: string | null;
+                                latest_score: number | null;
+                                latest_automated_score: number | null;
+                                latest_health_status: string;
+                                latest_http_status: number | null;
+                                latest_response_time_ms: number | null;
+                                latest_checked_at: string | null;
+                                latest_axis_scores: {
+                                    identity_domain: number;
+                                    security_tls: number;
+                                    design_accessibility: number;
+                                    content_services: number;
+                                } | null;
+                                manual_checks_count: number;
+                                notes_ar: string | null;
+                            }[];
+                            rules: {
+                                id: string;
+                                clause: string;
+                                axis: string;
+                                check_mode: string;
+                                weight: number;
+                                title_ar: string;
+                                description_ar: string;
+                                fix_hint_ar: string;
+                            }[];
+                        };
+                        meta: {
+                            count: number;
+                            filters: {
+                                category: string | null;
+                                health: string | null;
+                                q: string | null;
+                            };
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.gov-web.rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            guide: {
+                                title_ar: string;
+                                issuer_ar: string;
+                                version: string;
+                                total_clauses_in_official_guide: number;
+                                official_url: string;
+                                pdf_url: string;
+                            };
+                            axes: {
+                                key: string;
+                                label_ar: string;
+                                weight: number;
+                            }[];
+                            rules: {
+                                id: string;
+                                clause: string;
+                                axis: string;
+                                check_mode: string;
+                                weight: number;
+                                title_ar: string;
+                                description_ar: string;
+                                fix_hint_ar: string;
+                            }[];
+                        };
+                        meta: {
+                            rules_count: number;
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.gov-web.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            guide: {
+                                title_ar: string;
+                                issuer_ar: string;
+                                version: string;
+                                total_clauses_in_official_guide: number;
+                                official_url: string;
+                                pdf_url: string;
+                            };
+                            axes: {
+                                key: string;
+                                label_ar: string;
+                                weight: number;
+                            }[];
+                            site: {
+                                id: string;
+                                slug: string;
+                                name_ar: string;
+                                name_en: string | null;
+                                url: string;
+                                canonical_host: string;
+                                category: string;
+                                official_entity_id: string | null;
+                                gov_app_id: string | null;
+                                ministry_slug: string | null;
+                                is_gov_sy: boolean;
+                                is_active: boolean;
+                                latest_audit_id: string | null;
+                                latest_score: number | null;
+                                latest_automated_score: number | null;
+                                latest_health_status: string;
+                                latest_http_status: number | null;
+                                latest_response_time_ms: number | null;
+                                latest_checked_at: string | null;
+                                latest_axis_scores: {
+                                    identity_domain: number;
+                                    security_tls: number;
+                                    design_accessibility: number;
+                                    content_services: number;
+                                } | null;
+                                manual_checks_count: number;
+                                notes_ar: string | null;
+                            };
+                            latest_audit: {
+                                id: string;
+                                site_id: string;
+                                run_month: string;
+                                checked_at: string;
+                                vantage: string;
+                                health_status: string;
+                                http_status: number | null;
+                                final_url: string | null;
+                                response_time_ms: number | null;
+                                tls_valid: boolean | null;
+                                tls_expires_at: string | null;
+                                overall_score: number;
+                                automated_score: number;
+                                axis_scores: {
+                                    identity_domain: number;
+                                    security_tls: number;
+                                    design_accessibility: number;
+                                    content_services: number;
+                                };
+                                rule_results: {
+                                    rule_id: string;
+                                    status: string;
+                                    detail: string | null;
+                                    value: string | number | boolean | null;
+                                }[];
+                                axe_violations_count: number | null;
+                                axe_summary: {
+                                    critical: number;
+                                    serious: number;
+                                    moderate: number;
+                                    minor: number;
+                                    top_rules: {
+                                        id: string;
+                                        impact: string;
+                                        nodes: number;
+                                        help: string;
+                                    }[];
+                                } | null;
+                                soft_404_flags: string[];
+                                scanner_version: string;
+                                notes_ar: string | null;
+                            } | null;
+                            rule_breakdown: {
+                                id: string;
+                                clause: string;
+                                axis: string;
+                                check_mode: string;
+                                weight: number;
+                                title_ar: string;
+                                description_ar: string;
+                                fix_hint_ar: string;
+                                status: string;
+                                source: string;
+                                detail: string | null;
+                                value: string | number | boolean | null;
+                                manual_note_ar: string | null;
+                                manual_verified_at: string | null;
+                            }[];
+                            history: {
+                                id: string;
+                                run_month: string;
+                                checked_at: string;
+                                vantage: string;
+                                health_status: string;
+                                http_status: number | null;
+                                response_time_ms: number | null;
+                                overall_score: number;
+                                automated_score: number;
+                                axis_scores: {
+                                    identity_domain: number;
+                                    security_tls: number;
+                                    design_accessibility: number;
+                                    content_services: number;
+                                };
+                            }[];
+                            related_links: {
+                                ministry_url: string | null;
+                                syofficial_url: string | null;
+                                gov_app_url: string | null;
+                            };
+                        } | null;
+                        meta: {
+                            slug: string;
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
     "v1.governorates.index": {
         parameters: {
             query?: never;
@@ -20623,6 +21038,52 @@ export interface operations {
                                     }[];
                                 }[];
                             };
+                            hierarchy: {
+                                leadership_tiers: {
+                                    tier: string;
+                                    tier_label_ar: string;
+                                    members: {
+                                        name_ar: string;
+                                        role_title_ar: string;
+                                        tier: string;
+                                        tier_label_ar: string;
+                                        is_acting: boolean;
+                                        started_at: string | null;
+                                        first_seen_at: string | null;
+                                        last_seen_at: string | null;
+                                        mentions_count: number;
+                                        decree: string | null;
+                                        source_url: string | null;
+                                        govtcvs_slug: string | null;
+                                        govtcvs_url: string | null;
+                                        portrait_url: string | null;
+                                        institution_name_ar: string | null;
+                                    }[];
+                                }[];
+                                subordinate_bodies: {
+                                    id: string;
+                                    slug: string;
+                                    name_ar: string;
+                                    name_en: string | null;
+                                    kind: string;
+                                    description_ar: string | null;
+                                    official_entity_id: string | null;
+                                    syofficial_url: string | null;
+                                    website: string | null;
+                                    head_name_ar: string | null;
+                                    head_title_ar: string | null;
+                                    head_govtcvs_slug: string | null;
+                                    head_govtcvs_url: string | null;
+                                    head_portrait_url: string | null;
+                                    source_url: string | null;
+                                    first_seen_at: string | null;
+                                    last_seen_at: string | null;
+                                }[];
+                                stats: {
+                                    leadership_count: number;
+                                    subordinate_bodies_count: number;
+                                };
+                            };
                             official_accounts: {
                                 primary: {
                                     id: string;
@@ -20647,6 +21108,15 @@ export interface operations {
                                     syofficial_url: string;
                                 }[];
                             };
+                            gov_web: {
+                                slug: string;
+                                url: string;
+                                score: number | null;
+                                automated_score: number | null;
+                                health_status: string;
+                                checked_at: string | null;
+                                gov_web_url: string;
+                            } | null;
                             gov_apps: {
                                 id: string;
                                 name_ar: string;

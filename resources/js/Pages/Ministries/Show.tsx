@@ -12,6 +12,7 @@ import {
     History,
     Hourglass,
     Landmark,
+    ShieldCheck,
     Smartphone,
     Users,
 } from 'lucide-react';
@@ -26,9 +27,13 @@ import {
     MINISTRY_STATUS_LABELS,
     PROMISE_STATE_LABELS,
     RESTRUCTURING_KIND_LABELS,
+    SUBORDINATE_BODY_KIND_LABELS,
     eraLabelById,
+    type MinistryHierarchyTier,
     type MinistryShowProps,
 } from '@/Domain/ministries/types';
+import { GOVWEB_HEALTH_META } from '@/Domain/govweb/constants';
+import type { GovWebHealthStatus } from '@/Domain/govweb/types';
 import { socialPlatformLabel, socialVisual } from '@/Domain/syofficial/social';
 import { cn } from '@/Lib/utils';
 
@@ -36,7 +41,9 @@ export default function MinistriesShow({
     meta,
     eras = [],
     ministry,
+    hierarchy,
     official_accounts,
+    gov_web,
     gov_apps = [],
     promises = [],
     sources = [],
@@ -45,6 +52,42 @@ export default function MinistriesShow({
     const current = ministry.current_holder;
     const primaryAccount = official_accounts?.primary ?? null;
     const affiliatedAccounts = official_accounts?.affiliated ?? [];
+
+    const fallbackTiers: MinistryHierarchyTier[] =
+        !hierarchy && ministry.deputies.some((dep) => dep.is_current)
+            ? [
+                  {
+                      tier: 'deputy_minister',
+                      tier_label_ar: 'معاون وزير',
+                      members: ministry.deputies
+                          .filter((dep) => dep.is_current)
+                          .map((dep) => ({
+                              name_ar: dep.name,
+                              role_title_ar: dep.title,
+                              tier: 'deputy_minister',
+                              tier_label_ar: 'معاون وزير',
+                              is_acting: false,
+                              started_at: dep.start_date,
+                              first_seen_at: null,
+                              last_seen_at: null,
+                              mentions_count: 0,
+                              decree: dep.decree,
+                              source_url: dep.source_url,
+                              govtcvs_slug: dep.govtcvs_slug,
+                              govtcvs_url: dep.govtcvs_url,
+                              portrait_url: dep.portrait_url,
+                              institution_name_ar: null,
+                          })),
+                  },
+              ]
+            : [];
+
+    const leadershipTiers = hierarchy ? hierarchy.leadership_tiers : fallbackTiers;
+    const subordinateBodies = hierarchy?.subordinate_bodies ?? [];
+    const leadershipCount =
+        hierarchy?.stats.leadership_count ??
+        leadershipTiers.reduce((acc, tier) => acc + tier.members.length, 0);
+    const hasHierarchy = leadershipTiers.length > 0 || subordinateBodies.length > 0;
 
     const hasLineage =
         Boolean(ministry.lineage_summary_ar) ||
@@ -172,60 +215,351 @@ export default function MinistriesShow({
                         </section>
                     )}
 
-                    {/* Documented Deputies (e.g. Central Bank First Deputy, Ports Customs Deputy) */}
-                    {ministry.deputies.length > 0 && (
+                    {/* Leadership Hierarchy & Subordinate Bodies */}
+                    {hasHierarchy && (
                         <section
-                            aria-labelledby="deputies-heading"
-                            className={cn('space-y-4', current && 'border-t border-border pt-6')}
+                            aria-labelledby="hierarchy-heading"
+                            className={cn('space-y-6', current && 'border-t border-border pt-6')}
                         >
-                            <h2
-                                id="deputies-heading"
-                                className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
-                            >
-                                <Users className="h-5 w-5 text-primary" aria-hidden="true" />
-                                <span>النواب والمعاونون الموثّقون</span>
-                            </h2>
-                            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="list">
-                                {ministry.deputies.map((dep) => (
-                                    <li
-                                        key={`${dep.name}-${dep.start_date ?? ''}`}
-                                        className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5"
-                                    >
-                                        <div className="flex min-w-0 items-center gap-3">
-                                            <OfficialAvatar
-                                                name={dep.name}
-                                                resolvedPortraitUrl={dep.portrait_url}
-                                                size={52}
-                                            />
-                                            <div className="min-w-0">
-                                                <p className="truncate text-sm font-bold text-foreground">
-                                                    {dep.name}
-                                                </p>
-                                                <p className="line-clamp-1 text-xs text-muted-foreground">
-                                                    {dep.title}
-                                                </p>
-                                                {dep.start_date && (
-                                                    <p className="text-xs text-muted-foreground">
-                                                        منذ{' '}
-                                                        <time dateTime={dep.start_date} className="tabular-nums">
-                                                            {formatGovtDate(dep.start_date)}
-                                                        </time>
-                                                        {dep.decree ? ` · ${dep.decree}` : ''}
-                                                    </p>
-                                                )}
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h2
+                                    id="hierarchy-heading"
+                                    className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
+                                >
+                                    <Users className="h-5 w-5 text-primary" aria-hidden="true" />
+                                    <span>الهيكل القيادي والمديريات التابعة</span>
+                                </h2>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                    {leadershipCount > 0 && (
+                                        <Badge variant="outline" className="tabular-nums text-xs">
+                                            {leadershipCount} قيادي
+                                        </Badge>
+                                    )}
+                                    {subordinateBodies.length > 0 && (
+                                        <Badge variant="secondary" className="tabular-nums text-xs">
+                                            {subordinateBodies.length} جهة تابعة
+                                        </Badge>
+                                    )}
+                                </div>
+                            </div>
+
+                            {leadershipTiers.length > 0 && (
+                                <div className="space-y-5">
+                                    {leadershipTiers.map((tierGroup) => (
+                                        <div key={tierGroup.tier} className="space-y-3">
+                                            <div className="flex items-center gap-2">
+                                                <h3 className="text-sm font-bold text-foreground">
+                                                    {tierGroup.tier_label_ar}
+                                                </h3>
+                                                <Badge variant="outline" className="tabular-nums text-xs">
+                                                    {tierGroup.members.length}
+                                                </Badge>
                                             </div>
+
+                                            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="list">
+                                                {tierGroup.members.map((member, index) => {
+                                                    const memberSourceHref = member.source_url
+                                                        ? safeHref(member.source_url)
+                                                        : null;
+                                                    const activityDate =
+                                                        member.last_seen_at ?? member.first_seen_at;
+
+                                                    return (
+                                                        <li
+                                                            key={`${tierGroup.tier}-${member.govtcvs_slug ?? member.name_ar}-${index}`}
+                                                            className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4"
+                                                        >
+                                                            <div className="flex items-start gap-3">
+                                                                <OfficialAvatar
+                                                                    name={member.name_ar}
+                                                                    resolvedPortraitUrl={member.portrait_url}
+                                                                    size={52}
+                                                                />
+                                                                <div className="min-w-0 flex-1 space-y-1">
+                                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                                        <p className="text-sm font-bold text-foreground">
+                                                                            {member.govtcvs_url ? (
+                                                                                <Link
+                                                                                    href={member.govtcvs_url}
+                                                                                    className="hover:text-primary hover:underline"
+                                                                                >
+                                                                                    {member.name_ar}
+                                                                                </Link>
+                                                                            ) : (
+                                                                                member.name_ar
+                                                                            )}
+                                                                        </p>
+                                                                        {member.is_acting && (
+                                                                            <Badge
+                                                                                variant="secondary"
+                                                                                className="text-xs"
+                                                                            >
+                                                                                بالتكليف
+                                                                            </Badge>
+                                                                        )}
+                                                                    </div>
+
+                                                                    <p className="text-xs font-medium text-muted-foreground">
+                                                                        {member.role_title_ar}
+                                                                    </p>
+
+                                                                    {member.institution_name_ar &&
+                                                                        member.institution_name_ar !==
+                                                                            ministry.name_ar && (
+                                                                            <p className="text-xs text-muted-foreground">
+                                                                                {member.institution_name_ar}
+                                                                            </p>
+                                                                        )}
+
+                                                                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 text-xs text-muted-foreground">
+                                                                        {member.started_at ? (
+                                                                            <span className="inline-flex items-center gap-1">
+                                                                                <Calendar
+                                                                                    className="h-3.5 w-3.5 shrink-0"
+                                                                                    aria-hidden="true"
+                                                                                />
+                                                                                <span>منذ</span>
+                                                                                <time
+                                                                                    dateTime={member.started_at}
+                                                                                    className="tabular-nums font-medium text-foreground"
+                                                                                >
+                                                                                    {formatGovtDate(member.started_at)}
+                                                                                </time>
+                                                                            </span>
+                                                                        ) : activityDate ? (
+                                                                            <span className="inline-flex items-center gap-1">
+                                                                                <Calendar
+                                                                                    className="h-3.5 w-3.5 shrink-0"
+                                                                                    aria-hidden="true"
+                                                                                />
+                                                                                <span>
+                                                                                    {member.last_seen_at
+                                                                                        ? 'آخر نشاط'
+                                                                                        : 'رُصد منذ'}
+                                                                                </span>
+                                                                                <time
+                                                                                    dateTime={activityDate}
+                                                                                    className="tabular-nums font-medium text-foreground"
+                                                                                >
+                                                                                    {formatGovtDate(activityDate)}
+                                                                                </time>
+                                                                            </span>
+                                                                        ) : null}
+
+                                                                        {member.mentions_count > 0 && (
+                                                                            <Badge
+                                                                                variant="outline"
+                                                                                className="tabular-nums text-xs"
+                                                                            >
+                                                                                {member.mentions_count} رصد
+                                                                            </Badge>
+                                                                        )}
+
+                                                                        {member.decree && (
+                                                                            <Badge
+                                                                                variant="outline"
+                                                                                className="text-xs"
+                                                                            >
+                                                                                {member.decree}
+                                                                            </Badge>
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            {(member.govtcvs_url || memberSourceHref) && (
+                                                                <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-2.5">
+                                                                    {member.govtcvs_url && (
+                                                                        <Link
+                                                                            href={member.govtcvs_url}
+                                                                            aria-label={`السيرة الذاتية — ${member.name_ar}`}
+                                                                            className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-semibold text-primary transition-colors hover:border-primary/40 hover:bg-primary/5"
+                                                                        >
+                                                                            <FileText
+                                                                                className="h-3.5 w-3.5"
+                                                                                aria-hidden="true"
+                                                                            />
+                                                                            <span>السيرة الذاتية</span>
+                                                                        </Link>
+                                                                    )}
+                                                                    {memberSourceHref && (
+                                                                        <a
+                                                                            href={memberSourceHref}
+                                                                            target="_blank"
+                                                                            rel="noopener noreferrer"
+                                                                            aria-label={`مصدر سجل ${member.name_ar}`}
+                                                                            className="inline-flex min-h-9 items-center gap-1 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                                                                        >
+                                                                            <span>المصدر</span>
+                                                                            <ExternalLink
+                                                                                className="h-3 w-3"
+                                                                                aria-hidden="true"
+                                                                            />
+                                                                        </a>
+                                                                    )}
+                                                                </div>
+                                                            )}
+                                                        </li>
+                                                    );
+                                                })}
+                                            </ul>
                                         </div>
-                                        {dep.govtcvs_url && (
-                                            <Link
-                                                href={dep.govtcvs_url}
-                                                className="shrink-0 text-xs font-semibold text-primary hover:underline"
-                                            >
-                                                السيرة
-                                            </Link>
-                                        )}
-                                    </li>
-                                ))}
-                            </ul>
+                                    ))}
+                                </div>
+                            )}
+
+                            {subordinateBodies.length > 0 && (
+                                <div className="space-y-3">
+                                    <h3 className="flex items-center gap-1.5 text-sm font-bold text-foreground">
+                                        <Building2 className="h-4 w-4 text-primary" aria-hidden="true" />
+                                        <span>المديريات والهيئات التابعة</span>
+                                    </h3>
+
+                                    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="list">
+                                        {subordinateBodies.map((body) => {
+                                            const websiteHref = body.website
+                                                ? safeHref(body.website)
+                                                : null;
+                                            const sourceHref = body.source_url
+                                                ? safeHref(body.source_url)
+                                                : null;
+                                            const kindLabel =
+                                                SUBORDINATE_BODY_KIND_LABELS[body.kind] ?? body.kind;
+
+                                            return (
+                                                <li
+                                                    key={body.id}
+                                                    className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4"
+                                                >
+                                                    <div className="space-y-2">
+                                                        <div className="flex items-start justify-between gap-2">
+                                                            <div className="min-w-0 space-y-0.5">
+                                                                <p className="text-sm font-bold text-foreground">
+                                                                    {body.name_ar}
+                                                                </p>
+                                                                {body.name_en && (
+                                                                    <p className="text-xs text-muted-foreground">
+                                                                        <span dir="ltr">{body.name_en}</span>
+                                                                    </p>
+                                                                )}
+                                                            </div>
+                                                            <Badge
+                                                                variant="secondary"
+                                                                className="shrink-0 text-xs"
+                                                            >
+                                                                {kindLabel}
+                                                            </Badge>
+                                                        </div>
+
+                                                        {body.description_ar && (
+                                                            <p className="text-xs leading-relaxed text-muted-foreground">
+                                                                {body.description_ar}
+                                                            </p>
+                                                        )}
+
+                                                        {body.head_name_ar && (
+                                                            <div className="flex items-center gap-2.5 rounded-lg bg-muted/40 p-2.5">
+                                                                <OfficialAvatar
+                                                                    name={body.head_name_ar}
+                                                                    resolvedPortraitUrl={
+                                                                        body.head_portrait_url
+                                                                    }
+                                                                    size={36}
+                                                                />
+                                                                <div className="min-w-0">
+                                                                    <p className="truncate text-xs font-bold text-foreground">
+                                                                        {body.head_govtcvs_url ? (
+                                                                            <Link
+                                                                                href={body.head_govtcvs_url}
+                                                                                className="hover:text-primary hover:underline"
+                                                                            >
+                                                                                {body.head_name_ar}
+                                                                            </Link>
+                                                                        ) : (
+                                                                            body.head_name_ar
+                                                                        )}
+                                                                    </p>
+                                                                    {body.head_title_ar && (
+                                                                        <p className="truncate text-xs text-muted-foreground">
+                                                                            {body.head_title_ar}
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                    </div>
+
+                                                    {(body.syofficial_url ||
+                                                        websiteHref ||
+                                                        sourceHref ||
+                                                        body.last_seen_at) && (
+                                                        <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-2.5 text-xs">
+                                                            {body.syofficial_url && (
+                                                                <Link
+                                                                    href={body.syofficial_url}
+                                                                    aria-label={`الحسابات الرسمية — ${body.name_ar}`}
+                                                                    className="inline-flex min-h-9 items-center gap-1 rounded-md border border-border px-2.5 py-1 font-semibold text-primary transition-colors hover:border-primary/40 hover:bg-primary/5"
+                                                                >
+                                                                    <span>الحسابات الرسمية</span>
+                                                                    <ChevronLeft
+                                                                        className="h-3.5 w-3.5"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                </Link>
+                                                            )}
+                                                            {websiteHref && (
+                                                                <a
+                                                                    href={websiteHref}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    aria-label={`الموقع الرسمي — ${body.name_ar}`}
+                                                                    className="inline-flex min-h-9 items-center gap-1 rounded-md border border-border px-2.5 py-1 font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                                                                >
+                                                                    <Globe
+                                                                        className="h-3.5 w-3.5"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                    <span>الموقع الرسمي</span>
+                                                                    <ExternalLink
+                                                                        className="h-3 w-3"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                </a>
+                                                            )}
+                                                            {sourceHref && (
+                                                                <a
+                                                                    href={sourceHref}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    aria-label={`مصدر — ${body.name_ar}`}
+                                                                    className="inline-flex min-h-9 items-center gap-1 rounded-md border border-border px-2.5 py-1 font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                                                                >
+                                                                    <span>المصدر</span>
+                                                                    <ExternalLink
+                                                                        className="h-3 w-3"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                </a>
+                                                            )}
+                                                            {body.last_seen_at && (
+                                                                <span className="ms-auto text-muted-foreground">
+                                                                    آخر رصد{' '}
+                                                                    <time
+                                                                        dateTime={body.last_seen_at}
+                                                                        className="tabular-nums font-medium text-foreground"
+                                                                    >
+                                                                        {formatGovtDate(body.last_seen_at)}
+                                                                    </time>
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </div>
+                            )}
                         </section>
                     )}
 
@@ -234,7 +568,7 @@ export default function MinistriesShow({
                         aria-labelledby="holders-timeline-heading"
                         className={cn(
                             'space-y-4',
-                            (current || ministry.deputies.length > 0) && 'border-t border-border pt-6',
+                            (current || hasHierarchy) && 'border-t border-border pt-6',
                         )}
                     >
                         <div className="flex items-center justify-between gap-2">
@@ -505,6 +839,39 @@ export default function MinistriesShow({
                                 <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                             </Link>
                         </div>
+
+                        {gov_web && (
+                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
+                                <div className="flex items-start gap-3">
+                                    <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                                    <div className="space-y-1">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <p className="text-sm font-bold text-foreground">
+                                                صحة الموقع الرسمي ومطابقته لمعايير الهيئة
+                                            </p>
+                                            <Badge variant="outline" className="text-xs">
+                                                {GOVWEB_HEALTH_META[gov_web.health_status as GovWebHealthStatus]?.labelAr ?? gov_web.health_status}
+                                            </Badge>
+                                            {gov_web.score !== null && (
+                                                <Badge variant="secondary" className="tabular-nums text-xs">
+                                                    المطابقة {gov_web.score}%
+                                                </Badge>
+                                            )}
+                                        </div>
+                                        <p className="text-xs text-muted-foreground" dir="ltr">
+                                            {gov_web.url}
+                                        </p>
+                                    </div>
+                                </div>
+                                <Link
+                                    href={gov_web.gov_web_url}
+                                    className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/15"
+                                >
+                                    <span>عرض تقرير المرصد</span>
+                                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                                </Link>
+                            </div>
+                        )}
 
                         {primaryAccount && primarySocialEntries.length > 0 ? (
                             <div className="space-y-3">

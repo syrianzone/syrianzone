@@ -132,14 +132,15 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
     const m = params.get('m');
     if (m && drawable(m)) setMeasure(m);
     const l = params.get('l');
-    if (isLevel(l)) setLevel(l);
+    const explicitLevel = isLevel(l);
+    if (explicitLevel) setLevel(l);
     const u = params.get('u');
     const unit = u === null ? undefined : byId.get(u);
     if (unit) {
       setSelectedId(unit.id);
-      // A district link restores its level and its governorate too: the list
-      // shows governorates by default, so the selected row would not exist.
-      if (isLevel(unit.level)) setLevel(unit.level);
+      // A unit-only link restores its level so its row exists in the list,
+      // while an explicit `l=` (e.g. `l=district&u=gov:aleppo`) is preserved.
+      if (!explicitLevel && isLevel(unit.level)) setLevel(unit.level);
       setFocused(unit.governorate_id);
     }
     const f = params.get('f');

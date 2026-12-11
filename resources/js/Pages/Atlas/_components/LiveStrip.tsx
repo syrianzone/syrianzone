@@ -79,8 +79,10 @@ export function LiveStrip({ unitId }: { unitId: string }) {
   // yesterday's saved answer, and one combined timestamp would hide that. The
   // source's flag says it is kept; the unit's reading carries its own time.
   const source = (key: 'weather' | 'air') => query.data?.sources.find((candidate) => candidate.key === key);
-  const weatherAge = source('weather')?.stale && now !== null ? minutesSince(weather?.observed_at, now) : null;
-  const airAge = source('air')?.stale && now !== null ? minutesSince(air?.observed_at, now) : null;
+  const weatherStale = Boolean(source('weather')?.stale);
+  const airStale = Boolean(source('air')?.stale);
+  const weatherAge = weatherStale && now !== null ? minutesSince(weather?.observed_at, now) : null;
+  const airAge = airStale && now !== null ? minutesSince(air?.observed_at, now) : null;
 
   return (
     <div className="space-y-2 text-xs">
@@ -112,8 +114,10 @@ export function LiveStrip({ unitId }: { unitId: string }) {
                 </>
               )}
             </p>
-            {weatherAge !== null && (
-              <p className="text-muted-foreground">آخر قراءة للطقس قبل {minutesPhrase(weatherAge)}.</p>
+            {weatherStale && (
+              <p className="text-muted-foreground">
+                {weatherAge !== null ? `آخر قراءة للطقس قبل ${minutesPhrase(weatherAge)}.` : 'قراءة طقس محفوظة من آخر تحديث متاح.'}
+              </p>
             )}
           </div>
         </div>
@@ -135,7 +139,11 @@ export function LiveStrip({ unitId }: { unitId: string }) {
             </>
           )}
           <span className="block">تقدير نموذجي (CAMS) وليس قياساً من محطة أرضية.</span>
-          {airAge !== null && <span className="block">آخر قراءة لجودة الهواء قبل {minutesPhrase(airAge)}.</span>}
+          {airStale && (
+            <span className="block">
+              {airAge !== null ? `آخر قراءة لجودة الهواء قبل ${minutesPhrase(airAge)}.` : 'قراءة جودة هواء محفوظة من آخر تحديث متاح.'}
+            </span>
+          )}
         </p>
       )}
     </div>

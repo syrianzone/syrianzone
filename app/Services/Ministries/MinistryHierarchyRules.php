@@ -41,7 +41,7 @@ final class MinistryHierarchyRules
             'source_url' => ['nullable', 'string', 'url:http,https', 'max:2048'],
             'first_seen_at' => ['nullable', 'string', 'date_format:Y-m-d'],
             'last_seen_at' => ['nullable', 'string', 'date_format:Y-m-d'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:4294967295'],
             'is_active' => ['nullable', 'boolean'],
         ];
     }

@@ -775,7 +775,7 @@ class MinistryDirectoryService
                 $syofficialUrl = null;
                 $website = null;
 
-                if ($entity instanceof OfficialEntity) {
+                if ($entity instanceof OfficialEntity && (bool) $entity->is_active) {
                     $syofficialUrl = '/syofficial?q='.urlencode((string) ($entity->name_ar ?: $entity->name));
                     $rawWebsite = is_array($entity->socials) ? ($entity->socials['website'] ?? null) : null;
                     if (is_string($rawWebsite)) {

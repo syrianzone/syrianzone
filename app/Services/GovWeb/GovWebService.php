@@ -243,22 +243,37 @@ final class GovWebService
             }
 
             if ($existing !== null) {
-                $existing->fill([
-                    'name_ar' => trim((string) ($entity->name_ar ?: $entity->name)),
-                    'name_en' => trim((string) $entity->name) !== '' ? trim((string) $entity->name) : $existing->name_en,
-                    'url' => $url,
-                    'canonical_host' => $host,
-                    'category' => $category,
-                    'official_entity_id' => (string) $entity->id,
-                    'ministry_slug' => $ministrySlug ?? $existing->ministry_slug,
-                    'is_gov_sy' => self::isGovSyHost($host),
-                ]);
-
-                if ($existing->isDirty()) {
-                    if ($existing->isDirty('url')) {
-                        $this->resetLatestSnapshot($existing);
+                $didUpdate = DB::transaction(function () use ($existing, $entity, $url, $host, $category, $ministrySlug): bool {
+                    /** @var GovWebSite|null $locked */
+                    $locked = GovWebSite::query()->whereKey($existing->id)->lockForUpdate()->first();
+                    if ($locked === null) {
+                        return false;
                     }
-                    $existing->save();
+
+                    $locked->fill([
+                        'name_ar' => trim((string) ($entity->name_ar ?: $entity->name)),
+                        'name_en' => trim((string) $entity->name) !== '' ? trim((string) $entity->name) : $locked->name_en,
+                        'url' => $url,
+                        'canonical_host' => $host,
+                        'category' => $category,
+                        'official_entity_id' => (string) $entity->id,
+                        'ministry_slug' => $ministrySlug ?? $locked->ministry_slug,
+                        'is_gov_sy' => self::isGovSyHost($host),
+                    ]);
+
+                    if (! $locked->isDirty()) {
+                        return false;
+                    }
+
+                    if ($locked->isDirty('url')) {
+                        $this->resetLatestSnapshot($locked);
+                    }
+                    $locked->save();
+
+                    return true;
+                }, 5);
+
+                if ($didUpdate) {
                     $updated++;
                 } else {
                     $skipped++;
@@ -314,6 +329,28 @@ final class GovWebService
                 ->where('gov_app_id', (string) $app->id)
                 ->first();
 
+            // If this app was previously linked onto an entity-owned site (e.g. a ministry
+            // website sharing the same host): preserve the ministry row while hosts still match,
+            // but detach the association if the app moved to a different host so the new host
+            // gets tracked separately.
+            if ($existing !== null && $existing->official_entity_id !== null && $existing->category !== 'govapp') {
+                if ($existing->canonical_host === $host) {
+                    $skipped++;
+
+                    continue;
+                }
+
+                DB::transaction(function () use ($existing, $app): void {
+                    /** @var GovWebSite|null $locked */
+                    $locked = GovWebSite::query()->whereKey($existing->id)->lockForUpdate()->first();
+                    if ($locked !== null && $locked->gov_app_id === (string) $app->id) {
+                        $locked->gov_app_id = null;
+                        $locked->save();
+                    }
+                }, 5);
+                $existing = null;
+            }
+
             if ($existing === null) {
                 // If an OfficialEntity already tracks the exact same host, link gov_app_id onto it
                 // rather than creating a duplicate host entry.
@@ -322,9 +359,19 @@ final class GovWebService
                     ->first();
 
                 if ($existingByHost !== null) {
-                    if ($existingByHost->gov_app_id === null) {
-                        $existingByHost->gov_app_id = (string) $app->id;
-                        $existingByHost->save();
+                    $didAttach = DB::transaction(function () use ($existingByHost, $app): bool {
+                        /** @var GovWebSite|null $locked */
+                        $locked = GovWebSite::query()->whereKey($existingByHost->id)->lockForUpdate()->first();
+                        if ($locked === null || $locked->gov_app_id !== null) {
+                            return false;
+                        }
+                        $locked->gov_app_id = (string) $app->id;
+                        $locked->save();
+
+                        return true;
+                    }, 5);
+
+                    if ($didAttach) {
                         $updated++;
                     } else {
                         $skipped++;
@@ -335,29 +382,40 @@ final class GovWebService
             }
 
             if ($existing !== null) {
-                // If an OfficialEntity already owns this row (e.g. a ministry website linked to
-                // an app on the same host), preserve entity-owned name/URL/category fields.
-                if ($existing->official_entity_id !== null && $existing->category !== 'govapp') {
-                    $skipped++;
-
-                    continue;
-                }
-
-                $existing->fill([
-                    'name_ar' => trim((string) ($app->name_ar ?: $app->name)),
-                    'name_en' => trim((string) $app->name) !== '' ? trim((string) $app->name) : $existing->name_en,
-                    'url' => $url,
-                    'canonical_host' => $host,
-                    'official_entity_id' => $app->official_entity_id ?: $existing->official_entity_id,
-                    'ministry_slug' => $ministrySlug ?? $existing->ministry_slug,
-                    'is_gov_sy' => self::isGovSyHost($host),
-                ]);
-
-                if ($existing->isDirty()) {
-                    if ($existing->isDirty('url')) {
-                        $this->resetLatestSnapshot($existing);
+                $didUpdate = DB::transaction(function () use ($existing, $app, $url, $host, $ministrySlug): bool {
+                    /** @var GovWebSite|null $locked */
+                    $locked = GovWebSite::query()->whereKey($existing->id)->lockForUpdate()->first();
+                    if ($locked === null) {
+                        return false;
                     }
-                    $existing->save();
+
+                    if ($locked->official_entity_id !== null && $locked->category !== 'govapp') {
+                        return false;
+                    }
+
+                    $locked->fill([
+                        'name_ar' => trim((string) ($app->name_ar ?: $app->name)),
+                        'name_en' => trim((string) $app->name) !== '' ? trim((string) $app->name) : $locked->name_en,
+                        'url' => $url,
+                        'canonical_host' => $host,
+                        'official_entity_id' => $app->official_entity_id ?: $locked->official_entity_id,
+                        'ministry_slug' => $ministrySlug ?? $locked->ministry_slug,
+                        'is_gov_sy' => self::isGovSyHost($host),
+                    ]);
+
+                    if (! $locked->isDirty()) {
+                        return false;
+                    }
+
+                    if ($locked->isDirty('url')) {
+                        $this->resetLatestSnapshot($locked);
+                    }
+                    $locked->save();
+
+                    return true;
+                }, 5);
+
+                if ($didUpdate) {
                     $updated++;
                 } else {
                     $skipped++;

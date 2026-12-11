@@ -134,6 +134,7 @@ final class GovWebRules
     {
         return [
             'slug' => ['required', 'string', 'max:160', 'regex:/^[a-z0-9-]+$/'],
+            'target_url' => ['nullable', 'url:http,https', 'max:2048'],
             'run_month' => ['nullable', 'string', 'regex:/^\d{4}-\d{2}$/'],
             'checked_at' => ['nullable', 'date'],
             'vantage' => ['nullable', 'string', Rule::in(self::VANTAGES)],

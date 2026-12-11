@@ -442,3 +442,54 @@ it('requires confirmation on delete-ministry-body (dry-run preview vs confirmed 
         ->and($deleted['body_id'])->toBe($body->id)
         ->and(MinistrySubordinateBody::find($body->id))->toBeNull();
 });
+
+it('omits inactive OfficialEntity links from public hierarchy while keeping the body visible', function () {
+    $inactiveEntity = OfficialEntity::factory()->create([
+        'id' => 'auth-inactive-entity',
+        'name' => 'Private Internal Agency',
+        'name_ar' => 'جهة غير نشطة',
+        'socials' => ['website' => 'https://internal.gov.sy'],
+        'is_active' => false,
+    ]);
+
+    MinistrySubordinateBody::create([
+        'ministry_slug' => 'communications',
+        'slug' => 'body-with-inactive-entity',
+        'name_ar' => 'هيئة نشطة',
+        'kind' => 'authority',
+        'official_entity_id' => $inactiveEntity->id,
+        'is_active' => true,
+        'sort_order' => 1,
+    ]);
+
+    $res = $this->getJson('/api/v1/ministries/communications')->assertOk();
+    $body = collect($res->json('data.hierarchy.subordinate_bodies'))
+        ->firstWhere('slug', 'body-with-inactive-entity');
+
+    expect($body)->not->toBeNull()
+        ->and($body['syofficial_url'])->toBeNull()
+        ->and($body['website'])->toBeNull();
+});
+
+it('trims trailing hyphens on generated body slugs and rejects sort_order above uint32 max', function () {
+    config()->set('mcp.enabled', true);
+
+    agentToken(capabilityUser([PermissionCatalogue::GOVTCVS_SLOTS]), [PermissionCatalogue::GOVTCVS_SLOTS]);
+
+    $created = toolPayload(callTool(SaveMinistryBodyTool::class, [
+        'ministry_slug' => 'communications',
+        'name_ar' => 'هيئة طويلة الاسم',
+        'name_en' => str_repeat('a', 149).' b',
+    ]));
+
+    expect($created['body']['slug'])->not->toEndWith('-')
+        ->and($created['body']['slug'])->toMatch('/^[a-z0-9]+(?:-[a-z0-9]+)*$/');
+
+    $overflow = callTool(SaveMinistryBodyTool::class, [
+        'ministry_slug' => 'communications',
+        'name_ar' => 'هيئة ترتيب غير صالح',
+        'sort_order' => 4294967296,
+    ]);
+
+    expect(toolText($overflow))->toContain('4294967295');
+});

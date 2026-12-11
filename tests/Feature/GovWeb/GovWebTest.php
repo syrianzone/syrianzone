@@ -468,3 +468,76 @@ it('refuses combining --sync and --dry-run in gov-web:scan without writing to th
 
     expect(GovWebSite::query()->where('official_entity_id', 'min-dry-run-guard')->exists())->toBeFalse();
 });
+
+it('tracks an app separately when its shared host later moves to a different domain', function () {
+    OfficialCategory::create([
+        'id' => 'ministries',
+        'label_ar' => 'الوزارات',
+        'label_en' => 'Ministries',
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+    OfficialEntity::create([
+        'id' => 'min-host-move',
+        'category_id' => 'ministries',
+        'name' => 'Ministry of Energy',
+        'name_ar' => 'وزارة الطاقة',
+        'socials' => ['website' => 'https://moenergy.gov.sy/'],
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+    $app = GovApp::create([
+        'id' => 'energy-portal-move',
+        'name' => 'Energy Portal',
+        'name_ar' => 'بوابة الطاقة',
+        'official_entity_id' => 'min-host-move',
+        'links' => ['official' => 'https://moenergy.gov.sy/services'],
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+
+    $service = app(GovWebService::class);
+    $actor = Actor::system();
+
+    $service->syncFromDirectories($actor);
+
+    $ministrySite = GovWebSite::query()->where('official_entity_id', 'min-host-move')->firstOrFail();
+    expect($ministrySite->gov_app_id)->toBe('energy-portal-move');
+
+    // App later moves to its own dedicated host.
+    $app->update(['links' => ['official' => 'https://portal.moenergy.gov.sy/']]);
+    $service->syncFromDirectories($actor);
+
+    $ministrySite->refresh();
+    $appSite = GovWebSite::query()->where('gov_app_id', 'energy-portal-move')->firstOrFail();
+
+    expect($ministrySite->gov_app_id)->toBeNull()
+        ->and($ministrySite->url)->toBe('https://moenergy.gov.sy/')
+        ->and($appSite->id)->not->toBe($ministrySite->id)
+        ->and($appSite->canonical_host)->toBe('portal.moenergy.gov.sy')
+        ->and($appSite->category)->toBe('govapp');
+});
+
+it('rejects record-gov-web-audit MCP call when target_url no longer matches the tracked site URL', function () {
+    config()->set('mcp.enabled', true);
+
+    $service = app(GovWebService::class);
+    $service->upsertSite(Actor::system(), null, [
+        'slug' => 'mcp-target-url-guard',
+        'name_ar' => 'موقع اختبار MCP',
+        'url' => 'https://new-target.gov.sy',
+        'category' => 'authority',
+    ]);
+
+    agentToken(capabilityUser([PermissionCatalogue::GOVWEB_SCAN]), [PermissionCatalogue::GOVWEB_SCAN]);
+
+    $result = callTool(RecordGovWebAuditTool::class, [
+        'slug' => 'mcp-target-url-guard',
+        'target_url' => 'https://old-target.gov.sy',
+        'health_status' => 'up',
+        'http_status' => 200,
+    ]);
+
+    expect(toolText($result))->toContain('Skipped audit')
+        ->and(GovWebSite::query()->where('slug', 'mcp-target-url-guard')->firstOrFail()->latest_audit_id)->toBeNull();
+});

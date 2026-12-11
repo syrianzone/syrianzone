@@ -86,7 +86,8 @@ class SaveMinistryBodyTool extends MinistryTool
 
             'sort_order' => $schema->integer()
                 ->description('Display sort order (ascending). Defaults to 0.')
-                ->min(0),
+                ->min(0)
+                ->max(4294967295),
 
             'is_active' => $schema->boolean()
                 ->description('Whether this subordinate body is active and shown publicly. Defaults to true.'),

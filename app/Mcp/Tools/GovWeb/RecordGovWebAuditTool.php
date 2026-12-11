@@ -34,6 +34,9 @@ class RecordGovWebAuditTool extends GovWebTool
             'slug' => $schema->string()
                 ->description('Tracked website slug.')
                 ->required(),
+            'target_url' => $schema->string()
+                ->description('Optional original site URL that was scanned. When provided, the audit is rejected if the tracked site URL changed while the scan was in flight.')
+                ->nullable(),
             'run_month' => $schema->string()
                 ->description('Scan run month in YYYY-MM format (defaults to current month).')
                 ->nullable(),
@@ -126,7 +129,24 @@ class RecordGovWebAuditTool extends GovWebTool
         }
 
         return $this->attempt(function () use ($service, $site, $data, $context) {
-            $audit = $service->recordAudit(Actor::fromAgent($context), $site, $data);
+            $actor = Actor::fromAgent($context);
+            $targetUrl = isset($data['target_url']) && trim((string) $data['target_url']) !== ''
+                ? trim((string) $data['target_url'])
+                : null;
+
+            if ($targetUrl !== null) {
+                $audit = $service->recordAuditIfUrlMatches($actor, $site, $data, $targetUrl);
+                if ($audit === null) {
+                    return Response::error(sprintf(
+                        'Skipped audit for "%s": the tracked site URL changed while the scan was in flight (expected "%s"). Re-fetch the site via get-gov-web-site and rescan.',
+                        (string) $data['slug'],
+                        $targetUrl,
+                    ));
+                }
+            } else {
+                $audit = $service->recordAudit($actor, $site, $data);
+            }
+
             $presenter = app(GovWebPresenter::class);
 
             return Response::structured([

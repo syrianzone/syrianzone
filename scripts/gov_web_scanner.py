@@ -598,6 +598,7 @@ def scan_site(
         add_rule("cnt-real-content", "fail", "النطاق غير محلول عبر DNS")
         return {
             "slug": slug,
+            "target_url": url,
             "run_month": run_month,
             "checked_at": checked_at,
             "vantage": vantage,
@@ -622,6 +623,7 @@ def scan_site(
         add_rule("cnt-real-content", "fail", "عنوان الهدف غير مسموح به للفحص العام")
         return {
             "slug": slug,
+            "target_url": url,
             "run_month": run_month,
             "checked_at": checked_at,
             "vantage": vantage,
@@ -668,6 +670,7 @@ def scan_site(
 
         return {
             "slug": slug,
+            "target_url": url,
             "run_month": run_month,
             "checked_at": checked_at,
             "vantage": vantage,
@@ -750,7 +753,7 @@ def scan_site(
     # --- Emit all 24 automated rules ---
 
     # Axis 1: Identity & Domain
-    http_redirects_https = probe_http_redirect(orig_host, timeout) if final_scheme == "https" else False
+    http_redirects_https = probe_http_redirect(request_host, timeout) if final_scheme == "https" and request_host else False
     if final_scheme == "https" and http_redirects_https is True:
         add_rule("id-https-canonical", "pass", "يعمل الموقع عبر HTTPS مع تحويل تلقائي من HTTP", final_url)
     elif final_scheme == "https":
@@ -966,6 +969,7 @@ def scan_site(
 
     return {
         "slug": slug,
+        "target_url": url,
         "run_month": run_month,
         "checked_at": checked_at,
         "vantage": vantage,

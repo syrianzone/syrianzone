@@ -161,10 +161,18 @@ final class GovWebService
         ];
 
         if ($target !== null) {
-            $target->fill($attributes);
-            $target->save();
+            return DB::transaction(function () use ($target, $attributes): GovWebSite {
+                /** @var GovWebSite $locked */
+                $locked = GovWebSite::query()->whereKey($target->id)->lockForUpdate()->firstOrFail();
+                $urlChanged = $locked->url !== $attributes['url'];
+                $locked->fill($attributes);
+                if ($urlChanged) {
+                    $this->resetLatestSnapshot($locked);
+                }
+                $locked->save();
 
-            return $target->fresh(['latestAudit']) ?? $target;
+                return $locked->fresh(['latestAudit']) ?? $locked;
+            });
         }
 
         $created = GovWebSite::create($attributes + [
@@ -247,6 +255,9 @@ final class GovWebService
                 ]);
 
                 if ($existing->isDirty()) {
+                    if ($existing->isDirty('url')) {
+                        $this->resetLatestSnapshot($existing);
+                    }
                     $existing->save();
                     $updated++;
                 } else {
@@ -343,6 +354,9 @@ final class GovWebService
                 ]);
 
                 if ($existing->isDirty()) {
+                    if ($existing->isDirty('url')) {
+                        $this->resetLatestSnapshot($existing);
+                    }
                     $existing->save();
                     $updated++;
                 } else {
@@ -388,6 +402,33 @@ final class GovWebService
      */
     public function recordAudit(Actor $actor, GovWebSite $site, array $data): GovWebAudit
     {
+        /** @var GovWebAudit $audit */
+        $audit = $this->persistAudit($actor, $site, $data, null);
+
+        return $audit;
+    }
+
+    /**
+     * Record a scan snapshot only if the site's current URL still matches the
+     * URL that was scanned. Returns null when the target changed while a scan
+     * was in flight so evidence for an old URL is never attached to its replacement.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed
+     */
+    public function recordAuditIfUrlMatches(Actor $actor, GovWebSite $site, array $data, string $expectedUrl): ?GovWebAudit
+    {
+        return $this->persistAudit($actor, $site, $data, $expectedUrl);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed
+     */
+    private function persistAudit(Actor $actor, GovWebSite $site, array $data, ?string $expectedUrl): ?GovWebAudit
+    {
         $this->authorize($actor, PermissionCatalogue::GOVWEB_SCAN);
 
         $checkedAt = isset($data['checked_at']) && $data['checked_at'] !== null
@@ -428,9 +469,21 @@ final class GovWebService
             $runMonth,
             $ruleResults,
             $soft404Flags,
-        ): GovWebAudit {
-            /** @var GovWebSite $locked */
-            $locked = GovWebSite::query()->whereKey($site->id)->lockForUpdate()->firstOrFail();
+            $expectedUrl,
+        ): ?GovWebAudit {
+            /** @var GovWebSite|null $locked */
+            $locked = GovWebSite::query()->whereKey($site->id)->lockForUpdate()->first();
+            if ($locked === null) {
+                if ($expectedUrl !== null) {
+                    return null;
+                }
+                $locked = GovWebSite::query()->whereKey($site->id)->firstOrFail();
+            }
+
+            if ($expectedUrl !== null && $locked->url !== $expectedUrl) {
+                return null;
+            }
+
             $manualChecks = is_array($locked->manual_checks) ? $locked->manual_checks : [];
 
             if ($ruleResults !== []) {
@@ -486,6 +539,23 @@ final class GovWebService
 
             return $audit;
         });
+    }
+
+    /**
+     * Invalidate cached latest-audit fields when a tracked site's target URL changes
+     * so health/TLS evidence from a previous website is never shown for its replacement.
+     */
+    private function resetLatestSnapshot(GovWebSite $site): void
+    {
+        $site->forceFill([
+            'latest_audit_id' => null,
+            'latest_score' => null,
+            'latest_automated_score' => null,
+            'latest_health_status' => 'unchecked',
+            'latest_http_status' => null,
+            'latest_response_time_ms' => null,
+            'latest_checked_at' => null,
+        ]);
     }
 
     /**

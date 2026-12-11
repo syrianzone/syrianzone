@@ -402,3 +402,69 @@ it('preserves precomputed imported scores when manual checks are added to an aud
         ->and($updated->latestAudit?->overall_score)->toBe(80)
         ->and($updated->latestAudit?->axis_scores['identity_domain'])->toBe(90);
 });
+
+it('resets latest snapshot when a site URL changes and skips stale in-flight scan results', function () {
+    $service = app(GovWebService::class);
+    $actor = Actor::system();
+
+    $site = $service->upsertSite($actor, null, [
+        'slug' => 'url-change-site',
+        'name_ar' => 'موقع متغير',
+        'url' => 'https://old.gov.sy',
+        'category' => 'authority',
+    ]);
+
+    $service->recordAudit($actor, $site, [
+        'health_status' => 'up',
+        'http_status' => 200,
+        'overall_score' => 88,
+        'automated_score' => 88,
+    ]);
+
+    $updated = $service->upsertSite($actor, $site, [
+        'slug' => 'url-change-site',
+        'name_ar' => 'موقع متغير',
+        'url' => 'https://new.gov.sy',
+        'category' => 'authority',
+    ]);
+
+    expect($updated->latest_health_status)->toBe('unchecked')
+        ->and($updated->latest_audit_id)->toBeNull()
+        ->and($updated->latest_score)->toBeNull();
+
+    // An in-flight scan targeting the previous URL must be ignored.
+    $stale = $service->recordAuditIfUrlMatches($actor, $site, [
+        'health_status' => 'up',
+        'http_status' => 200,
+        'overall_score' => 91,
+        'automated_score' => 91,
+    ], 'https://old.gov.sy');
+
+    expect($stale)->toBeNull()
+        ->and($updated->fresh()->latest_health_status)->toBe('unchecked')
+        ->and($updated->fresh()->latest_audit_id)->toBeNull();
+});
+
+it('refuses combining --sync and --dry-run in gov-web:scan without writing to the database', function () {
+    OfficialCategory::create([
+        'id' => 'ministries',
+        'label_ar' => 'الوزارات',
+        'label_en' => 'Ministries',
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+    OfficialEntity::create([
+        'id' => 'min-dry-run-guard',
+        'category_id' => 'ministries',
+        'name' => 'Ministry of Dry Run',
+        'name_ar' => 'وزارة التجربة',
+        'socials' => ['website' => 'https://dryrun.gov.sy/'],
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+
+    $this->artisan('gov-web:scan', ['--sync' => true, '--dry-run' => true])
+        ->assertFailed();
+
+    expect(GovWebSite::query()->where('official_entity_id', 'min-dry-run-guard')->exists())->toBeFalse();
+});

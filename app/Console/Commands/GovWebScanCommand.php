@@ -23,8 +23,16 @@ class GovWebScanCommand extends Command
     public function handle(GovWebService $service): int
     {
         $actor = Actor::system();
+        $dryRun = (bool) $this->option('dry-run');
+        $sync = (bool) $this->option('sync');
 
-        if ((bool) $this->option('sync')) {
+        if ($dryRun && $sync) {
+            $this->error('--sync cannot be combined with --dry-run because --dry-run must not write to the database.');
+
+            return self::FAILURE;
+        }
+
+        if ($sync) {
             $syncStats = $service->syncFromDirectories($actor);
             $this->info(sprintf(
                 'Directory sync complete: created=%d, updated=%d, skipped=%d, total=%d',
@@ -128,7 +136,12 @@ class GovWebScanCommand extends Command
                     continue;
                 }
 
-                $audit = $service->recordAudit($actor, $site, $row);
+                $audit = $service->recordAuditIfUrlMatches($actor, $site, $row, $site->url);
+                if ($audit === null) {
+                    $this->warn(sprintf('[%s] Skipped stale scan result because target URL changed during scan.', $site->slug));
+
+                    continue;
+                }
                 $saved++;
                 $this->line(sprintf(
                     '[%s] %s -> %s (HTTP %s, score=%d)',

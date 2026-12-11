@@ -48,97 +48,101 @@ class MinistryHierarchyService
     {
         $isUpdate = filled($data['body_id'] ?? null);
 
-        $existing = null;
-        if ($isUpdate) {
-            $existing = $this->findBody((string) $data['body_id']);
-            if ($existing === null) {
+        $saved = DB::transaction(function () use ($data, $isUpdate): MinistrySubordinateBody {
+            $existing = null;
+            if ($isUpdate) {
+                $existing = MinistrySubordinateBody::query()
+                    ->whereKey((string) $data['body_id'])
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($existing === null) {
+                    throw new GovtCvActionException(GovtCvActionException::NOT_FOUND, sprintf(
+                        'Not found: no ministry subordinate body exists with id "%s". Call list-ministry-hierarchy to find valid body ids.',
+                        (string) $data['body_id'],
+                    ));
+                }
+            }
+
+            $ministrySlug = trim((string) ($data['ministry_slug'] ?? $existing?->ministry_slug ?? ''));
+            if ($this->directory->findRaw($ministrySlug) === null) {
+                $sample = array_slice($this->directory->slugs(), 0, 8);
                 throw new GovtCvActionException(GovtCvActionException::NOT_FOUND, sprintf(
-                    'Not found: no ministry subordinate body exists with id "%s". Call list-ministry-hierarchy to find valid body ids.',
-                    (string) $data['body_id'],
-                ));
-            }
-        }
-
-        $ministrySlug = trim((string) ($data['ministry_slug'] ?? $existing?->ministry_slug ?? ''));
-        if ($this->directory->findRaw($ministrySlug) === null) {
-            $sample = array_slice($this->directory->slugs(), 0, 8);
-            throw new GovtCvActionException(GovtCvActionException::NOT_FOUND, sprintf(
-                'Ministry "%s" was not found in ministries.json. Example valid slugs: %s.',
-                $ministrySlug,
-                implode(', ', $sample),
-            ));
-        }
-
-        $nameAr = array_key_exists('name_ar', $data) && $data['name_ar'] !== null
-            ? trim((string) $data['name_ar'])
-            : (string) ($existing?->name_ar ?? '');
-
-        if ($nameAr === '') {
-            throw GovtCvActionException::invalidAction('The arguments were rejected as invalid: name_ar is required.');
-        }
-
-        $nameEn = array_key_exists('name_en', $data)
-            ? ($data['name_en'] !== null && trim((string) $data['name_en']) !== '' ? trim((string) $data['name_en']) : null)
-            : $existing?->name_en;
-
-        $firstSeen = array_key_exists('first_seen_at', $data)
-            ? $data['first_seen_at']
-            : $existing?->first_seen_at?->format('Y-m-d');
-        $lastSeen = array_key_exists('last_seen_at', $data)
-            ? $data['last_seen_at']
-            : $existing?->last_seen_at?->format('Y-m-d');
-
-        if ($firstSeen !== null && $lastSeen !== null && $lastSeen < $firstSeen) {
-            throw GovtCvActionException::invalidAction('The arguments were rejected as invalid: last_seen_at must be on or after first_seen_at.');
-        }
-
-        $requestedSlug = array_key_exists('slug', $data) && filled($data['slug'])
-            ? trim((string) $data['slug'])
-            : null;
-
-        if ($requestedSlug !== null) {
-            if ($this->slugExists($ministrySlug, $requestedSlug, $existing?->id)) {
-                throw new GovtCvActionException(GovtCvActionException::SLUG_TAKEN, sprintf(
-                    'Slug "%s" is already used by another subordinate body under ministry "%s". Choose a different slug or omit slug to auto-generate one.',
-                    $requestedSlug,
+                    'Ministry "%s" was not found in ministries.json. Example valid slugs: %s.',
                     $ministrySlug,
+                    implode(', ', $sample),
                 ));
             }
-            $slug = $requestedSlug;
-        } elseif ($existing !== null) {
-            $slug = $existing->slug;
-            if ($ministrySlug !== $existing->ministry_slug && $this->slugExists($ministrySlug, $slug, $existing->id)) {
-                $slug = $this->uniqueBodySlug($ministrySlug, $nameEn ?? $nameAr, $existing->id);
+
+            $nameAr = array_key_exists('name_ar', $data) && $data['name_ar'] !== null
+                ? trim((string) $data['name_ar'])
+                : (string) ($existing?->name_ar ?? '');
+
+            if ($nameAr === '') {
+                throw GovtCvActionException::invalidAction('The arguments were rejected as invalid: name_ar is required.');
             }
-        } else {
-            $slug = $this->uniqueBodySlug($ministrySlug, $nameEn ?? $nameAr);
-        }
 
-        $attributes = [
-            'ministry_slug' => $ministrySlug,
-            'slug' => $slug,
-            'name_ar' => $nameAr,
-            'name_en' => $nameEn,
-            'kind' => array_key_exists('kind', $data) && filled($data['kind'])
-                ? (string) $data['kind']
-                : ($existing?->kind ?? 'directorate'),
-            'description_ar' => array_key_exists('description_ar', $data) ? $data['description_ar'] : $existing?->description_ar,
-            'official_entity_id' => array_key_exists('official_entity_id', $data) ? $data['official_entity_id'] : $existing?->official_entity_id,
-            'head_official_id' => array_key_exists('head_official_id', $data) ? $data['head_official_id'] : $existing?->head_official_id,
-            'head_name_ar' => array_key_exists('head_name_ar', $data) ? $data['head_name_ar'] : $existing?->head_name_ar,
-            'head_title_ar' => array_key_exists('head_title_ar', $data) ? $data['head_title_ar'] : $existing?->head_title_ar,
-            'source_url' => array_key_exists('source_url', $data) ? $data['source_url'] : $existing?->source_url,
-            'first_seen_at' => $firstSeen,
-            'last_seen_at' => $lastSeen,
-            'sort_order' => array_key_exists('sort_order', $data) && $data['sort_order'] !== null
-                ? (int) $data['sort_order']
-                : ($existing ? (int) $existing->sort_order : 0),
-            'is_active' => array_key_exists('is_active', $data) && $data['is_active'] !== null
-                ? (bool) $data['is_active']
-                : ($existing ? (bool) $existing->is_active : true),
-        ];
+            $nameEn = array_key_exists('name_en', $data)
+                ? ($data['name_en'] !== null && trim((string) $data['name_en']) !== '' ? trim((string) $data['name_en']) : null)
+                : $existing?->name_en;
 
-        $saved = DB::transaction(function () use ($existing, $attributes): MinistrySubordinateBody {
+            $firstSeen = array_key_exists('first_seen_at', $data)
+                ? $data['first_seen_at']
+                : $existing?->first_seen_at?->format('Y-m-d');
+            $lastSeen = array_key_exists('last_seen_at', $data)
+                ? $data['last_seen_at']
+                : $existing?->last_seen_at?->format('Y-m-d');
+
+            if ($firstSeen !== null && $lastSeen !== null && $lastSeen < $firstSeen) {
+                throw GovtCvActionException::invalidAction('The arguments were rejected as invalid: last_seen_at must be on or after first_seen_at.');
+            }
+
+            $requestedSlug = array_key_exists('slug', $data) && filled($data['slug'])
+                ? trim((string) $data['slug'])
+                : null;
+
+            if ($requestedSlug !== null) {
+                if ($this->slugExists($ministrySlug, $requestedSlug, $existing?->id)) {
+                    throw new GovtCvActionException(GovtCvActionException::SLUG_TAKEN, sprintf(
+                        'Slug "%s" is already used by another subordinate body under ministry "%s". Choose a different slug or omit slug to auto-generate one.',
+                        $requestedSlug,
+                        $ministrySlug,
+                    ));
+                }
+                $slug = $requestedSlug;
+            } elseif ($existing !== null) {
+                $slug = $existing->slug;
+                if ($ministrySlug !== $existing->ministry_slug && $this->slugExists($ministrySlug, $slug, $existing->id)) {
+                    $slug = $this->uniqueBodySlug($ministrySlug, $nameEn ?? $nameAr, $existing->id);
+                }
+            } else {
+                $slug = $this->uniqueBodySlug($ministrySlug, $nameEn ?? $nameAr);
+            }
+
+            $attributes = [
+                'ministry_slug' => $ministrySlug,
+                'slug' => $slug,
+                'name_ar' => $nameAr,
+                'name_en' => $nameEn,
+                'kind' => array_key_exists('kind', $data) && filled($data['kind'])
+                    ? (string) $data['kind']
+                    : ($existing?->kind ?? 'directorate'),
+                'description_ar' => array_key_exists('description_ar', $data) ? $data['description_ar'] : $existing?->description_ar,
+                'official_entity_id' => array_key_exists('official_entity_id', $data) ? $data['official_entity_id'] : $existing?->official_entity_id,
+                'head_official_id' => array_key_exists('head_official_id', $data) ? $data['head_official_id'] : $existing?->head_official_id,
+                'head_name_ar' => array_key_exists('head_name_ar', $data) ? $data['head_name_ar'] : $existing?->head_name_ar,
+                'head_title_ar' => array_key_exists('head_title_ar', $data) ? $data['head_title_ar'] : $existing?->head_title_ar,
+                'source_url' => array_key_exists('source_url', $data) ? $data['source_url'] : $existing?->source_url,
+                'first_seen_at' => $firstSeen,
+                'last_seen_at' => $lastSeen,
+                'sort_order' => array_key_exists('sort_order', $data) && $data['sort_order'] !== null
+                    ? (int) $data['sort_order']
+                    : ($existing ? (int) $existing->sort_order : 0),
+                'is_active' => array_key_exists('is_active', $data) && $data['is_active'] !== null
+                    ? (bool) $data['is_active']
+                    : ($existing ? (bool) $existing->is_active : true),
+            ];
+
             if ($existing === null) {
                 return MinistrySubordinateBody::create($attributes);
             }

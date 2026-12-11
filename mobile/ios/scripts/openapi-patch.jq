@@ -86,3 +86,10 @@ walk(if type == "object" and (.enum | type) == "array"
 # size refusal, `{message, code}`). Required, the generated client throws in
 # place of the 422 case, and the message never reaches the person.
 | .components.responses.ValidationException.content["application/json"].schema.required -= ["errors"]
+
+# The iOS app does not render ministry hierarchy or /gov-web compliance summaries
+# yet and ignores unknown JSON keys via Codable. Strip these response fields from
+# the iOS generator's copy until mobile/ios adds UI for them on macOS.
+| .paths["/v1/ministries/{slug}"].get.responses["200"].content["application/json"].schema.properties.data
+    |= (del(.properties.hierarchy, .properties.gov_web)
+        | if has("required") then .required -= ["hierarchy", "gov_web"] else . end)

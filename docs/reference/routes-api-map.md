@@ -119,6 +119,14 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 |---|---|---|---|---|
 | GET | `/api/v1/feed` | `api.v1.feed.show` | FeedController@show | `throttle:60,1` |
 
+## API: /api/v1/gov-web
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/gov-web/rules` | `api.v1.gov-web.rules` | GovWebApiController@rules | `throttle:public-api` |
+| GET | `/api/v1/gov-web/{slug}` | `api.v1.gov-web.show` | GovWebApiController@show | `throttle:public-api` |
+| GET | `/api/v1/gov-web` | `api.v1.gov-web.index` | GovWebApiController@index | `throttle:public-api` |
+
 ## API: /api/v1/govapps
 
 | Method | Path | Name | Handler | Guards |
@@ -836,6 +844,8 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/ghars/vegetation` |  | GharsController@vegetation |  |
 | GET | `/ghars/{slug}` |  | GharsController@show |  |
 | GET | `/ghars` |  | GharsController@index |  |
+| GET | `/gov-web/{slug}` | `gov-web.show` | GovWebController@show |  |
+| GET | `/gov-web` | `gov-web.index` | GovWebController@index |  |
 | GET | `/govapps/{id}` |  | GovAppController@show |  |
 | GET | `/govapps` |  | GovAppController@index |  |
 | GET | `/governorates/{id}` |  | GovernorateController@show |  |

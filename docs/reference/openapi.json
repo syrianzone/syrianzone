@@ -2624,6 +2624,8 @@
                                                 "govapps.toggle",
                                                 "govapps.delete",
                                                 "govapps.reorder",
+                                                "govweb.edit",
+                                                "govweb.scan",
                                                 "abroad.create",
                                                 "abroad.edit",
                                                 "abroad.toggle",
@@ -20393,6 +20395,1422 @@
                                             },
                                             "required": [
                                                 "related"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/v1/gov-web": {
+            "get": {
+                "operationId": "v1.gov-web.index",
+                "summary": "Tracked Syrian government websites, summary KPIs, axis averages, and guidelines catalog",
+                "tags": [
+                    "GovWebApi"
+                ],
+                "parameters": [
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "ministry",
+                                "governorate",
+                                "authority",
+                                "university",
+                                "govapp",
+                                "media",
+                                "embassy",
+                                "other",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "health",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "up",
+                                "degraded",
+                                "down",
+                                "geo_blocked",
+                                "soft_404",
+                                "unchecked",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "guide": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "title_ar": {
+                                                            "type": "string"
+                                                        },
+                                                        "issuer_ar": {
+                                                            "type": "string"
+                                                        },
+                                                        "version": {
+                                                            "type": "string"
+                                                        },
+                                                        "total_clauses_in_official_guide": {
+                                                            "type": "integer"
+                                                        },
+                                                        "official_url": {
+                                                            "type": "string"
+                                                        },
+                                                        "pdf_url": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "title_ar",
+                                                        "issuer_ar",
+                                                        "version",
+                                                        "total_clauses_in_official_guide",
+                                                        "official_url",
+                                                        "pdf_url"
+                                                    ]
+                                                },
+                                                "axes": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "weight": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label_ar",
+                                                            "weight"
+                                                        ]
+                                                    }
+                                                },
+                                                "summary": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "total_sites": {
+                                                            "type": "integer"
+                                                        },
+                                                        "gov_sy_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "audited_sites": {
+                                                            "type": "integer"
+                                                        },
+                                                        "up_count": {
+                                                            "type": "integer"
+                                                        },
+                                                        "degraded_count": {
+                                                            "type": "integer"
+                                                        },
+                                                        "geo_blocked_count": {
+                                                            "type": "integer"
+                                                        },
+                                                        "soft_404_count": {
+                                                            "type": "integer"
+                                                        },
+                                                        "down_count": {
+                                                            "type": "integer"
+                                                        },
+                                                        "unchecked_count": {
+                                                            "type": "integer"
+                                                        },
+                                                        "average_score": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "ministries_average_score": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "median_response_time_ms": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "last_checked_at": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "total_sites",
+                                                        "gov_sy_total",
+                                                        "audited_sites",
+                                                        "up_count",
+                                                        "degraded_count",
+                                                        "geo_blocked_count",
+                                                        "soft_404_count",
+                                                        "down_count",
+                                                        "unchecked_count",
+                                                        "average_score",
+                                                        "ministries_average_score",
+                                                        "median_response_time_ms",
+                                                        "last_checked_at"
+                                                    ]
+                                                },
+                                                "axis_averages": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "identity_domain": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "security_tls": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "design_accessibility": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "content_services": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "identity_domain",
+                                                        "security_tls",
+                                                        "design_accessibility",
+                                                        "content_services"
+                                                    ]
+                                                },
+                                                "category_breakdown": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "category": {
+                                                                "type": "string"
+                                                            },
+                                                            "count": {
+                                                                "type": "integer"
+                                                            },
+                                                            "audited_count": {
+                                                                "type": "integer"
+                                                            },
+                                                            "average_score": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "category",
+                                                            "count",
+                                                            "audited_count",
+                                                            "average_score"
+                                                        ]
+                                                    }
+                                                },
+                                                "sites": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_en": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "canonical_host": {
+                                                                "type": "string"
+                                                            },
+                                                            "category": {
+                                                                "type": "string"
+                                                            },
+                                                            "official_entity_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "gov_app_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "ministry_slug": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "is_gov_sy": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "is_active": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "latest_audit_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "latest_score": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "latest_automated_score": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "latest_health_status": {
+                                                                "type": "string"
+                                                            },
+                                                            "latest_http_status": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "latest_response_time_ms": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "latest_checked_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "latest_axis_scores": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "identity_domain": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "security_tls": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "design_accessibility": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "content_services": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "identity_domain",
+                                                                    "security_tls",
+                                                                    "design_accessibility",
+                                                                    "content_services"
+                                                                ]
+                                                            },
+                                                            "manual_checks_count": {
+                                                                "type": "integer"
+                                                            },
+                                                            "notes_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "slug",
+                                                            "name_ar",
+                                                            "name_en",
+                                                            "url",
+                                                            "canonical_host",
+                                                            "category",
+                                                            "official_entity_id",
+                                                            "gov_app_id",
+                                                            "ministry_slug",
+                                                            "is_gov_sy",
+                                                            "is_active",
+                                                            "latest_audit_id",
+                                                            "latest_score",
+                                                            "latest_automated_score",
+                                                            "latest_health_status",
+                                                            "latest_http_status",
+                                                            "latest_response_time_ms",
+                                                            "latest_checked_at",
+                                                            "latest_axis_scores",
+                                                            "manual_checks_count",
+                                                            "notes_ar"
+                                                        ]
+                                                    }
+                                                },
+                                                "rules": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "clause": {
+                                                                "type": "string"
+                                                            },
+                                                            "axis": {
+                                                                "type": "string"
+                                                            },
+                                                            "check_mode": {
+                                                                "type": "string"
+                                                            },
+                                                            "weight": {
+                                                                "type": "integer"
+                                                            },
+                                                            "title_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "description_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "fix_hint_ar": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "clause",
+                                                            "axis",
+                                                            "check_mode",
+                                                            "weight",
+                                                            "title_ar",
+                                                            "description_ar",
+                                                            "fix_hint_ar"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "guide",
+                                                "axes",
+                                                "summary",
+                                                "axis_averages",
+                                                "category_breakdown",
+                                                "sites",
+                                                "rules"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "count": {
+                                                    "type": "integer"
+                                                },
+                                                "filters": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "category": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "health": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "q": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "category",
+                                                        "health",
+                                                        "q"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "count",
+                                                "filters"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/gov-web/rules": {
+            "get": {
+                "operationId": "v1.gov-web.rules",
+                "summary": "NANS Government Website Guidelines catalog (axes and rules)",
+                "tags": [
+                    "GovWebApi"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "guide": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "title_ar": {
+                                                            "type": "string"
+                                                        },
+                                                        "issuer_ar": {
+                                                            "type": "string"
+                                                        },
+                                                        "version": {
+                                                            "type": "string"
+                                                        },
+                                                        "total_clauses_in_official_guide": {
+                                                            "type": "integer"
+                                                        },
+                                                        "official_url": {
+                                                            "type": "string"
+                                                        },
+                                                        "pdf_url": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "title_ar",
+                                                        "issuer_ar",
+                                                        "version",
+                                                        "total_clauses_in_official_guide",
+                                                        "official_url",
+                                                        "pdf_url"
+                                                    ]
+                                                },
+                                                "axes": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "weight": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label_ar",
+                                                            "weight"
+                                                        ]
+                                                    }
+                                                },
+                                                "rules": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "clause": {
+                                                                "type": "string"
+                                                            },
+                                                            "axis": {
+                                                                "type": "string"
+                                                            },
+                                                            "check_mode": {
+                                                                "type": "string"
+                                                            },
+                                                            "weight": {
+                                                                "type": "integer"
+                                                            },
+                                                            "title_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "description_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "fix_hint_ar": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "clause",
+                                                            "axis",
+                                                            "check_mode",
+                                                            "weight",
+                                                            "title_ar",
+                                                            "description_ar",
+                                                            "fix_hint_ar"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "guide",
+                                                "axes",
+                                                "rules"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "rules_count": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "rules_count"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/gov-web/{slug}": {
+            "get": {
+                "operationId": "v1.gov-web.show",
+                "summary": "Detailed compliance report, rule breakdown, and monthly scan history for one website",
+                "tags": [
+                    "GovWebApi"
+                ],
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
+                                            "properties": {
+                                                "guide": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "title_ar": {
+                                                            "type": "string"
+                                                        },
+                                                        "issuer_ar": {
+                                                            "type": "string"
+                                                        },
+                                                        "version": {
+                                                            "type": "string"
+                                                        },
+                                                        "total_clauses_in_official_guide": {
+                                                            "type": "integer"
+                                                        },
+                                                        "official_url": {
+                                                            "type": "string"
+                                                        },
+                                                        "pdf_url": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "title_ar",
+                                                        "issuer_ar",
+                                                        "version",
+                                                        "total_clauses_in_official_guide",
+                                                        "official_url",
+                                                        "pdf_url"
+                                                    ]
+                                                },
+                                                "axes": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "weight": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label_ar",
+                                                            "weight"
+                                                        ]
+                                                    }
+                                                },
+                                                "site": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "slug": {
+                                                            "type": "string"
+                                                        },
+                                                        "name_ar": {
+                                                            "type": "string"
+                                                        },
+                                                        "name_en": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "url": {
+                                                            "type": "string"
+                                                        },
+                                                        "canonical_host": {
+                                                            "type": "string"
+                                                        },
+                                                        "category": {
+                                                            "type": "string"
+                                                        },
+                                                        "official_entity_id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "gov_app_id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "ministry_slug": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "is_gov_sy": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "is_active": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "latest_audit_id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "latest_score": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "latest_automated_score": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "latest_health_status": {
+                                                            "type": "string"
+                                                        },
+                                                        "latest_http_status": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "latest_response_time_ms": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "latest_checked_at": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "latest_axis_scores": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "identity_domain": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "security_tls": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "design_accessibility": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "content_services": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "identity_domain",
+                                                                "security_tls",
+                                                                "design_accessibility",
+                                                                "content_services"
+                                                            ]
+                                                        },
+                                                        "manual_checks_count": {
+                                                            "type": "integer"
+                                                        },
+                                                        "notes_ar": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "slug",
+                                                        "name_ar",
+                                                        "name_en",
+                                                        "url",
+                                                        "canonical_host",
+                                                        "category",
+                                                        "official_entity_id",
+                                                        "gov_app_id",
+                                                        "ministry_slug",
+                                                        "is_gov_sy",
+                                                        "is_active",
+                                                        "latest_audit_id",
+                                                        "latest_score",
+                                                        "latest_automated_score",
+                                                        "latest_health_status",
+                                                        "latest_http_status",
+                                                        "latest_response_time_ms",
+                                                        "latest_checked_at",
+                                                        "latest_axis_scores",
+                                                        "manual_checks_count",
+                                                        "notes_ar"
+                                                    ]
+                                                },
+                                                "latest_audit": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "site_id": {
+                                                            "type": "string"
+                                                        },
+                                                        "run_month": {
+                                                            "type": "string"
+                                                        },
+                                                        "checked_at": {
+                                                            "type": "string"
+                                                        },
+                                                        "vantage": {
+                                                            "type": "string"
+                                                        },
+                                                        "health_status": {
+                                                            "type": "string"
+                                                        },
+                                                        "http_status": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "final_url": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "response_time_ms": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "tls_valid": {
+                                                            "type": [
+                                                                "boolean",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "tls_expires_at": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "overall_score": {
+                                                            "type": "integer"
+                                                        },
+                                                        "automated_score": {
+                                                            "type": "integer"
+                                                        },
+                                                        "axis_scores": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "identity_domain": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "security_tls": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "design_accessibility": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "content_services": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "identity_domain",
+                                                                "security_tls",
+                                                                "design_accessibility",
+                                                                "content_services"
+                                                            ]
+                                                        },
+                                                        "rule_results": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "rule_id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "status": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "detail": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "value": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "number",
+                                                                            "boolean",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "rule_id",
+                                                                    "status",
+                                                                    "detail",
+                                                                    "value"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "axe_violations_count": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "axe_summary": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "critical": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "serious": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "moderate": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "minor": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "top_rules": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "id": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "impact": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "nodes": {
+                                                                                "type": "integer"
+                                                                            },
+                                                                            "help": {
+                                                                                "type": "string"
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "id",
+                                                                            "impact",
+                                                                            "nodes",
+                                                                            "help"
+                                                                        ]
+                                                                    }
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "critical",
+                                                                "serious",
+                                                                "moderate",
+                                                                "minor",
+                                                                "top_rules"
+                                                            ]
+                                                        },
+                                                        "soft_404_flags": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "scanner_version": {
+                                                            "type": "string"
+                                                        },
+                                                        "notes_ar": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "site_id",
+                                                        "run_month",
+                                                        "checked_at",
+                                                        "vantage",
+                                                        "health_status",
+                                                        "http_status",
+                                                        "final_url",
+                                                        "response_time_ms",
+                                                        "tls_valid",
+                                                        "tls_expires_at",
+                                                        "overall_score",
+                                                        "automated_score",
+                                                        "axis_scores",
+                                                        "rule_results",
+                                                        "axe_violations_count",
+                                                        "axe_summary",
+                                                        "soft_404_flags",
+                                                        "scanner_version",
+                                                        "notes_ar"
+                                                    ]
+                                                },
+                                                "rule_breakdown": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "clause": {
+                                                                "type": "string"
+                                                            },
+                                                            "axis": {
+                                                                "type": "string"
+                                                            },
+                                                            "check_mode": {
+                                                                "type": "string"
+                                                            },
+                                                            "weight": {
+                                                                "type": "integer"
+                                                            },
+                                                            "title_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "description_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "fix_hint_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string"
+                                                            },
+                                                            "source": {
+                                                                "type": "string"
+                                                            },
+                                                            "detail": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "value": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "number",
+                                                                    "boolean",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "manual_note_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "manual_verified_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "clause",
+                                                            "axis",
+                                                            "check_mode",
+                                                            "weight",
+                                                            "title_ar",
+                                                            "description_ar",
+                                                            "fix_hint_ar",
+                                                            "status",
+                                                            "source",
+                                                            "detail",
+                                                            "value",
+                                                            "manual_note_ar",
+                                                            "manual_verified_at"
+                                                        ]
+                                                    }
+                                                },
+                                                "history": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "run_month": {
+                                                                "type": "string"
+                                                            },
+                                                            "checked_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "vantage": {
+                                                                "type": "string"
+                                                            },
+                                                            "health_status": {
+                                                                "type": "string"
+                                                            },
+                                                            "http_status": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "response_time_ms": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "overall_score": {
+                                                                "type": "integer"
+                                                            },
+                                                            "automated_score": {
+                                                                "type": "integer"
+                                                            },
+                                                            "axis_scores": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "identity_domain": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "security_tls": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "design_accessibility": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "content_services": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "identity_domain",
+                                                                    "security_tls",
+                                                                    "design_accessibility",
+                                                                    "content_services"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "run_month",
+                                                            "checked_at",
+                                                            "vantage",
+                                                            "health_status",
+                                                            "http_status",
+                                                            "response_time_ms",
+                                                            "overall_score",
+                                                            "automated_score",
+                                                            "axis_scores"
+                                                        ]
+                                                    }
+                                                },
+                                                "related_links": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "ministry_url": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "syofficial_url": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "gov_app_url": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "ministry_url",
+                                                        "syofficial_url",
+                                                        "gov_app_url"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "guide",
+                                                "axes",
+                                                "site",
+                                                "latest_audit",
+                                                "rule_breakdown",
+                                                "history",
+                                                "related_links"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "slug": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "slug"
                                             ]
                                         }
                                     },
@@ -42161,6 +43579,264 @@
                                                         "lineage_events"
                                                     ]
                                                 },
+                                                "hierarchy": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "leadership_tiers": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "tier": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tier_label_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "members": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "name_ar": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "role_title_ar": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "tier": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "tier_label_ar": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "is_acting": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "started_at": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "first_seen_at": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "last_seen_at": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "mentions_count": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "decree": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "source_url": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "govtcvs_slug": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "govtcvs_url": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "portrait_url": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "institution_name_ar": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "name_ar",
+                                                                                "role_title_ar",
+                                                                                "tier",
+                                                                                "tier_label_ar",
+                                                                                "is_acting",
+                                                                                "started_at",
+                                                                                "first_seen_at",
+                                                                                "last_seen_at",
+                                                                                "mentions_count",
+                                                                                "decree",
+                                                                                "source_url",
+                                                                                "govtcvs_slug",
+                                                                                "govtcvs_url",
+                                                                                "portrait_url",
+                                                                                "institution_name_ar"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "tier",
+                                                                    "tier_label_ar",
+                                                                    "members"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "subordinate_bodies": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "name_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "name_en": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "kind": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "description_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "official_entity_id": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "syofficial_url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "website": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "head_name_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "head_title_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "head_govtcvs_slug": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "head_govtcvs_url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "head_portrait_url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "source_url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "first_seen_at": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "last_seen_at": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "slug",
+                                                                    "name_ar",
+                                                                    "name_en",
+                                                                    "kind",
+                                                                    "description_ar",
+                                                                    "official_entity_id",
+                                                                    "syofficial_url",
+                                                                    "website",
+                                                                    "head_name_ar",
+                                                                    "head_title_ar",
+                                                                    "head_govtcvs_slug",
+                                                                    "head_govtcvs_url",
+                                                                    "head_portrait_url",
+                                                                    "source_url",
+                                                                    "first_seen_at",
+                                                                    "last_seen_at"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "stats": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "leadership_count": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "subordinate_bodies_count": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "leadership_count",
+                                                                "subordinate_bodies_count"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "leadership_tiers",
+                                                        "subordinate_bodies",
+                                                        "stats"
+                                                    ]
+                                                },
                                                 "official_accounts": {
                                                     "type": "object",
                                                     "properties": {
@@ -42262,6 +43938,53 @@
                                                     "required": [
                                                         "primary",
                                                         "affiliated"
+                                                    ]
+                                                },
+                                                "gov_web": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "slug": {
+                                                            "type": "string"
+                                                        },
+                                                        "url": {
+                                                            "type": "string"
+                                                        },
+                                                        "score": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "automated_score": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "health_status": {
+                                                            "type": "string"
+                                                        },
+                                                        "checked_at": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "gov_web_url": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "slug",
+                                                        "url",
+                                                        "score",
+                                                        "automated_score",
+                                                        "health_status",
+                                                        "checked_at",
+                                                        "gov_web_url"
                                                     ]
                                                 },
                                                 "gov_apps": {
@@ -42423,7 +44146,9 @@
                                                 "meta",
                                                 "eras",
                                                 "ministry",
+                                                "hierarchy",
                                                 "official_accounts",
+                                                "gov_web",
                                                 "gov_apps",
                                                 "promises",
                                                 "sources",

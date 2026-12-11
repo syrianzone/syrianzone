@@ -15,10 +15,12 @@ import { useIsMobile } from '@/Lib/useIsMobile';
 import { useTabList } from '@/Lib/useTabList';
 import { useAtlasEnvironment, type AtlasEnvironment } from '@/Domain/atlas/api';
 import { ESTIMATE_NOTES, ESTIMATE_SOURCES, LIVE_SOURCES, citationNumbers, periodAr, sourceAnchor } from '@/Domain/atlas/datasets';
+import { COMPARE_LIMIT, parseCompared, toggleCompared } from '@/Domain/atlas/compare';
 import { DEFAULT_MEASURE, isLive, measureGroups, rankOf, type AtlasIndicator } from '@/Domain/atlas/indicators';
 import { LEVELS, isLevel, type AtlasLevel, type AtlasSummary, type AtlasUnit } from '@/Domain/atlas/units';
 import { AtlasLegend } from './_components/AtlasLegend';
 import { AtlasMap } from './_components/AtlasMap';
+import { CompareTray } from './_components/CompareTray';
 import { DataTable } from './_components/DataTable';
 import { LevelSwitch, MeasurePicker } from './_components/MeasurePicker';
 import { SourcesSection } from './_components/SourcesSection';
@@ -103,6 +105,7 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
   const [focused, setFocused] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<Sort>('value');
+  const [compared, setCompared] = useState<string[]>([]);
 
   const indicator = indicators.get(measure) as AtlasIndicator;
   const live = isLive(indicator);
@@ -132,6 +135,7 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
     if (u && byId.has(u)) setSelectedId(u);
     const f = params.get('f');
     if (f && GOVERNORATE_SHAPES.has(f)) setFocused(f);
+    setCompared(parseCompared(params.get('c'), (id) => byId.has(id)));
     setUrlRead(true);
     // Read once, on mount.
   }, []);
@@ -144,9 +148,10 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
     set('l', level === 'governorate' ? null : level);
     set('u', selectedId);
     set('f', focused);
+    set('c', compared.length === 0 ? null : compared.join(','));
     const next = url.toString();
     if (next !== window.location.href) window.history.replaceState(window.history.state, '', next);
-  }, [urlRead, measure, level, selectedId, focused]);
+  }, [urlRead, measure, level, selectedId, focused, compared]);
 
   // The card renders after the list in the DOM: once a unit is picked, move
   // focus to its heading so its figures and actions follow.
@@ -251,6 +256,10 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
     return rankOf(selected.id, ids, values);
   }, [atlas.units, selected, values]);
 
+  const comparedUnits = useMemo(() => compared.map((id) => byId.get(id)).filter((unit): unit is AtlasUnit => unit !== undefined), [compared, byId]);
+  const toggleCompare = useCallback((unitId: string) => setCompared((current) => toggleCompared(current, unitId)), []);
+  const clearCompare = useCallback(() => setCompared([]), []);
+
   const narrow = useIsMobile('lg');
   const copyLink = useCallback(() => void copyText(window.location.href, { successMessage: 'تم نسخ الرابط' }), []);
   const detail = (placement: 'float' | 'inline') =>
@@ -269,6 +278,7 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
         headingRef={detailHeadingRef}
         onClose={closeDetail}
         onCopyLink={copyLink}
+        compare={{ added: compared.includes(selected.id), full: compared.length >= COMPARE_LIMIT, onToggle: () => toggleCompare(selected.id) }}
       />
     );
 
@@ -395,6 +405,14 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
                 تعذّر جلب القراءات الحيّة الآن.
               </p>
             )}
+            {comparedUnits.length > 0 && (
+              <a
+                href="#compare"
+                className="pointer-events-auto rounded-md border border-border bg-card/95 px-2.5 py-1 text-xs font-semibold text-primary shadow-sm backdrop-blur hover:underline"
+              >
+                المقارنة (<span dir="ltr" className="tabular-nums">{comparedUnits.length}</span>) ↓
+              </a>
+            )}
             {shownLevel === 'district' && focused === null && (
               <p className="rounded-md bg-card/95 px-2.5 py-1 text-xs text-muted-foreground shadow-sm md:hidden">
                 اختر محافظة لرؤية مناطقها عن قرب.
@@ -414,6 +432,12 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
           )}
         </div>
       </div>
+
+      {comparedUnits.length > 0 && (
+        <PageShell className="pt-10">
+          <CompareTray units={comparedUnits} summary={atlas} byId={byId} onRemove={toggleCompare} onClear={clearCompare} />
+        </PageShell>
+      )}
 
       <PageShell as="section" className="py-10">
         <h2 className="font-display text-xl font-bold text-foreground">جدول البيانات</h2>

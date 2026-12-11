@@ -1,6 +1,6 @@
 import { Fragment, type Ref } from 'react';
 import { Link } from '@inertiajs/react';
-import { Link2, X } from 'lucide-react';
+import { Check, Link2, Plus, X } from 'lucide-react';
 import { Node } from '@/Components/brand/Node';
 import { Button } from '@/Components/ui/button';
 import { cn } from '@/Lib/utils';
@@ -54,6 +54,7 @@ export function UnitDetail({
   headingRef,
   onClose,
   onCopyLink,
+  compare,
 }: {
   unit: AtlasUnit;
   summary: AtlasSummary;
@@ -68,6 +69,8 @@ export function UnitDetail({
   headingRef?: Ref<HTMLHeadingElement>;
   onClose: () => void;
   onCopyLink: () => void;
+  /** The unit's place in the compare tray: whether it is in, whether the tray is full, and the toggle. */
+  compare: { added: boolean; full: boolean; onToggle: () => void };
 }) {
   const indicators = new Map(summary.indicators.map((candidate) => [candidate.key, candidate]));
   const valueOf = (key: string): number | undefined => (summary.values as Record<string, Record<string, number>>)[key]?.[unit.id];
@@ -208,6 +211,10 @@ export function UnitDetail({
       )}
 
       <div className="flex flex-wrap gap-2 pt-3">
+        <Button variant="outline" size="sm" onClick={compare.onToggle} disabled={!compare.added && compare.full} aria-pressed={compare.added}>
+          {compare.added ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
+          {compare.added ? 'في المقارنة' : compare.full ? 'المقارنة ممتلئة (3)' : 'أضف إلى المقارنة'}
+        </Button>
         <Button variant="outline" size="sm" onClick={onCopyLink}>
           <Link2 className="h-4 w-4" aria-hidden="true" />
           نسخ الرابط

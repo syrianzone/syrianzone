@@ -41,7 +41,7 @@ jobs:
   generated:
     name: generated files & scope
     if: ${{ github.event_name != 'pull_request' || github.event.action != 'labeled' || github.event.label.name == 'ios-screenshots' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       ios_changed: ${{ steps.scope.outputs.ios_changed }}
       run_screenshots: ${{ steps.scope.outputs.run_screenshots }}

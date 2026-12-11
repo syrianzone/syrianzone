@@ -154,4 +154,16 @@ export function formatResponseMs(ms: number | null): string {
     return `${ms} مللي ث`;
 }
 
+export const GOVWEB_DEFUNCT_MINISTRY_LABELS: Record<string, string> = {
+    merged: 'وزارة سابقة (مُدمجة)',
+    split: 'وزارة سابقة (مُقسّمة)',
+    abolished: 'جهة سابقة (مُلغاة)',
+};
+
+export function formatGovWebRatingTitle(nameAr: string): string {
+    const trimmed = nameAr.trim();
+    if (!trimmed) return 'تقييم الموقع الحكومي';
+    return trimmed.startsWith('موقع ') ? `تقييم ${trimmed}` : `تقييم موقع ${trimmed}`;
+}
+
 export const GOVWEB_SELF_CHECK_STORAGE_KEY = 'sz_govweb_self_check_v1';

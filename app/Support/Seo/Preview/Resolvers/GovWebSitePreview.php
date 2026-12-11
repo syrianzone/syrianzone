@@ -37,14 +37,15 @@ final class GovWebSitePreview implements PreviewResolver
         }
 
         $nameAr = trim((string) $site->name_ar);
+        $ratingTitle = str_starts_with($nameAr, 'موقع ') ? 'تقييم '.$nameAr : 'تقييم موقع '.$nameAr;
         $host = trim((string) $site->canonical_host);
         $health = self::HEALTH_LABELS[(string) $site->latest_health_status] ?? 'بانتظار الفحص';
         $scoreText = $site->latest_score !== null ? 'درجة الامتثال '.$site->latest_score.'/100' : 'بانتظار الفحص الدوري';
         $canonicalPath = '/gov-web/'.$site->slug;
         $base = rtrim((string) config('seo.base_url'), '/');
 
-        $title = $nameAr.' ('.$host.') — تقرير مطابقة المواقع الحكومية';
-        $description = 'تقرير مرصد المواقع الحكومية لموقع '.$nameAr.' ('.$host.'): الحالة '.$health.'، '.$scoreText.' وفق دليل الإجراءات الاسترشادية للهيئة الوطنية لخدمات تقانة المعلومات (NAITS).';
+        $title = $ratingTitle.' ('.$host.') — مرصد المواقع الحكومية';
+        $description = $ratingTitle.' ('.$host.'): الحالة '.$health.'، '.$scoreText.' وفق دليل الإجراءات الاسترشادية للهيئة الوطنية لخدمات تقانة المعلومات (NAITS).';
 
         $mainEntity = array_filter([
             '@type' => 'WebSite',
@@ -57,7 +58,7 @@ final class GovWebSitePreview implements PreviewResolver
 
         return new Preview(
             title: $title,
-            shareTitle: $nameAr.' — مرصد المواقع الحكومية',
+            shareTitle: $ratingTitle,
             description: $description,
             canonicalPath: $canonicalPath,
             image: '/og/gov-web.png',
@@ -66,7 +67,7 @@ final class GovWebSitePreview implements PreviewResolver
             parent: ['/gov-web', 'مرصد المواقع الحكومية'],
             modified: $site->latest_checked_at ?? $site->updated_at,
             mainEntity: $mainEntity,
-            breadcrumbLabel: $nameAr,
+            breadcrumbLabel: $ratingTitle,
         );
     }
 }

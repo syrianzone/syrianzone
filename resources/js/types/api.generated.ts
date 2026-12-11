@@ -13701,6 +13701,19 @@ export interface operations {
                                 } | null;
                                 manual_checks_count: number;
                                 notes_ar: string | null;
+                                ministry_context: {
+                                    slug: string;
+                                    name_ar: string;
+                                    status: string;
+                                    kind: string;
+                                    is_defunct: boolean;
+                                    lineage_summary_ar: string | null;
+                                    successors: {
+                                        slug: string;
+                                        name_ar: string;
+                                        url: string;
+                                    }[];
+                                } | null;
                             }[];
                             rules: {
                                 id: string;
@@ -13868,6 +13881,19 @@ export interface operations {
                                 } | null;
                                 manual_checks_count: number;
                                 notes_ar: string | null;
+                                ministry_context: {
+                                    slug: string;
+                                    name_ar: string;
+                                    status: string;
+                                    kind: string;
+                                    is_defunct: boolean;
+                                    lineage_summary_ar: string | null;
+                                    successors: {
+                                        slug: string;
+                                        name_ar: string;
+                                        url: string;
+                                    }[];
+                                } | null;
                             };
                             latest_audit: {
                                 id: string;
@@ -14223,6 +14249,13 @@ export interface operations {
                                 is_whatsapp: boolean;
                                 source_url: string | null;
                             }[];
+                            govWeb: {
+                                slug: string;
+                                url: string;
+                                score: number | null;
+                                health_status: string;
+                                gov_web_url: string;
+                            } | null;
                             otherGovernorates: {
                                 id: string;
                                 name_ar: string;

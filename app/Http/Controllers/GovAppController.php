@@ -43,6 +43,7 @@ class GovAppController extends Controller
         return Inertia::render('GovApps/Show', [
             'app' => $presenter->publicDetail($app),
             'relatedApps' => $presenter->publicItems($related),
+            'govWeb' => $service->govWebSummary($app),
         ]);
     }
 }

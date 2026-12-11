@@ -41,6 +41,13 @@ import { useAutoOpenSuggestion } from '@/Domain/suggestions/useAutoOpenSuggestio
 interface GovAppShowProps {
     app: GovAppDetail;
     relatedApps: GovApp[];
+    govWeb?: {
+        slug: string;
+        url: string;
+        score: number | null;
+        health_status: string;
+        gov_web_url: string;
+    } | null;
 }
 
 function AndroidGlyph({ className }: { className?: string }) {
@@ -113,7 +120,7 @@ function formatArabicDate(isoDate?: string | null): string | null {
     return formatGregorianSyrianShort(isoDate);
 }
 
-export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
+export default function GovAppShow({ app, relatedApps, govWeb = null }: GovAppShowProps) {
     const canAny = useCanAny();
     const canEdit = canAny('govapps.edit');
     const [suggestionOpen, setSuggestionOpen] = useState(false);
@@ -223,6 +230,17 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                                         <span>افتح الموقع الرسمي</span>
                                         <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
                                     </a>
+                                </Button>
+                            )}
+                            {govWeb && (
+                                <Button asChild variant="outline" size="default" className="gap-2 rounded-xl font-semibold">
+                                    <Link href={govWeb.gov_web_url} prefetch>
+                                        <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+                                        <span>
+                                            تقييم الموقع في المرصد
+                                            {govWeb.score !== null ? ` (${govWeb.score}/100)` : ''}
+                                        </span>
+                                    </Link>
                                 </Button>
                             )}
                             <Button

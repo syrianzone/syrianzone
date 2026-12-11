@@ -37,6 +37,7 @@ import {
     GOVWEB_AXIS_META,
     GOVWEB_CATEGORY_LABELS,
     GOVWEB_CATEGORY_ORDER,
+    GOVWEB_DEFUNCT_MINISTRY_LABELS,
     GOVWEB_HEALTH_META,
     GOVWEB_HEALTH_ORDER,
     GOVWEB_SELF_CHECK_STORAGE_KEY,
@@ -650,6 +651,7 @@ export default function GovWebIndex({
                                         }
                                         renderDesktopRow={(site) => {
                                             const healthMeta = GOVWEB_HEALTH_META[site.latest_health_status];
+                                            const defunct = site.ministry_context?.is_defunct ? site.ministry_context : null;
                                             const isInactiveHealth =
                                                 site.latest_health_status === 'down' ||
                                                 site.latest_health_status === 'soft_404' ||
@@ -661,13 +663,20 @@ export default function GovWebIndex({
                                                 >
                                                     <TableCell>
                                                         <div className="grid gap-0.5">
-                                                            <Link
-                                                                href={`/gov-web/${site.slug}`}
-                                                                prefetch
-                                                                className="font-semibold text-foreground hover:text-primary hover:underline"
-                                                            >
-                                                                {site.name_ar}
-                                                            </Link>
+                                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                                <Link
+                                                                    href={`/gov-web/${site.slug}`}
+                                                                    prefetch
+                                                                    className="font-semibold text-foreground hover:text-primary hover:underline"
+                                                                >
+                                                                    {site.name_ar}
+                                                                </Link>
+                                                                {defunct && (
+                                                                    <Badge variant="warning" className="text-[11px]">
+                                                                        {GOVWEB_DEFUNCT_MINISTRY_LABELS[defunct.status] ?? 'جهة سابقة'}
+                                                                    </Badge>
+                                                                )}
+                                                            </div>
                                                             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                                                                 <span dir="ltr" className="font-mono">
                                                                     {site.canonical_host}
@@ -676,6 +685,11 @@ export default function GovWebIndex({
                                                                     <Badge variant="saffron" className="text-[11px]">
                                                                         .gov.sy
                                                                     </Badge>
+                                                                )}
+                                                                {defunct && defunct.successors.length > 0 && (
+                                                                    <span className="text-[11px] text-muted-foreground">
+                                                                        ← {defunct.successors.map((s) => s.name_ar).join('، ')}
+                                                                    </span>
                                                                 )}
                                                             </div>
                                                         </div>
@@ -726,7 +740,7 @@ export default function GovWebIndex({
                                                     <TableCell className="text-end">
                                                         <Button asChild variant="ghost" size="sm" className="gap-1 text-primary">
                                                             <Link href={`/gov-web/${site.slug}`} prefetch>
-                                                                <span>التفاصيل</span>
+                                                                <span>تقييم الموقع</span>
                                                                 <ChevronLeft className="size-4" aria-hidden="true" />
                                                             </Link>
                                                         </Button>
@@ -736,6 +750,7 @@ export default function GovWebIndex({
                                         }}
                                         renderMobileItem={(site) => {
                                             const healthMeta = GOVWEB_HEALTH_META[site.latest_health_status];
+                                            const defunct = site.ministry_context?.is_defunct ? site.ministry_context : null;
                                             return (
                                                 <div className="grid gap-2">
                                                     <div className="flex items-start justify-between gap-2">
@@ -766,10 +781,15 @@ export default function GovWebIndex({
                                                             <Badge variant="outline">
                                                                 {GOVWEB_CATEGORY_LABELS[site.category]}
                                                             </Badge>
+                                                            {defunct && (
+                                                                <Badge variant="warning">
+                                                                    {GOVWEB_DEFUNCT_MINISTRY_LABELS[defunct.status] ?? 'جهة سابقة'}
+                                                                </Badge>
+                                                            )}
                                                         </div>
                                                         <Button asChild variant="ghost" size="sm" className="h-8 gap-1 px-2 text-xs text-primary">
                                                             <Link href={`/gov-web/${site.slug}`} prefetch>
-                                                                <span>تقرير المطابقة</span>
+                                                                <span>تقييم الموقع</span>
                                                                 <ChevronLeft className="size-3.5" aria-hidden="true" />
                                                             </Link>
                                                         </Button>

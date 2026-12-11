@@ -6,9 +6,9 @@ use App\Http\Controllers\PrayerController;
 use App\Models\City;
 use App\Models\GovtOfficial;
 use App\Models\GovtTenure;
+use App\Models\GovWebSite;
 use App\Models\PhonebookEntry;
 use App\Models\Place;
-use App\Models\Population\PopulationDemographic;
 use App\Services\Atlas\AtlasData;
 use App\Services\Ghars\GharsData;
 use App\Services\Places\PlaceGovernorates;
@@ -431,8 +431,51 @@ final class GovernorateDataService
             'ghars' => $this->ghars->forGovernorate($canonicalId),
             'nationalEmergency' => $this->nationalEmergencyFor($phonebookEntries),
             'phonebook' => $this->phonebookFor($canonicalId, (string) $gov['name_ar'], $phonebookEntries),
+            'govWeb' => $this->govWebFor($canonicalId),
             'otherGovernorates' => $otherGovernorates,
             'iconCredit' => self::ICON_CREDIT,
+        ];
+    }
+
+    /**
+     * Resolve the governorate's official website compliance summary from `/gov-web`, if tracked.
+     *
+     * @return array{slug: string, url: string, score: int|null, health_status: string, gov_web_url: string}|null
+     */
+    private function govWebFor(string $canonicalId): ?array
+    {
+        $entityIds = match ($canonicalId) {
+            'latakia' => ['gov-lattakia', 'gov-latakia'],
+            'tartus' => ['gov-tartus', 'gov-tartous'],
+            'rural-damascus' => ['gov-rural-damascus', 'gov-rif-dimashq', 'gov-damascus-countryside'],
+            'daraa' => ['gov-daraa', 'gov-dar-a'],
+            'deir-ez-zor' => ['gov-deir-ez-zor', 'gov-deir-ezzor'],
+            'hasakah' => ['gov-hasakah', 'gov-al-hasakah'],
+            'sweida' => ['gov-sweida', 'gov-suwayda', 'gov-as-suwayda'],
+            'raqqa' => ['gov-raqqa', 'gov-ar-raqqa'],
+            default => ['gov-'.$canonicalId],
+        };
+
+        try {
+            $site = GovWebSite::query()
+                ->where('is_active', true)
+                ->where('category', 'governorate')
+                ->whereIn('official_entity_id', $entityIds)
+                ->first();
+        } catch (\Throwable) {
+            return null;
+        }
+
+        if (! $site instanceof GovWebSite) {
+            return null;
+        }
+
+        return [
+            'slug' => (string) $site->slug,
+            'url' => (string) $site->url,
+            'score' => $site->latest_score !== null ? (int) $site->latest_score : null,
+            'health_status' => (string) $site->latest_health_status,
+            'gov_web_url' => '/gov-web/'.$site->slug,
         ];
     }
 

@@ -1035,6 +1035,8 @@ class MinistryDirectoryService
                     }
                 })
                 ->orderByRaw('CASE WHEN ministry_slug = ? THEN 0 ELSE 1 END', [$slug])
+                ->orderByRaw("CASE WHEN category != 'govapp' THEN 0 ELSE 1 END")
+                ->orderByRaw('CASE WHEN gov_app_id IS NULL THEN 0 ELSE 1 END')
                 ->first();
         } catch (\Throwable) {
             return null;

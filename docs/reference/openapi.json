@@ -22045,6 +22045,66 @@
                                                                     "string",
                                                                     "null"
                                                                 ]
+                                                            },
+                                                            "ministry_context": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "name_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "status": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "kind": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "is_defunct": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "lineage_summary_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "successors": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "slug": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "name_ar": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "url": {
+                                                                                    "type": "string"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "slug",
+                                                                                "name_ar",
+                                                                                "url"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "slug",
+                                                                    "name_ar",
+                                                                    "status",
+                                                                    "kind",
+                                                                    "is_defunct",
+                                                                    "lineage_summary_ar",
+                                                                    "successors"
+                                                                ]
                                                             }
                                                         },
                                                         "required": [
@@ -22069,7 +22129,8 @@
                                                             "latest_checked_at",
                                                             "latest_axis_scores",
                                                             "manual_checks_count",
-                                                            "notes_ar"
+                                                            "notes_ar",
+                                                            "ministry_context"
                                                         ]
                                                     }
                                                 },
@@ -22586,6 +22647,66 @@
                                                                 "string",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "ministry_context": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "slug": {
+                                                                    "type": "string"
+                                                                },
+                                                                "name_ar": {
+                                                                    "type": "string"
+                                                                },
+                                                                "status": {
+                                                                    "type": "string"
+                                                                },
+                                                                "kind": {
+                                                                    "type": "string"
+                                                                },
+                                                                "is_defunct": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "lineage_summary_ar": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "successors": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "slug": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "name_ar": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "url": {
+                                                                                "type": "string"
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "slug",
+                                                                            "name_ar",
+                                                                            "url"
+                                                                        ]
+                                                                    }
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "slug",
+                                                                "name_ar",
+                                                                "status",
+                                                                "kind",
+                                                                "is_defunct",
+                                                                "lineage_summary_ar",
+                                                                "successors"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
@@ -22610,7 +22731,8 @@
                                                         "latest_checked_at",
                                                         "latest_axis_scores",
                                                         "manual_checks_count",
-                                                        "notes_ar"
+                                                        "notes_ar",
+                                                        "ministry_context"
                                                     ]
                                                 },
                                                 "latest_audit": {
@@ -24079,6 +24201,39 @@
                                                         ]
                                                     }
                                                 },
+                                                "govWeb": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "slug": {
+                                                            "type": "string"
+                                                        },
+                                                        "url": {
+                                                            "type": "string"
+                                                        },
+                                                        "score": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "health_status": {
+                                                            "type": "string"
+                                                        },
+                                                        "gov_web_url": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "slug",
+                                                        "url",
+                                                        "score",
+                                                        "health_status",
+                                                        "gov_web_url"
+                                                    ]
+                                                },
                                                 "otherGovernorates": {
                                                     "type": "array",
                                                     "items": {
@@ -24143,6 +24298,7 @@
                                                 "ghars",
                                                 "nationalEmergency",
                                                 "phonebook",
+                                                "govWeb",
                                                 "otherGovernorates",
                                                 "iconCredit"
                                             ]

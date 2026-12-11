@@ -362,7 +362,7 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
           />
         </aside>
 
-        <div className="relative h-[55vh] shrink-0 overflow-hidden bg-background lg:h-auto lg:min-h-0 lg:flex-1">
+        <div className="relative aspect-[1000/831] w-full shrink-0 overflow-hidden bg-background max-lg:max-h-[55vh] lg:aspect-auto lg:h-auto lg:min-h-0 lg:flex-1">
           <AtlasMap
             level={shownLevel}
             indicator={indicator}

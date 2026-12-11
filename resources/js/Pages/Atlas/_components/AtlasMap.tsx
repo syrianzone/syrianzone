@@ -7,6 +7,7 @@ import {
   GOVERNORATE_SHAPES,
   focusTransform,
   scaleBarAt,
+  sliceFit,
   uncoveredArea,
   type AtlasDistrictsGeometry,
 } from '../_lib/geometry';
@@ -15,6 +16,15 @@ const { width, height, outline, sea, neighbours, governorates, governorateLabel,
 
 /** One pattern per page: the atlas is the only drawing that hatches. */
 const HATCH_ID = 'atlas-no-data';
+
+/**
+ * The smallest a governorate name may draw, in CSS pixels. The drawing sizes
+ * the labels in map units, so on a narrow pane they would shrink to a few
+ * pixels; the font grows in units until this floor holds. Capped so the names
+ * of the two smallest governorates do not collide at phone widths.
+ */
+const MIN_LABEL_PX = 9;
+const MAX_LABEL_UNITS = 22;
 
 /** Values keyed by unit id; `null` while the live layer is still loading. */
 type Values = Readonly<Record<string, number>> | null;
@@ -105,8 +115,12 @@ export const AtlasMap = memo(function AtlasMap({
   }, [zoom.animating]);
 
   const focus = focused === null ? null : (GOVERNORATE_SHAPES.get(focused)?.focus ?? null);
-  const t = focusTransform(focus, uncoveredArea(pane.width, pane.height, coveredRight));
+  const fit = sliceFit(pane.width, pane.height);
+  const t = focusTransform(focus, uncoveredArea(pane.width, pane.height, coveredRight), pane);
   const bar = scaleBarAt(t.k);
+  // `fit.s` is CSS px per drawing unit: grow the name in units until it draws
+  // at a legible size, and leave the desktop size alone.
+  const labelSize = Math.min(MAX_LABEL_UNITS, Math.max(governorateLabel.size, MIN_LABEL_PX / fit.s));
 
   const governorateShapes = useMemo<Shape[]>(
     () => governorates.map((shape) => ({ unitId: `gov:${shape.id}`, governorate: shape.id, d: shape.d })),
@@ -234,10 +248,11 @@ export const AtlasMap = memo(function AtlasMap({
               })}
             </g>
 
-            {/* Governorate names, hidden on phone-width panes and in focus mode,
-                where the focused governorate's districts are named instead. */}
+            {/* Governorate names at the national view; in focus mode the
+                focused governorate's districts are named instead. The size
+                floor keeps them legible on a phone-width pane. */}
             {focus === null && (
-              <g className="pointer-events-none fill-foreground/80 stroke-card max-sm:hidden" style={{ paintOrder: 'stroke' }}>
+              <g className="pointer-events-none fill-foreground/80 stroke-card" style={{ paintOrder: 'stroke' }}>
                 {governorates.map((shape) => (
                   <text
                     key={shape.id}
@@ -245,7 +260,7 @@ export const AtlasMap = memo(function AtlasMap({
                     y={shape.label.y}
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    fontSize={governorateLabel.size}
+                    fontSize={labelSize}
                     fontWeight={500}
                     strokeWidth={2.5}
                     strokeLinejoin="round"

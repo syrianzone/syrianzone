@@ -82,6 +82,26 @@ export function useDistricts(needed: boolean): DistrictsState & { retry: () => v
 
 type Area = AtlasMapGeometry['safe'];
 
+/** How the drawing's viewBox maps to a pane: `panePx = unit * s + offset` per axis. */
+export interface SliceFit {
+  /** CSS pixels per drawing unit (`xMidYMid slice`). */
+  s: number;
+  dx: number;
+  dy: number;
+}
+
+/**
+ * The mapping `xMidYMid slice` applies to a `viewBox` in a pane of
+ * `paneWidth` × `paneHeight` px: one uniform scale, and the crop's offset
+ * (negative on the axis that overflows).
+ */
+export function sliceFit(paneWidth: number, paneHeight: number): SliceFit {
+  const { width, height } = ATLAS_MAP;
+  if (paneWidth <= 0 || paneHeight <= 0) return { s: 1, dx: 0, dy: 0 };
+  const s = Math.max(paneWidth / width, paneHeight / height);
+  return { s, dx: (paneWidth - s * width) / 2, dy: (paneHeight - s * height) / 2 };
+}
+
 /**
  * The safe area less what a card over the pane's right edge covers, for a pane
  * of `paneWidth` × `paneHeight` px drawing the map with `xMidYMid slice`.
@@ -98,15 +118,30 @@ export function uncoveredArea(paneWidth: number, paneHeight: number, coveredRigh
 
 /**
  * The transform that brings a focus box into the drawing's safe area: the
- * scale and the offset for `translate(x, y) scale(k)` on the drawing's group.
+ * scale and the offset for `translate(x, y) scale(k)` on the wrapper around
+ * the drawing.
+ *
+ * The wrapper is a CSS-pixel box; the box and the area are drawing units, so
+ * the translation has to go through the same `xMidYMid slice` mapping as the
+ * drawing: `pane = unit * s + offset`. Scaling the wrapper by `k` also scales
+ * the offsets, hence the `(1 - k)` terms. Without this, a focused governorate
+ * lands somewhere beside the centre — further off the more the pane's aspect
+ * differs from the drawing's (a phone pane is much narrower).
  */
-export function focusTransform(box: Box | null, area: Area = ATLAS_MAP.safe): { x: number; y: number; k: number } {
+export function focusTransform(
+  box: Box | null,
+  area: Area = ATLAS_MAP.safe,
+  pane: { width: number; height: number } = { width: 0, height: 0 },
+): { x: number; y: number; k: number } {
   if (box === null) return { x: 0, y: 0, k: 1 };
   const safe = area;
   const k = Math.min((safe.right - safe.left) / box.w, (safe.bottom - safe.top) / box.h);
   const cx = (safe.left + safe.right) / 2;
   const cy = (safe.top + safe.bottom) / 2;
-  return { x: cx - k * (box.x + box.w / 2), y: cy - k * (box.y + box.h / 2), k };
+  const fit = sliceFit(pane.width, pane.height);
+  const unitX = cx - k * (box.x + box.w / 2);
+  const unitY = cy - k * (box.y + box.h / 2);
+  return { x: fit.s * unitX + fit.dx * (1 - k), y: fit.s * unitY + fit.dy * (1 - k), k };
 }
 
 const NICE_KM = [1, 2, 5, 10, 20, 25, 50, 100, 200];

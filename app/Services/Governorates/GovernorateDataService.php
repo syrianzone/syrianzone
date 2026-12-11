@@ -447,11 +447,11 @@ final class GovernorateDataService
         $entityIds = match ($canonicalId) {
             'latakia' => ['gov-lattakia', 'gov-latakia'],
             'tartus' => ['gov-tartus', 'gov-tartous'],
-            'rif-dimashq' => ['gov-rif-dimashq', 'gov-damascus-countryside'],
+            'rural-damascus' => ['gov-rural-damascus', 'gov-rif-dimashq', 'gov-damascus-countryside'],
             'daraa' => ['gov-daraa', 'gov-dar-a'],
             'deir-ez-zor' => ['gov-deir-ez-zor', 'gov-deir-ezzor'],
             'hasakah' => ['gov-hasakah', 'gov-al-hasakah'],
-            'suwayda' => ['gov-suwayda', 'gov-as-suwayda'],
+            'sweida' => ['gov-sweida', 'gov-suwayda', 'gov-as-suwayda'],
             'raqqa' => ['gov-raqqa', 'gov-ar-raqqa'],
             default => ['gov-'.$canonicalId],
         };

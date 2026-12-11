@@ -474,6 +474,10 @@ final class GovWebService
             ->orderBy('id')
             ->get();
 
+        // Pick one deterministic SyrianSite per canonical host before writing so
+        // two entries sharing a host never overwrite each other and reset snapshots.
+        $seenSyrianHosts = [];
+
         foreach ($syrianGovSites as $site) {
             $url = $this->normalizeHttpUrl((string) $site->url);
             if ($url === null) {
@@ -484,6 +488,13 @@ final class GovWebService
             if ($host === '' || ! self::isGovSyHost($host)) {
                 continue;
             }
+
+            if (isset($seenSyrianHosts[$host])) {
+                $skipped++;
+
+                continue;
+            }
+            $seenSyrianHosts[$host] = true;
 
             $baseSlug = Str::slug((string) ($site->slug ?: str_replace('.', '-', $host)));
             $candidateSlug = $baseSlug !== '' ? $baseSlug : str_replace('.', '-', $host);

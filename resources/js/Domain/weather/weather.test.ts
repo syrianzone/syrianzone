@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { weatherCodeAr, weatherDescriptionAr, windFromAr, wmoIconCode } from './weather';
 
-// Both tables come from resources/data/weather.json, which SyriaClimateService
-// (the stored English wording) and the environmental-data aggregator read too.
+// Both tables come from resources/data/weather.json.
 describe('the weather vocabulary from resources/data/weather.json', () => {
-    it('translates the WMO wording the population endpoint stores', () => {
+    it('translates the WMO wording', () => {
         expect(weatherDescriptionAr('Clear sky')).toBe('سماء صافية');
         expect(weatherDescriptionAr('Depositing rime fog')).toBe('ضباب متجمد');
         expect(weatherDescriptionAr('thunderstorm with heavy hail')).toBe('عاصفة رعدية');

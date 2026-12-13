@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * What the atlas's pages and API read: the current release of each source,
- * from the atlas tables (doc 05 § Server). It replaces PopulationAtlas.
+ * from the atlas tables (doc 05 § Server).
  *
  * `summary()` and the governorates' populations are cached until the next
  * `atlas:import`, which forgets them (AtlasCache). A database without the

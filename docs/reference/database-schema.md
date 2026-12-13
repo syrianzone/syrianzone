@@ -60,15 +60,9 @@ All UUID PKs.
 - **tierlist_social_states**: one observed and published ranking snapshot per poll
 - **tierlist_social_posts**: durable X outbox with transition hashes, prepared text, delivery state, safe error summaries, attempts, and remote post ID
 
-## Population atlas
+## Atlas
 
-- climate/population observations: data_type, source_id, city_name, value, source_url, date, note
-- rainfall by pcode/year: rainfall, rainfall_avg
-- city environmental snapshot: lat/lon, population_ref + JSON columns (current_conditions, forecast_summary, climate_trends, air_quality, drought_risk, historical_summary)
-
-### Atlas tables (`atlas_*`, replacing the above)
-
-Created by `2026_12_10_100000_create_atlas_tables` (additive; the `pop_*` tables keep serving `/atlas` until the new page ships). Loaded only by `php artisan atlas:import <source>` from committed snapshots in `storage/app/seed_data/atlas/`; `AtlasSeeder` runs `atlas:import all`.
+Created by `2026_12_10_100000_create_atlas_tables`; the old population tables it replaced were dropped in `2026_12_13_100000_drop_population_atlas_tables`. Loaded only by `php artisan atlas:import <source>` from committed snapshots in `storage/app/seed_data/atlas/`; `AtlasSeeder` runs `atlas:import all`.
 
 - **atlas_units** — string id PK (`gov:aleppo`, `dist:aleppo/al-bab`, `dist:damascus`; stable, never reused), level `governorate`|`district` (indexed), governorate_id (indexed, id from `resources/data/governorates.json`), name_ar, name_en, status (districts: `1:1`|`reduced`|`grown`|`new`|`reconstituted`), ocha_pcode (legacy `SY####`), carved_from JSON, sort_order, area_km2 decimal(10,1) (districts: the drawn area from `official-areas.json`; governorates: OCHA's sub-district areas summed), admin JSON (sub-districts, unit counts, notes; Quneitra's Golan displaced units), admin_as_of date, timestamps. 14 governorates + 70 official districts + Damascus.
 - **atlas_admin3** — the crosswalk: OCHA COD-AB legacy admin-3 pcode PK → district_id FK `atlas_units` (cascade), split boolean, split_with JSON (the other districts of a split sub-district). 272 rows.

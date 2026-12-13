@@ -93,7 +93,7 @@ syrianzone/
 │   │   └── app.tsx / ssr.tsx    # Client + SSR entry points (both resolve pages through Lib/pages.ts)
 │   └── views/app.blade.php      # Inertia root view
 ├── routes/                      # web.php, api.php, channels.php, console.php, ai.php (MCP servers)
-├── scripts/                     # gate.sh (the CI gate), a11y_axe_audit.py, build-map-glyphs.mjs, optimize_geojson_floats.py…
+├── scripts/                     # gate.sh (the CI gate), a11y_axe_audit.py, build-map-glyphs.mjs, atlas/…
 ├── tests/                       # Pest (Feature + Unit suites) and Vitest (*.test.ts, incl. layering + layoutStructure + a11yStructure)
 ├── Dockerfile / Dockerfile.base # Multi-stage app build on pre-baked base-php8.4-node22 (plus hybrid fast-release path in deploy.yml)
 ├── mobile/                      # Native apps: android/ (Kotlin) and ios/ (SwiftUI + TCA)

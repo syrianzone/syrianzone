@@ -9,7 +9,6 @@ import {
   readableLabelScale,
   scaleBarAt,
   sliceFit,
-  uncoveredArea,
   type AtlasDistrictsGeometry,
 } from '../_lib/geometry';
 
@@ -68,7 +67,6 @@ export const AtlasMap = memo(function AtlasMap({
   selectedId,
   hoveredId,
   names,
-  coveredRight = 0,
   onSelect,
   onHover,
   onUnfocus,
@@ -79,8 +77,6 @@ export const AtlasMap = memo(function AtlasMap({
   districts: AtlasDistrictsGeometry | null;
   /** Unit id → Arabic name: the drawing files carry ids only. */
   names: ReadonlyMap<string, string>;
-  /** Pixels of the pane's right edge a card covers: the focused governorate is centred in the rest. */
-  coveredRight?: number;
   /** The focused governorate's id (`aleppo`), or null for the whole country. */
   focused: string | null;
   selectedId: string | null;
@@ -117,14 +113,14 @@ export const AtlasMap = memo(function AtlasMap({
 
   const focus = focused === null ? null : (GOVERNORATE_SHAPES.get(focused)?.focus ?? null);
   const fit = sliceFit(pane.width, pane.height);
-  const t = focusTransform(focus, uncoveredArea(pane.width, pane.height, coveredRight), pane);
+  const t = focusTransform(focus, safe, pane);
   const bar = scaleBarAt(t.k);
   // `fit.s` is CSS px per drawing unit: grow the name in units until it draws
   // at a legible size, and leave the desktop size alone.
   const labelSize = Math.min(MAX_LABEL_UNITS, Math.max(governorateLabel.size, MIN_LABEL_PX / fit.s));
   // District names are generated at `9 / focusZoom` drawing units, so on a
-  // phone pane they draw at `9 * fit.s` px (about 3.5 px), fewer with the card
-  // covering part of the map. Grow each name in units until the floor holds.
+  // phone pane they draw at `9 * fit.s` px (about 3.5 px). Grow each name
+  // in units until the floor holds.
   // The scale is per label, since a governorate's names share its stored size.
   const districtLabelScale = (size: number) => (focus === null ? 1 : readableLabelScale(MIN_LABEL_PX, size, fit, t.k));
 
@@ -305,8 +301,8 @@ export const AtlasMap = memo(function AtlasMap({
       </div>
 
       {/* An honest scale at the zoom shown, set inside the area every pane aspect shows:
-          bottom-right, since the legend holds the bottom-left corner. It is a sibling
-          of the drawing so the zoom transform does not scale the bar too. */}
+          at the bottom end of the drawing. It is a sibling of the drawing so the
+          zoom transform does not scale the bar too. */}
       <svg
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="xMidYMid slice"

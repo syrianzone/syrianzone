@@ -120,20 +120,6 @@ export function readableLabelScale(minPx: number, size: number, fit: SliceFit, z
 }
 
 /**
- * The safe area less what a card over the pane's right edge covers, for a pane
- * of `paneWidth` × `paneHeight` px drawing the map with `xMidYMid slice`.
- */
-export function uncoveredArea(paneWidth: number, paneHeight: number, coveredRight: number): Area {
-  const { safe, width, height } = ATLAS_MAP;
-  if (coveredRight <= 0 || paneWidth <= 0 || paneHeight <= 0) return safe;
-  const scale = Math.max(paneWidth / width, paneHeight / height);
-  const visibleRight = width / 2 + paneWidth / (2 * scale);
-  const right = Math.min(safe.right, visibleRight - coveredRight / scale);
-  // Never squeeze the focus into a sliver: keep at least half the safe width.
-  return { ...safe, right: Math.max(right, safe.left + (safe.right - safe.left) / 2) };
-}
-
-/**
  * The part of `area` a pane of `width` × `height` actually shows under
  * `xMidYMid slice`: a short landscape pane crops the drawing's top and bottom,
  * so a focus fitted to the whole safe height would still run off the pane.
@@ -164,7 +150,7 @@ export function visibleArea(area: Area, pane: { width: number; height: number })
  * differs from the drawing's (a phone pane is much narrower).
  *
  * The area is intersected with what the pane shows, so a short landscape pane
- * (a phone held sideways, or the `55vh` map cap) cannot clip the focus.
+ * (for example, on a phone held sideways) cannot clip the focus.
  */
 export function focusTransform(
   box: Box | null,

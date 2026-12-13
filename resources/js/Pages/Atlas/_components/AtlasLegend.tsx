@@ -12,32 +12,29 @@ export const AtlasLegend = memo(function AtlasLegend({
   indicator,
   level,
   estimate,
-  className,
 }: {
   indicator: AtlasIndicator;
   level: AtlasLevel;
   /** The measure's dataset is an estimate: the legend says so. */
   estimate: boolean;
-  className?: string;
 }) {
   const entries = legendOf(indicator, level);
   if (entries.length === 0) return null;
   const unit = unitOf(indicator);
 
   return (
-    <div className={cn('w-max max-w-[15rem] rounded-lg border border-border bg-card/95 p-2.5 text-[11px] leading-tight shadow-sm backdrop-blur', className)}>
-      <p className="mb-1.5 font-bold text-foreground">
+    <div className="px-3 py-3 text-xs leading-snug sm:px-4">
+      <p className="mb-2 text-sm font-semibold text-foreground">
         {indicator.label_ar}
         {unit && <span className="font-normal text-muted-foreground"> ({unit})</span>}
       </p>
-      <ul className="space-y-1">
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-2 sm:flex sm:flex-wrap sm:gap-x-5">
         {[...entries].reverse().map((entry) => (
           <li key={entry.label} className="flex items-center gap-1.5">
             <span aria-hidden="true" className={cn('h-3 w-4 shrink-0 rounded-sm border border-foreground/10', entry.swatch.bg)} />
             <span className="text-foreground">
               {entry.name && <span className="font-semibold">{entry.name} </span>}
-              {/* A named class keeps its name on a phone; its range is in the list and the table. */}
-              <span className={cn(entry.name && 'text-muted-foreground max-sm:hidden')}>
+              <span className={cn(entry.name && 'text-muted-foreground')}>
                 {entry.name ? `(${entry.label})` : entry.label}
               </span>
             </span>
@@ -48,7 +45,7 @@ export const AtlasLegend = memo(function AtlasLegend({
           <span className="text-muted-foreground">لا بيانات</span>
         </li>
       </ul>
-      {estimate && <p className="mt-1.5 text-muted-foreground">الأرقام تقديرية.</p>}
+      {estimate && <p className="mt-2 text-muted-foreground">الأرقام تقديرية.</p>}
     </div>
   );
 });

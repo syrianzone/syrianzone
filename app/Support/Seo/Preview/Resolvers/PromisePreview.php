@@ -61,6 +61,7 @@ final class PromisePreview implements CardSource, PreviewResolver
             canonicalPath: '/promises/'.$promise->number,
             image: $this->describe($promise)->url(),
             type: 'article',
+            noindex: $request->query->has('from'),
             schema: 'Article',
             parent: ['/promises', 'عداد الوعود'],
             published: $promise->published_at,

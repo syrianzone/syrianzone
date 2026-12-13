@@ -65,6 +65,7 @@ final class CrossingPreview implements CardSource, PreviewResolver
             description: $kind.$with.$opPart.' '.$hoursText.' رقم الواتساب الرسمي والموقع على الخريطة.',
             canonicalPath: $canonicalPath,
             image: $this->describe($crossing)->url(),
+            noindex: $viaQuery,
             parent: ['/crossings', 'المنافذ الحدودية'],
             sharePath: $viaQuery ? '/crossings?c='.$crossing['n'] : $canonicalPath,
             mainEntity: $this->civicEntity($crossing, $kind),

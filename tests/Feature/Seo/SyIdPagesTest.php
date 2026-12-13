@@ -43,7 +43,7 @@ test('syid hub, logo, and flag pages return 200 with expected Inertia components
 
     $this->get('/syid/flag')
         ->assertOk()
-        ->assertSee('<title inertia>علم سوريا الجديد: الصور والألوان والنسب والتحميل | Syrian Zone</title>', false)
+        ->assertSee('<title inertia>صور وخلفيات علم سوريا الجديد 4K — تحميل PNG وSVG والألوان | Syrian Zone</title>', false)
         ->assertInertia(fn ($page) => $page
             ->component('SyId/Flag')
             ->has('syid.flag.downloads', 5));

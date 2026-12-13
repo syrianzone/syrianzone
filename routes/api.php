@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\PoiSearchController;
 use App\Http\Controllers\Api\V1\TransitController;
 use App\Http\Controllers\Api\V1\VotingDataController;
 use App\Http\Controllers\AppIconController;
+use App\Http\Controllers\ArbaaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\ContributorController;
@@ -71,6 +72,55 @@ Route::prefix('v1/guesswho')->group(function () {
     Route::post('/broadcasting/auth', [GuessWhoController::class, 'authenticateBroadcasting'])
         ->middleware('throttle:30,1')
         ->name('api.v1.guesswho.broadcasting.auth');
+});
+
+// Online «الأربعة تربح» (four in a row). Reads are public (spectators
+// welcome); writes need a signed-in account (session + CSRF or Bearer).
+// Each throttle has its own key (the third argument), so one endpoint's
+// traffic never counts against another's.
+Route::prefix('v1/arbaa')->group(function () {
+    Route::get('/games', [ArbaaController::class, 'lobby'])
+        ->middleware('throttle:60,1,arbaa-lobby')
+        ->name('api.v1.arbaa.games.index');
+    Route::get('/games/{code}', [ArbaaController::class, 'show'])
+        ->where('code', '[a-z0-9]{8}')
+        ->middleware('throttle:120,1,arbaa-show')
+        ->name('api.v1.arbaa.games.show');
+    Route::get('/leaderboard', [ArbaaController::class, 'leaderboard'])
+        ->middleware('throttle:60,1,arbaa-leaderboard')
+        ->name('api.v1.arbaa.leaderboard');
+    Route::get('/players/{handle}', [ArbaaController::class, 'player'])
+        ->where('handle', '[^/]{1,40}')
+        ->middleware('throttle:60,1,arbaa-player')
+        ->name('api.v1.arbaa.players.show');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/me', [ArbaaController::class, 'me'])
+            ->middleware('throttle:60,1,arbaa-me')
+            ->name('api.v1.arbaa.me.show');
+        Route::put('/me', [ArbaaController::class, 'updateMe'])
+            ->middleware('throttle:10,1,arbaa-handle')
+            ->name('api.v1.arbaa.me.update');
+        Route::post('/games', [ArbaaController::class, 'store'])
+            ->middleware('throttle:10,1,arbaa-create')
+            ->name('api.v1.arbaa.games.store');
+        Route::post('/games/{code}/join', [ArbaaController::class, 'join'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:30,1,arbaa-join')
+            ->name('api.v1.arbaa.games.join');
+        Route::post('/games/{code}/moves', [ArbaaController::class, 'move'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:120,1,arbaa-move')
+            ->name('api.v1.arbaa.games.moves.store');
+        Route::post('/games/{code}/resign', [ArbaaController::class, 'resign'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:30,1,arbaa-resign')
+            ->name('api.v1.arbaa.games.resign');
+        Route::post('/games/{code}/cancel', [ArbaaController::class, 'cancel'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:30,1,arbaa-cancel')
+            ->name('api.v1.arbaa.games.cancel');
+    });
 });
 
 Route::prefix('v1')->group(function () {

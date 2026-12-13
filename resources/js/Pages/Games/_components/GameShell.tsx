@@ -8,7 +8,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/Components/ui/dialog';
-import { PageBreadcrumbs, PageShell, type ShellWidth } from '@/Components/layout';
+import { PageBreadcrumbs, PageShell, type Crumb, type ShellWidth } from '@/Components/layout';
 import { GameHeaderActions } from './gameHeaderActions';
 import HeaderButton from './HeaderButton';
 import { gameBySlug } from '../../../Domain/games/games';
@@ -37,6 +37,13 @@ interface Props {
   hideFocusToggle?: boolean;
   /** Keep game actions on a single scrollable row on phones. */
   scrollActionsOnMobile?: boolean;
+  /**
+   * Crumbs below the game, for a page inside it (an online match): the game's
+   * crumb then links to `/games/<slug>`.
+   */
+  trail?: Crumb[];
+  /** A line under the title, e.g. which match this is. */
+  subtitle?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -51,6 +58,8 @@ export default function GameShell({
   fit,
   hideFocusToggle = false,
   scrollActionsOnMobile = false,
+  trail,
+  subtitle,
   children,
 }: Props) {
   const { title, icon: Icon } = gameBySlug(slug);
@@ -77,7 +86,8 @@ export default function GameShell({
             <PageBreadcrumbs
               items={[
                 { label: 'الألعاب', href: '/games' },
-                { label: title },
+                trail?.length ? { label: title, href: `/games/${slug}` } : { label: title },
+                ...(trail ?? []),
               ]}
               className="mb-2.5 shrink-0"
             />
@@ -89,7 +99,14 @@ export default function GameShell({
                 <Icon className="h-7 w-7" />
               </span>
             )}
-            <h1 className={focus ? "sr-only" : "min-w-0 flex-1 font-display text-2xl font-extrabold tracking-tight"}>{title}</h1>
+            {subtitle && !focus ? (
+              <div className="min-w-0 flex-1">
+                <h1 className="font-display text-2xl font-extrabold tracking-tight">{title}</h1>
+                <p className="mt-0.5 text-sm font-medium text-muted-foreground">{subtitle}</p>
+              </div>
+            ) : (
+              <h1 className={focus ? "sr-only" : "min-w-0 flex-1 font-display text-2xl font-extrabold tracking-tight"}>{title}</h1>
+            )}
 
             {/* Let the rules sit beside the title when they are the only action. */}
             <div

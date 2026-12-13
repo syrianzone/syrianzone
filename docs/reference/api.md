@@ -1025,3 +1025,80 @@ admin write endpoints are listed in §10.4 style under `/api/v1/admin/promises*`
 | `POST /api/v1/promises/{number}/vote` | `api.v1.promises.vote` | Public | `promise-voting` | "Will it be kept?" vote (`believes`, optional `device_id`; returns the updated tally) |
 
 Unpublished or unknown numbers answer `404`.
+
+---
+
+## 13. Arbaa Online API (`/api/v1/arbaa/*`)
+
+Online «الأربعة تربح» (four in a row). The game rules, clocks and ratings are
+described in [modules/games.md](../modules/games.md#arbaa-online). Reads are
+public. Writes need a signed-in account: a web session with CSRF, or a mobile
+Bearer token. Every response uses the envelope (§1.2); refusals use the error
+shape (§1.3) with an Arabic `message`.
+
+| Method & Canonical Path | Route Name | Auth | Rate Limit | Description |
+|---|---|---|---|---|
+| `GET /api/v1/arbaa/me` | `api.v1.arbaa.me.show` | Session or Bearer | `60/min` | `{player, games}`: the account's `ArbaaPlayer` (`null` before it picks a handle) and its waiting and active games, newest first (at most 20) |
+| `PUT /api/v1/arbaa/me` | `api.v1.arbaa.me.update` | Session or Bearer | `10/min` | Pick or change the handle (`handle`: 3-20 characters, `^[\p{Arabic}A-Za-z0-9_]+$`). Answers `{player}`; `409` when another account has it (any case) |
+| `GET /api/v1/arbaa/games` | `api.v1.arbaa.games.index` | Public | `60/min` | Open waiting games, newest first (at most 30) |
+| `POST /api/v1/arbaa/games` | `api.v1.arbaa.games.store` | Session or Bearer | `10/min` | Open a game (`pace`: `live` or `daily`). `201` with the `ArbaaGame`; `409` without a handle or beyond 3 waiting / 20 active games |
+| `GET /api/v1/arbaa/games/{code}` | `api.v1.arbaa.games.show` | Public | `120/min` | One game, its clock settled first |
+| `POST /api/v1/arbaa/games/{code}/join` | `api.v1.arbaa.games.join` | Session or Bearer | `30/min` | Take the second seat; the game starts. `409` for your own game or a game that no longer waits |
+| `POST /api/v1/arbaa/games/{code}/moves` | `api.v1.arbaa.games.moves.store` | Session or Bearer | `120/min` | Drop a disc (`column` 0-6, `ply` 0-41 = the number of moves the client saw). `403` for a non-player; `409` for a stale `ply`, not your turn, a full column or a game that is not active |
+| `POST /api/v1/arbaa/games/{code}/resign` | `api.v1.arbaa.games.resign` | Session or Bearer | `30/min` | Resign an active game; the opponent wins |
+| `POST /api/v1/arbaa/games/{code}/cancel` | `api.v1.arbaa.games.cancel` | Session or Bearer | `30/min` | Withdraw a waiting game (its creator only) |
+| `GET /api/v1/arbaa/leaderboard?page=N` | `api.v1.arbaa.leaderboard` | Public | `60/min` | Rated players, best first, with `meta: {page, per_page: 50, total}` |
+| `GET /api/v1/arbaa/players/{handle}` | `api.v1.arbaa.players.show` | Public | `60/min` | `{player, recent}`: a profile (handle in any case) and its last 20 finished games |
+
+Each endpoint has its own rate-limit counter. A guest gets `401` on the
+signed-in endpoints, an unknown code or handle `404`, and a failed validation
+`422`.
+
+**`ArbaaGame`**
+
+```json
+{
+  "code": "k3x9q2ma",
+  "status": "active",
+  "pace": "live",
+  "turn_seconds": 120,
+  "moves": "4453",
+  "turn": 1,
+  "players": { "one": { "handle": "صقر", "rating": 1216 }, "two": { "handle": "falcon", "rating": 1184 } },
+  "winner": null,
+  "end_reason": null,
+  "winning_line": [],
+  "rated": false,
+  "rating_change": null,
+  "turn_deadline_at": "2026-12-13T10:02:00+00:00",
+  "created_at": "2026-12-13T09:58:00+00:00",
+  "updated_at": "2026-12-13T10:00:00+00:00",
+  "version": 6
+}
+```
+
+- `status`: `waiting`, `active`, `finished` or `cancelled`. `end_reason`:
+  `line`, `draw`, `resign`, `timeout`, `aborted` (finished before both sides
+  moved), `expired` (nobody joined in 24 hours), `cancelled`, or `null`.
+- `moves` is the board: the columns played, as the digits 1-7 (column + 1),
+  the same string as the offline `?m=` link. A cell index is `row * 7 + col`
+  with row 0 at the top. `turn` is the side to move and is meaningful only
+  while the game is active.
+- `players.one` is the creator, who moves first. `rating` is the player's
+  current rating.
+- `winning_line` lists the winning cells (four or more; two lines at once list
+  both), `[]` when there is none.
+- `rated` is `true` only after a rated finish, and `rating_change` is set then.
+  Player two's change is the negative of player one's.
+- `turn_deadline_at` is when the side to move loses on time (active) or when
+  the game expires (waiting); `null` once the game is over.
+- `version` increases with every change. Clients drop an update whose version
+  is lower than the one they show.
+
+**`ArbaaPlayer`**: `{handle, rating, wins, losses, draws, games, rank}`. `rank`
+is `null` until the player has a rated game; equal ratings share a rank.
+
+**Realtime.** Each change is broadcast on the public channel
+`arbaa.game.{code}` as the event `arbaa.state`, with the payload `{game}` (an
+`ArbaaGame`). Clients also poll `GET /api/v1/arbaa/games/{code}`, so a missed
+broadcast only delays an update.

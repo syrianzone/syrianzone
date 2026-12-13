@@ -41,6 +41,9 @@ class SeoMeta
         'docs/api.json',
         '_scramble',
         'guesswho/room',
+        // Online «الأربعة تربح»: one game, one player's profile.
+        'games/arbaa/play',
+        'games/arbaa/players',
         'compass/s',
         'recipes/create',
         'recipes/meal-plans/create',

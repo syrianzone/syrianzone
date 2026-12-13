@@ -86,6 +86,51 @@ describe('GovtCvs', function () {
     });
 });
 
+describe('Arbaa', function () {
+    it('documents a whole online game: handle, lobby, join, moves, a finish, the leaderboard and a profile', function () {
+        $one = User::factory()->create();
+        $two = User::factory()->create();
+
+        assertMatchesContract($this->actingAs($one, 'sanctum')->getJson('/api/v1/arbaa/me')->assertOk(), 'GET', '/v1/arbaa/me');
+        assertMatchesContract($this->actingAs($one, 'sanctum')->putJson('/api/v1/arbaa/me', ['handle' => 'صقر'])->assertOk(), 'PUT', '/v1/arbaa/me');
+        $this->actingAs($two, 'sanctum')->putJson('/api/v1/arbaa/me', ['handle' => 'falcon'])->assertOk();
+
+        $created = $this->actingAs($one, 'sanctum')->postJson('/api/v1/arbaa/games', ['pace' => 'live'])->assertCreated();
+        assertMatchesContract($created, 'POST', '/v1/arbaa/games');
+        $code = $created->json('data.code');
+        assertMatchesContract($this->getJson('/api/v1/arbaa/games')->assertOk(), 'GET', '/v1/arbaa/games');
+
+        assertMatchesContract($this->actingAs($two, 'sanctum')->postJson("/api/v1/arbaa/games/{$code}/join")->assertOk(), 'POST', '/v1/arbaa/games/{code}/join');
+        foreach (str_split('121213') as $ply => $digit) {
+            $moved = $this->actingAs($ply % 2 === 0 ? $one : $two, 'sanctum')
+                ->postJson("/api/v1/arbaa/games/{$code}/moves", ['column' => (int) $digit - 1, 'ply' => $ply])->assertOk();
+            assertMatchesContract($moved, 'POST', '/v1/arbaa/games/{code}/moves');
+        }
+        assertMatchesContract($this->actingAs($one, 'sanctum')->getJson('/api/v1/arbaa/me')->assertOk(), 'GET', '/v1/arbaa/me');
+
+        // A won game: the winning line and the rating change are filled.
+        $won = $this->actingAs($one, 'sanctum')->postJson("/api/v1/arbaa/games/{$code}/moves", ['column' => 0, 'ply' => 6])->assertOk();
+        expect($won->json('data.winning_line'))->not->toBeEmpty()->and($won->json('data.rating_change'))->not->toBeNull();
+        assertMatchesContract($won, 'POST', '/v1/arbaa/games/{code}/moves');
+        assertMatchesContract($this->getJson("/api/v1/arbaa/games/{$code}")->assertOk(), 'GET', '/v1/arbaa/games/{code}');
+
+        $resignable = $this->actingAs($two, 'sanctum')->postJson('/api/v1/arbaa/games', ['pace' => 'daily'])->json('data.code');
+        $this->actingAs($one, 'sanctum')->postJson("/api/v1/arbaa/games/{$resignable}/join")->assertOk();
+        assertMatchesContract($this->actingAs($one, 'sanctum')->postJson("/api/v1/arbaa/games/{$resignable}/resign")->assertOk(), 'POST', '/v1/arbaa/games/{code}/resign');
+
+        $cancellable = $this->actingAs($two, 'sanctum')->postJson('/api/v1/arbaa/games', ['pace' => 'live'])->json('data.code');
+        assertMatchesContract($this->actingAs($two, 'sanctum')->postJson("/api/v1/arbaa/games/{$cancellable}/cancel")->assertOk(), 'POST', '/v1/arbaa/games/{code}/cancel');
+
+        app('auth')->forgetGuards();
+        $board = $this->getJson('/api/v1/arbaa/leaderboard')->assertOk();
+        expect($board->json('data'))->toHaveCount(2);
+        assertMatchesContract($board, 'GET', '/v1/arbaa/leaderboard');
+        $profile = $this->getJson('/api/v1/arbaa/players/falcon')->assertOk();
+        expect($profile->json('data.recent'))->toHaveCount(2);
+        assertMatchesContract($profile, 'GET', '/v1/arbaa/players/{handle}');
+    });
+});
+
 describe('Promises', function () {
     it('documents the public reads', function (string $url, string $path) {
         $promise = Promise::factory()->published()->create();

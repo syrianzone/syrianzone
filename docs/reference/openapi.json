@@ -3085,6 +3085,3011 @@
                 }
             }
         },
+        "/v1/arbaa/games": {
+            "get": {
+                "operationId": "v1.arbaa.games.index",
+                "summary": "Open games anyone signed in can join, newest first (at most 30)",
+                "tags": [
+                    "Arbaa"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "code": {
+                                                        "type": "string"
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "waiting",
+                                                            "active",
+                                                            "finished",
+                                                            "cancelled"
+                                                        ]
+                                                    },
+                                                    "pace": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "live",
+                                                            "daily"
+                                                        ]
+                                                    },
+                                                    "turn_seconds": {
+                                                        "type": "integer"
+                                                    },
+                                                    "moves": {
+                                                        "type": "string"
+                                                    },
+                                                    "turn": {
+                                                        "type": "integer",
+                                                        "enum": [
+                                                            1,
+                                                            2
+                                                        ]
+                                                    },
+                                                    "players": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "one": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "handle": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rating": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "handle",
+                                                                    "rating"
+                                                                ]
+                                                            },
+                                                            "two": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "handle": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rating": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "handle",
+                                                                    "rating"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "one",
+                                                            "two"
+                                                        ]
+                                                    },
+                                                    "winner": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ],
+                                                        "enum": [
+                                                            1,
+                                                            2,
+                                                            null
+                                                        ]
+                                                    },
+                                                    "end_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ],
+                                                        "enum": [
+                                                            "line",
+                                                            "draw",
+                                                            "resign",
+                                                            "timeout",
+                                                            "aborted",
+                                                            "expired",
+                                                            "cancelled",
+                                                            null
+                                                        ]
+                                                    },
+                                                    "winning_line": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "rated": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "rating_change": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "one": {
+                                                                "type": "integer"
+                                                            },
+                                                            "two": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "one",
+                                                            "two"
+                                                        ]
+                                                    },
+                                                    "turn_deadline_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string"
+                                                    },
+                                                    "updated_at": {
+                                                        "type": "string"
+                                                    },
+                                                    "version": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "code",
+                                                    "status",
+                                                    "pace",
+                                                    "turn_seconds",
+                                                    "moves",
+                                                    "turn",
+                                                    "players",
+                                                    "winner",
+                                                    "end_reason",
+                                                    "winning_line",
+                                                    "rated",
+                                                    "rating_change",
+                                                    "turn_deadline_at",
+                                                    "created_at",
+                                                    "updated_at",
+                                                    "version"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.arbaa.games.store",
+                "summary": "Open a game; the creator moves first",
+                "tags": [
+                    "Arbaa"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "pace": {
+                                        "type": "string",
+                                        "enum": [
+                                            "live",
+                                            "daily"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "pace"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "waiting",
+                                                        "active",
+                                                        "finished",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "pace": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "live",
+                                                        "daily"
+                                                    ]
+                                                },
+                                                "turn_seconds": {
+                                                    "type": "integer"
+                                                },
+                                                "moves": {
+                                                    "type": "string"
+                                                },
+                                                "turn": {
+                                                    "type": "integer",
+                                                    "enum": [
+                                                        1,
+                                                        2
+                                                    ]
+                                                },
+                                                "players": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "one": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "handle": {
+                                                                    "type": "string"
+                                                                },
+                                                                "rating": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "handle",
+                                                                "rating"
+                                                            ]
+                                                        },
+                                                        "two": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "handle": {
+                                                                    "type": "string"
+                                                                },
+                                                                "rating": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "handle",
+                                                                "rating"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "one",
+                                                        "two"
+                                                    ]
+                                                },
+                                                "winner": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        1,
+                                                        2,
+                                                        null
+                                                    ]
+                                                },
+                                                "end_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "line",
+                                                        "draw",
+                                                        "resign",
+                                                        "timeout",
+                                                        "aborted",
+                                                        "expired",
+                                                        "cancelled",
+                                                        null
+                                                    ]
+                                                },
+                                                "winning_line": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "rated": {
+                                                    "type": "boolean"
+                                                },
+                                                "rating_change": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "one": {
+                                                            "type": "integer"
+                                                        },
+                                                        "two": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "one",
+                                                        "two"
+                                                    ]
+                                                },
+                                                "turn_deadline_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string"
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "status",
+                                                "pace",
+                                                "turn_seconds",
+                                                "moves",
+                                                "turn",
+                                                "players",
+                                                "winner",
+                                                "end_reason",
+                                                "winning_line",
+                                                "rated",
+                                                "rating_change",
+                                                "turn_deadline_at",
+                                                "created_at",
+                                                "updated_at",
+                                                "version"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "forbidden"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "conflict"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/v1/arbaa/games/{code}": {
+            "get": {
+                "operationId": "v1.arbaa.games.show",
+                "summary": "One game, for players and spectators alike",
+                "tags": [
+                    "Arbaa"
+                ],
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "waiting",
+                                                        "active",
+                                                        "finished",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "pace": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "live",
+                                                        "daily"
+                                                    ]
+                                                },
+                                                "turn_seconds": {
+                                                    "type": "integer"
+                                                },
+                                                "moves": {
+                                                    "type": "string"
+                                                },
+                                                "turn": {
+                                                    "type": "integer",
+                                                    "enum": [
+                                                        1,
+                                                        2
+                                                    ]
+                                                },
+                                                "players": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "one": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "handle": {
+                                                                    "type": "string"
+                                                                },
+                                                                "rating": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "handle",
+                                                                "rating"
+                                                            ]
+                                                        },
+                                                        "two": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "handle": {
+                                                                    "type": "string"
+                                                                },
+                                                                "rating": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "handle",
+                                                                "rating"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "one",
+                                                        "two"
+                                                    ]
+                                                },
+                                                "winner": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        1,
+                                                        2,
+                                                        null
+                                                    ]
+                                                },
+                                                "end_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "line",
+                                                        "draw",
+                                                        "resign",
+                                                        "timeout",
+                                                        "aborted",
+                                                        "expired",
+                                                        "cancelled",
+                                                        null
+                                                    ]
+                                                },
+                                                "winning_line": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "rated": {
+                                                    "type": "boolean"
+                                                },
+                                                "rating_change": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "one": {
+                                                            "type": "integer"
+                                                        },
+                                                        "two": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "one",
+                                                        "two"
+                                                    ]
+                                                },
+                                                "turn_deadline_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string"
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "status",
+                                                "pace",
+                                                "turn_seconds",
+                                                "moves",
+                                                "turn",
+                                                "players",
+                                                "winner",
+                                                "end_reason",
+                                                "winning_line",
+                                                "rated",
+                                                "rating_change",
+                                                "turn_deadline_at",
+                                                "created_at",
+                                                "updated_at",
+                                                "version"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "not_found"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/arbaa/leaderboard": {
+            "get": {
+                "operationId": "v1.arbaa.leaderboard",
+                "summary": "Rated players, best first, 50 a page",
+                "tags": [
+                    "Arbaa"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10000
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "handle": {
+                                                        "type": "string"
+                                                    },
+                                                    "rating": {
+                                                        "type": "integer"
+                                                    },
+                                                    "wins": {
+                                                        "type": "integer"
+                                                    },
+                                                    "losses": {
+                                                        "type": "integer"
+                                                    },
+                                                    "draws": {
+                                                        "type": "integer"
+                                                    },
+                                                    "games": {
+                                                        "type": "integer"
+                                                    },
+                                                    "rank": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "handle",
+                                                    "rating",
+                                                    "wins",
+                                                    "losses",
+                                                    "draws",
+                                                    "games",
+                                                    "rank"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "const": 50
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "page",
+                                                "per_page",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/arbaa/players/{handle}": {
+            "get": {
+                "operationId": "v1.arbaa.players.show",
+                "summary": "A public profile and the player's last 20 finished games",
+                "tags": [
+                    "Arbaa"
+                ],
+                "parameters": [
+                    {
+                        "name": "handle",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "player": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "handle": {
+                                                            "type": "string"
+                                                        },
+                                                        "rating": {
+                                                            "type": "integer"
+                                                        },
+                                                        "wins": {
+                                                            "type": "integer"
+                                                        },
+                                                        "losses": {
+                                                            "type": "integer"
+                                                        },
+                                                        "draws": {
+                                                            "type": "integer"
+                                                        },
+                                                        "games": {
+                                                            "type": "integer"
+                                                        },
+                                                        "rank": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "handle",
+                                                        "rating",
+                                                        "wins",
+                                                        "losses",
+                                                        "draws",
+                                                        "games",
+                                                        "rank"
+                                                    ]
+                                                },
+                                                "recent": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "code": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "waiting",
+                                                                    "active",
+                                                                    "finished",
+                                                                    "cancelled"
+                                                                ]
+                                                            },
+                                                            "pace": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "live",
+                                                                    "daily"
+                                                                ]
+                                                            },
+                                                            "turn_seconds": {
+                                                                "type": "integer"
+                                                            },
+                                                            "moves": {
+                                                                "type": "string"
+                                                            },
+                                                            "turn": {
+                                                                "type": "integer",
+                                                                "enum": [
+                                                                    1,
+                                                                    2
+                                                                ]
+                                                            },
+                                                            "players": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "one": {
+                                                                        "type": [
+                                                                            "object",
+                                                                            "null"
+                                                                        ],
+                                                                        "properties": {
+                                                                            "handle": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "rating": {
+                                                                                "type": "integer"
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "handle",
+                                                                            "rating"
+                                                                        ]
+                                                                    },
+                                                                    "two": {
+                                                                        "type": [
+                                                                            "object",
+                                                                            "null"
+                                                                        ],
+                                                                        "properties": {
+                                                                            "handle": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "rating": {
+                                                                                "type": "integer"
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "handle",
+                                                                            "rating"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "one",
+                                                                    "two"
+                                                                ]
+                                                            },
+                                                            "winner": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ],
+                                                                "enum": [
+                                                                    1,
+                                                                    2,
+                                                                    null
+                                                                ]
+                                                            },
+                                                            "end_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ],
+                                                                "enum": [
+                                                                    "line",
+                                                                    "draw",
+                                                                    "resign",
+                                                                    "timeout",
+                                                                    "aborted",
+                                                                    "expired",
+                                                                    "cancelled",
+                                                                    null
+                                                                ]
+                                                            },
+                                                            "winning_line": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "rated": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "rating_change": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "one": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "two": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "one",
+                                                                    "two"
+                                                                ]
+                                                            },
+                                                            "turn_deadline_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "created_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "updated_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "version": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "code",
+                                                            "status",
+                                                            "pace",
+                                                            "turn_seconds",
+                                                            "moves",
+                                                            "turn",
+                                                            "players",
+                                                            "winner",
+                                                            "end_reason",
+                                                            "winning_line",
+                                                            "rated",
+                                                            "rating_change",
+                                                            "turn_deadline_at",
+                                                            "created_at",
+                                                            "updated_at",
+                                                            "version"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "player",
+                                                "recent"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "not_found"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/arbaa/me": {
+            "get": {
+                "operationId": "v1.arbaa.me.show",
+                "summary": "The signed-in account's handle (null before it picks one) and its waiting and active games",
+                "tags": [
+                    "Arbaa"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "player": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "handle": {
+                                                            "type": "string"
+                                                        },
+                                                        "rating": {
+                                                            "type": "integer"
+                                                        },
+                                                        "wins": {
+                                                            "type": "integer"
+                                                        },
+                                                        "losses": {
+                                                            "type": "integer"
+                                                        },
+                                                        "draws": {
+                                                            "type": "integer"
+                                                        },
+                                                        "games": {
+                                                            "type": "integer"
+                                                        },
+                                                        "rank": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "handle",
+                                                        "rating",
+                                                        "wins",
+                                                        "losses",
+                                                        "draws",
+                                                        "games",
+                                                        "rank"
+                                                    ]
+                                                },
+                                                "games": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "code": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "waiting",
+                                                                    "active",
+                                                                    "finished",
+                                                                    "cancelled"
+                                                                ]
+                                                            },
+                                                            "pace": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "live",
+                                                                    "daily"
+                                                                ]
+                                                            },
+                                                            "turn_seconds": {
+                                                                "type": "integer"
+                                                            },
+                                                            "moves": {
+                                                                "type": "string"
+                                                            },
+                                                            "turn": {
+                                                                "type": "integer",
+                                                                "enum": [
+                                                                    1,
+                                                                    2
+                                                                ]
+                                                            },
+                                                            "players": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "one": {
+                                                                        "type": [
+                                                                            "object",
+                                                                            "null"
+                                                                        ],
+                                                                        "properties": {
+                                                                            "handle": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "rating": {
+                                                                                "type": "integer"
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "handle",
+                                                                            "rating"
+                                                                        ]
+                                                                    },
+                                                                    "two": {
+                                                                        "type": [
+                                                                            "object",
+                                                                            "null"
+                                                                        ],
+                                                                        "properties": {
+                                                                            "handle": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "rating": {
+                                                                                "type": "integer"
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "handle",
+                                                                            "rating"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "one",
+                                                                    "two"
+                                                                ]
+                                                            },
+                                                            "winner": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ],
+                                                                "enum": [
+                                                                    1,
+                                                                    2,
+                                                                    null
+                                                                ]
+                                                            },
+                                                            "end_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ],
+                                                                "enum": [
+                                                                    "line",
+                                                                    "draw",
+                                                                    "resign",
+                                                                    "timeout",
+                                                                    "aborted",
+                                                                    "expired",
+                                                                    "cancelled",
+                                                                    null
+                                                                ]
+                                                            },
+                                                            "winning_line": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "rated": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "rating_change": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "one": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "two": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "one",
+                                                                    "two"
+                                                                ]
+                                                            },
+                                                            "turn_deadline_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "created_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "updated_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "version": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "code",
+                                                            "status",
+                                                            "pace",
+                                                            "turn_seconds",
+                                                            "moves",
+                                                            "turn",
+                                                            "players",
+                                                            "winner",
+                                                            "end_reason",
+                                                            "winning_line",
+                                                            "rated",
+                                                            "rating_change",
+                                                            "turn_deadline_at",
+                                                            "created_at",
+                                                            "updated_at",
+                                                            "version"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "player",
+                                                "games"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            },
+            "put": {
+                "operationId": "v1.arbaa.me.update",
+                "summary": "Pick or change the public handle the account plays under",
+                "tags": [
+                    "Arbaa"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "handle": {
+                                        "type": "string",
+                                        "pattern": "^[\\p{Arabic}A-Za-z0-9_]+$",
+                                        "minLength": 3,
+                                        "maxLength": 20
+                                    }
+                                },
+                                "required": [
+                                    "handle"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "player": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "handle": {
+                                                            "type": "string"
+                                                        },
+                                                        "rating": {
+                                                            "type": "integer"
+                                                        },
+                                                        "wins": {
+                                                            "type": "integer"
+                                                        },
+                                                        "losses": {
+                                                            "type": "integer"
+                                                        },
+                                                        "draws": {
+                                                            "type": "integer"
+                                                        },
+                                                        "games": {
+                                                            "type": "integer"
+                                                        },
+                                                        "rank": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "handle",
+                                                        "rating",
+                                                        "wins",
+                                                        "losses",
+                                                        "draws",
+                                                        "games",
+                                                        "rank"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "player"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "forbidden"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "conflict"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/v1/arbaa/games/{code}/join": {
+            "post": {
+                "operationId": "v1.arbaa.games.join",
+                "tags": [
+                    "Arbaa"
+                ],
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "waiting",
+                                                        "active",
+                                                        "finished",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "pace": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "live",
+                                                        "daily"
+                                                    ]
+                                                },
+                                                "turn_seconds": {
+                                                    "type": "integer"
+                                                },
+                                                "moves": {
+                                                    "type": "string"
+                                                },
+                                                "turn": {
+                                                    "type": "integer",
+                                                    "enum": [
+                                                        1,
+                                                        2
+                                                    ]
+                                                },
+                                                "players": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "one": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "handle": {
+                                                                    "type": "string"
+                                                                },
+                                                                "rating": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "handle",
+                                                                "rating"
+                                                            ]
+                                                        },
+                                                        "two": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "handle": {
+                                                                    "type": "string"
+                                                                },
+                                                                "rating": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "handle",
+                                                                "rating"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "one",
+                                                        "two"
+                                                    ]
+                                                },
+                                                "winner": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        1,
+                                                        2,
+                                                        null
+                                                    ]
+                                                },
+                                                "end_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "line",
+                                                        "draw",
+                                                        "resign",
+                                                        "timeout",
+                                                        "aborted",
+                                                        "expired",
+                                                        "cancelled",
+                                                        null
+                                                    ]
+                                                },
+                                                "winning_line": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "rated": {
+                                                    "type": "boolean"
+                                                },
+                                                "rating_change": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "one": {
+                                                            "type": "integer"
+                                                        },
+                                                        "two": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "one",
+                                                        "two"
+                                                    ]
+                                                },
+                                                "turn_deadline_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string"
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "status",
+                                                "pace",
+                                                "turn_seconds",
+                                                "moves",
+                                                "turn",
+                                                "players",
+                                                "winner",
+                                                "end_reason",
+                                                "winning_line",
+                                                "rated",
+                                                "rating_change",
+                                                "turn_deadline_at",
+                                                "created_at",
+                                                "updated_at",
+                                                "version"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "forbidden"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "not_found"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "conflict"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/v1/arbaa/games/{code}/moves": {
+            "post": {
+                "operationId": "v1.arbaa.games.moves.store",
+                "summary": "Drop a disc: `column` 0-6 and `ply`, the number of moves the client saw",
+                "tags": [
+                    "Arbaa"
+                ],
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "column": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 6
+                                    },
+                                    "ply": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 41
+                                    }
+                                },
+                                "required": [
+                                    "column",
+                                    "ply"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "waiting",
+                                                        "active",
+                                                        "finished",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "pace": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "live",
+                                                        "daily"
+                                                    ]
+                                                },
+                                                "turn_seconds": {
+                                                    "type": "integer"
+                                                },
+                                                "moves": {
+                                                    "type": "string"
+                                                },
+                                                "turn": {
+                                                    "type": "integer",
+                                                    "enum": [
+                                                        1,
+                                                        2
+                                                    ]
+                                                },
+                                                "players": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "one": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "handle": {
+                                                                    "type": "string"
+                                                                },
+                                                                "rating": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "handle",
+                                                                "rating"
+                                                            ]
+                                                        },
+                                                        "two": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "handle": {
+                                                                    "type": "string"
+                                                                },
+                                                                "rating": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "handle",
+                                                                "rating"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "one",
+                                                        "two"
+                                                    ]
+                                                },
+                                                "winner": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        1,
+                                                        2,
+                                                        null
+                                                    ]
+                                                },
+                                                "end_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "line",
+                                                        "draw",
+                                                        "resign",
+                                                        "timeout",
+                                                        "aborted",
+                                                        "expired",
+                                                        "cancelled",
+                                                        null
+                                                    ]
+                                                },
+                                                "winning_line": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "rated": {
+                                                    "type": "boolean"
+                                                },
+                                                "rating_change": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "one": {
+                                                            "type": "integer"
+                                                        },
+                                                        "two": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "one",
+                                                        "two"
+                                                    ]
+                                                },
+                                                "turn_deadline_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string"
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "status",
+                                                "pace",
+                                                "turn_seconds",
+                                                "moves",
+                                                "turn",
+                                                "players",
+                                                "winner",
+                                                "end_reason",
+                                                "winning_line",
+                                                "rated",
+                                                "rating_change",
+                                                "turn_deadline_at",
+                                                "created_at",
+                                                "updated_at",
+                                                "version"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "forbidden"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "not_found"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "conflict"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/v1/arbaa/games/{code}/resign": {
+            "post": {
+                "operationId": "v1.arbaa.games.resign",
+                "tags": [
+                    "Arbaa"
+                ],
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "waiting",
+                                                        "active",
+                                                        "finished",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "pace": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "live",
+                                                        "daily"
+                                                    ]
+                                                },
+                                                "turn_seconds": {
+                                                    "type": "integer"
+                                                },
+                                                "moves": {
+                                                    "type": "string"
+                                                },
+                                                "turn": {
+                                                    "type": "integer",
+                                                    "enum": [
+                                                        1,
+                                                        2
+                                                    ]
+                                                },
+                                                "players": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "one": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "handle": {
+                                                                    "type": "string"
+                                                                },
+                                                                "rating": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "handle",
+                                                                "rating"
+                                                            ]
+                                                        },
+                                                        "two": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "handle": {
+                                                                    "type": "string"
+                                                                },
+                                                                "rating": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "handle",
+                                                                "rating"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "one",
+                                                        "two"
+                                                    ]
+                                                },
+                                                "winner": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        1,
+                                                        2,
+                                                        null
+                                                    ]
+                                                },
+                                                "end_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "line",
+                                                        "draw",
+                                                        "resign",
+                                                        "timeout",
+                                                        "aborted",
+                                                        "expired",
+                                                        "cancelled",
+                                                        null
+                                                    ]
+                                                },
+                                                "winning_line": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "rated": {
+                                                    "type": "boolean"
+                                                },
+                                                "rating_change": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "one": {
+                                                            "type": "integer"
+                                                        },
+                                                        "two": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "one",
+                                                        "two"
+                                                    ]
+                                                },
+                                                "turn_deadline_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string"
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "status",
+                                                "pace",
+                                                "turn_seconds",
+                                                "moves",
+                                                "turn",
+                                                "players",
+                                                "winner",
+                                                "end_reason",
+                                                "winning_line",
+                                                "rated",
+                                                "rating_change",
+                                                "turn_deadline_at",
+                                                "created_at",
+                                                "updated_at",
+                                                "version"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "forbidden"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "not_found"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "conflict"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/v1/arbaa/games/{code}/cancel": {
+            "post": {
+                "operationId": "v1.arbaa.games.cancel",
+                "summary": "Withdraw a game nobody joined yet (its creator only)",
+                "tags": [
+                    "Arbaa"
+                ],
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "waiting",
+                                                        "active",
+                                                        "finished",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "pace": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "live",
+                                                        "daily"
+                                                    ]
+                                                },
+                                                "turn_seconds": {
+                                                    "type": "integer"
+                                                },
+                                                "moves": {
+                                                    "type": "string"
+                                                },
+                                                "turn": {
+                                                    "type": "integer",
+                                                    "enum": [
+                                                        1,
+                                                        2
+                                                    ]
+                                                },
+                                                "players": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "one": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "handle": {
+                                                                    "type": "string"
+                                                                },
+                                                                "rating": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "handle",
+                                                                "rating"
+                                                            ]
+                                                        },
+                                                        "two": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "handle": {
+                                                                    "type": "string"
+                                                                },
+                                                                "rating": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "handle",
+                                                                "rating"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "one",
+                                                        "two"
+                                                    ]
+                                                },
+                                                "winner": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        1,
+                                                        2,
+                                                        null
+                                                    ]
+                                                },
+                                                "end_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "line",
+                                                        "draw",
+                                                        "resign",
+                                                        "timeout",
+                                                        "aborted",
+                                                        "expired",
+                                                        "cancelled",
+                                                        null
+                                                    ]
+                                                },
+                                                "winning_line": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "rated": {
+                                                    "type": "boolean"
+                                                },
+                                                "rating_change": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "one": {
+                                                            "type": "integer"
+                                                        },
+                                                        "two": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "one",
+                                                        "two"
+                                                    ]
+                                                },
+                                                "turn_deadline_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string"
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "status",
+                                                "pace",
+                                                "turn_seconds",
+                                                "moves",
+                                                "turn",
+                                                "players",
+                                                "winner",
+                                                "end_reason",
+                                                "winning_line",
+                                                "rated",
+                                                "rating_change",
+                                                "turn_deadline_at",
+                                                "created_at",
+                                                "updated_at",
+                                                "version"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "forbidden"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "not_found"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "conflict"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
         "/v1/admin/assets/list": {
             "get": {
                 "operationId": "v1.admin.assets.index",

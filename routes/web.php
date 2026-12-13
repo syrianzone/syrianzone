@@ -241,6 +241,13 @@ Route::get('/games/jisr', function () {
 Route::get('/games/arbaa', function () {
     return Inertia::render('Games/Arbaa/Index');
 });
+// Online «الأربعة تربح»: the leaderboard (indexed) and a game or a profile
+// (noindex, SeoMeta::NOINDEX_PREFIXES). The JSON API is /api/v1/arbaa.
+Route::get('/games/arbaa/leaderboard', [\App\Http\Controllers\ArbaaPageController::class, 'leaderboard']);
+Route::get('/games/arbaa/play/{code}', [\App\Http\Controllers\ArbaaPageController::class, 'play'])
+    ->where('code', '[a-z0-9]{8}');
+Route::get('/games/arbaa/players/{handle}', [\App\Http\Controllers\ArbaaPageController::class, 'player'])
+    ->where('handle', '[^/]{1,40}');
 Route::get('/phonebook', [PhonebookController::class, 'index']);
 Route::get('/shawarma', function () {
     return Inertia::render('Shawarma/Index');

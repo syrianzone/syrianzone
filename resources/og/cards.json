@@ -93,6 +93,7 @@
 
     { "slug": "games", "title": "الألعاب", "subtitle": "2048، سوليتير، طرنيب، تركس، ومن هو؟", "icon": "games" },
     { "slug": "games-arbaa", "title": "الأربعة تربح", "subtitle": "صُفّ أربعة أقراص متتالية قبل خصمك", "icon": "arbaa" },
+    { "slug": "games-arbaa-leaderboard", "title": "ترتيب لاعبي الأربعة تربح", "subtitle": "أعلى التقييمات في المباريات المصنّفة أونلاين", "icon": "arbaa" },
     { "slug": "games-2048", "title": "2048", "subtitle": "حرّك المربعات واجمع الأرقام حتى تصل إلى 2048", "icon": "game_2048" },
     { "slug": "games-solitaire", "title": "سوليتير", "subtitle": "رتّب أوراق اللعب على الأسس الأربعة", "icon": "solitaire" },
     { "slug": "games-tarneeb", "title": "طرنيب", "subtitle": "العب مع شريكك ضد فريق الخصوم", "icon": "tarneeb" },

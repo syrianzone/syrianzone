@@ -9,6 +9,8 @@ Disallow: /user
 Disallow: /dev/
 Disallow: /mcp/
 Disallow: /guesswho/room/
+Disallow: /games/arbaa/play/
+Disallow: /games/arbaa/players/
 
 Sitemap: https://syrian.zone/sitemap.xml
 Sitemap: https://syrian.zone/sitemap-images.xml

@@ -47,3 +47,7 @@ Schedule::command('guesswho:prune')->daily();
 // Erase accounts their owners deleted more than 30 days ago (the grace period
 // in which signing in reopens them). Every env: each has its own users.
 Schedule::command('accounts:purge-deleted')->daily()->withoutOverlapping(30);
+
+// Settle online «الأربعة تربح» clocks nobody is looking at: a side that ran
+// out of time loses, an unjoined game expires after 24 h. Every env.
+Schedule::command('arbaa:sweep')->everyFiveMinutes()->withoutOverlapping(10);

@@ -41,6 +41,22 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 |---|---|---|---|---|
 | GET | `/api/v1/app-icon` | `api.v1.app-icon.show` | AppIconController@show | `throttle:60,1` |
 
+## API: /api/v1/arbaa
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/arbaa/games/{code}` | `api.v1.arbaa.games.show` | ArbaaController@show | `throttle:120,1,arbaa-show` |
+| GET | `/api/v1/arbaa/games` | `api.v1.arbaa.games.index` | ArbaaController@lobby | `throttle:60,1,arbaa-lobby` |
+| GET | `/api/v1/arbaa/leaderboard` | `api.v1.arbaa.leaderboard` | ArbaaController@leaderboard | `throttle:60,1,arbaa-leaderboard` |
+| GET | `/api/v1/arbaa/me` | `api.v1.arbaa.me.show` | ArbaaController@me | `auth:sanctum`, `throttle:60,1,arbaa-me` |
+| GET | `/api/v1/arbaa/players/{handle}` | `api.v1.arbaa.players.show` | ArbaaController@player | `throttle:60,1,arbaa-player` |
+| POST | `/api/v1/arbaa/games/{code}/cancel` | `api.v1.arbaa.games.cancel` | ArbaaController@cancel | `auth:sanctum`, `throttle:30,1,arbaa-cancel` |
+| POST | `/api/v1/arbaa/games/{code}/join` | `api.v1.arbaa.games.join` | ArbaaController@join | `auth:sanctum`, `throttle:30,1,arbaa-join` |
+| POST | `/api/v1/arbaa/games/{code}/moves` | `api.v1.arbaa.games.moves.store` | ArbaaController@move | `auth:sanctum`, `throttle:120,1,arbaa-move` |
+| POST | `/api/v1/arbaa/games/{code}/resign` | `api.v1.arbaa.games.resign` | ArbaaController@resign | `auth:sanctum`, `throttle:30,1,arbaa-resign` |
+| POST | `/api/v1/arbaa/games` | `api.v1.arbaa.games.store` | ArbaaController@store | `auth:sanctum`, `throttle:10,1,arbaa-create` |
+| PUT | `/api/v1/arbaa/me` | `api.v1.arbaa.me.update` | ArbaaController@updateMe | `auth:sanctum`, `throttle:10,1,arbaa-handle` |
+
 ## API: /api/v1/atlas
 
 | Method | Path | Name | Handler | Guards |
@@ -836,6 +852,9 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/dashboard` | `dashboard` | DashboardController@index | `auth:web,sanctum` |
 | GET | `/dev/impersonate/{role}` | `dev.impersonate` | DevController@impersonate |  |
 | GET | `/games/2048` |  | closure |  |
+| GET | `/games/arbaa/leaderboard` |  | ArbaaPageController@leaderboard |  |
+| GET | `/games/arbaa/play/{code}` |  | ArbaaPageController@play |  |
+| GET | `/games/arbaa/players/{handle}` |  | ArbaaPageController@player |  |
 | GET | `/games/arbaa` |  | closure |  |
 | GET | `/games/jisr` |  | closure |  |
 | GET | `/games/solitare` |  | closure |  |

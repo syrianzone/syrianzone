@@ -69,6 +69,27 @@ const contributor = (username: string, total: number) => ({
     avatar_url: '',
 });
 
+/** An online four-in-a-row game as the API returns it. */
+const arbaaGame = (overrides: Record<string, unknown> = {}) => ({
+    code: 'abcd1234',
+    status: 'active',
+    pace: 'live',
+    turn_seconds: 120,
+    moves: '',
+    turn: 1,
+    players: { one: { handle: 'sami_99', rating: 1216 }, two: { handle: 'ليلى', rating: 1250 } },
+    winner: null,
+    end_reason: null,
+    winning_line: [],
+    rated: false,
+    rating_change: null,
+    turn_deadline_at: '2026-12-13T10:02:00Z',
+    created_at: '2026-12-13T10:00:00Z',
+    updated_at: '2026-12-13T10:00:00Z',
+    version: 3,
+    ...overrides,
+});
+
 describe('pages render their content on the server', () => {
     it('renders the phonebook with its heading and every entry', async () => {
         const html = await renderOnServer(
@@ -130,6 +151,113 @@ describe('pages render their content on the server', () => {
         for (let col = 1; col <= 7; col++) {
             expect(html).toContain(`aria-label="العمود ${col}، 6 خانات فارغة"`);
         }
+    });
+
+    it('opens the four-in-a-row online lobby from ?mode=online, with a sign-in link for guests', async () => {
+        const html = await renderOnServer('Games/Arbaa/Index', {}, '/games/arbaa?mode=online');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('سجّل الدخول للعب أونلاين');
+        expect(html).toContain('/auth/google?redirect=%2Fgames%2Farbaa%3Fmode%3Donline');
+        expect(html).not.toContain('aria-label="العمود 1، 6 خانات فارغة"');
+    });
+
+    it('renders a waiting online four-in-a-row game with its board and invite', async () => {
+        const html = await renderOnServer(
+            'Games/Arbaa/Online',
+            { game: arbaaGame({ status: 'waiting', players: { one: { handle: 'sami_99', rating: 1216 }, two: null } }) },
+            '/games/arbaa/play/abcd1234',
+        );
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('مباراة أونلاين سريعة: دقيقتان للحركة');
+        expect(html).toContain('href="/games/arbaa/players/sami_99"');
+        expect(html).toContain('بانتظار خصم');
+        expect(html).toContain('سجّل الدخول لتنضم إلى هذه المباراة.');
+        for (let col = 1; col <= 7; col++) {
+            expect(html).toContain(`aria-label="العمود ${col}، 6 خانات فارغة"`);
+        }
+    });
+
+    it('renders a finished online four-in-a-row game with the result and rating changes', async () => {
+        const html = await renderOnServer(
+            'Games/Arbaa/Online',
+            {
+                game: arbaaGame({
+                    status: 'finished',
+                    moves: '1212121',
+                    winner: 1,
+                    end_reason: 'line',
+                    winning_line: [14, 21, 28, 35],
+                    rated: true,
+                    rating_change: { one: 16, two: -16 },
+                    turn_deadline_at: null,
+                }),
+            },
+            '/games/arbaa/play/abcd1234',
+        );
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('فاز sami_99 بأربعة متتالية.');
+        expect(html).toContain('+16');
+        expect(html).toContain('-16');
+        expect(html).toContain('sz-arbaa-win');
+        expect(html).toContain('aria-label="العمود 1، 2 خانات فارغة"');
+    });
+
+    it('renders the four-in-a-row leaderboard as a table of players', async () => {
+        const players = [
+            { handle: 'sami_99', rating: 1316, wins: 9, losses: 2, draws: 1, games: 12, rank: 1 },
+            { handle: 'ليلى', rating: 1250, wins: 4, losses: 3, draws: 0, games: 7, rank: 2 },
+        ];
+        const html = await renderOnServer('Games/Arbaa/Leaderboard', { players }, '/games/arbaa/leaderboard');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('المتصدرون');
+        expect(html).toContain('<table');
+        expect(html).toContain('href="/games/arbaa/players/sami_99"');
+        expect(html).toContain(`href="/games/arbaa/players/${encodeURIComponent('ليلى')}"`);
+        expect(html).toContain('1316');
+    });
+
+    it('renders an empty four-in-a-row leaderboard', async () => {
+        const html = await renderOnServer('Games/Arbaa/Leaderboard', { players: [] }, '/games/arbaa/leaderboard');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('لا لاعبين مصنّفين بعد');
+    });
+
+    it('renders a four-in-a-row player with their record and recent games', async () => {
+        const html = await renderOnServer(
+            'Games/Arbaa/Player',
+            {
+                player: { handle: 'sami_99', rating: 1316, wins: 9, losses: 2, draws: 1, games: 12, rank: 1 },
+                recent: [
+                    arbaaGame({
+                        status: 'finished',
+                        winner: 2,
+                        end_reason: 'resign',
+                        rated: true,
+                        rating_change: { one: -15, two: 15 },
+                        updated_at: '2026-12-10T12:00:00Z',
+                    }),
+                ],
+            },
+            '/games/arbaa/players/sami_99',
+        );
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('sami_99');
+        expect(html).toContain('آخر المباريات');
+        expect(html).toContain('خسارة');
+        expect(html).toContain('-15');
+        expect(html).toContain('2026');
+        expect(html).toContain('href="/games/arbaa/play/abcd1234"');
     });
 
     it('renders prayer city monthly timetable, qibla, FAQ, and links on the server', async () => {

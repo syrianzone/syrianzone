@@ -15,7 +15,10 @@ renders on the server like any other Inertia page.
 | Method | Path | Inertia component | Notes |
 |---|---|---|---|
 | GET | `/games` | `Games/Index` | Hub; renders the tile grid from `GAMES` |
-| GET | `/games/arbaa` | `Games/Arbaa/Index` | Playable (الأربعة تربح, four in a row: two players on one device or by a shared link, or against the computer) |
+| GET | `/games/arbaa` | `Games/Arbaa/Index` | Playable (الأربعة تربح, four in a row: two players on one device or by a shared link, against the computer, or online) |
+| GET | `/games/arbaa/play/{code}` | `Games/Arbaa/Online` | One online game, props `{game}` (`ArbaaPageController@play`; 404 for an unknown code; noindex) |
+| GET | `/games/arbaa/leaderboard` | `Games/Arbaa/Leaderboard` | The top 100 rated players, props `{players}` (`ArbaaPageController@leaderboard`; indexed) |
+| GET | `/games/arbaa/players/{handle}` | `Games/Arbaa/Player` | A player's profile and last 20 finished games, props `{player, recent}` (404 for an unknown handle; noindex) |
 | GET | `/games/2048` | `Games/2048/Index` | Playable |
 | GET | `/games/solitare` | `Games/Solitare/Index` | Playable (Klondike) |
 | GET | `/games/tarneeb` | `Games/Tarneeb/Index` | Playable (Tarneeb vs three AI) |
@@ -35,7 +38,7 @@ it. Its route, API and admin surface stay live for direct access. Its record in
 `resources/data/seo.json` sets `"sitemap": false`; drop that when the hub card
 links to the game again.
 
-Arbaa (الأربعة تربح) has no backend. "Play with a friend" works in two ways:
+The offline modes of Arbaa (الأربعة تربح) have no backend. "Play with a friend" works in two ways:
 both players on one device, or remotely by passing a link. In friend mode the
 address bar always holds the position as `?m=<moves>`: the columns played, in
 order, as the digits 1–7 counted from the right as the board is drawn (for
@@ -46,6 +49,87 @@ illegal list with an error toast. A shared position keeps the canonical URL of
 separate search page. The computer
 opponent is a small negamax search in `_lib/arbaa.ts` with three levels and
 runs on the main thread.
+
+### Arbaa online
+
+Arbaa also has an online mode: two signed-in accounts play a rated game on
+two devices. The server is the only referee.
+
+**Accounts and handles.** Online play uses the site's account system (Google
+sign-in; a web session with CSRF, or a mobile Bearer token). A guest is sent
+to `/auth/google?redirect=<path>`. Before the first game, an account picks a
+public handle: 3 to 20 Arabic or Latin letters, digits or underscores, unique
+without regard to case (`arbaa_players.handle_key` holds the lowercased
+handle). Everything public (the lobby, games, the leaderboard, profiles) shows
+the handle only, never the account name, email or avatar.
+
+**Code.**
+
+| Part | File |
+|---|---|
+| Rules (PHP port of `_lib/arbaa.ts`) | `app/Support/Arbaa/ArbaaRules.php` |
+| Game logic, clocks, Elo, limits | `app/Services/Arbaa/ArbaaGames.php` |
+| JSON shapes (`ArbaaGame`, `ArbaaPlayer`) | `app/Services/Arbaa/ArbaaPresenter.php` |
+| Validation | `app/Services/Arbaa/ArbaaRequestRules.php` |
+| Refusals | `app/Exceptions/Arbaa/ArbaaActionException.php` |
+| API and pages | `ArbaaController`, `ArbaaPageController` |
+| Realtime event | `app/Events/ArbaaGameUpdated.php` |
+| Sweep | `app/Console/Commands/SweepArbaaGames.php` (`arbaa:sweep`) |
+| Tables | `arbaa_players`, `arbaa_games` |
+
+The API is described in [api.md §13](../reference/api.md#13-arbaa-online-api-apiv1arbaa).
+
+**Rules parity.** `tests/fixtures/arbaa-parity.json` holds move lists with
+their outcome (legal or not, winner, draw, side to move, winning cells). The
+TypeScript engine writes it (`_lib/arbaa.parity.test.ts`) and
+`tests/Feature/Arbaa/ArbaaRulesParityTest.php` replays every case in PHP, so
+the online referee and the offline modes cannot disagree.
+
+**A game.** The creator opens a game with a pace: `live` gives each side 120
+seconds per move, `daily` gives 24 hours. The game waits in the lobby until
+another account joins; the creator is player one and moves first. The board
+is stored as `moves`, the same digit string as the offline `?m=` link. Every
+write runs in a transaction that holds the game row (`lockForUpdate`). A move
+carries `ply`, the number of moves its client saw. When `ply` does not match,
+the move is refused with `409`, so a double submit or two requests at once
+cannot apply twice. Each change increments `version`.
+
+**Clocks.** `turn_deadline_at` is the time of the last change plus the pace's
+seconds. When the side to move misses it, that side loses (`end_reason:
+timeout`). A waiting game that nobody joins within 24 hours is cancelled
+(`end_reason: expired`). Clocks are settled lazily: whenever a game is read or
+written (including the lobby and the `me` list), under the row lock. The
+`arbaa:sweep` command runs every five minutes (`routes/console.php`,
+`withoutOverlapping`) and settles the games that nobody reads, through the
+same code.
+
+**Rating.** A finish is rated only when at least two moves were played. A
+resignation or a timeout before that ends the game as `aborted`: no winner, no
+rating change, not in any record. A rated finish uses Elo: every player starts
+at 1200, K = 32, the expected score of player one is
+E = 1 / (1 + 10^((R2 − R1) / 400)), player one's change is round(K × (S − E))
+and player two's is exactly the negative. Ratings and the wins, losses, draws
+and games counters change in the same transaction as the finish. A player's
+rank is 1 + the number of rated players with a higher rating (equal ratings
+share a rank). It is null until the first rated game. The leaderboard leaves
+out players without a rated game and accounts that are banned or deleted.
+
+**Limits.** An account can have at most 3 waiting games and 20 active games
+(`409` beyond). It cannot join its own game. Only the two players can move or
+resign (`403` for anyone else); anyone can watch.
+
+**Realtime.** After each change the server broadcasts `ArbaaGameUpdated`
+(`ShouldBroadcastNow`) on the public channel `arbaa.game.{code}` as
+`arbaa.state`, with the payload `{game}`. A broadcast failure is reported and
+never fails the request. The client listens through `initEcho()` and also polls
+`GET /api/v1/arbaa/games/{code}`: every 2 seconds while it waits for the
+opponent and the socket is not connected, every 15 seconds when it is. It
+ignores a payload whose `version` is lower than the one it shows.
+
+**SEO.** `/games/arbaa/play/*` and `/games/arbaa/players/*` are in
+`SeoMeta::NOINDEX_PREFIXES` and `public/robots.txt`. `/games/arbaa/leaderboard`
+has its own record in `resources/data/seo.json` and its own card
+(`games-arbaa-leaderboard`).
 
 Jisr uses a precomputed graph and a separate world bundle. The lobby defers
 MapLibre until a round starts or resumes, and the result card loads when the

@@ -1,5 +1,10 @@
 [
   {
+    "slug": "arbaa",
+    "title": "الأربعة تربح",
+    "online": true
+  },
+  {
     "slug": "2048",
     "title": "2048"
   },

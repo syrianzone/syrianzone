@@ -120,6 +120,18 @@ describe('pages render their content on the server', () => {
         expect(html).toContain('جاري تحميل البيانات...');
     });
 
+    it('renders the four-in-a-row board on the server, one labelled button per column', async () => {
+        const html = await renderOnServer('Games/Arbaa/Index', {}, '/games/arbaa');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('الأربعة تربح');
+        expect(html).toContain('دور اللاعب الأول');
+        for (let col = 1; col <= 7; col++) {
+            expect(html).toContain(`aria-label="العمود ${col}، 6 خانات فارغة"`);
+        }
+    });
+
     it('renders prayer city monthly timetable, qibla, FAQ, and links on the server', async () => {
         const html = await renderOnServer(
             'Muslim/Prayer/Index',

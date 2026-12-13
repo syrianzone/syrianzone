@@ -1,5 +1,5 @@
 {
-  "version": "95d9681c",
+  "version": "89172fd0",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -32,6 +32,10 @@
     "answers": {
       "light": "c7848b5a",
       "dark": "2c9e24e4"
+    },
+    "arbaa": {
+      "light": "f40dd360",
+      "dark": "a645a468"
     },
     "assets": {
       "light": "e32a1b70",

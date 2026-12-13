@@ -238,6 +238,9 @@ Route::get('/games/trix', function () {
 Route::get('/games/jisr', function () {
     return Inertia::render('Games/Jisr/Index');
 });
+Route::get('/games/arbaa', function () {
+    return Inertia::render('Games/Arbaa/Index');
+});
 Route::get('/phonebook', [PhonebookController::class, 'index']);
 Route::get('/shawarma', function () {
     return Inertia::render('Shawarma/Index');

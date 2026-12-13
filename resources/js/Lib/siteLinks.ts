@@ -111,6 +111,7 @@ export const SITE_ICON_MAP: Record<string, React.ComponentType<{ className?: str
     solitaire: projectIcon('solitaire'),
     tarneeb: projectIcon('tarneeb'),
     trix: projectIcon('trix'),
+    arbaa: projectIcon('arbaa'),
     jisr: projectIcon('jisr'),
     guesswho: projectIcon('guesswho'),
     fakenews: projectIcon('fakenews'),

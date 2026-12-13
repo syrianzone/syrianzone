@@ -15,6 +15,7 @@ renders on the server like any other Inertia page.
 | Method | Path | Inertia component | Notes |
 |---|---|---|---|
 | GET | `/games` | `Games/Index` | Hub; renders the tile grid from `GAMES` |
+| GET | `/games/arbaa` | `Games/Arbaa/Index` | Playable (الأربعة تربح, four in a row: two players on one device or by a shared link, or against the computer) |
 | GET | `/games/2048` | `Games/2048/Index` | Playable |
 | GET | `/games/solitare` | `Games/Solitare/Index` | Playable (Klondike) |
 | GET | `/games/tarneeb` | `Games/Tarneeb/Index` | Playable (Tarneeb vs three AI) |
@@ -22,7 +23,7 @@ renders on the server like any other Inertia page.
 | GET | `/games/jisr` | `Games/Jisr/Index` | Playable (Jisr geographic bridge game from Syria to the world; MapLibre 2D/3D + precomputed graph) |
 | GET | `/aman/fakenews` | `FakeNewsTest/Index` | Moved under [Aman](aman.md) (`/games/fakenews` 301-redirects here); media-literacy & fake-news verification quiz (`FakeNewsTestController`, backed by `resources/data/fake-news-claims.json` and `/api/v1/fakenews/{stats,answer,result}`) |
 
-The four classic arcade routes (`2048`, `solitare`, `tarneeb`, `trix`) are public closures in `routes/web.php` with no middleware, no throttle and no auth gate — they are static shells, exactly like `/muslim`. `/aman/fakenews` (with `/games/fakenews` permanently redirecting) is served by `FakeNewsTestController@index` and records anonymous aggregate claim statistics via `/api/v1/fakenews/*`.
+The classic arcade routes (`arbaa`, `2048`, `solitare`, `tarneeb`, `trix`) are public closures in `routes/web.php` with no middleware, no throttle and no auth gate — they are static shells, exactly like `/muslim`. `/aman/fakenews` (with `/games/fakenews` permanently redirecting) is served by `FakeNewsTestController@index` and records anonymous aggregate claim statistics via `/api/v1/fakenews/*`.
 
 The registry also carries `president`, which is `external` (hosted on another
 domain), so the hub opens it in a new tab and this app has no route for it.
@@ -33,6 +34,18 @@ in `GAMES`, so the hub shows an inert card and nothing else in the UI links to
 it. Its route, API and admin surface stay live for direct access. Its record in
 `resources/data/seo.json` sets `"sitemap": false`; drop that when the hub card
 links to the game again.
+
+Arbaa (الأربعة تربح) has no backend. "Play with a friend" works in two ways:
+both players on one device, or remotely by passing a link. In friend mode the
+address bar always holds the position as `?m=<moves>`: the columns played, in
+order, as the digits 1–7 counted from the right as the board is drawn (for
+example `/games/arbaa?m=4453`). A friend opens the link, plays one move, and
+shares the new link back. The page replays the moves on load and rejects an
+illegal list with an error toast. A shared position keeps the canonical URL of
+`/games/arbaa` (the canonical path drops the query), so it does not become a
+separate search page. The computer
+opponent is a small negamax search in `_lib/arbaa.ts` with three levels and
+runs on the main thread.
 
 Jisr uses a precomputed graph and a separate world bundle. The lobby defers
 MapLibre until a round starts or resumes, and the result card loads when the
@@ -56,6 +69,7 @@ are a local cache under `scripts/jisr/raw/`.
 resources/js/Pages/Games/
 ├── Index.tsx                    # hub: icon + title tile grid
 ├── 2048/Index.tsx               # page shell (MainLayout, GameShell) + styles.css
+├── Arbaa/Index.tsx              # page shell + styles.css (board, disc colours, drop motion)
 ├── Solitare/Index.tsx           # page shell + styles.css
 ├── Tarneeb/Index.tsx            # page shell
 ├── Trix/Index.tsx               # page shell + styles.css
@@ -67,6 +81,7 @@ resources/js/Pages/Games/
 │   ├── gameHeaderActions.ts     # the header-slot context
 │   ├── CardStyleToggle.tsx      # large-card preference switch
 │   ├── Game2048.tsx             # the board: state, input, rendering
+│   ├── Arbaa.tsx                # four in a row: modes, board, link sync, computer turn
 │   ├── Solitaire.tsx            # clock, selection, undo, drag plumbing
 │   ├── Tarneeb.tsx              # the table: seats, trick, bidding, hand
 │   ├── Trix.tsx                 # the table: kingdoms, contracts, shed layout
@@ -81,6 +96,7 @@ resources/js/Pages/Games/
     │   ├── avoidance.ts         # shared no-trump trick-avoidance round
     │   └── shedding.ts          # shared domino layout (trix / fan tan)
     ├── engine2048.ts            # pure 2048 rules (no React)
+    ├── arbaa.ts                 # pure four-in-a-row rules, move links, computer player
     ├── solitaire.ts             # pure Klondike rules (no React)
     ├── tarneeb.ts               # tarneeb round engine + scoring (no React)
     ├── tarneebAi.ts             # tarneeb bidding and play heuristics (no React)

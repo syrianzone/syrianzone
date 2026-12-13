@@ -1,5 +1,6 @@
 import type React from 'react';
 import {
+  ArbaaIcon,
   FakeNewsTestIcon,
   Game2048Icon,
   GuessWhoIcon,
@@ -34,6 +35,7 @@ export interface GameEntry {
 }
 
 const GAME_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  arbaa: ArbaaIcon,
   jisr: JisrIcon,
   '2048': Game2048Icon,
   solitare: SolitaireIcon,

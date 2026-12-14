@@ -61,7 +61,7 @@ Route::get('/healthcheck', function () {
     }
 
     return response('OK', 200)->header('Content-Type', 'text/plain');
-});
+})->withoutMiddleware('web');
 
 // Generated rather than shipped as a static file: polls and transit cities come
 // from the database, so a checked-in sitemap.xml would drift the moment either

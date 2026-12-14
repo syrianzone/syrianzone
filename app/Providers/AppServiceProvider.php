@@ -141,6 +141,11 @@ class AppServiceProvider extends ServiceProvider
 
         if (config('app.env') === 'production') {
             URL::forceScheme('https');
+
+            $appUrl = config('app.url');
+            if (is_string($appUrl) && $appUrl !== '') {
+                URL::forceRootUrl($appUrl);
+            }
         }
 
         RateLimiter::for('voting', fn (Request $request) => Limit::perMinute(10)->by($request->ip())

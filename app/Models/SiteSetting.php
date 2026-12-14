@@ -83,7 +83,7 @@ class SiteSetting extends Model
             $path .= '?v='.rawurlencode($hash);
         }
 
-        return url($path);
+        return static::canonicalUrl($path);
     }
 
     /**
@@ -110,7 +110,23 @@ class SiteSetting extends Model
             return 'https:'.$trimmed;
         }
 
-        return url($trimmed);
+        return static::canonicalUrl($trimmed);
+    }
+
+    /**
+     * Resolve a site-relative path against `config('app.url')` rather than the
+     * incoming request's Host header, because navigation payloads are cached
+     * across requests and must never capture an internal container/proxy host.
+     */
+    private static function canonicalUrl(string $path): string
+    {
+        $base = rtrim((string) config('app.url'), '/');
+
+        if ($base === '') {
+            return url($path);
+        }
+
+        return $base.'/'.ltrim($path, '/');
     }
 
     private static function isGeneratedModuleIconUrl(?string $url): bool

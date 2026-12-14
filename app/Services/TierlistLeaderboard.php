@@ -85,7 +85,7 @@ class TierlistLeaderboard
             ]);
         }
         $groups = $poll->groups()->active()->get();
-        $candidatesQuery = $poll->candidates()->with('govtOfficial.officialEntity')->orderBy('sort');
+        $candidatesQuery = $poll->candidates()->with(Candidate::GOVT_OFFICIAL_MEDIA_RELATIONS)->orderBy('sort');
 
         if ($status === 'active') {
             $candidatesQuery->where('status', 'active');

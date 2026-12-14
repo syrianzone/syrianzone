@@ -14,6 +14,21 @@ class Candidate extends Model
 {
     use HasFactory, HasUuids;
 
+    /**
+     * Relations inspected by `resolvedImageUrl()` and `resolvedXHandle()` via
+     * `GovtOfficial::resolvedPortrait()` and `GovtOfficial::resolvedSocials()`.
+     *
+     * @var list<string>
+     */
+    public const GOVT_OFFICIAL_MEDIA_RELATIONS = [
+        'govtOfficial.officialEntity',
+        'govtOfficial.houseMember',
+        'govtOfficial.candidate',
+        'govtOfficial.promiseSpeaker.candidate',
+        'govtOfficial.promiseSpeaker.officialEntity',
+        'govtOfficial.promiseSpeaker.houseMember',
+    ];
+
     protected $fillable = [
         'poll_id', 'candidate_group_id', 'govt_official_id', 'name', 'title', 'x_handle', 'image_url', 'category', 'sort',
         'status', 'term_started_at', 'term_ended_at', 'archive_reason', 'successor_id',

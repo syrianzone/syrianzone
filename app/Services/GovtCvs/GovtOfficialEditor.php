@@ -169,12 +169,25 @@ final class GovtOfficialEditor
             $oldHouseMemberId = $official?->house_member_id;
 
             $socials = array_key_exists('socials', $data)
-                ? $this->normalizeSocialMap($data['socials'])
+                ? $this->normalizeSocialMap($data['socials'], explicitClearAsEmpty: $official !== null)
                 : $official?->socials;
 
             $syofficialCategoryId = array_key_exists('syofficial_category_id', $data)
                 ? (is_string($data['syofficial_category_id']) && trim($data['syofficial_category_id']) !== '' ? trim($data['syofficial_category_id']) : null)
                 : $official?->syofficial_category_id;
+
+            $candidateId = array_key_exists('candidate_id', $data)
+                ? (is_string($data['candidate_id']) && trim($data['candidate_id']) !== '' ? trim($data['candidate_id']) : null)
+                : $official?->candidate_id;
+            $promiseSpeakerId = array_key_exists('promise_speaker_id', $data)
+                ? (is_string($data['promise_speaker_id']) && trim($data['promise_speaker_id']) !== '' ? trim($data['promise_speaker_id']) : null)
+                : $official?->promise_speaker_id;
+            $officialEntityId = array_key_exists('official_entity_id', $data)
+                ? (is_string($data['official_entity_id']) && trim($data['official_entity_id']) !== '' ? trim($data['official_entity_id']) : null)
+                : $official?->official_entity_id;
+            $houseMemberId = array_key_exists('house_member_id', $data)
+                ? ($data['house_member_id'] !== null && $data['house_member_id'] !== '' ? (int) $data['house_member_id'] : null)
+                : $official?->house_member_id;
 
             $attributes = [
                 'slug' => $slug,
@@ -199,10 +212,10 @@ final class GovtOfficialEditor
                 'last_seen_in_office_at' => array_key_exists('last_seen_in_office_at', $data)
                     ? $data['last_seen_in_office_at']
                     : $official?->last_seen_in_office_at?->format('Y-m-d'),
-                'candidate_id' => array_key_exists('candidate_id', $data) ? $data['candidate_id'] : $official?->candidate_id,
-                'promise_speaker_id' => array_key_exists('promise_speaker_id', $data) ? $data['promise_speaker_id'] : $official?->promise_speaker_id,
-                'official_entity_id' => array_key_exists('official_entity_id', $data) ? $data['official_entity_id'] : $official?->official_entity_id,
-                'house_member_id' => array_key_exists('house_member_id', $data) ? $data['house_member_id'] : $official?->house_member_id,
+                'candidate_id' => $candidateId,
+                'promise_speaker_id' => $promiseSpeakerId,
+                'official_entity_id' => $officialEntityId,
+                'house_member_id' => $houseMemberId,
                 'publish_status' => $publishStatus,
                 'verification_level' => (string) ($data['verification_level'] ?? $official?->verification_level ?? 'editorial'),
                 'published_at' => $publishedAt,
@@ -519,14 +532,19 @@ final class GovtOfficialEditor
      * Normalize a platform-keyed socials map, stripping empty values and
      * refusing list-shaped arrays so platform keys are never flattened.
      *
+     * Explicitly supplying `{}` / `[]` (or clearing socials on an update)
+     * persists `[]` rather than `null` so `GovtOfficial::resolvedSocials()`
+     * treats the official as authoritative and does not restore removed links
+     * from legacy linked records.
+     *
      * @return array<string, string>|null
      *
      * @throws ValidationException
      */
-    private function normalizeSocialMap(mixed $raw): ?array
+    private function normalizeSocialMap(mixed $raw, bool $explicitClearAsEmpty = false): ?array
     {
         if ($raw === null) {
-            return null;
+            return $explicitClearAsEmpty ? [] : null;
         }
 
         if (! is_array($raw)) {
@@ -555,12 +573,16 @@ final class GovtOfficialEditor
             $filtered[trim($platform)] = $trimmed;
         }
 
-        return $filtered === [] ? null : $filtered;
+        return $filtered;
     }
 
     /**
      * Keep reciprocal `govt_official_id` columns on PromiseSpeaker, Candidate,
      * and HouseMember2026 synchronized with links stored on GovtOfficial.
+     *
+     * Clears any previous or drifted reciprocal pointers BEFORE writing the new
+     * pointer so unique constraints (e.g. `promise_speakers.govt_official_id`)
+     * never fail and both sides always agree.
      */
     private function syncReciprocalLinks(
         GovtOfficial $official,
@@ -568,6 +590,11 @@ final class GovtOfficialEditor
         ?string $oldSpeakerId,
         ?int $oldHouseMemberId,
     ): void {
+        PromiseSpeaker::query()
+            ->where('govt_official_id', $official->id)
+            ->when($official->promise_speaker_id !== null, fn ($q) => $q->whereKeyNot($official->promise_speaker_id))
+            ->update(['govt_official_id' => null]);
+
         if ($oldSpeakerId !== null && $oldSpeakerId !== $official->promise_speaker_id) {
             PromiseSpeaker::query()
                 ->whereKey($oldSpeakerId)
@@ -575,10 +602,26 @@ final class GovtOfficialEditor
                 ->update(['govt_official_id' => null]);
         }
         if ($official->promise_speaker_id !== null) {
+            $previousOwnerId = PromiseSpeaker::query()
+                ->whereKey($official->promise_speaker_id)
+                ->value('govt_official_id');
+
+            if ($previousOwnerId !== null && $previousOwnerId !== $official->id) {
+                GovtOfficial::query()
+                    ->whereKey($previousOwnerId)
+                    ->where('promise_speaker_id', $official->promise_speaker_id)
+                    ->update(['promise_speaker_id' => null]);
+            }
+
             PromiseSpeaker::query()
                 ->whereKey($official->promise_speaker_id)
                 ->update(['govt_official_id' => $official->id]);
         }
+
+        Candidate::query()
+            ->where('govt_official_id', $official->id)
+            ->when($official->candidate_id !== null, fn ($q) => $q->whereKeyNot($official->candidate_id))
+            ->update(['govt_official_id' => null]);
 
         if ($oldCandidateId !== null && $oldCandidateId !== $official->candidate_id) {
             Candidate::query()
@@ -587,10 +630,26 @@ final class GovtOfficialEditor
                 ->update(['govt_official_id' => null]);
         }
         if ($official->candidate_id !== null) {
+            $previousOwnerId = Candidate::query()
+                ->whereKey($official->candidate_id)
+                ->value('govt_official_id');
+
+            if ($previousOwnerId !== null && $previousOwnerId !== $official->id) {
+                GovtOfficial::query()
+                    ->whereKey($previousOwnerId)
+                    ->where('candidate_id', $official->candidate_id)
+                    ->update(['candidate_id' => null]);
+            }
+
             Candidate::query()
                 ->whereKey($official->candidate_id)
                 ->update(['govt_official_id' => $official->id]);
         }
+
+        HouseMember2026::query()
+            ->where('govt_official_id', $official->id)
+            ->when($official->house_member_id !== null, fn ($q) => $q->whereKeyNot($official->house_member_id))
+            ->update(['govt_official_id' => null]);
 
         if ($oldHouseMemberId !== null && (int) $oldHouseMemberId !== (int) $official->house_member_id) {
             HouseMember2026::query()
@@ -599,6 +658,17 @@ final class GovtOfficialEditor
                 ->update(['govt_official_id' => null]);
         }
         if ($official->house_member_id !== null) {
+            $previousOwnerId = HouseMember2026::query()
+                ->whereKey($official->house_member_id)
+                ->value('govt_official_id');
+
+            if ($previousOwnerId !== null && $previousOwnerId !== $official->id) {
+                GovtOfficial::query()
+                    ->whereKey($previousOwnerId)
+                    ->where('house_member_id', $official->house_member_id)
+                    ->update(['house_member_id' => null]);
+            }
+
             HouseMember2026::query()
                 ->whereKey($official->house_member_id)
                 ->update(['govt_official_id' => $official->id]);

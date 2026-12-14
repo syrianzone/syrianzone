@@ -480,6 +480,9 @@ it('scopes lookup-by-host and audit-directory-parity MCP tools strictly to autho
             'missing_gov_web_from_tracked_sites' => 0,
             'unlinked_abroad_syrian_gov' => 1,
             'orphaned_gov_web_links' => 0,
+            'legacy_syofficial_people_entities' => 0,
+            'unlinked_promise_speakers' => 0,
+            'unlinked_candidates' => 0,
         ])
         ->and($abroadAudit['unlinked_abroad_syrian_gov'][0]['suggested_official_entity_id'])->toBeNull()
         ->and($abroadAudit['duplicate_syrian_site_hosts'])->toBe([])

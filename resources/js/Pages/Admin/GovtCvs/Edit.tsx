@@ -84,18 +84,29 @@ const SYOFFICIAL_PEOPLE_CATEGORY_OPTIONS = [
     { value: 'public_figures', label: 'شخصيات عامة' },
 ] as const;
 
-function toSocialsForm(socials?: Record<string, string> | null): Record<string, string> {
-    const map: Record<string, string> = Object.fromEntries(
-        SOCIAL_PLATFORMS.map((platform) => [platform.key, socials?.[platform.key] ?? '']),
+export function toSocialsForm(socials?: Record<string, string> | null): Record<string, string> {
+    return Object.fromEntries(
+        SOCIAL_PLATFORMS.map((platform) => {
+            const raw = socials?.[platform.key];
+            const trimmed = typeof raw === 'string' ? raw.trim() : '';
+            return [platform.key, /^https?:\/\//i.test(trimmed) ? trimmed : ''];
+        }),
     );
-    if (socials) {
-        for (const [key, value] of Object.entries(socials)) {
-            if (!(key in map) && typeof value === 'string') {
-                map[key] = value;
-            }
+}
+
+export function toSocialsPayload(socials: Record<string, string>): Record<string, string> {
+    const cleaned: Record<string, string> = {};
+    for (const platform of SOCIAL_PLATFORMS) {
+        const rawUrl = socials[platform.key];
+        if (typeof rawUrl !== 'string') {
+            continue;
+        }
+        const trimmed = rawUrl.trim();
+        if (trimmed !== '') {
+            cleaned[platform.key] = trimmed;
         }
     }
-    return map;
+    return cleaned;
 }
 
 const EDITOR_TAB_IDS = ['identity', 'tenures', 'cv', 'evidence'] as const;
@@ -411,13 +422,7 @@ export default function GovtCvsAdminEdit({
         setSavingIdentity(true);
         setIdentityErrors({});
 
-        const cleanedSocials: Record<string, string> = {};
-        for (const [key, rawUrl] of Object.entries(form.socials)) {
-            const trimmed = rawUrl.trim();
-            if (trimmed !== '') {
-                cleanedSocials[key] = trimmed;
-            }
-        }
+        const cleanedSocials = toSocialsPayload(form.socials);
 
         const payload: GovtOfficialPayload = {
             slug: orNull(form.slug),
@@ -440,7 +445,7 @@ export default function GovtCvsAdminEdit({
             publish_status: form.publish_status,
             verification_level: form.verification_level,
             syofficial_category_id: orNull(form.syofficial_category_id),
-            socials: Object.keys(cleanedSocials).length > 0 ? cleanedSocials : null,
+            socials: cleanedSocials,
             official_entity_id: orNull(form.official_entity_id),
             candidate_id: orNull(form.candidate_id),
             promise_speaker_id: orNull(form.promise_speaker_id),

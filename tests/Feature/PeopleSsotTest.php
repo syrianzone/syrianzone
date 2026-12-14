@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Services\Civic\CivicEditor;
 use App\Services\Civic\CivicPresenter;
 use App\Services\Directories\DirectoryParityService;
+use App\Services\GovtCvs\GovtCvPresenter;
 use App\Services\GovtCvs\GovtOfficialEditor;
 use App\Services\GovtCvs\GovtTenureTracker;
 use App\Services\Ministries\MinistryDirectoryService;
@@ -26,8 +27,12 @@ use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Services\SyOfficial\SyOfficialPresenter;
 use App\Services\TierlistLeaderboard;
 use App\Support\Auth\Actor;
+use App\Support\Permissions\PermissionCatalogue;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -582,4 +587,477 @@ it('reports legacy SyOfficial people entities and unlinked speakers/candidates i
         'unlinked_promise_speakers',
         'unlinked_candidates',
     ]);
+});
+
+it('keeps removed and cleared socials from returning via linked legacy records and strips x_handle from adminDetail', function () {
+    $ministers = OfficialCategory::factory()->create(['id' => 'ministers', 'is_active' => true]);
+    $deactivatedLegacy = OfficialEntity::factory()->inCategory($ministers)->create([
+        'id' => 'deactivated-minister-entity',
+        'name_ar' => 'وزير مرحّل',
+        'socials' => [
+            'facebook' => 'https://facebook.com/legacy-minister',
+            'twitter' => 'https://x.com/legacy_minister',
+            'telegram' => 'https://t.me/legacy_minister',
+        ],
+        'is_active' => false,
+    ]);
+
+    $official = GovtOfficial::create([
+        'slug' => 'minister-remove-socials',
+        'full_name_ar' => 'وزير اختبار الحذف',
+        'display_name_ar' => 'وزير اختبار الحذف',
+        'official_entity_id' => $deactivatedLegacy->id,
+        'syofficial_category_id' => 'ministers',
+        'socials' => [
+            'facebook' => 'https://facebook.com/legacy-minister',
+            'twitter' => 'https://x.com/legacy_minister',
+        ],
+        'publish_status' => 'published',
+        'published_at' => now(),
+    ]);
+
+    $presenter = app(GovtCvPresenter::class);
+    $adminDetail = $presenter->adminDetail($official->fresh());
+    $publicDetail = $presenter->publicDetail($official->fresh());
+
+    // adminDetail omits synthetic x_handle while publicDetail keeps it
+    expect((array) $adminDetail['socials'])->toBe([
+        'facebook' => 'https://facebook.com/legacy-minister',
+        'twitter' => 'https://x.com/legacy_minister',
+    ])
+        ->and((array) $adminDetail['socials'])->not->toHaveKey('x_handle')
+        ->and((array) $publicDetail['socials'])->toHaveKey('x_handle', 'legacy_minister');
+
+    // Removing facebook via HTTP admin API MUST NOT restore facebook or telegram from deactivated OfficialEntity
+    $admin = User::factory()->superadmin()->create();
+    $this->actingAs($admin)
+        ->putJson("/api/v1/admin/govtcvs/officials/{$official->id}", [
+            'socials' => [
+                'twitter' => 'https://x.com/legacy_minister',
+            ],
+        ])
+        ->assertOk()
+        ->assertJsonPath('data.socials', [
+            'twitter' => 'https://x.com/legacy_minister',
+        ]);
+
+    $official->refresh();
+    expect($official->socials)->toBe(['twitter' => 'https://x.com/legacy_minister'])
+        ->and($official->syOfficialSocials())->toBe(['twitter' => 'https://x.com/legacy_minister']);
+
+    // Clearing ALL accounts with `{}` persists `[]` (NOT null) and removes official from /syofficial
+    $this->actingAs($admin)
+        ->putJson("/api/v1/admin/govtcvs/officials/{$official->id}", [
+            'socials' => [],
+        ])
+        ->assertOk();
+
+    $official->refresh();
+    expect($official->socials)->toBe([])
+        ->and($official->resolvedSocials())->toBe([])
+        ->and($official->syOfficialSocials())->toBe([]);
+
+    $publicSyOfficial = collect(SyOfficialDirectoryService::publicEntities(app(SyOfficialPresenter::class)))->keyBy('id');
+    expect($publicSyOfficial->has('official-'.$official->slug))->toBeFalse();
+
+    // Unknown/synthetic keys (e.g. x_handle) and list-shaped payloads are rejected with 422
+    $this->actingAs($admin)
+        ->putJson("/api/v1/admin/govtcvs/officials/{$official->id}", [
+            'socials' => ['x_handle' => 'legacy_minister'],
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('socials');
+
+    $this->actingAs($admin)
+        ->putJson("/api/v1/admin/govtcvs/officials/{$official->id}", [
+            'socials' => ['https://x.com/list_item'],
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('socials');
+});
+
+it('keeps bidirectional people links synchronized across Candidate, PromiseSpeaker, HouseMember2026, and GovtOfficial', function () {
+    $poll = Poll::factory()->create(['slug' => Poll::coreSlug(), 'is_active' => true]);
+
+    $officialA = GovtOfficial::create([
+        'slug' => 'official-link-a',
+        'full_name_ar' => 'مسؤول أ',
+        'display_name_ar' => 'مسؤول أ',
+        'publish_status' => 'published',
+        'published_at' => now(),
+    ]);
+    $officialB = GovtOfficial::create([
+        'slug' => 'official-link-b',
+        'full_name_ar' => 'مسؤول ب',
+        'display_name_ar' => 'مسؤول ب',
+        'publish_status' => 'published',
+        'published_at' => now(),
+    ]);
+
+    // 1. Candidate: A -> B (displacing existing candidate on B) -> null
+    $pollEditor = app(PollEditor::class);
+    $cand1 = $pollEditor->createCandidate(Actor::system(), [
+        'poll_id' => $poll->id,
+        'name' => 'مرشح 1',
+        'govt_official_id' => $officialA->id,
+    ]);
+    $cand2 = $pollEditor->createCandidate(Actor::system(), [
+        'poll_id' => $poll->id,
+        'name' => 'مرشح 2',
+        'govt_official_id' => $officialB->id,
+    ]);
+
+    expect($officialA->fresh()->candidate_id)->toBe($cand1->id)
+        ->and($officialB->fresh()->candidate_id)->toBe($cand2->id);
+
+    $pollEditor->updateCandidate(Actor::system(), $cand1, ['govt_official_id' => $officialB->id]);
+    expect($cand1->fresh()->govt_official_id)->toBe($officialB->id)
+        ->and($cand2->fresh()->govt_official_id)->toBeNull()
+        ->and($officialA->fresh()->candidate_id)->toBeNull()
+        ->and($officialB->fresh()->candidate_id)->toBe($cand1->id);
+
+    $pollEditor->updateCandidate(Actor::system(), $cand1, ['govt_official_id' => null]);
+    expect($cand1->fresh()->govt_official_id)->toBeNull()
+        ->and($officialB->fresh()->candidate_id)->toBeNull();
+
+    // 2. PromiseSpeaker: A -> B (displacing existing speaker on B without unique violation) -> null
+    $speakerService = app(PromiseSpeakerService::class);
+    $speaker1 = $speakerService->create(Actor::system(), [
+        'name' => 'متحدث 1',
+        'govt_official_id' => $officialA->id,
+    ]);
+    $speaker2 = $speakerService->create(Actor::system(), [
+        'name' => 'متحدث 2',
+        'govt_official_id' => $officialB->id,
+    ]);
+
+    expect($officialA->fresh()->promise_speaker_id)->toBe($speaker1->id)
+        ->and($officialB->fresh()->promise_speaker_id)->toBe($speaker2->id);
+
+    $speakerService->update(Actor::system(), $speaker1, [
+        'name' => 'متحدث 1',
+        'govt_official_id' => $officialB->id,
+    ]);
+    expect($speaker1->fresh()->govt_official_id)->toBe($officialB->id)
+        ->and($speaker2->fresh()->govt_official_id)->toBeNull()
+        ->and($officialA->fresh()->promise_speaker_id)->toBeNull()
+        ->and($officialB->fresh()->promise_speaker_id)->toBe($speaker1->id);
+
+    $speakerService->update(Actor::system(), $speaker1, [
+        'name' => 'متحدث 1',
+        'govt_official_id' => null,
+    ]);
+    expect($speaker1->fresh()->govt_official_id)->toBeNull()
+        ->and($officialB->fresh()->promise_speaker_id)->toBeNull();
+
+    // 3. HouseMember2026: A -> B (displacing existing member on B) -> null
+    $civicEditor = app(CivicEditor::class);
+    $member1 = $civicEditor->createMember(Actor::system(), [
+        'name_ar' => 'نائب 1',
+        'govt_official_id' => $officialA->id,
+    ]);
+    $member2 = $civicEditor->createMember(Actor::system(), [
+        'name_ar' => 'نائب 2',
+        'govt_official_id' => $officialB->id,
+    ]);
+
+    expect($officialA->fresh()->house_member_id)->toBe($member1->id)
+        ->and($officialB->fresh()->house_member_id)->toBe($member2->id);
+
+    $civicEditor->updateMember(Actor::system(), $member1, ['govt_official_id' => $officialB->id]);
+    expect($member1->fresh()->govt_official_id)->toBe($officialB->id)
+        ->and($member2->fresh()->govt_official_id)->toBeNull()
+        ->and($officialA->fresh()->house_member_id)->toBeNull()
+        ->and($officialB->fresh()->house_member_id)->toBe($member1->id);
+
+    $civicEditor->updateMember(Actor::system(), $member1, ['govt_official_id' => null]);
+    expect($member1->fresh()->govt_official_id)->toBeNull()
+        ->and($officialB->fresh()->house_member_id)->toBeNull();
+});
+
+it('refuses to deactivate legacy SyOfficial people rows when linked GovtOfficial is draft, archived, or lacks public socials', function () {
+    $ministers = OfficialCategory::factory()->create(['id' => 'ministers', 'is_active' => true]);
+    $governors = OfficialCategory::factory()->create(['id' => 'governors', 'is_active' => false]);
+
+    $draftEntity = OfficialEntity::factory()->inCategory($ministers)->create([
+        'id' => 'legacy-draft-person',
+        'name_ar' => 'مسؤول مسودة',
+        'socials' => ['twitter' => 'https://x.com/draft_legacy'],
+        'is_active' => true,
+    ]);
+    GovtOfficial::create([
+        'slug' => 'linked-draft-official',
+        'full_name_ar' => 'مسؤول مسودة',
+        'display_name_ar' => 'مسؤول مسودة',
+        'official_entity_id' => $draftEntity->id,
+        'socials' => ['twitter' => 'https://x.com/draft_legacy'],
+        'publish_status' => 'draft',
+    ]);
+
+    $archivedEntity = OfficialEntity::factory()->inCategory($ministers)->create([
+        'id' => 'legacy-archived-person',
+        'name_ar' => 'مسؤول مؤرشف',
+        'socials' => ['twitter' => 'https://x.com/archived_legacy'],
+        'is_active' => true,
+    ]);
+    GovtOfficial::create([
+        'slug' => 'linked-archived-official',
+        'full_name_ar' => 'مسؤول مؤرشف',
+        'display_name_ar' => 'مسؤول مؤرشف',
+        'official_entity_id' => $archivedEntity->id,
+        'socials' => ['twitter' => 'https://x.com/archived_legacy'],
+        'publish_status' => 'archived',
+    ]);
+
+    $noSocialsEntity = OfficialEntity::factory()->inCategory($ministers)->create([
+        'id' => 'legacy-no-socials-person',
+        'name_ar' => 'مسؤول بلا روابط',
+        'socials' => [],
+        'is_active' => true,
+    ]);
+    GovtOfficial::create([
+        'slug' => 'linked-no-socials-official',
+        'full_name_ar' => 'مسؤول بلا روابط',
+        'display_name_ar' => 'مسؤول بلا روابط',
+        'official_entity_id' => $noSocialsEntity->id,
+        'socials' => [],
+        'publish_status' => 'published',
+        'published_at' => now(),
+    ]);
+
+    $inactiveCatEntity = OfficialEntity::factory()->inCategory($governors)->create([
+        'id' => 'legacy-inactive-cat-person',
+        'name_ar' => 'محافظ تصنيف متوقف',
+        'socials' => ['facebook' => 'https://facebook.com/inactive-cat'],
+        'is_active' => true,
+    ]);
+    GovtOfficial::create([
+        'slug' => 'linked-inactive-cat-official',
+        'full_name_ar' => 'محافظ تصنيف متوقف',
+        'display_name_ar' => 'محافظ تصنيف متوقف',
+        'official_entity_id' => $inactiveCatEntity->id,
+        'socials' => ['facebook' => 'https://facebook.com/inactive-cat'],
+        'publish_status' => 'published',
+        'published_at' => now(),
+    ]);
+
+    $exit = Artisan::call('syofficial:migrate-people-to-govtcvs', ['--apply' => true]);
+    $out = Artisan::output();
+
+    expect($exit)->toBe(0)
+        ->and($out)->toContain('draft_or_archived')
+        ->and($out)->toContain('no_public_socials')
+        ->and($out)->toContain('inactive_category')
+        ->and($draftEntity->fresh()->is_active)->toBeTrue()
+        ->and($archivedEntity->fresh()->is_active)->toBeTrue()
+        ->and($noSocialsEntity->fresh()->is_active)->toBeTrue()
+        ->and($inactiveCatEntity->fresh()->is_active)->toBeTrue();
+});
+
+it('deduplicates SpeakerDirectory resolution across candidate, official entity, house member, and govt_official refs in any order', function () {
+    $poll = Poll::factory()->create(['slug' => Poll::coreSlug(), 'is_active' => true]);
+    $group = CandidateGroup::factory()->create(['poll_id' => $poll->id, 'key' => 'ministers', 'is_active' => true]);
+    $ministers = OfficialCategory::factory()->create(['id' => 'ministers', 'is_active' => true]);
+    $speakerDir = app(SpeakerDirectory::class);
+
+    // Order A: resolve candidate:{id} FIRST, then govt_official:{id} -> MUST return same PromiseSpeaker
+    $official1 = GovtOfficial::create([
+        'slug' => 'dedup-order-a',
+        'full_name_ar' => 'مسؤول ترتيب أ',
+        'display_name_ar' => 'مسؤول ترتيب أ',
+        'publish_status' => 'published',
+        'published_at' => now(),
+    ]);
+    $candidate1 = Candidate::factory()->create([
+        'poll_id' => $poll->id,
+        'candidate_group_id' => $group->id,
+        'govt_official_id' => $official1->id,
+        'name' => 'مسؤول ترتيب أ',
+        'status' => 'active',
+    ]);
+    $official1->update(['candidate_id' => $candidate1->id]);
+
+    $fromCandFirst = $speakerDir->resolve('candidate:'.$candidate1->id);
+    $fromOfficialSecond = $speakerDir->resolve('govt_official:'.$official1->id);
+
+    expect($fromCandFirst->id)->toBe($fromOfficialSecond->id)
+        ->and($fromOfficialSecond->govt_official_id)->toBe($official1->id)
+        ->and($fromOfficialSecond->candidate_id)->toBe($candidate1->id)
+        ->and($official1->fresh()->promise_speaker_id)->toBe($fromCandFirst->id)
+        ->and(PromiseSpeaker::where('govt_official_id', $official1->id)->count())->toBe(1);
+
+    // Order B: resolve govt_official:{id} FIRST, then candidate:{id}, official:{id}, house:{id} -> MUST return same PromiseSpeaker
+    $entity2 = OfficialEntity::factory()->inCategory($ministers)->create([
+        'id' => 'dedup-entity-b',
+        'name_ar' => 'مسؤول ترتيب ب',
+        'is_active' => true,
+    ]);
+    $house2 = HouseMember2026::create([
+        'name_ar' => 'مسؤول ترتيب ب',
+        'status' => 'active',
+    ]);
+    $official2 = GovtOfficial::create([
+        'slug' => 'dedup-order-b',
+        'full_name_ar' => 'مسؤول ترتيب ب',
+        'display_name_ar' => 'مسؤول ترتيب ب',
+        'official_entity_id' => $entity2->id,
+        'house_member_id' => $house2->id,
+        'publish_status' => 'published',
+        'published_at' => now(),
+    ]);
+    $house2->update(['govt_official_id' => $official2->id]);
+    $candidate2 = Candidate::factory()->create([
+        'poll_id' => $poll->id,
+        'candidate_group_id' => $group->id,
+        'govt_official_id' => $official2->id,
+        'name' => 'مسؤول ترتيب ب',
+        'status' => 'active',
+    ]);
+    $official2->update(['candidate_id' => $candidate2->id]);
+
+    $fromOfficialFirst = $speakerDir->resolve('govt_official:'.$official2->id);
+    $fromCandSecond = $speakerDir->resolve('candidate:'.$candidate2->id);
+    $fromEntityThird = $speakerDir->resolve('official:'.$entity2->id);
+    $fromHouseFourth = $speakerDir->resolve('house:'.$house2->id);
+
+    expect($fromCandSecond->id)->toBe($fromOfficialFirst->id)
+        ->and($fromEntityThird->id)->toBe($fromOfficialFirst->id)
+        ->and($fromHouseFourth->id)->toBe($fromOfficialFirst->id)
+        ->and(PromiseSpeaker::where('govt_official_id', $official2->id)->count())->toBe(1);
+
+    // Unique constraint on promise_speakers.govt_official_id enforces single speaker per official at DB level
+    expect(fn () => PromiseSpeaker::factory()->create(['govt_official_id' => $official2->id]))
+        ->toThrow(QueryException::class);
+});
+
+it('eager-loads GovtOfficial media relations in VotingDataController without N+1 queries', function () {
+    $poll = Poll::factory()->create(['slug' => Poll::coreSlug(), 'is_active' => true]);
+    $group = CandidateGroup::factory()->create(['poll_id' => $poll->id, 'key' => 'ministers', 'is_active' => true]);
+    $ministers = OfficialCategory::factory()->create(['id' => 'ministers', 'is_active' => true]);
+
+    for ($i = 1; $i <= 5; $i++) {
+        $entity = OfficialEntity::factory()->inCategory($ministers)->create([
+            'id' => "eager-ent-{$i}",
+            'image' => "https://cdn.example.sy/eager-{$i}.webp",
+            'socials' => null,
+        ]);
+        $house = HouseMember2026::create([
+            'name_ar' => "نائب {$i}",
+            'twitter_url' => "https://x.com/eager_handle_{$i}",
+            'status' => 'active',
+        ]);
+        $speaker = PromiseSpeaker::factory()->create([
+            'name' => "متحدث {$i}",
+            'image_url' => null,
+            'x_handle' => null,
+        ]);
+        $official = GovtOfficial::create([
+            'slug' => "eager-official-{$i}",
+            'full_name_ar' => "مسؤول {$i}",
+            'display_name_ar' => "مسؤول {$i}",
+            'portrait_url' => null,
+            'socials' => null,
+            'official_entity_id' => $entity->id,
+            'house_member_id' => $house->id,
+            'promise_speaker_id' => $speaker->id,
+            'publish_status' => 'published',
+            'published_at' => now(),
+        ]);
+
+        Candidate::factory()->create([
+            'poll_id' => $poll->id,
+            'candidate_group_id' => $group->id,
+            'govt_official_id' => $official->id,
+            'name' => "مرشح {$i}",
+            'image_url' => null,
+            'x_handle' => null,
+            'status' => 'active',
+            'sort' => $i,
+        ]);
+    }
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $res = $this->getJson("/api/v1/polls/{$poll->slug}/candidates")->assertOk();
+    $queries = DB::getQueryLog();
+    DB::disableQueryLog();
+
+    $items = collect($res->json('data'));
+    expect($items)->toHaveCount(5)
+        ->and($items->first()['image_url'])->toBe('https://cdn.example.sy/eager-1.webp')
+        ->and($items->first()['x_handle'])->toBe('eager_handle_1')
+        // Constant query count (poll + disabled groups + candidates + eager loads), well below N+1
+        ->and(count($queries))->toBeLessThanOrEqual(12);
+});
+
+it('scopes Phase 3 sections in DirectoryParityService::auditParity strictly to authorized modules', function () {
+    $ministers = OfficialCategory::factory()->create(['id' => 'ministers', 'is_active' => true]);
+    $poll = Poll::factory()->create(['slug' => Poll::coreSlug(), 'is_active' => true]);
+
+    $legacy = OfficialEntity::factory()->inCategory($ministers)->create([
+        'id' => 'scoped-legacy-person',
+        'name_ar' => 'الدكتور ناصر العلي',
+        'is_active' => true,
+    ]);
+    GovtOfficial::create([
+        'slug' => 'nasser-al-ali',
+        'full_name_ar' => 'الدكتور ناصر العلي',
+        'display_name_ar' => 'ناصر العلي',
+        'official_entity_id' => $legacy->id,
+        'publish_status' => 'published',
+        'published_at' => now(),
+    ]);
+    PromiseSpeaker::factory()->create([
+        'name' => 'ناصر العلي',
+        'status' => 'approved',
+        'govt_official_id' => null,
+    ]);
+    Candidate::factory()->create([
+        'poll_id' => $poll->id,
+        'name' => 'ناصر العلي',
+        'status' => 'active',
+        'govt_official_id' => null,
+    ]);
+
+    $parity = app(DirectoryParityService::class);
+    $actorFor = static fn (User $user): Actor => Actor::fromRequest(
+        Request::create('/')->setUserResolver(static fn (): User => $user),
+    );
+
+    // 1. Abroad-only actor sees 0 for all three Phase 3 sections
+    $abroadOnly = $actorFor(User::factory()->create(['role' => 'user', 'permissions' => [PermissionCatalogue::ABROAD_EDIT]]));
+    $abroadReport = $parity->auditParity($parity->allowedModulesFor($abroadOnly));
+    expect($abroadReport['summary']['legacy_syofficial_people_entities'])->toBe(0)
+        ->and($abroadReport['summary']['unlinked_promise_speakers'])->toBe(0)
+        ->and($abroadReport['summary']['unlinked_candidates'])->toBe(0);
+
+    // 2. SyOfficial-only actor sees legacy_syofficial_people_entities WITHOUT linked GovtOfficial details, and 0 speakers/candidates
+    $syOfficialOnly = $actorFor(User::factory()->create(['role' => 'user', 'permissions' => [PermissionCatalogue::SYOFFICIAL_EDIT]]));
+    $syOfficialReport = $parity->auditParity($parity->allowedModulesFor($syOfficialOnly));
+    expect($syOfficialReport['summary']['legacy_syofficial_people_entities'])->toBe(1)
+        ->and($syOfficialReport['legacy_syofficial_people_entities'][0]['has_linked_official'])->toBeFalse()
+        ->and($syOfficialReport['legacy_syofficial_people_entities'][0]['linked_govt_official_id'])->toBeNull()
+        ->and($syOfficialReport['summary']['unlinked_promise_speakers'])->toBe(0)
+        ->and($syOfficialReport['summary']['unlinked_candidates'])->toBe(0);
+
+    // 3. GovtCvs + Promises actor sees unlinked_promise_speakers, NOT unlinked_candidates or legacy SyOfficial
+    $govtAndPromises = $actorFor(User::factory()->create([
+        'role' => 'user',
+        'permissions' => [PermissionCatalogue::GOVTCVS_VIEW, PermissionCatalogue::PROMISES_SPEAKERS],
+    ]));
+    $gpReport = $parity->auditParity($parity->allowedModulesFor($govtAndPromises));
+    expect($gpReport['summary']['legacy_syofficial_people_entities'])->toBe(0)
+        ->and($gpReport['summary']['unlinked_promise_speakers'])->toBe(1)
+        ->and($gpReport['summary']['unlinked_candidates'])->toBe(0);
+
+    // 4. GovtCvs + Polls actor sees unlinked_candidates, NOT unlinked_promise_speakers
+    $govtAndPolls = $actorFor(User::factory()->create([
+        'role' => 'user',
+        'permissions' => [PermissionCatalogue::GOVTCVS_VIEW, PermissionCatalogue::POLLS_EDIT],
+    ]));
+    $gPollReport = $parity->auditParity($parity->allowedModulesFor($govtAndPolls));
+    expect($gPollReport['summary']['legacy_syofficial_people_entities'])->toBe(0)
+        ->and($gPollReport['summary']['unlinked_promise_speakers'])->toBe(0)
+        ->and($gPollReport['summary']['unlinked_candidates'])->toBe(1);
 });

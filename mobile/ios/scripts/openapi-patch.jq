@@ -118,3 +118,9 @@ walk(if type == "object" and (.enum | type) == "array"
 | .paths["/v1/syofficial"].get.responses["200"].content["application/json"].schema.properties.data.properties.entities.items
     |= (del(.properties.governorate_id)
         | if has("required") then .required -= ["governorate_id"] else . end)
+| .paths["/v1/govtcvs/{slug}"].get.responses["200"].content["application/json"].schema.properties.data
+    |= (del(.properties.syofficial_category_id)
+        | if has("required") then .required -= ["syofficial_category_id"] else . end)
+| .components.schemas.Candidate
+    |= (del(.properties.govt_official_id)
+        | if has("required") then .required -= ["govt_official_id"] else . end)

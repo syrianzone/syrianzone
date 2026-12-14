@@ -390,7 +390,10 @@ final class GovtCvPresenter
 
         $slotNeighbors = $this->resolveSlotLineage($official->tenures, publishedOnly: false);
 
-        return $this->publicDetail($official) + [
+        return [
+            ...$this->publicDetail($official),
+            // Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`).
+            'socials' => JsonMap::of($official->syOfficialSocials()),
             'raw_portrait_url' => $official->portrait_url,
             'publish_status' => $official->publish_status,
             'publish_status_label' => GovtCvVocabulary::label('publish_statuses', $official->publish_status),

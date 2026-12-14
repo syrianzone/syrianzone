@@ -39,6 +39,8 @@ class AuditDirectoryParityTool extends AuditedTool
             ...PermissionCatalogue::forModule('phonebook'),
             ...PermissionCatalogue::forModule('abroad'),
             ...PermissionCatalogue::forModule('govtcvs'),
+            ...PermissionCatalogue::forModule('promises'),
+            ...PermissionCatalogue::forModule('polls'),
             PermissionCatalogue::CIVIC_SITES,
         ];
     }

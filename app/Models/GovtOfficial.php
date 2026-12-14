@@ -185,9 +185,13 @@ class GovtOfficial extends Model
     }
 
     /**
-     * Resolve social media links and X handle, prioritizing canonical `socials`
-     * stored on this official and merging missing platforms from linked
-     * OfficialEntity, HouseMember2026, Candidate, and PromiseSpeaker records.
+     * Resolve social media links and X handle.
+     *
+     * When `socials` has been explicitly populated or edited on this official
+     * (`$this->socials !== null`, including an empty array `[]`), `GovtOfficial`
+     * is authoritative and linked legacy records are NOT merged back in.
+     * Legacy fallbacks (`officialEntity`, `houseMember`, `candidate`,
+     * `promiseSpeaker`) apply only while `$this->socials === null`.
      *
      * @return array<string, string>
      */
@@ -201,6 +205,31 @@ class GovtOfficial extends Model
                     $socials[(string) $platform] = trim($url);
                 }
             }
+
+            $xHandle = null;
+            if (! empty($socials['x_handle'])) {
+                $xHandle = $socials['x_handle'];
+            } elseif (! empty($socials['twitter'])) {
+                if (preg_match('~(?:x|twitter)\.com/([A-Za-z0-9_]{1,15})~', $socials['twitter'], $m)) {
+                    $xHandle = $m[1];
+                }
+            }
+
+            if (filled($xHandle)) {
+                $cleanHandle = ltrim(trim((string) $xHandle), '@');
+                if ($cleanHandle !== '') {
+                    $socials['x_handle'] = $cleanHandle;
+                    if (empty($socials['twitter'])) {
+                        $socials['twitter'] = 'https://x.com/'.$cleanHandle;
+                    }
+                } else {
+                    unset($socials['x_handle']);
+                }
+            } else {
+                unset($socials['x_handle']);
+            }
+
+            return $socials;
         }
 
         if (is_array($this->officialEntity?->socials)) {
@@ -221,14 +250,7 @@ class GovtOfficial extends Model
             }
         }
 
-        $xHandle = null;
-        if (! empty($socials['x_handle'])) {
-            $xHandle = $socials['x_handle'];
-        } elseif (is_array($this->socials) && ! empty($this->socials['twitter']) && is_string($this->socials['twitter'])) {
-            if (preg_match('~(?:x|twitter)\.com/([A-Za-z0-9_]{1,15})~', trim($this->socials['twitter']), $m)) {
-                $xHandle = $m[1];
-            }
-        }
+        $xHandle = ! empty($socials['x_handle']) ? $socials['x_handle'] : null;
 
         if (! filled($xHandle)) {
             $xHandle = $this->candidate?->x_handle

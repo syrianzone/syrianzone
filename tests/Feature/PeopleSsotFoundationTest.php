@@ -7,6 +7,7 @@ use App\Models\OfficialCategory;
 use App\Models\OfficialEntity;
 use App\Models\Poll;
 use App\Models\PromiseSpeaker;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -116,6 +117,14 @@ test('people ssot migration down, up backfill, and idempotent re-run work cleanl
         expect($official1->fresh()->socials)->toBe(['telegram' => 'https://t.me/canonical'])
             ->and($speaker->fresh()->govt_official_id)->toBe($officialId1);
 
+        // Verify unique constraint on promise_speakers.govt_official_id allows multiple NULLs
+        // while refusing a duplicate non-null govt_official_id.
+        PromiseSpeaker::factory()->create(['govt_official_id' => null]);
+        PromiseSpeaker::factory()->create(['govt_official_id' => null]);
+
+        expect(fn () => PromiseSpeaker::factory()->create(['govt_official_id' => $officialId1]))
+            ->toThrow(QueryException::class);
+
         // Verify clean down() and re-migration.
         Artisan::call('migrate:rollback', ['--database' => 'sqlite_people_mig', '--step' => 1, '--force' => true]);
         expect(Schema::hasColumn('govt_officials', 'socials'))->toBeFalse()
@@ -134,7 +143,7 @@ test('people ssot migration down, up backfill, and idempotent re-run work cleanl
     }
 });
 
-test('GovtOfficial resolvedSocials prioritizes canonical socials and syOfficialSocials filters platform keys', function () {
+test('GovtOfficial resolvedSocials treats explicit socials as authoritative and only falls back to legacy records when socials is null', function () {
     $category = OfficialCategory::factory()->create(['id' => 'governors']);
     $entity = OfficialEntity::factory()->inCategory($category)->create([
         'id' => 'gov-aleppo-person',
@@ -156,6 +165,7 @@ test('GovtOfficial resolvedSocials prioritizes canonical socials and syOfficialS
         'twitter_url' => 'https://x.com/house_fallback',
     ]);
 
+    // 1. Explicit non-null socials map is authoritative: does NOT merge legacy telegram or candidate handle back in.
     $official = GovtOfficial::create([
         'slug' => 'governor-test',
         'full_name_ar' => 'محافظ حلب',
@@ -172,13 +182,10 @@ test('GovtOfficial resolvedSocials prioritizes canonical socials and syOfficialS
         'house_member_id' => $houseMember->id,
     ]);
 
-    $resolved = $official->resolvedSocials();
-
-    expect($resolved)->toBe([
+    expect($official->resolvedSocials())->toBe([
         'facebook' => 'https://facebook.com/canonical-gov',
         'twitter' => 'https://x.com/canonical_gov',
         'website' => 'https://gov.example.sy',
-        'telegram' => 'https://t.me/legacy-entity',
         'x_handle' => 'canonical_gov',
     ]);
 
@@ -186,9 +193,32 @@ test('GovtOfficial resolvedSocials prioritizes canonical socials and syOfficialS
         'facebook' => 'https://facebook.com/canonical-gov',
         'twitter' => 'https://x.com/canonical_gov',
         'website' => 'https://gov.example.sy',
-        'telegram' => 'https://t.me/legacy-entity',
     ])
         ->and($official->syOfficialSocials())->not->toHaveKey('x_handle');
+
+    // 2. Explicitly cleared empty array `[]` stays empty and does NOT restore legacy links.
+    $official->update(['socials' => []]);
+    $official->refresh();
+
+    expect($official->socials)->toBe([])
+        ->and($official->resolvedSocials())->toBe([])
+        ->and($official->syOfficialSocials())->toBe([]);
+
+    // 3. When socials is null (never populated on GovtOfficial), legacy fallbacks apply.
+    $official->update(['socials' => null]);
+    $official->refresh();
+
+    expect($official->resolvedSocials())->toBe([
+        'facebook' => 'https://facebook.com/legacy-entity',
+        'telegram' => 'https://t.me/legacy-entity',
+        'twitter' => 'https://x.com/house_fallback',
+        'x_handle' => 'legacy_cand',
+    ])
+        ->and($official->syOfficialSocials())->toBe([
+            'facebook' => 'https://facebook.com/legacy-entity',
+            'telegram' => 'https://t.me/legacy-entity',
+            'twitter' => 'https://x.com/house_fallback',
+        ]);
 });
 
 test('PromiseSpeaker, Candidate, and HouseMember2026 resolve govtOfficial relations and fallback media safely without recursion', function () {

@@ -246,6 +246,7 @@ abstract class GovtCvsTool extends AuditedTool
         foreach (Facts::socialPlatforms() as $platform) {
             $properties[$platform['key']] = $schema
                 ->string()
+                ->nullable()
                 ->max(2048)
                 ->description("{$platform['label_en']} profile URL.");
         }

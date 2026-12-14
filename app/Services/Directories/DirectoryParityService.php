@@ -34,6 +34,9 @@ final class DirectoryParityService
         'gov_web_sites',
         'abroad_resources',
         'phonebook_entries',
+        'govt_officials',
+        'promise_speakers',
+        'candidates',
     ];
 
     /** @var list<string> */
@@ -82,6 +85,18 @@ final class DirectoryParityService
 
         if ($this->actorHasAny($actor, PermissionCatalogue::forModule('phonebook'))) {
             $allowed[] = 'phonebook_entries';
+        }
+
+        if ($this->actorHasAny($actor, PermissionCatalogue::forModule('govtcvs'))) {
+            $allowed[] = 'govt_officials';
+        }
+
+        if ($this->actorHasAny($actor, PermissionCatalogue::forModule('promises'))) {
+            $allowed[] = 'promise_speakers';
+        }
+
+        if ($this->actorHasAny($actor, PermissionCatalogue::forModule('polls'))) {
+            $allowed[] = 'candidates';
         }
 
         return $allowed;
@@ -455,6 +470,9 @@ final class DirectoryParityService
         $allowSyrianSites = isset($allowed['syrian_sites']);
         $allowGovWeb = isset($allowed['gov_web_sites']);
         $allowAbroad = isset($allowed['abroad_resources']);
+        $allowGovtOfficials = isset($allowed['govt_officials']);
+        $allowPromiseSpeakers = isset($allowed['promise_speakers']);
+        $allowCandidates = isset($allowed['candidates']);
 
         $hasOfficialEntities = $allowOfficial && Schema::hasTable('official_entities') && Schema::hasTable('official_categories');
         $hasGovApps = $allowGovApps && Schema::hasTable('gov_apps');
@@ -802,9 +820,9 @@ final class DirectoryParityService
         }
 
         // 7. Legacy active SyOfficial people entities (should be managed in /govtcvs)
-        $hasGovtOfficials = Schema::hasTable('govt_officials');
-        $hasPromiseSpeakers = Schema::hasTable('promise_speakers');
-        $hasCandidates = Schema::hasTable('candidates');
+        $hasGovtOfficials = $allowGovtOfficials && Schema::hasTable('govt_officials');
+        $hasPromiseSpeakers = $allowPromiseSpeakers && Schema::hasTable('promise_speakers');
+        $hasCandidates = $allowCandidates && Schema::hasTable('candidates');
 
         $legacySyOfficialPeopleEntities = [];
         if ($hasOfficialEntities) {

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Responses\Envelope;
+use App\Models\Candidate;
 use App\Models\Poll;
 use App\Services\Polls\PollDirectory;
 use App\Services\Polls\PollEditor;
@@ -141,7 +142,7 @@ class PollController extends Controller
      */
     private function publicCandidates(Poll $poll, bool $includeArchived = false, ?Collection $groups = null)
     {
-        $query = $poll->candidates()->with('govtOfficial.officialEntity')->orderBy('sort');
+        $query = $poll->candidates()->with(Candidate::GOVT_OFFICIAL_MEDIA_RELATIONS)->orderBy('sort');
 
         if (! $includeArchived) {
             $query->where('status', 'active');

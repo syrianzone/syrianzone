@@ -173,7 +173,7 @@ class SyOfficialDirectoryService
      *
      * @param  array<string, int>  $activePeopleCategorySet
      */
-    private static function resolveProjectedPeopleCategory(GovtOfficial $official, array $activePeopleCategorySet): ?string
+    public static function resolveProjectedPeopleCategory(GovtOfficial $official, array $activePeopleCategorySet): ?string
     {
         $explicit = is_string($official->syofficial_category_id) ? trim($official->syofficial_category_id) : '';
         if ($explicit !== '') {
@@ -586,7 +586,7 @@ class SyOfficialDirectoryService
         if (array_key_exists('category_id', $attributes)) {
             $nextCategoryId = (string) $attributes['category_id'];
             if (
-                $entity->category_id !== $nextCategoryId
+                $existing->category_id !== $nextCategoryId
                 && in_array($nextCategoryId, SpeakerDirectory::PEOPLE_CATEGORIES, true)
             ) {
                 throw ValidationException::withMessages([
@@ -595,9 +595,9 @@ class SyOfficialDirectoryService
             }
         }
 
-        if (in_array((string) $entity->category_id, SpeakerDirectory::PEOPLE_CATEGORIES, true) && Schema::hasTable('govt_officials')) {
+        if (in_array((string) $existing->category_id, SpeakerDirectory::PEOPLE_CATEGORIES, true) && Schema::hasTable('govt_officials')) {
             $linkedOfficial = GovtOfficial::query()
-                ->where('official_entity_id', $entity->id)
+                ->where('official_entity_id', $existing->id)
                 ->first(['id', 'slug']);
 
             if ($linkedOfficial !== null) {
@@ -639,6 +639,33 @@ class SyOfficialDirectoryService
 
                     if (array_key_exists('is_active', $attributes) && (bool) $attributes['is_active'] !== (bool) $locked->is_active) {
                         $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
+                    }
+
+                    if (array_key_exists('category_id', $attributes)) {
+                        $nextCategoryId = (string) $attributes['category_id'];
+                        if (
+                            $locked->category_id !== $nextCategoryId
+                            && in_array($nextCategoryId, SpeakerDirectory::PEOPLE_CATEGORIES, true)
+                        ) {
+                            throw ValidationException::withMessages([
+                                'category_id' => 'تتم إدارة حسابات المسؤولين والشخصيات العامة من قسم السير الذاتية (/admin/govtcvs) وتظهر تلقائياً في الحسابات الرسمية.',
+                            ]);
+                        }
+                    }
+
+                    if (in_array((string) $locked->category_id, SpeakerDirectory::PEOPLE_CATEGORIES, true) && Schema::hasTable('govt_officials')) {
+                        $linkedOfficial = GovtOfficial::query()
+                            ->where('official_entity_id', $locked->id)
+                            ->first(['id', 'slug']);
+
+                        if ($linkedOfficial !== null) {
+                            throw ValidationException::withMessages([
+                                'category_id' => sprintf(
+                                    'هذا الحساب مرتبط بملف المسؤول في قسم السير الذاتية (/admin/govtcvs — govtcvs/%s). يرجى تعديله من قسم السير الذاتية.',
+                                    $linkedOfficial->slug,
+                                ),
+                            ]);
+                        }
                     }
 
                     if (array_key_exists('category_id', $attributes)) {

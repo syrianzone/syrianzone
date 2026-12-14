@@ -93,7 +93,7 @@ return new class extends Migration
             }
         }
 
-        $this->addGovtOfficialLink('promise_speakers', 'promise_speaker_id');
+        $this->addGovtOfficialLink('promise_speakers', 'promise_speaker_id', unique: true);
         $this->addGovtOfficialLink('candidates', 'candidate_id');
         $this->addGovtOfficialLink('house_members_2026', 'house_member_id');
     }
@@ -102,7 +102,7 @@ return new class extends Migration
     {
         $this->dropGovtOfficialLink('house_members_2026');
         $this->dropGovtOfficialLink('candidates');
-        $this->dropGovtOfficialLink('promise_speakers');
+        $this->dropGovtOfficialLink('promise_speakers', unique: true);
 
         if (Schema::hasTable('govt_officials')) {
             $dropSocials = Schema::hasColumn('govt_officials', 'socials');
@@ -126,15 +126,20 @@ return new class extends Migration
         }
     }
 
-    private function addGovtOfficialLink(string $tableName, string $sourceColumn): void
+    private function addGovtOfficialLink(string $tableName, string $sourceColumn, bool $unique = false): void
     {
         if (! Schema::hasTable($tableName) || ! Schema::hasTable('govt_officials')) {
             return;
         }
 
         if (! Schema::hasColumn($tableName, 'govt_official_id')) {
-            Schema::table($tableName, function (Blueprint $table): void {
-                $table->uuid('govt_official_id')->nullable()->index();
+            Schema::table($tableName, function (Blueprint $table) use ($unique): void {
+                $column = $table->uuid('govt_official_id')->nullable();
+                if ($unique) {
+                    $column->unique();
+                } else {
+                    $column->index();
+                }
                 $table->foreign('govt_official_id')
                     ->references('id')
                     ->on('govt_officials')
@@ -166,12 +171,16 @@ return new class extends Migration
         }
     }
 
-    private function dropGovtOfficialLink(string $tableName): void
+    private function dropGovtOfficialLink(string $tableName, bool $unique = false): void
     {
         if (Schema::hasTable($tableName) && Schema::hasColumn($tableName, 'govt_official_id')) {
-            Schema::table($tableName, function (Blueprint $table): void {
+            Schema::table($tableName, function (Blueprint $table) use ($unique): void {
                 $table->dropForeign(['govt_official_id']);
-                $table->dropIndex(['govt_official_id']);
+                if ($unique) {
+                    $table->dropUnique(['govt_official_id']);
+                } else {
+                    $table->dropIndex(['govt_official_id']);
+                }
                 $table->dropColumn('govt_official_id');
             });
         }

@@ -12,6 +12,7 @@ use App\Support\Images\ImageSanitizer;
 use App\Support\Images\UnprocessableImage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -76,11 +77,26 @@ class PromiseSpeakerService
     {
         $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
 
-        $speaker = filled($data['ref'] ?? null)
-            ? $this->directory->resolve((string) $data['ref'], forStaff: true)
-            : PromiseSpeaker::create($this->attributes($data, isUpdate: false) + ['status' => 'approved']);
+        if (filled($data['ref'] ?? null)) {
+            $speaker = $this->directory->resolve((string) $data['ref'], forStaff: true);
+        } else {
+            $attrs = $this->attributes($data, isUpdate: false) + ['status' => 'approved'];
+            $newOfficialId = $attrs['govt_official_id'] ?? null;
 
-        $this->syncOfficialSpeakerLink($speaker);
+            $speaker = DB::transaction(function () use ($attrs, $newOfficialId): PromiseSpeaker {
+                if ($newOfficialId !== null) {
+                    $this->clearDisplacedSpeakerLinks($newOfficialId, null);
+                }
+
+                $speaker = PromiseSpeaker::create($attrs);
+
+                if ($newOfficialId !== null) {
+                    $this->syncOfficialSpeakerLink($speaker);
+                }
+
+                return $speaker;
+            });
+        }
 
         return $speaker->fresh()->load(['institution', 'govtOfficial.officialEntity', 'govtOfficial.candidate', 'candidate', 'officialEntity', 'houseMember'])->loadCount('promises');
     }
@@ -94,9 +110,20 @@ class PromiseSpeakerService
     {
         $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
 
-        $speaker->update($this->attributes($data, isUpdate: true));
+        $attrs = $this->attributes($data, isUpdate: true);
+        $syncOfficial = array_key_exists('govt_official_id', $attrs);
 
-        $this->syncOfficialSpeakerLink($speaker);
+        DB::transaction(function () use ($speaker, $attrs, $syncOfficial): void {
+            if ($syncOfficial && $attrs['govt_official_id'] !== null) {
+                $this->clearDisplacedSpeakerLinks($attrs['govt_official_id'], $speaker->id);
+            }
+
+            $speaker->update($attrs);
+
+            if ($syncOfficial) {
+                $this->syncOfficialSpeakerLink($speaker);
+            }
+        });
 
         return $speaker->fresh()->load(['institution', 'govtOfficial.officialEntity', 'govtOfficial.candidate', 'candidate', 'officialEntity', 'houseMember'])->loadCount('promises');
     }
@@ -193,15 +220,37 @@ class PromiseSpeakerService
         return $attrs;
     }
 
+    private function clearDisplacedSpeakerLinks(string $officialId, ?string $exceptSpeakerId): void
+    {
+        PromiseSpeaker::query()
+            ->where('govt_official_id', $officialId)
+            ->when($exceptSpeakerId !== null, fn ($q) => $q->whereKeyNot($exceptSpeakerId))
+            ->update(['govt_official_id' => null]);
+
+        $displacedSpeakerId = GovtOfficial::query()
+            ->whereKey($officialId)
+            ->value('promise_speaker_id');
+
+        if ($displacedSpeakerId !== null && $displacedSpeakerId !== $exceptSpeakerId) {
+            PromiseSpeaker::query()
+                ->whereKey($displacedSpeakerId)
+                ->update(['govt_official_id' => null]);
+        }
+    }
+
     private function syncOfficialSpeakerLink(PromiseSpeaker $speaker): void
     {
+        GovtOfficial::query()
+            ->where('promise_speaker_id', $speaker->id)
+            ->when($speaker->govt_official_id !== null, fn ($q) => $q->whereKeyNot($speaker->govt_official_id))
+            ->update(['promise_speaker_id' => null]);
+
         if ($speaker->govt_official_id === null) {
             return;
         }
 
         GovtOfficial::query()
             ->whereKey($speaker->govt_official_id)
-            ->whereNull('promise_speaker_id')
             ->update(['promise_speaker_id' => $speaker->id]);
     }
 }

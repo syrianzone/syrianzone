@@ -53,7 +53,7 @@ final class PollPresenter
      */
     public function candidate(Candidate $candidate): array
     {
-        $candidate->loadMissing(['group', 'govtOfficial.officialEntity']);
+        $candidate->loadMissing(['group', ...Candidate::GOVT_OFFICIAL_MEDIA_RELATIONS]);
 
         return [
             'id' => $candidate->id,

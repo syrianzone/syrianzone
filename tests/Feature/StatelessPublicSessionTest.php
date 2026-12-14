@@ -4,6 +4,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\PublicHtmlEdgeCache;
 use App\Models\User;
 use App\Support\Agents\AgentContext;
+use Illuminate\Cookie\CookieValuePrefix;
 use Illuminate\Support\Facades\DB;
 
 test('anonymous public html requests do not read or write the backing session store', function () {
@@ -42,12 +43,24 @@ test('non-cacheable responses inside web routes promote to a real session with m
     $xsrf = collect($response->headers->getCookies())
         ->first(fn ($c) => $c->getName() === 'XSRF-TOKEN');
     $persisted = unserialize(base64_decode((string) DB::table('sessions')->value('payload')));
-    $decryptedXsrf = \Illuminate\Cookie\CookieValuePrefix::remove(
+    $decryptedXsrf = CookieValuePrefix::remove(
         app('encrypter')->decrypt((string) $xsrf?->getValue(), false)
     );
 
     expect($xsrf)->not->toBeNull()
         ->and($persisted['_token'] ?? null)->toBe($decryptedXsrf);
+
+    // A second cookie-less request on the same worker must receive a fresh
+    // ephemeral store and never reuse the first visitor's CSRF token.
+    $second = $this->get('/recipes/create');
+    $secondXsrf = collect($second->headers->getCookies())
+        ->first(fn ($c) => $c->getName() === 'XSRF-TOKEN');
+    $secondDecrypted = CookieValuePrefix::remove(
+        app('encrypter')->decrypt((string) $secondXsrf?->getValue(), false)
+    );
+
+    expect($secondXsrf)->not->toBeNull()
+        ->and($secondDecrypted)->not->toBe($decryptedXsrf);
 });
 
 test('authenticated requests bypass stateless session handling', function () {

@@ -1,2 +1,9 @@
 #!/bin/sh
-exec php /var/www/html/artisan queue:work --verbose --tries=3 --timeout=300
+# Brief backoff on non-zero exit so transient MySQL/Valkey outages never cause
+# a tight crash-restart spin under Supervisor (`startsecs=0` + `autorestart=true`).
+php /var/www/html/artisan queue:work --verbose --tries=3 --timeout=300
+code=$?
+if [ "$code" -ne 0 ]; then
+    sleep 2
+fi
+exit "$code"

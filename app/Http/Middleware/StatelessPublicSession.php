@@ -4,7 +4,9 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Session\ArraySessionHandler;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Session\Store;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -41,8 +43,16 @@ class StatelessPublicSession extends StartSession
 
     private function handleStatelessCandidate(Request $request, Closure $next): Response
     {
-        $ephemeral = $this->manager->driver('array');
-        $ephemeral->setId(null);
+        // Build a fresh, request-owned in-memory Store instead of reusing
+        // `$this->manager->driver('array')`: SessionManager caches driver
+        // instances, and Octane only flushes the default driver between requests,
+        // so reusing the cached `array` driver would leak `_token` / attributes
+        // across requests on the same worker.
+        $config = $this->manager->getSessionConfig();
+        $ephemeral = new Store(
+            (string) ($config['cookie'] ?? 'laravel_session'),
+            new ArraySessionHandler((int) ($config['lifetime'] ?? 120)),
+        );
         $ephemeral->start();
 
         $request->setLaravelSession($ephemeral);

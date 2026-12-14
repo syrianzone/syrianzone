@@ -2,14 +2,91 @@ import React from 'react';
 import type { PieceSymbol } from 'chess.js';
 import { cn } from '@/Lib/utils';
 import type { Colour } from '../../_lib/chess';
+import type { ChessAppearance } from '../../_lib/chessAppearance';
 
-// The piece set: simple geometric silhouettes drawn for this site, on a
-// 45 × 45 grid. Fill and outline come from `.sz-chess-piece--w/--b` in
-// Chess/styles.css, so a white piece reads on both square colours.
+// Original silhouettes on a 64-unit grid. A shared baseline and edge weight
+// keep the ranks aligned, including the shorter, narrower pawns.
+function Foot({ narrow = false }: { narrow?: boolean }) {
+  return (
+    <g transform={narrow ? 'translate(6.4 0) scale(.8 1)' : undefined}>
+      <path d="M13 49Q11 46 15 44H49Q53 46 51 49L55 54Q56 56 55 59H9Q8 56 9 54Z" />
+      <path className="shade" d="M48 45H50L49 50L54 56V58H10V55H45L42 50Z" />
+      <path className="line" d="M14 49H50" />
+    </g>
+  );
+}
 
+const MODERN: Record<PieceSymbol, React.ReactNode> = {
+  p: (
+    <>
+      <path d="M19 45Q26 39 26 31A11.5 11.5 0 1 1 38 31Q38 39 45 45Z" />
+      <path className="shade" d="M34 11A10 10 0 0 1 36 30Q36 38 42 45H34Q30 38 31 29Q44 23 34 11Z" />
+      <path className="glint" d="M25 21Q25 16 30 15" />
+      <path d="M24 30H40Q44 33 40 36H24Q20 33 24 30Z" />
+      <path className="shade" d="M36 31H40Q42 33 40 35H34Z" />
+      <Foot narrow />
+    </>
+  ),
+  r: (
+    <>
+      <path d="M12 8H21V16H27V8H37V16H43V8H52V23L46 29L48 45H16L18 29L12 23Z" />
+      <path className="shade" d="M48 9H51V22L45 28L47 44H37L39 28L44 22H14V19H48Z" />
+      <path className="line" d="M13 23H51M18 29H46" />
+      <path className="glint" d="M22 33L21.5 40" />
+      <Foot />
+    </>
+  ),
+  n: (
+    <>
+      <path d="M14 45Q16 38 26 32Q32 28 31 23L24 29L18 30L15 35Q13 37 10 35L6 31Q4 29 6 26L15 14L18 12L17 4Q23 5 27 10Q30 6 37 5L35 10Q49 12 54 28L50 27Q54 34 53 45Z" />
+      <path className="shade" d="M33 11Q46 12 52 26L47 24Q52 32 52 44H39Q47 27 33 11ZM7 30L13 31L20 26L26 25L23 28L17 29L14 34L11 34Z" />
+      <path className="line" d="M31 23Q33 28 26 32Q18 37 15 44M27 11Q40 13 42 30" />
+      <path className="ink" d="M16.5 19L23 16Q22 23 16.5 19Z" />
+      <circle className="ink" cx="11" cy="28" r="1.6" />
+      <path className="glint" d="M29 36Q33 34 35 30" />
+      <Foot />
+    </>
+  ),
+  b: (
+    <>
+      <path d="M16 45Q24 38 25 33Q17 29 18 23Q19 17 29 10A4.4 4.4 0 1 1 35 10Q45 17 46 23Q47 29 39 33Q40 38 48 45Z" />
+      <path className="shade" d="M34 12Q53 25 37 32Q38 39 45 44H34L32 32Q44 25 34 12Z" />
+      <path className="line" d="M38.5 14L30 24" />
+      <path className="glint" d="M23 25Q22 22 26 19" />
+      <path d="M22 31H42Q46 34 42 37H22Q18 34 22 31Z" />
+      <path className="shade" d="M37 32H42Q44 34 42 36H35Z" />
+      <Foot />
+    </>
+  ),
+  q: (
+    <>
+      <path d="M7 18L19 30L18 12L28 27L32 8L36 27L46 12L45 30L57 18L48 38L49 45H15L16 38Z" />
+      <path className="shade" d="M34 36L45 30L54 21L47 38L48 44H38Z" />
+      <path className="line" d="M16 38Q32 34 48 38" />
+      <circle cx="7" cy="17" r="3.5" />
+      <circle cx="17.5" cy="11.5" r="3.5" />
+      <circle cx="32" cy="7" r="3.7" />
+      <circle cx="46.5" cy="11.5" r="3.5" />
+      <circle cx="57" cy="17" r="3.5" />
+      <Foot />
+    </>
+  ),
+  k: (
+    <>
+      <path d="M29 3H35V9H41V15H35V28H29V15H23V9H29Z" />
+      <path d="M15 45Q14 39 10 34C1 21 17 12 27 22L32 28L37 22C47 12 63 21 54 34Q50 39 49 45Z" />
+      <path className="shade" d="M46 19C55 20 59 26 53 34Q49 39 48 44H38L40 37Q54 26 46 19Z" />
+      <path className="line" d="M32 28V36M14 39Q32 33 50 39" />
+      <path className="glint" d="M13 29Q11 24 17 23" />
+      <Foot />
+    </>
+  ),
+};
+
+// The original geometric set remains available as a compact alternative.
 const BASE = 'M11.5 36.5h22a1.5 1.5 0 0 1 1.5 1.5v2.5H10V38a1.5 1.5 0 0 1 1.5-1.5Z';
 
-const SHAPES: Record<PieceSymbol, React.ReactNode> = {
+const SIMPLE: Record<PieceSymbol, React.ReactNode> = {
   p: (
     <>
       <path d="M16.5 36.5c.3-5.5 2.2-10 4.5-12.5h3c2.3 2.5 4.2 7 4.5 12.5Z" />
@@ -63,20 +140,23 @@ const SHAPES: Record<PieceSymbol, React.ReactNode> = {
 export default function ChessPiece({
   type,
   colour,
+  set = 'modern',
   className,
 }: {
   type: PieceSymbol;
   colour: Colour;
+  set?: ChessAppearance['pieces'];
   className?: string;
 }) {
   return (
     <svg
-      viewBox="0 0 45 45"
+      viewBox={set === 'simple' ? '0 0 45 45' : '0 0 64 64'}
+      data-chess-set={set}
       aria-hidden
       focusable="false"
       className={cn('sz-chess-piece block h-full w-full', colour === 'w' ? 'sz-chess-piece--w' : 'sz-chess-piece--b', className)}
     >
-      {SHAPES[type]}
+      {set === 'simple' ? SIMPLE[type] : MODERN[type]}
     </svg>
   );
 }

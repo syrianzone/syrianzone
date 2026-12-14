@@ -395,6 +395,7 @@ export default function Online({ game: initial }: { game: ChessGame }) {
       <GameShell
         slug="chess"
         width="narrow"
+        scrollActionsOnMobile
         rules={<ChessRules />}
         trail={[{ label: 'مباراة أونلاين' }]}
         subtitle={`مباراة أونلاين ${PACE_LABEL[game.pace]}`}

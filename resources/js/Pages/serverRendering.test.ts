@@ -176,6 +176,8 @@ describe('pages render their content on the server', () => {
         expect(html).toContain('دور الأبيض');
         expect(html).toContain('dir="ltr"');
         expect(html.match(/<button[^>]*aria-label="[a-h][1-8]،/g)).toHaveLength(64);
+        expect(html).toContain('data-chess-board="green"');
+        expect(html.match(/data-chess-set="modern"/g)).toHaveLength(33); // 32 pieces and the indicator.
         expect(html).toContain('aria-label="e1، الملك أبيض"');
         expect(html).toContain('aria-label="d8، الوزير أسود"');
         expect(html).toContain('aria-label="e4، فارغة"');

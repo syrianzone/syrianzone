@@ -136,6 +136,15 @@ ignores a payload whose `version` is lower than the one it shows.
 has its own record in `resources/data/seo.json` and its own card
 (`games-arbaa-leaderboard`).
 
+### Chess appearance
+
+The palette button opens a live preview of ten board themes and four piece
+styles. The default pairs green and cream squares with the modern SVG set.
+The board, dragged pieces and promotion dialog share the selection. Local,
+computer and online games read the same device preference from
+`sz-games-chess-appearance` after hydration. It does not change the site
+theme, the opponent's board or the current position.
+
 ### Chess online
 
 «شطرنج» is built on the Arbaa online pattern above: the same accounts,

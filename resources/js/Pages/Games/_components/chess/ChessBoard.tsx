@@ -13,6 +13,8 @@ import {
   type Colour,
   type PromotionPiece,
 } from '../../_lib/chess';
+import { DEFAULT_APPEARANCE, readAppearance, saveAppearance } from '../../_lib/chessAppearance';
+import AppearancePicker from './AppearancePicker';
 import ChessPiece from './ChessPiece';
 
 interface Props {
@@ -91,6 +93,10 @@ export default function ChessBoard({
   label,
   className,
 }: Props) {
+  // The server and first client render agree, then restore this device's choices.
+  const [appearance, setAppearance] = useState(DEFAULT_APPEARANCE);
+  useEffect(() => setAppearance(readAppearance()), []);
+
   const chess = useMemo(() => new Chess(fen), [fen]);
   const [selected, setSelected] = useState<Square | null>(null);
   const [focus, setFocus] = useState<Square>(orientation === 'w' ? 'e2' : 'e7');
@@ -216,7 +222,15 @@ export default function ChessBoard({
 
   return (
     <div className={cn('sz-chess w-full', className)} dir="ltr">
+      <AppearancePicker
+        value={appearance}
+        onChange={(next) => {
+          setAppearance(next);
+          saveAppearance(next);
+        }}
+      />
       <div
+        data-chess-board={appearance.board}
         ref={boardRef}
         role="group"
         aria-label={label}
@@ -224,7 +238,7 @@ export default function ChessBoard({
         onPointerUp={onPointerUp}
         onPointerCancel={() => setDrag(null)}
         className={cn(
-          'sz-chess-board relative grid aspect-square w-full select-none grid-cols-8 overflow-hidden rounded-xl',
+          'sz-chess-board relative grid aspect-square w-full select-none grid-cols-8 overflow-hidden rounded-sm',
           movable && 'touch-none',
         )}
       >
@@ -262,12 +276,12 @@ export default function ChessBoard({
               )}
             >
               {index % 8 === 0 && (
-                <span aria-hidden className="sz-chess-coord absolute start-0.5 top-0 text-[0.6rem] font-bold leading-none sm:text-xs">
+                <span aria-hidden className="sz-chess-coord absolute start-px top-px font-bold leading-none">
                   {square[1]}
                 </span>
               )}
               {bottomRow.includes(square) && (
-                <span aria-hidden className="sz-chess-coord absolute bottom-0 end-0.5 text-[0.6rem] font-bold leading-none sm:text-xs">
+                <span aria-hidden className="sz-chess-coord absolute bottom-px end-px font-bold leading-none">
                   {square[0]}
                 </span>
               )}
@@ -286,7 +300,7 @@ export default function ChessBoard({
                       : undefined
                   }
                 >
-                  <ChessPiece type={piece.type} colour={piece.color} />
+                  <ChessPiece set={appearance.pieces} type={piece.type} colour={piece.color} />
                 </span>
               )}
               {target !== undefined && (
@@ -305,7 +319,7 @@ export default function ChessBoard({
             className="pointer-events-none absolute z-20 block h-[12.5%] w-[12.5%] -translate-x-1/2 -translate-y-1/2 scale-110"
             style={{ left: dragging.x, top: dragging.y }}
           >
-            <ChessPiece type={draggedPiece.type} colour={draggedPiece.color} className="drop-shadow-md" />
+            <ChessPiece set={appearance.pieces} type={draggedPiece.type} colour={draggedPiece.color} className="drop-shadow-md" />
           </span>
         )}
       </div>
@@ -316,7 +330,7 @@ export default function ChessBoard({
             <DialogTitle>ترقية البيدق</DialogTitle>
             <DialogDescription>اختر القطعة التي يصبح عليها البيدق.</DialogDescription>
           </DialogHeader>
-          <div className="grid grid-cols-4 gap-2">
+          <div data-chess-board={appearance.board} className="grid grid-cols-4 gap-2">
             {PROMOTION_PIECES.map((type: PromotionPiece) => (
               <button
                 key={type}
@@ -326,10 +340,10 @@ export default function ChessBoard({
                   onMove(`${promotion.from}${promotion.to}${type}`);
                   setPromotion(null);
                 }}
-                className="flex min-h-11 flex-col items-center gap-1 rounded-xl border border-input bg-background p-2 text-xs font-bold hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex min-h-11 flex-col items-center gap-1 rounded-xl border border-input bg-background p-1 text-xs sm:p-2 font-bold hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className="sz-chess-sq--light block h-12 w-12 rounded-lg p-1">
-                  <ChessPiece type={type as PieceSymbol} colour={chess.turn()} />
+                <span className="sz-chess-sq--light block aspect-square w-full max-w-12 rounded-lg p-1">
+                  <ChessPiece set={appearance.pieces} type={type as PieceSymbol} colour={chess.turn()} />
                 </span>
                 {PIECE_NAME[type]}
               </button>

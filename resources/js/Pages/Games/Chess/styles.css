@@ -1,91 +1,159 @@
-/* Imported by this game's pages, so the board's CSS ships with the game. */
-/* ---------------------------------------------------------------------------
-   «شطرنج» board.
-
-   The squares are theme tokens: light squares the muted surface, dark squares
-   the primary mixed into it, so the board follows every theme. The pieces are
-   the one deliberate exception: white and black are the game's own colours,
-   kept as two custom properties here, each outlined in the other so a piece
-   reads on either square in light and dark themes.
-
-   Highlights: the last move (the saffron node colour), the picked-up piece
-   (primary), a king in check (destructive), and the legal squares (a dot, or
-   a ring on a capture). */
-
-/* On :root, so a piece drawn in a dialog (the promotion picker) has them too. */
+/* The board has a separate palette from the page. The fallback colours are
+   also used for the small turn indicators and in portalled dialogs. */
 :root {
-    --sz-chess-white: hsl(40 33% 97%);
-    --sz-chess-black: hsl(220 18% 14%);
+    --sz-chess-white: hsl(42 33% 99%);
+    --sz-chess-black: hsl(220 8% 21%);
+    --sz-chess-ink: hsl(218 13% 11%);
+    --sz-chess-light: hsl(64 45% 88%);
+    --sz-chess-dark: hsl(91 29% 48%);
+    --sz-chess-highlight: hsl(58 96% 58%);
+    --sz-chess-alert: hsl(2 81% 51%);
+}
+
+[data-chess-board="brown"] {
+    --sz-chess-light: hsl(34 65% 82%);
+    --sz-chess-dark: hsl(26 37% 54%);
+}
+[data-chess-board="blue"] {
+    --sz-chess-light: hsl(207 32% 88%);
+    --sz-chess-dark: hsl(207 28% 53%);
+}
+[data-chess-board="tournament"] {
+    --sz-chess-light: hsl(52 37% 89%);
+    --sz-chess-dark: hsl(160 38% 36%);
+}
+[data-chess-board="ice"] {
+    --sz-chess-light: hsl(182 51% 92%);
+    --sz-chess-dark: hsl(191 35% 54%);
+    --sz-chess-surface: linear-gradient(132deg, transparent 24%, hsl(185 90% 97% / .22) 25%, transparent 58%);
+}
+[data-chess-board="walnut"], [data-chess-board="ebony"] {
+    --sz-chess-light: hsl(36 57% 77%);
+    --sz-chess-dark: hsl(22 39% 45%);
+    --sz-chess-surface:
+        repeating-linear-gradient(86deg, transparent 0 3px, hsl(26 64% 18% / .06) 4px, transparent 6px 10px),
+        repeating-radial-gradient(ellipse 32% 280% at -12% 140%, transparent 0 9%, hsl(42 78% 89% / .12) 11%, transparent 14%);
+}
+[data-chess-board="ebony"] {
+    --sz-chess-light: hsl(32 34% 72%);
+    --sz-chess-dark: hsl(21 26% 32%);
+}
+[data-chess-board="marble"] {
+    --sz-chess-light: hsl(48 12% 90%);
+    --sz-chess-dark: hsl(212 8% 45%);
+    --sz-chess-surface:
+        linear-gradient(147deg, transparent 40%, hsl(42 50% 95% / .18) 49%, transparent 51%),
+        linear-gradient(26deg, transparent 29%, hsl(212 12% 12% / .09) 31%, transparent 62%);
+}
+[data-chess-board="glass"] {
+    --sz-chess-light: hsl(225 35% 87%);
+    --sz-chess-dark: hsl(235 22% 48%);
+    --sz-chess-surface: linear-gradient(153deg, hsl(233 88% 98% / .24), transparent 49%, hsl(236 80% 10% / .08) 50%, transparent);
+}
+[data-chess-board="bubblegum"] {
+    --sz-chess-light: hsl(338 76% 93%);
+    --sz-chess-dark: hsl(334 47% 60%);
 }
 
 .sz-chess-board {
-    border: 1px solid hsl(var(--border));
-    box-shadow: 0 0.25rem 1rem hsl(var(--foreground) / 0.08);
+    box-shadow: 0 0 0 1px hsl(var(--border)), 0 .25rem 1rem hsl(var(--foreground) / .08);
 }
-
-.sz-chess-sq--light {
-    background: hsl(var(--muted));
-    color: color-mix(in oklab, hsl(var(--primary)) 70%, hsl(var(--foreground)));
-}
-
+.sz-chess-sq--light,
 .sz-chess-sq--dark {
-    background: color-mix(in oklab, hsl(var(--primary)) 55%, hsl(var(--muted)));
-    color: hsl(var(--muted));
+    background-color: var(--square);
+    background-image: var(--sz-chess-surface, none);
 }
-
-.sz-chess-sq--last {
-    box-shadow: inset 0 0 0 100vmax hsl(var(--sz-node) / 0.42);
+.sz-chess-sq--light {
+    --square: var(--sz-chess-light);
+    color: color-mix(in srgb, var(--sz-chess-dark) 72%, var(--sz-chess-ink));
 }
-
+.sz-chess-sq--dark {
+    --square: var(--sz-chess-dark);
+    color: var(--sz-chess-light);
+}
+.sz-chess-sq--last,
 .sz-chess-sq--selected {
-    box-shadow: inset 0 0 0 100vmax hsl(var(--primary) / 0.45);
+    background-color: color-mix(in srgb, var(--square), var(--sz-chess-highlight) 48%);
+    color: var(--sz-chess-ink);
 }
-
+.sz-chess-sq--selected {
+    background-color: color-mix(in srgb, var(--square), var(--sz-chess-highlight) 74%);
+}
 .sz-chess-sq--check {
-    background-image: radial-gradient(circle, hsl(var(--destructive) / 0.85) 0%, hsl(var(--destructive) / 0.45) 45%, transparent 75%);
+    background-image: radial-gradient(circle, var(--sz-chess-alert) 12%, color-mix(in srgb, var(--sz-chess-alert) 74%, transparent) 46%, transparent 75%);
 }
-
+.sz-chess-sq:focus-visible {
+    outline: 2px solid var(--sz-chess-ink);
+    outline-offset: -3px;
+    box-shadow: inset 0 0 0 4px var(--sz-chess-white);
+}
 .sz-chess-dot {
-    background: hsl(var(--foreground) / 0.28);
+    background: color-mix(in srgb, var(--sz-chess-ink) 28%, transparent);
 }
-
 .sz-chess-capture {
-    background: radial-gradient(circle, transparent 58%, hsl(var(--foreground) / 0.32) 60%);
+    background: radial-gradient(circle, transparent 59%, color-mix(in srgb, var(--sz-chess-ink) 36%, transparent) 61%);
 }
-
 .sz-chess-coord {
     color: inherit;
-    opacity: 0.9;
+    font-family: system-ui, sans-serif;
+    font-size: clamp(.5rem, 2.1vw, .75rem);
 }
 
-.sz-chess-piece path,
-.sz-chess-piece circle {
-    stroke-width: 1.6;
+/* Model the pieces in two planes. Keep the rim dark on both sides, with
+   lighter engraved lines to separate the black pieces' crowns and bases. */
+.sz-chess-piece {
+    --edge: var(--sz-chess-ink);
+    --face: var(--sz-chess-white);
+    --shade: hsl(214 10% 79%);
+    --glint: hsl(0 0% 100%);
+    --detail: var(--edge);
+    fill: var(--face);
+    stroke: var(--edge);
+    stroke-width: 2.45;
     stroke-linejoin: round;
     stroke-linecap: round;
 }
-
-.sz-chess-piece--w {
-    fill: var(--sz-chess-white);
-    stroke: var(--sz-chess-black);
-}
-
 .sz-chess-piece--b {
-    fill: var(--sz-chess-black);
-    stroke: var(--sz-chess-white);
+    --face: var(--sz-chess-black);
+    --shade: hsl(219 12% 13%);
+    --glint: hsl(218 5% 44%);
+    --detail: hsl(220 6% 70%);
 }
-
-.sz-chess-piece .sz-chess-piece__detail {
-    fill: none;
+.sz-chess-piece[data-chess-set="wood"] {
+    --edge: hsl(21 51% 13%);
+    --face: hsl(39 86% 85%);
+    --shade: hsl(31 56% 64%);
+    --glint: hsl(46 95% 95%);
 }
-
-.sz-chess-piece--w .sz-chess-piece__detail-dot {
-    fill: var(--sz-chess-black);
+.sz-chess-piece--b[data-chess-set="wood"] {
+    --face: hsl(21 49% 29%);
+    --shade: hsl(18 53% 19%);
+    --glint: hsl(25 41% 52%);
+    --detail: hsl(32 60% 73%);
 }
-
-.sz-chess-piece--b .sz-chess-piece__detail-dot {
-    fill: var(--sz-chess-white);
+/* A thin light rim keeps the black pieces distinct on dark grain. */
+:is([data-chess-board="ebony"], [data-chess-board="walnut"]) .sz-chess-sq--dark .sz-chess-piece--b {
+    filter: drop-shadow(0 0 1px var(--sz-chess-white)) drop-shadow(0 0 .45px var(--sz-chess-white));
 }
+.sz-chess-piece[data-chess-set="contrast"] {
+    --face: hsl(0 0% 100%);
+    --edge: hsl(0 0% 0%);
+    stroke-width: 3.4;
+}
+.sz-chess-piece--b[data-chess-set="contrast"] {
+    --face: hsl(0 0% 0%);
+    --detail: hsl(0 0% 100%);
+    filter: drop-shadow(0 0 1px var(--detail));
+}
+.sz-chess-piece .shade { fill: var(--shade); stroke: none; }
+.sz-chess-piece .line { stroke: var(--detail); fill: none; }
+.sz-chess-piece .ink { fill: var(--detail); stroke: none; }
+.sz-chess-piece .glint { stroke: var(--glint); fill: none; stroke-width: 3; }
+.sz-chess-piece[data-chess-set="contrast"] :is(.shade, .glint) { display: none; }
+.sz-chess-piece[data-chess-set="simple"] { stroke-width: 1.6; }
+.sz-chess-piece--b[data-chess-set="simple"] { stroke: var(--sz-chess-white); }
+.sz-chess-piece .sz-chess-piece__detail { fill: none; }
+.sz-chess-piece .sz-chess-piece__detail-dot { fill: var(--detail); }
 
 /* The running clock of the side to move. */
 .sz-chess-clock--low {

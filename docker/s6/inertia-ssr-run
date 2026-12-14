@@ -1,13 +1,14 @@
 #!/bin/sh
-# Inertia SSR render server (Node).
+# Inertia SSR + persistent OG share-card render cluster (Node).
 #
 # Runs by default (SSR is on unless disabled); idles only when
-# INERTIA_SSR_ENABLED=false is set explicitly. It listens on 127.0.0.1:13714
-# (config/inertia.php). See docs/guidelines/seo.md.
+# INERTIA_SSR_ENABLED=false is set explicitly. Inertia SSR listens on
+# 127.0.0.1:13714 (config/inertia.php) and the persistent OG renderer listens on
+# 127.0.0.1:13715 (config/seo.php). See docs/guidelines/seo.md.
 if [ "${INERTIA_SSR_ENABLED}" = "false" ]; then
     echo "Inertia SSR disabled (INERTIA_SSR_ENABLED=false); idling."
     exec sleep infinity
 fi
 
-echo "Starting Inertia SSR cluster..."
-exec node /etc/s6-overlay/s6-rc.d/inertia-ssr/ssr-cluster.mjs /var/www/html/bootstrap/ssr/ssr.js
+echo "Starting Inertia SSR + OG render cluster..."
+exec node /etc/syrianzone/services/ssr-cluster.mjs /var/www/html/bootstrap/ssr/ssr.js

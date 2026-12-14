@@ -809,8 +809,8 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/admin/transit` | `admin.transit.index` | closure | `auth:web,sanctum`, `transit_admin`, `transit_admin:any` |
 | GET | `/admin/users` | `admin.users.index` | UsersAdminController@index | `auth`, `users_admin:users.ban` |
 | GET | `/admin` | `admin.index` | AdminOverviewController@index | `auth` |
-| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/admin/polls/create` |  | RedirectController | `auth:web,sanctum` |
-| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/admin/polls/{id}/edit` |  | RedirectController | `auth:web,sanctum` |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/admin/polls/create` |  | RedirectController | `auth:web,sanctum` |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/admin/polls/{id}/edit` |  | RedirectController | `auth:web,sanctum` |
 
 ## MCP: /mcp
 
@@ -956,15 +956,15 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/wild` |  | WildlifeController@index |  |
 | GET | `/{key}.txt` |  | IndexNowController@key |  |
 | GET\|POST | `/broadcasting/auth` |  | BroadcastController@authenticate |  |
-| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/bingo` |  | RedirectController |  |
-| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/games/fakenews` |  | RedirectController |  |
-| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/games/solitaire` |  | RedirectController |  |
-| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/leaderboard` |  | RedirectController |  |
-| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/party` |  | RedirectController |  |
-| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/population` |  | RedirectController |  |
-| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/spotify` |  | RedirectController |  |
-| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/superadmin/{any}` |  | RedirectController |  |
-| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/superadmin` |  | RedirectController |  |
-| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/syid/materials` |  | RedirectController |  |
-| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/syriafy` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/bingo` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/games/fakenews` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/games/solitaire` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/leaderboard` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/party` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/population` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/spotify` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/superadmin/{any}` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/superadmin` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/syid/materials` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/syriafy` |  | RedirectController |  |
 | POST | `/logout` |  | AuthController@logout |  |

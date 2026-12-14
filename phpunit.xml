@@ -23,6 +23,7 @@
              a running SSR server, and the gateway's HTTP call would otherwise
              clash with Http::fake() stubs; keep SSR off in the suite. -->
         <env name="INERTIA_SSR_ENABLED" value="false" force="true"/>
+        <env name="OG_RENDER_URL" value="" force="true"/>
         <env name="APP_KEY" value="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="/>
         <env name="APP_URL" value="http://localhost"/>
         <env name="API_PREFIX" value="api"/>

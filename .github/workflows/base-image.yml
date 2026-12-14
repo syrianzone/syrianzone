@@ -47,6 +47,6 @@ jobs:
           platforms: linux/amd64
           pull: true
           push: true
-          tags: ghcr.io/syrianzone/syrianzone:base-php8.4-node22
+          tags: ghcr.io/syrianzone/syrianzone:base-php8.4-frankenphp-node22
           cache-from: type=gha,scope=base
           cache-to: type=gha,scope=base,mode=max

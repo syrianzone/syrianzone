@@ -78,6 +78,10 @@ return [
     'cards' => [
         'node' => env('OG_NODE_BINARY', 'node'),
         'timeout' => (int) env('OG_RENDER_TIMEOUT', 10),
+        // Persistent HTTP worker hosted inside the Inertia SSR Node cluster
+        // (docker/s6/ssr-cluster.mjs). When unreachable or empty, NodeCardRenderer
+        // falls back to spawning `node scripts/og/render.mjs`.
+        'worker_url' => env('OG_RENDER_URL', 'http://127.0.0.1:13715/render'),
         'image_hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env('OG_IMAGE_HOSTS', ''))))),
     ],
 

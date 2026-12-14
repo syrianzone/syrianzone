@@ -22,11 +22,10 @@ RUN --mount=type=secret,id=sentry_auth_token \
     && bun scripts/precompress-assets.mjs
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Stage 1b: Production node_modules for the SSR runtime
+# Stage 1b: Production node_modules for the SSR + OG render runtime
 # The SSR bundle externalizes its dependencies (react, react-dom, @inertiajs/react,
-# the @radix-ui/* primitives, leaflet, maplibre-gl, recharts, ...) and imports
-# them from node_modules at render time, so they must ship with the app. Only the
-# inertia-ssr service uses them; with SSR off they sit unused.
+# the @radix-ui/* primitives, leaflet, maplibre-gl, recharts, @resvg/resvg-wasm, ...)
+# and imports them from node_modules at render time.
 # ─────────────────────────────────────────────────────────────────────────────
 FROM oven/bun:alpine AS ssr-deps
 WORKDIR /app
@@ -35,32 +34,25 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile --production
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Stage 2: Production image — pre-baked PHP 8.4 + Nginx + Node 22 + S6 base
+# Stage 2: Production image — pre-baked PHP 8.4 FrankenPHP + Node 22 + Supervisor
 # Built by .github/workflows/base-image.yml from Dockerfile.base.
 # ─────────────────────────────────────────────────────────────────────────────
-FROM ghcr.io/syrianzone/syrianzone:base-php8.4-node22
+FROM ghcr.io/syrianzone/syrianzone:base-php8.4-frankenphp-node22
 
 USER root
-
-# Keep PHP-FPM dynamic pool & OPcache tuning in Dockerfile too so deploys pick
-# them up immediately without waiting for a weekly base-image rebuild.
-ENV PHP_FPM_PM=dynamic \
-    PHP_FPM_PM_START_SERVERS=8 \
-    PHP_FPM_PM_MIN_SPARE_SERVERS=4 \
-    PHP_FPM_PM_MAX_SPARE_SERVERS=16
 
 # Copy lightweight startup/service scripts here too so edits to docker/ take
 # effect immediately on the next deploy without waiting for base-image.yml.
 COPY docker/php/zz-opcache-prod.ini /usr/local/etc/php/conf.d/zz-opcache-prod.ini
 COPY --chmod=755 docker/10-startup.sh /etc/entrypoint.d/10-startup.sh
-COPY docker/server-opts.d/app-websocket.conf /etc/nginx/server-opts.d/app-websocket.conf
-COPY docker/server-opts.d/assets-compression.conf /etc/nginx/server-opts.d/assets-compression.conf
-COPY --chmod=755 docker/s6/queue-worker-run /etc/s6-overlay/s6-rc.d/queue-worker/run
-COPY --chmod=755 docker/s6/laravel-scheduler-run /etc/s6-overlay/s6-rc.d/laravel-scheduler/run
-COPY --chmod=755 docker/s6/reverb-server-run /etc/s6-overlay/s6-rc.d/reverb-server/run
-COPY --chmod=755 docker/s6/post-boot-run /etc/s6-overlay/s6-rc.d/post-boot/run
-COPY --chmod=755 docker/s6/inertia-ssr-run /etc/s6-overlay/s6-rc.d/inertia-ssr/run
-COPY docker/s6/ssr-cluster.mjs /etc/s6-overlay/s6-rc.d/inertia-ssr/ssr-cluster.mjs
+COPY docker/frankenphp/caddyfile-server.d/syrianzone.caddyfile /etc/frankenphp/caddyfile-server.d/syrianzone.caddyfile
+COPY docker/supervisor/supervisord.conf /etc/supervisor/supervisord.conf
+COPY --chmod=755 docker/s6/queue-worker-run /etc/syrianzone/services/queue-worker-run
+COPY --chmod=755 docker/s6/laravel-scheduler-run /etc/syrianzone/services/laravel-scheduler-run
+COPY --chmod=755 docker/s6/reverb-server-run /etc/syrianzone/services/reverb-server-run
+COPY --chmod=755 docker/s6/post-boot-run /etc/syrianzone/services/post-boot-run
+COPY --chmod=755 docker/s6/inertia-ssr-run /etc/syrianzone/services/inertia-ssr-run
+COPY docker/s6/ssr-cluster.mjs /etc/syrianzone/services/ssr-cluster.mjs
 
 WORKDIR /var/www/html
 
@@ -72,7 +64,7 @@ RUN --mount=type=cache,target=/tmp/composer-cache \
     COMPOSER_CACHE_DIR=/tmp/composer-cache \
     composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-autoloader --ignore-platform-req=ext-iconv
 
-# The SSR bundle's externalized runtime dependencies (react, radix, leaflet, ...).
+# The SSR & OG bundle's externalized runtime dependencies (react, radix, resvg, ...).
 COPY --from=ssr-deps --chown=www-data:www-data /app/node_modules ./node_modules
 
 # Application source & compiled frontend/SSR bundles (the only layers that
@@ -95,3 +87,5 @@ ENV SENTRY_RELEASE=${GIT_SHA}
 USER www-data
 
 EXPOSE 8080 6001
+
+CMD ["supervisord", "-n", "-c", "/etc/supervisor/supervisord.conf"]

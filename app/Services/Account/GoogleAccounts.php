@@ -12,6 +12,8 @@ use App\Models\User;
  */
 class GoogleAccounts
 {
+    private const MAX_AVATAR_URL_LENGTH = 2048;
+
     public function __construct(private readonly AccountDeletion $deletion) {}
 
     /**
@@ -32,6 +34,8 @@ class GoogleAccounts
         ?string $name,
         ?string $avatar,
     ): User {
+        $avatar = $this->normalizeAvatar($avatar);
+
         // Resolve by immutable google_id first so an unrelated account cannot
         // pre-claim a victim's email. Fall back to matching by email only when
         // google_id is null (pre-seeded/legacy accounts and SUPERADMIN_EMAIL).
@@ -116,5 +120,19 @@ class GoogleAccounts
         $path = parse_url($user->avatar_url, PHP_URL_PATH) ?? '';
 
         return is_string($path) && str_contains($path, "/avatars/{$user->id}/");
+    }
+
+    private function normalizeAvatar(?string $avatar): ?string
+    {
+        if ($avatar === null) {
+            return null;
+        }
+
+        $trimmed = trim($avatar);
+        if ($trimmed === '' || strlen($trimmed) > self::MAX_AVATAR_URL_LENGTH) {
+            return null;
+        }
+
+        return $trimmed;
     }
 }

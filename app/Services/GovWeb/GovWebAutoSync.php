@@ -398,6 +398,9 @@ final class GovWebAutoSync
                         }
 
                         if ($locked->isDirty('url')) {
+                            if ($host !== '') {
+                                $vacatedHosts[] = $host;
+                            }
                             $this->resetLatestSnapshot($locked);
                         }
                         $locked->save();
@@ -673,6 +676,9 @@ final class GovWebAutoSync
                     }
 
                     if ($locked->isDirty('url')) {
+                        if ($host !== '') {
+                            $movedFromHost = $movedFromHost ?? $host;
+                        }
                         $this->resetLatestSnapshot($locked);
                     }
                     $locked->save();
@@ -730,10 +736,13 @@ final class GovWebAutoSync
      * is cleared atomically alongside `is_active = false` (instead of relying on FK
      * `nullOnDelete` leaving an orphaned active row).
      */
-    public function deactivateSyrianSite(int $siteId, bool $detach = false, bool $promoteRunnerUp = true): void
+    /**
+     * @return list<string> Detached active GovApp IDs when `$resyncApps` is false.
+     */
+    public function deactivateSyrianSite(int $siteId, bool $detach = false, bool $promoteRunnerUp = true, bool $resyncApps = true): array
     {
         if ($siteId <= 0 || ! Schema::hasTable('gov_web_sites')) {
-            return;
+            return [];
         }
 
         $lockKeys = array_map(
@@ -747,13 +756,17 @@ final class GovWebAutoSync
             fn (): array => $this->deactivateSyrianSiteUnlocked($siteId, $detach),
         );
 
-        $this->resyncDetachedGovApps($appsToResync);
+        if ($resyncApps) {
+            $this->resyncDetachedGovApps($appsToResync);
+        }
 
         if ($promoteRunnerUp) {
             foreach ($vacatedHosts as $oldHost) {
                 $this->promoteSyrianSiteOnHost($oldHost, excludeSiteId: $siteId);
             }
         }
+
+        return $appsToResync;
     }
 
     /**
@@ -1070,6 +1083,9 @@ final class GovWebAutoSync
                         }
 
                         if ($locked->isDirty('url')) {
+                            if ($host !== '') {
+                                $vacatedHosts[] = $host;
+                            }
                             $this->resetLatestSnapshot($locked);
                         }
                         $locked->save();
@@ -1172,6 +1188,10 @@ final class GovWebAutoSync
             return null;
         }
 
+        $scheme = strtolower((string) (parse_url($url, PHP_URL_SCHEME) ?: 'https'));
+        $port = parse_url($url, PHP_URL_PORT);
+        $defaultPort = $scheme === 'http' ? 80 : 443;
+        $portSegment = is_int($port) && $port !== $defaultPort ? ':'.$port : '';
         $path = parse_url($url, PHP_URL_PATH);
         $normalizedPath = is_string($path) && $path !== '' ? $path : '/';
         if (! str_starts_with($normalizedPath, '/')) {
@@ -1180,7 +1200,7 @@ final class GovWebAutoSync
         $query = parse_url($url, PHP_URL_QUERY);
         $trimmedQuery = is_string($query) ? trim($query) : '';
 
-        return $host.$normalizedPath.($trimmedQuery !== '' ? '?'.$trimmedQuery : '');
+        return $scheme.'://'.$host.$portSegment.$normalizedPath.($trimmedQuery !== '' ? '?'.$trimmedQuery : '');
     }
 
     /**
@@ -1274,7 +1294,7 @@ final class GovWebAutoSync
      *
      * @param  list<string>  $appIds
      */
-    private function resyncDetachedGovApps(array $appIds): void
+    public function resyncDetachedGovApps(array $appIds): void
     {
         foreach (array_values(array_unique($appIds)) as $appId) {
             $activeApp = $this->findEligibleGovApp($appId);

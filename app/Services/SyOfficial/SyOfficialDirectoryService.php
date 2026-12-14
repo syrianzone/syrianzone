@@ -266,7 +266,7 @@ class SyOfficialDirectoryService
         });
 
         try {
-            if ($visibilityChanged) {
+            if ($visibilityChanged || array_key_exists('is_active', $attributes)) {
                 $this->govWebSync()->syncOfficialCategory($category);
             }
         } finally {

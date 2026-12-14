@@ -405,6 +405,8 @@ final class GovWebService
 
         // Pick one deterministic SyrianSite per canonical host before writing so
         // two entries sharing a host never overwrite each other and reset snapshots.
+        // Also reconcile hosts that currently have an active curated GovWeb row
+        // so rows superseded by a reactivated OfficialEntity/GovApp are deactivated.
         $seenSyrianHosts = [];
 
         foreach ($syrianSites as $site) {
@@ -424,14 +426,46 @@ final class GovWebService
                 continue;
             }
             $seenSyrianHosts[$host] = true;
+        }
 
+        $activeCuratedHosts = GovWebSite::query()
+            ->where('is_active', true)
+            ->whereNotNull('syrian_site_id')
+            ->pluck('canonical_host')
+            ->all();
+
+        foreach ($activeCuratedHosts as $activeHost) {
+            $normalizedHost = strtolower(trim((string) $activeHost));
+            if ($normalizedHost !== '' && ! isset($seenSyrianHosts[$normalizedHost])) {
+                $seenSyrianHosts[$normalizedHost] = true;
+            }
+        }
+
+        foreach (array_keys($seenSyrianHosts) as $host) {
             $outcome = $sync->withSourceLock('gov_web:host:'.$host, function () use ($sync, $host, $ministryByEntityId): string {
-                $winner = $sync->winningSyrianSiteForHost($host);
-                if ($winner === null) {
-                    return 'skipped';
-                }
+                return DB::transaction(function () use ($sync, $host, $ministryByEntityId): string {
+                    $winner = $sync->winningSyrianSiteForHost($host);
+                    if ($winner === null) {
+                        $staleRows = GovWebSite::query()
+                            ->where('canonical_host', $host)
+                            ->whereNotNull('syrian_site_id')
+                            ->where('is_active', true)
+                            ->lockForUpdate()
+                            ->get();
 
-                return $sync->syncSyrianSiteWithOutcome($winner, $ministryByEntityId);
+                        if ($staleRows->isEmpty()) {
+                            return 'skipped';
+                        }
+
+                        foreach ($staleRows as $staleRow) {
+                            $sync->deactivateSyrianSite((int) $staleRow->syrian_site_id, detach: false, promoteRunnerUp: false);
+                        }
+
+                        return 'updated';
+                    }
+
+                    return $sync->syncSyrianSiteWithOutcome($winner, $ministryByEntityId);
+                }, 5);
             });
             $counts[$outcome]++;
         }

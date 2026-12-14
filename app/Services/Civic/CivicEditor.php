@@ -11,6 +11,7 @@ use App\Services\Sites\SyrianSitesDirectory;
 use App\Support\Auth\Actor;
 use App\Support\CanonicalHost;
 use App\Support\Permissions\PermissionCatalogue;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -216,13 +217,28 @@ final class CivicEditor
         $committed = false;
 
         try {
-            $fresh = $this->govWebSync()->withSourceLocks($lockKeys, function () use ($site, $siteId, $changes, &$committed): SyrianSite {
-                $updated = DB::transaction(function () use ($site, $siteId, $changes): SyrianSite {
+            $fresh = $this->govWebSync()->withSourceLocks($lockKeys, function () use ($siteId, $changes, &$committed): SyrianSite {
+                $updated = DB::transaction(function () use ($siteId, $changes): SyrianSite {
                     /** @var SyrianSite|null $locked */
                     $locked = SyrianSite::query()->whereKey($siteId)->lockForUpdate()->first();
-                    $target = $locked ?? $site;
-                    $target->fill($changes)->save();
-                    $fresh = $target->fresh() ?? $target;
+                    if ($locked === null) {
+                        throw (new ModelNotFoundException)->setModel(SyrianSite::class, [$siteId]);
+                    }
+
+                    $resultingActive = array_key_exists('is_active', $changes)
+                        ? (bool) $changes['is_active']
+                        : (bool) $locked->is_active;
+                    $resultingUrl = array_key_exists('url', $changes)
+                        ? (string) $changes['url']
+                        : (string) $locked->url;
+                    $lockedUrlChanged = trim($resultingUrl) !== trim((string) $locked->url);
+
+                    if ($resultingActive && (! (bool) $locked->is_active || $lockedUrlChanged)) {
+                        $this->assertNotProjectedDuplicate($resultingUrl);
+                    }
+
+                    $locked->fill($changes)->save();
+                    $fresh = $locked->fresh() ?? $locked;
                     $this->govWebSync()->syncSyrianSite($fresh);
 
                     return $fresh;
@@ -249,6 +265,7 @@ final class CivicEditor
 
         $siteId = (int) $site->id;
         $vacatedHosts = [];
+        $appsToResync = [];
         $committed = false;
 
         $lockKeys = ['syrian_site:'.$siteId];
@@ -258,21 +275,29 @@ final class CivicEditor
         }
 
         try {
-            $this->govWebSync()->withSourceLocks($lockKeys, function () use ($siteId, &$vacatedHosts, &$committed): void {
-                DB::transaction(function () use ($siteId, &$vacatedHosts): void {
+            $this->govWebSync()->withSourceLocks($lockKeys, function () use ($siteId, &$vacatedHosts, &$appsToResync, &$committed): void {
+                DB::transaction(function () use ($siteId, &$vacatedHosts, &$appsToResync): void {
                     $vacatedHosts = [];
+                    $appsToResync = [];
                     /** @var SyrianSite|null $locked */
                     $locked = SyrianSite::query()->whereKey($siteId)->lockForUpdate()->first();
                     if ($locked !== null && $locked->canonical_host) {
                         $vacatedHosts[] = (string) $locked->canonical_host;
                     }
-                    $this->govWebSync()->deactivateSyrianSite($siteId, detach: true, promoteRunnerUp: false);
+                    $appsToResync = $this->govWebSync()->deactivateSyrianSite(
+                        $siteId,
+                        detach: true,
+                        promoteRunnerUp: false,
+                        resyncApps: false,
+                    );
                     if ($locked !== null) {
                         $locked->delete();
                     }
                 });
                 $committed = true;
             });
+
+            $this->govWebSync()->resyncDetachedGovApps($appsToResync);
 
             foreach (array_values(array_unique($vacatedHosts)) as $host) {
                 $this->govWebSync()->promoteSyrianSiteOnHost($host);

@@ -15,6 +15,7 @@ use App\Http\Controllers\ArbaaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\ChessController;
+use App\Http\Controllers\ChessReactionController;
 use App\Http\Controllers\ContributorController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DirectorySuggestionController;
@@ -156,6 +157,14 @@ Route::prefix('v1/chess')->group(function () {
             ->where('code', '[a-z0-9]{8}')
             ->middleware('throttle:30,1,chess-join')
             ->name('api.v1.chess.games.join');
+        Route::get('/games/{code}/reactions', [ChessReactionController::class, 'index'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:120,1,chess-reactions-read')
+            ->name('api.v1.chess.games.reactions.index');
+        Route::post('/games/{code}/reactions', [ChessReactionController::class, 'store'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:12,1,chess-reactions-write')
+            ->name('api.v1.chess.games.reactions.store');
         Route::post('/games/{code}/moves', [ChessController::class, 'move'])
             ->where('code', '[a-z0-9]{8}')
             ->middleware('throttle:180,1,chess-move')

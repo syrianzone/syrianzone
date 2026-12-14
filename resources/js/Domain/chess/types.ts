@@ -3,7 +3,6 @@
 // (types/api.generated.ts) describe the same responses.
 
 export type ChessPace = 'blitz' | 'rapid' | 'daily';
-export type ChessColourChoice = 'white' | 'black' | 'random';
 export type ChessSide = 'w' | 'b';
 export type ChessStatus = 'waiting' | 'active' | 'finished' | 'cancelled';
 export type ChessEndReason =
@@ -25,6 +24,16 @@ export type ChessEndReason =
 export interface ChessPlayerRef {
   handle: string;
   rating: number;
+}
+
+export type ChessReactionId = 'good_luck' | 'nice' | 'wow' | 'thinking' | 'gg' | 'thanks';
+
+/** Reactions expire and are never part of the public game state. */
+export interface ChessReaction {
+  id: string;
+  side: ChessSide;
+  reaction: ChessReactionId;
+  expires_at: string;
 }
 
 /** A profile or leaderboard row. */

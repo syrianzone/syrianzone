@@ -21,7 +21,7 @@ interface Props {
 export default function PlayerStrip({ side, active, history, name, elo, estimate, avatar, detail, clock }: Props) {
   const { pieces, advantage } = capturedMaterial(history, side);
   return (
-    <div className="chess-seat flex min-w-0 items-center gap-2" data-active={active}>
+    <div className="chess-seat relative flex min-w-0 items-center gap-2" data-chess-side={side} data-active={active}>
       <div className="chess-avatar size-10 shrink-0 rounded-lg">
         {avatar ?? <SideMark side={side} className="size-full" />}
       </div>

@@ -148,7 +148,7 @@ theme, the opponent's board or the current position.
 ### Chess online
 
 «شطرنج» is built on the Arbaa online pattern above: the same accounts,
-the same lifecycle (lobby, share link, join, cancel, expiry), row locks with a
+row locks with a
 `ply` guard on every write, lazy clock settlement plus a sweep, Elo (1200,
 K 32) with the same aborted rule, the same limits, and Reverb with a polling
 fallback. What differs is below.
@@ -172,7 +172,7 @@ the account first opens or joins a chess game.
 | Client rules (chess.js) | `_lib/chess.ts` |
 | Computer opponent | `_lib/chessAi.ts` |
 | Board, pieces, move list, lobby | `_components/chess/` |
-| Tables | `chess_players`, `chess_games` |
+| Tables | `chess_players`, `chess_games`, `chess_matchmaking_queues` |
 
 The API is described in [api.md §14](../reference/api.md#14-chess-online-api-apiv1chess).
 
@@ -199,8 +199,15 @@ replays every case in PHP, and `_lib/chessAi.test.ts` checks the computer's
 search board against the same perft counts. Regenerate only when the cases
 change: `UPDATE_CHESS_PARITY=1 npx vitest run resources/js/Pages/Games/_lib/chess.parity.test.ts`.
 
-**Clocks.** Paces: `blitz` (5 minutes + 3 s per move), `rapid` (10 + 5) and
-`daily` (a fresh day for every move). In a live pace each side's first move has
+**Matchmaking.** A search takes the oldest open seat at the requested pace or
+opens a seat for 60 seconds. The server locks one queue row per pace, even
+when no game exists yet. It locks and checks the candidate game again before
+starting its clock. A repeated search at the same pace resumes the original
+wait without extending it. Players can stop a search or retry after expiry.
+A shared game link can still take an open seat.
+
+**Clocks.** New games use `blitz` (5 minutes + 3 seconds per move) or `rapid`
+(10 + 5). Old active daily games retain their existing clocks. Each side's first move has
 60 seconds and does not touch the banks; the banks run from white's second
 move. A move charges the time thought (`now - turn_started_ms`) and then adds
 the increment. The server keeps the banks as they were when the turn began
@@ -227,6 +234,20 @@ are highlighted. A promotion opens a dialog with the four pieces. The pieces
 are simple SVG silhouettes drawn for the site (`ChessPiece.tsx`); squares use
 theme tokens, and only the white and black of the pieces are fixed colours
 (`Chess/styles.css`).
+
+**Reactions.** Players can send six preset reactions from the smile button.
+Only the two participants can read or send them. The server caches each
+side's latest reaction for five seconds. The client polls every two seconds
+while visible unless the player muted reactions. Sending has a four-second
+cooldown and a limit of 12 per minute. Reactions close 30 seconds after the
+game ends. No free text or reaction history is kept.
+
+**Annotations and feedback.** Right-drag draws a private arrow. Right-click
+highlights a square. Repeat a mark to remove it. Left-click, Escape or a new
+position clears the marks. The browser generates the move and game sounds
+after a user gesture and stores the mute preference on the device. A live
+result opens a dialog with the score, any Elo changes and a review action.
+Opening a past match does not replay the result.
 
 **Local play.** `/games/chess` has the same three modes as Arbaa: a friend on
 one device, the computer (three levels; colours alternate each game), and

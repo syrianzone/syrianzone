@@ -1106,8 +1106,9 @@ broadcast only delays an update.
 ## 14. Chess Online API (`/api/v1/chess/*`)
 
 Online «شطرنج». It is built like §13: the game rules, clocks and ratings are
-described in [modules/games.md](../modules/games.md#chess-online). Reads are
-public; writes need a signed-in account (session with CSRF, or Bearer). The
+described in [modules/games.md](../modules/games.md#chess-online). Game state
+and rankings are public. Account data, reactions and all writes require a
+signed-in account (session with CSRF, or Bearer). The
 handle is the account's one games handle, shared with «الأربعة تربح»: picking
 it on either API changes it for both.
 
@@ -1116,9 +1117,11 @@ it on either API changes it for both.
 | `GET /api/v1/chess/me` | `api.v1.chess.me.show` | Session or Bearer | `60/min` | `{player, games}`: the account's `ChessPlayer` (`null` before it picks a handle; the starting record before its first chess game) and its waiting and active games, newest first (at most 20) |
 | `PUT /api/v1/chess/me` | `api.v1.chess.me.update` | Session or Bearer | `10/min` | Pick or change the games handle (the rules of §13). Answers `{player}`; `409` when another account has it |
 | `GET /api/v1/chess/games` | `api.v1.chess.games.index` | Public | `60/min` | Open waiting games, newest first (at most 30) |
-| `POST /api/v1/chess/games` | `api.v1.chess.games.store` | Session or Bearer | `10/min` | Open a game (`pace`: `blitz` 5+3, `rapid` 10+5 or `daily`; `colour`: `white`, `black` or `random`, the default). `201` with the `ChessGame`; `409` without a handle or beyond 3 waiting / 20 active games |
+| `POST /api/v1/chess/games` | `api.v1.chess.games.store` | Session or Bearer | `10/min` | Match the oldest open game for `pace` (`blitz` 5+3 or `rapid` 10+5), or open a seat for 60 seconds. Returns `201` with the active or waiting `ChessGame`. Optional `colour` (`white`, `black`, default `random`) applies when opening a seat. Repeating a search resumes the wait. New `daily` games return `422`. |
 | `GET /api/v1/chess/games/{code}` | `api.v1.chess.games.show` | Public | `120/min` | One game, its clock settled first |
 | `POST /api/v1/chess/games/{code}/join` | `api.v1.chess.games.join` | Session or Bearer | `30/min` | Take the empty seat; the game starts and white's first-move clock runs |
+| `GET /api/v1/chess/games/{code}/reactions` | `api.v1.chess.games.reactions.index` | Players only | `120/min` | Current reactions, at most one per side. Each has `id`, `side`, `reaction` and `expires_at`. |
+| `POST /api/v1/chess/games/{code}/reactions` | `api.v1.chess.games.reactions.store` | Players only | `12/min` | Send one `reaction` from `good_luck`, `nice`, `wow`, `thinking`, `gg`, `thanks`. Extra fields return `422`. A four-second cooldown applies. Available during play and for 30 seconds after the finish. |
 | `POST /api/v1/chess/games/{code}/moves` | `api.v1.chess.games.moves.store` | Session or Bearer | `180/min` | Play a move (`move` in UCI: `e2e4`, `e1g1` to castle, `e7e8q` to promote; `ply` = the number of moves the client saw). `422` for an illegal move; `409` for a stale `ply`, not your turn or a game that is not active; `403` for a non-player |
 | `POST /api/v1/chess/games/{code}/resign` | `api.v1.chess.games.resign` | Session or Bearer | `30/min` | Resign an active game; the opponent wins (before both sides moved: `aborted`) |
 | `POST /api/v1/chess/games/{code}/draw` | `api.v1.chess.games.draw` | Session or Bearer | `30/min` | `action`: `offer`, `accept` or `decline`. Offering while the opponent's offer stands accepts it; `409` to accept or decline when there is no offer |

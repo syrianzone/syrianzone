@@ -137,9 +137,9 @@ export function endText(game: ChessGame, me: ChessSide | null): string {
     case 'aborted':
       return 'أُلغيت المباراة قبل أن يلعب الطرفان، فلا تُحتسب في التصنيف.';
     case 'expired':
-      return 'انقضى يوم دون أن ينضم أحد، فأُلغيت الدعوة.';
+      return 'انتهت مهلة البحث دون العثور على خصم. لم يتغيّر تصنيفك.';
     case 'cancelled':
-      return 'ألغى صاحب المباراة الدعوة.';
+      return 'أُلغي البحث عن خصم.';
   }
   if (game.status === 'cancelled') return 'أُلغيت المباراة.';
   if (winner) return won(`فاز ${nameOf(game, winner)}.`);

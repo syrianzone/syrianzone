@@ -33,7 +33,7 @@ final class ChessRequestRules
     }
 
     /**
-     * A new game: its pace and the creator's colour (random by default).
+     * Search by pace. Colour applies only when opening a new game.
      *
      * @return array<string, mixed>
      */

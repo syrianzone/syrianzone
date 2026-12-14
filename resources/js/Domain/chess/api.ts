@@ -1,12 +1,13 @@
 import { api as client, API_V1, type ApiEnvelope, type ApiRequestConfig } from '@/Lib/api';
 import type {
-  ChessColourChoice,
   ChessGame,
   ChessLeaderboardPage,
   ChessMe,
   ChessPace,
   ChessPlayer,
   ChessPlayerProfile,
+  ChessReaction,
+  ChessReactionId,
 } from './types';
 
 /**
@@ -51,12 +52,20 @@ export const chessApi = {
     return client.get<ApiEnvelope<ChessGame[]>>(`${BASE}/games`, options).then(dataOf);
   },
 
-  create(pace: ChessPace, colour: ChessColourChoice): Promise<ChessGame> {
-    return client.post<ApiEnvelope<ChessGame>>(`${BASE}/games`, { pace, colour }).then(dataOf);
+  create(pace: Exclude<ChessPace, 'daily'>): Promise<ChessGame> {
+    return client.post<ApiEnvelope<ChessGame>>(`${BASE}/games`, { pace, colour: 'random' }).then(dataOf);
   },
 
   game(code: string, options?: ApiRequestConfig): Promise<ChessGame> {
     return client.get<ApiEnvelope<ChessGame>>(gamePath(code), options).then(dataOf);
+  },
+
+  reactions(code: string, signal?: AbortSignal): Promise<ChessReaction[]> {
+    return client.get<ApiEnvelope<ChessReaction[]>>(`${gamePath(code)}/reactions`, { signal }).then(dataOf);
+  },
+
+  react(code: string, reaction: ChessReactionId): Promise<ChessReaction> {
+    return client.post<ApiEnvelope<ChessReaction>>(`${gamePath(code)}/reactions`, { reaction }).then(dataOf);
   },
 
   join(code: string): Promise<ChessGame> {

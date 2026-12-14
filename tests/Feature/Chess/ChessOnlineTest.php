@@ -134,6 +134,7 @@ describe('lifecycle', function () {
     })->with([
         'no pace' => [[]],
         'unknown pace' => [['pace' => 'bullet']],
+        'retired daily pace' => [['pace' => 'daily']],
         'unknown colour' => [['pace' => 'blitz', 'colour' => 'green']],
     ]);
 
@@ -166,14 +167,99 @@ describe('lifecycle', function () {
         $this->actingAs($white, 'sanctum')->getJson('/api/v1/chess/me')->assertJsonPath('data.games.0.code', $code);
     });
 
-    it('picks a random colour by default', function () {
-        $seats = collect(range(1, 12))->map(function () {
-            $user = chessUser('r'.fake()->unique()->numerify('######'));
+    it('pairs the next search at the same pace, broadcasts the join and starts the clock', function () {
+        $one = chessUser('one');
+        $two = chessUser('two');
+        $three = chessUser('three');
+        $this->freezeSecond();
+        $waiting = $this->actingAs($one, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'blitz'])
+            ->assertCreated()->assertJsonPath('data.status', 'waiting')->json('data');
+        $code = $waiting['code'];
+        expect($waiting['creator'])->toBeIn(['w', 'b'])
+            ->and(strtotime($waiting['turn_deadline_at']) - strtotime($waiting['server_now']))->toBe(60);
+        $this->travel(58)->seconds();
 
-            return $this->actingAs($user, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'daily'])->json('data.creator');
-        });
+        $other = $this->actingAs($two, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'rapid'])
+            ->assertCreated()->assertJsonPath('data.status', 'waiting')->json('data.code');
+        $match = $this->actingAs($three, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'blitz'])
+            ->assertCreated()->assertJsonPath('data.status', 'active')->assertJsonPath('data.code', $code)
+            ->assertJsonPath('data.version', 2)->json('data');
+        $seats = $waiting['creator'] === 'w' ? ['one', 'three'] : ['three', 'one'];
+        expect(array_column($match['players'], 'handle'))->toBe($seats)
+            ->and(strtotime($match['turn_deadline_at']) - strtotime($match['server_now']))->toBe(ChessGame::FIRST_MOVE_SECONDS);
+        Event::assertDispatched(ChessGameUpdated::class, fn ($e) => $e->code === $code && $e->game['status'] === 'active');
+        $this->getJson('/api/v1/chess/games')->assertJsonPath('data.*.code', [$other]);
+        $this->actingAs($one, 'sanctum')->postJson("/api/v1/chess/games/{$code}/cancel")->assertStatus(409);
+        $this->actingAs($two, 'sanctum')->postJson("/api/v1/chess/games/{$code}/join")->assertStatus(409);
+        expect(chessGame($code)->version)->toBe(2);
+    });
 
-        expect($seats->unique()->sort()->values()->all())->toBe(['b', 'w']);
+    it('resumes a search without extending its deadline or matching yourself', function () {
+        $user = chessUser('one');
+        $game = $this->actingAs($user, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'rapid'])
+            ->assertCreated()->json('data');
+        $this->travel(35)->seconds();
+        $this->actingAs($user, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'rapid'])
+            ->assertCreated()->assertJsonPath('data.status', 'waiting')->assertJsonPath('data.code', $game['code'])
+            ->assertJsonPath('data.turn_deadline_at', $game['turn_deadline_at'])->assertJsonPath('data.version', 1);
+        expect(ChessGame::count())->toBe(1);
+        Event::assertNotDispatched(ChessGameUpdated::class);
+    });
+
+    it('returns a just-started game to a retry from either player without repeating the join', function () {
+        $one = chessUser('one');
+        $two = chessUser('two');
+        $code = $this->actingAs($one, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'rapid'])->json('data.code');
+        foreach ([$two, $two, $one] as $user) {
+            $this->actingAs($user, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'rapid'])
+                ->assertCreated()->assertJsonPath('data.code', $code)->assertJsonPath('data.status', 'active');
+        }
+        expect(ChessGame::count())->toBe(1);
+        Event::assertDispatchedTimes(ChessGameUpdated::class, 1);
+    });
+
+    it('leaves old invitations available by link without matching an absent creator', function () {
+        $one = chessUser('one');
+        $two = chessUser('two');
+        $legacy = ChessGame::factory()->create(['creator_id' => $one->id, 'turn_deadline_at' => now()->addDay()]);
+        $this->actingAs($one, 'sanctum')->getJson('/api/v1/chess/me')->assertJsonCount(0, 'data.games');
+        $this->getJson('/api/v1/chess/games')->assertJsonCount(0, 'data');
+        $this->actingAs($two, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'blitz'])
+            ->assertCreated()->assertJsonPath('data.status', 'waiting');
+        $this->travel(2)->hours();
+        $this->actingAs(chessUser('three'), 'sanctum')->postJson("/api/v1/chess/games/{$legacy->code}/join")
+            ->assertOk()->assertJsonPath('data.status', 'active');
+    });
+
+    it('expires exactly at the search deadline and allows a fresh search', function () {
+        $this->freezeSecond();
+        $one = chessUser('one');
+        $two = chessUser('two');
+        $code = $this->actingAs($one, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'blitz'])->json('data.code');
+        $this->travel(60)->seconds();
+        $next = $this->actingAs($two, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'blitz'])
+            ->assertCreated()->assertJsonPath('data.status', 'waiting')->json('data.code');
+        expect($next)->not->toBe($code);
+        $this->getJson("/api/v1/chess/games/{$code}")->assertOk()
+            ->assertJsonPath('data.status', 'cancelled')->assertJsonPath('data.end_reason', 'expired');
+        Event::assertDispatched(ChessGameUpdated::class, fn ($e) => $e->code === $code && $e->game['end_reason'] === 'expired');
+        $this->actingAs($two, 'sanctum')->postJson("/api/v1/chess/games/{$code}/join")->assertStatus(409);
+        $this->actingAs($one, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'blitz'])
+            ->assertCreated()->assertJsonPath('data.status', 'active')->assertJsonPath('data.code', $next);
+    });
+
+    it('skips cancelled and banned creators and retires daily invites', function () {
+        $one = chessUser('one');
+        $two = chessUser('two');
+        $cancelled = $this->actingAs($one, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'rapid'])->json('data.code');
+        $this->actingAs($one, 'sanctum')->postJson("/api/v1/chess/games/{$cancelled}/cancel")->assertOk();
+        $this->actingAs($one, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'rapid'])->assertCreated();
+        $one->forceFill(['is_banned' => true])->save();
+        $legacy = ChessGame::factory()->create(['creator_id' => chessUser('legacy')->id, 'pace' => 'daily']);
+        $this->actingAs($two, 'sanctum')->postJson("/api/v1/chess/games/{$legacy->code}/join")->assertStatus(409);
+        $this->getJson('/api/v1/chess/games')->assertJsonCount(0, 'data');
+        $this->actingAs($two, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'rapid'])
+            ->assertCreated()->assertJsonPath('data.status', 'waiting');
     });
 
     it('refuses to join your own game, a started game, or without a handle', function () {
@@ -197,16 +283,15 @@ describe('lifecycle', function () {
         $this->actingAs($one, 'sanctum')->postJson("/api/v1/chess/games/{$code}/cancel")->assertStatus(409);
     });
 
-    it('caps waiting games at 3 and active games at 20', function () {
+    it('enforces the waiting and active limits on matchmaking', function () {
         $one = chessUser('one');
-        foreach (range(1, 3) as $i) {
-            $this->actingAs($one, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'daily'])->assertCreated();
-        }
-        $this->actingAs($one, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'daily'])->assertStatus(409);
+        ChessGame::factory()->count(3)->create(['creator_id' => $one->id, 'pace' => 'rapid']);
+        $this->actingAs($one, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'blitz'])->assertStatus(409);
 
         $two = chessUser('two');
         ChessGame::factory()->count(20)->create(['creator_id' => $two->id, 'white_id' => $two->id, 'black_id' => $one->id, 'status' => ChessGame::ACTIVE]);
-        $this->actingAs($two, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'daily'])->assertStatus(409);
+        $this->actingAs($two, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'rapid'])->assertStatus(409);
+        $this->actingAs($two, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'blitz'])->assertStatus(409);
     });
 
     it('refuses a banned account', function () {
@@ -435,8 +520,13 @@ describe('clocks', function () {
         'white flags, black has a pawn' => [40, '4k3/4p3/8/8/8/8/8/R3K3 w - - 0 1', 'b', 'timeout'],
     ]);
 
-    it('gives every daily move a fresh day', function () {
-        $code = chessStarted($this->white, $this->black, 'daily');
+    it('preserves clocks for existing daily games', function () {
+        $code = ChessGame::factory()->create([
+            'creator_id' => $this->white->id, 'white_id' => $this->white->id, 'black_id' => $this->black->id,
+            'status' => ChessGame::ACTIVE, 'pace' => 'daily', 'initial_seconds' => 86400, 'increment_seconds' => 0,
+            'white_ms' => 86400000, 'black_ms' => 86400000, 'turn_started_ms' => now()->getTimestampMs(),
+            'turn_deadline_at' => now()->addDay(),
+        ])->code;
         $this->travel(23)->hours();
         chessPlay($code, $this->white, $this->black, 'e2e4')->assertJsonPath('data.clock', ['white_ms' => 86400000, 'black_ms' => 86400000, 'running' => 'b']);
         $this->travel(23)->hours();
@@ -447,11 +537,11 @@ describe('clocks', function () {
     });
 
     it('sweeps timed-out and expired games nobody reads', function () {
-        $active = chessStarted($this->white, $this->black, 'daily');
+        $active = chessStarted($this->white, $this->black, 'rapid');
         chessPlay($active, $this->white, $this->black, 'e2e4 e7e5 g1f3');
         $waiting = $this->actingAs($this->white, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'blitz'])->json('data.code');
 
-        $this->travel(86402)->seconds();
+        $this->travel(602)->seconds();
         $fresh = $this->actingAs($this->black, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'blitz'])->json('data.code');
 
         $this->artisan('chess:sweep')->expectsOutput('Settled 2 chess games.')->assertSuccessful();

@@ -4,6 +4,9 @@ import { Cpu, FlipVertical2, Globe, RotateCcw, Trophy, Undo2, Users } from 'luci
 import { confirmDialog } from '@/Lib/confirm';
 import { CHESS_LEADERBOARD_PATH } from '@/Domain/chess/api';
 import HeaderButton from './HeaderButton';
+import SoundToggle from './chess/SoundToggle';
+import ResultDialog from './chess/ResultDialog';
+import { moveSound, playChessSound } from '../_lib/chessSounds';
 import Match from './chess/Match';
 import PlayerStrip from './chess/PlayerStrip';
 import { useChessProfile } from './chess/useChessProfile';
@@ -61,8 +64,8 @@ export function ChessRules() {
           <span className="font-bold">ضد الحاسوب:</span> بثلاثة مستويات، ويتبادل الطرفان اللون في كل لعبة جديدة.
         </li>
         <li>
-          <span className="font-bold">أونلاين:</span> سجّل الدخول واختر اسماً مستعاراً، ثم أنشئ مباراة خاطفة (5 دقائق
-          + 3 ثوانٍ لكل نقلة) أو سريعة (10 دقائق + 5 ثوانٍ) أو يومية (يوم لكل نقلة)، أو انضم إلى مباراة مفتوحة.
+          <span className="font-bold">أونلاين:</span> سجّل الدخول واختر اسماً مستعاراً، ثم اختر مباراة خاطفة (5 دقائق
+          + 3 ثوانٍ لكل نقلة) أو سريعة (10 دقائق + 5 ثوانٍ) وسنبحث عن خصم تلقائياً لمدة 60 ثانية.
           تبدأ الساعة بعد النقلة الأولى لكل طرف، ومن ينفد وقته يخسر، إلا إذا لم يبقَ لخصمه ما يكفي لكش مات
           فتكون النتيجة تعادلاً. المباريات المكتملة تُحتسب في تصنيف اللاعبين (يبدأ كل لاعب من 1200).
         </li>
@@ -70,6 +73,7 @@ export function ChessRules() {
       <p className="font-bold">طريقة التحريك</p>
       <ul className="list-disc space-y-1 ps-5">
         <li>المس القطعة ثم الخانة، أو اسحبها إلى الخانة. تظهر الخانات المسموحة بعد اختيار القطعة.</li>
+        <li>اسحب بزر الفأرة الأيمن لرسم سهم، أو انقر به لتلوين خانة. كرّر الحركة لإزالة العلامة، أو انقر بالزر الأيسر لمسح الكل. لا يرى خصمك هذه العلامات.</li>
         <li>بلوحة المفاتيح: الأسهم للتنقل بين الخانات، وEnter أو المسافة للاختيار والتحريك.</li>
       </ul>
     </>
@@ -118,6 +122,7 @@ export default function ChessGame() {
       const result = replay(next);
       const move = result.history[result.history.length - 1];
       if (!move) return '';
+      playChessSound(moveSound(move));
       let text = describeMove(move);
       if (result.outcome) text += ` ${outcomeText(result.outcome)}`;
       return text;
@@ -168,6 +173,7 @@ export default function ChessGame() {
         setHuman('w');
       }
       if (nextMode !== mode) setFlipped(false);
+      if (nextMode !== 'online') playChessSound('start');
       setMode(nextMode);
       setMoves([]);
       setComputerPly(null);
@@ -184,6 +190,7 @@ export default function ChessGame() {
       while (next.length && replay(next).chess.turn() !== human) next = next.slice(0, -1);
     }
     setMoves(next);
+    playChessSound('undo');
     setAnnouncement('تراجعتَ عن آخر نقلة.');
   }, [human, mode, moves]);
 
@@ -222,11 +229,18 @@ export default function ChessGame() {
   if (mode === 'online') {
     return (
       <div className="mx-auto flex max-w-3xl flex-col gap-4">
+        <SoundToggle />
         {modes}
         <OnlineLobby />
       </div>
     );
   }
+
+  const playerName = (side: Colour) => {
+    if (side === human && profile) return profile.handle;
+    if (mode === 'computer') return side === human ? 'أنت' : `الحاسوب · ${BOTS[level].label}`;
+    return side === 'w' ? 'اللاعب الأول' : 'اللاعب الثاني';
+  };
 
   return (
     <Match
@@ -244,8 +258,7 @@ export default function ChessGame() {
         const starting = !bot && account === null;
         return (
           <PlayerStrip side={side} active={!over && turn === side} history={history}
-            name={bot ? `الحاسوب · ${BOTS[level].label}` : account ? <HandleLink player={account} />
-              : mode === 'computer' ? 'أنت' : side === 'w' ? 'اللاعب الأول' : 'اللاعب الثاني'}
+            name={account ? <HandleLink player={account} /> : playerName(side)}
             elo={bot ? BOTS[level].elo : starting ? 1200 : account?.rating}
             estimate={bot}
             avatar={bot ? <BotPortrait level={level} /> : undefined}
@@ -271,6 +284,20 @@ export default function ChessGame() {
         </>
       }
     >
+      <SoundToggle />
+      {game.outcome && (
+        <ResultDialog
+          winner={game.outcome.winner}
+          me={mode === 'computer' ? human : null}
+          reason={game.outcome.winner ? 'كش مات' : outcomeText(game.outcome)}
+          seats={{ w: { name: playerName('w') }, b: { name: playerName('b') } }}
+          action={
+            <button type="button" onClick={() => void startOver()} className={actionClass('primary', 'chess-new')}>
+              <RotateCcw className="size-5" aria-hidden /> العب مجدداً
+            </button>
+          }
+        />
+      )}
       {mode === 'computer' && <BotPicker level={level} onChange={setLevel} />}
       <div className="flex flex-col gap-1 px-4 py-3">
         <p className="flex items-center gap-2 font-extrabold">

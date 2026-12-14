@@ -57,11 +57,10 @@ class ChessGame extends Model
 
     public const CANCELLED = 'cancelled';
 
-    /** Each pace: the bank in seconds and the increment per move. Daily is a day per move. */
+    /** Time controls offered for new games. Existing daily games retain their original clocks. */
     public const PACES = [
         'blitz' => ['initial' => 300, 'increment' => 3],
         'rapid' => ['initial' => 600, 'increment' => 5],
-        'daily' => ['initial' => 86400, 'increment' => 0],
     ];
 
     /** In a live pace, the time each side has for its first move before the game is aborted. */

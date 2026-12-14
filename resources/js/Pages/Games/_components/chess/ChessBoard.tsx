@@ -14,6 +14,7 @@ import {
   type PromotionPiece,
 } from '../../_lib/chess';
 import { DEFAULT_APPEARANCE, readAppearance, saveAppearance } from '../../_lib/chessAppearance';
+import Annotations, { toggleMark, type Mark } from './Annotations';
 import AppearancePicker from './AppearancePicker';
 import ChessPiece from './ChessPiece';
 
@@ -100,10 +101,18 @@ export default function ChessBoard({
   const chess = useMemo(() => new Chess(fen), [fen]);
   const [selected, setSelected] = useState<Square | null>(null);
   const [focus, setFocus] = useState<Square>(orientation === 'w' ? 'e2' : 'e7');
+  const [marks, setMarks] = useState<Mark[]>([]);
+  const [drawing, setDrawing] = useState<(Mark & { pointerId: number }) | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [promotion, setPromotion] = useState<{ from: Square; to: Square } | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const squareRefs = useRef(new Map<Square, HTMLButtonElement>());
+
+  // Annotations are private to the displayed position, even during review.
+  useEffect(() => {
+    setMarks([]);
+    setDrawing(null);
+  }, [fen]);
 
   // A new position (or losing the turn) drops whatever was picked up.
   useEffect(() => {
@@ -138,6 +147,7 @@ export default function ChessBoard({
 
   /** A tap, a click or Enter on `square`. */
   const activate = (square: Square) => {
+    setMarks([]);
     if (selected && targets.has(square)) {
       play(selected, square);
     } else if (own(square) && selected !== square) {
@@ -157,7 +167,15 @@ export default function ChessBoard({
   };
 
   const onPointerDown = (event: React.PointerEvent, square: Square) => {
-    if (event.button !== 0 || !movable) return;
+    if (event.button === 2 && event.pointerType === 'mouse') {
+      event.preventDefault();
+      boardRef.current?.setPointerCapture(event.pointerId);
+      setDrawing({ pointerId: event.pointerId, from: square, to: square });
+      return;
+    }
+    if (event.button !== 0) return;
+    setMarks([]);
+    if (!movable) return;
     setFocus(square);
     if (selected && targets.has(square)) {
       play(selected, square);
@@ -174,6 +192,11 @@ export default function ChessBoard({
   };
 
   const onPointerMove = (event: React.PointerEvent) => {
+    if (drawing?.pointerId === event.pointerId) {
+      const to = squareAt(event.clientX, event.clientY);
+      if (to && drawing.to !== to) setDrawing({ ...drawing, to });
+      return;
+    }
     if (!drag || event.pointerId !== drag.pointerId) return;
     const moved = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
     if (drag.x === null && moved < DRAG_THRESHOLD_PX) return;
@@ -183,6 +206,12 @@ export default function ChessBoard({
   };
 
   const onPointerUp = (event: React.PointerEvent) => {
+    if (drawing?.pointerId === event.pointerId) {
+      const to = squareAt(event.clientX, event.clientY);
+      if (to) setMarks((current) => toggleMark(current, { from: drawing.from, to }));
+      setDrawing(null);
+      return;
+    }
     if (!drag || event.pointerId !== drag.pointerId) return;
     const dragged = drag.x !== null;
     setDrag(null);
@@ -196,6 +225,12 @@ export default function ChessBoard({
   };
 
   const onKeyDown = (event: React.KeyboardEvent, square: Square) => {
+    if (event.key === 'Escape') {
+      setDrawing(null);
+      setMarks([]);
+      setSelected(null);
+      return;
+    }
     const index = squares.indexOf(square);
     const step: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 };
     if (!(event.key in step)) return;
@@ -236,7 +271,8 @@ export default function ChessBoard({
         aria-label={label}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={() => setDrag(null)}
+        onContextMenu={(event) => event.preventDefault()}
+        onLostPointerCapture={() => { setDrag(null); setDrawing(null); }}
         className={cn(
           'sz-chess-board relative grid aspect-square w-full select-none grid-cols-8 overflow-hidden rounded-sm',
           movable && 'touch-none',
@@ -313,6 +349,7 @@ export default function ChessBoard({
           );
         })}
 
+        <Annotations squares={squares} marks={drawing ? toggleMark(marks, drawing) : marks} />
         {dragging && draggedPiece && dragging.x !== null && dragging.y !== null && (
           <span
             aria-hidden

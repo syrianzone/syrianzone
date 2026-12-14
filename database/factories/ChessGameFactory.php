@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\ChessGame;
 use App\Models\User;
+use App\Services\Chess\ChessGames;
 use App\Support\Chess\ChessPosition;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -32,7 +33,7 @@ class ChessGameFactory extends Factory
             'white_ms' => ChessGame::PACES['blitz']['initial'] * 1000,
             'black_ms' => ChessGame::PACES['blitz']['initial'] * 1000,
             'version' => 1,
-            'turn_deadline_at' => now()->addDay(),
+            'turn_deadline_at' => now()->addSeconds(ChessGames::WAITING_SECONDS),
         ];
     }
 }

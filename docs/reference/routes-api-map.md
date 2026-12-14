@@ -92,6 +92,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
+| GET | `/api/v1/chess/games/{code}/reactions` | `api.v1.chess.games.reactions.index` | ChessReactionController@index | `auth:sanctum`, `throttle:120,1,chess-reactions-read` |
 | GET | `/api/v1/chess/games/{code}` | `api.v1.chess.games.show` | ChessController@show | `throttle:120,1,chess-show` |
 | GET | `/api/v1/chess/games` | `api.v1.chess.games.index` | ChessController@lobby | `throttle:60,1,chess-lobby` |
 | GET | `/api/v1/chess/leaderboard` | `api.v1.chess.leaderboard` | ChessController@leaderboard | `throttle:60,1,chess-leaderboard` |
@@ -101,6 +102,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | POST | `/api/v1/chess/games/{code}/draw` | `api.v1.chess.games.draw` | ChessController@draw | `auth:sanctum`, `throttle:30,1,chess-draw` |
 | POST | `/api/v1/chess/games/{code}/join` | `api.v1.chess.games.join` | ChessController@join | `auth:sanctum`, `throttle:30,1,chess-join` |
 | POST | `/api/v1/chess/games/{code}/moves` | `api.v1.chess.games.moves.store` | ChessController@move | `auth:sanctum`, `throttle:180,1,chess-move` |
+| POST | `/api/v1/chess/games/{code}/reactions` | `api.v1.chess.games.reactions.store` | ChessReactionController@store | `auth:sanctum`, `throttle:12,1,chess-reactions-write` |
 | POST | `/api/v1/chess/games/{code}/resign` | `api.v1.chess.games.resign` | ChessController@resign | `auth:sanctum`, `throttle:30,1,chess-resign` |
 | POST | `/api/v1/chess/games` | `api.v1.chess.games.store` | ChessController@store | `auth:sanctum`, `throttle:10,1,chess-create` |
 | PUT | `/api/v1/chess/me` | `api.v1.chess.me.update` | ChessController@updateMe | `auth:sanctum`, `throttle:10,1,chess-handle` |

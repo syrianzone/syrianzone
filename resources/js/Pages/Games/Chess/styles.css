@@ -346,3 +346,28 @@
     .chess-choice { display: flex; }
     .chess-modes button { flex-direction: column; padding-block: .375rem; }
 }
+
+.chess-marks {
+    color: hsl(33 100% 52%);
+    filter: drop-shadow(0 1px 1px hsl(18 90% 15% / .65));
+}
+
+.chess-result {
+    --medal: hsl(43 94% 63%);
+    background: radial-gradient(ellipse at top, color-mix(in srgb, var(--medal) 18%, transparent), transparent 80%), var(--color-card);
+}
+.chess-result[data-result="loss"] { --medal: var(--color-destructive); }
+.chess-result[data-result="draw"] { --medal: hsl(207 86% 77%); }
+.chess-medal {
+    color: var(--medal);
+    background-color: var(--color-background);
+    border: 2px solid currentColor;
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--medal) 12%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .chess-medal { animation: chess-award .42s ease-out; }
+    @keyframes chess-award {
+        from { transform: translateY(8px) scale(.75); }
+        65% { transform: translateY(-3px) scale(1.08); }
+    }
+}

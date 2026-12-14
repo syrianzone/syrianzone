@@ -46,7 +46,7 @@ class ChessController extends Controller
         return Envelope::make($this->presenter->games($this->games->lobby()));
     }
 
-    /** Open a game with a pace and the creator's colour (white, black or random). */
+    /** Match an opponent at this pace or wait for one for up to 60 seconds. */
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate(ChessRequestRules::create());

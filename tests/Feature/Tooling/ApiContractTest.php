@@ -101,6 +101,8 @@ describe('Chess', function () {
         assertMatchesContract($this->getJson('/api/v1/chess/games')->assertOk(), 'GET', '/v1/chess/games');
 
         assertMatchesContract($this->actingAs($black, 'sanctum')->postJson("/api/v1/chess/games/{$code}/join")->assertOk(), 'POST', '/v1/chess/games/{code}/join');
+        assertMatchesContract($this->actingAs($white, 'sanctum')->postJson("/api/v1/chess/games/{$code}/reactions", ['reaction' => 'good_luck'])->assertCreated(), 'POST', '/v1/chess/games/{code}/reactions');
+        assertMatchesContract($this->actingAs($black, 'sanctum')->getJson("/api/v1/chess/games/{$code}/reactions")->assertOk(), 'GET', '/v1/chess/games/{code}/reactions');
         foreach (['e2e4', 'e7e5', 'g1f3'] as $ply => $move) {
             $moved = $this->actingAs($ply % 2 === 0 ? $white : $black, 'sanctum')
                 ->postJson("/api/v1/chess/games/{$code}/moves", ['move' => $move, 'ply' => $ply])->assertOk();
@@ -116,7 +118,7 @@ describe('Chess', function () {
         assertMatchesContract($this->getJson('/api/v1/chess/leaderboard')->assertOk(), 'GET', '/v1/chess/leaderboard');
         assertMatchesContract($this->getJson('/api/v1/chess/players/knight')->assertOk(), 'GET', '/v1/chess/players/{handle}');
 
-        $waiting = $this->actingAs($white, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'daily'])->json('data.code');
+        $waiting = $this->actingAs($white, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'rapid'])->json('data.code');
         assertMatchesContract($this->actingAs($white, 'sanctum')->postJson("/api/v1/chess/games/{$waiting}/cancel")->assertOk(), 'POST', '/v1/chess/games/{code}/cancel');
     });
 });

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import { Eye, Flag, FlipVertical2, Handshake, LogIn, Share2, UserPlus, X } from 'lucide-react';
+import { Eye, Flag, FlipVertical2, Handshake, LogIn, Search, Share2, UserPlus, X } from 'lucide-react';
 
 import MainLayout from '@/Layouts/MainLayout';
 import { CHESS_LEADERBOARD_PATH, CHESS_LOBBY_PATH, chessApi, chessGamePath } from '@/Domain/chess/api';
@@ -16,6 +16,11 @@ import GameShell from '../_components/GameShell';
 import HeaderButton from '../_components/HeaderButton';
 import type { Move } from 'chess.js';
 import { ChessRules } from '../_components/Chess';
+import MatchReactions from '../_components/chess/MatchReactions';
+import Matchmaking, { announceMatch } from '../_components/chess/Matchmaking';
+import SoundToggle from '../_components/chess/SoundToggle';
+import ResultDialog from '../_components/chess/ResultDialog';
+import { moveSound, playChessSound } from '../_lib/chessSounds';
 import Match from '../_components/chess/Match';
 import PlayerStrip from '../_components/chess/PlayerStrip';
 import { Delta, HandleLink, SideMark, actionClass } from '../_components/chess/parts';
@@ -117,7 +122,13 @@ function PlayerBar({
   );
 }
 
-export default function Online({ game: initial }: { game: ChessGame }) {
+export default function Online({ game }: { game: ChessGame }) {
+  // A new search can navigate directly between two games. Never reuse
+  // pending moves, private reactions or the previous game's result in that case.
+  return <OnlineGame key={game.code} game={game} />;
+}
+
+function OnlineGame({ game: initial }: { game: ChessGame }) {
   const user = usePage<{ auth?: { user: { id: number } | null } }>().props.auth?.user ?? null;
   const [game, setGame] = useState<ChessGame>(initial);
   const gameRef = useRef<ChessGame>(initial);
@@ -130,6 +141,8 @@ export default function Online({ game: initial }: { game: ChessGame }) {
   const [pending, setPending] = useState<string | null>(null);
   const [flipped, setFlipped] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  const [showResult, setShowResult] = useState(false);
+  const [animatePly, setAnimatePly] = useState<number | null>(null);
   const [syncError, setSyncError] = useState(false);
   /** Null on the server and the first client render, so the clocks never mismatch on hydration. */
   const [now, setNow] = useState<number | null>(null);
@@ -141,11 +154,11 @@ export default function Online({ game: initial }: { game: ChessGame }) {
   /** Show `next` when it is newer than what is on screen, and announce what changed. */
   const apply = useCallback((next: ChessGame) => {
     const current = gameRef.current;
-    if (!isNewer(current, next)) return;
+    if (current.code !== next.code || !isNewer(current, next)) return;
     gameRef.current = next;
     skewRef.current = clockSkew(next, Date.now());
     setGame(next);
-    if (current.code !== next.code) return;
+
 
     const mine = sideOf(next, myHandleRef.current);
     const lines: string[] = [];
@@ -153,22 +166,32 @@ export default function Online({ game: initial }: { game: ChessGame }) {
       const opponent = other(next.creator);
       const joined = `انضم ${nameOf(next, opponent)}، وبدأت المباراة.`;
       lines.push(joined);
-      if (mine === next.creator) notify.info(joined);
+      announceMatch(next, myHandleRef.current);
     }
     if (next.moves.length > current.moves.length) {
       const result = replay(next.moves);
+      const last = result.history.at(-1);
+      if (last) {
+        playChessSound(moveSound(last));
+        if (last.color !== mine) setAnimatePly(next.moves.length);
+      }
       for (const move of result.history.slice(current.moves.length)) lines.push(describeMove(move));
     }
     if (next.draw_offer && next.draw_offer !== current.draw_offer && mine && next.draw_offer !== mine) {
       const offer = `يعرض ${nameOf(next, next.draw_offer)} التعادل.`;
       lines.push(offer);
       notify.info(offer);
+      playChessSound('message');
     }
-    if (isLive(current) && !isLive(next)) lines.push(endText(next, mine));
+    if (isLive(current) && !isLive(next)) {
+      lines.push(endText(next, mine));
+      if (next.status === 'finished' && next.end_reason !== 'aborted') setShowResult(true);
+      else if (next.end_reason === 'expired') playChessSound('warning');
+    }
     if (lines.length) setAnnouncement(lines.join(' '));
   }, []);
 
-  // Inertia reuses this component when it visits another game.
+  // A same-game refresh can supply a newer server snapshot.
   useEffect(() => {
     skewRef.current = clockSkew(initial, Date.now());
     apply(initial);
@@ -232,12 +255,14 @@ export default function Online({ game: initial }: { game: ChessGame }) {
 
   // Polling fallback: fast without a socket, slow with one; none once the game is over.
   const live = isLive(game);
+  const waiting = game.status === 'waiting';
   useEffect(() => {
     if (!live) return;
     let timer = 0;
     let stopped = false;
     const schedule = () => {
-      const delay = socketConnected() || document.hidden ? POLL_SLOW_MS : POLL_FAST_MS;
+      // Catch a join between the initial render and socket subscription.
+      const delay = !waiting && (socketConnected() || document.hidden) ? POLL_SLOW_MS : POLL_FAST_MS;
       timer = window.setTimeout(async () => {
         await refresh();
         if (!stopped && isLive(gameRef.current)) schedule();
@@ -257,22 +282,27 @@ export default function Online({ game: initial }: { game: ChessGame }) {
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [code, live, refresh]);
+  }, [code, live, refresh, waiting]);
 
   // The clocks: ten ticks a second while one runs, so tenths show near the end.
   const deadline = live ? game.turn_deadline_at : null;
   useEffect(() => {
     setNow(Date.now());
     if (!deadline) return;
-    const timer = window.setInterval(() => setNow(Date.now()), game.pace === 'daily' ? 1000 : 100);
+    const timer = window.setInterval(() => setNow(Date.now()), waiting ? 250 : game.pace === 'daily' ? 1000 : 100);
     return () => window.clearInterval(timer);
-  }, [deadline, game.pace]);
+  }, [deadline, game.pace, waiting]);
 
   const clocks = now === null ? null : clockAt(game, now, skewRef.current);
   const firstMove = now === null ? null : firstMoveLeft(game, now, skewRef.current);
   const waitingLeft = now === null || game.status !== 'waiting' || !game.turn_deadline_at ? null : Math.max(0, Date.parse(game.turn_deadline_at) - (now + skewRef.current));
   const runningLeft = clocks && game.clock.running ? clocks[game.clock.running] : null;
   const outOfTime = runningLeft === 0 || firstMove === 0 || waitingLeft === 0;
+
+  const lowTime = game.clock.running === me && me !== null && runningLeft !== null && runningLeft < LOW_TIME_MS;
+  useEffect(() => {
+    if (lowTime) playChessSound('warning');
+  }, [lowTime]);
 
   // The server ends a timed-out game lazily; ask once when a clock runs out.
   useEffect(() => {
@@ -312,7 +342,7 @@ export default function Online({ game: initial }: { game: ChessGame }) {
     setBusy(true);
     try {
       apply(await run());
-      if (success) notify.success(success);
+      if (success) notify.message(success);
     } catch (err) {
       notify.error(apiErrorMessage(err, failure));
       if (apiErrorStatus(err) === 409) void refresh();
@@ -337,16 +367,16 @@ export default function Online({ game: initial }: { game: ChessGame }) {
 
   const cancel = async () => {
     const confirmed = await confirmDialog({
-      title: 'إلغاء الدعوة؟',
-      description: 'لن يتمكن أحد من الانضمام إلى هذه المباراة بعد إلغائها.',
-      confirmText: 'إلغاء المباراة',
-      cancelText: 'إبقاؤها',
+      title: 'إيقاف البحث؟',
+      description: 'يمكنك البحث مجدداً متى شئت. لن يتغيّر تصنيفك.',
+      confirmText: 'إيقاف البحث',
+      cancelText: 'متابعة البحث',
       destructive: true,
     });
     if (confirmed) await act(() => chessApi.cancel(code), 'تعذّر إلغاء المباراة.', 'أُلغيت المباراة.');
   };
 
-  const join = () => act(() => chessApi.join(code), 'تعذّر الانضمام إلى المباراة.', 'انضممت إلى المباراة. بالتوفيق!');
+  const join = () => act(() => chessApi.join(code), 'تعذّر الانضمام إلى المباراة.');
 
   const draw = (action: 'offer' | 'accept' | 'decline') =>
     act(
@@ -367,6 +397,15 @@ export default function Online({ game: initial }: { game: ChessGame }) {
     );
   };
 
+  const resultSeat = (side: ChessSide) => ({
+    name: nameOf(game, side),
+    elo: playerRef(game, side)?.rating,
+    delta: ratingChangeFor(game, side),
+  });
+  const playAgain = me && myHandle && game.pace !== 'daily'
+    ? <Matchmaking handle={myHandle} retry={game.pace} />
+    : <Link href={CHESS_LOBBY_PATH} className={actionClass('primary')}>مباراة جديدة</Link>;
+
   const spectator = meLoaded && me === null;
   const orientation: ChessSide = flipped ? 'b' : 'w';
   const offeredToMe = me !== null && game.status === 'active' && game.draw_offer === other(me);
@@ -383,7 +422,18 @@ export default function Online({ game: initial }: { game: ChessGame }) {
         trail={[{ label: 'مباراة أونلاين' }]}
         subtitle={`مباراة أونلاين ${PACE_LABEL[game.pace]}`}
       >
+        <SoundToggle />
+        {showResult && meLoaded && (
+          <ResultDialog
+            winner={game.winner}
+            me={me}
+            reason={endText(game, null)}
+            seats={{ w: resultSeat('w'), b: resultSeat('b') }}
+            action={playAgain}
+          />
+        )}
         <Match
+          animateLastMove={animatePly === shown.history.length && !pending}
           history={shown.history}
           fen={shown.chess.fen()}
           orientation={orientation}
@@ -395,6 +445,7 @@ export default function Online({ game: initial }: { game: ChessGame }) {
           )}
           actions={
             <>
+              <MatchReactions game={game} me={me} orientation={orientation} />
               {me !== null && game.status === 'active' && (
                 <>
                   <HeaderButton icon={Flag} onClick={() => void resign()} disabled={busy} title="الاستسلام وإنهاء المباراة">
@@ -406,11 +457,6 @@ export default function Online({ game: initial }: { game: ChessGame }) {
                     </HeaderButton>
                   )}
                 </>
-              )}
-              {me === game.creator && game.status === 'waiting' && (
-                <HeaderButton icon={X} onClick={() => void cancel()} disabled={busy} title="إلغاء الدعوة">
-                  إلغاء
-                </HeaderButton>
               )}
               <HeaderButton icon={FlipVertical2} onClick={() => setFlipped((f) => !f)} title="قلب الرقعة">
                 <span>قلب</span>
@@ -431,7 +477,7 @@ export default function Online({ game: initial }: { game: ChessGame }) {
           }
         >
           {/* Whose turn; the result card below says how it ended. */}
-          {live && (
+          {live && !(waiting && me === game.creator) && (
             <div className="flex min-h-14 items-center gap-3 bg-background/40 px-4 py-2">
               <SideMark side={game.status === 'active' ? game.turn : game.creator} className="h-6 w-6" />
               <p className="flex-1 text-sm font-bold">
@@ -449,7 +495,7 @@ export default function Online({ game: initial }: { game: ChessGame }) {
               )}
               {waitingLeft !== null && (
                 <p className="text-xs text-muted-foreground">
-                  تنتهي الدعوة بعد{' '}
+                  ينتهي البحث بعد{' '}
                   <span dir="ltr" className="font-mono tabular-nums">
                     {formatCountdown(waitingLeft)}
                   </span>
@@ -509,10 +555,27 @@ export default function Online({ game: initial }: { game: ChessGame }) {
             </div>
           )}
 
-          {me === game.creator && game.status === 'waiting' && (
-            <p className="px-4 py-2 text-sm text-muted-foreground">
-              أرسل رابط هذه الصفحة لمن تريد أن تلاعبه، أو انتظر لاعباً من قائمة المباريات المفتوحة. تبدأ المباراة حين ينضم.
-            </p>
+          {me === game.creator && waiting && (
+            <section className="flex flex-col items-center gap-3 p-5 text-center" aria-labelledby="chess-search-title">
+              <div className="relative grid size-16 place-items-center rounded-full bg-primary/10 text-primary">
+                <span aria-hidden className="absolute inset-0 rounded-full border-2 border-primary/30 border-t-primary motion-safe:animate-spin" />
+                <Search className="size-7" aria-hidden />
+              </div>
+              <h2 id="chess-search-title" aria-live="polite" className="text-xl font-extrabold">
+                {waitingLeft === 0 ? 'انتهى وقت البحث' : 'جارٍ البحث عن خصم…'}
+              </h2>
+              <span dir="ltr" role="timer" className="font-mono text-3xl font-bold tabular-nums">
+                {formatCountdown(waitingLeft ?? 60_000)}
+              </span>
+              <p className="text-sm text-muted-foreground">تبدأ المباراة تلقائياً عند العثور على خصم.</p>
+              {waitingLeft === 0 ? (
+                <Link href={CHESS_LOBBY_PATH} className={actionClass('quiet')}>العودة إلى الردهة</Link>
+              ) : (
+                <button type="button" className={actionClass('quiet')} disabled={busy} onClick={() => void cancel()}>
+                  <X className="size-4" aria-hidden /> إيقاف البحث
+                </button>
+              )}
+            </section>
           )}
 
           {/* Screen readers hear each move and the result. */}
@@ -540,9 +603,8 @@ export default function Online({ game: initial }: { game: ChessGame }) {
                   <p className="mt-1 text-xs text-muted-foreground">مباراة غير محتسبة في التصنيف.</p>
                 )}
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Link href={CHESS_LOBBY_PATH} className={actionClass('primary')}>
-                    مباراة جديدة
-                  </Link>
+                  {playAgain}
+                  {me && <Link href={CHESS_LOBBY_PATH} className={actionClass('quiet')}>تغيير الوقت</Link>}
                   <Link href={CHESS_LEADERBOARD_PATH} className={actionClass('quiet')}>
                     المتصدرون
                   </Link>

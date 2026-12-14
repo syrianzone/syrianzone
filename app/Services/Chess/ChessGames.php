@@ -34,14 +34,14 @@ use Throwable;
  *
  * Clocks are settled lazily: whenever a game is read or written, a side whose
  * time ran out loses (or draws, when the opponent could never mate), and a
- * waiting game nobody joined in a day expires, under the same lock. The
+ * waiting game that reached its deadline expires under the same lock. The
  * `chess:sweep` command settles the games nobody looks at through the same
  * code. After each change the game is broadcast on `chess.game.{code}`.
  */
 class ChessGames
 {
     /** A waiting game nobody joined within this many seconds expires. */
-    public const WAITING_SECONDS = 86400;
+    public const WAITING_SECONDS = 60;
 
     public const MAX_WAITING = 3;
 
@@ -193,8 +193,7 @@ class ChessGames
     {
         $this->settleOverdue(ChessGame::query()->where('status', ChessGame::WAITING), 30);
 
-        return ChessGame::query()
-            ->where('status', ChessGame::WAITING)
+        return $this->availableGames()
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->limit(30)
@@ -214,14 +213,17 @@ class ChessGames
 
         $this->settleOverdue($mine(), self::MAX_ACTIVE + self::MAX_WAITING);
 
-        return $mine()->orderByDesc('created_at')->orderByDesc('id')->limit(20)->get();
+        return $mine()
+            ->where(fn (Builder $q) => $q->where('status', ChessGame::ACTIVE)
+                ->orWhereIn('id', $this->availableGames()->select('id')))
+            ->orderByDesc('created_at')->orderByDesc('id')->limit(20)->get();
     }
 
     // --- Writes ------------------------------------------------------------
 
     /**
-     * Open a game for anyone to join. `$colour` is the creator's seat:
-     * white, black or random.
+     * Match the oldest open game at the requested pace, or wait up to one
+     * minute. Repeating a search does not create another seat or reset its clock.
      *
      * @throws ChessActionException<403> banned
      * @throws ChessActionException<409> noHandle, tooManyWaiting, tooManyActive
@@ -229,24 +231,54 @@ class ChessGames
     public function create(User $user, string $pace, string $colour = 'random'): ChessGame
     {
         $this->ensureNotBanned($user);
-        $control = ChessGame::PACES[$pace];
-        $white = match ($colour) {
-            'white' => true,
-            'black' => false,
-            default => random_int(0, 1) === 0,
-        };
 
-        return DB::transaction(function () use ($user, $pace, $control, $white): ChessGame {
-            // Holding the player row serialises one account's creates, so two
-            // at once cannot both pass the limits.
+        $game = DB::transaction(function () use ($user, $pace, $colour): ChessGame {
+            // Lock the queue before reading any games. A game row lock alone
+            // cannot serialise two searches when there is no waiting row yet.
+            DB::table('chess_matchmaking_queues')->where('pace', $pace)->lockForUpdate()->firstOrFail();
+
+            // Lock by primary key only. Locking a scan of the status index
+            // also locks gaps used when games at the other pace change status.
+            $id = $this->availableGames()->where('pace', $pace)->oldest('id')->value('id');
+            $slot = $id === null ? null : ChessGame::query()->lockForUpdate()->find($id);
             $this->lockPlayer($user);
+            $this->ensureActiveRoom($user);
 
-            $waiting = ChessGame::query()->where('status', ChessGame::WAITING)->where('creator_id', $user->id)
-                ->where('turn_deadline_at', '>', now())->count();
+            // If another search just filled our seat, a retry (for example
+            // after losing the POST response) must not open a second game.
+            $matched = ChessGame::query()
+                ->where('status', ChessGame::ACTIVE)
+                ->where('pace', $pace)
+                ->where('ply', 0)
+                ->where('turn_deadline_at', '>', now())
+                ->where(fn (Builder $q) => $q->where('white_id', $user->id)->orWhere('black_id', $user->id))
+                ->first();
+            if ($matched && ! $matched->isOverdue()) {
+                return $matched;
+            }
+
+            // A direct join, cancellation or expiry may have won the race
+            // before the game row was locked.
+            if ($slot?->status === ChessGame::WAITING && ! $slot->isOverdue()) {
+                if ($slot->creator_id !== $user->id) {
+                    $this->start($slot, $user);
+                    $this->saveChange($slot);
+                }
+
+                return $slot;
+            }
+
+            $waiting = $this->availableGames()->where('creator_id', $user->id)->count();
             if ($waiting >= self::MAX_WAITING) {
                 throw ChessActionException::tooManyWaiting(self::MAX_WAITING);
             }
-            $this->ensureActiveRoom($user);
+
+            $control = ChessGame::PACES[$pace];
+            $white = match ($colour) {
+                'white' => true,
+                'black' => false,
+                default => random_int(0, 1) === 0,
+            };
 
             return ChessGame::query()->create([
                 'code' => $this->newCode(),
@@ -261,7 +293,40 @@ class ChessGames
                 'black_ms' => $control['initial'] * 1000,
                 'turn_deadline_at' => now()->addSeconds(self::WAITING_SECONDS),
             ]);
-        });
+        }, 3);
+
+        if ($game->wasChanged('status')) {
+            $this->broadcast($game);
+        }
+
+        return $game;
+    }
+
+    /**
+     * Only live searches. Old share links with day-long deadlines stay
+     * available directly without putting an absent player into the queue.
+     *
+     * @return Builder<ChessGame>
+     */
+    private function availableGames(): Builder
+    {
+        return ChessGame::query()
+            ->where('status', ChessGame::WAITING)
+            ->whereIn('pace', array_keys(ChessGame::PACES))
+            ->where('created_at', '>', now()->subSeconds(self::WAITING_SECONDS))
+            ->where('turn_deadline_at', '>', now())
+            ->where('turn_deadline_at', '<=', now()->addSeconds(self::WAITING_SECONDS))
+            ->whereIn('creator_id', User::query()->select('id')->where('is_banned', false));
+    }
+
+    /** The caller holds the game row and has checked both seats. */
+    private function start(ChessGame $game, User $user): void
+    {
+        $game->fill([
+            $game->white_id === null ? 'white_id' : 'black_id' => $user->id,
+            'status' => ChessGame::ACTIVE,
+            'turn_started_ms' => $this->nowMs(),
+        ]);
     }
 
     /**
@@ -283,17 +348,13 @@ class ChessGames
             if ($game->creator_id === $user->id || $game->sideOf($user) !== null) {
                 throw ChessActionException::ownGame();
             }
-            if ($game->status !== ChessGame::WAITING) {
+            if ($game->status !== ChessGame::WAITING || $game->isDaily()) {
                 throw ChessActionException::notWaiting();
             }
             $this->lockPlayer($user);
             $this->ensureActiveRoom($user);
 
-            $game->fill([
-                $game->white_id === null ? 'white_id' : 'black_id' => $user->id,
-                'status' => ChessGame::ACTIVE,
-                'turn_started_ms' => $this->nowMs(),
-            ]);
+            $this->start($game, $user);
 
             return true;
         });
@@ -508,13 +569,7 @@ class ChessGames
             }
 
             if ($changed) {
-                if ($game->status === ChessGame::ACTIVE) {
-                    // To the second, rounded up: the sweep's query only.
-                    $deadline = $game->deadlineMs();
-                    $game->turn_deadline_at = $deadline === null ? null : Carbon::createFromTimestamp((int) ceil($deadline / 1000));
-                }
-                $game->version++;
-                $game->save();
+                $this->saveChange($game);
             }
 
             return $game;
@@ -528,6 +583,17 @@ class ChessGames
         }
 
         return $game;
+    }
+
+    private function saveChange(ChessGame $game): void
+    {
+        if ($game->status === ChessGame::ACTIVE) {
+            // To the second, rounded up: the sweep's query only.
+            $deadline = $game->deadlineMs();
+            $game->turn_deadline_at = $deadline === null ? null : Carbon::createFromTimestamp((int) ceil($deadline / 1000));
+        }
+        $game->version++;
+        $game->save();
     }
 
     /** Settle one game's clock; true when that changed it. */

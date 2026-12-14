@@ -205,6 +205,10 @@ describe('pages render their content on the server', () => {
         expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
         expect(html).toContain('سجّل الدخول للعب أونلاين');
         expect(html).toContain('/auth/google?redirect=%2Fgames%2Fchess%3Fmode%3Donline');
+        expect(html).toContain('60 ثانية');
+        expect(html).toContain('5 دقائق + 3 ثوانٍ');
+        expect(html).toContain('10 دقائق + 5 ثوانٍ');
+        expect(html).not.toContain('يومية');
         expect(html).not.toContain('aria-label="e1، الملك أبيض"');
     });
 

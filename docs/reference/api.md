@@ -1175,3 +1175,79 @@ it on either API changes it for both.
 **Realtime.** Each change is broadcast on the public channel
 `chess.game.{code}` as the event `chess.state`, with the payload `{game}`.
 Clients also poll `GET /api/v1/chess/games/{code}`.
+
+## 15. Card Tables Online API (`/api/v1/cards/{game}/*`)
+
+Online «طرنيب» and «تركس», `{game}` being `tarneeb` or `trix`. The table rules,
+clocks, computer seats and ratings are described in
+[modules/games.md](../modules/games.md#tarneeb-and-trix-online). Reads are
+public; writes need a signed-in account (session with CSRF, or Bearer). The
+handle is the account's one games handle (§13).
+
+| Method & Canonical Path | Route Name | Auth | Rate Limit | Description |
+|---|---|---|---|---|
+| `GET /api/v1/cards/{game}/me` | `api.v1.cards.me.show` | Session or Bearer | `60/min` | `{player, tables}`: the account's `CardPlayer` in this game (`null` before it picks a handle) and its waiting and active tables |
+| `PUT /api/v1/cards/{game}/me` | `api.v1.cards.me.update` | Session or Bearer | `10/min` | Pick or change the games handle (§13) |
+| `GET /api/v1/cards/{game}/tables` | `api.v1.cards.tables.index` | Public | `60/min` | Tables waiting for players, newest first (at most 30), as summaries without cards |
+| `POST /api/v1/cards/{game}/tables` | `api.v1.cards.tables.store` | Session or Bearer | `10/min` | Open a table (`seat`: 0-3, default 0; Trix: `teams`). `201`; `409` without a handle, beyond 2 waiting tables, or beyond 5 open tables across both games |
+| `GET /api/v1/cards/{game}/tables/{code}` | `api.v1.cards.tables.show` | Public (session or Bearer resolved) | `240/min` | One table, settled first. A seated caller gets its own `hand` and `legal`; everyone else gets `null` for both |
+| `POST /api/v1/cards/{game}/tables/{code}/join` | `api.v1.cards.tables.join` | Session or Bearer | `30/min` | Sit in `seat` (or the first empty one); a seated player moves. The fourth person seated starts the table |
+| `POST /api/v1/cards/{game}/tables/{code}/leave` | `api.v1.cards.tables.leave` | Session or Bearer | `30/min` | Give up a seat before the start (not the creator) |
+| `POST /api/v1/cards/{game}/tables/{code}/start` | `api.v1.cards.tables.start` | Session or Bearer | `30/min` | Deal (the creator only); empty seats become the computer |
+| `POST /api/v1/cards/{game}/tables/{code}/actions` | `api.v1.cards.tables.actions.store` | Session or Bearer | `120/min` | `step` (the steps the client saw) and `type`: `bid` (`value` 7-13), `pass`, `trump` (`suit` S/H/D/C), `play` (`card`, e.g. `H13`), `contract` (`queens`, `diamonds`, `tricks`, `kingOfHearts`, `trix`). `422` for a move the rules refuse; `409` for a stale step, not your turn or a table that is not active |
+| `POST /api/v1/cards/{game}/tables/{code}/reclaim` | `api.v1.cards.tables.reclaim` | Session or Bearer | `30/min` | Take the seat back from the computer after running out of time |
+| `POST /api/v1/cards/{game}/tables/{code}/cancel` | `api.v1.cards.tables.cancel` | Session or Bearer | `30/min` | Withdraw a table that has not started (its creator only) |
+| `GET /api/v1/cards/{game}/leaderboard?page=N` | `api.v1.cards.leaderboard` | Public | `60/min` | Rated players of this game, best first, with `meta: {page, per_page: 50, total}` |
+| `GET /api/v1/cards/{game}/players/{handle}` | `api.v1.cards.players.show` | Public | `60/min` | `{player, recent}`: a profile in this game and its last 20 finished tables |
+
+**`CardTable`** (one table, for one viewer; a summary in lists drops the fields after `version`)
+
+```json
+{
+  "code": "k3x9q2ma",
+  "game": "tarneeb",
+  "status": "active",
+  "teams": true,
+  "creator_seat": 0,
+  "seats": [
+    { "seat": 0, "player": { "handle": "فارس", "rating": 1216 }, "bot": false, "away": false },
+    { "seat": 1, "player": { "handle": "rana", "rating": 1184 }, "bot": false, "away": false },
+    { "seat": 2, "player": null, "bot": true, "away": false },
+    { "seat": 3, "player": null, "bot": true, "away": false }
+  ],
+  "rated": true,
+  "result": null,
+  "rating_changes": null,
+  "end_reason": null,
+  "expires_at": null,
+  "created_at": "2026-12-15T09:58:00+00:00",
+  "updated_at": "2026-12-15T10:00:12+00:00",
+  "version": 31,
+  "step": 27,
+  "my_seat": 0,
+  "hand": ["S1", "S12", "H4"],
+  "legal": { "cards": ["S1", "S12"], "bids": [], "contracts": [], "pass": false, "trump": false },
+  "state": { "match": {}, "round": {}, "last_round": null },
+  "turn": 0,
+  "deadline_at": "2026-12-15T10:00:42.250Z",
+  "next_at": "2026-12-15T10:00:42.250Z",
+  "server_now": "2026-12-15T10:00:12.250Z"
+}
+```
+
+- `hand` and `legal` belong to the caller's own seat; nobody else's cards are
+  ever sent. `state` is the game's public view (cards on the table, the
+  auction, scores, hand sizes): `TarneebGame::view()` or `TrixGame::view()`.
+- `result`: `{totals, winner}` per scoring unit (teams `[0,2]` and `[1,3]`, or
+  each seat in solo Trix); `rating_changes` is per seat, `null` for the
+  computer. `end_reason`: `complete`, `abandoned` (everyone away for five
+  minutes; unrated), `expired`, `cancelled`.
+- `deadline_at` is when the player on turn runs out of time; `next_at` is
+  when the table acts by itself (a computer's move, a timeout, the next deal).
+
+**`CardPlayer`**: `{handle, rating, wins, losses, draws, games, rank}`, as in §13.
+
+**Realtime.** Each change is broadcast on the public channel
+`cards.table.{code}` as the event `cards.state`, with only `{code, version}`.
+A client whose version is older fetches the table, which answers its own hand.
+

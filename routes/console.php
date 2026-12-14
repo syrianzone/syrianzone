@@ -49,3 +49,7 @@ Schedule::command('arbaa:sweep')->everyFiveMinutes()->withoutOverlapping(10);
 
 // The same for online «شطرنج»: flag falls nobody watched, unjoined games.
 Schedule::command('chess:sweep')->everyMinute()->withoutOverlapping(5);
+
+// And for the online card tables («طرنيب», «تركس»): computer turns, timed-out
+// players and the next deal at tables nobody is looking at.
+Schedule::command('cards:sweep')->everyMinute()->withoutOverlapping(5);

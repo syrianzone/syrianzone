@@ -47,6 +47,11 @@ class SeoMeta
         // Online «شطرنج»: one game, one player's profile.
         'games/chess/play',
         'games/chess/players',
+        // Online «طرنيب» and «تركس»: one table, one player's profile.
+        'games/tarneeb/play',
+        'games/tarneeb/players',
+        'games/trix/play',
+        'games/trix/players',
         'compass/s',
         'recipes/create',
         'recipes/meal-plans/create',

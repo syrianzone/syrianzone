@@ -88,6 +88,24 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 |---|---|---|---|---|
 | GET | `/api/v1/bootstrap` | `api.v1.bootstrap.show` | BootstrapController@show | `throttle:60,1` |
 
+## API: /api/v1/cards
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/cards/{game}/leaderboard` | `api.v1.cards.leaderboard` | CardController@leaderboard | `throttle:60,1,cards-leaderboard` |
+| GET | `/api/v1/cards/{game}/me` | `api.v1.cards.me.show` | CardController@me | `auth:sanctum`, `throttle:60,1,cards-me` |
+| GET | `/api/v1/cards/{game}/players/{handle}` | `api.v1.cards.players.show` | CardController@player | `throttle:60,1,cards-player` |
+| GET | `/api/v1/cards/{game}/tables/{code}` | `api.v1.cards.tables.show` | CardController@show | `api_user`, `throttle:240,1,cards-show` |
+| GET | `/api/v1/cards/{game}/tables` | `api.v1.cards.tables.index` | CardController@lobby | `throttle:60,1,cards-lobby` |
+| POST | `/api/v1/cards/{game}/tables/{code}/actions` | `api.v1.cards.tables.actions.store` | CardController@act | `auth:sanctum`, `throttle:120,1,cards-act` |
+| POST | `/api/v1/cards/{game}/tables/{code}/cancel` | `api.v1.cards.tables.cancel` | CardController@cancel | `auth:sanctum`, `throttle:30,1,cards-cancel` |
+| POST | `/api/v1/cards/{game}/tables/{code}/join` | `api.v1.cards.tables.join` | CardController@join | `auth:sanctum`, `throttle:30,1,cards-join` |
+| POST | `/api/v1/cards/{game}/tables/{code}/leave` | `api.v1.cards.tables.leave` | CardController@leave | `auth:sanctum`, `throttle:30,1,cards-leave` |
+| POST | `/api/v1/cards/{game}/tables/{code}/reclaim` | `api.v1.cards.tables.reclaim` | CardController@reclaim | `auth:sanctum`, `throttle:30,1,cards-reclaim` |
+| POST | `/api/v1/cards/{game}/tables/{code}/start` | `api.v1.cards.tables.start` | CardController@start | `auth:sanctum`, `throttle:30,1,cards-start` |
+| POST | `/api/v1/cards/{game}/tables` | `api.v1.cards.tables.store` | CardController@store | `auth:sanctum`, `throttle:10,1,cards-create` |
+| PUT | `/api/v1/cards/{game}/me` | `api.v1.cards.me.update` | CardController@updateMe | `auth:sanctum`, `throttle:10,1,cards-handle` |
+
 ## API: /api/v1/chess
 
 | Method | Path | Name | Handler | Guards |
@@ -881,7 +899,13 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/games/chess` |  | closure |  |
 | GET | `/games/jisr` |  | closure |  |
 | GET | `/games/solitare` |  | closure |  |
+| GET | `/games/tarneeb/leaderboard` |  | CardPageController@leaderboard |  |
+| GET | `/games/tarneeb/play/{code}` |  | CardPageController@play |  |
+| GET | `/games/tarneeb/players/{handle}` |  | CardPageController@player |  |
 | GET | `/games/tarneeb` |  | closure |  |
+| GET | `/games/trix/leaderboard` |  | CardPageController@leaderboard |  |
+| GET | `/games/trix/play/{code}` |  | CardPageController@play |  |
+| GET | `/games/trix/players/{handle}` |  | CardPageController@player |  |
 | GET | `/games/trix` |  | closure |  |
 | GET | `/games` |  | closure |  |
 | GET | `/ghars/advisor` |  | GharsController@advisor |  |

@@ -14,6 +14,7 @@ use App\Http\Controllers\AppIconController;
 use App\Http\Controllers\ArbaaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BoardController;
+use App\Http\Controllers\CardController;
 use App\Http\Controllers\ChessController;
 use App\Http\Controllers\ChessReactionController;
 use App\Http\Controllers\ContributorController;
@@ -181,6 +182,56 @@ Route::prefix('v1/chess')->group(function () {
             ->where('code', '[a-z0-9]{8}')
             ->middleware('throttle:30,1,chess-cancel')
             ->name('api.v1.chess.games.cancel');
+    });
+});
+
+// Online «طرنيب» and «تركس» (four-seat card tables), built like the games
+// above: public reads, signed-in writes, one throttle key per endpoint. A
+// table read is session-or-bearer (api_user), so a seated player gets its own
+// hand back; nobody else's is ever sent.
+Route::prefix('v1/cards/{game}')->where(['game' => 'tarneeb|trix', 'code' => '[a-z0-9]{8}'])->group(function () {
+    Route::get('/tables', [CardController::class, 'lobby'])
+        ->middleware('throttle:60,1,cards-lobby')
+        ->name('api.v1.cards.tables.index');
+    Route::get('/tables/{code}', [CardController::class, 'show'])
+        ->middleware(['api_user', 'throttle:240,1,cards-show'])
+        ->name('api.v1.cards.tables.show');
+    Route::get('/leaderboard', [CardController::class, 'leaderboard'])
+        ->middleware('throttle:60,1,cards-leaderboard')
+        ->name('api.v1.cards.leaderboard');
+    Route::get('/players/{handle}', [CardController::class, 'player'])
+        ->where('handle', '[^/]{1,40}')
+        ->middleware('throttle:60,1,cards-player')
+        ->name('api.v1.cards.players.show');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/me', [CardController::class, 'me'])
+            ->middleware('throttle:60,1,cards-me')
+            ->name('api.v1.cards.me.show');
+        Route::put('/me', [CardController::class, 'updateMe'])
+            ->middleware('throttle:10,1,cards-handle')
+            ->name('api.v1.cards.me.update');
+        Route::post('/tables', [CardController::class, 'store'])
+            ->middleware('throttle:10,1,cards-create')
+            ->name('api.v1.cards.tables.store');
+        Route::post('/tables/{code}/join', [CardController::class, 'join'])
+            ->middleware('throttle:30,1,cards-join')
+            ->name('api.v1.cards.tables.join');
+        Route::post('/tables/{code}/leave', [CardController::class, 'leave'])
+            ->middleware('throttle:30,1,cards-leave')
+            ->name('api.v1.cards.tables.leave');
+        Route::post('/tables/{code}/start', [CardController::class, 'start'])
+            ->middleware('throttle:30,1,cards-start')
+            ->name('api.v1.cards.tables.start');
+        Route::post('/tables/{code}/actions', [CardController::class, 'act'])
+            ->middleware('throttle:120,1,cards-act')
+            ->name('api.v1.cards.tables.actions.store');
+        Route::post('/tables/{code}/reclaim', [CardController::class, 'reclaim'])
+            ->middleware('throttle:30,1,cards-reclaim')
+            ->name('api.v1.cards.tables.reclaim');
+        Route::post('/tables/{code}/cancel', [CardController::class, 'cancel'])
+            ->middleware('throttle:30,1,cards-cancel')
+            ->name('api.v1.cards.tables.cancel');
     });
 });
 

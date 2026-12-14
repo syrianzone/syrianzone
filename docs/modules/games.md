@@ -26,8 +26,11 @@ renders on the server like any other Inertia page.
 | GET | `/games/chess/players/{handle}` | `Games/Chess/Player` | A chess player's profile and last 20 finished games, props `{player, recent}` (404 for a handle that never played chess; noindex) |
 | GET | `/games/2048` | `Games/2048/Index` | Playable |
 | GET | `/games/solitare` | `Games/Solitare/Index` | Playable (Klondike) |
-| GET | `/games/tarneeb` | `Games/Tarneeb/Index` | Playable (Tarneeb vs three AI) |
-| GET | `/games/trix` | `Games/Trix/Index` | Playable (Trix vs three AI; single or coop) |
+| GET | `/games/tarneeb` | `Games/Tarneeb/Index` | Playable (Tarneeb vs three AI; `?mode=online` opens the online lobby) |
+| GET | `/games/trix` | `Games/Trix/Index` | Playable (Trix vs three AI; single or coop; `?mode=online` opens the online lobby) |
+| GET | `/games/{tarneeb,trix}/play/{code}` | `Games/Cards/Online` | One online table, props `{table}` with the viewer's own hand only (`CardPageController@play`; 404 for an unknown code; noindex) |
+| GET | `/games/{tarneeb,trix}/leaderboard` | `Games/Cards/Leaderboard` | The top 100 rated players of that game, props `{game, players}` (indexed) |
+| GET | `/games/{tarneeb,trix}/players/{handle}` | `Games/Cards/Player` | A player's record in that game and last 20 finished tables, props `{game, player, recent}` (noindex) |
 | GET | `/games/jisr` | `Games/Jisr/Index` | Playable (Jisr geographic bridge game from Syria to the world; MapLibre 2D/3D + precomputed graph) |
 | GET | `/aman/fakenews` | `FakeNewsTest/Index` | Moved under [Aman](aman.md) (`/games/fakenews` 301-redirects here); media-literacy & fake-news verification quiz (`FakeNewsTestController`, backed by `resources/data/fake-news-claims.json` and `/api/v1/fakenews/{stats,answer,result}`) |
 
@@ -281,6 +284,77 @@ full [third-party notices](../../public/licenses/jisr.txt) at
 `/licenses/jisr.txt`.
 Commit the generated graph and hashed world bundle together. Raw downloads
 are a local cache under `scripts/jisr/raw/`.
+
+### Tarneeb and Trix online
+
+«طرنيب» and «تركس» have an online mode: four seats around one table, filled by
+signed-in accounts, with the computer in every empty seat. Both games share one
+table service; only the rules differ. The handle is the account's one games
+handle (`arbaa_players`, as for chess).
+
+**A table.** A player opens a table (sitting in seat 0; Trix also picks
+partnerships or every player alone) and shares its link. Others sit in any
+empty seat, or move to another one, until the table starts. Seats 0 and 2 are
+partners, as are 1 and 3. The creator starts the table whenever they like, and
+the computer takes the empty seats; four people seated start it at once. A
+table nobody starts closes after two hours. The rules and their defaults are
+the offline ones, unchanged: tarneeb to 41, dealer 0 first; Trix's twenty deals
+with the first king holding the 7 of hearts.
+
+**The referee and hidden hands.** The server deals (`random_int`
+Fisher-Yates) and holds every hand in `card_tables.state`. The model hides
+that column, and `CardPresenter::table()` adds one hand: the viewer's own,
+with the actions it may take (`legal`). Every other seat is a card count.
+Lobby lists carry no state at all, and the realtime event carries only the
+table's version, so the socket never sees a card. Each action (bid, pass,
+trump, contract, play) is checked by the PHP rules and carries the `step` its
+client saw; a stale step is refused. Writes hold the table row in a
+transaction.
+
+**Clocks and the computer.** Each action has 30 s. The table acts by itself
+at `due_at_ms`: a computer seat plays 0.9 s after its turn begins (2.5 s after
+a finished trick, so people see it), a deal is scored and the next dealt 6 s
+after it ends, and a player whose time runs out is marked away. The computer
+then plays that seat, with the offline opponent's logic, until the player
+taps «رجعت» or simply acts on their turn. When every player at the table is
+away, nothing moves; after five minutes the table ends as `abandoned`,
+unrated. As with chess, this is settled lazily on every read and write, one
+due step at a time in table time, and `cards:sweep` (every minute) settles the
+tables nobody is looking at. Clients poll (2 s without a socket, 15 s with
+one), listen on `cards.table.{code}`, and fetch when `next_at` passes.
+
+**Ratings.** Each game has its own Elo (from 1200, K 32) and record in
+`card_players`. A table is rated when people sit in at least two scoring units
+(the two teams, or two seats in solo Trix). At the end each player is compared
+with every player in another unit by final points (more is a win, equal a
+draw) and K is shared among those comparisons; with one person per team this
+is plain Elo. A seat the computer took over still counts for its player.
+
+**Code.**
+
+| Part | File |
+|---|---|
+| Rules (the PHP side of `_lib/tarneeb.ts`, `_lib/trix.ts` and `_lib/cardGames/`) | `app/Support/Cards/{Cards,Tarneeb,Trix}.php` |
+| Computer players (`_lib/tarneebAi.ts`, `_lib/trixAi.ts`) | `app/Support/Cards/{TarneebAi,TrixAi}.php` |
+| The online flow of each game | `app/Support/Cards/{CardGame,TarneebGame,TrixGame}.php` |
+| Seats, clocks, bots, Elo, limits | `app/Services/Cards/CardTables.php` |
+| JSON shapes, validation, refusals | `CardPresenter`, `CardRequestRules`, `app/Exceptions/Cards/CardActionException.php` |
+| API and pages | `CardController`, `CardPageController` |
+| Realtime, sweep | `app/Events/CardTableUpdated.php` (`cards.table.{code}`, `cards.state`, version only), `cards:sweep` |
+| Client | `_components/cards/`, `Games/Cards/`, `_lib/cardOnline.ts`, `Domain/cards/` |
+| Tables | `card_tables`, `card_players` |
+
+**Parity.** `tests/fixtures/tarneeb-parity.json` and `trix-parity.json` are
+written by `_lib/tarneeb.parity.test.ts` and `_lib/trix.parity.test.ts` from
+seeded games: 16 tarneeb rounds and two whole Trix sessions (alone and in
+partnerships), mostly the computer's choices with some other legal ones mixed
+in, plus refused attempts. At every step the fixture records the legal bids,
+cards and contracts, what the computer would do, and what was done; at the end
+the score. `tests/Feature/Cards/{Tarneeb,Trix}ParityTest.php` replays them in
+PHP. Regenerate only when the rules change on purpose:
+`UPDATE_CARD_PARITY=1 npx vitest run resources/js/Pages/Games/_lib/tarneeb.parity.test.ts resources/js/Pages/Games/_lib/trix.parity.test.ts`.
+
+There is no chat between players, on purpose: it could not be moderated.
 
 ## 2. Layout
 

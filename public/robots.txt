@@ -13,6 +13,10 @@ Disallow: /games/arbaa/play/
 Disallow: /games/arbaa/players/
 Disallow: /games/chess/play/
 Disallow: /games/chess/players/
+Disallow: /games/tarneeb/play/
+Disallow: /games/tarneeb/players/
+Disallow: /games/trix/play/
+Disallow: /games/trix/players/
 
 Sitemap: https://syrian.zone/sitemap.xml
 Sitemap: https://syrian.zone/sitemap-images.xml

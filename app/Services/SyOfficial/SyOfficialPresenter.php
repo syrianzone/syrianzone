@@ -23,7 +23,7 @@ class SyOfficialPresenter
 {
     /**
      * @param  Collection<int, OfficialEntity>  $entities
-     * @return list<array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, socials: array<string, string>}>
+     * @return list<array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, governorate_id: ?string, socials: array<string, string>}>
      */
     public function publicEntities(Collection $entities): array
     {
@@ -36,7 +36,7 @@ class SyOfficialPresenter
     }
 
     /**
-     * @return array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, socials: array<string, string>}
+     * @return array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, governorate_id: ?string, socials: array<string, string>}
      */
     public function publicEntity(OfficialEntity $entity): array
     {
@@ -56,6 +56,7 @@ class SyOfficialPresenter
             'description_ar' => (string) ($entity->description_ar ?? ''),
             'image' => $this->publicImage($entity->image),
             'category' => (string) $entity->category_id,
+            'governorate_id' => $entity->governorate_id,
             'socials' => JsonMap::of($socials),
         ];
     }
@@ -98,7 +99,7 @@ class SyOfficialPresenter
 
     /**
      * @param  Collection<int, OfficialEntity>  $entities
-     * @return list<array{id: string, category_id: string, category_label_ar: string|null, category_label_en: string|null, name: string, name_ar: string, description: string|null, description_ar: string|null, image: string|null, socials: array<string, string>, order_column: int, is_active: bool}>
+     * @return list<array{id: string, category_id: string, category_label_ar: string|null, category_label_en: string|null, governorate_id: string|null, name: string, name_ar: string, description: string|null, description_ar: string|null, image: string|null, socials: array<string, string>, order_column: int, is_active: bool}>
      */
     public function entities(Collection $entities): array
     {
@@ -110,7 +111,7 @@ class SyOfficialPresenter
      * labels are filled only when the category is loaded; `socials` is keyed
      * by platform, an empty object when there are none.
      *
-     * @return array{id: string, category_id: string, category_label_ar: string|null, category_label_en: string|null, name: string, name_ar: string, description: string|null, description_ar: string|null, image: string|null, socials: array<string, string>, order_column: int, is_active: bool}
+     * @return array{id: string, category_id: string, category_label_ar: string|null, category_label_en: string|null, governorate_id: string|null, name: string, name_ar: string, description: string|null, description_ar: string|null, image: string|null, socials: array<string, string>, order_column: int, is_active: bool}
      */
     public function entity(OfficialEntity $entity): array
     {
@@ -119,6 +120,7 @@ class SyOfficialPresenter
             'category_id' => $entity->category_id,
             'category_label_ar' => $entity->relationLoaded('category') ? $entity->category?->label_ar : null,
             'category_label_en' => $entity->relationLoaded('category') ? $entity->category?->label_en : null,
+            'governorate_id' => $entity->governorate_id,
             'name' => $entity->name,
             'name_ar' => $entity->name_ar,
             'description' => $entity->description,

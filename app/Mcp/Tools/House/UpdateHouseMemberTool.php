@@ -8,6 +8,7 @@ use App\Services\Civic\CivicPresenter;
 use App\Services\Civic\CivicRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
+use App\Support\Governorates;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Laravel\Mcp\Request;
@@ -43,6 +44,11 @@ class UpdateHouseMemberTool extends HouseTool
 
             'governorate_ar' => $schema->string()
                 ->description('Optional new Arabic governorate name.'),
+
+            'governorate_id' => $schema->string()
+                ->enum(Governorates::slugs())
+                ->nullable()
+                ->description('Optional new canonical governorate slug (e.g. "damascus", "aleppo").'),
 
             'district' => $schema->string()
                 ->description('Optional new electoral district.'),

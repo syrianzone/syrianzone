@@ -34,7 +34,7 @@ final class PhonebookCache
     }
 
     /**
-     * @return list<array{id: string, category_id: string, category_ar: string, category_en: string, name_ar: string, name_en: string, number: string, is_whatsapp: bool, source_url: string}>
+     * @return list<array{id: string, category_id: string, category_ar: string, category_en: string, name_ar: string, name_en: string, number: string, is_whatsapp: bool, source_url: string, governorate_id: ?string, official_entity_id: ?string}>
      */
     public static function entries(): array
     {
@@ -57,6 +57,8 @@ final class PhonebookCache
                     'number' => (string) $item->number,
                     'is_whatsapp' => (bool) $item->is_whatsapp,
                     'source_url' => (string) ($item->source_url ?? ''),
+                    'governorate_id' => $item->governorate_id !== null ? (string) $item->governorate_id : null,
+                    'official_entity_id' => $item->official_entity_id !== null ? (string) $item->official_entity_id : null,
                 ];
             }
 
@@ -69,7 +71,7 @@ final class PhonebookCache
      * across both names, the number and the category labels, folding Arabic
      * spelling variants. A blank query matches every entry.
      *
-     * @return list<array{id: string, category_id: string, category_ar: string, category_en: string, name_ar: string, name_en: string, number: string, is_whatsapp: bool, source_url: string}>
+     * @return list<array{id: string, category_id: string, category_ar: string, category_en: string, name_ar: string, name_en: string, number: string, is_whatsapp: bool, source_url: string, governorate_id: ?string, official_entity_id: ?string}>
      */
     public static function search(string $categoryId, string $query): array
     {

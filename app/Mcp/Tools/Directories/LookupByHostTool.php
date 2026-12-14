@@ -113,6 +113,8 @@ class LookupByHostTool extends AuditedTool
                 'name_ar' => $schema->string(),
                 'number' => $schema->string(),
                 'source_url' => $schema->string()->nullable(),
+                'governorate_id' => $schema->string()->nullable(),
+                'official_entity_id' => $schema->string()->nullable(),
                 'is_active' => $schema->boolean(),
             ])),
         ];

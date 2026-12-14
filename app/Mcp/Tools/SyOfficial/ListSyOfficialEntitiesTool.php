@@ -6,6 +6,7 @@ use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Services\SyOfficial\SyOfficialPresenter;
 use App\Services\SyOfficial\SyOfficialRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Governorates;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -45,6 +46,10 @@ class ListSyOfficialEntitiesTool extends SyOfficialTool
         return [
             'category_id' => $schema->string()
                 ->description('Restrict to one category. Omit for every category. Get valid ids from list-syofficial-categories.'),
+            'governorate_id' => $schema->string()
+                ->enum(Governorates::slugs())
+                ->nullable()
+                ->description('Restrict to entities linked to one canonical governorate slug.'),
             'only_active' => $schema->boolean()
                 ->description('When true, return only entries visible on the public site.')
                 ->default(false),
@@ -61,6 +66,7 @@ class ListSyOfficialEntitiesTool extends SyOfficialTool
                     'category_id' => $schema->string(),
                     'category_label_ar' => $schema->string()->nullable(),
                     'category_label_en' => $schema->string()->nullable(),
+                    'governorate_id' => $schema->string()->nullable(),
                     'name' => $schema->string(),
                     'name_ar' => $schema->string(),
                     'description' => $schema->string()->nullable(),
@@ -88,6 +94,10 @@ class ListSyOfficialEntitiesTool extends SyOfficialTool
             ->when(
                 isset($validated['category_id']),
                 fn ($q) => $q->where('category_id', $validated['category_id'])
+            )
+            ->when(
+                isset($validated['governorate_id']) && $validated['governorate_id'] !== '',
+                fn ($q) => $q->where('governorate_id', $validated['governorate_id'])
             )
             ->when(
                 ($validated['only_active'] ?? false) === true,

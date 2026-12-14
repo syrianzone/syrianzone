@@ -36,6 +36,8 @@ it('lists one category in its documented shape, active entries only', function (
             'number' => '113',
             'is_whatsapp' => true,
             'source_url' => '',
+            'governorate_id' => null,
+            'official_entity_id' => null,
         ])
         ->and(collect($res->json('data.categories'))->pluck('id')->all())->not->toContain('zz_hidden')
         ->and($res->json('meta.entries_count'))->toBe(2);

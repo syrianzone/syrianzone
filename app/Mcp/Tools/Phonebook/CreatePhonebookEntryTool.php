@@ -9,6 +9,7 @@ use App\Services\Phonebook\PhonebookPresenter;
 use App\Services\Phonebook\PhonebookRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
+use App\Support\Governorates;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -58,6 +59,15 @@ class CreatePhonebookEntryTool extends AuditedTool
 
             'source_url' => $schema->string()
                 ->description('Optional HTTP(S) verification source URL.'),
+
+            'governorate_id' => $schema->string()
+                ->enum(Governorates::slugs())
+                ->nullable()
+                ->description('Optional canonical governorate slug when this number belongs to a specific governorate (e.g. "damascus", "aleppo").'),
+
+            'official_entity_id' => $schema->string()
+                ->nullable()
+                ->description('Optional linked SyOfficial official_entities.id slug.'),
 
             'is_active' => $schema->boolean()
                 ->description('Whether the entry is visible on the public site.')

@@ -73,7 +73,7 @@ class SyOfficialDirectoryService
     /**
      * Public cached active entities shaped by SyOfficialPresenter.
      *
-     * @return list<array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, socials: array<string, string>}>
+     * @return list<array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, governorate_id: ?string, socials: array<string, string>}>
      */
     public static function publicEntities(SyOfficialPresenter $presenter): array
     {
@@ -93,7 +93,7 @@ class SyOfficialDirectoryService
      * across the id, both names and both descriptions, folding Arabic spelling
      * variants. A blank query matches every entity.
      *
-     * @return list<array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, socials: array<string, string>}>
+     * @return list<array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, governorate_id: ?string, socials: array<string, string>}>
      */
     public static function searchPublicEntities(SyOfficialPresenter $presenter, string $categoryId, string $query): array
     {
@@ -405,6 +405,9 @@ class SyOfficialDirectoryService
         $entity = new OfficialEntity;
         $entity->id = $attributes['id'];
         $entity->category_id = $categoryId;
+        $entity->governorate_id = isset($attributes['governorate_id']) && trim((string) $attributes['governorate_id']) !== ''
+            ? trim((string) $attributes['governorate_id'])
+            : null;
         $entity->name = $attributes['name'];
         $entity->name_ar = $attributes['name_ar'];
         $entity->description = $attributes['description'] ?? null;
@@ -506,6 +509,11 @@ class SyOfficialDirectoryService
                             $locked->category_id = $attributes['category_id'];
                             $locked->order_column = (int) (OfficialEntity::where('category_id', $attributes['category_id'])->max('order_column') ?? 0) + 1;
                         }
+                    }
+
+                    if (array_key_exists('governorate_id', $attributes)) {
+                        $rawGov = $attributes['governorate_id'];
+                        $locked->governorate_id = is_string($rawGov) && trim($rawGov) !== '' ? trim($rawGov) : null;
                     }
 
                     $locked->name = $attributes['name'] ?? $locked->name;

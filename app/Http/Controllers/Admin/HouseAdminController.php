@@ -26,6 +26,7 @@ class HouseAdminController extends Controller
             status: $request->filled('status') ? (string) $request->query('status') : null,
             gender: $request->filled('gender') ? (string) $request->query('gender') : null,
             q: $request->filled('q') ? trim((string) $request->query('q')) : null,
+            governorateId: $request->filled('governorate_id') ? (string) $request->query('governorate_id') : null,
         );
 
         // The same shape the writes and the agent tools answer (CivicPresenter).

@@ -104,10 +104,11 @@ Full contract: [modules/mishwar-places.md](../modules/mishwar-places.md).
 ## Directories
 
 - **official_categories** — string id key (`governorates`, …), label_ar/en, icon, order_column, is_active
-- **official_entities** — string id (`gov-damascus`…), category_id FK, name/name_ar, descriptions, image, socials JSON, order_column, is_active, `name_ar_fold`/`description_ar_fold`
+- **official_entities** — string id (`gov-damascus`…), category_id FK, governorate_id nullable indexed (`2026_12_14_110000_add_geography_and_phonebook_ssot_links`, id from `resources/data/governorates.json`), name/name_ar, descriptions, image, socials JSON, order_column, is_active, `name_ar_fold`/`description_ar_fold`
 - **gov_apps** — string id, name/name_ar, descriptions, icon, images JSON, links JSON, order_column, is_active, soft deletes, `name_ar_fold`/`description_ar_fold`
 - **phonebook_categories** — id key (emergency, embassies…), label_ar/en, icon, order_column, is_active
-- **phonebook_entries** — category_id, name_ar/en, number, is_whatsapp, source_url, order_column, is_active, `name_ar_fold`
+- **phonebook_entries** — category_id, governorate_id nullable indexed, official_entity_id FK nullable → official_entities (nullOnDelete; both added in `2026_12_14_110000_add_geography_and_phonebook_ssot_links`), name_ar/en, number, is_whatsapp, source_url, order_column, is_active, `name_ar_fold`
+- **house_members_2026** (`2026_09_07_000001_create_house_members_2026_table`; `governorate_id` added in `2026_12_14_110000_add_geography_and_phonebook_ssot_links`) — name_ar, governorate_ar, governorate_id nullable indexed (auto-resolved from `governorate_ar` on save when omitted), district, town, gender, birth_year, age, selection_method, category, status (`active`|`resigned`|`dead`|`inactive`), member_number unique, management_position, facebook_url, twitter_url, timestamps
 - **hotels** — hala_syria_id UUID unique, bilingual names/city, slug, lat/lng indexed, star_rating, rating, review_count, now_show_rate, address, phone/email, images JSON, amenity booleans, source_url, last_synced_at (synced from HalaSyria every 2 days)
 - **crossings** (`2026_11_28_100000_create_crossings_table`) — slug unique, name_ar, name_en (nullable), country (indexed), governorate (indexed), type (`crossing` default, indexed), status (`open` default, indexed), hours_ar, notes_ar, phone, lat/lng decimal(10,7), sort_order (indexed), is_active (indexed), meta JSON, timestamps
 - **abroad_countries** (`2026_11_30_200000_create_abroad_tables`) — slug unique, iso2 unique, name_ar, name_en, sort_order (indexed), is_active (indexed), timestamps

@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { usePage } from '@inertiajs/react';
-import { Cpu, FlipVertical2, Globe, RotateCcw, Undo2, Users } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { Cpu, FlipVertical2, Globe, RotateCcw, Trophy, Undo2, Users } from 'lucide-react';
 import { confirmDialog } from '@/Lib/confirm';
-import { cn } from '@/Lib/utils';
+import { CHESS_LEADERBOARD_PATH } from '@/Domain/chess/api';
 import HeaderButton from './HeaderButton';
-import HeaderPortal from './HeaderPortal';
-import ChessBoard from './chess/ChessBoard';
-import MoveList from './chess/MoveList';
+import Match from './chess/Match';
+import PlayerStrip from './chess/PlayerStrip';
+import { useChessProfile } from './chess/useChessProfile';
+import { BOTS, BotPicker, BotPortrait } from './chess/Bots';
 import OnlineLobby from './chess/OnlineLobby';
-import { SideMark } from './chess/parts';
+import { HandleLink, actionClass } from './chess/parts';
 import { COLOUR_NAME, describeMove, other, outcomeText, replay, type Colour } from '../_lib/chess';
 import { chooseMove, type Level } from '../_lib/chessAi';
 import { humanMayMove } from '../_lib/computerTurn';
@@ -16,12 +17,6 @@ import ComputerThinking from './ComputerThinking';
 import { useComputerMove } from './useComputerMove';
 
 type Mode = 'friend' | 'computer' | 'online';
-
-const LEVELS: { id: Level; label: string }[] = [
-  { id: 'easy', label: 'سهل' },
-  { id: 'medium', label: 'متوسط' },
-  { id: 'hard', label: 'صعب' },
-];
 
 export function ChessRules() {
   return (
@@ -81,17 +76,15 @@ export function ChessRules() {
   );
 }
 
-/** `?mode=online` opens the lobby; read from the Inertia URL so SSR agrees. */
 function initialMode(pageUrl: string): Mode {
-  const query = pageUrl.split('?')[1] ?? '';
-  return new URLSearchParams(query).get('mode') === 'online' ? 'online' : 'friend';
+  const mode = new URLSearchParams(pageUrl.split('?')[1] ?? '').get('mode');
+  return mode === 'online' || mode === 'computer' ? mode : 'friend';
 }
 
-/** Keep `?mode=online` in the address bar while the lobby shows, without adding history entries. */
-function syncAddressBar(online: boolean) {
+function syncAddressBar(mode: Mode) {
   const url = new URL(window.location.href);
-  if (online) url.searchParams.set('mode', 'online');
-  else url.searchParams.delete('mode');
+  if (mode === 'friend') url.searchParams.delete('mode');
+  else url.searchParams.set('mode', mode);
   if (url.toString() !== window.location.href) {
     window.history.replaceState(window.history.state, '', url.toString());
   }
@@ -114,10 +107,10 @@ export default function ChessGame() {
   const over = game.outcome !== null;
   const computerTurn = mode === 'computer' && !over && turn !== human;
   const canMove = humanMayMove({ over, computerTurn });
-  const lastMove = game.history[game.history.length - 1] ?? null;
+  const profile = useChessProfile(mode !== 'online');
 
   useEffect(() => {
-    syncAddressBar(mode === 'online');
+    syncAddressBar(mode);
   }, [mode]);
 
   const describe = useCallback(
@@ -174,6 +167,7 @@ export default function ChessGame() {
       } else if (nextMode !== mode) {
         setHuman('w');
       }
+      if (nextMode !== mode) setFlipped(false);
       setMode(nextMode);
       setMoves([]);
       setComputerPly(null);
@@ -209,116 +203,86 @@ export default function ChessGame() {
     status = `دور ${COLOUR_NAME[turn]}${game.chess.inCheck() ? '، والملك في كش!' : ''}`;
   }
 
-  return (
-    <div className="mx-auto flex w-full max-w-[36rem] flex-col gap-4">
-      {mode !== 'online' && (
-        <HeaderPortal>
-          <HeaderButton icon={Undo2} onClick={takeBack} disabled={!moves.length} title="التراجع عن آخر نقلة">
-            <span className="max-sm:sr-only">تراجع</span>
-          </HeaderButton>
-          <HeaderButton icon={FlipVertical2} onClick={() => setFlipped((f) => !f)} active={flipped} title="قلب الرقعة">
-            <span className="max-sm:sr-only">قلب الرقعة</span>
-          </HeaderButton>
-          <HeaderButton icon={RotateCcw} onClick={() => void startOver()} title="لعبة جديدة">
-            <span className="max-sm:sr-only">لعبة جديدة</span>
-          </HeaderButton>
-        </HeaderPortal>
-      )}
-
-      {/* Mode and level. A switch starts a new game, after asking when one is under way. */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="طريقة اللعب" className="flex gap-1 rounded-xl border border-border bg-card p-1">
-          {(
-            [
-              { id: 'friend', label: 'مع صديق', icon: Users },
-              { id: 'computer', label: 'ضد الحاسوب', icon: Cpu },
-              { id: 'online', label: 'أونلاين', icon: Globe },
-            ] as const
-          ).map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={mode === id}
-              onClick={() => mode !== id && void startOver(id)}
-              className={cn(
-                'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                mode === id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-              )}
-            >
-              <Icon className="h-4 w-4" aria-hidden />
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {mode === 'computer' && (
-          <div role="group" aria-label="مستوى الحاسوب" className="flex gap-1 rounded-xl border border-border bg-card p-1">
-            {LEVELS.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={level === id}
-                onClick={() => setLevel(id)}
-                className={cn(
-                  'rounded-lg px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  level === id ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {mode === 'online' ? (
-        <OnlineLobby />
-      ) : (
-        <>
-          {/* Whose turn, or how it ended. */}
-          <div className="flex min-h-11 items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2">
-            <SideMark side={game.outcome?.winner ?? turn} className="h-6 w-6" />
-            <p className="flex-1 text-sm font-bold">{status}</p>
-            {mode === 'computer' && !over && (
-              <p className="text-xs text-muted-foreground">
-                تلعب بـ<span className="font-bold">{COLOUR_NAME[human]}</span>
-              </p>
-            )}
-            {over && (
-              <button
-                type="button"
-                onClick={() => void startOver(mode, false)}
-                className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                العب مجدداً
-              </button>
-            )}
-          </div>
-
-          {/* Screen readers hear each move and the result. */}
-          <p className="sr-only" aria-live="polite">
-            {announcement}
-          </p>
-
-          <ChessBoard
-            fen={game.chess.fen()}
-            orientation={orientation}
-            movable={canMove ? turn : null}
-            onMove={play}
-            lastMove={lastMove ? { from: lastMove.from, to: lastMove.to } : null}
-            animateLastMove={mode === 'computer' && computerPly === moves.length}
-            label={mode === 'computer' ? `رقعة الشطرنج: تلعب بـ${COLOUR_NAME[human]}` : 'رقعة الشطرنج'}
-          />
-
-          <MoveList sans={game.history.map((move) => move.san)} />
-
-          <p className="text-center text-xs text-muted-foreground">
-            {mode === 'friend'
-              ? 'العبا بالتناوب على هذا الجهاز، واقلبا الرقعة إن شئتما. للعب عن بُعد اختر «أونلاين».'
-              : 'المس القطعة ثم الخانة، أو اسحبها. الأسهم وEnter تعمل أيضاً.'}
-          </p>
-        </>
-      )}
+  const modes = (
+    <div role="group" aria-label="طريقة اللعب" className="chess-modes grid grid-cols-3 bg-card">
+      {([
+        { id: 'friend', label: 'مع صديق', icon: Users },
+        { id: 'computer', label: 'ضد الحاسوب', icon: Cpu },
+        { id: 'online', label: 'أونلاين', icon: Globe },
+      ] as const).map(({ id, label, icon: Icon }) => (
+        <button key={id} type="button" aria-pressed={mode === id} onClick={() => mode !== id && void startOver(id)}
+          className="flex items-center justify-center gap-1.5 py-3 text-xs font-bold sm:text-sm">
+          <Icon className="size-4 shrink-0" aria-hidden />
+          {label}
+        </button>
+      ))}
     </div>
+  );
+
+  if (mode === 'online') {
+    return (
+      <div className="mx-auto flex max-w-3xl flex-col gap-4">
+        {modes}
+        <OnlineLobby />
+      </div>
+    );
+  }
+
+  return (
+    <Match
+      modes={modes}
+      history={game.history}
+      fen={game.chess.fen()}
+      orientation={orientation}
+      movable={canMove ? turn : null}
+      onMove={play}
+      animateLastMove={mode === 'computer' && computerPly === moves.length}
+      label={mode === 'computer' ? `رقعة الشطرنج: تلعب بـ${COLOUR_NAME[human]}` : 'رقعة الشطرنج'}
+      player={(side, history) => {
+        const bot = mode === 'computer' && side !== human;
+        const account = side === human ? profile : null;
+        const starting = !bot && account === null;
+        return (
+          <PlayerStrip side={side} active={!over && turn === side} history={history}
+            name={bot ? `الحاسوب · ${BOTS[level].label}` : account ? <HandleLink player={account} />
+              : mode === 'computer' ? 'أنت' : side === 'w' ? 'اللاعب الأول' : 'اللاعب الثاني'}
+            elo={bot ? BOTS[level].elo : starting ? 1200 : account?.rating}
+            estimate={bot}
+            avatar={bot ? <BotPortrait level={level} /> : undefined}
+            detail={starting ? '· تصنيف مبدئي' : undefined}
+          />
+        );
+      }}
+      actions={
+        <>
+          <HeaderButton icon={Undo2} onClick={takeBack} disabled={!moves.length || (mode === 'computer' && human === 'b' && moves.length === 1)}
+            title="التراجع عن آخر نقلة">تراجع</HeaderButton>
+          <HeaderButton icon={FlipVertical2} onClick={() => setFlipped((f) => !f)} active={flipped} title="قلب الرقعة">
+            قلب الرقعة
+          </HeaderButton>
+          <Link href={CHESS_LEADERBOARD_PATH} aria-label="المتصدرون" title="المتصدرون"
+            className="ms-auto grid size-10 place-items-center rounded-lg text-muted-foreground hover:bg-accent">
+            <Trophy className="size-5" aria-hidden />
+          </Link>
+          <button type="button" onClick={() => void startOver()} className={actionClass('primary', 'chess-new w-full')}>
+            <RotateCcw className="size-5" aria-hidden />
+            {over ? 'العب مجدداً' : 'لعبة جديدة'}
+          </button>
+        </>
+      }
+    >
+      {mode === 'computer' && <BotPicker level={level} onChange={setLevel} />}
+      <div className="flex flex-col gap-1 px-4 py-3">
+        <p className="flex items-center gap-2 font-extrabold">
+          <span className="size-2.5 rounded-full bg-primary" aria-hidden />
+          {status}
+        </p>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          {mode === 'friend' ? 'العبا بالتناوب على هذا الجهاز. للعب عن بُعد اختر «أونلاين».'
+            : 'تصنيف الحاسوب تقديري. هذه المباراة لا تغيّر تصنيفك أونلاين.'}
+        </p>
+      </div>
+      <p className="sr-only" aria-live="polite">{announcement}</p>
+    </Match>
   );
 }

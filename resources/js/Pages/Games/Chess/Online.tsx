@@ -14,11 +14,11 @@ import { shareOrCopy } from '@/Lib/webShare';
 import { initEcho } from '@/echo';
 import GameShell from '../_components/GameShell';
 import HeaderButton from '../_components/HeaderButton';
-import HeaderPortal from '../_components/HeaderPortal';
+import type { Move } from 'chess.js';
 import { ChessRules } from '../_components/Chess';
-import ChessBoard from '../_components/chess/ChessBoard';
-import MoveList from '../_components/chess/MoveList';
-import { Delta, HandleLink, Rating, SideMark, actionClass } from '../_components/chess/parts';
+import Match from '../_components/chess/Match';
+import PlayerStrip from '../_components/chess/PlayerStrip';
+import { Delta, HandleLink, SideMark, actionClass } from '../_components/chess/parts';
 import { COLOUR_NAME, describeMove, other, replay } from '../_lib/chess';
 import {
   PACE_LABEL,
@@ -75,7 +75,9 @@ function PlayerBar({
   side,
   me,
   clock,
+  history,
 }: {
+  history: readonly Move[];
   game: ChessGame;
   side: ChessSide;
   me: ChessSide | null;
@@ -88,40 +90,22 @@ function PlayerBar({
   const change = ratingChangeFor(game, side);
   const shown = clock ?? (side === 'w' ? game.clock.white_ms : game.clock.black_ms);
   return (
-    <div
-      className={cn(
-        'flex min-w-0 items-center gap-2.5 rounded-2xl border bg-card px-3 py-2',
-        toMove ? 'border-primary ring-1 ring-primary' : 'border-border',
-      )}
-    >
-      <SideMark side={side} className="h-8 w-8" />
-      <div className="min-w-0 flex-1 text-sm">
-        <p className="flex min-w-0 items-center gap-1.5">
-          {ref ? <HandleLink player={ref} className="truncate" /> : <span className="text-muted-foreground">بانتظار خصم…</span>}
-          {me === side && <span className="shrink-0 rounded-md bg-primary/10 px-1.5 text-xs font-bold text-primary">أنت</span>}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {COLOUR_NAME[side]}
-          {ref && (
-            <>
-              {' · '}التصنيف <Rating value={ref.rating} />
-            </>
-          )}
-          {change !== null && (
-            <>
-              {' '}
-              <Delta value={change} />
-            </>
-          )}
+    <PlayerStrip side={side} active={toMove} history={history}
+      name={ref ? <HandleLink player={ref} /> : 'بانتظار خصم…'}
+      elo={ref?.rating}
+      detail={
+        <>
+          {me === side && <span className="font-bold text-primary">أنت</span>}
+          {change !== null && <Delta value={change} />}
           {game.draw_offer === side && game.status === 'active' && <> · يعرض التعادل</>}
-        </p>
-      </div>
-      {game.pace !== 'daily' || running ? (
+        </>
+      }
+      clock={game.pace !== 'daily' || running ? (
         <span
           dir="ltr"
           className={cn(
-            'shrink-0 rounded-lg px-2 py-1 font-mono text-base font-bold tabular-nums',
-            running ? 'bg-primary text-primary-foreground' : 'bg-muted',
+            'shrink-0 rounded-md px-3 py-1 font-mono text-lg font-bold tabular-nums sm:text-2xl',
+            running ? 'bg-foreground text-background' : 'bg-muted',
             running && shown < LOW_TIME_MS && game.pace !== 'daily' && 'sz-chess-clock--low bg-destructive/10',
           )}
           aria-label={`ساعة ${COLOUR_NAME[side]}: ${formatClock(shown)}`}
@@ -129,7 +113,7 @@ function PlayerBar({
           {game.pace === 'daily' ? formatCountdown(shown) : formatClock(shown)}
         </span>
       ) : null}
-    </div>
+    />
   );
 }
 
@@ -306,7 +290,6 @@ export default function Online({ game: initial }: { game: ChessGame }) {
     const next = replay([...game.moves, pending]);
     return next.illegalAt === null ? next : position;
   }, [game.moves, pending, position]);
-  const lastMove = shown.history[shown.history.length - 1] ?? null;
   const myTurn = game.status === 'active' && me !== null && me === game.turn;
   const playable = myTurn && !busy && !outOfTime;
 
@@ -386,7 +369,6 @@ export default function Online({ game: initial }: { game: ChessGame }) {
 
   const spectator = meLoaded && me === null;
   const orientation: ChessSide = flipped ? 'b' : 'w';
-  const top: ChessSide = orientation === 'w' ? 'b' : 'w';
   const offeredToMe = me !== null && game.status === 'active' && game.draw_offer === other(me);
   const clockOf = (side: ChessSide) => (clocks ? clocks[side] : null);
 
@@ -394,56 +376,63 @@ export default function Online({ game: initial }: { game: ChessGame }) {
     <MainLayout>
       <GameShell
         slug="chess"
-        width="narrow"
+        width="default"
+        palette="chess-room"
         scrollActionsOnMobile
         rules={<ChessRules />}
         trail={[{ label: 'مباراة أونلاين' }]}
         subtitle={`مباراة أونلاين ${PACE_LABEL[game.pace]}`}
       >
-        <HeaderPortal>
-          {me !== null && game.status === 'active' && (
+        <Match
+          history={shown.history}
+          fen={shown.chess.fen()}
+          orientation={orientation}
+          movable={playable ? me : null}
+          onMove={(uci) => void move(uci)}
+          label={myTurn ? `رقعة الشطرنج: دورك، تلعب بـ${COLOUR_NAME[me]}` : 'رقعة الشطرنج'}
+          player={(side, history) => (
+            <PlayerBar game={game} side={side} me={me} clock={clockOf(side)} history={history} />
+          )}
+          actions={
             <>
-              <HeaderButton icon={Flag} onClick={() => void resign()} disabled={busy} title="الاستسلام وإنهاء المباراة">
-                {game.moves.length < 2 ? 'إلغاء' : 'استسلام'}
-              </HeaderButton>
-              {game.moves.length >= 2 && game.draw_offer !== me && !offeredToMe && (
-                <HeaderButton icon={Handshake} onClick={() => void draw('offer')} disabled={busy} title="عرض التعادل على الخصم">
-                  <span className="max-sm:sr-only">عرض تعادل</span>
+              {me !== null && game.status === 'active' && (
+                <>
+                  <HeaderButton icon={Flag} onClick={() => void resign()} disabled={busy} title="الاستسلام وإنهاء المباراة">
+                    {game.moves.length < 2 ? 'إلغاء' : 'استسلام'}
+                  </HeaderButton>
+                  {game.moves.length >= 2 && game.draw_offer !== me && !offeredToMe && (
+                    <HeaderButton icon={Handshake} onClick={() => void draw('offer')} disabled={busy} title="عرض التعادل على الخصم">
+                      <span>عرض تعادل</span>
+                    </HeaderButton>
+                  )}
+                </>
+              )}
+              {me === game.creator && game.status === 'waiting' && (
+                <HeaderButton icon={X} onClick={() => void cancel()} disabled={busy} title="إلغاء الدعوة">
+                  إلغاء
                 </HeaderButton>
               )}
+              <HeaderButton icon={FlipVertical2} onClick={() => setFlipped((f) => !f)} title="قلب الرقعة">
+                <span>قلب</span>
+              </HeaderButton>
+              <HeaderButton
+                icon={Share2}
+                onClick={() => void share()}
+                title={game.status === 'waiting' ? 'نسخ رابط الدعوة أو مشاركته' : 'مشاركة رابط المباراة'}
+              >
+                <span>{game.status === 'waiting' ? 'نسخ رابط الدعوة' : 'مشاركة'}</span>
+              </HeaderButton>
+              {!user && game.status !== 'waiting' && (
+                <HeaderLink href={googleLoginHref(chessGamePath(code))} icon={LogIn}>
+                  تسجيل الدخول
+                </HeaderLink>
+              )}
             </>
-          )}
-          {me === game.creator && game.status === 'waiting' && (
-            <HeaderButton icon={X} onClick={() => void cancel()} disabled={busy} title="إلغاء الدعوة">
-              إلغاء
-            </HeaderButton>
-          )}
-          {user && meLoaded && myHandle && me === null && game.status === 'waiting' && (
-            <HeaderButton icon={UserPlus} onClick={() => void join()} disabled={busy} title="الانضمام إلى المباراة">
-              انضم
-            </HeaderButton>
-          )}
-          <HeaderButton icon={FlipVertical2} onClick={() => setFlipped((f) => !f)} title="قلب الرقعة">
-            <span className="max-sm:sr-only">قلب</span>
-          </HeaderButton>
-          <HeaderButton
-            icon={Share2}
-            onClick={() => void share()}
-            title={game.status === 'waiting' ? 'نسخ رابط الدعوة أو مشاركته' : 'مشاركة رابط المباراة'}
-          >
-            <span className="max-sm:sr-only">{game.status === 'waiting' ? 'نسخ رابط الدعوة' : 'مشاركة'}</span>
-          </HeaderButton>
-          {!user && (
-            <HeaderLink href={googleLoginHref(chessGamePath(code))} icon={LogIn}>
-              تسجيل الدخول
-            </HeaderLink>
-          )}
-        </HeaderPortal>
-
-        <div className="mx-auto flex w-full max-w-[36rem] flex-col gap-3">
+          }
+        >
           {/* Whose turn; the result card below says how it ended. */}
           {live && (
-            <div className="flex min-h-11 items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2">
+            <div className="flex min-h-14 items-center gap-3 bg-background/40 px-4 py-2">
               <SideMark side={game.status === 'active' ? game.turn : game.creator} className="h-6 w-6" />
               <p className="flex-1 text-sm font-bold">
                 {busy && pending !== null
@@ -483,7 +472,7 @@ export default function Online({ game: initial }: { game: ChessGame }) {
           )}
 
           {spectator && game.status !== 'waiting' && (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <p className="flex items-center gap-2 px-4 py-3 text-sm text-muted-foreground">
               <Eye className="h-4 w-4 shrink-0" aria-hidden />
               تشاهد المباراة، والرقعة للعرض فقط.
             </p>
@@ -521,7 +510,7 @@ export default function Online({ game: initial }: { game: ChessGame }) {
           )}
 
           {me === game.creator && game.status === 'waiting' && (
-            <p className="text-sm text-muted-foreground">
+            <p className="px-4 py-2 text-sm text-muted-foreground">
               أرسل رابط هذه الصفحة لمن تريد أن تلاعبه، أو انتظر لاعباً من قائمة المباريات المفتوحة. تبدأ المباراة حين ينضم.
             </p>
           )}
@@ -530,17 +519,6 @@ export default function Online({ game: initial }: { game: ChessGame }) {
           <p className="sr-only" aria-live="polite">
             {announcement}
           </p>
-
-          <PlayerBar game={game} side={top} me={me} clock={clockOf(top)} />
-          <ChessBoard
-            fen={shown.chess.fen()}
-            orientation={orientation}
-            movable={playable ? me : null}
-            onMove={(uci) => void move(uci)}
-            lastMove={lastMove ? { from: lastMove.from, to: lastMove.to } : null}
-            label={myTurn ? `رقعة الشطرنج: دورك، تلعب بـ${COLOUR_NAME[me]}` : 'رقعة الشطرنج'}
-          />
-          <PlayerBar game={game} side={other(top)} me={me} clock={clockOf(other(top))} />
 
           {syncError && (
             <p role="status" className="text-center text-xs text-destructive">
@@ -573,16 +551,7 @@ export default function Online({ game: initial }: { game: ChessGame }) {
             </div>
           )}
 
-          <MoveList sans={shown.history.map((m) => m.san)} />
-
-          <p className="text-center text-xs text-muted-foreground">
-            {myTurn
-              ? 'المس القطعة ثم الخانة، أو اسحبها. الأسهم وEnter تعمل أيضاً.'
-              : live
-                ? 'تتحدّث الرقعة تلقائياً مع كل نقلة.'
-                : 'انتهت المباراة.'}
-          </p>
-        </div>
+        </Match>
       </GameShell>
     </MainLayout>
   );

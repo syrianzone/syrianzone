@@ -20,6 +20,8 @@ interface Props {
    * registry, so renaming a game is one edit rather than one per page.
    */
   slug: string;
+  /** Optional game palette shared with the portalled rules dialog. */
+  palette?: string;
   /**
    * Canonical page column width: a single square board fits in `narrow` (48rem),
    * card tables and map games use `default` (76rem).
@@ -53,6 +55,7 @@ interface Props {
 // consistent navigation for free.
 export default function GameShell({
   slug,
+  palette = '',
   width = 'narrow',
   rules,
   fit,
@@ -74,13 +77,13 @@ export default function GameShell({
 
   return (
     <div
-      className={`${fit ? `flex ${fillHeight} flex-col overflow-hidden` : minHeight} bg-background text-foreground`}
+      className={`${palette} ${fit ? `flex ${fillHeight} flex-col overflow-hidden` : minHeight} bg-background text-foreground`}
       dir="rtl"
     >
       <GameHeaderActions.Provider value={actions}>
         <PageShell
           width={width}
-          className={fit ? 'flex min-h-0 flex-1 flex-col py-3' : 'py-6'}
+          className={fit ? 'flex min-h-0 flex-1 flex-col py-3' : 'game-shell py-6'}
         >
           {!focus && (
             <PageBreadcrumbs
@@ -93,7 +96,7 @@ export default function GameShell({
             />
           )}
 
-          <div className={`${fit ? 'mb-2' : 'mb-5'} flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2`}>
+          <div className={`game-heading ${fit ? 'mb-2' : 'mb-5'} flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2`}>
             {!focus && (
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border/60 bg-card/60">
                 <Icon className="h-7 w-7" />
@@ -131,7 +134,7 @@ export default function GameShell({
                   <DialogTrigger asChild>
                     <HeaderButton icon={BookOpen}>القوانين</HeaderButton>
                   </DialogTrigger>
-                  <DialogContent dir="rtl" className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
+                  <DialogContent dir="rtl" className={`${palette} max-h-[85dvh] overflow-y-auto sm:max-w-lg`}>
                     <DialogHeader className="text-start sm:text-start">
                       <DialogTitle>قوانين {title}</DialogTitle>
                       <DialogDescription className="sr-only">شرح قواعد وطريقة لعب {title}</DialogDescription>

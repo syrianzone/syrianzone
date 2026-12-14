@@ -126,15 +126,23 @@ function OpenGames({ myHandle, canJoin }: { myHandle: string | null; canJoin: bo
 function GuestPanel() {
   return (
     <>
-      <div className="rounded-2xl border border-border bg-card p-4 text-sm leading-relaxed">
-        <p className="font-bold">العب الشطرنج أونلاين ضد لاعبين آخرين.</p>
+      <div className="rounded-xl bg-card p-5 text-sm leading-relaxed">
+        <h2 className="text-xl font-extrabold">العب الشطرنج أونلاين</h2>
         <p className="mt-1 text-muted-foreground">
-          مباريات خاطفة (5 دقائق) أو سريعة (10 دقائق) بساعة لكل لاعب، أو يومية بيوم لكل نقلة. لكل لاعب اسم مستعار
-          وتصنيف يرتفع مع الفوز، ولا يظهر اسمك الحقيقي أو بريدك لأحد.
+          العب باسم مستعار وابدأ بتصنيف <span dir="ltr">Elo 1200</span>. لا يظهر اسمك الحقيقي أو بريدك للاعبين.
         </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <a href={googleLoginHref(CHESS_LOBBY_PATH)} className={actionClass('primary')}>
-            <LogIn className="h-4 w-4" aria-hidden />
+        <ul className="my-5 grid grid-cols-3 gap-2">
+          {PACES.map(({ pace, label, hint, icon: Icon }) => (
+            <li key={pace} className="flex flex-col items-center gap-1 rounded-lg bg-background p-2 text-center">
+              <Icon className="my-1 size-6 text-primary" aria-hidden />
+              <span className="font-bold">{label}</span>
+              <span className="text-xs text-muted-foreground">{hint}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap gap-2">
+          <a href={googleLoginHref(CHESS_LOBBY_PATH)} className={actionClass('primary', 'chess-new flex-1')}>
+            <LogIn className="size-5" aria-hidden />
             سجّل الدخول للعب أونلاين
           </a>
           <LeaderboardLink />
@@ -153,7 +161,7 @@ function Record({ player }: { player: ChessPlayer }) {
       </p>
       <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <div className="flex gap-1">
-          <dt>التصنيف</dt>
+          <dt>التصنيف (Elo)</dt>
           <dd className="font-bold text-foreground">
             <Rating value={player.rating} />
           </dd>

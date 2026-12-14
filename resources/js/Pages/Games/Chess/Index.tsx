@@ -8,7 +8,7 @@ import './styles.css';
 export default function Index() {
   return (
     <MainLayout>
-      <GameShell slug="chess" width="narrow" scrollActionsOnMobile rules={<ChessRules />}>
+      <GameShell slug="chess" width="default" palette="chess-room" scrollActionsOnMobile rules={<ChessRules />}>
         <ChessGame />
       </GameShell>
     </MainLayout>

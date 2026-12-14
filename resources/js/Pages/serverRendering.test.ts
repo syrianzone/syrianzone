@@ -177,12 +177,26 @@ describe('pages render their content on the server', () => {
         expect(html).toContain('dir="ltr"');
         expect(html.match(/<button[^>]*aria-label="[a-h][1-8]،/g)).toHaveLength(64);
         expect(html).toContain('data-chess-board="green"');
-        expect(html.match(/data-chess-set="modern"/g)).toHaveLength(33); // 32 pieces and the indicator.
+        expect(html.match(/data-chess-set="modern"/g)).toHaveLength(34); // 32 pieces and both player markers.
         expect(html).toContain('aria-label="e1، الملك أبيض"');
         expect(html).toContain('aria-label="d8، الوزير أسود"');
         expect(html).toContain('aria-label="e4، فارغة"');
         // White at the bottom: a8 is drawn first, h1 last.
         expect(html.indexOf('aria-label="a8،')).toBeLessThan(html.indexOf('aria-label="h1،'));
+    });
+
+    it('shows the selected bot, three estimated levels and the provisional guest Elo', async () => {
+        const html = await renderOnServer('Games/Chess/Index', {}, '/games/chess?mode=computer');
+        const text = html.replaceAll('<!-- -->', '');
+
+        expect(text).toContain('الحاسوب · متوسط');
+        expect(text).toContain('تصنيف مبدئي');
+        expect(text).toContain('Elo 1200');
+        expect(text).toContain('Elo ≈600');
+        expect(text.match(/Elo ≈1200/g)).toHaveLength(2);
+        expect(text).toContain('Elo ≈1800');
+        expect(text).toContain('تصنيف الحاسوب تقديري');
+        expect(text).toContain('aria-label="النقلة السابقة"');
     });
 
     it('opens the chess online lobby from ?mode=online, with a sign-in link for guests', async () => {
@@ -202,6 +216,8 @@ describe('pages render their content on the server', () => {
         expect(html).toContain('مباراة أونلاين خاطفة: 5 دقائق + 3 ثوانٍ');
         expect(html).toContain('href="/games/chess/players/sami_99"');
         expect(html).toContain(`href="/games/chess/players/${encodeURIComponent('ليلى')}"`);
+        expect(html.replaceAll('<!-- -->', '')).toContain('Elo 1216');
+        expect(html.replaceAll('<!-- -->', '')).toContain('Elo 1250');
         expect(html).toContain('4:47');
         expect(html).toContain('4:55');
         expect(html).toContain('e4');

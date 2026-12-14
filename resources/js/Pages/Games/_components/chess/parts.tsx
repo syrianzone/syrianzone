@@ -43,7 +43,7 @@ function Side({ game, side }: { game: ChessGame; side: ChessSide }) {
             {ref.handle}
           </span>{' '}
           <span className="text-xs text-muted-foreground">
-            (<Rating value={ref.rating} />)
+            <span dir="ltr">Elo <Rating value={ref.rating} /></span>
           </span>
         </span>
       ) : (

@@ -24,7 +24,7 @@ export default function AppearancePicker({ value, onChange }: {
             <span className="max-[400px]:sr-only">المظهر</span>
           </HeaderButton>
         </DialogTrigger>
-        <DialogContent dir="rtl" className="gap-4 p-4 sm:p-6">
+        <DialogContent dir="rtl" className="chess-room gap-4 p-4 sm:p-6">
           <DialogHeader className="text-start sm:text-start">
             <DialogTitle>مظهر الرقعة والقطع</DialogTitle>
             <DialogDescription>تظهر التغييرات فوراً وتُحفظ على هذا الجهاز.</DialogDescription>

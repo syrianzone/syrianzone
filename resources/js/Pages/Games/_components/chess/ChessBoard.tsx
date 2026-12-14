@@ -325,7 +325,7 @@ export default function ChessBoard({
       </div>
 
       <Dialog open={promotion !== null} onOpenChange={(open) => !open && setPromotion(null)}>
-        <DialogContent dir="rtl" className="sm:max-w-sm">
+        <DialogContent dir="rtl" className="chess-room sm:max-w-sm">
           <DialogHeader className="text-start sm:text-start">
             <DialogTitle>ترقية البيدق</DialogTitle>
             <DialogDescription>اختر القطعة التي يصبح عليها البيدق.</DialogDescription>

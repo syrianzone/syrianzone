@@ -30,14 +30,24 @@ test('non-cacheable web requests still persist sessions to the backing store', f
     expect(DB::table('sessions')->count())->toBe(1);
 });
 
-test('non-cacheable responses inside web routes promote to a real session', function () {
+test('non-cacheable responses inside web routes promote to a real session with matching CSRF token', function () {
     config(['session.driver' => 'database']);
 
-    // /dashboard is in the web group and redirects guests to /login (302),
-    // which is not edge-cacheable and must persist its session normally.
-    $this->get('/dashboard')->assertRedirect();
+    // /recipes/create is a public-prefix path (candidate) that returns 401/302
+    // for guests, forcing promotion from the ephemeral session to the real store.
+    $response = $this->get('/recipes/create');
 
     expect(DB::table('sessions')->count())->toBe(1);
+
+    $xsrf = collect($response->headers->getCookies())
+        ->first(fn ($c) => $c->getName() === 'XSRF-TOKEN');
+    $persisted = unserialize(base64_decode((string) DB::table('sessions')->value('payload')));
+    $decryptedXsrf = \Illuminate\Cookie\CookieValuePrefix::remove(
+        app('encrypter')->decrypt((string) $xsrf?->getValue(), false)
+    );
+
+    expect($xsrf)->not->toBeNull()
+        ->and($persisted['_token'] ?? null)->toBe($decryptedXsrf);
 });
 
 test('authenticated requests bypass stateless session handling', function () {

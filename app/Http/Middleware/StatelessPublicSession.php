@@ -55,15 +55,13 @@ class StatelessPublicSession extends StartSession
         }
 
         // Non-cacheable outcome (redirect, error, flash, no-store): promote
-        // any attributes written during the request to the real session driver
-        // so normal session cookies and flash messages behave identically.
+        // every attribute written during the request — including `_token`,
+        // which downstream VerifyCsrfToken already stamped into `XSRF-TOKEN` —
+        // to the real session driver so session and CSRF cookies stay in sync.
         $realSession = $this->getSession($request);
         $this->startSession($request, $realSession);
 
         foreach ($ephemeral->all() as $key => $value) {
-            if ($key === '_token') {
-                continue;
-            }
             $realSession->put($key, $value);
         }
 

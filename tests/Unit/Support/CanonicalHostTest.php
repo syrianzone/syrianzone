@@ -30,6 +30,22 @@ test('extract normalizes full URLs and bare hosts to canonical host', function (
         ->and(CanonicalHost::extract('  moct.gov.sy  '))->toBe('moct.gov.sy');
 });
 
+test('extract canonicalizes internationalized domains to identical lowercased ASCII punycode keys', function () {
+    if (! function_exists('idn_to_ascii')) {
+        $this->markTestSkipped('ext-intl idn_to_ascii is not installed.');
+    }
+
+    $punycode = CanonicalHost::extract('https://xn--mgbh0fb.sy/ar');
+    $upperPunycode = CanonicalHost::extract('https://WWW.XN--MGBH0FB.SY/path');
+    $unicodeBare = CanonicalHost::extract('مثال.sy');
+    $unicodeUrl = CanonicalHost::extract('https://www.مثال.sy/services');
+
+    expect($punycode)->toBe('xn--mgbh0fb.sy')
+        ->and($upperPunycode)->toBe('xn--mgbh0fb.sy')
+        ->and($unicodeBare)->toBe('xn--mgbh0fb.sy')
+        ->and($unicodeUrl)->toBe('xn--mgbh0fb.sy');
+});
+
 test('extract returns empty string for invalid or empty input', function () {
     expect(CanonicalHost::extract(null))->toBe('')
         ->and(CanonicalHost::extract(''))->toBe('')

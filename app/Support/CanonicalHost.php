@@ -37,8 +37,9 @@ final class CanonicalHost
     }
 
     /**
-     * Extract a canonical lowercased host (without leading `www.`, trailing dot, or port)
-     * from a full URL or bare host. Returns `''` if invalid or empty.
+     * Extract a canonical lowercased ASCII host (punycode for IDNs, without leading
+     * `www.`, trailing dot, or port) from a full URL or bare host. Returns `''` if
+     * invalid or empty.
      */
     public static function extract(?string $urlOrHost): string
     {
@@ -89,15 +90,21 @@ final class CanonicalHost
         $ascii = function_exists('idn_to_ascii')
             ? (idn_to_ascii($normalized, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46) ?: $normalized)
             : $normalized;
+        $ascii = strtolower(rtrim((string) preg_replace('/^www\./', '', $ascii), '.'));
 
         if (
-            filter_var($ascii, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false
-            && filter_var($ascii, FILTER_VALIDATE_IP) === false
+            $ascii === ''
+            || ! str_contains($ascii, '.')
+            || str_contains($ascii, '..')
+            || (
+                filter_var($ascii, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false
+                && filter_var($ascii, FILTER_VALIDATE_IP) === false
+            )
         ) {
             return '';
         }
 
-        return $normalized;
+        return $ascii;
     }
 
     /**

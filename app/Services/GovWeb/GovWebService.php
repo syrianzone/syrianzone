@@ -116,21 +116,21 @@ final class GovWebService
         $slugInput = trim((string) ($data['slug'] ?? ''));
         $target = $site ?? ($slugInput !== '' ? GovWebSite::query()->where('slug', strtolower($slugInput))->first() : null);
 
+        if ($target !== null) {
+            return $this->updateLockedSite($target, $site !== null, $data, $slugInput);
+        }
+
         $url = array_key_exists('url', $data) && is_string($data['url']) && trim($data['url']) !== ''
             ? trim($data['url'])
-            : ($target?->url ?? '');
+            : '';
         $host = self::extractCanonicalHost($url);
         if ($host === '') {
             throw DirectoryActionException::idRequired('GovWebSite');
         }
 
         if ($slugInput === '') {
-            if ($target !== null) {
-                $slugInput = (string) $target->slug;
-            } else {
-                $seed = trim((string) ($data['name_en'] ?? '')) ?: str_replace('.', '-', $host);
-                $slugInput = rtrim(substr(Str::slug($seed), 0, 140), '-');
-            }
+            $seed = trim((string) ($data['name_en'] ?? '')) ?: str_replace('.', '-', $host);
+            $slugInput = rtrim(substr(Str::slug($seed), 0, 140), '-');
         }
         $slug = strtolower($slugInput);
 
@@ -138,23 +138,14 @@ final class GovWebService
             throw DirectoryActionException::idRequired('GovWebSite');
         }
 
-        if ($target === null) {
-            $target = GovWebSite::query()->where('slug', $slug)->first();
-        }
-
-        if ($target !== null && $site !== null && $target->slug !== $slug) {
-            $conflict = GovWebSite::query()
-                ->where('slug', $slug)
-                ->where('id', '!=', $target->id)
-                ->exists();
-            if ($conflict) {
-                throw DirectoryActionException::idTaken($slug, 'GovWebSite');
-            }
+        $existingByDerivedSlug = GovWebSite::query()->where('slug', $slug)->first();
+        if ($existingByDerivedSlug !== null) {
+            return $this->updateLockedSite($existingByDerivedSlug, false, $data, $slug);
         }
 
         $nameAr = array_key_exists('name_ar', $data) && trim((string) $data['name_ar']) !== ''
             ? trim((string) $data['name_ar'])
-            : (string) ($target?->name_ar ?? '');
+            : '';
 
         if ($nameAr === '') {
             throw DirectoryActionException::idRequired('GovWebSite');
@@ -162,29 +153,29 @@ final class GovWebService
 
         $nameEn = array_key_exists('name_en', $data)
             ? (trim((string) $data['name_en']) !== '' ? trim((string) $data['name_en']) : null)
-            : $target?->name_en;
+            : null;
 
         $category = array_key_exists('category', $data) && trim((string) $data['category']) !== ''
             ? (string) $data['category']
-            : (string) ($target?->category ?? 'other');
+            : 'other';
 
         $officialEntityId = array_key_exists('official_entity_id', $data)
             ? (trim((string) $data['official_entity_id']) !== '' ? trim((string) $data['official_entity_id']) : null)
-            : $target?->official_entity_id;
+            : null;
 
         $govAppId = array_key_exists('gov_app_id', $data)
             ? (trim((string) $data['gov_app_id']) !== '' ? trim((string) $data['gov_app_id']) : null)
-            : $target?->gov_app_id;
+            : null;
 
         $syrianSiteId = array_key_exists('syrian_site_id', $data)
             ? ($data['syrian_site_id'] !== null && $data['syrian_site_id'] !== '' ? (int) $data['syrian_site_id'] : null)
-            : $target?->syrian_site_id;
+            : null;
 
         $ministrySlug = array_key_exists('ministry_slug', $data)
             ? (trim((string) $data['ministry_slug']) !== '' ? strtolower(trim((string) $data['ministry_slug'])) : null)
-            : $target?->ministry_slug;
+            : null;
 
-        $attributes = [
+        $created = GovWebSite::create([
             'slug' => $slug,
             'name_ar' => $nameAr,
             'name_en' => $nameEn,
@@ -196,32 +187,119 @@ final class GovWebService
             'syrian_site_id' => $syrianSiteId,
             'ministry_slug' => $ministrySlug,
             'is_gov_sy' => self::isGovSyHost($host),
-            'is_active' => array_key_exists('is_active', $data) ? (bool) $data['is_active'] : ($target?->is_active ?? true),
+            'is_active' => array_key_exists('is_active', $data) ? (bool) $data['is_active'] : true,
             'notes_ar' => array_key_exists('notes_ar', $data)
                 ? (trim((string) $data['notes_ar']) !== '' ? trim((string) $data['notes_ar']) : null)
-                : $target?->notes_ar,
-        ];
-
-        if ($target !== null) {
-            return DB::transaction(function () use ($target, $attributes): GovWebSite {
-                /** @var GovWebSite $locked */
-                $locked = GovWebSite::query()->whereKey($target->id)->lockForUpdate()->firstOrFail();
-                $urlChanged = $locked->url !== $attributes['url'];
-                $locked->fill($attributes);
-                if ($urlChanged) {
-                    $this->resetLatestSnapshot($locked);
-                }
-                $locked->save();
-
-                return $locked->fresh(['latestAudit']) ?? $locked;
-            });
-        }
-
-        $created = GovWebSite::create($attributes + [
+                : null,
             'latest_health_status' => 'unchecked',
         ]);
 
         return $created->fresh(['latestAudit']) ?? $created;
+    }
+
+    /**
+     * Resolve all omitted-field fallbacks against the row locked inside the
+     * transaction so a partial edit (e.g. notes-only) never reverts a concurrent
+     * URL, name, visibility, or link update.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws DirectoryActionException
+     */
+    private function updateLockedSite(GovWebSite $target, bool $explicitSiteArg, array $data, string $slugInput): GovWebSite
+    {
+        return DB::transaction(function () use ($target, $explicitSiteArg, $data, $slugInput): GovWebSite {
+            /** @var GovWebSite $locked */
+            $locked = GovWebSite::query()->whereKey($target->id)->lockForUpdate()->firstOrFail();
+
+            $url = array_key_exists('url', $data) && is_string($data['url']) && trim($data['url']) !== ''
+                ? trim($data['url'])
+                : (string) $locked->url;
+            $host = self::extractCanonicalHost($url);
+            if ($host === '') {
+                throw DirectoryActionException::idRequired('GovWebSite');
+            }
+
+            $slug = strtolower($slugInput !== '' ? $slugInput : (string) $locked->slug);
+            if ($slug === '') {
+                throw DirectoryActionException::idRequired('GovWebSite');
+            }
+
+            if ($explicitSiteArg && $locked->slug !== $slug) {
+                $conflict = GovWebSite::query()
+                    ->where('slug', $slug)
+                    ->where('id', '!=', $locked->id)
+                    ->exists();
+                if ($conflict) {
+                    throw DirectoryActionException::idTaken($slug, 'GovWebSite');
+                }
+            }
+
+            $nameAr = array_key_exists('name_ar', $data) && trim((string) $data['name_ar']) !== ''
+                ? trim((string) $data['name_ar'])
+                : (string) $locked->name_ar;
+
+            if ($nameAr === '') {
+                throw DirectoryActionException::idRequired('GovWebSite');
+            }
+
+            $nameEn = array_key_exists('name_en', $data)
+                ? (trim((string) $data['name_en']) !== '' ? trim((string) $data['name_en']) : null)
+                : $locked->name_en;
+
+            $category = array_key_exists('category', $data) && trim((string) $data['category']) !== ''
+                ? (string) $data['category']
+                : (string) ($locked->category ?: 'other');
+
+            $officialEntityId = array_key_exists('official_entity_id', $data)
+                ? (trim((string) $data['official_entity_id']) !== '' ? trim((string) $data['official_entity_id']) : null)
+                : $locked->official_entity_id;
+
+            $govAppId = array_key_exists('gov_app_id', $data)
+                ? (trim((string) $data['gov_app_id']) !== '' ? trim((string) $data['gov_app_id']) : null)
+                : $locked->gov_app_id;
+
+            $syrianSiteId = array_key_exists('syrian_site_id', $data)
+                ? ($data['syrian_site_id'] !== null && $data['syrian_site_id'] !== '' ? (int) $data['syrian_site_id'] : null)
+                : $locked->syrian_site_id;
+
+            $ministrySlug = array_key_exists('ministry_slug', $data)
+                ? (trim((string) $data['ministry_slug']) !== '' ? strtolower(trim((string) $data['ministry_slug'])) : null)
+                : $locked->ministry_slug;
+
+            $isActive = array_key_exists('is_active', $data)
+                ? (bool) $data['is_active']
+                : (bool) $locked->is_active;
+
+            $notesAr = array_key_exists('notes_ar', $data)
+                ? (trim((string) $data['notes_ar']) !== '' ? trim((string) $data['notes_ar']) : null)
+                : $locked->notes_ar;
+
+            $urlChanged = $locked->url !== $url;
+
+            $locked->fill([
+                'slug' => $slug,
+                'name_ar' => $nameAr,
+                'name_en' => $nameEn,
+                'url' => $url,
+                'canonical_host' => $host,
+                'category' => $category,
+                'official_entity_id' => $officialEntityId,
+                'gov_app_id' => $govAppId,
+                'syrian_site_id' => $syrianSiteId,
+                'ministry_slug' => $ministrySlug,
+                'is_gov_sy' => self::isGovSyHost($host),
+                'is_active' => $isActive,
+                'notes_ar' => $notesAr,
+            ]);
+
+            if ($urlChanged) {
+                $this->resetLatestSnapshot($locked);
+            }
+            $locked->save();
+
+            return $locked->fresh(['latestAudit']) ?? $locked;
+        });
     }
 
     /**
@@ -291,6 +369,13 @@ final class GovWebService
             }
 
             if (isset($seenSyrianHosts[$host])) {
+                $counts['skipped']++;
+
+                continue;
+            }
+
+            $winner = $sync->winningSyrianSiteForHost($host);
+            if ($winner === null || (int) $winner->id !== (int) $site->id) {
                 $counts['skipped']++;
 
                 continue;
@@ -400,7 +485,7 @@ final class GovWebService
                 return null;
             }
 
-            $manualChecks = is_array($locked->manual_checks) ? $locked->manual_checks : [];
+            $manualChecks = self::activeManualChecks($locked);
 
             if ($ruleResults !== []) {
                 $computed = $this->catalog->computeScores($ruleResults, $manualChecks);
@@ -458,12 +543,48 @@ final class GovWebService
     }
 
     /**
-     * Invalidate cached latest-audit fields when a tracked site's target URL changes
-     * so health/TLS evidence from a previous website is never shown for its replacement.
+     * Manual checks that apply to the site's current URL, ignoring any check
+     * recorded against a different `verified_url`. Legacy entries without
+     * `verified_url` remain active until the site's URL changes.
+     *
+     * @return array<string, array{status?: string, note_ar?: string|null, verified_at?: string|null, verified_url?: string|null}>
+     */
+    public static function activeManualChecks(GovWebSite $site): array
+    {
+        $raw = is_array($site->manual_checks) ? $site->manual_checks : [];
+        $currentUrl = (string) $site->url;
+        $active = [];
+
+        foreach ($raw as $ruleId => $entry) {
+            if (! is_array($entry)) {
+                continue;
+            }
+
+            if (
+                isset($entry['verified_url'])
+                && is_string($entry['verified_url'])
+                && $entry['verified_url'] !== ''
+                && $entry['verified_url'] !== $currentUrl
+            ) {
+                continue;
+            }
+
+            $active[(string) $ruleId] = $entry;
+        }
+
+        return $active;
+    }
+
+    /**
+     * Invalidate cached latest-audit fields and current manual checks when a tracked
+     * site's target URL changes so health/TLS and manual verification evidence from a
+     * previous website is never shown for its replacement (`gov_web_audits` history
+     * rows remain preserved).
      */
     private function resetLatestSnapshot(GovWebSite $site): void
     {
         $site->forceFill([
+            'manual_checks' => null,
             'latest_audit_id' => null,
             'latest_score' => null,
             'latest_automated_score' => null,
@@ -510,9 +631,15 @@ final class GovWebService
         return DB::transaction(function () use ($site, $validatedUpdates): GovWebSite {
             /** @var GovWebSite $locked */
             $locked = GovWebSite::query()->whereKey($site->id)->lockForUpdate()->firstOrFail();
+            $currentUrl = (string) $locked->url;
+            $stampedUpdates = [];
+            foreach ($validatedUpdates as $ruleId => $entry) {
+                $stampedUpdates[$ruleId] = $entry + ['verified_url' => $currentUrl];
+            }
+
             $merged = array_merge(
-                is_array($locked->manual_checks) ? $locked->manual_checks : [],
-                $validatedUpdates,
+                self::activeManualChecks($locked),
+                $stampedUpdates,
             );
             $locked->manual_checks = $merged;
 

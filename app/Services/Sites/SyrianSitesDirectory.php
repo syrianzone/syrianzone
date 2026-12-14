@@ -118,6 +118,26 @@ class SyrianSitesDirectory
     }
 
     /**
+     * Whether any managed directory table (`syrian_sites`, `official_entities`, or `gov_apps`)
+     * holds at least one record (active or inactive). Distinguishes a genuinely unseeded
+     * database from a seeded directory where every item is currently hidden.
+     */
+    public function hasAnyManagedRecords(): bool
+    {
+        if (Schema::hasTable('syrian_sites') && SyrianSite::query()->exists()) {
+            return true;
+        }
+        if (Schema::hasTable('official_entities') && OfficialEntity::query()->exists()) {
+            return true;
+        }
+        if (Schema::hasTable('gov_apps') && GovApp::query()->exists()) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
      * Latest `updated_at` timestamp across the three active source tables.
      */
     public function latestUpdatedAt(): ?string
@@ -264,7 +284,7 @@ class SyrianSitesDirectory
     private static function normalizedPathAndQuery(string $url): string
     {
         $path = parse_url($url, PHP_URL_PATH);
-        $trimmedPath = is_string($path) ? strtolower(trim($path, '/')) : '';
+        $trimmedPath = is_string($path) ? trim($path, '/') : '';
         $query = parse_url($url, PHP_URL_QUERY);
         $trimmedQuery = is_string($query) ? trim($query) : '';
 
@@ -291,9 +311,25 @@ class SyrianSitesDirectory
     {
         $entries = [];
         $usedSlugs = [];
+        /** @var array<string, true> $reservedSiteSlugs */
+        $reservedSiteSlugs = [];
         $source1Hosts = [];
         /** @var array<string, string> $projectedUrlByHost */
         $projectedUrlByHost = [];
+
+        // Reserve ALL existing stored syrian_sites.slug values before assigning projected
+        // slugs (`official-*`, `govapp-*`) so adding an OfficialEntity or GovApp can never
+        // hijack or rename an existing curated site's public slug.
+        $hasSyrianSites = Schema::hasTable('syrian_sites');
+        if ($hasSyrianSites) {
+            foreach (SyrianSite::query()->pluck('slug') as $storedSlug) {
+                $slugStr = (string) $storedSlug;
+                if ($slugStr !== '') {
+                    $reservedSiteSlugs[$slugStr] = true;
+                    $usedSlugs[$slugStr] = true;
+                }
+            }
+        }
 
         // Source 1: Active OfficialEntity organizations with valid socials['website']
         if (Schema::hasTable('official_entities') && Schema::hasTable('official_categories')) {
@@ -388,7 +424,7 @@ class SyrianSitesDirectory
         }
 
         // Source 3: Active SyrianSite rows not duplicating an authoritative projected host
-        if (Schema::hasTable('syrian_sites')) {
+        if ($hasSyrianSites) {
             $sites = SyrianSite::active()->ordered()->get();
 
             foreach ($sites as $site) {
@@ -402,7 +438,13 @@ class SyrianSitesDirectory
                 }
 
                 $payload = $site->toPublicPayload();
-                $payload['slug'] = $this->uniqueSlug((string) $payload['slug'], $usedSlugs);
+                $rawSlug = (string) $payload['slug'];
+                if ($rawSlug !== '' && isset($reservedSiteSlugs[$rawSlug])) {
+                    unset($reservedSiteSlugs[$rawSlug]);
+                    $payload['slug'] = $rawSlug;
+                } else {
+                    $payload['slug'] = $this->uniqueSlug($rawSlug !== '' ? $rawSlug : 'site', $usedSlugs);
+                }
                 $payload['source'] = 'site';
                 $payload['source_id'] = (string) $site->id;
 

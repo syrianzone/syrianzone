@@ -254,11 +254,13 @@ class SyOfficialDirectoryService
 
         $wasActive = (bool) $category->is_active;
 
-        $category->update($attributes);
+        DB::transaction(function () use ($category, $attributes, $wasActive): void {
+            $category->update($attributes);
 
-        if ((bool) $category->is_active !== $wasActive) {
-            $this->govWebSync()->syncOfficialCategory($category);
-        }
+            if ((bool) $category->is_active !== $wasActive) {
+                $this->govWebSync()->syncOfficialCategory($category);
+            }
+        });
 
         $this->flushCache();
 
@@ -275,9 +277,10 @@ class SyOfficialDirectoryService
 
         $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
 
-        $category->update(['is_active' => $isActive]);
-
-        $this->govWebSync()->syncOfficialCategory($category);
+        DB::transaction(function () use ($category, $isActive): void {
+            $category->update(['is_active' => $isActive]);
+            $this->govWebSync()->syncOfficialCategory($category);
+        });
 
         $this->flushCache();
 
@@ -309,14 +312,16 @@ class SyOfficialDirectoryService
 
         $this->policy->authorize($actor, SyOfficialPolicy::DELETE);
 
-        $entityIds = OfficialEntity::where('category_id', $id)->pluck('id')->all();
-        $entityCount = count($entityIds);
+        $entityCount = DB::transaction(function () use ($category, $id): int {
+            $entityIds = OfficialEntity::where('category_id', $id)->pluck('id')->all();
+            $category->delete();
 
-        $category->delete();
+            foreach ($entityIds as $entityId) {
+                $this->govWebSync()->deactivateOfficialEntity((string) $entityId, detach: true);
+            }
 
-        foreach ($entityIds as $entityId) {
-            $this->govWebSync()->deactivateOfficialEntity((string) $entityId);
-        }
+            return count($entityIds);
+        });
 
         $this->flushCache();
 
@@ -359,17 +364,11 @@ class SyOfficialDirectoryService
             $entity->image = self::PLACEHOLDER_IMAGE;
         }
 
-        // Wrapped so a failure after the upload does not leave an orphaned file
-        // referenced by nothing: the row is what makes the image reachable.
-        try {
+        DB::transaction(function () use ($entity): void {
             $entity->save();
-        } catch (\Throwable $e) {
-            $entity->delete();
-
-            throw $e;
-        }
-
-        $this->govWebSync()->syncOfficialEntity($entity);
+            $entity->load('category');
+            $this->govWebSync()->syncOfficialEntity($entity);
+        });
 
         $this->flushCache();
 
@@ -431,9 +430,11 @@ class SyOfficialDirectoryService
             }
         }
 
-        $entity->save();
-
-        $this->govWebSync()->syncOfficialEntity($entity);
+        DB::transaction(function () use ($entity): void {
+            $entity->save();
+            $entity->load('category');
+            $this->govWebSync()->syncOfficialEntity($entity);
+        });
 
         $this->flushCache();
 
@@ -462,10 +463,12 @@ class SyOfficialDirectoryService
 
         $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
 
-        $entity->is_active = $isActive;
-        $entity->save();
-
-        $this->govWebSync()->syncOfficialEntity($entity);
+        DB::transaction(function () use ($entity, $isActive): void {
+            $entity->is_active = $isActive;
+            $entity->save();
+            $entity->load('category');
+            $this->govWebSync()->syncOfficialEntity($entity);
+        });
 
         $this->flushCache();
 
@@ -484,9 +487,10 @@ class SyOfficialDirectoryService
 
         $entityId = (string) $entity->id;
 
-        $entity->delete();
-
-        $this->govWebSync()->deactivateOfficialEntity($entityId);
+        DB::transaction(function () use ($entity, $entityId): void {
+            $entity->delete();
+            $this->govWebSync()->deactivateOfficialEntity($entityId, detach: true);
+        });
 
         $this->flushCache();
     }

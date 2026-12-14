@@ -6,6 +6,7 @@ use App\Mcp\Tools\AuditedTool;
 use App\Services\Directories\DirectoryParityRules;
 use App\Services\Directories\DirectoryParityService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -125,9 +126,11 @@ class LookupByHostTool extends AuditedTool
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
         $validated = $this->validated($request);
+        $service = app(DirectoryParityService::class);
+        $allowedModules = $service->allowedModulesFor(Actor::fromAgent($context));
 
         return Response::structured(
-            app(DirectoryParityService::class)->lookupByHost((string) $validated['url'])
+            $service->lookupByHost((string) $validated['url'], $allowedModules)
         );
     }
 }

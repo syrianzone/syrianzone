@@ -194,15 +194,10 @@ class GovAppService
         $app->order_column = (int) (GovApp::max('order_column') ?? 0) + 1;
         $app->is_active = $attributes['is_active'] ?? true;
 
-        try {
+        DB::transaction(function () use ($app): void {
             $app->save();
-        } catch (\Throwable $e) {
-            $app->forceDelete();
-
-            throw $e;
-        }
-
-        $this->govWebSync()->syncGovApp($app);
+            $this->govWebSync()->syncGovApp($app);
+        });
 
         $this->flushCache();
 
@@ -274,9 +269,10 @@ class GovAppService
             }
         }
 
-        $app->save();
-
-        $this->govWebSync()->syncGovApp($app);
+        DB::transaction(function () use ($app): void {
+            $app->save();
+            $this->govWebSync()->syncGovApp($app);
+        });
 
         $this->flushCache();
 
@@ -305,10 +301,11 @@ class GovAppService
 
         $this->policy->authorize($actor, GovAppPolicy::TOGGLE);
 
-        $app->is_active = $isActive;
-        $app->save();
-
-        $this->govWebSync()->syncGovApp($app);
+        DB::transaction(function () use ($app, $isActive): void {
+            $app->is_active = $isActive;
+            $app->save();
+            $this->govWebSync()->syncGovApp($app);
+        });
 
         $this->flushCache();
 
@@ -327,9 +324,10 @@ class GovAppService
 
         $this->policy->authorize($actor, GovAppPolicy::DELETE);
 
-        $app->delete();
-
-        $this->govWebSync()->syncGovApp($app);
+        DB::transaction(function () use ($app): void {
+            $app->delete();
+            $this->govWebSync()->syncGovApp($app);
+        });
 
         $this->flushCache();
 
@@ -354,9 +352,10 @@ class GovAppService
         $this->policy->authorize($actor, GovAppPolicy::DELETE);
         $this->policy->authorize($actor, GovAppPolicy::EDIT);
 
-        $app->restore();
-
-        $this->govWebSync()->syncGovApp($app);
+        DB::transaction(function () use ($app): void {
+            $app->restore();
+            $this->govWebSync()->syncGovApp($app);
+        });
 
         $this->flushCache();
 

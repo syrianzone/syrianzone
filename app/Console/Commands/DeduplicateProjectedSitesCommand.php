@@ -72,15 +72,67 @@ class DeduplicateProjectedSitesCommand extends Command
         $hasGovWeb = Schema::hasTable('gov_web_sites');
 
         foreach ($duplicates as $entry) {
-            $site = $entry['site'];
+            $siteId = (int) $entry['site']->id;
             $match = $entry['match'];
 
-            $site->is_active = false;
-            $site->save();
-            $deactivated++;
+            $wasDeactivated = DB::transaction(function () use ($siteId, $match, $hasGovWeb, $govWebAutoSync): bool {
+                /** @var SyrianSite|null $lockedSite */
+                $lockedSite = SyrianSite::query()->whereKey($siteId)->lockForUpdate()->first();
+                if ($lockedSite === null || ! (bool) $lockedSite->is_active) {
+                    return false;
+                }
 
-            if ($hasGovWeb) {
-                $this->relinkGovWebRows((int) $site->id, $match, $govWebAutoSync);
+                $authoritativeEntity = null;
+                $authoritativeApp = null;
+                $authoritativeUrl = null;
+
+                if ($match['source'] === 'official_entity') {
+                    $authoritativeEntity = OfficialEntity::with('category')->whereKey($match['source_id'])->first();
+                    if (
+                        $authoritativeEntity === null
+                        || ! (bool) $authoritativeEntity->is_active
+                        || $authoritativeEntity->category === null
+                        || ! (bool) $authoritativeEntity->category->is_active
+                    ) {
+                        return false;
+                    }
+                    $rawUrl = is_array($authoritativeEntity->socials) ? ($authoritativeEntity->socials['website'] ?? null) : null;
+                    $authoritativeUrl = is_string($rawUrl) ? CanonicalHost::normalizeHttpUrl($rawUrl) : null;
+                } else {
+                    $authoritativeApp = GovApp::query()->whereKey($match['source_id'])->first();
+                    if ($authoritativeApp === null || $authoritativeApp->trashed() || ! (bool) $authoritativeApp->is_active) {
+                        return false;
+                    }
+                    $rawUrl = is_array($authoritativeApp->links) ? ($authoritativeApp->links['official'] ?? null) : null;
+                    $authoritativeUrl = is_string($rawUrl) ? CanonicalHost::normalizeHttpUrl($rawUrl) : null;
+                }
+
+                if ($authoritativeUrl === null) {
+                    return false;
+                }
+
+                $siteHost = $lockedSite->canonical_host ?: CanonicalHost::extract($lockedSite->url);
+                $authHost = CanonicalHost::extract($authoritativeUrl);
+                if (
+                    $siteHost === ''
+                    || $siteHost !== $authHost
+                    || ! SyrianSitesDirectory::isDuplicateOfProjected($lockedSite->url, $authoritativeUrl)
+                ) {
+                    return false;
+                }
+
+                $lockedSite->is_active = false;
+                $lockedSite->save();
+
+                if ($hasGovWeb) {
+                    $this->relinkGovWebRows($siteId, $match, $authoritativeEntity, $authoritativeApp, $govWebAutoSync);
+                }
+
+                return true;
+            }, 5);
+
+            if ($wasDeactivated) {
+                $deactivated++;
             }
         }
 
@@ -92,11 +144,19 @@ class DeduplicateProjectedSitesCommand extends Command
     }
 
     /**
+     * Must be called inside the duplicate deactivation transaction so ownership
+     * detachment and reconciliation commit or roll back atomically.
+     *
      * @param  array{source: 'official_entity'|'gov_app', source_id: string, name: string, url: string}  $match
      */
-    private function relinkGovWebRows(int $siteId, array $match, GovWebAutoSync $govWebAutoSync): void
-    {
-        $rows = GovWebSite::query()->where('syrian_site_id', $siteId)->get();
+    private function relinkGovWebRows(
+        int $siteId,
+        array $match,
+        ?OfficialEntity $authoritativeEntity,
+        ?GovApp $authoritativeApp,
+        GovWebAutoSync $govWebAutoSync,
+    ): void {
+        $rows = GovWebSite::query()->where('syrian_site_id', $siteId)->lockForUpdate()->get();
         if ($rows->isEmpty()) {
             return;
         }
@@ -112,38 +172,24 @@ class DeduplicateProjectedSitesCommand extends Command
                 ->whereNull('syrian_site_id')
                 ->exists();
 
-        foreach ($rows as $row) {
-            DB::transaction(function () use ($row, $authoritativeHasOwnRow): void {
-                /** @var GovWebSite|null $locked */
-                $locked = GovWebSite::query()->whereKey($row->id)->lockForUpdate()->first();
-                if ($locked === null) {
-                    return;
-                }
+        foreach ($rows as $locked) {
+            $locked->syrian_site_id = null;
 
-                $locked->syrian_site_id = null;
+            if ($locked->official_entity_id === null && $locked->gov_app_id === null && $authoritativeHasOwnRow) {
+                $locked->is_active = false;
+            }
 
-                if ($locked->official_entity_id === null && $locked->gov_app_id === null && $authoritativeHasOwnRow) {
-                    $locked->is_active = false;
-                }
-
-                $locked->save();
-            }, 5);
+            $locked->save();
         }
 
         // If the authoritative owner didn't already have its own GovWebSite row,
-        // let GovWebAutoSync claim the newly detached row by canonical_host so
-        // its audit history is preserved seamlessly.
+        // let GovWebAutoSync claim the newly detached active row by canonical_host
+        // so its audit history is preserved seamlessly.
         if (! $authoritativeHasOwnRow) {
-            if ($match['source'] === 'official_entity') {
-                $entity = OfficialEntity::with('category')->find($match['source_id']);
-                if ($entity !== null) {
-                    $govWebAutoSync->syncOfficialEntity($entity);
-                }
-            } else {
-                $app = GovApp::find($match['source_id']);
-                if ($app !== null) {
-                    $govWebAutoSync->syncGovApp($app);
-                }
+            if ($match['source'] === 'official_entity' && $authoritativeEntity !== null) {
+                $govWebAutoSync->syncOfficialEntity($authoritativeEntity);
+            } elseif ($authoritativeApp !== null) {
+                $govWebAutoSync->syncGovApp($authoritativeApp);
             }
         }
     }

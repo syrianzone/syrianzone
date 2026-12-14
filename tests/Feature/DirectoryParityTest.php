@@ -406,7 +406,7 @@ it('runs directory:audit-parity --json and human table output cleanly', function
         ->assertSuccessful();
 });
 
-it('executes lookup-by-host and audit-directory-parity MCP tools with directory read permissions', function () {
+it('scopes lookup-by-host and audit-directory-parity MCP tools strictly to authorized modules and keeps syrian_sites superadmin-only', function () {
     $ministries = OfficialCategory::factory()->create(['id' => 'ministries', 'is_active' => true]);
     OfficialEntity::factory()->inCategory($ministries)->create([
         'id' => 'moct',
@@ -416,26 +416,112 @@ it('executes lookup-by-host and audit-directory-parity MCP tools with directory 
         'is_active' => true,
     ]);
 
-    // Token without any directory capability is denied
+    $syrianSite = SyrianSite::create([
+        'slug' => 'moct-civic-dup',
+        'name' => 'الاتصالات (دليل المواقع)',
+        'url' => 'https://moct.gov.sy',
+        'track_in_gov_web' => true,
+        'is_active' => true,
+        'sort_order' => 1,
+    ]);
+
+    AbroadResource::create([
+        'slug' => 'abroad-moct-unlinked',
+        'kind' => 'syrian_gov',
+        'name_ar' => 'بوابة الاتصالات للمغتربين',
+        'url' => 'https://moct.gov.sy/abroad',
+        'source_url' => 'https://moct.gov.sy/abroad',
+        'verified_at' => '2026-12-01',
+        'verified_via' => 'browser',
+        'languages' => ['ar'],
+        'topics' => ['general'],
+        'description_ar' => 'صفحة وزارة الاتصالات للخدمات الإلكترونية للسوريين في الخارج.',
+        'is_active' => true,
+    ]);
+
+    // 1. Token without any directory capability is denied
     agentToken(capabilityUser([PermissionCatalogue::GUESSWHO_MANAGE]), [PermissionCatalogue::GUESSWHO_MANAGE]);
 
     expect(toolPayload(callTool(LookupByHostTool::class, ['url' => 'moct.gov.sy'])))->toBeNull()
         ->and(toolPayload(callTool(AuditDirectoryParityTool::class)))->toBeNull();
 
-    // Token with any directory capability (e.g. abroad.edit or syofficial.edit) succeeds
-    agentToken(capabilityUser([PermissionCatalogue::ABROAD_EDIT]), [PermissionCatalogue::ABROAD_EDIT]);
+    // 2. Non-superadmin with abroad.edit (and even civic.sites!) ONLY sees abroad_resources;
+    // official_entities and syrian_sites are strictly withheld.
+    agentToken(
+        capabilityUser([PermissionCatalogue::ABROAD_EDIT, PermissionCatalogue::CIVIC_SITES]),
+        [PermissionCatalogue::ABROAD_EDIT, PermissionCatalogue::CIVIC_SITES],
+    );
 
-    $lookup = toolPayload(callTool(LookupByHostTool::class, ['url' => 'https://www.moct.gov.sy/services']));
-    expect($lookup)->not->toBeNull()
-        ->and($lookup['host'])->toBe('moct.gov.sy')
-        ->and($lookup['found'])->toBeTrue()
-        ->and($lookup['total_matches'])->toBe(1)
-        ->and($lookup['official_entities'][0]['id'])->toBe('moct');
+    $abroadLookup = toolPayload(callTool(LookupByHostTool::class, ['url' => 'https://www.moct.gov.sy/services']));
+    expect($abroadLookup)->not->toBeNull()
+        ->and($abroadLookup['host'])->toBe('moct.gov.sy')
+        ->and($abroadLookup['found'])->toBeTrue()
+        ->and($abroadLookup['total_matches'])->toBe(1)
+        ->and($abroadLookup['abroad_resources'])->toHaveCount(1)
+        ->and($abroadLookup['official_entities'])->toBe([])
+        ->and($abroadLookup['syrian_sites'])->toBe([]);
 
-    $audit = toolPayload(callTool(AuditDirectoryParityTool::class));
-    expect($audit)->not->toBeNull()
-        ->and($audit['summary']['missing_gov_web_from_official'])->toBe(1)
-        ->and($audit['missing_gov_web_from_official'][0]['official_entity_id'])->toBe('moct');
+    $abroadAudit = toolPayload(callTool(AuditDirectoryParityTool::class));
+    expect($abroadAudit)->not->toBeNull()
+        ->and($abroadAudit['summary'])->toBe([
+            'duplicate_syrian_site_hosts' => 0,
+            'missing_gov_web_from_official' => 0,
+            'missing_gov_web_from_govapps' => 0,
+            'missing_gov_web_from_tracked_sites' => 0,
+            'unlinked_abroad_syrian_gov' => 1,
+            'orphaned_gov_web_links' => 0,
+        ])
+        ->and($abroadAudit['unlinked_abroad_syrian_gov'][0]['suggested_official_entity_id'])->toBeNull()
+        ->and($abroadAudit['duplicate_syrian_site_hosts'])->toBe([])
+        ->and($abroadAudit['missing_gov_web_from_tracked_sites'])->toBe([]);
+
+    // 3. Non-superadmin with syofficial.edit + govweb.scan + civic.sites sees official_entities +
+    // missing_gov_web_from_official, NEVER syrian_sites!
+    agentToken(
+        capabilityUser([PermissionCatalogue::SYOFFICIAL_EDIT, PermissionCatalogue::GOVWEB_SCAN, PermissionCatalogue::CIVIC_SITES]),
+        [PermissionCatalogue::SYOFFICIAL_EDIT, PermissionCatalogue::GOVWEB_SCAN, PermissionCatalogue::CIVIC_SITES],
+    );
+
+    $officialLookup = toolPayload(callTool(LookupByHostTool::class, ['url' => 'https://www.moct.gov.sy/services']));
+    expect($officialLookup)->not->toBeNull()
+        ->and($officialLookup['found'])->toBeTrue()
+        ->and($officialLookup['total_matches'])->toBe(1)
+        ->and($officialLookup['official_entities'][0]['id'])->toBe('moct')
+        ->and($officialLookup['syrian_sites'])->toBe([])
+        ->and($officialLookup['abroad_resources'])->toBe([]);
+
+    $officialAudit = toolPayload(callTool(AuditDirectoryParityTool::class));
+    expect($officialAudit['summary']['missing_gov_web_from_official'])->toBe(1)
+        ->and($officialAudit['summary']['duplicate_syrian_site_hosts'])->toBe(0)
+        ->and($officialAudit['summary']['missing_gov_web_from_tracked_sites'])->toBe(0)
+        ->and($officialAudit['summary']['unlinked_abroad_syrian_gov'])->toBe(0);
+
+    // 4. Superadmin token WITHOUT civic.sites respects token ceiling (no syrian_sites)
+    $superadmin = User::factory()->superadmin()->create();
+    agentToken($superadmin, [PermissionCatalogue::SYOFFICIAL_EDIT]);
+
+    $narrowSuperLookup = toolPayload(callTool(LookupByHostTool::class, ['url' => 'moct.gov.sy']));
+    expect($narrowSuperLookup['official_entities'])->toHaveCount(1)
+        ->and($narrowSuperLookup['syrian_sites'])->toBe([]);
+
+    // 5. Superadmin token WITH civic.sites + module grants sees syrian_sites and full drift
+    agentToken($superadmin, [
+        PermissionCatalogue::SYOFFICIAL_EDIT,
+        PermissionCatalogue::GOVWEB_SCAN,
+        PermissionCatalogue::ABROAD_EDIT,
+        PermissionCatalogue::CIVIC_SITES,
+    ]);
+
+    $fullSuperLookup = toolPayload(callTool(LookupByHostTool::class, ['url' => 'moct.gov.sy']));
+    expect($fullSuperLookup['total_matches'])->toBe(3)
+        ->and($fullSuperLookup['syrian_sites'][0]['id'])->toBe($syrianSite->id);
+
+    $fullSuperAudit = toolPayload(callTool(AuditDirectoryParityTool::class));
+    expect($fullSuperAudit['summary']['duplicate_syrian_site_hosts'])->toBe(1)
+        ->and($fullSuperAudit['summary']['missing_gov_web_from_official'])->toBe(1)
+        ->and($fullSuperAudit['summary']['missing_gov_web_from_tracked_sites'])->toBe(1)
+        ->and($fullSuperAudit['summary']['unlinked_abroad_syrian_gov'])->toBe(1)
+        ->and($fullSuperAudit['unlinked_abroad_syrian_gov'][0]['suggested_official_entity_id'])->toBe('moct');
 });
 
 it('supports official_entity_id in abroad MCP tools and syrian_site_id + source_type in GovWeb MCP tools', function () {

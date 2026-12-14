@@ -38,6 +38,7 @@ export interface AdminAbroadResource {
     topics: string[];
     description_ar: string;
     channels: AdminAbroadChannel[];
+    stored_channels?: AdminAbroadChannel[];
     internal_path: string | null;
     sensitive: boolean;
     source_url: string;

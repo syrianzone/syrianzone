@@ -1416,7 +1416,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Look up a URL or bare host across all linked directory tables by canonical host */
+        /** Look up a URL or bare host across authorized linked directory tables by canonical host */
         get: operations["v1.admin.directories.host-lookup"];
         put?: never;
         post?: never;
@@ -1433,7 +1433,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Run a read-only cross-directory parity and drift audit */
+        /** Run a read-only cross-directory parity and drift audit scoped to the caller's modules */
         get: operations["v1.admin.directories.parity-audit"];
         put?: never;
         post?: never;
@@ -6006,6 +6006,10 @@ export interface operations {
                                 platform: string;
                                 url: string;
                             }[];
+                            stored_channels: {
+                                platform: string;
+                                url: string;
+                            }[];
                             internal_path: string | null;
                             sensitive: boolean;
                             source_url: string;
@@ -6131,6 +6135,10 @@ export interface operations {
                                 platform: string;
                                 url: string;
                             }[];
+                            stored_channels: {
+                                platform: string;
+                                url: string;
+                            }[];
                             internal_path: string | null;
                             sensitive: boolean;
                             source_url: string;
@@ -6225,6 +6233,10 @@ export interface operations {
                             topics: string[];
                             description_ar: string;
                             channels: {
+                                platform: string;
+                                url: string;
+                            }[];
+                            stored_channels: {
                                 platform: string;
                                 url: string;
                             }[];

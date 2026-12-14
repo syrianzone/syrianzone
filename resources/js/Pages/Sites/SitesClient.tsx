@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Search, Globe, ExternalLink, PencilLine, Plus } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { ArrowUpLeft, ChevronLeft, Search, Globe, ExternalLink, PencilLine, Plus } from 'lucide-react';
 import { Button } from "@/Components/ui/button";
 import { Card, CardContent } from "@/Components/ui/card";
 import { TableCell, TableHead, TableRow } from "@/Components/ui/table";
@@ -67,6 +68,39 @@ const getSiteIconUrl = (site: Website) => {
 const siteSearchText = (site: Website) =>
     `${site.name} ${site.description} ${site.url} ${(site.tags ?? []).join(' ')}`;
 
+const isEditableSiteRow = (site: Website): boolean => !site.source || site.source === 'site';
+
+interface ProjectedSourceLink {
+    href: string;
+    label: string;
+    ariaLabel: string;
+}
+
+const getProjectedSourceLink = (site: Website): ProjectedSourceLink | null => {
+    if (site.source === 'official_entity') {
+        return {
+            href: '/syofficial',
+            label: 'عرض في الحسابات الرسمية',
+            ariaLabel: `عرض ${site.name} في الحسابات الرسمية`,
+        };
+    }
+
+    if (site.source === 'gov_app') {
+        const href =
+            site.source_id && /^[a-z0-9-]+$/.test(site.source_id)
+                ? `/govapps/${site.source_id}`
+                : '/govapps';
+
+        return {
+            href,
+            label: 'عرض في التطبيقات الحكومية',
+            ariaLabel: `عرض ${site.name} في التطبيقات الحكومية`,
+        };
+    }
+
+    return null;
+};
+
 const TYPE_FACET: DirectoryFacet<Website> = {
     key: 'type',
     label: 'النوع',
@@ -112,7 +146,10 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
         [categories],
     );
     const suggestionTargets = useMemo<SuggestionTargetOption[]>(
-        () => initialWebsites.map((site) => ({ id: site.id, label: site.name, subtitle: site.url })),
+        () =>
+            initialWebsites
+                .filter(isEditableSiteRow)
+                .map((site) => ({ id: site.id, label: site.name, subtitle: site.url })),
         [initialWebsites],
     );
 
@@ -132,6 +169,7 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
     };
 
     const openEditSuggestion = (site: Website) => {
+        if (!isEditableSiteRow(site)) return;
         setSuggestTarget({ id: site.id, label: site.name, subtitle: site.url });
         setSuggestOpen(true);
     };
@@ -219,6 +257,7 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                     const href = safeSiteUrl(site.url);
                                     const iconSrc = getSiteIconUrl(site);
                                     const tags = site.tags ?? [];
+                                    const projectedLink = getProjectedSourceLink(site);
                                     return (
                                     <Card
                                         key={site.id}
@@ -296,15 +335,26 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                                     </p>
                                                 )}
                                                 <div className="flex items-center justify-center">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => openEditSuggestion(site)}
-                                                        className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                                        aria-label={`اقتراح تعديل على ${site.name}`}
-                                                    >
-                                                        <PencilLine className="size-3" aria-hidden="true" />
-                                                        <span>اقتراح تعديل</span>
-                                                    </button>
+                                                    {projectedLink ? (
+                                                        <Link
+                                                            href={projectedLink.href}
+                                                            className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                            aria-label={projectedLink.ariaLabel}
+                                                        >
+                                                            <span>{projectedLink.label}</span>
+                                                            <ChevronLeft className="size-3 shrink-0" aria-hidden="true" />
+                                                        </Link>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openEditSuggestion(site)}
+                                                            className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                            aria-label={`اقتراح تعديل على ${site.name}`}
+                                                        >
+                                                            <PencilLine className="size-3" aria-hidden="true" />
+                                                            <span>اقتراح تعديل</span>
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </div>
                                         </CardContent>
@@ -322,6 +372,7 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                     const href = safeSiteUrl(site.url);
                                     const iconSrc = getSiteIconUrl(site);
                                     const tags = site.tags ?? [];
+                                    const projectedLink = getProjectedSourceLink(site);
                                     return (
                                         <>
                                             <div className="flex items-center justify-between gap-2.5">
@@ -352,16 +403,33 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                                             <ExternalLink size={12} aria-hidden="true" />
                                                         </a>
                                                     )}
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className="size-7 text-muted-foreground hover:text-foreground"
-                                                        onClick={() => openEditSuggestion(site)}
-                                                        aria-label={`اقتراح تعديل على ${site.name}`}
-                                                    >
-                                                        <PencilLine className="size-3.5" aria-hidden="true" />
-                                                    </Button>
+                                                    {projectedLink ? (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            asChild
+                                                            className="size-7 text-muted-foreground hover:text-foreground"
+                                                        >
+                                                            <Link
+                                                                href={projectedLink.href}
+                                                                aria-label={projectedLink.ariaLabel}
+                                                                title={projectedLink.label}
+                                                            >
+                                                                <ArrowUpLeft className="size-3.5" aria-hidden="true" />
+                                                            </Link>
+                                                        </Button>
+                                                    ) : (
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="size-7 text-muted-foreground hover:text-foreground"
+                                                            onClick={() => openEditSuggestion(site)}
+                                                            aria-label={`اقتراح تعديل على ${site.name}`}
+                                                        >
+                                                            <PencilLine className="size-3.5" aria-hidden="true" />
+                                                        </Button>
+                                                    )}
                                                 </div>
                                             </div>
                                             <div className="flex items-center justify-between gap-2">
@@ -396,6 +464,7 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                     const href = safeSiteUrl(site.url);
                                     const iconSrc = getSiteIconUrl(site);
                                     const tags = site.tags ?? [];
+                                    const projectedLink = getProjectedSourceLink(site);
                                     return (
                                         <TableRow key={site.id} className="hover:bg-muted/50 transition-colors">
                                             <TableCell className="font-medium">
@@ -453,16 +522,33 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                                     ) : (
                                                         <span className="text-xs text-muted-foreground">-</span>
                                                     )}
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className="size-7 text-muted-foreground hover:text-foreground"
-                                                        onClick={() => openEditSuggestion(site)}
-                                                        aria-label={`اقتراح تعديل على ${site.name}`}
-                                                    >
-                                                        <PencilLine className="size-3.5" aria-hidden="true" />
-                                                    </Button>
+                                                    {projectedLink ? (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            asChild
+                                                            className="size-7 text-muted-foreground hover:text-foreground"
+                                                        >
+                                                            <Link
+                                                                href={projectedLink.href}
+                                                                aria-label={projectedLink.ariaLabel}
+                                                                title={projectedLink.label}
+                                                            >
+                                                                <ArrowUpLeft className="size-3.5" aria-hidden="true" />
+                                                            </Link>
+                                                        </Button>
+                                                    ) : (
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="size-7 text-muted-foreground hover:text-foreground"
+                                                            onClick={() => openEditSuggestion(site)}
+                                                            aria-label={`اقتراح تعديل على ${site.name}`}
+                                                        >
+                                                            <PencilLine className="size-3.5" aria-hidden="true" />
+                                                        </Button>
+                                                    )}
                                                 </div>
                                             </TableCell>
                                         </TableRow>

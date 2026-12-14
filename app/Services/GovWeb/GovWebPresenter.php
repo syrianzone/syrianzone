@@ -56,7 +56,7 @@ final class GovWebPresenter
     {
         $latestAudit = $site->relationLoaded('latestAudit') ? $site->latestAudit : null;
         $axisScores = $latestAudit !== null ? $this->normalizeAxisScores($latestAudit->axis_scores) : null;
-        $manualChecks = is_array($site->manual_checks) ? $site->manual_checks : [];
+        $manualChecks = GovWebService::activeManualChecks($site);
 
         return [
             'id' => (string) $site->id,
@@ -371,7 +371,7 @@ final class GovWebPresenter
             }
         }
 
-        $manualChecks = is_array($site->manual_checks) ? $site->manual_checks : [];
+        $manualChecks = GovWebService::activeManualChecks($site);
         $breakdown = [];
 
         foreach ($catalog->rules() as $rule) {

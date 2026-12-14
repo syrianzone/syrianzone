@@ -145,16 +145,32 @@ class AbroadResource extends Model
     }
 
     /**
+     * Normalized stored manual channels (`abroad_resources.channels`), regardless
+     * of whether an `OfficialEntity` is currently linked.
+     *
+     * @return list<array{platform: string, url: string}>
+     */
+    public function storedChannels(): array
+    {
+        return self::normalizeStoredChannels($this->channels);
+    }
+
+    /**
      * @return list<array{platform: string, url: string}>
      */
     private static function normalizeStoredChannels(mixed $raw): array
     {
         $channels = [];
         foreach (is_array($raw) ? $raw : [] as $channel) {
-            if (is_array($channel) && isset($channel['platform'], $channel['url'])) {
+            if (! is_array($channel) || ! isset($channel['platform'], $channel['url'])) {
+                continue;
+            }
+            $platform = trim((string) $channel['platform']);
+            $url = trim((string) $channel['url']);
+            if ($platform !== '' && $url !== '') {
                 $channels[] = [
-                    'platform' => (string) $channel['platform'],
-                    'url' => (string) $channel['url'],
+                    'platform' => $platform,
+                    'url' => $url,
                 ];
             }
         }

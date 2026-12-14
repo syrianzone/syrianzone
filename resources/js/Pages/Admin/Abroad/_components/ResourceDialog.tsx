@@ -132,7 +132,7 @@ export default function ResourceDialog({
             setDescriptionAr(resource.description_ar);
             setLanguages(resource.languages.length > 0 ? resource.languages : ['ar']);
             setTopics(resource.topics.length > 0 ? resource.topics : ['residence']);
-            setChannels(resource.channels.map((ch) => ({ ...ch })));
+            setChannels((resource.stored_channels ?? resource.channels).map((ch) => ({ ...ch })));
             setInternalPath(resource.internal_path ?? '');
             setVerifiedAt(resource.verified_at ?? new Date().toISOString().slice(0, 10));
             setVerifiedVia(resource.verified_via || 'browser');

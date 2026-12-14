@@ -5,6 +5,7 @@ namespace App\Mcp\Tools\Directories;
 use App\Mcp\Tools\AuditedTool;
 use App\Services\Directories\DirectoryParityService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -120,8 +121,11 @@ class AuditDirectoryParityTool extends AuditedTool
 
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
+        $service = app(DirectoryParityService::class);
+        $allowedModules = $service->allowedModulesFor(Actor::fromAgent($context));
+
         return Response::structured(
-            app(DirectoryParityService::class)->auditParity()
+            $service->auditParity($allowedModules)
         );
     }
 }

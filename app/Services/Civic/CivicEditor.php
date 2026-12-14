@@ -11,6 +11,7 @@ use App\Services\Sites\SyrianSitesDirectory;
 use App\Support\Auth\Actor;
 use App\Support\CanonicalHost;
 use App\Support\Permissions\PermissionCatalogue;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -131,21 +132,26 @@ final class CivicEditor
             ? trim((string) $data['official_entity_id'])
             : null;
 
-        $site = SyrianSite::createWithUniqueSlug($slug, $generated, [
-            'name' => $data['name'],
-            'description' => $data['description'] ?? null,
-            'url' => $data['url'],
-            'category' => $data['category'] ?? null,
-            'tags' => $data['tags'] ?? [],
-            'icon_url' => $data['icon_url'] ?? null,
-            'official_entity_id' => $officialEntityId,
-            'track_in_gov_web' => (bool) ($data['track_in_gov_web'] ?? false),
-            'is_active' => $isActive,
-            'sort_order' => (int) ($data['sort_order'] ?? ((int) SyrianSite::max('sort_order')) + 1),
-        ]);
+        $fresh = DB::transaction(function () use ($slug, $generated, $data, $officialEntityId, $isActive): SyrianSite {
+            $site = SyrianSite::createWithUniqueSlug($slug, $generated, [
+                'name' => $data['name'],
+                'description' => $data['description'] ?? null,
+                'url' => $data['url'],
+                'category' => $data['category'] ?? null,
+                'tags' => $data['tags'] ?? [],
+                'icon_url' => $data['icon_url'] ?? null,
+                'official_entity_id' => $officialEntityId,
+                'track_in_gov_web' => (bool) ($data['track_in_gov_web'] ?? false),
+                'is_active' => $isActive,
+                'sort_order' => (int) ($data['sort_order'] ?? ((int) SyrianSite::max('sort_order')) + 1),
+            ]);
 
-        $fresh = $site->fresh() ?? $site;
-        $this->govWebSync()->syncSyrianSite($fresh);
+            $fresh = $site->fresh() ?? $site;
+            $this->govWebSync()->syncSyrianSite($fresh);
+
+            return $fresh;
+        });
+
         SyrianSite::forgetPublicCache();
 
         return $fresh;
@@ -181,10 +187,14 @@ final class CivicEditor
             $changes['track_in_gov_web'] = (bool) $changes['track_in_gov_web'];
         }
 
-        $site->fill($changes)->save();
+        $fresh = DB::transaction(function () use ($site, $changes): SyrianSite {
+            $site->fill($changes)->save();
+            $fresh = $site->fresh() ?? $site;
+            $this->govWebSync()->syncSyrianSite($fresh);
 
-        $fresh = $site->fresh() ?? $site;
-        $this->govWebSync()->syncSyrianSite($fresh);
+            return $fresh;
+        });
+
         SyrianSite::forgetPublicCache();
 
         return $fresh;
@@ -197,10 +207,10 @@ final class CivicEditor
     {
         $this->policy->authorize($actor, PermissionCatalogue::CIVIC_SITES);
 
-        $siteId = (int) $site->id;
-        $this->govWebSync()->deactivateSyrianSite($siteId);
-
-        $site->delete();
+        DB::transaction(function () use ($site): void {
+            $this->govWebSync()->deactivateSyrianSite((int) $site->id, detach: true);
+            $site->delete();
+        });
 
         SyrianSite::forgetPublicCache();
     }

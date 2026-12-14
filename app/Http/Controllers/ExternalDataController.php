@@ -171,7 +171,7 @@ class ExternalDataController extends Controller
     {
         try {
             $projected = $this->sitesDirectory->all();
-            if ($projected !== []) {
+            if ($projected !== [] || $this->sitesDirectory->hasAnyManagedRecords()) {
                 return Inertia::render('Sites/Index', [
                     'initialWebsites' => $this->sitesDirectory->toFrontendRows($projected),
                     'fetchedAt' => $this->sitesDirectory->latestUpdatedAt(),

@@ -96,3 +96,19 @@ walk(if type == "object" and (.enum | type) == "array"
 | .paths["/v1/governorates/{id}"].get.responses["200"].content["application/json"].schema.properties.data
     |= (del(.properties.govWeb)
         | if has("required") then .required -= ["govWeb"] else . end)
+
+# The iOS app does not render directory SSoT link/projection provenance fields
+# yet and ignores unknown JSON keys via Codable. Strip these additive fields
+# from the iOS generator's copy until mobile/ios adds UI for them on macOS.
+| .paths["/v1/abroad/countries/{slug}"].get.responses["200"].content["application/json"].schema.properties.data.properties.resources.items
+    |= (del(.properties.official_entity_id)
+        | if has("required") then .required -= ["official_entity_id"] else . end)
+| .paths["/v1/abroad/resources"].get.responses["200"].content["application/json"].schema.properties.data.items
+    |= (del(.properties.official_entity_id)
+        | if has("required") then .required -= ["official_entity_id"] else . end)
+| .paths["/v1/sites"].get.responses["200"].content["application/json"].schema.properties.data.items
+    |= (del(.properties.source, .properties.source_id)
+        | if has("required") then .required -= ["source", "source_id"] else . end)
+| .paths["/v1/sites/{slug}"].get.responses["200"].content["application/json"].schema.properties.data
+    |= (del(.properties.source, .properties.source_id)
+        | if has("required") then .required -= ["source", "source_id"] else . end)

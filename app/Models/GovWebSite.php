@@ -24,7 +24,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $ministry_slug
  * @property bool $is_gov_sy
  * @property bool $is_active
- * @property array<string, array{status: string, note_ar: ?string, verified_at: ?string}>|null $manual_checks
+ * @property array<string, array{status: string, note_ar: ?string, verified_at: ?string, verified_url?: ?string}>|null $manual_checks
  * @property string|null $latest_audit_id
  * @property int|null $latest_score
  * @property int|null $latest_automated_score

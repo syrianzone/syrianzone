@@ -10,7 +10,9 @@ use App\Models\PhonebookEntry;
 use App\Models\SyrianSite;
 use App\Services\Promises\SpeakerDirectory;
 use App\Services\Sites\SyrianSitesDirectory;
+use App\Support\Auth\Actor;
 use App\Support\CanonicalHost;
+use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -20,6 +22,16 @@ use Illuminate\Support\Facades\Schema;
  */
 final class DirectoryParityService
 {
+    /** @var list<string> */
+    public const ALL_MODULES = [
+        'official_entities',
+        'gov_apps',
+        'syrian_sites',
+        'gov_web_sites',
+        'abroad_resources',
+        'phonebook_entries',
+    ];
+
     /** @var list<string> */
     private const ABROAD_SYRIAN_OFFICIAL_KINDS = [
         'syrian_gov',
@@ -32,8 +44,49 @@ final class DirectoryParityService
     ) {}
 
     /**
-     * Look up a URL or bare host across every directory table by canonical host.
+     * Resolve the directory modules an actor is authorized to inspect.
      *
+     * `syrian_sites` is strictly superadmin-only (and bounded by `civic.sites`
+     * on MCP tokens); every other module requires at least one capability in
+     * that module.
+     *
+     * @return list<string>
+     */
+    public function allowedModulesFor(Actor $actor): array
+    {
+        $allowed = [];
+
+        if ($this->actorHasAny($actor, PermissionCatalogue::forModule('syofficial'))) {
+            $allowed[] = 'official_entities';
+        }
+
+        if ($this->actorHasAny($actor, PermissionCatalogue::forModule('govapps'))) {
+            $allowed[] = 'gov_apps';
+        }
+
+        if ($actor->isSuperAdmin(PermissionCatalogue::CIVIC_SITES)) {
+            $allowed[] = 'syrian_sites';
+        }
+
+        if ($this->actorHasAny($actor, PermissionCatalogue::forModule('govweb'))) {
+            $allowed[] = 'gov_web_sites';
+        }
+
+        if ($this->actorHasAny($actor, PermissionCatalogue::forModule('abroad'))) {
+            $allowed[] = 'abroad_resources';
+        }
+
+        if ($this->actorHasAny($actor, PermissionCatalogue::forModule('phonebook'))) {
+            $allowed[] = 'phonebook_entries';
+        }
+
+        return $allowed;
+    }
+
+    /**
+     * Look up a URL or bare host across authorized directory tables by canonical host.
+     *
+     * @param  list<string>|null  $allowedModules  Null = all modules (CLI/system); pass `allowedModulesFor($actor)` for user/agent callers.
      * @return array{
      *     host: string,
      *     found: bool,
@@ -95,7 +148,7 @@ final class DirectoryParityService
      *     }>
      * }
      */
-    public function lookupByHost(string $urlOrHost): array
+    public function lookupByHost(string $urlOrHost, ?array $allowedModules = null): array
     {
         $host = CanonicalHost::extract($urlOrHost);
 
@@ -113,8 +166,10 @@ final class DirectoryParityService
             ];
         }
 
+        $allowed = $this->normalizeAllowedModules($allowedModules);
+
         $officialEntities = [];
-        if (Schema::hasTable('official_entities')) {
+        if (isset($allowed['official_entities']) && Schema::hasTable('official_entities')) {
             $entities = OfficialEntity::query()
                 ->orderBy('order_column')
                 ->orderBy('id')
@@ -138,7 +193,7 @@ final class DirectoryParityService
         }
 
         $govApps = [];
-        if (Schema::hasTable('gov_apps')) {
+        if (isset($allowed['gov_apps']) && Schema::hasTable('gov_apps')) {
             $apps = GovApp::query()
                 ->orderBy('order_column')
                 ->orderBy('id')
@@ -162,7 +217,7 @@ final class DirectoryParityService
         }
 
         $syrianSites = [];
-        if (Schema::hasTable('syrian_sites')) {
+        if (isset($allowed['syrian_sites']) && Schema::hasTable('syrian_sites')) {
             $sites = SyrianSite::query()
                 ->ordered()
                 ->get(['id', 'slug', 'name', 'category', 'url', 'canonical_host', 'official_entity_id', 'track_in_gov_web', 'is_active']);
@@ -189,7 +244,7 @@ final class DirectoryParityService
         }
 
         $govWebSites = [];
-        if (Schema::hasTable('gov_web_sites')) {
+        if (isset($allowed['gov_web_sites']) && Schema::hasTable('gov_web_sites')) {
             $tracked = GovWebSite::query()
                 ->where('canonical_host', $host)
                 ->orderBy('slug')
@@ -225,7 +280,7 @@ final class DirectoryParityService
         }
 
         $abroadResources = [];
-        if (Schema::hasTable('abroad_resources')) {
+        if (isset($allowed['abroad_resources']) && Schema::hasTable('abroad_resources')) {
             $resources = AbroadResource::query()
                 ->ordered()
                 ->get(['id', 'slug', 'name_ar', 'kind', 'url', 'official_entity_id', 'is_active']);
@@ -248,7 +303,7 @@ final class DirectoryParityService
         }
 
         $phonebookEntries = [];
-        if (Schema::hasTable('phonebook_entries')) {
+        if (isset($allowed['phonebook_entries']) && Schema::hasTable('phonebook_entries')) {
             $entries = PhonebookEntry::query()
                 ->whereNotNull('source_url')
                 ->where('source_url', '!=', '')
@@ -292,8 +347,9 @@ final class DirectoryParityService
     }
 
     /**
-     * Compute a read-only parity and drift report across all linked directories.
+     * Compute a read-only parity and drift report across authorized linked directories.
      *
+     * @param  list<string>|null  $allowedModules  Null = all modules (CLI/system); pass `allowedModulesFor($actor)` for user/agent callers.
      * @return array{
      *     summary: array{
      *         duplicate_syrian_site_hosts: int,
@@ -357,13 +413,20 @@ final class DirectoryParityService
      *     }>
      * }
      */
-    public function auditParity(): array
+    public function auditParity(?array $allowedModules = null): array
     {
-        $hasOfficialEntities = Schema::hasTable('official_entities') && Schema::hasTable('official_categories');
-        $hasGovApps = Schema::hasTable('gov_apps');
-        $hasSyrianSites = Schema::hasTable('syrian_sites');
-        $hasGovWebSites = Schema::hasTable('gov_web_sites');
-        $hasAbroadResources = Schema::hasTable('abroad_resources');
+        $allowed = $this->normalizeAllowedModules($allowedModules);
+        $allowOfficial = isset($allowed['official_entities']);
+        $allowGovApps = isset($allowed['gov_apps']);
+        $allowSyrianSites = isset($allowed['syrian_sites']);
+        $allowGovWeb = isset($allowed['gov_web_sites']);
+        $allowAbroad = isset($allowed['abroad_resources']);
+
+        $hasOfficialEntities = $allowOfficial && Schema::hasTable('official_entities') && Schema::hasTable('official_categories');
+        $hasGovApps = $allowGovApps && Schema::hasTable('gov_apps');
+        $hasSyrianSites = $allowSyrianSites && Schema::hasTable('syrian_sites');
+        $hasGovWebSites = $allowGovWeb && Schema::hasTable('gov_web_sites');
+        $hasAbroadResources = $allowAbroad && Schema::hasTable('abroad_resources');
 
         // Active GovWeb coverage sets
         /** @var array<string, true> $activeGovWebHosts */
@@ -415,30 +478,36 @@ final class DirectoryParityService
 
         // 1. Duplicate SyrianSite hosts vs projected OfficialEntity / GovApp root hosts
         $duplicateSyrianSiteHosts = [];
-        $projectedHosts = $this->sitesDirectory->authoritativeProjectedHosts();
-        if ($hasSyrianSites && $projectedHosts !== []) {
-            foreach (SyrianSite::active()->ordered()->get(['id', 'slug', 'name', 'url', 'canonical_host']) as $site) {
-                $host = $site->canonical_host ?: CanonicalHost::extract($site->url);
-                if ($host === '' || ! isset($projectedHosts[$host])) {
-                    continue;
-                }
+        if ($hasSyrianSites) {
+            $projectedHosts = array_filter(
+                $this->sitesDirectory->authoritativeProjectedHosts(),
+                static fn (array $match): bool => $match['source'] === 'official_entity' ? $allowOfficial : $allowGovApps,
+            );
 
-                $match = $projectedHosts[$host];
-                if (! SyrianSitesDirectory::isDuplicateOfProjected($site->url, $match['url'])) {
-                    continue;
-                }
+            if ($projectedHosts !== []) {
+                foreach (SyrianSite::active()->ordered()->get(['id', 'slug', 'name', 'url', 'canonical_host']) as $site) {
+                    $host = $site->canonical_host ?: CanonicalHost::extract($site->url);
+                    if ($host === '' || ! isset($projectedHosts[$host])) {
+                        continue;
+                    }
 
-                $duplicateSyrianSiteHosts[] = [
-                    'syrian_site_id' => (int) $site->id,
-                    'slug' => (string) $site->slug,
-                    'name' => (string) $site->name,
-                    'url' => (string) $site->url,
-                    'canonical_host' => $host,
-                    'matched_source' => $match['source'],
-                    'matched_source_id' => $match['source_id'],
-                    'matched_name' => $match['name'],
-                    'matched_url' => $match['url'],
-                ];
+                    $match = $projectedHosts[$host];
+                    if (! SyrianSitesDirectory::isDuplicateOfProjected($site->url, $match['url'])) {
+                        continue;
+                    }
+
+                    $duplicateSyrianSiteHosts[] = [
+                        'syrian_site_id' => (int) $site->id,
+                        'slug' => (string) $site->slug,
+                        'name' => (string) $site->name,
+                        'url' => (string) $site->url,
+                        'canonical_host' => $host,
+                        'matched_source' => $match['source'],
+                        'matched_source_id' => $match['source_id'],
+                        'matched_name' => $match['name'],
+                        'matched_url' => $match['url'],
+                    ];
+                }
             }
         }
 
@@ -714,5 +783,40 @@ final class DirectoryParityService
             'unlinked_abroad_syrian_gov' => $unlinkedAbroadSyrianGov,
             'orphaned_gov_web_links' => $orphanedGovWebLinks,
         ];
+    }
+
+    /**
+     * @param  list<string>|null  $allowedModules
+     * @return array<string, true>
+     */
+    private function normalizeAllowedModules(?array $allowedModules): array
+    {
+        if ($allowedModules === null) {
+            return array_fill_keys(self::ALL_MODULES, true);
+        }
+
+        $known = array_fill_keys(self::ALL_MODULES, true);
+        $filtered = [];
+        foreach ($allowedModules as $module) {
+            if (is_string($module) && isset($known[$module])) {
+                $filtered[$module] = true;
+            }
+        }
+
+        return $filtered;
+    }
+
+    /**
+     * @param  array<int, string>  $capabilities
+     */
+    private function actorHasAny(Actor $actor, array $capabilities): bool
+    {
+        foreach ($capabilities as $capability) {
+            if ($actor->can($capability)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -510,6 +510,24 @@
                                                         ]
                                                     }
                                                 },
+                                                "stored_channels": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "platform": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "platform",
+                                                            "url"
+                                                        ]
+                                                    }
+                                                },
                                                 "internal_path": {
                                                     "type": [
                                                         "string",
@@ -571,6 +589,7 @@
                                                 "topics",
                                                 "description_ar",
                                                 "channels",
+                                                "stored_channels",
                                                 "internal_path",
                                                 "sensitive",
                                                 "source_url",
@@ -972,6 +991,24 @@
                                                         ]
                                                     }
                                                 },
+                                                "stored_channels": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "platform": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "platform",
+                                                            "url"
+                                                        ]
+                                                    }
+                                                },
                                                 "internal_path": {
                                                     "type": [
                                                         "string",
@@ -1033,6 +1070,7 @@
                                                 "topics",
                                                 "description_ar",
                                                 "channels",
+                                                "stored_channels",
                                                 "internal_path",
                                                 "sensitive",
                                                 "source_url",
@@ -1255,6 +1293,24 @@
                                                         ]
                                                     }
                                                 },
+                                                "stored_channels": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "platform": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "platform",
+                                                            "url"
+                                                        ]
+                                                    }
+                                                },
                                                 "internal_path": {
                                                     "type": [
                                                         "string",
@@ -1316,6 +1372,7 @@
                                                 "topics",
                                                 "description_ar",
                                                 "channels",
+                                                "stored_channels",
                                                 "internal_path",
                                                 "sensitive",
                                                 "source_url",
@@ -21627,7 +21684,7 @@
         "/v1/admin/directories/host-lookup": {
             "get": {
                 "operationId": "v1.admin.directories.host-lookup",
-                "summary": "Look up a URL or bare host across all linked directory tables by canonical host",
+                "summary": "Look up a URL or bare host across authorized linked directory tables by canonical host",
                 "tags": [
                     "DirectoryParityAdmin"
                 ],
@@ -21986,7 +22043,7 @@
         "/v1/admin/directories/parity-audit": {
             "get": {
                 "operationId": "v1.admin.directories.parity-audit",
-                "summary": "Run a read-only cross-directory parity and drift audit",
+                "summary": "Run a read-only cross-directory parity and drift audit scoped to the caller's modules",
                 "tags": [
                     "DirectoryParityAdmin"
                 ],
@@ -98407,7 +98464,7 @@
                 "type": "apiKey",
                 "description": "The web app's signed-in browser session (with its XSRF-TOKEN cookie echoed as `X-XSRF-TOKEN`). Routes that accept only this refuse every Bearer token.",
                 "in": "cookie",
-                "name": "syrianzone_session"
+                "name": "syrian_zone_session"
             }
         },
         "schemas": {

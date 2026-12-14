@@ -28,7 +28,7 @@ final class AbroadPresenter
     }
 
     /**
-     * @return array{slug: string, country: string|null, country_name_ar: string|null, official_entity_id: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string|null, verified_via: string, link_status: string|null, link_http_status: int|null, link_checked_at: string|null, sort_order: int, is_active: bool}
+     * @return array{slug: string, country: string|null, country_name_ar: string|null, official_entity_id: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, stored_channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string|null, verified_via: string, link_status: string|null, link_http_status: int|null, link_checked_at: string|null, sort_order: int, is_active: bool}
      */
     public function resource(AbroadResource $resource): array
     {
@@ -47,6 +47,7 @@ final class AbroadPresenter
             'topics' => array_values(array_map('strval', $resource->topics ?? [])),
             'description_ar' => $resource->description_ar,
             'channels' => $resource->resolvedChannels(),
+            'stored_channels' => $resource->storedChannels(),
             'internal_path' => $resource->internal_path,
             'sensitive' => (bool) $resource->sensitive,
             'source_url' => $resource->source_url,

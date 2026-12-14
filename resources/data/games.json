@@ -1,5 +1,10 @@
 [
   {
+    "slug": "chess",
+    "title": "شطرنج",
+    "online": true
+  },
+  {
     "slug": "arbaa",
     "title": "الأربعة تربح",
     "online": true

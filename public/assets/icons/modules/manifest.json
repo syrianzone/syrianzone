@@ -1,5 +1,5 @@
 {
-  "version": "89172fd0",
+  "version": "7ff28e06",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -48,6 +48,10 @@
     "board": {
       "light": "1c75e47a",
       "dark": "852f2a44"
+    },
+    "chess": {
+      "light": "958c8dc6",
+      "dark": "93d6cf94"
     },
     "codex": {
       "light": "96757b8a",

@@ -46,3 +46,6 @@ Schedule::command('accounts:purge-deleted')->daily()->withoutOverlapping(30);
 // Settle online «الأربعة تربح» clocks nobody is looking at: a side that ran
 // out of time loses, an unjoined game expires after 24 h. Every env.
 Schedule::command('arbaa:sweep')->everyFiveMinutes()->withoutOverlapping(10);
+
+// The same for online «شطرنج»: flag falls nobody watched, unjoined games.
+Schedule::command('chess:sweep')->everyMinute()->withoutOverlapping(5);

@@ -44,6 +44,9 @@ class SeoMeta
         // Online «الأربعة تربح»: one game, one player's profile.
         'games/arbaa/play',
         'games/arbaa/players',
+        // Online «شطرنج»: one game, one player's profile.
+        'games/chess/play',
+        'games/chess/players',
         'compass/s',
         'recipes/create',
         'recipes/meal-plans/create',

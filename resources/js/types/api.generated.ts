@@ -814,6 +814,176 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/chess/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open games anyone signed in can join, newest first (at most 30) */
+        get: operations["v1.chess.games.index"];
+        put?: never;
+        /** Open a game with a pace and the creator's colour (white, black or random) */
+        post: operations["v1.chess.games.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chess/games/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One game, for players and spectators alike */
+        get: operations["v1.chess.games.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chess/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rated players, best first, 50 a page */
+        get: operations["v1.chess.leaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chess/players/{handle}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A public profile and the player's last 20 finished games */
+        get: operations["v1.chess.players.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chess/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in account's chess player (null before it picks a handle) and its waiting and active games */
+        get: operations["v1.chess.me.show"];
+        /** Pick or change the public handle the account plays under (shared with «الأربعة تربح») */
+        put: operations["v1.chess.me.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chess/games/{code}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.chess.games.join"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chess/games/{code}/moves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Play a move: `move` in UCI (e2e4, e7e8q) and `ply`, the number of moves the client saw */
+        post: operations["v1.chess.games.moves.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chess/games/{code}/resign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.chess.games.resign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chess/games/{code}/draw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Offer, accept or decline a draw (`action`) */
+        post: operations["v1.chess.games.draw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chess/games/{code}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw a game nobody joined yet (its creator only) */
+        post: operations["v1.chess.games.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/priorities": {
         parameters: {
             query?: never;
@@ -9939,6 +10109,1373 @@ export interface operations {
                          * @enum {string}
                          */
                         code: "validation_failed";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.chess.games.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            code: string;
+                            /** @enum {string} */
+                            status: "waiting" | "active" | "finished" | "cancelled";
+                            /** @enum {string} */
+                            pace: "blitz" | "rapid" | "daily";
+                            initial_seconds: number;
+                            increment_seconds: number;
+                            moves: string[];
+                            fen: string;
+                            /** @enum {string} */
+                            turn: "w" | "b";
+                            players: {
+                                white: {
+                                    handle: string;
+                                    rating: number;
+                                } | null;
+                                black: {
+                                    handle: string;
+                                    rating: number;
+                                } | null;
+                            };
+                            /** @enum {string} */
+                            creator: "w" | "b";
+                            /** @enum {string|null} */
+                            winner: "w" | "b" | null;
+                            end_reason: string | null;
+                            /** @enum {string|null} */
+                            draw_offer: "w" | "b" | null;
+                            clock: {
+                                white_ms: number;
+                                black_ms: number;
+                                /** @enum {string|null} */
+                                running: "w" | "b" | null;
+                            };
+                            turn_deadline_at: string | null;
+                            rated: boolean;
+                            rating_change: {
+                                white: number;
+                                black: number;
+                            } | null;
+                            created_at: string;
+                            updated_at: string;
+                            server_now: string;
+                            version: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.chess.games.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    pace: "blitz" | "rapid" | "daily";
+                    /** @enum {string} */
+                    colour?: "white" | "black" | "random";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            code: string;
+                            /** @enum {string} */
+                            status: "waiting" | "active" | "finished" | "cancelled";
+                            /** @enum {string} */
+                            pace: "blitz" | "rapid" | "daily";
+                            initial_seconds: number;
+                            increment_seconds: number;
+                            moves: string[];
+                            fen: string;
+                            /** @enum {string} */
+                            turn: "w" | "b";
+                            players: {
+                                white: {
+                                    handle: string;
+                                    rating: number;
+                                } | null;
+                                black: {
+                                    handle: string;
+                                    rating: number;
+                                } | null;
+                            };
+                            /** @enum {string} */
+                            creator: "w" | "b";
+                            /** @enum {string|null} */
+                            winner: "w" | "b" | null;
+                            end_reason: string | null;
+                            /** @enum {string|null} */
+                            draw_offer: "w" | "b" | null;
+                            clock: {
+                                white_ms: number;
+                                black_ms: number;
+                                /** @enum {string|null} */
+                                running: "w" | "b" | null;
+                            };
+                            turn_deadline_at: string | null;
+                            rated: boolean;
+                            rating_change: {
+                                white: number;
+                                black: number;
+                            } | null;
+                            created_at: string;
+                            updated_at: string;
+                            server_now: string;
+                            version: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.chess.games.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            code: string;
+                            /** @enum {string} */
+                            status: "waiting" | "active" | "finished" | "cancelled";
+                            /** @enum {string} */
+                            pace: "blitz" | "rapid" | "daily";
+                            initial_seconds: number;
+                            increment_seconds: number;
+                            moves: string[];
+                            fen: string;
+                            /** @enum {string} */
+                            turn: "w" | "b";
+                            players: {
+                                white: {
+                                    handle: string;
+                                    rating: number;
+                                } | null;
+                                black: {
+                                    handle: string;
+                                    rating: number;
+                                } | null;
+                            };
+                            /** @enum {string} */
+                            creator: "w" | "b";
+                            /** @enum {string|null} */
+                            winner: "w" | "b" | null;
+                            end_reason: string | null;
+                            /** @enum {string|null} */
+                            draw_offer: "w" | "b" | null;
+                            clock: {
+                                white_ms: number;
+                                black_ms: number;
+                                /** @enum {string|null} */
+                                running: "w" | "b" | null;
+                            };
+                            turn_deadline_at: string | null;
+                            rated: boolean;
+                            rating_change: {
+                                white: number;
+                                black: number;
+                            } | null;
+                            created_at: string;
+                            updated_at: string;
+                            server_now: string;
+                            version: number;
+                        };
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.chess.leaderboard": {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            handle: string;
+                            rating: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            games: number;
+                            rank: number | null;
+                        }[];
+                        meta?: {
+                            page: number;
+                            /** @constant */
+                            per_page: 50;
+                            total: number;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.chess.players.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            player: {
+                                handle: string;
+                                rating: number;
+                                wins: number;
+                                losses: number;
+                                draws: number;
+                                games: number;
+                                rank: number | null;
+                            };
+                            recent: {
+                                code: string;
+                                /** @enum {string} */
+                                status: "waiting" | "active" | "finished" | "cancelled";
+                                /** @enum {string} */
+                                pace: "blitz" | "rapid" | "daily";
+                                initial_seconds: number;
+                                increment_seconds: number;
+                                moves: string[];
+                                fen: string;
+                                /** @enum {string} */
+                                turn: "w" | "b";
+                                players: {
+                                    white: {
+                                        handle: string;
+                                        rating: number;
+                                    } | null;
+                                    black: {
+                                        handle: string;
+                                        rating: number;
+                                    } | null;
+                                };
+                                /** @enum {string} */
+                                creator: "w" | "b";
+                                /** @enum {string|null} */
+                                winner: "w" | "b" | null;
+                                end_reason: string | null;
+                                /** @enum {string|null} */
+                                draw_offer: "w" | "b" | null;
+                                clock: {
+                                    white_ms: number;
+                                    black_ms: number;
+                                    /** @enum {string|null} */
+                                    running: "w" | "b" | null;
+                                };
+                                turn_deadline_at: string | null;
+                                rated: boolean;
+                                rating_change: {
+                                    white: number;
+                                    black: number;
+                                } | null;
+                                created_at: string;
+                                updated_at: string;
+                                server_now: string;
+                                version: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.chess.me.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            player: {
+                                handle: string;
+                                rating: number;
+                                wins: number;
+                                losses: number;
+                                draws: number;
+                                games: number;
+                                rank: number | null;
+                            } | null;
+                            games: {
+                                code: string;
+                                /** @enum {string} */
+                                status: "waiting" | "active" | "finished" | "cancelled";
+                                /** @enum {string} */
+                                pace: "blitz" | "rapid" | "daily";
+                                initial_seconds: number;
+                                increment_seconds: number;
+                                moves: string[];
+                                fen: string;
+                                /** @enum {string} */
+                                turn: "w" | "b";
+                                players: {
+                                    white: {
+                                        handle: string;
+                                        rating: number;
+                                    } | null;
+                                    black: {
+                                        handle: string;
+                                        rating: number;
+                                    } | null;
+                                };
+                                /** @enum {string} */
+                                creator: "w" | "b";
+                                /** @enum {string|null} */
+                                winner: "w" | "b" | null;
+                                end_reason: string | null;
+                                /** @enum {string|null} */
+                                draw_offer: "w" | "b" | null;
+                                clock: {
+                                    white_ms: number;
+                                    black_ms: number;
+                                    /** @enum {string|null} */
+                                    running: "w" | "b" | null;
+                                };
+                                turn_deadline_at: string | null;
+                                rated: boolean;
+                                rating_change: {
+                                    white: number;
+                                    black: number;
+                                } | null;
+                                created_at: string;
+                                updated_at: string;
+                                server_now: string;
+                                version: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.chess.me.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    handle: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            player: {
+                                handle: string;
+                                rating: number;
+                                wins: number;
+                                losses: number;
+                                draws: number;
+                                games: number;
+                                rank: number | null;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.chess.games.join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            code: string;
+                            /** @enum {string} */
+                            status: "waiting" | "active" | "finished" | "cancelled";
+                            /** @enum {string} */
+                            pace: "blitz" | "rapid" | "daily";
+                            initial_seconds: number;
+                            increment_seconds: number;
+                            moves: string[];
+                            fen: string;
+                            /** @enum {string} */
+                            turn: "w" | "b";
+                            players: {
+                                white: {
+                                    handle: string;
+                                    rating: number;
+                                } | null;
+                                black: {
+                                    handle: string;
+                                    rating: number;
+                                } | null;
+                            };
+                            /** @enum {string} */
+                            creator: "w" | "b";
+                            /** @enum {string|null} */
+                            winner: "w" | "b" | null;
+                            end_reason: string | null;
+                            /** @enum {string|null} */
+                            draw_offer: "w" | "b" | null;
+                            clock: {
+                                white_ms: number;
+                                black_ms: number;
+                                /** @enum {string|null} */
+                                running: "w" | "b" | null;
+                            };
+                            turn_deadline_at: string | null;
+                            rated: boolean;
+                            rating_change: {
+                                white: number;
+                                black: number;
+                            } | null;
+                            created_at: string;
+                            updated_at: string;
+                            server_now: string;
+                            version: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.chess.games.moves.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    move: string;
+                    ply: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            code: string;
+                            /** @enum {string} */
+                            status: "waiting" | "active" | "finished" | "cancelled";
+                            /** @enum {string} */
+                            pace: "blitz" | "rapid" | "daily";
+                            initial_seconds: number;
+                            increment_seconds: number;
+                            moves: string[];
+                            fen: string;
+                            /** @enum {string} */
+                            turn: "w" | "b";
+                            players: {
+                                white: {
+                                    handle: string;
+                                    rating: number;
+                                } | null;
+                                black: {
+                                    handle: string;
+                                    rating: number;
+                                } | null;
+                            };
+                            /** @enum {string} */
+                            creator: "w" | "b";
+                            /** @enum {string|null} */
+                            winner: "w" | "b" | null;
+                            end_reason: string | null;
+                            /** @enum {string|null} */
+                            draw_offer: "w" | "b" | null;
+                            clock: {
+                                white_ms: number;
+                                black_ms: number;
+                                /** @enum {string|null} */
+                                running: "w" | "b" | null;
+                            };
+                            turn_deadline_at: string | null;
+                            rated: boolean;
+                            rating_change: {
+                                white: number;
+                                black: number;
+                            } | null;
+                            created_at: string;
+                            updated_at: string;
+                            server_now: string;
+                            version: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.chess.games.resign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            code: string;
+                            /** @enum {string} */
+                            status: "waiting" | "active" | "finished" | "cancelled";
+                            /** @enum {string} */
+                            pace: "blitz" | "rapid" | "daily";
+                            initial_seconds: number;
+                            increment_seconds: number;
+                            moves: string[];
+                            fen: string;
+                            /** @enum {string} */
+                            turn: "w" | "b";
+                            players: {
+                                white: {
+                                    handle: string;
+                                    rating: number;
+                                } | null;
+                                black: {
+                                    handle: string;
+                                    rating: number;
+                                } | null;
+                            };
+                            /** @enum {string} */
+                            creator: "w" | "b";
+                            /** @enum {string|null} */
+                            winner: "w" | "b" | null;
+                            end_reason: string | null;
+                            /** @enum {string|null} */
+                            draw_offer: "w" | "b" | null;
+                            clock: {
+                                white_ms: number;
+                                black_ms: number;
+                                /** @enum {string|null} */
+                                running: "w" | "b" | null;
+                            };
+                            turn_deadline_at: string | null;
+                            rated: boolean;
+                            rating_change: {
+                                white: number;
+                                black: number;
+                            } | null;
+                            created_at: string;
+                            updated_at: string;
+                            server_now: string;
+                            version: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.chess.games.draw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "offer" | "accept" | "decline";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            code: string;
+                            /** @enum {string} */
+                            status: "waiting" | "active" | "finished" | "cancelled";
+                            /** @enum {string} */
+                            pace: "blitz" | "rapid" | "daily";
+                            initial_seconds: number;
+                            increment_seconds: number;
+                            moves: string[];
+                            fen: string;
+                            /** @enum {string} */
+                            turn: "w" | "b";
+                            players: {
+                                white: {
+                                    handle: string;
+                                    rating: number;
+                                } | null;
+                                black: {
+                                    handle: string;
+                                    rating: number;
+                                } | null;
+                            };
+                            /** @enum {string} */
+                            creator: "w" | "b";
+                            /** @enum {string|null} */
+                            winner: "w" | "b" | null;
+                            end_reason: string | null;
+                            /** @enum {string|null} */
+                            draw_offer: "w" | "b" | null;
+                            clock: {
+                                white_ms: number;
+                                black_ms: number;
+                                /** @enum {string|null} */
+                                running: "w" | "b" | null;
+                            };
+                            turn_deadline_at: string | null;
+                            rated: boolean;
+                            rating_change: {
+                                white: number;
+                                black: number;
+                            } | null;
+                            created_at: string;
+                            updated_at: string;
+                            server_now: string;
+                            version: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.chess.games.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            code: string;
+                            /** @enum {string} */
+                            status: "waiting" | "active" | "finished" | "cancelled";
+                            /** @enum {string} */
+                            pace: "blitz" | "rapid" | "daily";
+                            initial_seconds: number;
+                            increment_seconds: number;
+                            moves: string[];
+                            fen: string;
+                            /** @enum {string} */
+                            turn: "w" | "b";
+                            players: {
+                                white: {
+                                    handle: string;
+                                    rating: number;
+                                } | null;
+                                black: {
+                                    handle: string;
+                                    rating: number;
+                                } | null;
+                            };
+                            /** @enum {string} */
+                            creator: "w" | "b";
+                            /** @enum {string|null} */
+                            winner: "w" | "b" | null;
+                            end_reason: string | null;
+                            /** @enum {string|null} */
+                            draw_offer: "w" | "b" | null;
+                            clock: {
+                                white_ms: number;
+                                black_ms: number;
+                                /** @enum {string|null} */
+                                running: "w" | "b" | null;
+                            };
+                            turn_deadline_at: string | null;
+                            rated: boolean;
+                            rating_change: {
+                                white: number;
+                                black: number;
+                            } | null;
+                            created_at: string;
+                            updated_at: string;
+                            server_now: string;
+                            version: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };

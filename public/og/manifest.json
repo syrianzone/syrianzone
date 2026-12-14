@@ -1,5 +1,5 @@
 {
-  "recipe": "c7364dfe498e91e3",
+  "recipe": "31cd76e1124d015d",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -48,6 +48,8 @@
     "roznama": "05d9664840",
     "board": "b3f4ed1be8",
     "games": "f28730e3f0",
+    "games-chess": "8a6828ddc0",
+    "games-chess-leaderboard": "3246e12a46",
     "games-arbaa": "92826ce7e2",
     "games-arbaa-leaderboard": "00fd222bd5",
     "games-2048": "873e9b72b3",

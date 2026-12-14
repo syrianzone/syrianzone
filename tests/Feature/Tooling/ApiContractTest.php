@@ -86,6 +86,41 @@ describe('GovtCvs', function () {
     });
 });
 
+describe('Chess', function () {
+    it('documents a whole online game: handle, lobby, join, moves, a draw offer, a finish, the leaderboard and a profile', function () {
+        $white = User::factory()->create();
+        $black = User::factory()->create();
+
+        assertMatchesContract($this->actingAs($white, 'sanctum')->getJson('/api/v1/chess/me')->assertOk(), 'GET', '/v1/chess/me');
+        assertMatchesContract($this->actingAs($white, 'sanctum')->putJson('/api/v1/chess/me', ['handle' => 'فارس'])->assertOk(), 'PUT', '/v1/chess/me');
+        $this->actingAs($black, 'sanctum')->putJson('/api/v1/chess/me', ['handle' => 'knight'])->assertOk();
+
+        $created = $this->actingAs($white, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'blitz', 'colour' => 'white'])->assertCreated();
+        assertMatchesContract($created, 'POST', '/v1/chess/games');
+        $code = $created->json('data.code');
+        assertMatchesContract($this->getJson('/api/v1/chess/games')->assertOk(), 'GET', '/v1/chess/games');
+
+        assertMatchesContract($this->actingAs($black, 'sanctum')->postJson("/api/v1/chess/games/{$code}/join")->assertOk(), 'POST', '/v1/chess/games/{code}/join');
+        foreach (['e2e4', 'e7e5', 'g1f3'] as $ply => $move) {
+            $moved = $this->actingAs($ply % 2 === 0 ? $white : $black, 'sanctum')
+                ->postJson("/api/v1/chess/games/{$code}/moves", ['move' => $move, 'ply' => $ply])->assertOk();
+            assertMatchesContract($moved, 'POST', '/v1/chess/games/{code}/moves');
+        }
+        assertMatchesContract($this->actingAs($white, 'sanctum')->getJson('/api/v1/chess/me')->assertOk(), 'GET', '/v1/chess/me');
+        assertMatchesContract($this->actingAs($white, 'sanctum')->postJson("/api/v1/chess/games/{$code}/draw", ['action' => 'offer'])->assertOk(), 'POST', '/v1/chess/games/{code}/draw');
+
+        $resigned = $this->actingAs($black, 'sanctum')->postJson("/api/v1/chess/games/{$code}/resign")->assertOk();
+        expect($resigned->json('data.rating_change'))->not->toBeNull();
+        assertMatchesContract($resigned, 'POST', '/v1/chess/games/{code}/resign');
+        assertMatchesContract($this->getJson("/api/v1/chess/games/{$code}")->assertOk(), 'GET', '/v1/chess/games/{code}');
+        assertMatchesContract($this->getJson('/api/v1/chess/leaderboard')->assertOk(), 'GET', '/v1/chess/leaderboard');
+        assertMatchesContract($this->getJson('/api/v1/chess/players/knight')->assertOk(), 'GET', '/v1/chess/players/{handle}');
+
+        $waiting = $this->actingAs($white, 'sanctum')->postJson('/api/v1/chess/games', ['pace' => 'daily'])->json('data.code');
+        assertMatchesContract($this->actingAs($white, 'sanctum')->postJson("/api/v1/chess/games/{$waiting}/cancel")->assertOk(), 'POST', '/v1/chess/games/{code}/cancel');
+    });
+});
+
 describe('Arbaa', function () {
     it('documents a whole online game: handle, lobby, join, moves, a finish, the leaderboard and a profile', function () {
         $one = User::factory()->create();

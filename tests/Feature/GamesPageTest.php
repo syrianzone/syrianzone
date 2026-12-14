@@ -17,8 +17,10 @@ test('each game has its own public route', function (string $path, string $compo
     ['/games/solitare', 'Games/Solitare/Index'],
     ['/games/tarneeb', 'Games/Tarneeb/Index'],
     ['/games/trix', 'Games/Trix/Index'],
+    ['/games/arbaa', 'Games/Arbaa/Index'],
+    ['/games/chess', 'Games/Chess/Index'],
 ]);
 
 test('an unknown game slug is not routed', function () {
-    $this->get('/games/chess')->assertNotFound();
+    $this->get('/games/backgammon')->assertNotFound();
 });

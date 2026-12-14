@@ -14,6 +14,7 @@ use App\Http\Controllers\AppIconController;
 use App\Http\Controllers\ArbaaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BoardController;
+use App\Http\Controllers\ChessController;
 use App\Http\Controllers\ContributorController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DirectorySuggestionController;
@@ -120,6 +121,57 @@ Route::prefix('v1/arbaa')->group(function () {
             ->where('code', '[a-z0-9]{8}')
             ->middleware('throttle:30,1,arbaa-cancel')
             ->name('api.v1.arbaa.games.cancel');
+    });
+});
+
+// Online «شطرنج» (chess), built like «الأربعة تربح» above: public reads,
+// signed-in writes, one throttle key per endpoint.
+Route::prefix('v1/chess')->group(function () {
+    Route::get('/games', [ChessController::class, 'lobby'])
+        ->middleware('throttle:60,1,chess-lobby')
+        ->name('api.v1.chess.games.index');
+    Route::get('/games/{code}', [ChessController::class, 'show'])
+        ->where('code', '[a-z0-9]{8}')
+        ->middleware('throttle:120,1,chess-show')
+        ->name('api.v1.chess.games.show');
+    Route::get('/leaderboard', [ChessController::class, 'leaderboard'])
+        ->middleware('throttle:60,1,chess-leaderboard')
+        ->name('api.v1.chess.leaderboard');
+    Route::get('/players/{handle}', [ChessController::class, 'player'])
+        ->where('handle', '[^/]{1,40}')
+        ->middleware('throttle:60,1,chess-player')
+        ->name('api.v1.chess.players.show');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/me', [ChessController::class, 'me'])
+            ->middleware('throttle:60,1,chess-me')
+            ->name('api.v1.chess.me.show');
+        Route::put('/me', [ChessController::class, 'updateMe'])
+            ->middleware('throttle:10,1,chess-handle')
+            ->name('api.v1.chess.me.update');
+        Route::post('/games', [ChessController::class, 'store'])
+            ->middleware('throttle:10,1,chess-create')
+            ->name('api.v1.chess.games.store');
+        Route::post('/games/{code}/join', [ChessController::class, 'join'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:30,1,chess-join')
+            ->name('api.v1.chess.games.join');
+        Route::post('/games/{code}/moves', [ChessController::class, 'move'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:180,1,chess-move')
+            ->name('api.v1.chess.games.moves.store');
+        Route::post('/games/{code}/resign', [ChessController::class, 'resign'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:30,1,chess-resign')
+            ->name('api.v1.chess.games.resign');
+        Route::post('/games/{code}/draw', [ChessController::class, 'draw'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:30,1,chess-draw')
+            ->name('api.v1.chess.games.draw');
+        Route::post('/games/{code}/cancel', [ChessController::class, 'cancel'])
+            ->where('code', '[a-z0-9]{8}')
+            ->middleware('throttle:30,1,chess-cancel')
+            ->name('api.v1.chess.games.cancel');
     });
 });
 

@@ -123,6 +123,16 @@
    "isInternal": true,
    "subCategories": [
     {
+     "id": "game_chess",
+     "title": "شطرنج",
+     "subtitle": "شطرنج أونلاين مصنّف، أو مع صديق، أو ضد الحاسوب",
+     "href": "/games/chess",
+     "type": "web",
+     "target": "/games/chess",
+     "iconKey": "chess",
+     "iconUrl": null
+    },
+    {
      "id": "game_tarneeb",
      "title": "طرنيب",
      "subtitle": "لعبة الشدة السورية الشهيرة",
@@ -183,7 +193,7 @@
      "iconUrl": null
     }
    ],
-   "description": "ألعاب ورق وذكاء جماعية وفردية: تركس وطرنيب ومن هو؟ وسوليتير و2048 وهل تميّزها؟",
+   "description": "ألعاب ورق وذكاء جماعية وفردية: شطرنج وتركس وطرنيب ومن هو؟ وسوليتير و2048 وهل تميّزها؟",
    "navbarSticky": false,
    "group": "interactive",
    "groupOrder": 3

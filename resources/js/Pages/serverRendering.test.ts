@@ -90,6 +90,32 @@ const arbaaGame = (overrides: Record<string, unknown> = {}) => ({
     ...overrides,
 });
 
+/** An online chess game as the API returns it. */
+const chessGame = (overrides: Record<string, unknown> = {}) => ({
+    code: 'abcd1234',
+    status: 'active',
+    pace: 'blitz',
+    initial_seconds: 300,
+    increment_seconds: 3,
+    moves: ['e2e4', 'e7e5'],
+    fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',
+    turn: 'w',
+    players: { white: { handle: 'sami_99', rating: 1216 }, black: { handle: 'ليلى', rating: 1250 } },
+    creator: 'w',
+    winner: null,
+    end_reason: null,
+    draw_offer: null,
+    clock: { white_ms: 287000, black_ms: 295000, running: 'w' },
+    turn_deadline_at: '2026-12-14T10:04:47.000Z',
+    rated: false,
+    rating_change: null,
+    created_at: '2026-12-14T10:00:00Z',
+    updated_at: '2026-12-14T10:00:00Z',
+    server_now: '2026-12-14T10:00:00.000Z',
+    version: 5,
+    ...overrides,
+});
+
 describe('pages render their content on the server', () => {
     it('renders the phonebook with its heading and every entry', async () => {
         const html = await renderOnServer(
@@ -139,6 +165,108 @@ describe('pages render their content on the server', () => {
         expect(html.match(/<main[\s>]/g)).toHaveLength(1);
         // With nothing to send, the server render shows the loading state in words.
         expect(html).toContain('جاري تحميل البيانات...');
+    });
+
+    it('renders the chess board left to right on the server, one labelled button per square', async () => {
+        const html = await renderOnServer('Games/Chess/Index', {}, '/games/chess');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('شطرنج');
+        expect(html).toContain('دور الأبيض');
+        expect(html).toContain('dir="ltr"');
+        expect(html.match(/<button[^>]*aria-label="[a-h][1-8]،/g)).toHaveLength(64);
+        expect(html).toContain('aria-label="e1، الملك أبيض"');
+        expect(html).toContain('aria-label="d8، الوزير أسود"');
+        expect(html).toContain('aria-label="e4، فارغة"');
+        // White at the bottom: a8 is drawn first, h1 last.
+        expect(html.indexOf('aria-label="a8،')).toBeLessThan(html.indexOf('aria-label="h1،'));
+    });
+
+    it('opens the chess online lobby from ?mode=online, with a sign-in link for guests', async () => {
+        const html = await renderOnServer('Games/Chess/Index', {}, '/games/chess?mode=online');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('سجّل الدخول للعب أونلاين');
+        expect(html).toContain('/auth/google?redirect=%2Fgames%2Fchess%3Fmode%3Donline');
+        expect(html).not.toContain('aria-label="e1، الملك أبيض"');
+    });
+
+    it('renders an online chess game with both players, clocks and the move list', async () => {
+        const html = await renderOnServer('Games/Chess/Online', { game: chessGame() }, '/games/chess/play/abcd1234');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('مباراة أونلاين خاطفة: 5 دقائق + 3 ثوانٍ');
+        expect(html).toContain('href="/games/chess/players/sami_99"');
+        expect(html).toContain(`href="/games/chess/players/${encodeURIComponent('ليلى')}"`);
+        expect(html).toContain('4:47');
+        expect(html).toContain('4:55');
+        expect(html).toContain('e4');
+        expect(html).toContain('aria-label="e4، البيدق أبيض"');
+    });
+
+    it('renders a waiting chess game with an invite for guests', async () => {
+        const html = await renderOnServer(
+            'Games/Chess/Online',
+            { game: chessGame({ status: 'waiting', moves: [], fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', players: { white: null, black: { handle: 'ليلى', rating: 1250 } }, creator: 'b', clock: { white_ms: 300000, black_ms: 300000, running: null } }) },
+            '/games/chess/play/abcd1234',
+        );
+
+        expect(html).toContain('ينتظر خصماً');
+        expect(html).toContain('سجّل الدخول لتنضم إلى هذه المباراة.');
+        expect(html).toContain('بانتظار خصم');
+    });
+
+    it('renders a finished chess game with the result and rating changes', async () => {
+        const html = await renderOnServer(
+            'Games/Chess/Online',
+            {
+                game: chessGame({
+                    status: 'finished',
+                    moves: ['f2f3', 'e7e5', 'g2g4', 'd8h4'],
+                    fen: 'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3',
+                    winner: 'b',
+                    end_reason: 'checkmate',
+                    rated: true,
+                    rating_change: { white: -16, black: 16 },
+                    clock: { white_ms: 280000, black_ms: 290000, running: null },
+                    turn_deadline_at: null,
+                }),
+            },
+            '/games/chess/play/abcd1234',
+        );
+
+        expect(html).toContain('كش مات: فاز ليلى (الأسود).');
+        expect(html).toContain('+16');
+        expect(html).toContain('-16');
+        expect(html).toContain('Qh4#');
+        expect(html).toContain('sz-chess-sq--check');
+    });
+
+    it('renders the chess leaderboard and a chess player', async () => {
+        const players = [{ handle: 'sami_99', rating: 1316, wins: 9, losses: 2, draws: 1, games: 12, rank: 1 }];
+        const board = await renderOnServer('Games/Chess/Leaderboard', { players }, '/games/chess/leaderboard');
+        expect(board.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(board).toContain('ترتيب لاعبي الشطرنج');
+        expect(board).toContain('href="/games/chess/players/sami_99"');
+
+        const empty = await renderOnServer('Games/Chess/Leaderboard', { players: [] }, '/games/chess/leaderboard');
+        expect(empty).toContain('لا لاعبين مصنّفين بعد');
+
+        const player = await renderOnServer(
+            'Games/Chess/Player',
+            {
+                player: players[0],
+                recent: [chessGame({ status: 'finished', winner: 'b', end_reason: 'resign', rated: true, rating_change: { white: -15, black: 15 } })],
+            },
+            '/games/chess/players/sami_99',
+        );
+        expect(player.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(player).toContain('آخر المباريات');
+        expect(player).toContain('خسارة');
+        expect(player).toContain('-15');
+        expect(player).toContain('href="/games/chess/play/abcd1234"');
     });
 
     it('renders the four-in-a-row board on the server, one labelled button per column', async () => {

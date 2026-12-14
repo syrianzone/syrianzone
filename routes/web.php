@@ -248,6 +248,16 @@ Route::get('/games/arbaa/play/{code}', [\App\Http\Controllers\ArbaaPageControlle
     ->where('code', '[a-z0-9]{8}');
 Route::get('/games/arbaa/players/{handle}', [\App\Http\Controllers\ArbaaPageController::class, 'player'])
     ->where('handle', '[^/]{1,40}');
+Route::get('/games/chess', function () {
+    return Inertia::render('Games/Chess/Index');
+});
+// Online «شطرنج»: the leaderboard (indexed) and a game or a profile
+// (noindex, SeoMeta::NOINDEX_PREFIXES). The JSON API is /api/v1/chess.
+Route::get('/games/chess/leaderboard', [\App\Http\Controllers\ChessPageController::class, 'leaderboard']);
+Route::get('/games/chess/play/{code}', [\App\Http\Controllers\ChessPageController::class, 'play'])
+    ->where('code', '[a-z0-9]{8}');
+Route::get('/games/chess/players/{handle}', [\App\Http\Controllers\ChessPageController::class, 'player'])
+    ->where('handle', '[^/]{1,40}');
 Route::get('/phonebook', [PhonebookController::class, 'index']);
 Route::get('/shawarma', function () {
     return Inertia::render('Shawarma/Index');

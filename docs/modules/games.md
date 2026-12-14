@@ -1,8 +1,9 @@
 # Games (الألعاب)
 
 The `/games` module is a hub-and-spoke arcade: `/games` lists every game as a
-tile, and each game lives at its own real URL under `/games/<slug>`. Pages are
-fully client-side — no controller, no props, no database, no API.
+tile, and each game lives at its own real URL under `/games/<slug>`. Most pages are
+fully client-side — no controller, no props, no database, no API; the online
+modes of Arbaa and chess are the exception (see below).
 
 Unlike `/muslim`, the sub-pages here are **real server routes**, not a
 `?tab=` query parameter. A game URL is shareable, survives a reload, and
@@ -19,6 +20,10 @@ renders on the server like any other Inertia page.
 | GET | `/games/arbaa/play/{code}` | `Games/Arbaa/Online` | One online game, props `{game}` (`ArbaaPageController@play`; 404 for an unknown code; noindex) |
 | GET | `/games/arbaa/leaderboard` | `Games/Arbaa/Leaderboard` | The top 100 rated players, props `{players}` (`ArbaaPageController@leaderboard`; indexed) |
 | GET | `/games/arbaa/players/{handle}` | `Games/Arbaa/Player` | A player's profile and last 20 finished games, props `{player, recent}` (404 for an unknown handle; noindex) |
+| GET | `/games/chess` | `Games/Chess/Index` | Playable (شطرنج: two players on one device, against the computer, or online; `?mode=online` opens the lobby) |
+| GET | `/games/chess/play/{code}` | `Games/Chess/Online` | One online game, props `{game}` (`ChessPageController@play`; 404 for an unknown code; noindex) |
+| GET | `/games/chess/leaderboard` | `Games/Chess/Leaderboard` | The top 100 rated chess players, props `{players}` (indexed) |
+| GET | `/games/chess/players/{handle}` | `Games/Chess/Player` | A chess player's profile and last 20 finished games, props `{player, recent}` (404 for a handle that never played chess; noindex) |
 | GET | `/games/2048` | `Games/2048/Index` | Playable |
 | GET | `/games/solitare` | `Games/Solitare/Index` | Playable (Klondike) |
 | GET | `/games/tarneeb` | `Games/Tarneeb/Index` | Playable (Tarneeb vs three AI) |
@@ -131,6 +136,97 @@ ignores a payload whose `version` is lower than the one it shows.
 has its own record in `resources/data/seo.json` and its own card
 (`games-arbaa-leaderboard`).
 
+### Chess online
+
+«شطرنج» is built on the Arbaa online pattern above: the same accounts,
+the same lifecycle (lobby, share link, join, cancel, expiry), row locks with a
+`ply` guard on every write, lazy clock settlement plus a sweep, Elo (1200,
+K 32) with the same aborted rule, the same limits, and Reverb with a polling
+fallback. What differs is below.
+
+**One handle for all online games.** Chess has no handle of its own: the
+public handle is the account's games handle in `arbaa_players`, so a player
+picks it once (`PUT /api/v1/chess/me` and `PUT /api/v1/arbaa/me` write the same
+row). Chess keeps its own rating and record in `chess_players`, created when
+the account first opens or joins a chess game.
+
+**Code.**
+
+| Part | File |
+|---|---|
+| Rules: legal moves, check, mate, stalemate, draws, FEN | `app/Support/Chess/ChessPosition.php`, `app/Support/Chess/ChessRules.php` |
+| Game logic, clocks, draw offers, Elo, limits | `app/Services/Chess/ChessGames.php` |
+| JSON shapes (`ChessGame`, `ChessPlayer`) | `app/Services/Chess/ChessPresenter.php` |
+| Validation, refusals | `app/Services/Chess/ChessRequestRules.php`, `app/Exceptions/Chess/ChessActionException.php` |
+| API and pages | `ChessController`, `ChessPageController` |
+| Realtime, sweep | `app/Events/ChessGameUpdated.php` (`chess.game.{code}`, `chess.state`), `chess:sweep` (every minute) |
+| Client rules (chess.js) | `_lib/chess.ts` |
+| Computer opponent | `_lib/chessAi.ts` |
+| Board, pieces, move list, lobby | `_components/chess/` |
+| Tables | `chess_players`, `chess_games` |
+
+The API is described in [api.md §14](../reference/api.md#14-chess-online-api-apiv1chess).
+
+**The referee.** The server has its own move generator (0x88 board) and
+never trusts the client. A move is UCI (`e2e4`, `e1g1`, `e7e8q`; a promotion
+must name its piece). The server replays the stored moves, plays the new one,
+and ends the game on checkmate, then stalemate, insufficient material, the
+third occurrence of a position, or 100 half-moves without a capture or pawn
+move, in that order (so a mate on the hundredth half-move wins). Repetition
+and the fifty-move rule apply at once, without a claim, as chess.js reports
+them. Where the rules have a choice, they follow chess.js: a position repeats
+by placement, side to move, castling rights and the en passant square, which
+counts only when an enemy pawn stands beside the pawn that moved two squares;
+insufficient material is K v K, K and one minor piece v K, or bishops only, all
+on one colour.
+
+**Parity.** `tests/fixtures/chess-parity.json` is written from chess.js by
+`_lib/chess.parity.test.ts`: about 60 games (hand-written cases for castling
+through and out of check, en passant including pinned captures, every
+promotion, each draw, illegal moves, plus seeded random games) with the
+final FEN, check, the sorted legal moves and the ending, and perft counts for
+the six standard test positions. `tests/Feature/Chess/ChessRulesParityTest.php`
+replays every case in PHP, and `_lib/chessAi.test.ts` checks the computer's
+search board against the same perft counts. Regenerate only when the cases
+change: `UPDATE_CHESS_PARITY=1 npx vitest run resources/js/Pages/Games/_lib/chess.parity.test.ts`.
+
+**Clocks.** Paces: `blitz` (5 minutes + 3 s per move), `rapid` (10 + 5) and
+`daily` (a fresh day for every move). In a live pace each side's first move has
+60 seconds and does not touch the banks; the banks run from white's second
+move. A move charges the time thought (`now - turn_started_ms`) and then adds
+the increment. The server keeps the banks as they were when the turn began
+plus `turn_started_ms`, and answers `server_now`, so a client runs the clock
+locally between updates and corrects for its own clock's error. When the side
+to move runs out, it loses (`timeout`), unless the opponent has only a king, or
+a king and one knight or bishop: then the game is drawn
+(`timeout_insufficient`). A first move that never comes aborts the game.
+
+**Draw offers.** `POST …/draw` with `offer`, `accept` or `decline`. An offer
+stands until the opponent accepts, declines or moves (moving declines it); a
+counter-offer is an acceptance. An agreed draw before both sides moved is an
+abort.
+
+**The board.** `_components/chess/ChessBoard.tsx` is a left-to-right island in
+the RTL page (`dir="ltr"`): files run a–h from the left for white, and the
+board turns for black (the online page flips automatically for the black
+player; a button flips it by hand). It is 64 buttons with roving focus (arrows,
+Enter or Space to pick up and drop) inside a labelled group, each named for its
+square and piece. A move is two taps or one drag (pointer events, with
+`touch-action: none` only while the viewer may move). Legal squares show a dot
+(a ring on a capture); the last move, a king in check and the picked-up piece
+are highlighted. A promotion opens a dialog with the four pieces. The pieces
+are simple SVG silhouettes drawn for the site (`ChessPiece.tsx`); squares use
+theme tokens, and only the white and black of the pieces are fixed colours
+(`Chess/styles.css`).
+
+**Local play.** `/games/chess` has the same three modes as Arbaa: a friend on
+one device, the computer (three levels; colours alternate each game), and
+online. The computer lists its root moves with chess.js, so it only ever plays
+what the board allows, and searches below the root on its own small board
+(alpha-beta, depth 1/2/4, a capture-only quiescence search, material and
+piece-square tables) because chess.js builds SAN and FEN for every move it
+lists, which is too slow for a search.
+
 Jisr uses a precomputed graph and a separate world bundle. The lobby defers
 MapLibre until a round starts or resumes, and the result card loads when the
 player opens sharing. The world URL contains a content hash and is shared by
@@ -154,6 +250,7 @@ resources/js/Pages/Games/
 ├── Index.tsx                    # hub: icon + title tile grid
 ├── 2048/Index.tsx               # page shell (MainLayout, GameShell) + styles.css
 ├── Arbaa/Index.tsx              # page shell + styles.css (board, disc colours, drop motion)
+├── Chess/                       # Index (local + lobby), Online, Leaderboard, Player + styles.css
 ├── Solitare/Index.tsx           # page shell + styles.css
 ├── Tarneeb/Index.tsx            # page shell
 ├── Trix/Index.tsx               # page shell + styles.css

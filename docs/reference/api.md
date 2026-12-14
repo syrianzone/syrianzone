@@ -1102,3 +1102,73 @@ is `null` until the player has a rated game; equal ratings share a rank.
 `arbaa.game.{code}` as the event `arbaa.state`, with the payload `{game}` (an
 `ArbaaGame`). Clients also poll `GET /api/v1/arbaa/games/{code}`, so a missed
 broadcast only delays an update.
+
+## 14. Chess Online API (`/api/v1/chess/*`)
+
+Online «شطرنج». It is built like §13: the game rules, clocks and ratings are
+described in [modules/games.md](../modules/games.md#chess-online). Reads are
+public; writes need a signed-in account (session with CSRF, or Bearer). The
+handle is the account's one games handle, shared with «الأربعة تربح»: picking
+it on either API changes it for both.
+
+| Method & Canonical Path | Route Name | Auth | Rate Limit | Description |
+|---|---|---|---|---|
+| `GET /api/v1/chess/me` | `api.v1.chess.me.show` | Session or Bearer | `60/min` | `{player, games}`: the account's `ChessPlayer` (`null` before it picks a handle; the starting record before its first chess game) and its waiting and active games, newest first (at most 20) |
+| `PUT /api/v1/chess/me` | `api.v1.chess.me.update` | Session or Bearer | `10/min` | Pick or change the games handle (the rules of §13). Answers `{player}`; `409` when another account has it |
+| `GET /api/v1/chess/games` | `api.v1.chess.games.index` | Public | `60/min` | Open waiting games, newest first (at most 30) |
+| `POST /api/v1/chess/games` | `api.v1.chess.games.store` | Session or Bearer | `10/min` | Open a game (`pace`: `blitz` 5+3, `rapid` 10+5 or `daily`; `colour`: `white`, `black` or `random`, the default). `201` with the `ChessGame`; `409` without a handle or beyond 3 waiting / 20 active games |
+| `GET /api/v1/chess/games/{code}` | `api.v1.chess.games.show` | Public | `120/min` | One game, its clock settled first |
+| `POST /api/v1/chess/games/{code}/join` | `api.v1.chess.games.join` | Session or Bearer | `30/min` | Take the empty seat; the game starts and white's first-move clock runs |
+| `POST /api/v1/chess/games/{code}/moves` | `api.v1.chess.games.moves.store` | Session or Bearer | `180/min` | Play a move (`move` in UCI: `e2e4`, `e1g1` to castle, `e7e8q` to promote; `ply` = the number of moves the client saw). `422` for an illegal move; `409` for a stale `ply`, not your turn or a game that is not active; `403` for a non-player |
+| `POST /api/v1/chess/games/{code}/resign` | `api.v1.chess.games.resign` | Session or Bearer | `30/min` | Resign an active game; the opponent wins (before both sides moved: `aborted`) |
+| `POST /api/v1/chess/games/{code}/draw` | `api.v1.chess.games.draw` | Session or Bearer | `30/min` | `action`: `offer`, `accept` or `decline`. Offering while the opponent's offer stands accepts it; `409` to accept or decline when there is no offer |
+| `POST /api/v1/chess/games/{code}/cancel` | `api.v1.chess.games.cancel` | Session or Bearer | `30/min` | Withdraw a waiting game (its creator only) |
+| `GET /api/v1/chess/leaderboard?page=N` | `api.v1.chess.leaderboard` | Public | `60/min` | Rated players, best first, with `meta: {page, per_page: 50, total}` |
+| `GET /api/v1/chess/players/{handle}` | `api.v1.chess.players.show` | Public | `60/min` | `{player, recent}`: a profile and its last 20 finished games; `404` for a handle that never played chess |
+
+**`ChessGame`**
+
+```json
+{
+  "code": "k3x9q2ma",
+  "status": "active",
+  "pace": "blitz",
+  "initial_seconds": 300,
+  "increment_seconds": 3,
+  "moves": ["e2e4", "e7e5", "g1f3"],
+  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+  "turn": "b",
+  "players": { "white": { "handle": "فارس", "rating": 1216 }, "black": { "handle": "knight", "rating": 1184 } },
+  "creator": "w",
+  "winner": null,
+  "end_reason": null,
+  "draw_offer": null,
+  "clock": { "white_ms": 296500, "black_ms": 300000, "running": "b" },
+  "turn_deadline_at": "2026-12-14T10:05:12.250Z",
+  "rated": false,
+  "rating_change": null,
+  "created_at": "2026-12-14T09:58:00+00:00",
+  "updated_at": "2026-12-14T10:00:12+00:00",
+  "server_now": "2026-12-14T10:00:12.250Z",
+  "version": 6
+}
+```
+
+- `end_reason`: `checkmate`, `stalemate`, `insufficient`, `threefold`, `fifty`,
+  `move_limit` (1200 plies), `agreement`, `resign`, `timeout`,
+  `timeout_insufficient` (a flag fall against a side that could never mate:
+  a draw), `aborted`, `expired`, `cancelled`, or `null`. `winner` is `w`, `b`
+  or `null` (a draw or no result).
+- `moves` is the whole game in UCI from the initial position; `fen` is the
+  position it reaches. `turn` is the side to move.
+- `clock`: each side's bank in milliseconds when the current turn began;
+  only `running` counts down. `turn_deadline_at` is when the side to move
+  runs out (its bank, or a live game's first-move window, or the invite's
+  expiry while waiting). `server_now` lets a client correct its own clock.
+- `version` increases with every change; clients drop older versions.
+
+**`ChessPlayer`**: `{handle, rating, wins, losses, draws, games, rank}`, as in §13.
+
+**Realtime.** Each change is broadcast on the public channel
+`chess.game.{code}` as the event `chess.state`, with the payload `{game}`.
+Clients also poll `GET /api/v1/chess/games/{code}`.

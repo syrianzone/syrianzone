@@ -13,7 +13,8 @@ import { GameLink, GameRow, HandleLink, Rating, actionClass } from './parts';
 /** How often the open-games list refreshes while the lobby is on screen. */
 const LOBBY_REFRESH_MS = 15_000;
 
-function Panel({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
+/** A titled card in the online lobbies (also used by «شطرنج»). */
+export function Panel({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   const id = useId();
   return (
     <section aria-labelledby={id} className="rounded-2xl border border-border bg-card">
@@ -159,7 +160,8 @@ function GuestPanel() {
   );
 }
 
-function HandleForm({ onSaved }: { onSaved: (player: ArbaaPlayer) => void }) {
+/** The handle picker. The handle is the account's one games handle, so «شطرنج» uses this form too. */
+export function HandleForm({ onSaved }: { onSaved: (player: ArbaaPlayer) => void }) {
   const [handle, setHandle] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);

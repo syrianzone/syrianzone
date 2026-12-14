@@ -88,6 +88,23 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 |---|---|---|---|---|
 | GET | `/api/v1/bootstrap` | `api.v1.bootstrap.show` | BootstrapController@show | `throttle:60,1` |
 
+## API: /api/v1/chess
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/chess/games/{code}` | `api.v1.chess.games.show` | ChessController@show | `throttle:120,1,chess-show` |
+| GET | `/api/v1/chess/games` | `api.v1.chess.games.index` | ChessController@lobby | `throttle:60,1,chess-lobby` |
+| GET | `/api/v1/chess/leaderboard` | `api.v1.chess.leaderboard` | ChessController@leaderboard | `throttle:60,1,chess-leaderboard` |
+| GET | `/api/v1/chess/me` | `api.v1.chess.me.show` | ChessController@me | `auth:sanctum`, `throttle:60,1,chess-me` |
+| GET | `/api/v1/chess/players/{handle}` | `api.v1.chess.players.show` | ChessController@player | `throttle:60,1,chess-player` |
+| POST | `/api/v1/chess/games/{code}/cancel` | `api.v1.chess.games.cancel` | ChessController@cancel | `auth:sanctum`, `throttle:30,1,chess-cancel` |
+| POST | `/api/v1/chess/games/{code}/draw` | `api.v1.chess.games.draw` | ChessController@draw | `auth:sanctum`, `throttle:30,1,chess-draw` |
+| POST | `/api/v1/chess/games/{code}/join` | `api.v1.chess.games.join` | ChessController@join | `auth:sanctum`, `throttle:30,1,chess-join` |
+| POST | `/api/v1/chess/games/{code}/moves` | `api.v1.chess.games.moves.store` | ChessController@move | `auth:sanctum`, `throttle:180,1,chess-move` |
+| POST | `/api/v1/chess/games/{code}/resign` | `api.v1.chess.games.resign` | ChessController@resign | `auth:sanctum`, `throttle:30,1,chess-resign` |
+| POST | `/api/v1/chess/games` | `api.v1.chess.games.store` | ChessController@store | `auth:sanctum`, `throttle:10,1,chess-create` |
+| PUT | `/api/v1/chess/me` | `api.v1.chess.me.update` | ChessController@updateMe | `auth:sanctum`, `throttle:10,1,chess-handle` |
+
 ## API: /api/v1/compass
 
 | Method | Path | Name | Handler | Guards |
@@ -856,6 +873,10 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/games/arbaa/play/{code}` |  | ArbaaPageController@play |  |
 | GET | `/games/arbaa/players/{handle}` |  | ArbaaPageController@player |  |
 | GET | `/games/arbaa` |  | closure |  |
+| GET | `/games/chess/leaderboard` |  | ChessPageController@leaderboard |  |
+| GET | `/games/chess/play/{code}` |  | ChessPageController@play |  |
+| GET | `/games/chess/players/{handle}` |  | ChessPageController@player |  |
+| GET | `/games/chess` |  | closure |  |
 | GET | `/games/jisr` |  | closure |  |
 | GET | `/games/solitare` |  | closure |  |
 | GET | `/games/tarneeb` |  | closure |  |

@@ -11,6 +11,8 @@ Disallow: /mcp/
 Disallow: /guesswho/room/
 Disallow: /games/arbaa/play/
 Disallow: /games/arbaa/players/
+Disallow: /games/chess/play/
+Disallow: /games/chess/players/
 
 Sitemap: https://syrian.zone/sitemap.xml
 Sitemap: https://syrian.zone/sitemap-images.xml

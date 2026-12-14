@@ -1,0 +1,93 @@
+/* Imported by this game's pages, so the board's CSS ships with the game. */
+/* ---------------------------------------------------------------------------
+   «شطرنج» board.
+
+   The squares are theme tokens: light squares the muted surface, dark squares
+   the primary mixed into it, so the board follows every theme. The pieces are
+   the one deliberate exception: white and black are the game's own colours,
+   kept as two custom properties here, each outlined in the other so a piece
+   reads on either square in light and dark themes.
+
+   Highlights: the last move (the saffron node colour), the picked-up piece
+   (primary), a king in check (destructive), and the legal squares (a dot, or
+   a ring on a capture). */
+
+/* On :root, so a piece drawn in a dialog (the promotion picker) has them too. */
+:root {
+    --sz-chess-white: hsl(40 33% 97%);
+    --sz-chess-black: hsl(220 18% 14%);
+}
+
+.sz-chess-board {
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 0.25rem 1rem hsl(var(--foreground) / 0.08);
+}
+
+.sz-chess-sq--light {
+    background: hsl(var(--muted));
+    color: color-mix(in oklab, hsl(var(--primary)) 70%, hsl(var(--foreground)));
+}
+
+.sz-chess-sq--dark {
+    background: color-mix(in oklab, hsl(var(--primary)) 55%, hsl(var(--muted)));
+    color: hsl(var(--muted));
+}
+
+.sz-chess-sq--last {
+    box-shadow: inset 0 0 0 100vmax hsl(var(--sz-node) / 0.42);
+}
+
+.sz-chess-sq--selected {
+    box-shadow: inset 0 0 0 100vmax hsl(var(--primary) / 0.45);
+}
+
+.sz-chess-sq--check {
+    background-image: radial-gradient(circle, hsl(var(--destructive) / 0.85) 0%, hsl(var(--destructive) / 0.45) 45%, transparent 75%);
+}
+
+.sz-chess-dot {
+    background: hsl(var(--foreground) / 0.28);
+}
+
+.sz-chess-capture {
+    background: radial-gradient(circle, transparent 58%, hsl(var(--foreground) / 0.32) 60%);
+}
+
+.sz-chess-coord {
+    color: inherit;
+    opacity: 0.9;
+}
+
+.sz-chess-piece path,
+.sz-chess-piece circle {
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.sz-chess-piece--w {
+    fill: var(--sz-chess-white);
+    stroke: var(--sz-chess-black);
+}
+
+.sz-chess-piece--b {
+    fill: var(--sz-chess-black);
+    stroke: var(--sz-chess-white);
+}
+
+.sz-chess-piece .sz-chess-piece__detail {
+    fill: none;
+}
+
+.sz-chess-piece--w .sz-chess-piece__detail-dot {
+    fill: var(--sz-chess-black);
+}
+
+.sz-chess-piece--b .sz-chess-piece__detail-dot {
+    fill: var(--sz-chess-white);
+}
+
+/* The running clock of the side to move. */
+.sz-chess-clock--low {
+    color: hsl(var(--destructive));
+}

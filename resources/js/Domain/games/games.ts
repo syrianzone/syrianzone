@@ -1,11 +1,13 @@
 import type React from 'react';
 import {
   ArbaaIcon,
+  BarsisIcon,
   ChessIcon,
   FakeNewsTestIcon,
   Game2048Icon,
   GuessWhoIcon,
   JisrIcon,
+  LudoIcon,
   PresidentIcon,
   SolitaireIcon,
   TarneebIcon,
@@ -43,6 +45,8 @@ const GAME_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
   solitare: SolitaireIcon,
   tarneeb: TarneebIcon,
   trix: TrixIcon,
+  ludo: LudoIcon,
+  barsis: BarsisIcon,
   guesswho: GuessWhoIcon,
   president: PresidentIcon,
   fakenews: FakeNewsTestIcon,

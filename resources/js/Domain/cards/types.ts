@@ -1,4 +1,4 @@
-// Online «طرنيب» and «تركس»: the shapes /api/v1/cards/{game} returns and the
+// Online tables («طرنيب», «تركس», «لودو», «برسيس»): the shapes /api/v1/cards/{game} returns and the
 // Inertia pages receive (App\Services\Cards\CardPresenter). Hand-written from
 // the shared contract; the generated OpenAPI types describe the same responses.
 // Cards are ids: suit then rank, ace low (`S1` the ace of spades, `H13` the king
@@ -6,7 +6,61 @@
 
 import type { Suit } from '@/Domain/games/cards';
 
-export type CardGameSlug = 'tarneeb' | 'trix';
+export type CardGameSlug = 'tarneeb' | 'trix' | 'ludo' | 'barsis';
+export type RaceGameSlug = Extract<CardGameSlug, 'ludo' | 'barsis'>;
+
+// The race games' views are their whole public state: the state the rules in
+// Pages/Games/_lib/{ludo,barsis}.ts work on, and the PHP ports keep.
+
+export interface LudoEvent {
+  seat: number;
+  roll: number;
+  /** The piece moved (seat * 4 + index), or null when the roll had no move. */
+  piece: number | null;
+  from: number | null;
+  to: number | null;
+  /** Pieces sent back to base, as seat * 4 + index. */
+  captured: number[];
+}
+
+export interface LudoView {
+  players: number;
+  /** Positions per seat, four each: -1 in base, 0..50 track, 51..55 home column, 56 home. */
+  pieces: number[][];
+  turn: number;
+  phase: 'roll' | 'move' | 'over';
+  /** The die waiting to be moved, in the move phase. */
+  roll: number | null;
+  winner: number | null;
+  last: LudoEvent | null;
+}
+
+export interface BarsisEvent {
+  seat: number;
+  /** A throw: mouths up per throw, in order. */
+  ups?: number[];
+  /** A move: the piece (seat * 4 + index), the pool value used, and any captures. */
+  piece?: number;
+  value?: number;
+  from?: number;
+  to?: number;
+  captured?: number[];
+}
+
+export interface BarsisView {
+  players: number;
+  /** Positions per seat, four each: -1 off the board, 0..82 on the way, 83 the kitchen. */
+  pieces: number[][];
+  turn: number;
+  phase: 'roll' | 'move' | 'over';
+  /** This turn's throws (mouths up), kept for the display. */
+  throws: number[];
+  /** Values still to move this turn; 1 is the خال. */
+  pool: number[];
+  /** The winning side (units() order), once over. */
+  winner: number | null;
+  last: BarsisEvent | null;
+}
 export type CardTableStatus = 'waiting' | 'active' | 'finished' | 'cancelled';
 export type CardEndReason = 'complete' | 'abandoned' | 'expired' | 'cancelled' | null;
 export type TrixContractId = 'queens' | 'diamonds' | 'tricks' | 'kingOfHearts' | 'trix';
@@ -45,12 +99,24 @@ export interface CardTrick {
   winner: number;
 }
 
+/** A piece the viewer may move: seat * 4 + piece, and (Barsis) which thrown value. */
+export interface RaceMove {
+  piece: number;
+  index: number;
+  from: number;
+  to: number;
+  value?: number;
+}
+
 export interface CardLegal {
   cards: string[];
   bids: number[];
   contracts: TrixContractId[];
   pass: boolean;
   trump: boolean;
+  /** Race games: the viewer rolls (the server draws the dice). */
+  roll: boolean;
+  moves: RaceMove[];
 }
 
 export interface TarneebView {
@@ -110,7 +176,7 @@ export interface CardTableSummary {
   code: string;
   game: CardGameSlug;
   status: CardTableStatus;
-  /** Partnerships: always in tarneeb, by choice in trix. */
+  /** Partnerships: always in tarneeb, by choice in trix, with four players in barsis. */
   teams: boolean;
   creator_seat: number | null;
   seats: CardSeat[];
@@ -135,7 +201,7 @@ export interface CardTable extends CardTableSummary {
   /** The viewer's own cards, or null for a spectator. */
   hand: string[] | null;
   legal: CardLegal | null;
-  state: TarneebView | TrixView | null;
+  state: TarneebView | TrixView | LudoView | BarsisView | null;
   turn: number | null;
   /** When the player on turn runs out of time (null on the computer's turn). */
   deadline_at: string | null;
@@ -166,7 +232,9 @@ export type CardAction =
   | { type: 'pass' }
   | { type: 'trump'; suit: Suit }
   | { type: 'play'; card: string }
-  | { type: 'contract'; contract: TrixContractId };
+  | { type: 'contract'; contract: TrixContractId }
+  | { type: 'roll' }
+  | { type: 'move'; piece: number; index?: number };
 
 /** What the table's channel carries: the version only, never cards. */
 export interface CardStateBroadcast {

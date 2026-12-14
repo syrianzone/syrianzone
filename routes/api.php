@@ -185,11 +185,12 @@ Route::prefix('v1/chess')->group(function () {
     });
 });
 
-// Online «طرنيب» and «تركس» (four-seat card tables), built like the games
-// above: public reads, signed-in writes, one throttle key per endpoint. A
-// table read is session-or-bearer (api_user), so a seated player gets its own
-// hand back; nobody else's is ever sent.
-Route::prefix('v1/cards/{game}')->where(['game' => 'tarneeb|trix', 'code' => '[a-z0-9]{8}'])->group(function () {
+// Online tables: «طرنيب» and «تركس» (four-seat card tables), «لودو» and «برسيس»
+// (two to four seats, dice and shells drawn on the server). Built like the
+// games above: public reads, signed-in writes, one throttle key per endpoint.
+// A table read is session-or-bearer (api_user), so a seated player gets its
+// own hand back; nobody else's is ever sent.
+Route::prefix('v1/cards/{game}')->where(['game' => 'tarneeb|trix|ludo|barsis', 'code' => '[a-z0-9]{8}'])->group(function () {
     Route::get('/tables', [CardController::class, 'lobby'])
         ->middleware('throttle:60,1,cards-lobby')
         ->name('api.v1.cards.tables.index');

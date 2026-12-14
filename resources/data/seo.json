@@ -548,6 +548,44 @@
             "changefreq": "monthly"
         },
         {
+            "path": "/games/ludo",
+            "title": "لودو | الألعاب",
+            "description": "العب لودو مجاناً على المساحة السورية: من لاعبين إلى أربعة ضد الكمبيوتر، أو أونلاين مع أصحابك برابط دعوة وطاولات مصنّفة، والنرد يرميه الخادم بعدل.",
+            "card": "games-ludo",
+            "schema": "VideoGame",
+            "parent": "/games",
+            "priority": 0.6,
+            "changefreq": "monthly"
+        },
+        {
+            "path": "/games/ludo/leaderboard",
+            "title": "ترتيب لاعبي لودو | الألعاب",
+            "description": "ترتيب لاعبي لودو أونلاين على المساحة السورية: أعلى التقييمات وعدد الانتصارات والخسارات في الطاولات المصنّفة. العب مع أصحابك وارتقِ في الترتيب.",
+            "card": "games-ludo-leaderboard",
+            "parent": "/games/ludo",
+            "priority": 0.5,
+            "changefreq": "daily"
+        },
+        {
+            "path": "/games/barsis",
+            "title": "برسيس | الألعاب",
+            "description": "العب البرسيس، لعبة الودع الشامية القديمة على لوح الصليب، مجاناً على المساحة السورية: دست وبنج وبارا وشيرة، ضد الكمبيوتر أو أونلاين مع أصحابك.",
+            "card": "games-barsis",
+            "schema": "VideoGame",
+            "parent": "/games",
+            "priority": 0.6,
+            "changefreq": "monthly"
+        },
+        {
+            "path": "/games/barsis/leaderboard",
+            "title": "ترتيب لاعبي البرسيس | الألعاب",
+            "description": "ترتيب لاعبي البرسيس أونلاين على المساحة السورية: أعلى التقييمات وعدد الانتصارات والخسارات في الطاولات المصنّفة، فردياً أو في فريقين.",
+            "card": "games-barsis-leaderboard",
+            "parent": "/games/barsis",
+            "priority": 0.5,
+            "changefreq": "daily"
+        },
+        {
             "path": "/games/jisr",
             "title": "جسر | الألعاب",
             "description": "لعبة جسر الجغرافية على المساحة السورية: مدّ جسراً جغرافياً متصلاً من سوريا إلى دول العالم عبر اكتشاف أقصر المسارات البرية والبحرية.",

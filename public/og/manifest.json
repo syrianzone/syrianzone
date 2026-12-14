@@ -1,5 +1,5 @@
 {
-  "recipe": "714b240bd3cba50d",
+  "recipe": "660dd9b8a30fb947",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -58,6 +58,10 @@
     "games-trix": "09f5edce71",
     "games-tarneeb-leaderboard": "3ed188f2d8",
     "games-trix-leaderboard": "2a81201825",
+    "games-ludo": "f0901a265e",
+    "games-ludo-leaderboard": "ce0572b86d",
+    "games-barsis": "7fac8739b2",
+    "games-barsis-leaderboard": "6ca791f080",
     "games-jisr": "22fce11686",
     "guesswho": "65126351c5",
     "guesswho-invite": "a9d4b1ff72",

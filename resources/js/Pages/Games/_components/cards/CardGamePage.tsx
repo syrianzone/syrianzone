@@ -16,10 +16,22 @@ function initialMode(pageUrl: string): Mode {
 }
 
 /**
- * /games/tarneeb and /games/trix: the offline table against the computer, or
- * (`?mode=online`) the online lobby. The header button switches between them.
+ * /games/tarneeb, /games/trix, /games/ludo and /games/barsis: the offline
+ * table against the computer, or (`?mode=online`) the online lobby. The
+ * header button switches between them. The card tables fill the viewport
+ * (`fit`); the race boards are square and scroll.
  */
-export default function CardGamePage({ game, rules, children }: { game: CardGameSlug; rules: React.ReactNode; children: React.ReactNode }) {
+export default function CardGamePage({
+  game,
+  rules,
+  fit = true,
+  children,
+}: {
+  game: CardGameSlug;
+  rules: React.ReactNode;
+  fit?: boolean;
+  children: React.ReactNode;
+}) {
   const { url } = usePage();
   const [mode, setMode] = useState<Mode>(() => initialMode(url));
 
@@ -33,7 +45,7 @@ export default function CardGamePage({ game, rules, children }: { game: CardGame
   const online = mode === 'online';
   return (
     <MainLayout>
-      <GameShell slug={game} width="default" rules={rules} fit={!online}>
+      <GameShell slug={game} width="default" rules={rules} fit={fit && !online}>
         <HeaderPortal>
           <HeaderButton
             icon={online ? Cpu : Globe}

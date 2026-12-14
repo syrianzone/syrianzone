@@ -10,8 +10,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * The online «طرنيب» and «تركس» JSON API (/api/v1/cards/{game}, game: tarneeb
- * or trix). Every rule lives in App\Services\Cards\CardTables; this maps
+ * The online tables JSON API (/api/v1/cards/{game}, game: tarneeb, trix, ludo
+ * or barsis). Every rule lives in App\Services\Cards\CardTables; this maps
  * requests onto it and answers the shapes of CardPresenter. A table read
  * answers its caller's own hand when the caller sits there, and nobody else's.
  */
@@ -47,12 +47,13 @@ class CardController extends Controller
         return Envelope::make($this->presenter->summaries($this->tables->lobby($game)));
     }
 
-    /** Open a table: the creator's `seat` (0 to 3) and, for Trix, `teams` (partnerships). */
+    /** Open a table: the creator's `seat` (0 to 3), for Trix `teams` (partnerships), for Ludo and Barsis `players` (seats). */
     public function store(Request $request, string $game): JsonResponse
     {
         $data = $request->validate(CardRequestRules::create());
+        $options = ['teams' => (bool) ($data['teams'] ?? false), 'players' => (int) ($data['players'] ?? 4)];
 
-        $table = $this->tables->create($request->user(), $game, ['teams' => (bool) ($data['teams'] ?? false)], (int) ($data['seat'] ?? 0));
+        $table = $this->tables->create($request->user(), $game, $options, (int) ($data['seat'] ?? 0));
 
         return Envelope::make($this->presenter->table($table, $request->user()->id), 201);
     }
@@ -84,7 +85,7 @@ class CardController extends Controller
         return Envelope::make($this->presenter->table($this->tables->start($request->user(), $game, $code), $request->user()->id));
     }
 
-    /** Bid, pass, name trump or a contract, or play a card, with the `step` the client saw. */
+    /** Bid, pass, name trump or a contract, play a card, roll, or move a piece, with the `step` the client saw. */
     public function act(Request $request, string $game, string $code): JsonResponse
     {
         $data = $request->validate(CardRequestRules::action());
@@ -94,6 +95,8 @@ class CardController extends Controller
             'suit' => $data['suit'] ?? null,
             'card' => $data['card'] ?? null,
             'contract' => $data['contract'] ?? null,
+            'piece' => isset($data['piece']) ? (int) $data['piece'] : null,
+            'index' => isset($data['index']) ? (int) $data['index'] : null,
         ], fn ($value) => $value !== null);
 
         $table = $this->tables->act($request->user(), $game, $code, (int) $data['step'], $action);

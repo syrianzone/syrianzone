@@ -28,13 +28,16 @@ renders on the server like any other Inertia page.
 | GET | `/games/solitare` | `Games/Solitare/Index` | Playable (Klondike) |
 | GET | `/games/tarneeb` | `Games/Tarneeb/Index` | Playable (Tarneeb vs three AI; `?mode=online` opens the online lobby) |
 | GET | `/games/trix` | `Games/Trix/Index` | Playable (Trix vs three AI; single or coop; `?mode=online` opens the online lobby) |
+| GET | `/games/ludo` | `Games/Ludo/Index` | Playable (لودو: 2 to 4 players against the computer; `?mode=online` opens the online lobby) |
+| GET | `/games/barsis` | `Games/Barsis/Index` | Playable (برسيس: the cowrie-shell cross game, one against one or two teams of two, against the computer; `?mode=online` opens the online lobby) |
 | GET | `/games/{tarneeb,trix}/play/{code}` | `Games/Cards/Online` | One online table, props `{table}` with the viewer's own hand only (`CardPageController@play`; 404 for an unknown code; noindex) |
-| GET | `/games/{tarneeb,trix}/leaderboard` | `Games/Cards/Leaderboard` | The top 100 rated players of that game, props `{game, players}` (indexed) |
-| GET | `/games/{tarneeb,trix}/players/{handle}` | `Games/Cards/Player` | A player's record in that game and last 20 finished tables, props `{game, player, recent}` (noindex) |
+| GET | `/games/{ludo,barsis}/play/{code}` | `Games/Race/Online` | One online race table, props `{table}` (`CardPageController@play`; noindex) |
+| GET | `/games/{tarneeb,trix,ludo,barsis}/leaderboard` | `Games/Cards/Leaderboard` | The top 100 rated players of that game, props `{game, players}` (indexed) |
+| GET | `/games/{tarneeb,trix,ludo,barsis}/players/{handle}` | `Games/Cards/Player` | A player's record in that game and last 20 finished tables, props `{game, player, recent}` (noindex) |
 | GET | `/games/jisr` | `Games/Jisr/Index` | Playable (Jisr geographic bridge game from Syria to the world; MapLibre 2D/3D + precomputed graph) |
 | GET | `/aman/fakenews` | `FakeNewsTest/Index` | Moved under [Aman](aman.md) (`/games/fakenews` 301-redirects here); media-literacy & fake-news verification quiz (`FakeNewsTestController`, backed by `resources/data/fake-news-claims.json` and `/api/v1/fakenews/{stats,answer,result}`) |
 
-The classic arcade routes (`arbaa`, `2048`, `solitare`, `tarneeb`, `trix`) are public closures in `routes/web.php` with no middleware, no throttle and no auth gate — they are static shells, exactly like `/muslim`. `/aman/fakenews` (with `/games/fakenews` permanently redirecting) is served by `FakeNewsTestController@index` and records anonymous aggregate claim statistics via `/api/v1/fakenews/*`.
+The classic arcade routes (`arbaa`, `2048`, `solitare`, `tarneeb`, `trix`, `ludo`, `barsis`) are public closures in `routes/web.php` with no middleware, no throttle and no auth gate — they are static shells, exactly like `/muslim`. `/aman/fakenews` (with `/games/fakenews` permanently redirecting) is served by `FakeNewsTestController@index` and records anonymous aggregate claim statistics via `/api/v1/fakenews/*`.
 
 The registry also carries `president`, which is `external` (hosted on another
 domain), so the hub opens it in a new tab and this app has no route for it.
@@ -355,6 +358,60 @@ PHP. Regenerate only when the rules change on purpose:
 `UPDATE_CARD_PARITY=1 npx vitest run resources/js/Pages/Games/_lib/tarneeb.parity.test.ts resources/js/Pages/Games/_lib/trix.parity.test.ts`.
 
 There is no chat between players, on purpose: it could not be moderated.
+
+### Ludo and Barsis
+
+«لودو» and «برسيس» are race games: pieces go round a board by dice or shells.
+They run offline against the computer and online on the same table service as
+the card games (`CardTables`, `card_tables`, `card_players`, `/api/v1/cards/{game}`):
+same lobby, share links, seats, 30 s clocks with the computer taking over,
+abandonment, sweep, Elo and pages. What differs:
+
+- **Seats.** The creator picks `players`: Ludo 2, 3 or 4; Barsis 2 (one
+  against one) or 4 (seats 0 and 2 against 1 and 3). `CardTable::seats()`
+  answers the seat list; a table starts when they all fill. Two players take
+  opposite colours or arms.
+- **Dice on the server.** The actions are `roll` and `move` (`piece` is
+  seat * 4 + piece, Barsis adds `index`, which thrown value). The client never
+  sends a number: `LudoGame` and `BarsisGame` draw with `random_int`. The
+  state is public (no hidden information), so `view()` is the whole state and
+  `legal` carries `roll` and `moves`.
+- **Results.** `totals` is progress per scoring unit (each piece's steps from
+  base; a piece home counts 57 in Ludo, 84 in Barsis). The first to bring every
+  piece home wins; the others are compared by progress for Elo.
+
+**Ludo rules.** 52-square track, colour c starts on square 13c; a 6 to leave
+base; another roll after a 6; landing on an opponent sends every opponent
+piece on that square home except on the eight safe squares (starts and stars);
+a five-square home column and an exact roll to finish. No blockades and no
+three-sixes rule.
+
+**Barsis rules.** A cross of four 3x8 arms around the kitchen. A piece enters
+down the middle of its own arm, goes once round anticlockwise and back up the
+same middle (83 steps). Six cowries, counted by mouths up: 2, 3, 4 move that
+many and end the throwing; شكّة (0) 6, دست (1) 10 and a خال, بنج (5) 25 and a
+خال, بارا (6) 12, each of those throws again (at most 12 throws). A whole
+throwing sequence is one `roll`; the values form a pool the player spends one
+at a time, in any order; what cannot move is dropped. The خال (one step) is the
+only way onto the board. Captures send pieces off the board; the eight شيرة
+squares (row 4 of each outer column) are safe, and a piece may not land on a
+شيرة an opponent holds. Exact count into the kitchen. With four players, a
+seat whose four pieces are home moves its partner's. Seven-shell variants
+are not offered.
+
+**Code.** Rules: `_lib/ludo.ts`, `_lib/barsis.ts` and their PHP ports
+`app/Support/Race/{Ludo,Barsis}.php`; table adapters
+`app/Support/Race/{LudoGame,BarsisGame}.php`. Client: `_components/race/`
+(`RacePlay`, the two SVG boards, `RaceOffline`), `Games/Race/Online.tsx`,
+`_lib/raceText.ts`. `_lib/useOnlineTable.ts` (realtime, polling, due fetch,
+countdown) is shared with `Games/Cards/Online.tsx`.
+
+**Parity.** `tests/fixtures/{ludo,barsis}-parity.json` are whole seeded games
+written by `_lib/race.parity.test.ts`: after every action the state, the legal
+moves and the computer's choice, with refused actions mixed in, plus every
+position's board square. `tests/Feature/Race/RaceRulesParityTest.php` replays
+them in PHP. Regenerate only when the rules change on purpose:
+`UPDATE_RACE_PARITY=1 npx vitest run resources/js/Pages/Games/_lib/race.parity.test.ts`.
 
 ## 2. Layout
 

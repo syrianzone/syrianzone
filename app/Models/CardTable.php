@@ -7,11 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
- * One online four-seat card table: «طرنيب» or «تركس». App\Services\Cards\CardTables
- * is the only writer.
+ * One online table: the card games «طرنيب» and «تركس» (four seats), or the
+ * race games «لودو» and «برسيس» (two to four seats, `options.players`).
+ * App\Services\Cards\CardTables is the only writer.
  *
- * `state` holds every hand, so the model hides it: nothing serialises a table
- * as is. App\Services\Cards\CardPresenter gives each viewer only its own hand.
+ * `state` holds every hand in a card game, so the model hides it: nothing
+ * serialises a table as is. App\Services\Cards\CardPresenter gives each
+ * viewer only its own hand.
  *
  * @property int $id
  * @property string $code
@@ -22,7 +24,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $seat_1
  * @property int|null $seat_2
  * @property int|null $seat_3
- * @property array{teams?: bool} $options
+ * @property array{teams?: bool, players?: int} $options
  * @property list<int|null> $away
  * @property array<string, mixed>|null $state
  * @property int $step
@@ -48,7 +50,10 @@ class CardTable extends Model
 
     public const CANCELLED = 'cancelled';
 
-    public const GAMES = ['tarneeb', 'trix'];
+    public const GAMES = ['tarneeb', 'trix', 'ludo', 'barsis'];
+
+    /** The race games: dice or shells, pieces on a board, a seat count to choose. */
+    public const RACE_GAMES = ['ludo', 'barsis'];
 
     public const SEATS = [0, 1, 2, 3];
 
@@ -90,6 +95,20 @@ class CardTable extends Model
         ];
     }
 
+    /**
+     * The table's seats, 0 up: four in a card game, `options.players` in a race game.
+     *
+     * @return list<int>
+     */
+    public function seats(): array
+    {
+        if (! in_array($this->game, self::RACE_GAMES, true)) {
+            return self::SEATS;
+        }
+
+        return range(0, (int) ($this->options['players'] ?? 4) - 1);
+    }
+
     /** The account in a seat, or null for an empty seat (a computer once the table started). */
     public function userAt(int $seat): ?int
     {
@@ -102,7 +121,7 @@ class CardTable extends Model
         if ($userId === null) {
             return null;
         }
-        foreach (self::SEATS as $seat) {
+        foreach ($this->seats() as $seat) {
             if ($this->userAt($seat) === $userId) {
                 return $seat;
             }
@@ -129,7 +148,7 @@ class CardTable extends Model
      */
     public function humanSeats(): array
     {
-        return array_values(array_filter(self::SEATS, fn (int $seat) => $this->userAt($seat) !== null));
+        return array_values(array_filter($this->seats(), fn (int $seat) => $this->userAt($seat) !== null));
     }
 
     /**

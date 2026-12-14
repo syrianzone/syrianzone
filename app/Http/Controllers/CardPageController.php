@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CardTable;
 use App\Services\Cards\CardPresenter;
 use App\Services\Cards\CardTables;
 use Illuminate\Http\Request;
@@ -9,7 +10,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The online «طرنيب» and «تركس» pages: a table, the leaderboard and a
+ * The online table pages («طرنيب», «تركس», «لودو», «برسيس»): a table, the leaderboard and a
  * player's profile, with the shapes the API answers. A table page carries the
  * signed-in viewer's own hand only. An unknown table or handle is a 404
  * refusal, which bootstrap/app.php renders as the site's 404 page.
@@ -25,7 +26,7 @@ class CardPageController extends Controller
     {
         $game = self::game($request);
 
-        return Inertia::render('Games/Cards/Online', [
+        return Inertia::render(in_array($game, CardTable::RACE_GAMES, true) ? 'Games/Race/Online' : 'Games/Cards/Online', [
             'table' => $this->presenter->table($this->tables->show($game, $code), $request->user()?->id),
         ]);
     }

@@ -185,15 +185,50 @@ function Record({ game, player }: { game: CardGameSlug; player: CardPlayer }) {
   );
 }
 
+const CREATE_NOTE: Record<CardGameSlug, string> = {
+  tarneeb: 'أربعة لاعبين في فريقين، والشريك مقابلك. ادعُ من تريد برابط الطاولة، وابدأ متى شئت: من لم يحضر يلعب عنه الحاسوب.',
+  trix: 'أربعة لاعبين وعشرون طلباً. ادعُ من تريد برابط الطاولة، وابدأ متى شئت: من لم يحضر يلعب عنه الحاسوب.',
+  ludo: 'من لاعبين إلى أربعة، والنرد يرميه الخادم. ادعُ من تريد برابط الطاولة، وابدأ متى شئت: المقاعد الفارغة يلعبها الحاسوب.',
+  barsis: 'لاعبان متقابلان أو أربعة في فريقين، والودع يرميه الخادم. ادعُ من تريد برابط الطاولة، وابدأ متى شئت: المقاعد الفارغة يلعبها الحاسوب.',
+};
+
+/** A row of pressed/unpressed choices. */
+function Choice<T>({ id, label, value, options, onChange }: { id: string; label: string; value: T; options: { value: T; label: string }[]; onChange: (value: T) => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span id={id} className="font-bold">
+        {label}
+      </span>
+      <div role="group" aria-labelledby={id} className="flex gap-1 rounded-xl border border-border bg-background p-1">
+        {options.map((option) => (
+          <button
+            key={option.label}
+            type="button"
+            aria-pressed={value === option.value}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              'min-h-9 rounded-lg px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              value === option.value ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-accent',
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function CreateTable({ game }: { game: CardGameSlug }) {
   const api = useMemo(() => cardsApi(game), [game]);
   const [creating, setCreating] = useState(false);
   const [teams, setTeams] = useState(false);
+  const [players, setPlayers] = useState(game === 'barsis' ? 2 : 4);
 
   const create = async () => {
     setCreating(true);
     try {
-      const table = await api.create(game === 'trix' ? { teams } : {});
+      const table = await api.create(game === 'trix' ? { teams } : game === 'ludo' || game === 'barsis' ? { players } : {});
       router.visit(cardTablePath(game, table.code));
     } catch (err) {
       notify.error(apiErrorMessage(err, 'تعذّر فتح الطاولة.'));
@@ -204,36 +239,27 @@ function CreateTable({ game }: { game: CardGameSlug }) {
   return (
     <Panel title="طاولة جديدة">
       <div className="flex flex-col gap-3 p-4 text-sm">
-        <p className="text-muted-foreground">
-          {game === 'tarneeb'
-            ? 'أربعة لاعبين في فريقين، والشريك مقابلك. ادعُ من تريد برابط الطاولة، وابدأ متى شئت: من لم يحضر يلعب عنه الحاسوب.'
-            : 'أربعة لاعبين وعشرون طلباً. ادعُ من تريد برابط الطاولة، وابدأ متى شئت: من لم يحضر يلعب عنه الحاسوب.'}
-        </p>
+        <p className="text-muted-foreground">{CREATE_NOTE[game]}</p>
         {game === 'trix' && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span id="trix-mode-label" className="font-bold">
-              طريقة اللعب
-            </span>
-            <div role="group" aria-labelledby="trix-mode-label" className="flex gap-1 rounded-xl border border-border bg-background p-1">
-              {[
-                { value: false, label: 'يهودية (كل لاعب لنفسه)' },
-                { value: true, label: 'فريقين' },
-              ].map((option) => (
-                <button
-                  key={option.label}
-                  type="button"
-                  aria-pressed={teams === option.value}
-                  onClick={() => setTeams(option.value)}
-                  className={cn(
-                    'min-h-9 rounded-lg px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    teams === option.value ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-accent',
-                  )}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          <Choice
+            id="trix-mode-label"
+            label="طريقة اللعب"
+            value={teams}
+            onChange={setTeams}
+            options={[
+              { value: false, label: 'يهودية (كل لاعب لنفسه)' },
+              { value: true, label: 'فريقين' },
+            ]}
+          />
+        )}
+        {(game === 'ludo' || game === 'barsis') && (
+          <Choice
+            id={`${game}-players-label`}
+            label="عدد المقاعد"
+            value={players}
+            onChange={setPlayers}
+            options={(game === 'ludo' ? [2, 3, 4] : [2, 4]).map((n) => ({ value: n, label: game === 'barsis' && n === 4 ? '4 (فريقان)' : String(n) }))}
+          />
         )}
         <button type="button" onClick={() => void create()} disabled={creating} className={actionClass('primary', 'min-h-12')}>
           <Users className="h-4 w-4" aria-hidden />
@@ -241,7 +267,7 @@ function CreateTable({ game }: { game: CardGameSlug }) {
         </button>
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Bot className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          تُحتسب اللعبة في التصنيف حين يجلس لاعبان على الأقل في فريقين مختلفين.
+          {game === 'ludo' ? 'تُحتسب اللعبة في التصنيف حين يجلس لاعبان على الأقل.' : 'تُحتسب اللعبة في التصنيف حين يجلس لاعبان على الأقل في فريقين مختلفين.'}
         </p>
       </div>
     </Panel>
@@ -340,7 +366,7 @@ function PlayerLobby({ game }: { game: CardGameSlug }) {
   );
 }
 
-/** The online mode on /games/tarneeb and /games/trix: sign-in, handle, new tables, open tables, my tables. */
+/** The online mode on /games/{tarneeb,trix,ludo,barsis}: sign-in, handle, new tables, open tables, my tables. */
 export default function OnlineLobby({ game }: { game: CardGameSlug }) {
   const user = usePage<{ auth?: { user: { id: number } | null } }>().props.auth?.user ?? null;
   return (

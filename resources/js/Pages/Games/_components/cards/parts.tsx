@@ -4,7 +4,7 @@ import { Bot } from 'lucide-react';
 import { cardPlayerPath } from '@/Domain/cards/api';
 import type { CardGameSlug, CardPlayerRef, CardTableSummary } from '@/Domain/cards/types';
 import { cn } from '@/Lib/utils';
-import { RESULT_LABEL, totalsText, unitOf } from '../../_lib/cardOnline';
+import { RESULT_LABEL, totalsText, unitOf, unitsOf } from '../../_lib/cardOnline';
 import { Delta, Rating } from '../arbaa/parts';
 
 /** A player's handle as a link to their page in this game, isolated for mixed-script names. */
@@ -51,7 +51,7 @@ function SeatChip({ table, seat }: { table: CardTableSummary; seat: number }) {
  * Trix), a note, then one action at the end.
  */
 export function TableRow({ table, note, action }: { table: CardTableSummary; note?: React.ReactNode; action: React.ReactNode }) {
-  const groups = table.teams ? [[0, 2], [1, 3]] : [[0], [1], [2], [3]];
+  const groups = unitsOf(table);
   const open = table.seats.filter((s) => !s.player).length;
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
@@ -69,6 +69,9 @@ export function TableRow({ table, note, action }: { table: CardTableSummary; not
         ))}
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1 text-xs text-muted-foreground">
+        {(table.game === 'ludo' || table.game === 'barsis') && (
+          <span className="rounded-md bg-muted px-1.5 py-0.5 font-bold">{table.seats.length === 2 ? 'مقعدان' : `${table.seats.length} مقاعد`}</span>
+        )}
         {table.game === 'trix' && (
           <span className="rounded-md bg-muted px-1.5 py-0.5 font-bold">{table.teams ? 'فريقين' : 'يهودية'}</span>
         )}

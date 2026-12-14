@@ -275,11 +275,11 @@ container, so a broken renderer shows in the container log.
 
 Routes under `SeoMeta::NOINDEX_PREFIXES` (`admin`, `superadmin`,
 `transit/admin`, `dashboard`, `auth`, `user`, `dev`, `mcp/admin`,
-`guesswho/room`, `games/arbaa/play`, `games/arbaa/players`, `games/chess/play`, `games/chess/players`, `games/tarneeb/play`, `games/tarneeb/players`, `games/trix/play`, `games/trix/players`, `compass/s`),
+`guesswho/room`, `games/arbaa/play`, `games/arbaa/players`, `games/chess/play`, `games/chess/players`, `games/tarneeb/play`, `games/tarneeb/players`, `games/trix/play`, `games/trix/players`, `games/ludo/play`, `games/ludo/players`, `games/barsis/play`, `games/barsis/players`, `compass/s`),
 inactive polls, and 404 responses emit
 `<meta name="robots" content="noindex, follow">`. `public/robots.txt` disallows
 `admin`, `superadmin`, `transit/admin`, `dashboard`, `auth`, `user`, `dev`,
-`mcp`, `guesswho/room`, `games/arbaa/play`, `games/arbaa/players`, `games/chess/play`, `games/chess/players`, `games/tarneeb/play`, `games/tarneeb/players`, `games/trix/play` and `games/trix/players`, and none of these routes is in the sitemap. A
+`mcp`, `guesswho/room`, `games/arbaa/play`, `games/arbaa/players`, `games/chess/play`, `games/chess/players`, `games/tarneeb/play`, `games/tarneeb/players`, `games/trix/play`, `games/trix/players`, `games/ludo/play`, `games/ludo/players`, `games/barsis/play` and `games/barsis/players`, and none of these routes is in the sitemap. A
 non-indexed page can still have a card: a game room link is meant to be shared.
 
 JSON answered under `/api` carries `X-Robots-Tag: noindex`
@@ -346,5 +346,5 @@ Every fixed page has its own card at `/og/<slug>.png`; the slug is in
 | `/compass/s/{shareId}` | `CompassSharePreview` | `compass-share` | no (noindex) |
 | `/games/arbaa/play/{code}`, `/games/arbaa/players/{handle}` | site defaults | `home` | no (noindex) |
 | `/games/chess/play/{code}`, `/games/chess/players/{handle}` | site defaults | `home` | no (noindex) |
-| `/games/tarneeb/play/{code}`, `/games/tarneeb/players/{handle}`, the same under `/games/trix` | site defaults | `home` | no (noindex) |
+| `/games/tarneeb/play/{code}`, `/games/tarneeb/players/{handle}`, the same under `/games/trix`, `/games/ludo` and `/games/barsis` | site defaults | `home` | no (noindex) |
 | Anything else | site defaults | `home` | no |

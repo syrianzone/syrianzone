@@ -824,7 +824,7 @@ export interface paths {
         /** Tables waiting for players, newest first (at most 30) */
         get: operations["v1.cards.tables.index"];
         put?: never;
-        /** Open a table: the creator's `seat` (0 to 3) and, for Trix, `teams` (partnerships) */
+        /** Open a table: the creator's `seat` (0 to 3), for Trix `teams` (partnerships), for Ludo and Barsis `players` (seats) */
         post: operations["v1.cards.tables.store"];
         delete?: never;
         options?: never;
@@ -961,7 +961,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Bid, pass, name trump or a contract, or play a card, with the `step` the client saw */
+        /** Bid, pass, name trump or a contract, play a card, roll, or move a piece, with the `step` the client saw */
         post: operations["v1.cards.tables.actions.store"];
         delete?: never;
         options?: never;
@@ -10476,6 +10476,7 @@ export interface operations {
                 "application/json": {
                     seat?: number;
                     teams?: boolean;
+                    players?: number;
                 };
             };
         };
@@ -10521,6 +10522,14 @@ export interface operations {
                                 contracts: string[];
                                 pass: boolean;
                                 trump: boolean;
+                                roll: boolean;
+                                moves: {
+                                    piece: number;
+                                    index: number;
+                                    from: number;
+                                    to: number;
+                                    value?: number;
+                                }[];
                             } | null;
                             /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
                             state: {
@@ -10642,6 +10651,14 @@ export interface operations {
                                 contracts: string[];
                                 pass: boolean;
                                 trump: boolean;
+                                roll: boolean;
+                                moves: {
+                                    piece: number;
+                                    index: number;
+                                    from: number;
+                                    to: number;
+                                    value?: number;
+                                }[];
                             } | null;
                             /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
                             state: {
@@ -11072,6 +11089,14 @@ export interface operations {
                                 contracts: string[];
                                 pass: boolean;
                                 trump: boolean;
+                                roll: boolean;
+                                moves: {
+                                    piece: number;
+                                    index: number;
+                                    from: number;
+                                    to: number;
+                                    value?: number;
+                                }[];
                             } | null;
                             /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
                             state: {
@@ -11210,6 +11235,14 @@ export interface operations {
                                 contracts: string[];
                                 pass: boolean;
                                 trump: boolean;
+                                roll: boolean;
+                                moves: {
+                                    piece: number;
+                                    index: number;
+                                    from: number;
+                                    to: number;
+                                    value?: number;
+                                }[];
                             } | null;
                             /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
                             state: {
@@ -11347,6 +11380,14 @@ export interface operations {
                                 contracts: string[];
                                 pass: boolean;
                                 trump: boolean;
+                                roll: boolean;
+                                moves: {
+                                    piece: number;
+                                    index: number;
+                                    from: number;
+                                    to: number;
+                                    value?: number;
+                                }[];
                             } | null;
                             /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
                             state: {
@@ -11446,13 +11487,15 @@ export interface operations {
                 "application/json": {
                     step: number;
                     /** @enum {string} */
-                    type: "bid" | "pass" | "trump" | "play" | "contract";
+                    type: "bid" | "pass" | "trump" | "play" | "contract" | "roll" | "move";
                     value?: number;
                     /** @enum {string} */
                     suit?: "S" | "H" | "D" | "C";
                     card?: string;
                     /** @enum {string} */
                     contract?: "queens" | "diamonds" | "tricks" | "kingOfHearts" | "trix";
+                    piece?: number;
+                    index?: number;
                 };
             };
         };
@@ -11498,6 +11541,14 @@ export interface operations {
                                 contracts: string[];
                                 pass: boolean;
                                 trump: boolean;
+                                roll: boolean;
+                                moves: {
+                                    piece: number;
+                                    index: number;
+                                    from: number;
+                                    to: number;
+                                    value?: number;
+                                }[];
                             } | null;
                             /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
                             state: {
@@ -11636,6 +11687,14 @@ export interface operations {
                                 contracts: string[];
                                 pass: boolean;
                                 trump: boolean;
+                                roll: boolean;
+                                moves: {
+                                    piece: number;
+                                    index: number;
+                                    from: number;
+                                    to: number;
+                                    value?: number;
+                                }[];
                             } | null;
                             /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
                             state: {
@@ -11773,6 +11832,14 @@ export interface operations {
                                 contracts: string[];
                                 pass: boolean;
                                 trump: boolean;
+                                roll: boolean;
+                                moves: {
+                                    piece: number;
+                                    index: number;
+                                    from: number;
+                                    to: number;
+                                    value?: number;
+                                }[];
                             } | null;
                             /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
                             state: {

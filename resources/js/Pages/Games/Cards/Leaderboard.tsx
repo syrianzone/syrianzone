@@ -18,7 +18,9 @@ const num = (value: number) => (
   </span>
 );
 
-/** /games/tarneeb/leaderboard and /games/trix/leaderboard. */
+const GAME_WITH_ARTICLE: Record<CardGameSlug, string> = { tarneeb: 'الطرنيب', trix: 'التركس', ludo: 'لودو', barsis: 'البرسيس' };
+
+/** /games/{tarneeb,trix,ludo,barsis}/leaderboard. */
 export default function Leaderboard({ game, players }: { game: CardGameSlug; players: CardPlayer[] }) {
   const title = GAME_TITLE[game];
   return (
@@ -27,7 +29,7 @@ export default function Leaderboard({ game, players }: { game: CardGameSlug; pla
         <PageHeader
           width="narrow"
           title="المتصدرون"
-          subtitle={`ترتيب لاعبي ${title === 'طرنيب' ? 'الطرنيب' : 'التركس'} أونلاين حسب التصنيف. يبدأ كل لاعب من 1200، ويُحتسب في الترتيب بعد أول طاولة مصنّفة.`}
+          subtitle={`ترتيب لاعبي ${GAME_WITH_ARTICLE[game]} أونلاين حسب التصنيف. يبدأ كل لاعب من 1200، ويُحتسب في الترتيب بعد أول طاولة مصنّفة.`}
           breadcrumbs={[
             { label: 'الألعاب', href: '/games' },
             { label: title, href: `/games/${game}` },

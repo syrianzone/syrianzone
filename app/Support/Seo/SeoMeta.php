@@ -52,6 +52,11 @@ class SeoMeta
         'games/tarneeb/players',
         'games/trix/play',
         'games/trix/players',
+        // Online «لودو» and «برسيس»: one table, one player's profile.
+        'games/ludo/play',
+        'games/ludo/players',
+        'games/barsis/play',
+        'games/barsis/players',
         'compass/s',
         'recipes/create',
         'recipes/meal-plans/create',

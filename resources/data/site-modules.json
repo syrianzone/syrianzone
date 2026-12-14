@@ -153,6 +153,26 @@
      "iconUrl": null
     },
     {
+     "id": "game_barsis",
+     "title": "برسيس",
+     "subtitle": "لعبة الودع الشامية، أونلاين أو ضد الحاسوب",
+     "href": "/games/barsis",
+     "type": "web",
+     "target": "/games/barsis",
+     "iconKey": "barsis",
+     "iconUrl": null
+    },
+    {
+     "id": "game_ludo",
+     "title": "لودو",
+     "subtitle": "لودو أونلاين مع أصحابك أو ضد الحاسوب",
+     "href": "/games/ludo",
+     "type": "web",
+     "target": "/games/ludo",
+     "iconKey": "ludo",
+     "iconUrl": null
+    },
+    {
      "id": "game_guesswho",
      "title": "من هو؟",
      "subtitle": "لعبة التخمين الجماعية المباشرة",
@@ -193,7 +213,7 @@
      "iconUrl": null
     }
    ],
-   "description": "ألعاب ورق وذكاء جماعية وفردية: شطرنج وتركس وطرنيب ومن هو؟ وسوليتير و2048 وهل تميّزها؟",
+   "description": "ألعاب ورق وذكاء جماعية وفردية: شطرنج وتركس وطرنيب وبرسيس ولودو ومن هو؟ وسوليتير و2048 وهل تميّزها؟",
    "navbarSticky": false,
    "group": "interactive",
    "groupOrder": 3

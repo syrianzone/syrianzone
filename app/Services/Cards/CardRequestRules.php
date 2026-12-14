@@ -33,7 +33,8 @@ final class CardRequestRules
     }
 
     /**
-     * A new table: the creator's seat (0 by default) and, for Trix, partnerships.
+     * A new table: the creator's seat (0 by default), for Trix partnerships,
+     * and for the race games the number of seats (Ludo 2 to 4, Barsis 2 or 4).
      *
      * @return array<string, mixed>
      */
@@ -42,6 +43,7 @@ final class CardRequestRules
         return [
             'seat' => ['sometimes', 'integer', 'min:0', 'max:3'],
             'teams' => ['sometimes', 'boolean'],
+            'players' => ['sometimes', 'integer', 'min:2', 'max:4'],
         ];
     }
 
@@ -59,7 +61,9 @@ final class CardRequestRules
 
     /**
      * One action and the step the client saw. `bid` takes `value`, `trump`
-     * takes `suit`, `play` takes `card`, `contract` takes `contract`.
+     * takes `suit`, `play` takes `card`, `contract` takes `contract`, `move`
+     * takes `piece` (seat * 4 + piece) and, in Barsis, `index` (which thrown
+     * value). `roll` takes nothing: the server draws the dice.
      *
      * @return array<string, mixed>
      */
@@ -67,11 +71,13 @@ final class CardRequestRules
     {
         return [
             'step' => ['required', 'integer', 'min:0', 'max:100000'],
-            'type' => ['required', 'string', Rule::in(['bid', 'pass', 'trump', 'play', 'contract'])],
+            'type' => ['required', 'string', Rule::in(['bid', 'pass', 'trump', 'play', 'contract', 'roll', 'move'])],
             'value' => ['required_if:type,bid', 'integer', 'min:7', 'max:13'],
             'suit' => ['required_if:type,trump', 'string', Rule::in(Cards::SUITS)],
             'card' => ['required_if:type,play', 'string', 'regex:'.Cards::CARD_PATTERN],
             'contract' => ['required_if:type,contract', 'string', Rule::in(Trix::CONTRACTS)],
+            'piece' => ['required_if:type,move', 'integer', 'min:0', 'max:15'],
+            'index' => ['sometimes', 'integer', 'min:0', 'max:31'],
         ];
     }
 

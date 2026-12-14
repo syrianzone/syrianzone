@@ -10,6 +10,16 @@
     "online": true
   },
   {
+    "slug": "barsis",
+    "title": "برسيس",
+    "online": true
+  },
+  {
+    "slug": "ludo",
+    "title": "لودو",
+    "online": true
+  },
+  {
     "slug": "2048",
     "title": "2048"
   },

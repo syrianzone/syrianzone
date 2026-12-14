@@ -258,9 +258,16 @@ Route::get('/games/chess/play/{code}', [\App\Http\Controllers\ChessPageControlle
     ->where('code', '[a-z0-9]{8}');
 Route::get('/games/chess/players/{handle}', [\App\Http\Controllers\ChessPageController::class, 'player'])
     ->where('handle', '[^/]{1,40}');
-// Online «طرنيب» and «تركس»: the leaderboard (indexed) and a table or a
-// profile (noindex, SeoMeta::NOINDEX_PREFIXES). The JSON API is /api/v1/cards.
-foreach (['tarneeb', 'trix'] as $cardGame) {
+Route::get('/games/ludo', function () {
+    return Inertia::render('Games/Ludo/Index');
+});
+Route::get('/games/barsis', function () {
+    return Inertia::render('Games/Barsis/Index');
+});
+// Online «طرنيب», «تركس», «لودو» and «برسيس»: the leaderboard (indexed) and a
+// table or a profile (noindex, SeoMeta::NOINDEX_PREFIXES). The JSON API is
+// /api/v1/cards.
+foreach (['tarneeb', 'trix', 'ludo', 'barsis'] as $cardGame) {
     Route::get("/games/{$cardGame}/leaderboard", [\App\Http\Controllers\CardPageController::class, 'leaderboard'])
         ->defaults('game', $cardGame);
     Route::get("/games/{$cardGame}/play/{code}", [\App\Http\Controllers\CardPageController::class, 'play'])

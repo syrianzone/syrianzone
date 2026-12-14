@@ -11797,7 +11797,7 @@
             },
             "post": {
                 "operationId": "v1.cards.tables.store",
-                "summary": "Open a table: the creator's `seat` (0 to 3) and, for Trix, `teams` (partnerships)",
+                "summary": "Open a table: the creator's `seat` (0 to 3), for Trix `teams` (partnerships), for Ludo and Barsis `players` (seats)",
                 "tags": [
                     "Card"
                 ],
@@ -11824,6 +11824,11 @@
                                     },
                                     "teams": {
                                         "type": "boolean"
+                                    },
+                                    "players": {
+                                        "type": "integer",
+                                        "minimum": 2,
+                                        "maximum": 4
                                     }
                                 }
                             }
@@ -12007,6 +12012,38 @@
                                                         },
                                                         "trump": {
                                                             "type": "boolean"
+                                                        },
+                                                        "roll": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "moves": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "piece": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "index": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "from": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "to": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "value": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "piece",
+                                                                    "index",
+                                                                    "from",
+                                                                    "to"
+                                                                ]
+                                                            }
                                                         }
                                                     },
                                                     "required": [
@@ -12014,7 +12051,9 @@
                                                         "bids",
                                                         "contracts",
                                                         "pass",
-                                                        "trump"
+                                                        "trump",
+                                                        "roll",
+                                                        "moves"
                                                     ]
                                                 },
                                                 "state": {
@@ -12379,6 +12418,38 @@
                                                         },
                                                         "trump": {
                                                             "type": "boolean"
+                                                        },
+                                                        "roll": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "moves": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "piece": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "index": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "from": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "to": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "value": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "piece",
+                                                                    "index",
+                                                                    "from",
+                                                                    "to"
+                                                                ]
+                                                            }
                                                         }
                                                     },
                                                     "required": [
@@ -12386,7 +12457,9 @@
                                                         "bids",
                                                         "contracts",
                                                         "pass",
-                                                        "trump"
+                                                        "trump",
+                                                        "roll",
+                                                        "moves"
                                                     ]
                                                 },
                                                 "state": {
@@ -13613,6 +13686,38 @@
                                                         },
                                                         "trump": {
                                                             "type": "boolean"
+                                                        },
+                                                        "roll": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "moves": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "piece": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "index": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "from": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "to": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "value": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "piece",
+                                                                    "index",
+                                                                    "from",
+                                                                    "to"
+                                                                ]
+                                                            }
                                                         }
                                                     },
                                                     "required": [
@@ -13620,7 +13725,9 @@
                                                         "bids",
                                                         "contracts",
                                                         "pass",
-                                                        "trump"
+                                                        "trump",
+                                                        "roll",
+                                                        "moves"
                                                     ]
                                                 },
                                                 "state": {
@@ -14012,6 +14119,38 @@
                                                         },
                                                         "trump": {
                                                             "type": "boolean"
+                                                        },
+                                                        "roll": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "moves": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "piece": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "index": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "from": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "to": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "value": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "piece",
+                                                                    "index",
+                                                                    "from",
+                                                                    "to"
+                                                                ]
+                                                            }
                                                         }
                                                     },
                                                     "required": [
@@ -14019,7 +14158,9 @@
                                                         "bids",
                                                         "contracts",
                                                         "pass",
-                                                        "trump"
+                                                        "trump",
+                                                        "roll",
+                                                        "moves"
                                                     ]
                                                 },
                                                 "state": {
@@ -14408,6 +14549,38 @@
                                                         },
                                                         "trump": {
                                                             "type": "boolean"
+                                                        },
+                                                        "roll": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "moves": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "piece": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "index": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "from": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "to": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "value": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "piece",
+                                                                    "index",
+                                                                    "from",
+                                                                    "to"
+                                                                ]
+                                                            }
                                                         }
                                                     },
                                                     "required": [
@@ -14415,7 +14588,9 @@
                                                         "bids",
                                                         "contracts",
                                                         "pass",
-                                                        "trump"
+                                                        "trump",
+                                                        "roll",
+                                                        "moves"
                                                     ]
                                                 },
                                                 "state": {
@@ -14605,7 +14780,7 @@
         "/v1/cards/{game}/tables/{code}/actions": {
             "post": {
                 "operationId": "v1.cards.tables.actions.store",
-                "summary": "Bid, pass, name trump or a contract, or play a card, with the `step` the client saw",
+                "summary": "Bid, pass, name trump or a contract, play a card, roll, or move a piece, with the `step` the client saw",
                 "tags": [
                     "Card"
                 ],
@@ -14646,7 +14821,9 @@
                                             "pass",
                                             "trump",
                                             "play",
-                                            "contract"
+                                            "contract",
+                                            "roll",
+                                            "move"
                                         ]
                                     },
                                     "value": {
@@ -14676,6 +14853,16 @@
                                             "kingOfHearts",
                                             "trix"
                                         ]
+                                    },
+                                    "piece": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 15
+                                    },
+                                    "index": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 31
                                     }
                                 },
                                 "required": [
@@ -14863,6 +15050,38 @@
                                                         },
                                                         "trump": {
                                                             "type": "boolean"
+                                                        },
+                                                        "roll": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "moves": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "piece": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "index": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "from": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "to": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "value": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "piece",
+                                                                    "index",
+                                                                    "from",
+                                                                    "to"
+                                                                ]
+                                                            }
                                                         }
                                                     },
                                                     "required": [
@@ -14870,7 +15089,9 @@
                                                         "bids",
                                                         "contracts",
                                                         "pass",
-                                                        "trump"
+                                                        "trump",
+                                                        "roll",
+                                                        "moves"
                                                     ]
                                                 },
                                                 "state": {
@@ -15262,6 +15483,38 @@
                                                         },
                                                         "trump": {
                                                             "type": "boolean"
+                                                        },
+                                                        "roll": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "moves": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "piece": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "index": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "from": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "to": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "value": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "piece",
+                                                                    "index",
+                                                                    "from",
+                                                                    "to"
+                                                                ]
+                                                            }
                                                         }
                                                     },
                                                     "required": [
@@ -15269,7 +15522,9 @@
                                                         "bids",
                                                         "contracts",
                                                         "pass",
-                                                        "trump"
+                                                        "trump",
+                                                        "roll",
+                                                        "moves"
                                                     ]
                                                 },
                                                 "state": {
@@ -15658,6 +15913,38 @@
                                                         },
                                                         "trump": {
                                                             "type": "boolean"
+                                                        },
+                                                        "roll": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "moves": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "piece": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "index": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "from": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "to": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "value": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "piece",
+                                                                    "index",
+                                                                    "from",
+                                                                    "to"
+                                                                ]
+                                                            }
                                                         }
                                                     },
                                                     "required": [
@@ -15665,7 +15952,9 @@
                                                         "bids",
                                                         "contracts",
                                                         "pass",
-                                                        "trump"
+                                                        "trump",
+                                                        "roll",
+                                                        "moves"
                                                     ]
                                                 },
                                                 "state": {

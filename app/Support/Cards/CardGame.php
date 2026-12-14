@@ -3,20 +3,22 @@
 namespace App\Support\Cards;
 
 /**
- * A four-seat card game as the online table drives it
- * (App\Services\Cards\CardTables). The table owns seats, clocks, bots and
- * ratings; a game owns its rules and its state, a plain array.
+ * A turn-based game for two to four seats as the online table drives it
+ * (App\Services\Cards\CardTables): the card games, and the race games in
+ * App\Support\Race. The table owns seats, clocks, bots and ratings; a game
+ * owns its rules and its state, a plain array.
  *
  * Actions are arrays with a `type`: `bid` (value), `pass`, `trump` (suit),
- * `play` (card), `contract` (contract). A game refuses one its rules do not
- * allow with IllegalAction.
+ * `play` (card), `contract` (contract) for cards; `roll` and `move` (piece,
+ * index into the thrown values) for the race games, whose dice the game draws
+ * itself. A game refuses one its rules do not allow with IllegalAction.
  */
 interface CardGame
 {
     /**
      * A new game, cards dealt.
      *
-     * @param  array{teams?: bool}  $options
+     * @param  array{teams?: bool, players?: int}  $options
      * @return array<string, mixed>
      */
     public function start(array $options): array;
@@ -31,7 +33,7 @@ interface CardGame
 
     /**
      * @param  array<string, mixed>  $state
-     * @param  array{type: string, value?: int, suit?: string, card?: string, contract?: string}  $action
+     * @param  array{type: string, value?: int, suit?: string, card?: string, contract?: string, piece?: int, index?: int}  $action
      * @return array<string, mixed>
      *
      * @throws IllegalAction
@@ -42,7 +44,7 @@ interface CardGame
      * What the computer does for the seat on turn: the offline opponent's choice.
      *
      * @param  array<string, mixed>  $state
-     * @return array{type: string, value?: int, suit?: string, card?: string, contract?: string}
+     * @return array{type: string, value?: int, suit?: string, card?: string, contract?: string, piece?: int, index?: int}
      */
     public function bot(array $state, int $seat): array;
 
@@ -71,7 +73,7 @@ interface CardGame
     /**
      * The scoring units as seat groups: teams, or every seat alone.
      *
-     * @param  array{teams?: bool}  $options
+     * @param  array{teams?: bool, players?: int}  $options
      * @return list<list<int>>
      */
     public function units(array $options): array;
@@ -93,11 +95,13 @@ interface CardGame
     public function hand(array $state, int $seat): array;
 
     /**
-     * What `$seat` may do now: cards, bids, contracts, and whether it may pass
-     * or must name trump. All empty when it is not that seat's turn.
+     * What `$seat` may do now: cards, bids, contracts, whether it may pass or
+     * must name trump, roll, and the pieces it may move. A game answers only
+     * the keys it uses; CardPresenter fills the rest empty. All empty when it
+     * is not that seat's turn.
      *
      * @param  array<string, mixed>  $state
-     * @return array{cards: list<string>, bids: list<int>, contracts: list<string>, pass: bool, trump: bool}
+     * @return array{cards?: list<string>, bids?: list<int>, contracts?: list<string>, pass?: bool, trump?: bool, roll?: bool, moves?: list<array{piece: int, index: int, from: int, to: int, value?: int}>}
      */
     public function legal(array $state, int $seat): array;
 

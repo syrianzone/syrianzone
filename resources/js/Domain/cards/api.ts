@@ -11,7 +11,7 @@ import type {
 } from './types';
 
 /**
- * The online card-table resource («طرنيب» and «تركس»). Every call returns the
+ * The online table resource («طرنيب», «تركس», «لودو» and «برسيس»). Every call returns the
  * unwrapped `data` of the envelope; failures reject with the axios error, for
  * `apiErrorMessage` and `apiErrorStatus` at the call site.
  */
@@ -50,7 +50,7 @@ export function cardsApi(game: CardGameSlug) {
       return client.get<ApiEnvelope<CardTableSummary[]>>(`${base(game)}/tables`, options).then(dataOf);
     },
 
-    create(body: { seat?: number; teams?: boolean }): Promise<CardTable> {
+    create(body: { seat?: number; teams?: boolean; players?: number }): Promise<CardTable> {
       return client.post<ApiEnvelope<CardTable>>(`${base(game)}/tables`, body).then(dataOf);
     },
 

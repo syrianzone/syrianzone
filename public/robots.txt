@@ -17,6 +17,10 @@ Disallow: /games/tarneeb/play/
 Disallow: /games/tarneeb/players/
 Disallow: /games/trix/play/
 Disallow: /games/trix/players/
+Disallow: /games/ludo/play/
+Disallow: /games/ludo/players/
+Disallow: /games/barsis/play/
+Disallow: /games/barsis/players/
 
 Sitemap: https://syrian.zone/sitemap.xml
 Sitemap: https://syrian.zone/sitemap-images.xml

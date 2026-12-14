@@ -1,0 +1,16 @@
+/* The movable pieces on the race boards breathe, so a tap target is obvious. */
+@keyframes sz-race-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+}
+.sz-race-pulse {
+    animation: sz-race-pulse 1.1s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    .sz-race-pulse { animation: none; }
+}
+.sz-race-board g[role='button']:focus-visible circle,
+.sz-race-board g[role='button']:focus-visible rect {
+    stroke: hsl(var(--ring));
+    stroke-width: 0.16;
+}

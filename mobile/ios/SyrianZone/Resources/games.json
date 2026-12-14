@@ -12,6 +12,18 @@
   "icon": "arbaa"
  },
  {
+  "slug": "barsis",
+  "title": "برسيس",
+  "online": true,
+  "icon": "barsis"
+ },
+ {
+  "slug": "ludo",
+  "title": "لودو",
+  "online": true,
+  "icon": "ludo"
+ },
+ {
   "slug": "2048",
   "title": "2048",
   "icon": "game_2048"

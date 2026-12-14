@@ -10,7 +10,7 @@ import { CONTRACT_INFO } from './trix';
 
 export { formatCountdown, isLive, isNewer, RESULT_LABEL } from './arbaaOnline';
 
-export const GAME_TITLE: Record<CardGameSlug, string> = { tarneeb: 'طرنيب', trix: 'تركس' };
+export const GAME_TITLE: Record<CardGameSlug, string> = { tarneeb: 'طرنيب', trix: 'تركس', ludo: 'لودو', barsis: 'برسيس' };
 
 export const CONTRACT_NAME: Record<TrixContractId, string> = Object.fromEntries(
   Object.entries(CONTRACT_INFO).map(([id, info]) => [id, info.name]),
@@ -40,8 +40,8 @@ export function seatAt(position: number, mySeat: number | null): number {
 }
 
 /** The scoring units as seat groups: teams, or every seat alone. */
-export function unitsOf(table: Pick<CardTableSummary, 'teams'>): number[][] {
-  return table.teams ? [[0, 2], [1, 3]] : [[0], [1], [2], [3]];
+export function unitsOf(table: Pick<CardTableSummary, 'teams' | 'seats'>): number[][] {
+  return table.teams ? [[0, 2], [1, 3]] : table.seats.map((s) => [s.seat]);
 }
 
 export function unitOf(table: Pick<CardTableSummary, 'teams'>, seat: number): number {

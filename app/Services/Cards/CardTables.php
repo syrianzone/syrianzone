@@ -14,6 +14,8 @@ use App\Support\Cards\CardGame;
 use App\Support\Cards\IllegalAction;
 use App\Support\Cards\TarneebGame;
 use App\Support\Cards\TrixGame;
+use App\Support\Race\BarsisGame;
+use App\Support\Race\LudoGame;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -22,12 +24,14 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * Online «طرنيب» and «تركس»: four-seat tables, the computer in empty seats,
- * turn clocks and ratings. The rules are App\Support\Cards (the PHP side of
- * the offline games, pinned by the parity fixtures); this is the table around
- * them, the same for both games.
+ * Online tables for «طرنيب», «تركس», «لودو» and «برسيس»: seats, the computer in
+ * empty seats, turn clocks and ratings. The rules are App\Support\Cards and
+ * App\Support\Race (the PHP side of the offline games, pinned by the parity
+ * fixtures); this is the table around them, the same for every game. A card
+ * table has four seats; a race table has the two to four its creator picked
+ * (`players`), and its dice are drawn on the server by the game itself.
  *
- * A table waits until its creator starts it (or a fourth player sits); empty
+ * A table waits until its creator starts it (or its last seat fills); empty
  * seats then belong to the computer. Each player has TURN_MS per action. One
  * who runs out of time is marked away and the computer plays the seat until the
  * player comes back (reclaim, or just plays when it is their turn again). When
@@ -88,6 +92,8 @@ class CardTables
         return match ($game) {
             'tarneeb' => new TarneebGame,
             'trix' => new TrixGame,
+            'ludo' => new LudoGame,
+            'barsis' => new BarsisGame,
             default => throw CardActionException::notFound(),
         };
     }
@@ -253,15 +259,23 @@ class CardTables
     /**
      * Open a table with its creator in `$seat`.
      *
-     * @param  array{teams?: bool}  $options
+     * @param  array{teams?: bool, players?: int}  $options
      *
      * @throws CardActionException<403> banned
-     * @throws CardActionException<409> noHandle, tooManyWaiting, tooManyActive
+     * @throws CardActionException<409> noHandle, tooManyWaiting, tooManyActive, noSuchSeat
      */
     public function create(User $user, string $game, array $options = [], int $seat = 0): CardTable
     {
         $this->ensureNotBanned($user);
-        $options = $game === 'trix' ? ['teams' => (bool) ($options['teams'] ?? false)] : [];
+        $options = match ($game) {
+            'trix' => ['teams' => (bool) ($options['teams'] ?? false)],
+            'ludo' => ['players' => LudoGame::players($options)],
+            'barsis' => ['players' => BarsisGame::players($options)],
+            default => [],
+        };
+        if ($seat >= (int) ($options['players'] ?? 4)) {
+            throw CardActionException::noSuchSeat();
+        }
 
         return DB::transaction(function () use ($user, $game, $options, $seat): CardTable {
             // Holding the handle row serialises one account's creates.
@@ -292,12 +306,12 @@ class CardTables
 
     /**
      * Sit at a waiting table: in `$seat`, or the first empty one. A player
-     * already seated moves to `$seat`. The table starts when all four seats
-     * hold players.
+     * already seated moves to `$seat`. The table starts when every seat holds
+     * a player.
      *
      * @throws CardActionException<403> banned
      * @throws CardActionException<404> notFound
-     * @throws CardActionException<409> noHandle, notWaiting, seatTaken, tableFull, tooManyActive
+     * @throws CardActionException<409> noHandle, notWaiting, seatTaken, tableFull, tooManyActive, noSuchSeat
      */
     public function join(User $user, string $game, string $code, ?int $seat = null): CardTable
     {
@@ -315,8 +329,10 @@ class CardTables
                 return false;
             }
             if ($seat === null) {
-                $seat = collect(CardTable::SEATS)->first(fn (int $s) => $table->userAt($s) === null)
+                $seat = collect($table->seats())->first(fn (int $s) => $table->userAt($s) === null)
                     ?? throw CardActionException::tableFull();
+            } elseif (! in_array($seat, $table->seats(), true)) {
+                throw CardActionException::noSuchSeat();
             } elseif ($table->userAt($seat) !== null) {
                 throw CardActionException::seatTaken();
             }
@@ -327,7 +343,7 @@ class CardTables
             }
             $table->setAttribute("seat_{$seat}", $user->id);
 
-            if (count($table->humanSeats()) === count(CardTable::SEATS)) {
+            if (count($table->humanSeats()) === count($table->seats())) {
                 $this->begin($table);
             }
 
@@ -409,11 +425,11 @@ class CardTables
     }
 
     /**
-     * Bid, pass, name trump or a contract, or play a card. `$step` is the
-     * number of steps the client saw. A player the computer stood in for
-     * takes the seat back by acting.
+     * Bid, pass, name trump or a contract, play a card, roll, or move a piece.
+     * `$step` is the number of steps the client saw. A player the computer
+     * stood in for takes the seat back by acting.
      *
-     * @param  array{type: string, value?: int, suit?: string, card?: string, contract?: string}  $action
+     * @param  array{type: string, value?: int, suit?: string, card?: string, contract?: string, piece?: int, index?: int}  $action
      *
      * @throws CardActionException<403> banned, notParticipant
      * @throws CardActionException<404> notFound
@@ -849,7 +865,7 @@ class CardTables
     }
 
     /**
-     * A player sits at no more than MAX_ACTIVE waiting or active tables, across both games.
+     * A player sits at no more than MAX_ACTIVE waiting or active tables, across every game.
      *
      * @throws CardActionException<409> tooManyActive
      */

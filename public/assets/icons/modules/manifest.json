@@ -1,5 +1,5 @@
 {
-  "version": "7ff28e06",
+  "version": "989ce627",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -44,6 +44,10 @@
     "atlas": {
       "light": "f96904cc",
       "dark": "805ece4b"
+    },
+    "barsis": {
+      "light": "79306745",
+      "dark": "7c3054b3"
     },
     "board": {
       "light": "1c75e47a",
@@ -120,6 +124,10 @@
     "justice": {
       "light": "4879a218",
       "dark": "7f721bde"
+    },
+    "ludo": {
+      "light": "dc18c21c",
+      "dark": "2c85a7ae"
     },
     "ministries": {
       "light": "98b05cbc",

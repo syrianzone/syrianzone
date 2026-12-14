@@ -5,7 +5,7 @@ namespace App\Exceptions\Cards;
 use App\Exceptions\DomainActionException;
 
 /**
- * Domain refusal from the online card tables («طرنيب» and «تركس»).
+ * Domain refusal from the online tables («طرنيب», «تركس», «لودو» and «برسيس»).
  * bootstrap/app.php renders it as `{message}` with httpStatus().
  */
 class CardActionException extends DomainActionException
@@ -31,6 +31,8 @@ class CardActionException extends DomainActionException
     public const SEAT_TAKEN = 'seat_taken';
 
     public const TABLE_FULL = 'table_full';
+
+    public const NO_SUCH_SEAT = 'no_such_seat';
 
     public const NOT_CREATOR = 'not_creator';
 
@@ -98,6 +100,11 @@ class CardActionException extends DomainActionException
     public static function tableFull(): self
     {
         return new self(self::TABLE_FULL, 'لا مقعد فارغ على هذه الطاولة');
+    }
+
+    public static function noSuchSeat(): self
+    {
+        return new self(self::NO_SUCH_SEAT, 'لا مقعد بهذا الرقم على هذه الطاولة');
     }
 
     public static function notCreator(): self

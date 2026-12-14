@@ -47,6 +47,7 @@ class SeoMeta
         // Online «شطرنج»: one game, one player's profile.
         'games/chess/play',
         'games/chess/players',
+        'games/chess/jolani', // Unlisted edition, including invitations.
         'compass/s',
         'recipes/create',
         'recipes/meal-plans/create',

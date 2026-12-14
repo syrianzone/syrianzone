@@ -35,7 +35,6 @@ class ChessPageController extends Controller
         SeoMeta::override($request, [
             'title' => 'شطرنج الجولاني | Syrian Zone',
             'description' => 'نسخة ساخرة من الشطرنج مع تعليقات فريق القصر على النقلات.',
-            'robots' => 'noindex, follow',
         ]);
 
         return Inertia::render('Games/Chess/Jolani', ['game' => $game]);

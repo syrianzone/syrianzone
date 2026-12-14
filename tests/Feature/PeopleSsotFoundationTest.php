@@ -28,8 +28,9 @@ test('people ssot migration down, up backfill, and idempotent re-run work cleanl
     DB::purge('sqlite_people_mig');
 
     try {
+        $migration = require database_path('migrations/2026_12_14_120000_add_people_ssot_links.php');
         Artisan::call('migrate', ['--database' => 'sqlite_people_mig', '--force' => true]);
-        Artisan::call('migrate:rollback', ['--database' => 'sqlite_people_mig', '--step' => 1, '--force' => true]);
+        $migration->down();
 
         expect(Schema::hasColumn('govt_officials', 'socials'))->toBeFalse()
             ->and(Schema::hasColumn('govt_officials', 'syofficial_category_id'))->toBeFalse()
@@ -87,7 +88,7 @@ test('people ssot migration down, up backfill, and idempotent re-run work cleanl
         ]);
 
         // Run migration up()
-        Artisan::call('migrate', ['--database' => 'sqlite_people_mig', '--force' => true]);
+        $migration->up();
 
         expect(Schema::hasColumn('govt_officials', 'socials'))->toBeTrue()
             ->and(Schema::hasColumn('govt_officials', 'syofficial_category_id'))->toBeTrue()
@@ -111,7 +112,6 @@ test('people ssot migration down, up backfill, and idempotent re-run work cleanl
 
         // Mutate canonical socials on official1 and ensure an idempotent re-run does not overwrite it.
         $official1->update(['socials' => ['telegram' => 'https://t.me/canonical']]);
-        $migration = require database_path('migrations/2026_12_14_120000_add_people_ssot_links.php');
         $migration->up();
 
         expect($official1->fresh()->socials)->toBe(['telegram' => 'https://t.me/canonical'])
@@ -126,14 +126,14 @@ test('people ssot migration down, up backfill, and idempotent re-run work cleanl
             ->toThrow(QueryException::class);
 
         // Verify clean down() and re-migration.
-        Artisan::call('migrate:rollback', ['--database' => 'sqlite_people_mig', '--step' => 1, '--force' => true]);
+        $migration->down();
         expect(Schema::hasColumn('govt_officials', 'socials'))->toBeFalse()
             ->and(Schema::hasColumn('govt_officials', 'syofficial_category_id'))->toBeFalse()
             ->and(Schema::hasColumn('promise_speakers', 'govt_official_id'))->toBeFalse()
             ->and(Schema::hasColumn('candidates', 'govt_official_id'))->toBeFalse()
             ->and(Schema::hasColumn('house_members_2026', 'govt_official_id'))->toBeFalse();
 
-        Artisan::call('migrate', ['--database' => 'sqlite_people_mig', '--force' => true]);
+        $migration->up();
         expect(Schema::hasColumn('govt_officials', 'socials'))->toBeTrue()
             ->and(Schema::hasColumn('promise_speakers', 'govt_official_id'))->toBeTrue();
     } finally {

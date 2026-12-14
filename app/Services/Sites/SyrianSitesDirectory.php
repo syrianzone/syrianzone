@@ -77,32 +77,45 @@ class SyrianSitesDirectory
      *     source_id: string
      * }>
      */
-    public function all(): array
+    public function all(bool $throwOnFailure = false): array
     {
-        $cached = Cache::get(SyrianSite::CACHE_KEY);
-        if (is_array($cached)) {
-            return $cached;
+        try {
+            $cached = Cache::get(SyrianSite::CACHE_KEY);
+            if (is_array($cached)) {
+                return $cached;
+            }
+        } catch (\Throwable $e) {
+            Log::warning('syrian_sites projection cache read failed', ['error' => $e->getMessage()]);
         }
 
         try {
             $items = $this->buildProjectedPayloads();
-            if ($items !== []) {
-                Cache::put(SyrianSite::CACHE_KEY, $items, self::CACHE_SECONDS);
+        } catch (\Throwable $e) {
+            if ($throwOnFailure) {
+                throw $e;
             }
 
-            return $items;
-        } catch (\Throwable $e) {
             Log::warning('syrian_sites projection read failed', ['error' => $e->getMessage()]);
 
             return [];
         }
+
+        if ($items !== []) {
+            try {
+                Cache::put(SyrianSite::CACHE_KEY, $items, self::CACHE_SECONDS);
+            } catch (\Throwable $e) {
+                Log::warning('syrian_sites projection cache write failed', ['error' => $e->getMessage()]);
+            }
+        }
+
+        return $items;
     }
 
     /**
      * Shape projected payloads for the `/sites` Inertia page (`Website`).
      *
      * @param  list<array<string, mixed>>  $payloads
-     * @return list<array{id: string, name: string, url: string, type: string, description: string, tags: list<string>, icon_url: string|null}>
+     * @return list<array{id: string, name: string, url: string, type: string, description: string, tags: list<string>, icon_url: string|null, source: string, source_id: string}>
      */
     public function toFrontendRows(array $payloads): array
     {
@@ -114,13 +127,15 @@ class SyrianSitesDirectory
             'description' => (string) ($item['description'] ?? ''),
             'tags' => is_array($item['tags'] ?? null) ? array_values(array_map('strval', $item['tags'])) : [],
             'icon_url' => is_string($item['icon_url'] ?? null) ? $item['icon_url'] : null,
+            'source' => isset($item['source']) && is_string($item['source']) ? $item['source'] : 'site',
+            'source_id' => isset($item['source_id']) ? (string) $item['source_id'] : (string) $item['slug'],
         ], $payloads));
     }
 
     /**
      * Whether any managed directory table (`syrian_sites`, `official_entities`, or `gov_apps`)
-     * holds at least one record (active or inactive). Distinguishes a genuinely unseeded
-     * database from a seeded directory where every item is currently hidden.
+     * holds at least one record (active, inactive, or soft-deleted). Distinguishes a genuinely
+     * unseeded database from a seeded directory where every item is currently hidden or trashed.
      */
     public function hasAnyManagedRecords(): bool
     {
@@ -130,7 +145,7 @@ class SyrianSitesDirectory
         if (Schema::hasTable('official_entities') && OfficialEntity::query()->exists()) {
             return true;
         }
-        if (Schema::hasTable('gov_apps') && GovApp::query()->exists()) {
+        if (Schema::hasTable('gov_apps') && GovApp::withTrashed()->exists()) {
             return true;
         }
 

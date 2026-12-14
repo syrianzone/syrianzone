@@ -187,12 +187,18 @@ final class CivicEditor
             $changes['track_in_gov_web'] = (bool) $changes['track_in_gov_web'];
         }
 
-        $fresh = DB::transaction(function () use ($site, $changes): SyrianSite {
-            $site->fill($changes)->save();
-            $fresh = $site->fresh() ?? $site;
-            $this->govWebSync()->syncSyrianSite($fresh);
+        $siteId = (int) $site->id;
+        $fresh = $this->govWebSync()->withSourceLock('syrian_site:'.$siteId, function () use ($site, $siteId, $changes): SyrianSite {
+            return DB::transaction(function () use ($site, $siteId, $changes): SyrianSite {
+                /** @var SyrianSite|null $locked */
+                $locked = SyrianSite::query()->whereKey($siteId)->lockForUpdate()->first();
+                $target = $locked ?? $site;
+                $target->fill($changes)->save();
+                $fresh = $target->fresh() ?? $target;
+                $this->govWebSync()->syncSyrianSite($fresh);
 
-            return $fresh;
+                return $fresh;
+            });
         });
 
         SyrianSite::forgetPublicCache();
@@ -207,10 +213,26 @@ final class CivicEditor
     {
         $this->policy->authorize($actor, PermissionCatalogue::CIVIC_SITES);
 
-        DB::transaction(function () use ($site): void {
-            $this->govWebSync()->deactivateSyrianSite((int) $site->id, detach: true);
-            $site->delete();
+        $siteId = (int) $site->id;
+        $vacatedHosts = [];
+
+        $this->govWebSync()->withSourceLock('syrian_site:'.$siteId, function () use ($siteId, &$vacatedHosts): void {
+            DB::transaction(function () use ($siteId, &$vacatedHosts): void {
+                /** @var SyrianSite|null $locked */
+                $locked = SyrianSite::query()->whereKey($siteId)->lockForUpdate()->first();
+                if ($locked !== null && $locked->canonical_host) {
+                    $vacatedHosts[] = (string) $locked->canonical_host;
+                }
+                $this->govWebSync()->deactivateSyrianSite($siteId, detach: true, promoteRunnerUp: false);
+                if ($locked !== null) {
+                    $locked->delete();
+                }
+            });
         });
+
+        foreach (array_values(array_unique($vacatedHosts)) as $host) {
+            $this->govWebSync()->promoteSyrianSiteOnHost($host);
+        }
 
         SyrianSite::forgetPublicCache();
     }

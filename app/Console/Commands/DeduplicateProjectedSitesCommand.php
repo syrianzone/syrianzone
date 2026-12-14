@@ -7,6 +7,7 @@ use App\Models\GovWebSite;
 use App\Models\OfficialEntity;
 use App\Models\SyrianSite;
 use App\Services\GovWeb\GovWebAutoSync;
+use App\Services\Promises\SpeakerDirectory;
 use App\Services\Sites\SyrianSitesDirectory;
 use App\Support\CanonicalHost;
 use Illuminate\Console\Command;
@@ -93,6 +94,7 @@ class DeduplicateProjectedSitesCommand extends Command
                         || ! (bool) $authoritativeEntity->is_active
                         || $authoritativeEntity->category === null
                         || ! (bool) $authoritativeEntity->category->is_active
+                        || in_array((string) $authoritativeEntity->category_id, SpeakerDirectory::PEOPLE_CATEGORIES, true)
                     ) {
                         return false;
                     }
@@ -164,11 +166,13 @@ class DeduplicateProjectedSitesCommand extends Command
         $authoritativeHasOwnRow = $match['source'] === 'official_entity'
             ? GovWebSite::query()
                 ->where('official_entity_id', $match['source_id'])
+                ->where('is_active', true)
                 ->whereNull('syrian_site_id')
                 ->where(fn ($q) => $q->where('category', '!=', 'govapp')->orWhereNull('gov_app_id'))
                 ->exists()
             : GovWebSite::query()
                 ->where('gov_app_id', $match['source_id'])
+                ->where('is_active', true)
                 ->whereNull('syrian_site_id')
                 ->exists();
 

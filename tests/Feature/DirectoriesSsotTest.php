@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\Directories\DirectoryActionException;
 use App\Models\AbroadCountry;
 use App\Models\GovApp;
 use App\Models\GovWebSite;
@@ -9,12 +10,18 @@ use App\Models\SyrianSite;
 use App\Models\User;
 use App\Services\Abroad\AbroadDirectory;
 use App\Services\Civic\CivicEditor;
+use App\Services\Directories\SquareWebpImageService;
 use App\Services\ExternalData\ExternalSheetCache;
 use App\Services\GovApps\GovAppService;
+use App\Services\GovWeb\GovWebAutoSync;
 use App\Services\GovWeb\GovWebService;
+use App\Services\Sites\SyrianSitesDirectory;
 use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Support\Auth\Actor;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -984,4 +991,479 @@ it('handles GovWebAutoSync ownership, subportal deactivation, app sharing/moves,
         ->and($patched->name_ar)->toBe('اسم محدّث بالتوازي')
         ->and($patched->url)->toBe('https://concurrent-update.gov.sy/')
         ->and($patched->is_active)->toBeFalse();
+});
+
+it('preserves source and source_id in Inertia /sites rows, prevents sheet fallback after soft-deleting last GovApp, and tolerates cache-put failures', function () {
+    $ministries = OfficialCategory::factory()->create(['id' => 'ministries', 'is_active' => true]);
+    OfficialEntity::factory()->inCategory($ministries)->create([
+        'id' => 'mofa-inertia',
+        'name' => 'MOFA',
+        'name_ar' => 'وزارة الخارجية',
+        'socials' => ['website' => 'https://mofa-inertia.gov.sy/'],
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+
+    GovApp::factory()->create([
+        'id' => 'standalone-app',
+        'name' => 'Standalone Portal',
+        'name_ar' => 'منصة مستقلة',
+        'links' => ['official' => 'https://standalone-app.gov.sy/'],
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+
+    $curated = SyrianSite::create([
+        'slug' => 'curated-portal',
+        'name' => 'موقع منسق',
+        'url' => 'https://curated.example.org/',
+        'is_active' => true,
+        'sort_order' => 1,
+    ]);
+
+    // 1. Inertia /sites preserves source and source_id on all three source kinds
+    $this->get('/sites')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Sites/Index')
+            ->has('initialWebsites', 3)
+            ->where('initialWebsites.0.id', 'curated-portal')
+            ->where('initialWebsites.0.source', 'site')
+            ->where('initialWebsites.0.source_id', (string) $curated->id)
+            ->where('initialWebsites.1.id', 'official-mofa-inertia')
+            ->where('initialWebsites.1.source', 'official_entity')
+            ->where('initialWebsites.1.source_id', 'mofa-inertia')
+            ->where('initialWebsites.2.id', 'govapp-standalone-app')
+            ->where('initialWebsites.2.source', 'gov_app')
+            ->where('initialWebsites.2.source_id', 'standalone-app'));
+
+    // 2. Soft-deleting the last standalone GovApp must NOT restore legacy Google Sheet fallback
+    SyrianSite::query()->delete();
+    OfficialEntity::query()->delete();
+    app(GovAppService::class)->delete(Actor::system(), 'standalone-app');
+    SyrianSite::forgetPublicCache();
+
+    ExternalSheetCache::write(ExternalSheetCache::SITES, [
+        [
+            'id' => 'sheet-fallback-after-trash',
+            'name' => 'صف قديم من الشيت',
+            'url' => 'https://sheet-fallback.example.org/',
+            'type' => 'عام',
+            'description' => 'لا يجب أن يعود',
+            'tags' => [],
+            'icon_url' => null,
+        ],
+    ]);
+
+    expect(app(SyrianSitesDirectory::class)->hasAnyManagedRecords())->toBeTrue();
+
+    $this->get('/sites')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Sites/Index')
+            ->where('initialWebsites', []));
+});
+
+it('returns freshly built /sites projection rows even when Cache::put throws', function () {
+    SyrianSite::create([
+        'slug' => 'cache-outage-site',
+        'name' => 'موقع أثناء عطل الكاش',
+        'url' => 'https://cache-outage.example.org/',
+        'is_active' => true,
+        'sort_order' => 1,
+    ]);
+
+    Cache::shouldReceive('get')
+        ->once()
+        ->with(SyrianSite::CACHE_KEY)
+        ->andReturn(null);
+    Cache::shouldReceive('put')
+        ->once()
+        ->with(SyrianSite::CACHE_KEY, Mockery::type('array'), SyrianSitesDirectory::CACHE_SECONDS)
+        ->andThrow(new RuntimeException('Redis read-only'));
+
+    $freshRows = app(SyrianSitesDirectory::class)->all();
+    expect($freshRows)->toHaveCount(1)
+        ->and($freshRows[0]['slug'])->toBe('cache-outage-site');
+});
+
+it('handles GovWebAutoSync redundant roots, entity-to-app detachment, mismatched SyrianSite-to-app handoff, runner-up promotion, and host-change detachment', function () {
+    $syOfficial = app(SyOfficialDirectoryService::class);
+    $govApps = app(GovAppService::class);
+    $civicEditor = app(CivicEditor::class);
+    $govWeb = app(GovWebService::class);
+    $autoSync = app(GovWebAutoSync::class);
+    $actor = Actor::system();
+
+    $syOfficial->createCategory($actor, [
+        'id' => 'ministries',
+        'label_ar' => 'الوزارات',
+        'label_en' => 'Ministries',
+        'is_active' => true,
+    ]);
+
+    // 1. winningSyrianSiteForHost skips redundant curated root covered by an active entity so /services wins
+    $syOfficial->createEntity($actor, [
+        'id' => 'min-transport',
+        'category_id' => 'ministries',
+        'name' => 'Ministry of Transport',
+        'name_ar' => 'وزارة النقل',
+    ], ['website' => 'https://mot.gov.sy/']);
+
+    $redundantRoot = SyrianSite::create([
+        'slug' => 'mot-legacy-root',
+        'name' => 'وزارة النقل القديمة',
+        'url' => 'https://mot.gov.sy/',
+        'track_in_gov_web' => true,
+        'is_active' => true,
+        'sort_order' => 1,
+    ]);
+    $servicesSubportal = SyrianSite::create([
+        'slug' => 'mot-services',
+        'name' => 'خدمات وزارة النقل',
+        'url' => 'https://mot.gov.sy/services',
+        'track_in_gov_web' => true,
+        'is_active' => true,
+        'sort_order' => 2,
+    ]);
+
+    $winner = $autoSync->winningSyrianSiteForHost('mot.gov.sy');
+    expect($winner)->not->toBeNull()
+        ->and($winner->id)->toBe($servicesSubportal->id)
+        ->and($winner->id)->not->toBe($redundantRoot->id);
+
+    $govWeb->syncFromDirectories($actor);
+    $servicesRow = GovWebSite::query()->where('syrian_site_id', $servicesSubportal->id)->first();
+    expect($servicesRow)->not->toBeNull()
+        ->and($servicesRow->is_active)->toBeTrue()
+        ->and($servicesRow->url)->toBe('https://mot.gov.sy/services')
+        ->and(GovWebSite::query()->where('syrian_site_id', $redundantRoot->id)->where('is_active', true)->exists())->toBeFalse();
+
+    // 2. Hiding an OfficialEntity sharing a row with an active GovApp detaches & re-syncs the app onto its own active row
+    $syOfficial->createEntity($actor, [
+        'id' => 'shared-ministry',
+        'category_id' => 'ministries',
+        'name' => 'Shared Ministry',
+        'name_ar' => 'وزارة مشتركة',
+    ], ['website' => 'https://shared-ent.gov.sy/']);
+
+    $entRow = GovWebSite::query()->where('official_entity_id', 'shared-ministry')->firstOrFail();
+
+    $govApps->create($actor, [
+        'id' => 'shared-ent-app',
+        'name' => 'Shared Entity App',
+        'name_ar' => 'تطبيق الوزارة المشتركة',
+        'official_entity_id' => 'shared-ministry',
+    ], ['official' => 'https://shared-ent.gov.sy/app']);
+
+    expect($entRow->fresh()->gov_app_id)->toBe('shared-ent-app');
+
+    $syOfficial->setEntityActive($actor, 'shared-ministry', false);
+
+    $entRow->refresh();
+    $standaloneAppRow = GovWebSite::query()->where('gov_app_id', 'shared-ent-app')->first();
+    expect($entRow->is_active)->toBeFalse()
+        ->and($entRow->gov_app_id)->toBeNull()
+        ->and($standaloneAppRow)->not->toBeNull()
+        ->and($standaloneAppRow->id)->not->toBe($entRow->id)
+        ->and($standaloneAppRow->is_active)->toBeTrue()
+        ->and($standaloneAppRow->category)->toBe('govapp')
+        ->and($standaloneAppRow->url)->toBe('https://shared-ent.gov.sy/app');
+
+    // 3. Hiding a SyrianSite (/home) sharing a row with a GovApp (/app) does NOT transfer /home's audit to /app
+    $homeSite = $civicEditor->createSite($actor, [
+        'name' => 'بوابة رئيسية',
+        'url' => 'https://handoff-portal.example.org/home',
+        'track_in_gov_web' => true,
+        'is_active' => true,
+    ]);
+    $homeGovWeb = GovWebSite::query()->where('syrian_site_id', $homeSite->id)->firstOrFail();
+    $govWeb->recordAudit($actor, $homeGovWeb, [
+        'health_status' => 'up',
+        'http_status' => 200,
+        'overall_score' => 88,
+        'automated_score' => 88,
+    ]);
+
+    $govApps->create($actor, [
+        'id' => 'handoff-app',
+        'name' => 'Handoff App',
+        'name_ar' => 'تطبيق البوابة',
+    ], ['official' => 'https://handoff-portal.example.org/app']);
+
+    expect($homeGovWeb->fresh()->gov_app_id)->toBe('handoff-app');
+
+    $civicEditor->updateSite($actor, $homeSite, ['is_active' => false]);
+
+    $homeGovWeb->refresh();
+    $cleanAppRow = GovWebSite::query()->where('gov_app_id', 'handoff-app')->first();
+    expect($homeGovWeb->is_active)->toBeFalse()
+        ->and($homeGovWeb->gov_app_id)->toBeNull()
+        ->and($homeGovWeb->audits()->count())->toBe(1)
+        ->and($cleanAppRow)->not->toBeNull()
+        ->and($cleanAppRow->id)->not->toBe($homeGovWeb->id)
+        ->and($cleanAppRow->is_active)->toBeTrue()
+        ->and($cleanAppRow->url)->toBe('https://handoff-portal.example.org/app')
+        ->and($cleanAppRow->latest_health_status)->toBe('unchecked')
+        ->and($cleanAppRow->audits()->count())->toBe(0);
+
+    // 4. Hiding, moving, or deleting the winning SyrianSite on a host immediately promotes the runner-up
+    $firstOnHost = $civicEditor->createSite($actor, [
+        'name' => 'البوابة الأولى',
+        'url' => 'https://promote-host.example.org/one',
+        'track_in_gov_web' => true,
+        'sort_order' => 1,
+        'is_active' => true,
+    ]);
+    $secondOnHost = $civicEditor->createSite($actor, [
+        'name' => 'البوابة الثانية',
+        'url' => 'https://promote-host.example.org/two',
+        'track_in_gov_web' => true,
+        'sort_order' => 2,
+        'is_active' => true,
+    ]);
+
+    expect(GovWebSite::query()->where('syrian_site_id', $firstOnHost->id)->where('is_active', true)->exists())->toBeTrue()
+        ->and(GovWebSite::query()->where('syrian_site_id', $secondOnHost->id)->where('is_active', true)->exists())->toBeFalse();
+
+    // Hide winner -> runner-up promoted immediately without bulk sync
+    $civicEditor->updateSite($actor, $firstOnHost, ['is_active' => false]);
+    expect(GovWebSite::query()->where('syrian_site_id', $firstOnHost->id)->where('is_active', true)->exists())->toBeFalse()
+        ->and(GovWebSite::query()->where('syrian_site_id', $secondOnHost->id)->where('is_active', true)->exists())->toBeTrue();
+
+    // Re-activate first (becomes winner again), then move first to another host -> second promoted immediately
+    $civicEditor->updateSite($actor, $firstOnHost, ['is_active' => true]);
+    expect(GovWebSite::query()->where('syrian_site_id', $firstOnHost->id)->where('is_active', true)->exists())->toBeTrue()
+        ->and(GovWebSite::query()->where('syrian_site_id', $secondOnHost->id)->where('is_active', true)->exists())->toBeFalse();
+
+    $civicEditor->updateSite($actor, $firstOnHost, ['url' => 'https://moved-elsewhere.example.org/one']);
+    expect(GovWebSite::query()->where('syrian_site_id', $firstOnHost->id)->firstOrFail()->canonical_host)->toBe('moved-elsewhere.example.org')
+        ->and(GovWebSite::query()->where('syrian_site_id', $secondOnHost->id)->where('is_active', true)->exists())->toBeTrue();
+
+    // Create a third site as new #1, then delete it -> second promoted immediately
+    $thirdOnHost = $civicEditor->createSite($actor, [
+        'name' => 'البوابة الصفر',
+        'url' => 'https://promote-host.example.org/zero',
+        'track_in_gov_web' => true,
+        'sort_order' => 0,
+        'is_active' => true,
+    ]);
+    expect(GovWebSite::query()->where('syrian_site_id', $thirdOnHost->id)->where('is_active', true)->exists())->toBeTrue()
+        ->and(GovWebSite::query()->where('syrian_site_id', $secondOnHost->id)->where('is_active', true)->exists())->toBeFalse();
+
+    $civicEditor->deleteSite($actor, $thirdOnHost);
+    expect(GovWebSite::query()->where('syrian_site_id', $secondOnHost->id)->where('is_active', true)->exists())->toBeTrue();
+
+    // 5. Moving a SyrianSite sharing its row with a GovApp to a new host detaches and re-syncs the GovApp
+    $movingSite = $civicEditor->createSite($actor, [
+        'name' => 'بوابة متنقلة',
+        'url' => 'https://move-source.example.org/home',
+        'track_in_gov_web' => true,
+        'is_active' => true,
+    ]);
+    $movingRow = GovWebSite::query()->where('syrian_site_id', $movingSite->id)->firstOrFail();
+
+    $govApps->create($actor, [
+        'id' => 'stay-behind-app',
+        'name' => 'Stay Behind App',
+        'name_ar' => 'تطبيق يبقى على النطاق القديم',
+    ], ['official' => 'https://move-source.example.org/app']);
+
+    expect($movingRow->fresh()->gov_app_id)->toBe('stay-behind-app');
+
+    $civicEditor->updateSite($actor, $movingSite, ['url' => 'https://move-dest.example.org/home']);
+
+    $movingRow->refresh();
+    $resyncedAppRow = GovWebSite::query()->where('gov_app_id', 'stay-behind-app')->first();
+    expect($movingRow->canonical_host)->toBe('move-dest.example.org')
+        ->and($movingRow->gov_app_id)->toBeNull()
+        ->and($resyncedAppRow)->not->toBeNull()
+        ->and($resyncedAppRow->id)->not->toBe($movingRow->id)
+        ->and($resyncedAppRow->canonical_host)->toBe('move-source.example.org')
+        ->and($resyncedAppRow->is_active)->toBeTrue();
+
+    // 6. Stale preloaded OfficialEntity passed to GovWebAutoSync after permanent deletion does NOT recreate GovWebSite
+    $ephemeral = $syOfficial->createEntity($actor, [
+        'id' => 'ephemeral-ent',
+        'category_id' => 'ministries',
+        'name' => 'Ephemeral',
+        'name_ar' => 'جهة مؤقتة',
+    ], ['website' => 'https://ephemeral.gov.sy/']);
+    $staleSnapshot = OfficialEntity::with('category')->whereKey($ephemeral->id)->firstOrFail();
+
+    $syOfficial->deleteEntity($actor, 'ephemeral-ent');
+    expect($autoSync->syncOfficialEntityWithOutcome($staleSnapshot))->toBe('skipped')
+        ->and(GovWebSite::query()->where('official_entity_id', 'ephemeral-ent')->exists())->toBeFalse();
+});
+
+it('revalidates people category and active replacement row in sites:deduplicate-projected, validates expectedUrl on manual checks, and cleans up uploaded icons on rollback', function () {
+    $ministries = OfficialCategory::factory()->create(['id' => 'ministries', 'is_active' => true]);
+    $ministers = OfficialCategory::factory()->create(['id' => 'ministers', 'is_active' => true]);
+
+    // 1. Entity in ministers (people category) is NOT treated as an authoritative duplicate
+    OfficialEntity::factory()->inCategory($ministers)->create([
+        'id' => 'minister-personal',
+        'name' => 'Minister Personal',
+        'name_ar' => 'وزير',
+        'socials' => ['website' => 'https://minister-site.gov.sy/'],
+        'is_active' => true,
+    ]);
+    $ministerCurated = SyrianSite::create([
+        'slug' => 'minister-curated',
+        'name' => 'موقع مرتبط بالوزير',
+        'url' => 'https://minister-site.gov.sy/',
+        'is_active' => true,
+        'sort_order' => 1,
+    ]);
+
+    // 2. Live SyrianSite GovWebSite row is NOT disabled in favor of an INACTIVE entity GovWebSite row
+    $entity = OfficialEntity::factory()->inCategory($ministries)->create([
+        'id' => 'inactive-gw-ent',
+        'name' => 'Inactive GW Entity',
+        'name_ar' => 'جهة بصف غير نشط',
+        'socials' => ['website' => 'https://inactive-gw.gov.sy/'],
+        'is_active' => true,
+    ]);
+    GovWebSite::create([
+        'slug' => 'inactive-entity-row',
+        'name_ar' => 'صف قديم غير نشط',
+        'url' => 'https://inactive-gw.gov.sy/',
+        'canonical_host' => 'inactive-gw.gov.sy',
+        'category' => 'ministry',
+        'official_entity_id' => $entity->id,
+        'is_gov_sy' => true,
+        'is_active' => false,
+        'latest_health_status' => 'unchecked',
+    ]);
+    $redundantSite = SyrianSite::create([
+        'slug' => 'live-syrian-dup',
+        'name' => 'نسخة مكررة نشطة',
+        'url' => 'https://inactive-gw.gov.sy/',
+        'is_active' => true,
+        'sort_order' => 2,
+    ]);
+    $liveSyrianGovWeb = GovWebSite::create([
+        'slug' => 'live-syrian-gw',
+        'name_ar' => 'صف حي',
+        'url' => 'https://inactive-gw.gov.sy/',
+        'canonical_host' => 'inactive-gw.gov.sy',
+        'category' => 'authority',
+        'syrian_site_id' => $redundantSite->id,
+        'is_gov_sy' => true,
+        'is_active' => true,
+        'latest_health_status' => 'up',
+    ]);
+
+    $this->artisan('sites:deduplicate-projected', ['--apply' => true])->assertSuccessful();
+
+    expect($ministerCurated->fresh()->is_active)->toBeTrue()
+        ->and($redundantSite->fresh()->is_active)->toBeFalse()
+        ->and($liveSyrianGovWeb->fresh()->is_active)->toBeTrue()
+        ->and($liveSyrianGovWeb->fresh()->syrian_site_id)->toBeNull();
+
+    // 1b. Concurrent move of an entity into `ministers` after initial scan is ALSO skipped in-transaction
+    $movedEntity = OfficialEntity::factory()->inCategory($ministers)->create([
+        'id' => 'moved-to-minister',
+        'name' => 'Moved Minister',
+        'name_ar' => 'وزير منقول',
+        'socials' => ['website' => 'https://moved-minister.gov.sy/'],
+        'is_active' => true,
+    ]);
+    $movedCurated = SyrianSite::create([
+        'slug' => 'moved-minister-curated',
+        'name' => 'موقع لم ينتقل',
+        'url' => 'https://moved-minister.gov.sy/',
+        'is_active' => true,
+        'sort_order' => 3,
+    ]);
+
+    $staleDirectory = Mockery::mock(SyrianSitesDirectory::class)->makePartial();
+    $staleDirectory->shouldReceive('authoritativeProjectedHosts')
+        ->once()
+        ->andReturn([
+            'moved-minister.gov.sy' => [
+                'source' => 'official_entity',
+                'source_id' => $movedEntity->id,
+                'name' => 'وزير منقول',
+                'url' => 'https://moved-minister.gov.sy/',
+            ],
+        ]);
+    app()->instance(SyrianSitesDirectory::class, $staleDirectory);
+
+    $this->artisan('sites:deduplicate-projected', ['--apply' => true])->assertSuccessful();
+    expect($movedCurated->fresh()->is_active)->toBeTrue();
+    app()->forgetInstance(SyrianSitesDirectory::class);
+
+    // 3. updateManualChecks rejects mismatched expectedUrl without stamping the new URL
+    $govWeb = app(GovWebService::class);
+    $actor = Actor::system();
+    $tracked = GovWebSite::create([
+        'slug' => 'manual-check-url-guard',
+        'name_ar' => 'موقع فحص يدوي',
+        'url' => 'https://new-target.gov.sy/',
+        'canonical_host' => 'new-target.gov.sy',
+        'category' => 'ministry',
+        'is_gov_sy' => true,
+        'is_active' => true,
+        'latest_health_status' => 'unchecked',
+    ]);
+
+    expect(fn () => $govWeb->updateManualChecks(
+        $actor,
+        $tracked,
+        [['rule_id' => 'cnt-manual-freshness', 'status' => 'pass']],
+        expectedUrl: 'https://old-target.gov.sy/',
+    ))->toThrow(DirectoryActionException::class);
+
+    expect($tracked->fresh()->manual_checks)->toBeNull();
+
+    // Matching normalized URL succeeds (trailing slash / www normalized)
+    $updated = $govWeb->updateManualChecks(
+        $actor,
+        $tracked,
+        [['rule_id' => 'cnt-manual-freshness', 'status' => 'pass', 'note_ar' => 'مطابق']],
+        expectedUrl: 'https://www.new-target.gov.sy',
+    );
+    expect($updated->manual_checks['cnt-manual-freshness']['verified_url'] ?? null)->toBe('https://new-target.gov.sy/');
+
+    // 4. GovAppService cleans up newly uploaded icon on rollback without touching a pre-existing icon
+    Storage::fake('public');
+    config()->set('filesystems.media_disk', 'public');
+
+    $images = new SquareWebpImageService;
+    $existingIcon = $images->storeSquareWebp(UploadedFile::fake()->image('existing.png', 120, 120), GovAppService::ICON_DIR, 'rollback-app');
+    $existingPath = ltrim((string) parse_url($existingIcon, PHP_URL_PATH), '/');
+    $existingRel = substr($existingPath, (int) strpos($existingPath, GovAppService::ICON_DIR.'/'));
+
+    $service = app(GovAppService::class);
+
+    GovApp::factory()->create([
+        'id' => 'rollback-app',
+        'name' => 'Rollback App',
+        'name_ar' => 'تطبيق تراجع',
+        'icon' => $existingIcon,
+        'is_active' => true,
+    ]);
+
+    $failOnce = static function (GovApp $model): void {
+        if ($model->id === 'rollback-app') {
+            throw new RuntimeException('Simulated DB rollback');
+        }
+    };
+
+    Event::listen('eloquent.saving: '.GovApp::class, $failOnce);
+    try {
+        expect(fn () => $service->update(
+            $actor,
+            'rollback-app',
+            ['name' => 'Updated Name'],
+            null,
+            UploadedFile::fake()->image('replacement.png', 120, 120),
+        ))->toThrow(RuntimeException::class);
+    } finally {
+        Event::forget('eloquent.saving: '.GovApp::class);
+    }
+
+    $filesAfterRollback = Storage::disk('public')->files(GovAppService::ICON_DIR);
+    expect($filesAfterRollback)->toBe([$existingRel]);
 });

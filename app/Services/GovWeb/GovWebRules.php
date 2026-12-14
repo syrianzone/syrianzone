@@ -182,6 +182,7 @@ final class GovWebRules
     {
         return [
             'slug' => ['required', 'string', 'max:160', 'regex:/^[a-z0-9-]+$/'],
+            'expected_url' => ['nullable', 'string', 'url:http,https', 'max:2048'],
             'checks' => ['required', 'array', 'min:1', 'max:100'],
             'checks.*.rule_id' => ['required', 'string', 'max:100'],
             'checks.*.status' => ['required', 'string', Rule::in(self::MANUAL_STATUSES)],

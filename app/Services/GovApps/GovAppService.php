@@ -182,22 +182,32 @@ class GovAppService
         $app->faqs = array_key_exists('faqs', $attributes) ? $this->filterFaqs($attributes['faqs']) : null;
         $app->notice = array_key_exists('notice', $attributes) ? $this->filterNotice($attributes['notice']) : null;
         $app->verified_at = $attributes['verified_at'] ?? null;
+        $storedIcon = null;
         if ($icon !== null) {
-            $app->icon = $this->images->storeSquareWebp($icon, self::ICON_DIR, $app->id);
+            $storedIcon = $this->images->storeSquareWebp($icon, self::ICON_DIR, $app->id);
         } elseif (! empty($attributes['icon_url']) && is_string($attributes['icon_url'])) {
-            $app->icon = $this->storeIconFromUrl($attributes['icon_url'], $app->id);
-        } else {
-            $app->icon = null;
+            $storedIcon = $this->storeIconFromUrl($attributes['icon_url'], $app->id);
         }
+        $app->icon = $storedIcon;
         $app->images = [];
         $app->links = $this->filterLinkMap($links);
         $app->order_column = (int) (GovApp::max('order_column') ?? 0) + 1;
         $app->is_active = $attributes['is_active'] ?? true;
 
-        DB::transaction(function () use ($app): void {
-            $app->save();
-            $this->govWebSync()->syncGovApp($app);
-        });
+        try {
+            $this->govWebSync()->withSourceLock('gov_app:'.$app->id, function () use ($app): void {
+                DB::transaction(function () use ($app): void {
+                    $app->save();
+                    $this->govWebSync()->syncGovApp($app);
+                });
+            });
+        } catch (\Throwable $e) {
+            if ($storedIcon !== null) {
+                $this->cleanupStoredIcon($storedIcon);
+            }
+
+            throw $e;
+        }
 
         $this->flushCache();
 
@@ -214,69 +224,105 @@ class GovAppService
      */
     public function update(Actor $actor, string $id, array $attributes, ?array $links = null, ?UploadedFile $icon = null): GovApp
     {
-        $app = $this->find($id);
+        $existing = $this->find($id);
+        $previousIcon = $existing->icon;
 
         // The edit form also carries the visibility switch: changing it needs
         // TOGGLE as well, sending it unchanged needs nothing more than EDIT.
         $this->policy->authorize($actor, GovAppPolicy::EDIT);
-        if (array_key_exists('is_active', $attributes) && (bool) $attributes['is_active'] !== (bool) $app->is_active) {
+        if (array_key_exists('is_active', $attributes) && (bool) $attributes['is_active'] !== (bool) $existing->is_active) {
             $this->policy->authorize($actor, GovAppPolicy::TOGGLE);
         }
 
-        $app->name = $attributes['name'] ?? $app->name;
-        $app->name_ar = $attributes['name_ar'] ?? $app->name_ar;
+        $filteredLinks = $links !== null ? $this->filterLinkMap($links) : null;
 
-        if (array_key_exists('is_active', $attributes)) {
-            $app->is_active = (bool) $attributes['is_active'];
-        }
-
-        if (array_key_exists('description', $attributes)) {
-            $app->description = $attributes['description'];
-        }
-        if (array_key_exists('description_ar', $attributes)) {
-            $app->description_ar = $attributes['description_ar'];
-        }
-        if (array_key_exists('official_entity_id', $attributes)) {
-            $app->official_entity_id = $attributes['official_entity_id'] ?: null;
-        }
-        if (array_key_exists('overview_ar', $attributes)) {
-            $app->overview_ar = $attributes['overview_ar'];
-        }
-        if (array_key_exists('features', $attributes)) {
-            $app->features = $this->filterStringList($attributes['features']);
-        }
-        if (array_key_exists('requirements', $attributes)) {
-            $app->requirements = $this->filterStringList($attributes['requirements']);
-        }
-        if (array_key_exists('faqs', $attributes)) {
-            $app->faqs = $this->filterFaqs($attributes['faqs']);
-        }
-        if (array_key_exists('notice', $attributes)) {
-            $app->notice = $this->filterNotice($attributes['notice']);
-        }
-        if (array_key_exists('verified_at', $attributes)) {
-            $app->verified_at = $attributes['verified_at'] ?: null;
-        }
-        if ($links !== null) {
-            $app->links = $this->filterLinkMap($links);
-        }
+        $storedIcon = null;
         if ($icon !== null) {
-            $app->icon = $this->images->storeSquareWebp($icon, self::ICON_DIR, $app->id);
+            $storedIcon = $this->images->storeSquareWebp($icon, self::ICON_DIR, $existing->id);
         } elseif (! empty($attributes['icon_url']) && is_string($attributes['icon_url'])) {
-            $stored = $this->storeIconFromUrl($attributes['icon_url'], $app->id);
-            if ($stored !== null) {
-                $app->icon = $stored;
-            }
+            $storedIcon = $this->storeIconFromUrl($attributes['icon_url'], $existing->id);
         }
 
-        DB::transaction(function () use ($app): void {
-            $app->save();
-            $this->govWebSync()->syncGovApp($app);
-        });
+        try {
+            $app = $this->govWebSync()->withSourceLock('gov_app:'.$id, function () use ($actor, $id, $attributes, $filteredLinks, $storedIcon): GovApp {
+                return DB::transaction(function () use ($actor, $id, $attributes, $filteredLinks, $storedIcon): GovApp {
+                    /** @var GovApp|null $locked */
+                    $locked = GovApp::query()->whereKey($id)->lockForUpdate()->first();
+                    if ($locked === null) {
+                        throw DirectoryActionException::notFound($id, 'App');
+                    }
+
+                    if (array_key_exists('is_active', $attributes) && (bool) $attributes['is_active'] !== (bool) $locked->is_active) {
+                        $this->policy->authorize($actor, GovAppPolicy::TOGGLE);
+                    }
+
+                    $locked->name = $attributes['name'] ?? $locked->name;
+                    $locked->name_ar = $attributes['name_ar'] ?? $locked->name_ar;
+
+                    if (array_key_exists('is_active', $attributes)) {
+                        $locked->is_active = (bool) $attributes['is_active'];
+                    }
+
+                    if (array_key_exists('description', $attributes)) {
+                        $locked->description = $attributes['description'];
+                    }
+                    if (array_key_exists('description_ar', $attributes)) {
+                        $locked->description_ar = $attributes['description_ar'];
+                    }
+                    if (array_key_exists('official_entity_id', $attributes)) {
+                        $locked->official_entity_id = $attributes['official_entity_id'] ?: null;
+                    }
+                    if (array_key_exists('overview_ar', $attributes)) {
+                        $locked->overview_ar = $attributes['overview_ar'];
+                    }
+                    if (array_key_exists('features', $attributes)) {
+                        $locked->features = $this->filterStringList($attributes['features']);
+                    }
+                    if (array_key_exists('requirements', $attributes)) {
+                        $locked->requirements = $this->filterStringList($attributes['requirements']);
+                    }
+                    if (array_key_exists('faqs', $attributes)) {
+                        $locked->faqs = $this->filterFaqs($attributes['faqs']);
+                    }
+                    if (array_key_exists('notice', $attributes)) {
+                        $locked->notice = $this->filterNotice($attributes['notice']);
+                    }
+                    if (array_key_exists('verified_at', $attributes)) {
+                        $locked->verified_at = $attributes['verified_at'] ?: null;
+                    }
+                    if ($filteredLinks !== null) {
+                        $locked->links = $filteredLinks;
+                    }
+                    if ($storedIcon !== null) {
+                        $locked->icon = $storedIcon;
+                    }
+
+                    $locked->save();
+                    $this->govWebSync()->syncGovApp($locked);
+
+                    return $locked;
+                });
+            });
+        } catch (\Throwable $e) {
+            if ($storedIcon !== null && $storedIcon !== $previousIcon) {
+                $this->cleanupStoredIcon($storedIcon);
+            }
+
+            throw $e;
+        }
 
         $this->flushCache();
 
         return $app;
+    }
+
+    private function cleanupStoredIcon(string $url): void
+    {
+        try {
+            $this->images->deleteStoredUrl($url, self::ICON_DIR);
+        } catch (\Throwable) {
+            // Best-effort cleanup; never mask the original transaction error.
+        }
     }
 
     private function storeIconFromUrl(string $url, string $appId): ?string
@@ -297,14 +343,22 @@ class GovAppService
      */
     public function setActive(Actor $actor, string $id, bool $isActive): GovApp
     {
-        $app = $this->find($id);
+        $app = $this->govWebSync()->withSourceLock('gov_app:'.$id, function () use ($actor, $id, $isActive): GovApp {
+            return DB::transaction(function () use ($actor, $id, $isActive): GovApp {
+                /** @var GovApp|null $locked */
+                $locked = GovApp::query()->whereKey($id)->lockForUpdate()->first();
+                if ($locked === null) {
+                    throw DirectoryActionException::notFound($id, 'App');
+                }
 
-        $this->policy->authorize($actor, GovAppPolicy::TOGGLE);
+                $this->policy->authorize($actor, GovAppPolicy::TOGGLE);
 
-        DB::transaction(function () use ($app, $isActive): void {
-            $app->is_active = $isActive;
-            $app->save();
-            $this->govWebSync()->syncGovApp($app);
+                $locked->is_active = $isActive;
+                $locked->save();
+                $this->govWebSync()->syncGovApp($locked);
+
+                return $locked;
+            });
         });
 
         $this->flushCache();
@@ -320,13 +374,21 @@ class GovAppService
      */
     public function delete(Actor $actor, string $id): GovApp
     {
-        $app = $this->find($id);
+        $app = $this->govWebSync()->withSourceLock('gov_app:'.$id, function () use ($actor, $id): GovApp {
+            return DB::transaction(function () use ($actor, $id): GovApp {
+                /** @var GovApp|null $locked */
+                $locked = GovApp::query()->whereKey($id)->lockForUpdate()->first();
+                if ($locked === null) {
+                    throw DirectoryActionException::notFound($id, 'App');
+                }
 
-        $this->policy->authorize($actor, GovAppPolicy::DELETE);
+                $this->policy->authorize($actor, GovAppPolicy::DELETE);
 
-        DB::transaction(function () use ($app): void {
-            $app->delete();
-            $this->govWebSync()->syncGovApp($app);
+                $locked->delete();
+                $this->govWebSync()->syncGovApp($locked);
+
+                return $locked;
+            });
         });
 
         $this->flushCache();
@@ -343,18 +405,22 @@ class GovAppService
      */
     public function restore(Actor $actor, string $id): GovApp
     {
-        $app = GovApp::withTrashed()->find($id);
+        $app = $this->govWebSync()->withSourceLock('gov_app:'.$id, function () use ($actor, $id): GovApp {
+            return DB::transaction(function () use ($actor, $id): GovApp {
+                /** @var GovApp|null $locked */
+                $locked = GovApp::withTrashed()->whereKey($id)->lockForUpdate()->first();
+                if ($locked === null) {
+                    throw DirectoryActionException::notFound($id, 'App');
+                }
 
-        if ($app === null) {
-            throw DirectoryActionException::notFound($id, 'App');
-        }
+                $this->policy->authorize($actor, GovAppPolicy::DELETE);
+                $this->policy->authorize($actor, GovAppPolicy::EDIT);
 
-        $this->policy->authorize($actor, GovAppPolicy::DELETE);
-        $this->policy->authorize($actor, GovAppPolicy::EDIT);
+                $locked->restore();
+                $this->govWebSync()->syncGovApp($locked);
 
-        DB::transaction(function () use ($app): void {
-            $app->restore();
-            $this->govWebSync()->syncGovApp($app);
+                return $locked;
+            });
         });
 
         $this->flushCache();

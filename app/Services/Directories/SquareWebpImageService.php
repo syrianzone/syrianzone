@@ -4,6 +4,7 @@ namespace App\Services\Directories;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
@@ -75,11 +76,45 @@ class SquareWebpImageService
         }
 
         $disk = $this->resolveDisk();
-        $fileName = trim($directory, '/')."/{$basename}_".time().'.webp';
+        $fileName = trim($directory, '/')."/{$basename}_".time().'_'.Str::lower(Str::random(6)).'.webp';
 
         Storage::disk($disk)->put($fileName, $webp, 'public');
 
         return Storage::disk($disk)->url($fileName);
+    }
+
+    /**
+     * Best-effort cleanup of a newly uploaded image URL when the accompanying
+     * database transaction rolls back.
+     */
+    public function deleteStoredUrl(?string $url, string $directory): void
+    {
+        if ($url === null || trim($url) === '') {
+            return;
+        }
+
+        $prefix = trim($directory, '/').'/';
+        $path = parse_url($url, PHP_URL_PATH);
+        if (! is_string($path) || $path === '') {
+            return;
+        }
+
+        $normalizedPath = ltrim($path, '/');
+        $pos = strpos($normalizedPath, $prefix);
+        if ($pos === false) {
+            return;
+        }
+
+        $relativePath = substr($normalizedPath, $pos);
+        if ($relativePath === '' || str_contains($relativePath, '..')) {
+            return;
+        }
+
+        try {
+            Storage::disk($this->resolveDisk())->delete($relativePath);
+        } catch (\Throwable) {
+            // Best-effort cleanup on rollback; never mask the original exception.
+        }
     }
 
     /**

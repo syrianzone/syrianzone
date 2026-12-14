@@ -382,7 +382,7 @@ final class GovWebService
             }
             $seenSyrianHosts[$host] = true;
 
-            $outcome = $sync->syncSyrianSiteWithOutcome($site, $ministryByEntityId);
+            $outcome = $sync->syncSyrianSiteWithOutcome($winner, $ministryByEntityId);
             $counts[$outcome]++;
         }
 
@@ -599,12 +599,16 @@ final class GovWebService
      * Merge human-verified manual compliance checks onto a site and recompute
      * the latest audit's overall & axis scores when an audit with rule results exists.
      *
+     * When `$expectedUrl` is supplied, the locked site's current normalized URL must
+     * match it; otherwise a `DirectoryActionException::URL_MISMATCH` (HTTP 409) is
+     * thrown so verification for an old URL is never stamped onto a replacement URL.
+     *
      * @param  list<array{rule_id: string, status: string, note_ar?: string|null}>  $checks
      *
      * @throws ActionNotAllowed
      * @throws DirectoryActionException
      */
-    public function updateManualChecks(Actor $actor, GovWebSite $site, array $checks): GovWebSite
+    public function updateManualChecks(Actor $actor, GovWebSite $site, array $checks, ?string $expectedUrl = null): GovWebSite
     {
         $this->authorize($actor, PermissionCatalogue::GOVWEB_EDIT);
 
@@ -628,10 +632,27 @@ final class GovWebService
             ];
         }
 
-        return DB::transaction(function () use ($site, $validatedUpdates): GovWebSite {
+        $trimmedExpectedUrl = $expectedUrl !== null && trim($expectedUrl) !== ''
+            ? trim($expectedUrl)
+            : null;
+
+        return DB::transaction(function () use ($site, $validatedUpdates, $trimmedExpectedUrl): GovWebSite {
             /** @var GovWebSite $locked */
             $locked = GovWebSite::query()->whereKey($site->id)->lockForUpdate()->firstOrFail();
             $currentUrl = (string) $locked->url;
+
+            if ($trimmedExpectedUrl !== null) {
+                $expectedComparable = self::normalizedComparableUrl($trimmedExpectedUrl);
+                $currentComparable = self::normalizedComparableUrl($currentUrl);
+                if (
+                    $expectedComparable === null
+                    || $currentComparable === null
+                    || $expectedComparable !== $currentComparable
+                ) {
+                    throw DirectoryActionException::urlMismatch($trimmedExpectedUrl, $currentUrl);
+                }
+            }
+
             $stampedUpdates = [];
             foreach ($validatedUpdates as $ruleId => $entry) {
                 $stampedUpdates[$ruleId] = $entry + ['verified_url' => $currentUrl];
@@ -918,6 +939,31 @@ final class GovWebService
     public static function isGovSyHost(string $host): bool
     {
         return CanonicalHost::isGovSyHost($host);
+    }
+
+    private static function normalizedComparableUrl(?string $raw): ?string
+    {
+        $url = CanonicalHost::normalizeHttpUrl($raw);
+        if ($url === null) {
+            return null;
+        }
+
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        $host = CanonicalHost::extract($url);
+        if ($scheme === '' || $host === '') {
+            return null;
+        }
+
+        $port = parse_url($url, PHP_URL_PORT);
+        $path = parse_url($url, PHP_URL_PATH);
+        $trimmedPath = is_string($path) ? trim($path, '/') : '';
+        $query = parse_url($url, PHP_URL_QUERY);
+        $trimmedQuery = is_string($query) ? trim($query) : '';
+
+        return $scheme.'://'.$host
+            .(is_int($port) ? ':'.$port : '')
+            .'/'.$trimmedPath
+            .($trimmedQuery !== '' ? '?'.$trimmedQuery : '');
     }
 
     /**

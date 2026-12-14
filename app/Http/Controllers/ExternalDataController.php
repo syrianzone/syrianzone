@@ -170,7 +170,7 @@ class ExternalDataController extends Controller
     public function sites()
     {
         try {
-            $projected = $this->sitesDirectory->all();
+            $projected = $this->sitesDirectory->all(throwOnFailure: true);
             if ($projected !== [] || $this->sitesDirectory->hasAnyManagedRecords()) {
                 return Inertia::render('Sites/Index', [
                     'initialWebsites' => $this->sitesDirectory->toFrontendRows($projected),

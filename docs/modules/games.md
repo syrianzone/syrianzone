@@ -227,6 +227,15 @@ what the board allows, and searches below the root on its own small board
 piece-square tables) because chess.js builds SAN and FEN for every move it
 lists, which is too slow for a search.
 
+**The computer's pause.** In Chess and Arbaa the computer waits a random
+500–1500 ms before it replies (`_lib/computerTurn.ts`, used through
+`_components/useComputerMove.ts`), so the person sees their own move land and
+then the reply. While it waits the status line shows «الحاسوب يفكّر…» and the
+board takes no input. The pending move is tied to the position it was started
+for: a new game, an undo, a mode or side change or leaving the page cancels it,
+so a stale move never lands. The computer's chess move slides in from its start
+square (Arbaa's disc already falls), and the last move stays highlighted.
+
 Jisr uses a precomputed graph and a separate world bundle. The lobby defers
 MapLibre until a round starts or resumes, and the result card loads when the
 player opens sharing. The world URL contains a content hash and is shared by
@@ -278,6 +287,7 @@ resources/js/Pages/Games/
     │   └── shedding.ts          # shared domino layout (trix / fan tan)
     ├── engine2048.ts            # pure 2048 rules (no React)
     ├── arbaa.ts                 # pure four-in-a-row rules, move links, computer player
+    ├── computerTurn.ts          # the computer's random 500–1500 ms pause (Chess, Arbaa)
     ├── solitaire.ts             # pure Klondike rules (no React)
     ├── tarneeb.ts               # tarneeb round engine + scoring (no React)
     ├── tarneebAi.ts             # tarneeb bidding and play heuristics (no React)

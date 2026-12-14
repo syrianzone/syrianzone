@@ -11,6 +11,9 @@ import OnlineLobby from './chess/OnlineLobby';
 import { SideMark } from './chess/parts';
 import { COLOUR_NAME, describeMove, other, outcomeText, replay, type Colour } from '../_lib/chess';
 import { chooseMove, type Level } from '../_lib/chessAi';
+import { humanMayMove } from '../_lib/computerTurn';
+import ComputerThinking from './ComputerThinking';
+import { useComputerMove } from './useComputerMove';
 
 type Mode = 'friend' | 'computer' | 'online';
 
@@ -19,9 +22,6 @@ const LEVELS: { id: Level; label: string }[] = [
   { id: 'medium', label: 'متوسط' },
   { id: 'hard', label: 'صعب' },
 ];
-
-/** How long the computer waits before it moves, so its move is seen landing. */
-const COMPUTER_DELAY_MS = 350;
 
 export function ChessRules() {
   return (
@@ -106,11 +106,14 @@ export default function ChessGame() {
   const [moves, setMoves] = useState<string[]>([]);
   const [flipped, setFlipped] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  /** The ply count right after the computer's latest move, so only that move slides in. */
+  const [computerPly, setComputerPly] = useState<number | null>(null);
 
   const game = useMemo(() => replay(moves), [moves]);
   const turn = game.chess.turn();
   const over = game.outcome !== null;
   const computerTurn = mode === 'computer' && !over && turn !== human;
+  const canMove = humanMayMove({ over, computerTurn });
   const lastMove = game.history[game.history.length - 1] ?? null;
 
   useEffect(() => {
@@ -131,29 +134,27 @@ export default function ChessGame() {
 
   const play = useCallback(
     (uci: string) => {
-      if (computerTurn || over) return;
+      if (!canMove) return;
       const next = [...moves, uci];
       if (replay(next).illegalAt !== null) return;
       setMoves(next);
       setAnnouncement(describe(next));
     },
-    [computerTurn, describe, moves, over],
+    [canMove, describe, moves],
   );
 
-  // The computer's turn: a short pause, then its move. A new game, an undo or a
-  // mode switch changes `moves`, which cancels the pending move.
-  useEffect(() => {
-    if (!computerTurn) return;
-    const fen = game.chess.fen();
-    const timer = window.setTimeout(() => {
-      const uci = chooseMove(fen, level);
-      if (!uci) return;
-      const next = [...moves, uci];
-      setMoves(next);
-      setAnnouncement(describe(next));
-    }, COMPUTER_DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [computerTurn, describe, game, level, moves]);
+  // The computer's turn: a random 500–1500 ms pause (so the person sees their
+  // own move land and then the reply), then its move. A new game, an undo or a
+  // mode or side switch gives a new `moves` array (or ends the turn), which
+  // cancels the pending move; so does leaving the page.
+  useComputerMove(computerTurn ? moves : null, () => {
+    const uci = chooseMove(game.chess.fen(), level);
+    if (!uci) return;
+    const next = [...moves, uci];
+    setMoves(next);
+    setComputerPly(next.length);
+    setAnnouncement(describe(next));
+  });
 
   const startOver = useCallback(
     async (nextMode: Mode = mode, ask = true) => {
@@ -175,6 +176,7 @@ export default function ChessGame() {
       }
       setMode(nextMode);
       setMoves([]);
+      setComputerPly(null);
       setAnnouncement(nextMode === 'online' ? '' : 'بدأت لعبة جديدة.');
     },
     [mode, moves.length, over],
@@ -193,7 +195,7 @@ export default function ChessGame() {
 
   const orientation: Colour = mode === 'computer' ? (flipped ? other(human) : human) : flipped ? 'b' : 'w';
 
-  let status: string;
+  let status: React.ReactNode;
   if (game.outcome) {
     status =
       mode === 'computer' && game.outcome.winner
@@ -202,7 +204,7 @@ export default function ChessGame() {
           : 'كش مات. فاز الحاسوب هذه المرة.'
         : outcomeText(game.outcome);
   } else if (mode === 'computer') {
-    status = computerTurn ? 'الحاسوب يفكّر…' : game.chess.inCheck() ? 'دورك، وملكك في كش!' : 'دورك';
+    status = computerTurn ? <ComputerThinking /> : game.chess.inCheck() ? 'دورك، وملكك في كش!' : 'دورك';
   } else {
     status = `دور ${COLOUR_NAME[turn]}${game.chess.inCheck() ? '، والملك في كش!' : ''}`;
   }
@@ -301,9 +303,10 @@ export default function ChessGame() {
           <ChessBoard
             fen={game.chess.fen()}
             orientation={orientation}
-            movable={over || computerTurn ? null : turn}
+            movable={canMove ? turn : null}
             onMove={play}
             lastMove={lastMove ? { from: lastMove.from, to: lastMove.to } : null}
+            animateLastMove={mode === 'computer' && computerPly === moves.length}
             label={mode === 'computer' ? `رقعة الشطرنج: تلعب بـ${COLOUR_NAME[human]}` : 'رقعة الشطرنج'}
           />
 

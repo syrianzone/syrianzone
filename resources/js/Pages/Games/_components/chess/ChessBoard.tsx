@@ -26,6 +26,8 @@ interface Props {
   onMove: (uci: string) => void;
   /** The last move's squares, highlighted. */
   lastMove?: { from: string; to: string } | null;
+  /** Slide the last move's piece in from its start square (the computer's reply). */
+  animateLastMove?: boolean;
   label: string;
   className?: string;
 }
@@ -51,6 +53,18 @@ function squaresFor(orientation: Colour): Square[] {
   return ranks.flatMap((rank) => files.map((file) => `${file}${rank}` as Square));
 }
 
+/**
+ * How far the piece on `to` starts from, in squares on screen (x right, y
+ * down), for the slide-in of the last move.
+ */
+export function slideOffset(from: string, to: string, orientation: Colour): { x: number; y: number } {
+  const sign = orientation === 'w' ? 1 : -1;
+  return {
+    x: sign * (from.charCodeAt(0) - to.charCodeAt(0)),
+    y: sign * (Number(to[1]) - Number(from[1])),
+  };
+}
+
 function isDark(square: Square): boolean {
   const file = square.charCodeAt(0) - 97;
   const rank = Number(square[1]) - 1;
@@ -67,7 +81,16 @@ function isDark(square: Square): boolean {
  * squares and Enter or Space picks up and drops. A promotion asks for its
  * piece in a dialog.
  */
-export default function ChessBoard({ fen, orientation, movable, onMove, lastMove, label, className }: Props) {
+export default function ChessBoard({
+  fen,
+  orientation,
+  movable,
+  onMove,
+  lastMove,
+  animateLastMove = false,
+  label,
+  className,
+}: Props) {
   const chess = useMemo(() => new Chess(fen), [fen]);
   const [selected, setSelected] = useState<Square | null>(null);
   const [focus, setFocus] = useState<Square>(orientation === 'w' ? 'e2' : 'e7');
@@ -84,6 +107,7 @@ export default function ChessBoard({ fen, orientation, movable, onMove, lastMove
   }, [fen, movable]);
 
   const squares = useMemo(() => squaresFor(orientation), [orientation]);
+  const slide = animateLastMove && lastMove ? slideOffset(lastMove.from, lastMove.to, orientation) : null;
   const targets = useMemo(() => {
     const map = new Map<Square, boolean>();
     if (!selected || !movable) return map;
@@ -232,6 +256,7 @@ export default function ChessBoard({ fen, orientation, movable, onMove, lastMove
                 lastMove && (lastMove.from === square || lastMove.to === square) && 'sz-chess-sq--last',
                 selected === square && 'sz-chess-sq--selected',
                 checked === square && 'sz-chess-sq--check',
+                slide && lastMove?.to === square && 'z-[5]',
                 own(square) && 'cursor-grab',
                 target !== undefined && 'cursor-pointer',
               )}
@@ -248,10 +273,18 @@ export default function ChessBoard({ fen, orientation, movable, onMove, lastMove
               )}
               {piece && (
                 <span
+                  // Re-keyed per move, so the slide plays once for each new reply.
+                  key={slide && lastMove?.to === square ? `slide-${fen}` : 'still'}
                   className={cn(
                     'pointer-events-none absolute inset-[6%] block',
+                    slide && lastMove?.to === square && 'sz-chess-slide',
                     dragging?.from === square && 'opacity-30',
                   )}
+                  style={
+                    slide && lastMove?.to === square
+                      ? ({ '--sz-chess-slide-x': slide.x, '--sz-chess-slide-y': slide.y } as React.CSSProperties)
+                      : undefined
+                  }
                 >
                   <ChessPiece type={piece.type} colour={piece.color} />
                 </span>

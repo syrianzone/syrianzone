@@ -21,6 +21,9 @@ import {
   type Level,
   type Player,
 } from '../_lib/arbaa';
+import { humanMayMove } from '../_lib/computerTurn';
+import ComputerThinking from './ComputerThinking';
+import { useComputerMove } from './useComputerMove';
 
 type Mode = 'friend' | 'computer' | 'online';
 
@@ -31,9 +34,6 @@ const LEVELS: { id: Level; label: string }[] = [
 ];
 
 const PLAYER_NAME: Record<Player, string> = { 1: 'الأول', 2: 'الثاني' };
-
-/** How long the computer "thinks" before it drops, so its move is seen landing. */
-const COMPUTER_DELAY_MS = 450;
 
 /** The link to this game with its moves, or the bare page for a new game. */
 function gameUrl(state: ArbaaState): string {
@@ -115,6 +115,7 @@ export default function Arbaa() {
 
   const over = isOver(game);
   const computerTurn = mode === 'computer' && !over && game.turn !== human;
+  const canMove = humanMayMove({ over, computerTurn });
 
   // A shared link (`?m=4453`) opens that position for two players. Read once on
   // mount: the server renders a new game, and the browser replaces it here.
@@ -165,28 +166,26 @@ export default function Arbaa() {
 
   const drop = useCallback(
     (col: number) => {
-      if (computerTurn) return;
+      if (!canMove) return;
       const next = play(game, col);
       if (!next) return;
       setGame(next);
       setAnnouncement(describeMove(next, col, game.turn));
     },
-    [computerTurn, describeMove, game],
+    [canMove, describeMove, game],
   );
 
-  // The computer's turn: a short pause, then its move. A new game, an undo or a
-  // mode switch changes `game`, which cancels the pending move.
-  useEffect(() => {
-    if (!computerTurn) return;
-    const timer = window.setTimeout(() => {
-      const col = chooseMove(game, level);
-      const next = play(game, col);
-      if (!next) return;
-      setGame(next);
-      setAnnouncement(describeMove(next, col, game.turn));
-    }, COMPUTER_DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [computerTurn, describeMove, game, level]);
+  // The computer's turn: a random 500–1500 ms pause (so the person sees their
+  // own disc land and then the reply), then its drop. A new game, an undo or a
+  // mode or side switch gives a new `game` (or ends the turn), which cancels
+  // the pending move; so does leaving the page.
+  useComputerMove(computerTurn ? game : null, () => {
+    const col = chooseMove(game, level);
+    const next = play(game, col);
+    if (!next) return;
+    setGame(next);
+    setAnnouncement(describeMove(next, col, game.turn));
+  });
 
   const startOver = useCallback(
     async (nextMode: Mode = mode, ask = true) => {
@@ -249,7 +248,7 @@ export default function Arbaa() {
     status = 'تعادل: امتلأت اللوحة.';
   } else if (mode === 'computer') {
     statusPlayer = game.turn;
-    status = computerTurn ? 'الحاسوب يفكّر…' : 'دورك';
+    status = computerTurn ? <ComputerThinking /> : 'دورك';
   } else {
     statusPlayer = game.turn;
     status = `دور اللاعب ${PLAYER_NAME[game.turn]}`;
@@ -352,7 +351,7 @@ export default function Arbaa() {
             {announcement}
           </p>
 
-          <ArbaaBoard state={game} playable={!over && !computerTurn} onDrop={drop} />
+          <ArbaaBoard state={game} playable={canMove} onDrop={drop} />
 
           <p className="text-center text-xs text-muted-foreground">
             {mode === 'friend'

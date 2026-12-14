@@ -251,6 +251,10 @@ Route::get('/games/arbaa/players/{handle}', [\App\Http\Controllers\ArbaaPageCont
 Route::get('/games/chess', function () {
     return Inertia::render('Games/Chess/Index');
 });
+// Unlisted edition. The match code and API are shared with regular chess.
+Route::get('/games/chess/jolani', [\App\Http\Controllers\ChessPageController::class, 'jolani']);
+Route::get('/games/chess/jolani/play/{code}', [\App\Http\Controllers\ChessPageController::class, 'jolani'])
+    ->where('code', '[a-z0-9]{8}');
 // Online «شطرنج»: the leaderboard (indexed) and a game or a profile
 // (noindex, SeoMeta::NOINDEX_PREFIXES). The JSON API is /api/v1/chess.
 Route::get('/games/chess/leaderboard', [\App\Http\Controllers\ChessPageController::class, 'leaderboard']);

@@ -1,0 +1,181 @@
+/* A self-contained game palette. The navbar, dialogs and other games keep the site theme. */
+.palace {
+    --background: 166 53% 7%;
+    --foreground: 42 74% 94%;
+    --card: 166 42% 11%;
+    --muted: 164 30% 18%;
+    --muted-foreground: 42 25% 79%;
+    --primary: 40 77% 71%;
+    --primary-foreground: 160 60% 7%;
+    --border: 158 18% 26%;
+    --input: 158 18% 32%;
+    --destructive: 5 95% 77%;
+    --color-background: hsl(var(--background));
+    --color-foreground: hsl(var(--foreground));
+    --color-primary: hsl(var(--primary));
+    --color-primary-foreground: hsl(var(--primary-foreground));
+    --color-secondary: hsl(var(--primary));
+    --color-secondary-foreground: hsl(var(--primary-foreground));
+    --color-card: hsl(var(--card));
+    --color-muted: hsl(var(--muted));
+    --color-muted-foreground: hsl(var(--muted-foreground));
+    --color-border: hsl(var(--border));
+    --color-input: hsl(var(--input));
+    --color-accent: hsl(var(--muted));
+    --color-accent-foreground: hsl(var(--foreground));
+    --color-destructive: hsl(var(--destructive));
+    --color-ring: hsl(var(--primary));
+    --brass: 37 53% 46%;
+    --ink: 169 68% 4%;
+    --parchment: 39 52% 80%;
+    --jade: 164 26% 36%;
+    --shine: 47 100% 89%;
+    --danger: 2 82% 45%;
+    --thread: hsl(var(--primary) / .04);
+    --weave: transparent 47%, var(--thread) 48% 49%, transparent 50%;
+    background:
+        linear-gradient(45deg, var(--weave)) center / 3rem 3rem,
+        linear-gradient(-45deg, var(--weave)) center / 3rem 3rem,
+        radial-gradient(ellipse at 68% 35%, hsl(var(--jade) / .36), transparent 68%),
+        hsl(var(--background));
+    color: hsl(var(--foreground));
+}
+
+.palace > div { max-width: 67rem; padding-block-start: 1rem; }
+.palace h1 { color: hsl(var(--primary)); font-size: clamp(1.5rem, 3vw, 2rem); }
+.palace button:focus-visible { outline: 3px solid var(--color-ring); outline-offset: -3px; }
+
+.palace .chess-desk {
+    display: grid;
+    /* Keep the back rank visible on short laptop screens. */
+    grid-template-columns: minmax(0, min(58%, max(28rem, 100svh - 19rem))) minmax(19rem, min(40%, 24.5rem));
+    justify-content: center;
+    grid-template-rows: auto 1fr auto;
+    gap: 1rem 1.75rem;
+    align-items: start;
+}
+.palace .chess-play {
+    grid-area: 1 / 1 / 3;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    min-width: 0;
+}
+.palace .chess-desk > section { grid-area: 2 / 2; overflow: hidden; }
+.palace .chess-desk > section ol { max-height: 8rem; }
+.palace .chess-desk > p { grid-area: 3 / 1; }
+.palace .chess-modes { justify-content: space-between; }
+.palace .chess-modes > div:only-child { flex: 1; }
+.palace .chess-modes button { flex: 1; justify-content: center; min-height: 2.25rem; }
+.palace .chess-modes button[aria-pressed=true] {
+    background: linear-gradient(115deg, hsl(var(--shine)), hsl(var(--primary)) 60%, hsl(var(--brass)));
+}
+.palace .sz-chess {
+    padding: clamp(5px, .75vw, 10px);
+    border-radius: .9rem;
+    background:
+        repeating-linear-gradient(45deg, transparent 0 5px, hsl(var(--primary) / .16) 5px 6px),
+        linear-gradient(125deg, hsl(var(--brass)), hsl(var(--ink)) 30% 65%, hsl(var(--brass)));
+    box-shadow: inset 0 0 0 1px hsl(var(--primary)), 0 14px 32px hsl(var(--ink) / .65);
+}
+.palace .sz-chess-board { border-color: hsl(var(--primary)); border-radius: .44rem; }
+.palace .sz-chess-sq {
+    background-image:
+        radial-gradient(ellipse at 35% 20%, hsl(var(--shine) / .16), transparent 80%),
+        repeating-linear-gradient(105deg, transparent 0 3px, hsl(var(--ink) / .028) 4px 5px);
+    border: 0;
+}
+.palace .sz-chess-sq--light { background-color: hsl(var(--parchment)); color: hsl(var(--ink)); }
+.palace .sz-chess-sq--dark { background-color: hsl(var(--jade)); color: hsl(var(--shine)); }
+.palace .sz-chess-sq--last { box-shadow: inset 0 0 0 100vmax hsl(var(--primary) / .55), inset 0 0 0 2px hsl(var(--brass)); }
+.palace .sz-chess-sq--selected { box-shadow: inset 0 0 0 3px hsl(var(--shine)), inset 0 0 0 100vmax hsl(var(--primary) / .88); }
+.palace .sz-chess-sq--check { background-image: radial-gradient(hsl(var(--danger)) 16%, hsl(var(--danger) / .66) 60%, transparent); }
+.palace .sz-chess-sq:focus-visible { outline: 3px dashed hsl(var(--ink)); box-shadow: inset 0 0 0 4px hsl(var(--shine)); }
+.palace .sz-chess-dot { background: hsl(var(--ink) / .6); box-shadow: 0 0 0 2px hsl(var(--shine) / .85); }
+.palace .sz-chess-capture { background: radial-gradient(transparent 57%, hsl(var(--danger) / .85) 60%); }
+.palace .sz-chess-coord { font-size: clamp(.52rem, 1vw, .75rem); }
+
+/* Also used in portalled promotion and cast dialogs. */
+.palace-piece {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-size: 300% 200%;
+    background-repeat: no-repeat;
+    --piece-shadow: 166 53% 7%;
+    filter: drop-shadow(0 1px 1px hsl(var(--piece-shadow) / .62));
+}
+.palace-set--w { background-image: url('./ivory.webp'); }
+.palace-set--b { background-image: url('./onyx.webp'); }
+.palace-piece--k { background-position: 0 0; }
+.palace-piece--q { background-position: 50% 0; }
+.palace-piece--b { background-position: 100% 0; }
+.palace-piece--n { background-position: 0 100%; }
+.palace-piece--r { background-position: 50% 100%; }
+.palace-piece--p { background-position: 100% 100%; transform: scale(.87); }
+
+.palace-news {
+    grid-area: 1 / 2;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background: linear-gradient(138deg, hsl(var(--muted)), hsl(var(--background)) 84%);
+    border: 1px solid hsl(var(--brass));
+    box-shadow: 0 .75rem 2rem hsl(var(--ink) / .45);
+}
+.palace-art {
+    aspect-ratio: 3 / 2;
+    background-image: url('./cards.webp');
+    background-size: 200% 200%;
+    box-shadow: inset 0 -2rem 1.5rem -1.5rem hsl(var(--background));
+}
+.palace-art--council { background: url('./council.webp') center / cover; }
+.palace-art--travel { background-position: 100% 0; }
+.palace-art--door { background-position: 0 100%; }
+.palace-art--watch { background-position: 100% 100%; }
+.palace-copy { padding: .9rem 1.2rem; min-height: 10rem; }
+.palace-kicker {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-weight: 600;
+    color: hsl(var(--muted-foreground));
+    font-size: .76rem;
+}
+.palace-kicker::before { content: '✦'; color: hsl(var(--primary)); }
+.palace-kicker bdi { margin-inline-start: auto; font-family: monospace; }
+.palace-copy h2 { font-size: 1.4rem; font-weight: 700; color: hsl(var(--primary)); margin-block: .2rem; }
+.palace-copy p { font-size: 1rem; line-height: 1.65; }
+.palace-tools {
+    border-block-start: 1px solid hsl(var(--border));
+    display: flex;
+    align-items: center;
+    padding: .25rem .5rem;
+    font-size: .8rem;
+    font-weight: 700;
+    color: hsl(var(--primary));
+}
+.palace-tools button { min-width: 2.4rem; min-height: 2.5rem; padding-inline: .55rem; border-radius: .55rem; }
+.palace-tools button:enabled:hover { background-color: hsl(var(--muted)); }
+.palace-tools button:disabled { color: hsl(var(--muted-foreground)); }
+.palace-tools button:disabled svg { opacity: .42; }
+
+@media (max-width: 52rem) {
+    .palace > div { padding-block-start: .65rem; max-width: 38rem; }
+    .palace .chess-desk { display: flex; flex-direction: column; align-items: stretch; gap: .7rem; }
+    .palace .chess-play { gap: .5rem; }
+    .palace-news { display: grid; grid-template-columns: min(34%, 10rem) 1fr; }
+    .palace-news .palace-art { width: 100%; align-self: center; box-shadow: none; }
+    .palace-copy { min-height: 7.25rem; padding: .45rem .6rem; }
+    .palace-copy h2 { font-size: 1rem; margin-block: .1rem; }
+    .palace-copy p { font-size: .825rem; line-height: 1.45; }
+    .palace-kicker { font-size: .675rem; gap: .25rem; }
+    .palace-tools { grid-column: 1 / -1; padding-block: 0; }
+    .palace .chess-modes > div { flex: 1; }
+    .palace .chess-modes button { padding-inline: .4rem; white-space: nowrap; }
+}
+
+@media (max-width: 24rem), (min-width: 52rem) and (max-width: 60rem) {
+    .palace-tools { padding-inline: .2rem; }
+    .palace-tools button { min-width: 1.8rem; padding-inline: .3rem; }
+    .palace-tools button > svg { width: .9rem; }
+}

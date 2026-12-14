@@ -6,7 +6,7 @@ import { cn } from '@/Lib/utils';
 import HeaderButton from './HeaderButton';
 import HeaderPortal from './HeaderPortal';
 import ChessBoard from './chess/ChessBoard';
-import MoveList from './chess/MoveList';
+import ChessTable from './chess/ChessTable';
 import OnlineLobby from './chess/OnlineLobby';
 import { SideMark } from './chess/parts';
 import { COLOUR_NAME, describeMove, other, outcomeText, replay, type Colour } from '../_lib/chess';
@@ -208,7 +208,14 @@ export default function ChessGame() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[36rem] flex-col gap-4">
+    <ChessTable
+      history={game.history}
+      ending={game.outcome?.reason}
+      lobby={mode === 'online'}
+      hint={mode === 'friend'
+        ? 'العبا بالتناوب على هذا الجهاز، واقلبا الرقعة إن شئتما. للعب عن بُعد اختر «أونلاين».'
+        : 'المس القطعة ثم الخانة، أو اسحبها. الأسهم وEnter تعمل أيضاً.'}
+    >
       {mode !== 'online' && (
         <HeaderPortal>
           <HeaderButton icon={Undo2} onClick={takeBack} disabled={!moves.length} title="التراجع عن آخر نقلة">
@@ -224,7 +231,7 @@ export default function ChessGame() {
       )}
 
       {/* Mode and level. A switch starts a new game, after asking when one is under way. */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="chess-modes flex flex-wrap items-center gap-2">
         <div role="group" aria-label="طريقة اللعب" className="flex gap-1 rounded-xl border border-border bg-card p-1">
           {(
             [
@@ -306,16 +313,8 @@ export default function ChessGame() {
             lastMove={lastMove ? { from: lastMove.from, to: lastMove.to } : null}
             label={mode === 'computer' ? `رقعة الشطرنج: تلعب بـ${COLOUR_NAME[human]}` : 'رقعة الشطرنج'}
           />
-
-          <MoveList sans={game.history.map((move) => move.san)} />
-
-          <p className="text-center text-xs text-muted-foreground">
-            {mode === 'friend'
-              ? 'العبا بالتناوب على هذا الجهاز، واقلبا الرقعة إن شئتما. للعب عن بُعد اختر «أونلاين».'
-              : 'المس القطعة ثم الخانة، أو اسحبها. الأسهم وEnter تعمل أيضاً.'}
-          </p>
         </>
       )}
-    </div>
+    </ChessTable>
   );
 }

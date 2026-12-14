@@ -20,6 +20,8 @@ interface Props {
    * registry, so renaming a game is one edit rather than one per page.
    */
   slug: string;
+  /** A game edition can supply its own heading, home link and scoped styling. */
+  edition?: { title: string; path: string; className: string };
   /**
    * Canonical page column width: a single square board fits in `narrow` (48rem),
    * card tables and map games use `default` (76rem).
@@ -53,6 +55,7 @@ interface Props {
 // consistent navigation for free.
 export default function GameShell({
   slug,
+  edition,
   width = 'narrow',
   rules,
   fit,
@@ -62,7 +65,8 @@ export default function GameShell({
   subtitle,
   children,
 }: Props) {
-  const { title, icon: Icon } = gameBySlug(slug);
+  const { title: defaultTitle, icon: Icon } = gameBySlug(slug);
+  const title = edition?.title ?? defaultTitle;
   // Filled once the header slot mounts; a game portals its own buttons into it.
   const [actions, setActions] = useState<HTMLDivElement | null>(null);
   const { focus, setFocus } = useFocusMode();
@@ -74,7 +78,7 @@ export default function GameShell({
 
   return (
     <div
-      className={`${fit ? `flex ${fillHeight} flex-col overflow-hidden` : minHeight} bg-background text-foreground`}
+      className={`${fit ? `flex ${fillHeight} flex-col overflow-hidden` : minHeight} bg-background text-foreground ${edition?.className ?? ''}`}
       dir="rtl"
     >
       <GameHeaderActions.Provider value={actions}>
@@ -86,7 +90,7 @@ export default function GameShell({
             <PageBreadcrumbs
               items={[
                 { label: 'الألعاب', href: '/games' },
-                trail?.length ? { label: title, href: `/games/${slug}` } : { label: title },
+                trail?.length ? { label: title, href: edition?.path ?? `/games/${slug}` } : { label: title },
                 ...(trail ?? []),
               ]}
               className="mb-2.5 shrink-0"

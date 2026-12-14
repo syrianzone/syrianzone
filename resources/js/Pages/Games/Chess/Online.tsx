@@ -3,7 +3,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { Eye, Flag, FlipVertical2, Handshake, LogIn, Share2, UserPlus, X } from 'lucide-react';
 
 import MainLayout from '@/Layouts/MainLayout';
-import { CHESS_LEADERBOARD_PATH, CHESS_LOBBY_PATH, chessApi, chessGamePath } from '@/Domain/chess/api';
+import { CHESS_LEADERBOARD_PATH, chessApi } from '@/Domain/chess/api';
 import type { ChessGame, ChessSide, ChessStateBroadcast } from '@/Domain/chess/types';
 import { apiErrorMessage, apiErrorStatus } from '@/Lib/api';
 import { googleLoginHref } from '@/Lib/authRedirect';
@@ -17,7 +17,7 @@ import HeaderButton from '../_components/HeaderButton';
 import HeaderPortal from '../_components/HeaderPortal';
 import { ChessRules } from '../_components/Chess';
 import ChessBoard from '../_components/chess/ChessBoard';
-import MoveList from '../_components/chess/MoveList';
+import ChessTable from '../_components/chess/ChessTable';
 import { Delta, HandleLink, Rating, SideMark, actionClass } from '../_components/chess/parts';
 import { COLOUR_NAME, describeMove, other, replay } from '../_lib/chess';
 import {
@@ -36,6 +36,7 @@ import {
   sideOf,
   statusText,
 } from '../_lib/chessOnline';
+import { useChessEdition } from '../_components/chess/edition';
 import './styles.css';
 
 /** Poll interval without a live socket (or while the tab is hidden), and with one. */
@@ -134,6 +135,7 @@ function PlayerBar({
 }
 
 export default function Online({ game: initial }: { game: ChessGame }) {
+  const { edition, gamePath, lobbyPath } = useChessEdition();
   const user = usePage<{ auth?: { user: { id: number } | null } }>().props.auth?.user ?? null;
   const [game, setGame] = useState<ChessGame>(initial);
   const gameRef = useRef<ChessGame>(initial);
@@ -373,13 +375,13 @@ export default function Online({ game: initial }: { game: ChessGame }) {
     );
 
   const share = async () => {
-    const url = new URL(chessGamePath(code), window.location.origin).toString();
+    const url = new URL(gamePath(code), window.location.origin).toString();
     const text =
       game.status === 'waiting'
         ? `تحدَّني في الشطرنج أونلاين على المساحة السورية (${PACE_LABEL[game.pace]}):`
         : `مباراة شطرنج: ${nameOf(game, 'w')} ضد ${nameOf(game, 'b')}`;
     await shareOrCopy(
-      { title: 'شطرنج', text, url },
+      { title: edition?.title ?? 'شطرنج', text, url },
       { successMessage: game.status === 'waiting' ? 'نُسخ رابط الدعوة' : 'نُسخ رابط المباراة' },
     );
   };
@@ -394,7 +396,8 @@ export default function Online({ game: initial }: { game: ChessGame }) {
     <MainLayout>
       <GameShell
         slug="chess"
-        width="narrow"
+        edition={edition}
+        width={edition ? 'default' : 'narrow'}
         rules={<ChessRules />}
         trail={[{ label: 'مباراة أونلاين' }]}
         subtitle={`مباراة أونلاين ${PACE_LABEL[game.pace]}`}
@@ -433,13 +436,23 @@ export default function Online({ game: initial }: { game: ChessGame }) {
             <span className="max-sm:sr-only">{game.status === 'waiting' ? 'نسخ رابط الدعوة' : 'مشاركة'}</span>
           </HeaderButton>
           {!user && (
-            <HeaderLink href={googleLoginHref(chessGamePath(code))} icon={LogIn}>
+            <HeaderLink href={googleLoginHref(gamePath(code))} icon={LogIn}>
               تسجيل الدخول
             </HeaderLink>
           )}
         </HeaderPortal>
 
-        <div className="mx-auto flex w-full max-w-[36rem] flex-col gap-3">
+        <ChessTable
+          online
+          history={position.history}
+          shown={shown.history}
+          ending={game.end_reason}
+          waiting={game.status === 'waiting'}
+          drawOffer={game.draw_offer !== null}
+          hint={myTurn
+            ? 'المس القطعة ثم الخانة، أو اسحبها. الأسهم وEnter تعمل أيضاً.'
+            : live ? 'تتحدّث الرقعة تلقائياً مع كل نقلة.' : 'انتهت المباراة.'}
+        >
           {/* Whose turn; the result card below says how it ended. */}
           {live && (
             <div className="flex min-h-11 items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2">
@@ -493,7 +506,7 @@ export default function Online({ game: initial }: { game: ChessGame }) {
               {!user ? (
                 <>
                   <p>سجّل الدخول لتنضم إلى هذه المباراة.</p>
-                  <a href={googleLoginHref(chessGamePath(code))} className={actionClass('primary', 'mt-3')}>
+                  <a href={googleLoginHref(gamePath(code))} className={actionClass('primary', 'mt-3')}>
                     <LogIn className="h-4 w-4" aria-hidden />
                     سجّل الدخول للعب أونلاين
                   </a>
@@ -501,7 +514,7 @@ export default function Online({ game: initial }: { game: ChessGame }) {
               ) : !myHandle ? (
                 <>
                   <p>اختر اسماً مستعاراً أولاً، ثم عُد إلى هذا الرابط لتنضم.</p>
-                  <Link href={CHESS_LOBBY_PATH} className={actionClass('primary', 'mt-3')}>
+                  <Link href={lobbyPath} className={actionClass('primary', 'mt-3')}>
                     اختيار اسم مستعار
                   </Link>
                 </>
@@ -561,7 +574,7 @@ export default function Online({ game: initial }: { game: ChessGame }) {
                   <p className="mt-1 text-xs text-muted-foreground">مباراة غير محتسبة في التصنيف.</p>
                 )}
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Link href={CHESS_LOBBY_PATH} className={actionClass('primary')}>
+                  <Link href={lobbyPath} className={actionClass('primary')}>
                     مباراة جديدة
                   </Link>
                   <Link href={CHESS_LEADERBOARD_PATH} className={actionClass('quiet')}>
@@ -571,17 +584,7 @@ export default function Online({ game: initial }: { game: ChessGame }) {
               </div>
             </div>
           )}
-
-          <MoveList sans={shown.history.map((m) => m.san)} />
-
-          <p className="text-center text-xs text-muted-foreground">
-            {myTurn
-              ? 'المس القطعة ثم الخانة، أو اسحبها. الأسهم وEnter تعمل أيضاً.'
-              : live
-                ? 'تتحدّث الرقعة تلقائياً مع كل نقلة.'
-                : 'انتهت المباراة.'}
-          </p>
-        </div>
+        </ChessTable>
       </GameShell>
     </MainLayout>
   );

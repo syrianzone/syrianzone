@@ -1,3 +1,4 @@
+import { useChessEdition } from './edition';
 import React from 'react';
 import type { PieceSymbol } from 'chess.js';
 import { cn } from '@/Lib/utils';
@@ -69,6 +70,9 @@ export default function ChessPiece({
   colour: Colour;
   className?: string;
 }) {
+  const { edition } = useChessEdition();
+  if (edition) return <edition.Piece type={type} colour={colour} className={className} />;
+
   return (
     <svg
       viewBox="0 0 45 45"

@@ -873,8 +873,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/games/arbaa/play/{code}` |  | ArbaaPageController@play |  |
 | GET | `/games/arbaa/players/{handle}` |  | ArbaaPageController@player |  |
 | GET | `/games/arbaa` |  | closure |  |
-| GET | `/games/chess/jolani/play/{code}` |  | ChessPageController@jolani |  |
-| GET | `/games/chess/jolani` |  | ChessPageController@jolani |  |
 | GET | `/games/chess/leaderboard` |  | ChessPageController@leaderboard |  |
 | GET | `/games/chess/play/{code}` |  | ChessPageController@play |  |
 | GET | `/games/chess/players/{handle}` |  | ChessPageController@player |  |

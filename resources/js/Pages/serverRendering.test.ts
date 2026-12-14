@@ -183,26 +183,6 @@ describe('pages render their content on the server', () => {
         expect(html.indexOf('aria-label="a8،')).toBeLessThan(html.indexOf('aria-label="h1،'));
     });
 
-    it('scopes the illustrated chess set, commentary and login return paths to the unlisted edition', async () => {
-        const path = '/games/chess/jolani';
-        const start = await renderOnServer('Games/Chess/Jolani', {}, path);
-        expect(start.match(/<main[\s>]/g)).toHaveLength(1);
-        expect(start.match(/<h1[\s>]/g)).toHaveLength(1);
-        expect(start).toContain('شطرنج الجولاني');
-        expect(start.match(/palace-set--w/g)).toHaveLength(17); // Includes the turn indicator.
-        expect(start.match(/palace-set--b/g)).toHaveLength(16);
-        expect(start).toContain('المرسوم رقم 1');
-
-        const lobby = await renderOnServer('Games/Chess/Jolani', {}, path + '?mode=online');
-        expect(lobby).toContain('/auth/google?redirect=%2Fgames%2Fchess%2Fjolani%3Fmode%3Donline');
-        const match = await renderOnServer('Games/Chess/Jolani', { game: chessGame() }, path + '/play/abcd1234');
-        expect(match).toContain('المعاملة بالمثل');
-        expect(match).toContain('href="/games/chess/jolani"');
-        const standard = await renderOnServer('Games/Chess/Index', {}, '/games/chess');
-        expect(standard).not.toContain('palace-set');
-        expect(standard).not.toContain('الجولاني');
-    });
-
     it('opens the chess online lobby from ?mode=online, with a sign-in link for guests', async () => {
         const html = await renderOnServer('Games/Chess/Index', {}, '/games/chess?mode=online');
 

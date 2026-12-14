@@ -1,8 +1,7 @@
-import { useChessEdition } from './edition';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { CalendarDays, LogIn, RefreshCw, Timer, Trophy, Zap } from 'lucide-react';
-import { CHESS_LEADERBOARD_PATH, chessApi } from '@/Domain/chess/api';
+import { CHESS_LEADERBOARD_PATH, CHESS_LOBBY_PATH, chessApi, chessGamePath } from '@/Domain/chess/api';
 import type { ChessColourChoice, ChessGame, ChessMe, ChessPace, ChessPlayer } from '@/Domain/chess/types';
 import { apiErrorMessage } from '@/Lib/api';
 import { googleLoginHref } from '@/Lib/authRedirect';
@@ -26,7 +25,6 @@ function LeaderboardLink() {
 
 /** Open games anyone can see; signed-in players with a handle can join them. */
 function OpenGames({ myHandle, canJoin }: { myHandle: string | null; canJoin: boolean }) {
-  const { gamePath } = useChessEdition();
   const [games, setGames] = useState<ChessGame[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [joining, setJoining] = useState<string | null>(null);
@@ -57,7 +55,7 @@ function OpenGames({ myHandle, canJoin }: { myHandle: string | null; canJoin: bo
     setJoining(game.code);
     try {
       const joined = await chessApi.join(game.code);
-      router.visit(gamePath(joined.code));
+      router.visit(chessGamePath(joined.code));
     } catch (err) {
       notify.error(apiErrorMessage(err, 'تعذّر الانضمام إلى المباراة.'));
       setJoining(null);
@@ -126,7 +124,6 @@ function OpenGames({ myHandle, canJoin }: { myHandle: string | null; canJoin: bo
 }
 
 function GuestPanel() {
-  const { lobbyPath } = useChessEdition();
   return (
     <>
       <div className="rounded-2xl border border-border bg-card p-4 text-sm leading-relaxed">
@@ -136,7 +133,7 @@ function GuestPanel() {
           وتصنيف يرتفع مع الفوز، ولا يظهر اسمك الحقيقي أو بريدك لأحد.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <a href={googleLoginHref(lobbyPath)} className={actionClass('primary')}>
+          <a href={googleLoginHref(CHESS_LOBBY_PATH)} className={actionClass('primary')}>
             <LogIn className="h-4 w-4" aria-hidden />
             سجّل الدخول للعب أونلاين
           </a>
@@ -193,7 +190,6 @@ const COLOURS: { colour: ChessColourChoice; label: string }[] = [
 ];
 
 function CreateGame() {
-  const { gamePath } = useChessEdition();
   const [creating, setCreating] = useState<ChessPace | null>(null);
   const [colour, setColour] = useState<ChessColourChoice>('random');
 
@@ -201,7 +197,7 @@ function CreateGame() {
     setCreating(pace);
     try {
       const game = await chessApi.create(pace, colour);
-      router.visit(gamePath(game.code));
+      router.visit(chessGamePath(game.code));
     } catch (err) {
       notify.error(apiErrorMessage(err, 'تعذّر إنشاء المباراة.'));
       setCreating(null);

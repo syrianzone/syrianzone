@@ -1,7 +1,6 @@
-import { useChessEdition } from './edition';
 import React from 'react';
 import { Link } from '@inertiajs/react';
-import { chessPlayerPath } from '@/Domain/chess/api';
+import { chessGamePath, chessPlayerPath } from '@/Domain/chess/api';
 import type { ChessGame, ChessPlayerRef, ChessSide } from '@/Domain/chess/types';
 import { cn } from '@/Lib/utils';
 import { PACE_SHORT, nameOf, playerRef } from '../../_lib/chessOnline';
@@ -78,10 +77,9 @@ export function GameRow({ game, note, action }: { game: ChessGame; note?: React.
 
 /** The link to a game, styled as the row's action. */
 export function GameLink({ game, children }: { game: ChessGame; children: React.ReactNode }) {
-  const { gamePath } = useChessEdition();
   return (
     <Link
-      href={gamePath(game.code)}
+      href={chessGamePath(game.code)}
       aria-label={`${typeof children === 'string' ? children : 'فتح المباراة'}: ${nameOf(game, 'w')} ضد ${nameOf(game, 'b')}`}
       className={actionClass()}
     >

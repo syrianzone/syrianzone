@@ -24,8 +24,8 @@ function dataOf<T>(res: ApiEnvelope<T>): T {
 }
 
 /** The in-app path of a game's page (an Inertia page, not an API URL). */
-export function chessGamePath(code: string, path = CHESS_PATH): string {
-  return `${path}/play/${encodeURIComponent(code)}`;
+export function chessGamePath(code: string): string {
+  return `/games/chess/play/${encodeURIComponent(code)}`;
 }
 
 /** The in-app path of a player's public page. */

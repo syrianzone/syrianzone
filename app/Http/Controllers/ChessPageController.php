@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Services\Chess\ChessGames;
 use App\Services\Chess\ChessPresenter;
-use App\Support\Seo\SeoMeta;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -27,17 +25,6 @@ class ChessPageController extends Controller
         return Inertia::render('Games/Chess/Online', [
             'game' => $this->presenter->game($this->games->show($code)),
         ]);
-    }
-
-    public function jolani(Request $request, ?string $code = null): Response
-    {
-        $game = $code === null ? null : $this->presenter->game($this->games->show($code));
-        SeoMeta::override($request, [
-            'title' => 'شطرنج الجولاني | Syrian Zone',
-            'description' => 'نسخة ساخرة من الشطرنج مع تعليقات فريق القصر على النقلات.',
-        ]);
-
-        return Inertia::render('Games/Chess/Jolani', ['game' => $game]);
     }
 
     public function leaderboard(): Response

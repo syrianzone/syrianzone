@@ -572,22 +572,6 @@ describe('pages', function () {
             ->assertInertia(fn ($page) => $page->component('Games/Chess/Player')->where('player.handle', 'one')->has('recent', 0));
     });
 
-    it('keeps the satirical edition unlisted and serves the same match through either edition', function () {
-        $code = chessStarted(chessUser('white_j'), chessUser('black_j'));
-        app('auth')->forgetGuards();
-
-        $this->get('/games/chess/jolani')->assertOk()->assertSee('noindex, follow')
-            ->assertInertia(fn ($page) => $page->component('Games/Chess/Jolani')->where('game', null));
-        $this->get("/games/chess/jolani/play/{$code}")->assertOk()->assertSee('noindex, follow')
-            ->assertInertia(fn ($page) => $page->component('Games/Chess/Jolani')->where('game.code', $code));
-        $this->get("/games/chess/play/{$code}")->assertOk()
-            ->assertInertia(fn ($page) => $page->component('Games/Chess/Online')->where('game.code', $code));
-        $this->get('/games/chess/jolani/play/zzzzzzzz')->assertNotFound();
-        $this->get('/sitemap.xml')->assertOk()->assertDontSee('/games/chess/jolani');
-        $this->get('/')->assertOk()->assertDontSee('/games/chess/jolani');
-        $this->get('/games')->assertOk()->assertDontSee('/games/chess/jolani');
-    });
-
     it('answers 404 for an unknown game or handle', function () {
         $this->get('/games/chess/play/zzzzzzzz')->assertNotFound();
         $this->get('/games/chess/play/BAD')->assertNotFound();

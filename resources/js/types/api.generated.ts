@@ -5681,6 +5681,7 @@ export interface components {
             archive_reason: string | null;
             successor_id: string | null;
             x_handle: string | null;
+            govt_official_id: string | null;
         };
         /** CandidateGroup */
         CandidateGroup: {
@@ -9443,6 +9444,8 @@ export interface operations {
                 "application/json": {
                     poll_id: string;
                     candidate_group_id?: string | null;
+                    /** Format: uuid */
+                    govt_official_id?: string | null;
                     name: string;
                     title?: string | null;
                     x_handle?: string | null;
@@ -9513,6 +9516,8 @@ export interface operations {
             content: {
                 "application/json": {
                     candidate_group_id?: string | null;
+                    /** Format: uuid */
+                    govt_official_id?: string | null;
                     name?: string;
                     title?: string | null;
                     x_handle?: string | null;
@@ -14110,6 +14115,9 @@ export interface operations {
                                 missing_gov_web_from_tracked_sites: number;
                                 unlinked_abroad_syrian_gov: number;
                                 orphaned_gov_web_links: number;
+                                legacy_syofficial_people_entities: number;
+                                unlinked_promise_speakers: number;
+                                unlinked_candidates: number;
                             };
                             duplicate_syrian_site_hosts: {
                                 syrian_site_id: number;
@@ -14165,6 +14173,29 @@ export interface operations {
                                 linked_id: string;
                                 /** @enum {string} */
                                 reason: "missing" | "inactive";
+                            }[];
+                            legacy_syofficial_people_entities: {
+                                official_entity_id: string;
+                                name_ar: string;
+                                category_id: string;
+                                has_linked_official: boolean;
+                                linked_govt_official_id: string | null;
+                                linked_govt_official_slug: string | null;
+                            }[];
+                            unlinked_promise_speakers: {
+                                promise_speaker_id: string;
+                                name: string;
+                                suggested_govt_official_id: string;
+                                suggested_govt_official_slug: string;
+                                suggested_govt_official_name_ar: string;
+                            }[];
+                            unlinked_candidates: {
+                                candidate_id: string;
+                                poll_id: string;
+                                name: string;
+                                suggested_govt_official_id: string;
+                                suggested_govt_official_slug: string;
+                                suggested_govt_official_name_ar: string;
                             }[];
                         };
                     };
@@ -18283,6 +18314,7 @@ export interface operations {
                             socials: {
                                 [key: string]: string;
                             };
+                            syofficial_category_id: string | null;
                             aliases: {
                                 id: string;
                                 official_id: string;
@@ -18763,6 +18795,7 @@ export interface operations {
                             promise_speaker_id: string | null;
                             official_entity_id: string | null;
                             house_member_id: number | null;
+                            syofficial_category_id: string | null;
                             version: number;
                             published_at: string | null;
                             updated_at: string | null;
@@ -18827,6 +18860,9 @@ export interface operations {
                     languages?: string[] | null;
                     /** @description Matched without regard to letter case. */
                     portrait_url?: string | null;
+                    socials?: (string | null)[] | null;
+                    /** @enum {string|null} */
+                    syofficial_category_id?: "ministers" | "governors" | "public_figures" | null;
                     /** @enum {string|null} */
                     cv_completeness?: "full_cv" | "partial_bio" | "positions_only" | null;
                     /** Format: date */
@@ -19021,6 +19057,9 @@ export interface operations {
                     languages?: string[] | null;
                     /** @description Matched without regard to letter case. */
                     portrait_url?: string | null;
+                    socials?: (string | null)[] | null;
+                    /** @enum {string|null} */
+                    syofficial_category_id?: "ministers" | "governors" | "public_figures" | null;
                     /** @enum {string|null} */
                     cv_completeness?: "full_cv" | "partial_bio" | "positions_only" | null;
                     /** Format: date */
@@ -22078,6 +22117,7 @@ export interface operations {
                             name_ar: string;
                             governorate_ar: string | null;
                             governorate_id: string | null;
+                            govt_official_id: string | null;
                             district: string | null;
                             town: string | null;
                             gender: string | null;
@@ -22128,6 +22168,8 @@ export interface operations {
                     governorate_ar?: string | null;
                     /** @enum {string|null} */
                     governorate_id?: "damascus" | "rural-damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "idlib" | "deir-ez-zor" | "raqqa" | "hasakah" | "daraa" | "sweida" | "quneitra" | null;
+                    /** Format: uuid */
+                    govt_official_id?: string | null;
                     district?: string | null;
                     town?: string | null;
                     /** @enum {string|null} */
@@ -22157,6 +22199,7 @@ export interface operations {
                             name_ar: string;
                             governorate_ar: string | null;
                             governorate_id: string | null;
+                            govt_official_id: string | null;
                             district: string | null;
                             town: string | null;
                             gender: string | null;
@@ -22227,6 +22270,8 @@ export interface operations {
                     governorate_ar?: string | null;
                     /** @enum {string|null} */
                     governorate_id?: "damascus" | "rural-damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "idlib" | "deir-ez-zor" | "raqqa" | "hasakah" | "daraa" | "sweida" | "quneitra" | null;
+                    /** Format: uuid */
+                    govt_official_id?: string | null;
                     district?: string | null;
                     town?: string | null;
                     /** @enum {string|null} */
@@ -22256,6 +22301,7 @@ export interface operations {
                             name_ar: string;
                             governorate_ar: string | null;
                             governorate_id: string | null;
+                            govt_official_id: string | null;
                             district: string | null;
                             town: string | null;
                             gender: string | null;
@@ -29022,7 +29068,7 @@ export interface operations {
                             title: string | null;
                             image: string | null;
                             /** @enum {string} */
-                            source: "speaker" | "candidate" | "official" | "house";
+                            source: "speaker" | "govt_official" | "candidate" | "official" | "house";
                             pending: boolean;
                         }[];
                     };
@@ -30908,6 +30954,8 @@ export interface operations {
                     name?: string | null;
                     title?: string | null;
                     institution_id?: string | null;
+                    /** Format: uuid */
+                    govt_official_id?: string | null;
                     /** @description Matched without regard to letter case. */
                     image_url?: string | null;
                     x_handle?: string | null;
@@ -30978,6 +31026,8 @@ export interface operations {
                     name: string;
                     title?: string | null;
                     institution_id?: string | null;
+                    /** Format: uuid */
+                    govt_official_id?: string | null;
                     /** @description Matched without regard to letter case. */
                     image_url?: string | null;
                     x_handle?: string | null;

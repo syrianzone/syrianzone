@@ -41,6 +41,10 @@ class CreateHouseMemberTool extends HouseTool
                 ->nullable()
                 ->description('Optional canonical governorate slug (e.g. "damascus", "aleppo"). Auto-resolved from governorate_ar when omitted.'),
 
+            'govt_official_id' => $schema->string()
+                ->nullable()
+                ->description('Optional UUID of the canonical GovtOfficial record from list-govt-officials.'),
+
             'district' => $schema->string()
                 ->description('Electoral district.'),
 

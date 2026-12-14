@@ -215,7 +215,7 @@ class PollDirectory
      */
     public function findCandidate(int|string $id): ?Candidate
     {
-        return Candidate::with('poll')->find($id);
+        return Candidate::with(['poll', 'govtOfficial.officialEntity'])->find($id);
     }
 
     /**
@@ -228,7 +228,7 @@ class PollDirectory
     public function candidatesOf(Poll $poll, string $status, ?string $groupId = null, ?string $groupKey = null, ?string $search = null): Collection
     {
         $query = Candidate::query()
-            ->with('group')
+            ->with(['group', 'govtOfficial.officialEntity'])
             ->where('poll_id', $poll->id)
             ->orderBy('sort')
             ->orderBy('name');

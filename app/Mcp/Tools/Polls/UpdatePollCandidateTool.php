@@ -41,6 +41,9 @@ class UpdatePollCandidateTool extends PollTool
                 ->required(),
             'candidate_group_id' => $schema->string()
                 ->description('Move candidate to another group UUID in the same poll.'),
+            'govt_official_id' => $schema->string()
+                ->nullable()
+                ->description('Optional UUID of the canonical GovtOfficial record from list-govt-officials. Pass null to clear.'),
             'name' => $schema->string()->description('Updated candidate name.'),
             'title' => $schema->string()->description('Updated role/position title. Pass null to clear.'),
             'x_handle' => $schema->string()->description('Updated X/Twitter handle without @. Pass null to clear.'),

@@ -4,6 +4,7 @@ namespace App\Services\Civic;
 
 use App\Exceptions\ActionNotAllowed;
 use App\Models\Crossing;
+use App\Models\GovtOfficial;
 use App\Models\HouseMember2026;
 use App\Models\SyrianSite;
 use App\Services\GovWeb\GovWebAutoSync;
@@ -374,10 +375,15 @@ final class CivicEditor
             ? trim((string) $data['governorate_id'])
             : ($governorateAr !== null ? Governorates::fromArabic($governorateAr) : null);
 
+        $govtOfficialId = isset($data['govt_official_id']) && trim((string) $data['govt_official_id']) !== ''
+            ? trim((string) $data['govt_official_id'])
+            : null;
+
         $member = HouseMember2026::create([
             'name_ar' => $data['name_ar'],
             'governorate_ar' => $data['governorate_ar'] ?? null,
             'governorate_id' => $governorateId,
+            'govt_official_id' => $govtOfficialId,
             'district' => $data['district'] ?? null,
             'town' => $data['town'] ?? null,
             'gender' => isset($data['gender']) ? strtoupper((string) $data['gender']) : null,
@@ -391,6 +397,13 @@ final class CivicEditor
             'facebook_url' => $data['facebook_url'] ?? null,
             'twitter_url' => $data['twitter_url'] ?? null,
         ]);
+
+        if ($govtOfficialId !== null) {
+            GovtOfficial::query()
+                ->whereKey($govtOfficialId)
+                ->whereNull('house_member_id')
+                ->update(['house_member_id' => $member->id]);
+        }
 
         HouseMember2026::forgetRosterCache();
 
@@ -410,6 +423,13 @@ final class CivicEditor
             $changes['gender'] = strtoupper((string) $changes['gender']);
         }
 
+        if (array_key_exists('govt_official_id', $changes)) {
+            $rawOfficialId = $changes['govt_official_id'];
+            $changes['govt_official_id'] = is_string($rawOfficialId) && trim($rawOfficialId) !== ''
+                ? trim($rawOfficialId)
+                : null;
+        }
+
         if (array_key_exists('governorate_id', $changes)) {
             $rawGovId = $changes['governorate_id'];
             $changes['governorate_id'] = is_string($rawGovId) && trim($rawGovId) !== ''
@@ -426,6 +446,13 @@ final class CivicEditor
         }
 
         $member->fill($changes)->save();
+
+        if ($member->govt_official_id !== null) {
+            GovtOfficial::query()
+                ->whereKey($member->govt_official_id)
+                ->whereNull('house_member_id')
+                ->update(['house_member_id' => $member->id]);
+        }
 
         HouseMember2026::forgetRosterCache();
 

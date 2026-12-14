@@ -3,13 +3,17 @@
 namespace App\Services\Directories;
 
 use App\Models\AbroadResource;
+use App\Models\Candidate;
 use App\Models\GovApp;
+use App\Models\GovtOfficial;
 use App\Models\GovWebSite;
 use App\Models\OfficialEntity;
 use App\Models\PhonebookEntry;
+use App\Models\PromiseSpeaker;
 use App\Models\SyrianSite;
 use App\Services\Promises\SpeakerDirectory;
 use App\Services\Sites\SyrianSitesDirectory;
+use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
 use App\Support\CanonicalHost;
 use App\Support\Permissions\PermissionCatalogue;
@@ -361,7 +365,10 @@ final class DirectoryParityService
      *         missing_gov_web_from_govapps: int,
      *         missing_gov_web_from_tracked_sites: int,
      *         unlinked_abroad_syrian_gov: int,
-     *         orphaned_gov_web_links: int
+     *         orphaned_gov_web_links: int,
+     *         legacy_syofficial_people_entities: int,
+     *         unlinked_promise_speakers: int,
+     *         unlinked_candidates: int
      *     },
      *     duplicate_syrian_site_hosts: list<array{
      *         syrian_site_id: int,
@@ -414,6 +421,29 @@ final class DirectoryParityService
      *         link_type: 'official_entity'|'gov_app'|'syrian_site',
      *         linked_id: string,
      *         reason: 'missing'|'inactive'
+     *     }>,
+     *     legacy_syofficial_people_entities: list<array{
+     *         official_entity_id: string,
+     *         name_ar: string,
+     *         category_id: string,
+     *         has_linked_official: bool,
+     *         linked_govt_official_id: string|null,
+     *         linked_govt_official_slug: string|null
+     *     }>,
+     *     unlinked_promise_speakers: list<array{
+     *         promise_speaker_id: string,
+     *         name: string,
+     *         suggested_govt_official_id: string,
+     *         suggested_govt_official_slug: string,
+     *         suggested_govt_official_name_ar: string
+     *     }>,
+     *     unlinked_candidates: list<array{
+     *         candidate_id: string,
+     *         poll_id: string,
+     *         name: string,
+     *         suggested_govt_official_id: string,
+     *         suggested_govt_official_slug: string,
+     *         suggested_govt_official_name_ar: string
      *     }>
      * }
      */
@@ -771,6 +801,125 @@ final class DirectoryParityService
             }
         }
 
+        // 7. Legacy active SyOfficial people entities (should be managed in /govtcvs)
+        $hasGovtOfficials = Schema::hasTable('govt_officials');
+        $hasPromiseSpeakers = Schema::hasTable('promise_speakers');
+        $hasCandidates = Schema::hasTable('candidates');
+
+        $legacySyOfficialPeopleEntities = [];
+        if ($hasOfficialEntities) {
+            $peopleEntities = OfficialEntity::query()
+                ->where('is_active', true)
+                ->whereIn('category_id', SpeakerDirectory::PEOPLE_CATEGORIES)
+                ->orderBy('category_id')
+                ->orderBy('order_column')
+                ->orderBy('id')
+                ->get(['id', 'name', 'name_ar', 'category_id']);
+
+            $linkedByEntityId = $hasGovtOfficials && $peopleEntities->isNotEmpty()
+                ? GovtOfficial::query()
+                    ->whereIn('official_entity_id', $peopleEntities->pluck('id')->all())
+                    ->get(['id', 'slug', 'official_entity_id'])
+                    ->keyBy('official_entity_id')
+                : collect();
+
+            foreach ($peopleEntities as $entity) {
+                $linkedOfficial = $linkedByEntityId->get($entity->id);
+                $legacySyOfficialPeopleEntities[] = [
+                    'official_entity_id' => (string) $entity->id,
+                    'name_ar' => trim((string) ($entity->name_ar ?: $entity->name)),
+                    'category_id' => (string) $entity->category_id,
+                    'has_linked_official' => $linkedOfficial !== null,
+                    'linked_govt_official_id' => $linkedOfficial ? (string) $linkedOfficial->id : null,
+                    'linked_govt_official_slug' => $linkedOfficial ? (string) $linkedOfficial->slug : null,
+                ];
+            }
+        }
+
+        // Index published GovtOfficials by folded Arabic name for unlinked speaker/candidate detection
+        /** @var array<string, GovtOfficial> $publishedOfficialByFold */
+        $publishedOfficialByFold = [];
+        if ($hasGovtOfficials && ($hasPromiseSpeakers || $hasCandidates)) {
+            $publishedOfficials = GovtOfficial::published()
+                ->orderBy('display_name_ar')
+                ->orderBy('id')
+                ->get(['id', 'slug', 'full_name_ar', 'display_name_ar']);
+
+            foreach ($publishedOfficials as $official) {
+                foreach ([$official->display_name_ar, $official->full_name_ar] as $rawName) {
+                    $folded = ArabicSearch::fold((string) ($rawName ?? ''));
+                    if ($folded !== '' && ! isset($publishedOfficialByFold[$folded])) {
+                        $publishedOfficialByFold[$folded] = $official;
+                    }
+                    $normalized = SpeakerDirectory::normalizeName((string) ($rawName ?? ''));
+                    if ($normalized !== '' && ! isset($publishedOfficialByFold[$normalized])) {
+                        $publishedOfficialByFold[$normalized] = $official;
+                    }
+                }
+            }
+        }
+
+        // 8. Approved PromiseSpeakers with govt_official_id = null matching a published GovtOfficial
+        $unlinkedPromiseSpeakers = [];
+        if ($hasPromiseSpeakers && $publishedOfficialByFold !== []) {
+            $speakers = PromiseSpeaker::query()
+                ->approved()
+                ->whereNull('govt_official_id')
+                ->orderBy('name')
+                ->orderBy('id')
+                ->get(['id', 'name']);
+
+            foreach ($speakers as $speaker) {
+                $folded = ArabicSearch::fold((string) $speaker->name);
+                $normalized = SpeakerDirectory::normalizeName((string) $speaker->name);
+                $match = ($folded !== '' ? ($publishedOfficialByFold[$folded] ?? null) : null)
+                    ?? ($normalized !== '' ? ($publishedOfficialByFold[$normalized] ?? null) : null);
+
+                if ($match === null) {
+                    continue;
+                }
+
+                $unlinkedPromiseSpeakers[] = [
+                    'promise_speaker_id' => (string) $speaker->id,
+                    'name' => (string) $speaker->name,
+                    'suggested_govt_official_id' => (string) $match->id,
+                    'suggested_govt_official_slug' => (string) $match->slug,
+                    'suggested_govt_official_name_ar' => (string) ($match->display_name_ar ?: $match->full_name_ar),
+                ];
+            }
+        }
+
+        // 9. Active Candidates with govt_official_id = null matching a published GovtOfficial
+        $unlinkedCandidates = [];
+        if ($hasCandidates && $publishedOfficialByFold !== []) {
+            $candidates = Candidate::query()
+                ->where('status', 'active')
+                ->whereNull('govt_official_id')
+                ->orderBy('name')
+                ->orderBy('id')
+                ->get(['id', 'poll_id', 'name']);
+
+            foreach ($candidates as $candidate) {
+                $folded = ArabicSearch::fold((string) $candidate->name);
+                $normalized = SpeakerDirectory::normalizeName((string) $candidate->name);
+                $match = ($folded !== '' ? ($publishedOfficialByFold[$folded] ?? null) : null)
+                    ?? ($normalized !== '' ? ($publishedOfficialByFold[$normalized] ?? null) : null);
+
+                if ($match === null) {
+                    continue;
+                }
+
+                $unlinkedCandidates[] = [
+                    'candidate_id' => (string) $candidate->id,
+                    'poll_id' => (string) $candidate->poll_id,
+                    'name' => (string) $candidate->name,
+                    'suggested_govt_official_id' => (string) $match->id,
+                    'suggested_govt_official_slug' => (string) $match->slug,
+                    'suggested_govt_official_name_ar' => (string) ($match->display_name_ar ?: $match->full_name_ar),
+                ];
+            }
+        }
+
         return [
             'summary' => [
                 'duplicate_syrian_site_hosts' => count($duplicateSyrianSiteHosts),
@@ -779,6 +928,9 @@ final class DirectoryParityService
                 'missing_gov_web_from_tracked_sites' => count($missingGovWebFromTrackedSites),
                 'unlinked_abroad_syrian_gov' => count($unlinkedAbroadSyrianGov),
                 'orphaned_gov_web_links' => count($orphanedGovWebLinks),
+                'legacy_syofficial_people_entities' => count($legacySyOfficialPeopleEntities),
+                'unlinked_promise_speakers' => count($unlinkedPromiseSpeakers),
+                'unlinked_candidates' => count($unlinkedCandidates),
             ],
             'duplicate_syrian_site_hosts' => $duplicateSyrianSiteHosts,
             'missing_gov_web_from_official' => $missingGovWebFromOfficial,
@@ -786,6 +938,9 @@ final class DirectoryParityService
             'missing_gov_web_from_tracked_sites' => $missingGovWebFromTrackedSites,
             'unlinked_abroad_syrian_gov' => $unlinkedAbroadSyrianGov,
             'orphaned_gov_web_links' => $orphanedGovWebLinks,
+            'legacy_syofficial_people_entities' => $legacySyOfficialPeopleEntities,
+            'unlinked_promise_speakers' => $unlinkedPromiseSpeakers,
+            'unlinked_candidates' => $unlinkedCandidates,
         ];
     }
 

@@ -267,6 +267,7 @@ final class GovtCvPresenter
             ...$this->publicCard($official),
             'languages' => $languages,
             'socials' => JsonMap::of($official->resolvedSocials()),
+            'syofficial_category_id' => $official->syofficial_category_id,
             'aliases' => $official->aliases->map(fn (GovtOfficialAlias $a) => $this->aliasItem($a))->values()->all(),
             'tenures' => $tenures,
             'cv_entries' => $cvEntries,
@@ -371,6 +372,7 @@ final class GovtCvPresenter
             'promise_speaker_id' => $official->promise_speaker_id,
             'official_entity_id' => $official->official_entity_id,
             'house_member_id' => $official->house_member_id,
+            'syofficial_category_id' => $official->syofficial_category_id,
             'version' => (int) $official->version,
             'published_at' => $official->published_at?->toIso8601String(),
             'updated_at' => $official->updated_at?->toIso8601String(),
@@ -396,6 +398,7 @@ final class GovtCvPresenter
             'promise_speaker_id' => $official->promise_speaker_id,
             'official_entity_id' => $official->official_entity_id,
             'house_member_id' => $official->house_member_id,
+            'syofficial_category_id' => $official->syofficial_category_id,
             'version' => (int) $official->version,
             'tenures' => $official->tenures
                 ->map(fn (GovtTenure $t) => $this->tenureItem($t, $slotNeighbors[$t->id] ?? ['predecessor' => null, 'successor' => null]))

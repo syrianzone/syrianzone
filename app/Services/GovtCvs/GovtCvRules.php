@@ -3,6 +3,7 @@
 namespace App\Services\GovtCvs;
 
 use App\Models\GovtOfficial;
+use App\Services\Promises\SpeakerDirectory;
 use App\Support\Images\McpImagePayload;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
@@ -62,6 +63,9 @@ final class GovtCvRules
             'languages' => ['nullable', 'array', 'list', 'max:15'],
             'languages.*' => ['string', 'max:64'],
             'portrait_url' => ['nullable', 'string', 'max:500', 'regex:'.self::LINK_PATTERN],
+            'socials' => ['nullable', 'array', 'max:40'],
+            'socials.*' => ['nullable', 'string', 'max:2048', 'url:http,https'],
+            'syofficial_category_id' => ['nullable', 'string', Rule::in(SpeakerDirectory::PEOPLE_CATEGORIES)],
             'cv_completeness' => ['nullable', Rule::in(GovtCvVocabulary::cvCompleteness())],
             'first_seen_in_office_at' => ['nullable', 'date_format:Y-m-d'],
             'last_seen_in_office_at' => ['nullable', 'date_format:Y-m-d'],
@@ -458,6 +462,11 @@ final class GovtCvRules
             'gender.in' => 'قيمة الجنس غير صالحة',
             'portrait_url.regex' => $link,
             'portrait_url.max' => $long,
+            'socials.array' => 'روابط التواصل يجب أن تكون كائناً مُفهرَساً باسم المنصة',
+            'socials.max' => 'عدد روابط التواصل يتجاوز الحد المسموح',
+            'socials.*.url' => 'يجب أن يكون رابط التواصل صالحاً ويبدأ بـ http:// أو https://',
+            'socials.*.max' => $long,
+            'syofficial_category_id.in' => 'اختر فئة دليل الحسابات الرسمية من القائمة',
             'cv_completeness.in' => 'اختر مستوى اكتمال السيرة من القائمة',
             'first_seen_in_office_at.date_format' => $date,
             'last_seen_in_office_at.date_format' => $date,

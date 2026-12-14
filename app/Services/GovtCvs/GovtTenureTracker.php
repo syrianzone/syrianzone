@@ -8,9 +8,11 @@ use App\Models\GovtOfficeSlot;
 use App\Models\GovtOfficial;
 use App\Models\GovtTenure;
 use App\Models\OfficialEntity;
+use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Support\ArabicPersonName;
 use App\Support\Auth\Actor;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -253,6 +255,8 @@ final class GovtTenureTracker
                 }
             }
 
+            Cache::forget(SyOfficialDirectoryService::ENTITIES_CACHE_KEY);
+
             return $tenure->fresh();
         });
     }
@@ -271,6 +275,8 @@ final class GovtTenureTracker
             if ($official) {
                 $this->recomputeOfficialSummary($official);
             }
+
+            Cache::forget(SyOfficialDirectoryService::ENTITIES_CACHE_KEY);
         });
     }
 

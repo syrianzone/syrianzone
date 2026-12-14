@@ -2,6 +2,7 @@
 
 namespace App\Services\SyOfficial;
 
+use App\Models\GovtOfficial;
 use App\Models\OfficialCategory;
 use App\Models\OfficialEntity;
 use App\Support\Facts;
@@ -57,6 +58,56 @@ class SyOfficialPresenter
             'image' => $this->publicImage($entity->image),
             'category' => (string) $entity->category_id,
             'governorate_id' => $entity->governorate_id,
+            'socials' => JsonMap::of($socials),
+        ];
+    }
+
+    /**
+     * Project a published GovtOfficial into the public SyOfficial entity shape.
+     *
+     * @param  array<string, string>  $socials
+     * @return array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, governorate_id: ?string, socials: array<string, string>}
+     */
+    public function publicProjectedOfficial(GovtOfficial $official, string $categoryId, array $socials): array
+    {
+        $activeTenure = $official->relationLoaded('currentTenures')
+            ? $official->currentTenures->first()
+            : null;
+
+        $descriptionAr = '';
+        if ($activeTenure !== null) {
+            $role = trim((string) $activeTenure->role_title_ar);
+            $institution = trim((string) (
+                $activeTenure->institution?->name_ar
+                ?: $activeTenure->institution?->name
+                ?: $activeTenure->institution_name_ar
+                ?? ''
+            ));
+
+            if ($role !== '' && $institution !== '' && ! str_contains($role, $institution)) {
+                $descriptionAr = $role.' - '.$institution;
+            } else {
+                $descriptionAr = $role !== '' ? $role : $institution;
+            }
+        }
+
+        if ($descriptionAr === '') {
+            $descriptionAr = trim((string) ($official->bio_summary_ar ?? ''));
+        }
+
+        $governorateId = $official->officialEntity?->governorate_id
+            ?? $activeTenure?->institution?->governorate_id
+            ?? null;
+
+        return [
+            'id' => $official->official_entity_id ?: 'official-'.$official->slug,
+            'name' => (string) ($official->full_name_en ?: $official->full_name_ar),
+            'name_ar' => (string) ($official->display_name_ar ?: $official->full_name_ar),
+            'description' => '',
+            'description_ar' => $descriptionAr,
+            'image' => $this->publicImage($official->resolvedPortrait()),
+            'category' => $categoryId,
+            'governorate_id' => $governorateId,
             'socials' => JsonMap::of($socials),
         ];
     }

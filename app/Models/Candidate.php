@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
 
 class Candidate extends Model
@@ -14,7 +15,7 @@ class Candidate extends Model
     use HasFactory, HasUuids;
 
     protected $fillable = [
-        'poll_id', 'candidate_group_id', 'name', 'title', 'x_handle', 'image_url', 'category', 'sort',
+        'poll_id', 'candidate_group_id', 'govt_official_id', 'name', 'title', 'x_handle', 'image_url', 'category', 'sort',
         'status', 'term_started_at', 'term_ended_at', 'archive_reason', 'successor_id',
     ];
 
@@ -61,6 +62,24 @@ class Candidate extends Model
     public function group()
     {
         return $this->belongsTo(CandidateGroup::class, 'candidate_group_id');
+    }
+
+    public function govtOfficial(): BelongsTo
+    {
+        return $this->belongsTo(GovtOfficial::class, 'govt_official_id');
+    }
+
+    public function resolvedImageUrl(): ?string
+    {
+        return $this->image_url
+            ?: $this->govtOfficial?->resolvedPortrait()
+            ?: null;
+    }
+
+    public function resolvedXHandle(): ?string
+    {
+        return $this->x_handle
+            ?: ($this->govtOfficial?->resolvedSocials()['x_handle'] ?? null);
     }
 
     public function successor()

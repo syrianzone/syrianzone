@@ -4,16 +4,21 @@ namespace App\Services\GovtCvs;
 
 use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\GovtCvActionException;
+use App\Models\Candidate;
 use App\Models\GovtCvEntry;
 use App\Models\GovtEvidenceLink;
 use App\Models\GovtOfficial;
 use App\Models\GovtOfficialAlias;
+use App\Models\HouseMember2026;
+use App\Models\PromiseSpeaker;
+use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Support\ArabicPersonName;
 use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
 use App\Support\Images\ImageSanitizer;
 use App\Support\Images\UnprocessableImage;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -159,6 +164,18 @@ final class GovtOfficialEditor
                 $publishedAt = now();
             }
 
+            $oldCandidateId = $official?->candidate_id;
+            $oldSpeakerId = $official?->promise_speaker_id;
+            $oldHouseMemberId = $official?->house_member_id;
+
+            $socials = array_key_exists('socials', $data)
+                ? $this->normalizeSocialMap($data['socials'])
+                : $official?->socials;
+
+            $syofficialCategoryId = array_key_exists('syofficial_category_id', $data)
+                ? (is_string($data['syofficial_category_id']) && trim($data['syofficial_category_id']) !== '' ? trim($data['syofficial_category_id']) : null)
+                : $official?->syofficial_category_id;
+
             $attributes = [
                 'slug' => $slug,
                 'full_name_ar' => $fullNameAr,
@@ -173,6 +190,8 @@ final class GovtOfficialEditor
                 'gender' => array_key_exists('gender', $data) ? $data['gender'] : $official?->gender,
                 'languages' => array_key_exists('languages', $data) ? $data['languages'] : $official?->languages,
                 'portrait_url' => array_key_exists('portrait_url', $data) ? $data['portrait_url'] : $official?->portrait_url,
+                'socials' => $socials,
+                'syofficial_category_id' => $syofficialCategoryId,
                 'cv_completeness' => (string) ($data['cv_completeness'] ?? $official?->cv_completeness ?? 'positions_only'),
                 'first_seen_in_office_at' => array_key_exists('first_seen_in_office_at', $data)
                     ? $data['first_seen_in_office_at']
@@ -196,11 +215,16 @@ final class GovtOfficialEditor
                 $official->increment('version');
             }
 
+            $this->syncReciprocalLinks($official, $oldCandidateId, $oldSpeakerId, $oldHouseMemberId);
+
             if (array_key_exists('aliases', $data) && is_array($data['aliases'])) {
                 $this->syncAliases($official, $data['aliases']);
             }
 
-            return $this->tracker->recomputeOfficialSummary($official->fresh());
+            $saved = $this->tracker->recomputeOfficialSummary($official->fresh());
+            $this->forgetSyOfficialCache();
+
+            return $saved;
         });
     }
 
@@ -217,6 +241,8 @@ final class GovtOfficialEditor
             'version' => ((int) $official->version) + 1,
         ]);
 
+        $this->forgetSyOfficialCache();
+
         return $official->fresh();
     }
 
@@ -232,6 +258,8 @@ final class GovtOfficialEditor
             'version' => ((int) $official->version) + 1,
         ]);
 
+        $this->forgetSyOfficialCache();
+
         return $official->fresh();
     }
 
@@ -243,6 +271,7 @@ final class GovtOfficialEditor
         $this->policy->authorize($actor, GovtCvPolicy::DELETE);
 
         $official->delete();
+        $this->forgetSyOfficialCache();
     }
 
     /**
@@ -306,6 +335,8 @@ final class GovtOfficialEditor
                 'portrait_url' => $url,
                 'version' => ((int) $locked->version) + 1,
             ]);
+
+            $this->forgetSyOfficialCache();
 
             return $locked->fresh();
         });
@@ -482,6 +513,101 @@ final class GovtOfficialEditor
                 'source_note' => is_array($item) ? ($item['source_note'] ?? null) : null,
             ]);
         }
+    }
+
+    /**
+     * Normalize a platform-keyed socials map, stripping empty values and
+     * refusing list-shaped arrays so platform keys are never flattened.
+     *
+     * @return array<string, string>|null
+     *
+     * @throws ValidationException
+     */
+    private function normalizeSocialMap(mixed $raw): ?array
+    {
+        if ($raw === null) {
+            return null;
+        }
+
+        if (! is_array($raw)) {
+            throw ValidationException::withMessages([
+                'socials' => 'يجب أن تكون روابط التواصل كائناً مُفهرَساً باسم المنصة.',
+            ]);
+        }
+
+        if ($raw !== [] && array_is_list($raw)) {
+            throw ValidationException::withMessages([
+                'socials' => 'يجب أن تكون روابط التواصل كائناً مُفهرَساً باسم المنصة وليس قائمة.',
+            ]);
+        }
+
+        $filtered = [];
+        foreach ($raw as $platform => $url) {
+            if (! is_string($platform) || trim($platform) === '' || ! is_string($url)) {
+                continue;
+            }
+
+            $trimmed = trim($url);
+            if ($trimmed === '' || (! str_starts_with($trimmed, 'http://') && ! str_starts_with($trimmed, 'https://'))) {
+                continue;
+            }
+
+            $filtered[trim($platform)] = $trimmed;
+        }
+
+        return $filtered === [] ? null : $filtered;
+    }
+
+    /**
+     * Keep reciprocal `govt_official_id` columns on PromiseSpeaker, Candidate,
+     * and HouseMember2026 synchronized with links stored on GovtOfficial.
+     */
+    private function syncReciprocalLinks(
+        GovtOfficial $official,
+        ?string $oldCandidateId,
+        ?string $oldSpeakerId,
+        ?int $oldHouseMemberId,
+    ): void {
+        if ($oldSpeakerId !== null && $oldSpeakerId !== $official->promise_speaker_id) {
+            PromiseSpeaker::query()
+                ->whereKey($oldSpeakerId)
+                ->where('govt_official_id', $official->id)
+                ->update(['govt_official_id' => null]);
+        }
+        if ($official->promise_speaker_id !== null) {
+            PromiseSpeaker::query()
+                ->whereKey($official->promise_speaker_id)
+                ->update(['govt_official_id' => $official->id]);
+        }
+
+        if ($oldCandidateId !== null && $oldCandidateId !== $official->candidate_id) {
+            Candidate::query()
+                ->whereKey($oldCandidateId)
+                ->where('govt_official_id', $official->id)
+                ->update(['govt_official_id' => null]);
+        }
+        if ($official->candidate_id !== null) {
+            Candidate::query()
+                ->whereKey($official->candidate_id)
+                ->update(['govt_official_id' => $official->id]);
+        }
+
+        if ($oldHouseMemberId !== null && (int) $oldHouseMemberId !== (int) $official->house_member_id) {
+            HouseMember2026::query()
+                ->whereKey($oldHouseMemberId)
+                ->where('govt_official_id', $official->id)
+                ->update(['govt_official_id' => null]);
+        }
+        if ($official->house_member_id !== null) {
+            HouseMember2026::query()
+                ->whereKey($official->house_member_id)
+                ->update(['govt_official_id' => $official->id]);
+        }
+    }
+
+    private function forgetSyOfficialCache(): void
+    {
+        Cache::forget(SyOfficialDirectoryService::ENTITIES_CACHE_KEY);
     }
 
     private function uniqueSlug(string $sourceText, ?string $ignoreId = null): string

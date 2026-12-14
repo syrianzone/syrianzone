@@ -249,6 +249,8 @@ export interface GovtOfficialAdminSummary extends Omit<GovtOfficialSummary, 'act
     latest_tenure: GovtTenureItem | null;
     cv_entries_count: number;
     evidence_count: number;
+    house_member_id?: number | null;
+    syofficial_category_id?: string | null;
     version: number;
     updated_at: string | null;
 }
@@ -281,6 +283,7 @@ export interface GovtOfficialDetail extends GovtOfficialAdminSummary {
     gender: string | null;
     languages: string[];
     socials: Record<string, string>;
+    syofficial_category_id?: string | null;
     candidate_id: string | null;
     promise_speaker_id: string | null;
     official_entity_id: string | null;
@@ -419,3 +422,40 @@ export interface GovtCvsDirectoryMeta {
 export interface GovtCvsDirectoryIncluded {
     institutions: InstitutionOption[];
 }
+
+export interface GovtOfficialAliasInput {
+    alias_ar: string;
+    alias_type?: GovtAliasType | string | null;
+    source_note?: string | null;
+}
+
+export interface GovtOfficialPayload {
+    slug?: string | null;
+    full_name_ar: string;
+    display_name_ar?: string | null;
+    full_name_en?: string | null;
+    honorific_ar?: string | null;
+    bio_summary_ar?: string | null;
+    office_status?: GovtOfficeStatus | string | null;
+    highest_tier?: GovtTier | string | null;
+    birth_year?: number | null;
+    birth_place_ar?: string | null;
+    gender?: string | null;
+    languages?: string[] | null;
+    portrait_url?: string | null;
+    socials?: Record<string, string> | null;
+    syofficial_category_id?: string | null;
+    cv_completeness?: GovtCvCompleteness | string | null;
+    first_seen_in_office_at?: string | null;
+    last_seen_in_office_at?: string | null;
+    candidate_id?: string | null;
+    promise_speaker_id?: string | null;
+    official_entity_id?: string | null;
+    house_member_id?: number | null;
+    publish_status?: GovtPublishStatus | string | null;
+    verification_level?: GovtVerificationLevel | string | null;
+    aliases?: GovtOfficialAliasInput[] | null;
+    version?: number;
+}
+
+export type UpdateGovtOfficialPayload = Partial<GovtOfficialPayload> & { version?: number };

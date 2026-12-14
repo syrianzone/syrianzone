@@ -53,7 +53,7 @@ All UUID PKs.
 
 - **polls** — slug, title, timezone (default Europe/Amsterdam), is_active, user_id (nullable owner; `$hidden` so it never leaks on public poll reads)
 - **candidate_groups** — poll_id, name, key (`minister`, `governor`, …), sort_order, is_default, is_active (a disabled category keeps its row, candidates and scores but leaves the public tierlist, the leaderboard and the vote path)
-- **candidates** — poll-scoped via group; name, title, image_url, category default `minister`, sort, candidate_group_id, legacy_id, archive fields (archived_at), user_id
+- **candidates** — poll-scoped via group; name, title, image_url, category default `minister`, sort, candidate_group_id, legacy_id, archive fields (archived_at), user_id, `govt_official_id` FK nullable indexed → `govt_officials` (`nullOnDelete`, added in `2026_12_14_120000_add_people_ssot_links`)
 - **ballots** — poll_id, vote_day, voter_key (hashed identity), ip_hash, user_agent — never exposed by public API
 - **ballot_votes** — ballot_id, candidate_id, tier (S–F), position
 - daily aggregate table — composite PK (poll_id, candidate_id, day) with votes + score
@@ -108,7 +108,7 @@ Full contract: [modules/mishwar-places.md](../modules/mishwar-places.md).
 - **gov_apps** — string id, name/name_ar, descriptions, icon, images JSON, links JSON, order_column, is_active, soft deletes, `name_ar_fold`/`description_ar_fold`
 - **phonebook_categories** — id key (emergency, embassies…), label_ar/en, icon, order_column, is_active
 - **phonebook_entries** — category_id, governorate_id nullable indexed, official_entity_id FK nullable → official_entities (nullOnDelete; both added in `2026_12_14_110000_add_geography_and_phonebook_ssot_links`), name_ar/en, number, is_whatsapp, source_url, order_column, is_active, `name_ar_fold`
-- **house_members_2026** (`2026_09_07_000001_create_house_members_2026_table`; `governorate_id` added in `2026_12_14_110000_add_geography_and_phonebook_ssot_links`) — name_ar, governorate_ar, governorate_id nullable indexed (auto-resolved from `governorate_ar` on save when omitted), district, town, gender, birth_year, age, selection_method, category, status (`active`|`resigned`|`dead`|`inactive`), member_number unique, management_position, facebook_url, twitter_url, timestamps
+- **house_members_2026** (`2026_09_07_000001_create_house_members_2026_table`; `governorate_id` added in `2026_12_14_110000_add_geography_and_phonebook_ssot_links`; `govt_official_id` added in `2026_12_14_120000_add_people_ssot_links`) — name_ar, governorate_ar, governorate_id nullable indexed (auto-resolved from `governorate_ar` on save when omitted), govt_official_id FK nullable indexed → `govt_officials` (`nullOnDelete`), district, town, gender, birth_year, age, selection_method, category, status (`active`|`resigned`|`dead`|`inactive`), member_number unique, management_position, facebook_url, twitter_url, timestamps
 - **hotels** — hala_syria_id UUID unique, bilingual names/city, slug, lat/lng indexed, star_rating, rating, review_count, now_show_rate, address, phone/email, images JSON, amenity booleans, source_url, last_synced_at (synced from HalaSyria every 2 days)
 - **crossings** (`2026_11_28_100000_create_crossings_table`) — slug unique, name_ar, name_en (nullable), country (indexed), governorate (indexed), type (`crossing` default, indexed), status (`open` default, indexed), hours_ar, notes_ar, phone, lat/lng decimal(10,7), sort_order (indexed), is_active (indexed), meta JSON, timestamps
 - **abroad_countries** (`2026_11_30_200000_create_abroad_tables`) — slug unique, iso2 unique, name_ar, name_en, sort_order (indexed), is_active (indexed), timestamps
@@ -125,7 +125,7 @@ Full contract: [modules/mishwar-places.md](../modules/mishwar-places.md).
 Full contract: [modules/promises.md](../modules/promises.md).
 
 - **promise_sectors** — string id key (`electricity`, …), label, icon (lucide key), order_column, is_active. Seeded by the create migration.
-- **promise_speakers** — uuid; name, title, institution_id → official_entities, image_url, x_handle; optional unique links `candidate_id` → candidates, `official_entity_id` → official_entities, `house_member_id` → house_members_2026; status approved|pending|rejected + moderation columns.
+- **promise_speakers** — uuid; name, title, institution_id → official_entities, image_url, x_handle; optional links `candidate_id` → candidates, `official_entity_id` → official_entities, `house_member_id` → house_members_2026, `govt_official_id` → `govt_officials` (nullable indexed, `nullOnDelete`, added in `2026_12_14_120000_add_people_ssot_links`); status approved|pending|rejected + moderation columns.
 - **promises** — uuid; `number` (public id, assigned on first publish), title, summary, quote, quote_is_verbatim, speaker_id, speaker_title (snapshot), institution_id, sector_id, is_national, statement_date, statement_venue, deadline_wording/date/reasoning, target_value/unit, baseline_value/note, status (pending|in_progress|fulfilled|partially_fulfilled|broken|postponed|retracted), resolved_at, restates_promise_id (self), review_status pending|published|rejected, `version` (bumped by every save; optimistic locking for the editor and agents, 2026_11_09), origin editor|public|research, submitter_note + moderation columns, soft deletes. `overdue` is derived, never stored.
 - **promise_governorate**, **promise_tags** — pivots (governorate slugs from `App\Support\Governorates`; free tags).
 - **promise_sources** — url, outlet, type, published_date, language, archive_url, screenshot_url, video_timestamp, is_primary, sort.
@@ -133,6 +133,17 @@ Full contract: [modules/promises.md](../modules/promises.md).
 - **promise_reports** — visitor progress/error reports with review status.
 - **promise_votes** — "will it be kept?": voter_key + ip_hash are HMACs (app key); unique (promise_id, voter_key); only aggregates are ever read publicly.
 
+
+## Government CVs (`السير الذاتية للمسؤولين`)
+
+Created by `2026_11_19_100000_create_govt_cvs_tables`; SSoT people columns and reciprocal links added in `2026_12_14_120000_add_people_ssot_links`.
+
+- **govt_office_slots** — uuid PK, slug unique, title_ar, `title_ar_fold`, institution_id FK nullable → official_entities (`nullOnDelete`), institution_name_ar, tier, is_single_seat, status (`active`|`merged`|`abolished`), active_from, ended_at, lineage_note_ar, replaced_by_slot_id, timestamps.
+- **govt_officials** — uuid PK, slug unique, full_name_ar, display_name_ar, full_name_en, honorific_ar, `full_name_ar_fold`/`display_name_ar_fold`, bio_summary_ar, `bio_summary_ar_fold`, office_status, highest_tier, birth_year, birth_place_ar, gender, languages JSON, portrait_url, `socials` JSON (nullable, platform-keyed social URLs projected to `/syofficial`, added in `2026_12_14_120000_add_people_ssot_links`), `syofficial_category_id` (string 64 nullable indexed — `ministers`|`governors`|`public_figures`, added in `2026_12_14_120000_add_people_ssot_links`), cv_completeness, first_seen_in_office_at, last_seen_in_office_at, optional unique cross-links (`candidate_id` → candidates, `promise_speaker_id` → promise_speakers, `official_entity_id` → official_entities, `house_member_id` → house_members_2026), publish_status, verification_level, `version`, published_at, timestamps.
+- **govt_official_aliases** — uuid PK, official_id FK → govt_officials (`cascadeOnDelete`), alias_ar, `alias_ar_fold`, alias_type, source_note, timestamps.
+- **govt_tenures** — uuid PK, official_id FK → govt_officials (`cascadeOnDelete`), office_slot_id FK nullable → govt_office_slots (`nullOnDelete`), institution_id FK nullable → official_entities (`nullOnDelete`), institution_name_ar, role_title_ar, `role_title_ar_fold`, tier, government_phase, status, started_at/ended_at + date precisions/decree refs/end_reason, operational seen dates & mentions count, is_acting, notes_ar, timestamps.
+- **govt_cv_entries** — uuid PK, official_id FK → govt_officials (`cascadeOnDelete`), section, title_ar, organization_ar, location_ar, start_year/end_year, is_ongoing, details_ar, sort_order, timestamps.
+- **govt_evidence_links** — uuid PK, official_id FK → govt_officials (`cascadeOnDelete`), tenure_id FK nullable → govt_tenures (`nullOnDelete`), evidence_type, paperless record/channel/message columns, chunk_type, source_title_ar, source_channel_ar, source_url, published_date, excerpt_ar, timestamps.
 
 ## Wildlife guide (الحياة البرية)
 

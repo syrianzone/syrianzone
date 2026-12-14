@@ -10172,6 +10172,13 @@
                                             "null"
                                         ]
                                     },
+                                    "govt_official_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uuid"
+                                    },
                                     "name": {
                                         "type": "string",
                                         "maxLength": 255
@@ -10327,6 +10334,13 @@
                                             "string",
                                             "null"
                                         ]
+                                    },
+                                    "govt_official_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uuid"
                                     },
                                     "name": {
                                         "type": "string",
@@ -22092,6 +22106,15 @@
                                                         },
                                                         "orphaned_gov_web_links": {
                                                             "type": "integer"
+                                                        },
+                                                        "legacy_syofficial_people_entities": {
+                                                            "type": "integer"
+                                                        },
+                                                        "unlinked_promise_speakers": {
+                                                            "type": "integer"
+                                                        },
+                                                        "unlinked_candidates": {
+                                                            "type": "integer"
                                                         }
                                                     },
                                                     "required": [
@@ -22100,7 +22123,10 @@
                                                         "missing_gov_web_from_govapps",
                                                         "missing_gov_web_from_tracked_sites",
                                                         "unlinked_abroad_syrian_gov",
-                                                        "orphaned_gov_web_links"
+                                                        "orphaned_gov_web_links",
+                                                        "legacy_syofficial_people_entities",
+                                                        "unlinked_promise_speakers",
+                                                        "unlinked_candidates"
                                                     ]
                                                 },
                                                 "duplicate_syrian_site_hosts": {
@@ -22341,6 +22367,110 @@
                                                             "reason"
                                                         ]
                                                     }
+                                                },
+                                                "legacy_syofficial_people_entities": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "official_entity_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "category_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "has_linked_official": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "linked_govt_official_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "linked_govt_official_slug": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "official_entity_id",
+                                                            "name_ar",
+                                                            "category_id",
+                                                            "has_linked_official",
+                                                            "linked_govt_official_id",
+                                                            "linked_govt_official_slug"
+                                                        ]
+                                                    }
+                                                },
+                                                "unlinked_promise_speakers": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "promise_speaker_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "suggested_govt_official_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "suggested_govt_official_slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "suggested_govt_official_name_ar": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "promise_speaker_id",
+                                                            "name",
+                                                            "suggested_govt_official_id",
+                                                            "suggested_govt_official_slug",
+                                                            "suggested_govt_official_name_ar"
+                                                        ]
+                                                    }
+                                                },
+                                                "unlinked_candidates": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "candidate_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "poll_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "suggested_govt_official_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "suggested_govt_official_slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "suggested_govt_official_name_ar": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "candidate_id",
+                                                            "poll_id",
+                                                            "name",
+                                                            "suggested_govt_official_id",
+                                                            "suggested_govt_official_slug",
+                                                            "suggested_govt_official_name_ar"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -22350,7 +22480,10 @@
                                                 "missing_gov_web_from_govapps",
                                                 "missing_gov_web_from_tracked_sites",
                                                 "unlinked_abroad_syrian_gov",
-                                                "orphaned_gov_web_links"
+                                                "orphaned_gov_web_links",
+                                                "legacy_syofficial_people_entities",
+                                                "unlinked_promise_speakers",
+                                                "unlinked_candidates"
                                             ]
                                         }
                                     },
@@ -35851,6 +35984,12 @@
                                                         "type": "string"
                                                     }
                                                 },
+                                                "syofficial_category_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "aliases": {
                                                     "type": "array",
                                                     "items": {
@@ -36931,6 +37070,7 @@
                                                 "updated_at",
                                                 "languages",
                                                 "socials",
+                                                "syofficial_category_id",
                                                 "aliases",
                                                 "tenures",
                                                 "cv_entries",
@@ -37980,6 +38120,12 @@
                                                             "null"
                                                         ]
                                                     },
+                                                    "syofficial_category_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "version": {
                                                         "type": "integer"
                                                     },
@@ -38032,6 +38178,7 @@
                                                     "promise_speaker_id",
                                                     "official_entity_id",
                                                     "house_member_id",
+                                                    "syofficial_category_id",
                                                     "version",
                                                     "published_at",
                                                     "updated_at"
@@ -38254,6 +38401,33 @@
                                         "description": "Matched without regard to letter case.",
                                         "pattern": "^(https?://|/storage/|/images/|images/)",
                                         "maxLength": 500
+                                    },
+                                    "socials": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                        },
+                                        "maxItems": 40
+                                    },
+                                    "syofficial_category_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "ministers",
+                                            "governors",
+                                            "public_figures",
+                                            null
+                                        ]
                                     },
                                     "cv_completeness": {
                                         "type": [
@@ -38769,6 +38943,33 @@
                                         "description": "Matched without regard to letter case.",
                                         "pattern": "^(https?://|/storage/|/images/|images/)",
                                         "maxLength": 500
+                                    },
+                                    "socials": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                        },
+                                        "maxItems": 40
+                                    },
+                                    "syofficial_category_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "ministers",
+                                            "governors",
+                                            "public_figures",
+                                            null
+                                        ]
                                     },
                                     "cv_completeness": {
                                         "type": [
@@ -46557,6 +46758,12 @@
                                                             "null"
                                                         ]
                                                     },
+                                                    "govt_official_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "district": {
                                                         "type": [
                                                             "string",
@@ -46632,6 +46839,7 @@
                                                     "name_ar",
                                                     "governorate_ar",
                                                     "governorate_id",
+                                                    "govt_official_id",
                                                     "district",
                                                     "town",
                                                     "gender",
@@ -46737,6 +46945,13 @@
                                             "quneitra",
                                             null
                                         ]
+                                    },
+                                    "govt_official_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uuid"
                                     },
                                     "district": {
                                         "type": [
@@ -46869,6 +47084,12 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "govt_official_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "district": {
                                                     "type": [
                                                         "string",
@@ -46944,6 +47165,7 @@
                                                 "name_ar",
                                                 "governorate_ar",
                                                 "governorate_id",
+                                                "govt_official_id",
                                                 "district",
                                                 "town",
                                                 "gender",
@@ -47090,6 +47312,13 @@
                                             null
                                         ]
                                     },
+                                    "govt_official_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uuid"
+                                    },
                                     "district": {
                                         "type": [
                                             "string",
@@ -47218,6 +47447,12 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "govt_official_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "district": {
                                                     "type": [
                                                         "string",
@@ -47293,6 +47528,7 @@
                                                 "name_ar",
                                                 "governorate_ar",
                                                 "governorate_id",
+                                                "govt_official_id",
                                                 "district",
                                                 "town",
                                                 "gender",
@@ -64380,6 +64616,7 @@
                                                         "type": "string",
                                                         "enum": [
                                                             "speaker",
+                                                            "govt_official",
                                                             "candidate",
                                                             "official",
                                                             "house"
@@ -70552,6 +70789,13 @@
                                             "null"
                                         ]
                                     },
+                                    "govt_official_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uuid"
+                                    },
                                     "image_url": {
                                         "type": [
                                             "string",
@@ -70700,6 +70944,13 @@
                                             "string",
                                             "null"
                                         ]
+                                    },
+                                    "govt_official_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uuid"
                                     },
                                     "image_url": {
                                         "type": [
@@ -98820,6 +99071,12 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "govt_official_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -98839,7 +99096,8 @@
                     "term_ended_at",
                     "archive_reason",
                     "successor_id",
-                    "x_handle"
+                    "x_handle",
+                    "govt_official_id"
                 ],
                 "title": "Candidate"
             },

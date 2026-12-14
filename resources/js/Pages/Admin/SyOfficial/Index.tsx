@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AdminLayout from '@/Components/admin/AdminLayout';
+import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import { Badge } from '@/Components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
-import { Plus, Edit3, Trash2, Layers, FolderPlus, ArrowUpDown, Globe, Eye, EyeOff, Inbox } from 'lucide-react';
+import { Plus, Edit3, Trash2, Layers, FolderPlus, ArrowUpDown, Globe, Eye, EyeOff, Inbox, Info } from 'lucide-react';
 import CategoryDialog from '@/Components/directory/CategoryDialog';
 import SortableList from '@/Components/directory/SortableList';
 import DirectoryResultCount from '@/Components/directory/DirectoryResultCount';
@@ -144,6 +145,21 @@ export default function SyOfficialAdminIndex({
                 </>
             ) : undefined}
         >
+            <Alert variant="info">
+                <Info className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertDescription>
+                    تُدار حسابات المسؤولين والشخصيات العامة (<strong>الوزراء</strong>،{' '}
+                    <strong>المحافظون</strong>، <strong>الشخصيات العامة</strong>) حصراً من قسم{' '}
+                    <Link
+                        href="/admin/govtcvs"
+                        className="font-semibold underline underline-offset-4 hover:text-primary"
+                    >
+                        السير الذاتية للمسؤولين (<span dir="ltr">/admin/govtcvs</span>)
+                    </Link>{' '}
+                    وتُعرض تلقائياً في دليل الحسابات الرسمية (<span dir="ltr">/syofficial</span>).
+                </AlertDescription>
+            </Alert>
+
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
                         <TabsList className="bg-card border border-border p-1 rounded-xl flex flex-wrap h-auto max-w-full">
                             <TabsTrigger value="entities" className="gap-2 text-sm">

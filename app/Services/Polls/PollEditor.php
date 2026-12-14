@@ -6,6 +6,7 @@ use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Polls\PollActionException;
 use App\Models\Candidate;
 use App\Models\CandidateGroup;
+use App\Models\GovtOfficial;
 use App\Models\Poll;
 use App\Services\TierlistLeaderboard;
 use App\Support\Auth\Actor;
@@ -213,9 +214,10 @@ final class PollEditor
             ...$attributes,
         ]);
 
+        $this->syncOfficialCandidateLink($candidate);
         $this->forgetLeaderboard($candidate->poll_id);
 
-        return $candidate->fresh();
+        return $candidate->fresh(['group', 'govtOfficial.officialEntity']);
     }
 
     /**
@@ -229,11 +231,19 @@ final class PollEditor
         $this->policy->authorize($actor, PollPolicy::EDIT);
         $this->assertGroupOfPoll($attributes['candidate_group_id'] ?? null, $candidate->poll_id);
 
+        if (array_key_exists('govt_official_id', $attributes)) {
+            $rawOfficialId = $attributes['govt_official_id'];
+            $attributes['govt_official_id'] = is_string($rawOfficialId) && trim($rawOfficialId) !== ''
+                ? trim($rawOfficialId)
+                : null;
+        }
+
         $candidate->update($attributes);
 
+        $this->syncOfficialCandidateLink($candidate);
         $this->forgetLeaderboard($candidate->poll_id);
 
-        return $candidate;
+        return $candidate->fresh(['group', 'govtOfficial.officialEntity']);
     }
 
     /**
@@ -319,6 +329,18 @@ final class PollEditor
         if (! CandidateGroup::where('id', $groupId)->where('poll_id', $pollId)->exists()) {
             throw PollActionException::groupOfAnotherPoll();
         }
+    }
+
+    private function syncOfficialCandidateLink(Candidate $candidate): void
+    {
+        if ($candidate->govt_official_id === null) {
+            return;
+        }
+
+        GovtOfficial::query()
+            ->whereKey($candidate->govt_official_id)
+            ->whereNull('candidate_id')
+            ->update(['candidate_id' => $candidate->id]);
     }
 
     /**

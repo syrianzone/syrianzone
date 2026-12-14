@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link } from '@inertiajs/react';
 import { useJsonForm } from '@/Lib/useJsonForm';
+import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/Components/ui/dialog';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
@@ -8,7 +10,7 @@ import { Button } from '@/Components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { Switch } from '@/Components/ui/switch';
 import FieldError, { fieldA11y } from '@/Components/ui/field-error';
-import { UploadCloud, Image as ImageIcon } from 'lucide-react';
+import { UploadCloud, Image as ImageIcon, Info } from 'lucide-react';
 import type { AdminOfficialEntity, OfficialCategory, SocialLinks } from '@/Domain/syofficial/types';
 import { SOCIAL_PLATFORMS } from '@/Domain/syofficial/social';
 import { governorateOptions } from '@/Domain/geography/governorates';
@@ -20,6 +22,8 @@ interface EntityDialogProps {
     categories: OfficialCategory[];
 }
 
+const PEOPLE_CATEGORIES = new Set(['ministers', 'governors', 'public_figures']);
+
 /** One field per platform in the vocabulary, so a new platform needs no edit here. */
 function toSocials(socials?: SocialLinks | null): Record<string, string> {
     return Object.fromEntries(
@@ -29,6 +33,12 @@ function toSocials(socials?: SocialLinks | null): Record<string, string> {
 
 export default function EntityDialog({ open, onOpenChange, entity, categories }: EntityDialogProps) {
     const isEditing = !!entity;
+    const isLegacyPeopleEntity = !!entity && PEOPLE_CATEGORIES.has(entity.category_id);
+    const nonPeopleCategories = categories.filter((c) => !PEOPLE_CATEGORIES.has(c.id));
+    const selectableCategories = categories.filter(
+        (c) => !PEOPLE_CATEGORIES.has(c.id) || (isLegacyPeopleEntity && c.id === entity?.category_id),
+    );
+    const defaultCategoryId = nonPeopleCategories[0]?.id || '';
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     // Release the blob behind a local preview once it is replaced or the
     // dialog unmounts; server URLs are left alone.
@@ -41,7 +51,7 @@ export default function EntityDialog({ open, onOpenChange, entity, categories }:
 
     const { data, setData, post, put, processing, errors, reset } = useJsonForm({
         id: entity?.id || '',
-        category_id: entity?.category_id || (categories[0]?.id || ''),
+        category_id: entity?.category_id || defaultCategoryId,
         governorate_id: entity?.governorate_id || '',
         name: entity?.name || '',
         name_ar: entity?.name_ar || '',
@@ -111,6 +121,22 @@ export default function EntityDialog({ open, onOpenChange, entity, categories }:
                     <DialogDescription>بيانات الجهة وشعارها وحساباتها الرسمية كما تظهر في دليل الحسابات الرسمية.</DialogDescription>
                 </DialogHeader>
 
+                {isLegacyPeopleEntity && (
+                    <Alert variant="warning">
+                        <Info className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                        <AlertDescription>
+                            تُدار حسابات المسؤولين والشخصيات العامة حصراً من قسم{' '}
+                            <Link
+                                href="/admin/govtcvs"
+                                className="font-semibold underline underline-offset-4 hover:text-primary"
+                            >
+                                السير الذاتية للمسؤولين (<span dir="ltr">/admin/govtcvs</span>)
+                            </Link>
+                            . إذا كان هذا السجل مرتبطاً بملف مسؤول، يُرجى تعديله من هناك.
+                        </AlertDescription>
+                    </Alert>
+                )}
+
                 <form onSubmit={handleSubmit} className="space-y-4 py-2">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {!isEditing ? (
@@ -140,7 +166,7 @@ export default function EntityDialog({ open, onOpenChange, entity, categories }:
                                     <SelectValue placeholder="اختر الفئة" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {categories.map((c) => (
+                                    {selectableCategories.map((c) => (
                                         <SelectItem key={c.id} value={c.id}>
                                             {c.label_ar} ({c.label_en})
                                         </SelectItem>

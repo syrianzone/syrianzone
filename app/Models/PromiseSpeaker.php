@@ -25,7 +25,7 @@ class PromiseSpeaker extends Model
 
     protected $fillable = [
         'name', 'title', 'institution_id', 'image_url', 'x_handle',
-        'candidate_id', 'official_entity_id', 'house_member_id',
+        'govt_official_id', 'candidate_id', 'official_entity_id', 'house_member_id',
         'status', 'submitted_by', 'reviewed_by', 'reviewed_at', 'rejection_reason',
     ];
 
@@ -42,6 +42,11 @@ class PromiseSpeaker extends Model
     public function institution(): BelongsTo
     {
         return $this->belongsTo(OfficialEntity::class, 'institution_id');
+    }
+
+    public function govtOfficial(): BelongsTo
+    {
+        return $this->belongsTo(GovtOfficial::class, 'govt_official_id');
     }
 
     public function candidate(): BelongsTo
@@ -82,20 +87,38 @@ class PromiseSpeaker extends Model
     }
 
     /** Own photo first, then whatever the linked record carries. */
-    public function resolvedImage(): ?string
+    public function resolvedImage(bool $followOfficial = true): ?string
     {
-        return $this->image_url
-            ?: $this->candidate?->image_url
+        if (filled($this->image_url)) {
+            return $this->image_url;
+        }
+
+        if ($followOfficial) {
+            $officialPortrait = $this->govtOfficial?->resolvedPortrait();
+            if (filled($officialPortrait)) {
+                return $officialPortrait;
+            }
+        }
+
+        return $this->candidate?->image_url
             ?: $this->officialEntity?->image
             ?: null;
     }
 
-    public function resolvedXHandle(): ?string
+    public function resolvedXHandle(bool $followOfficial = true): ?string
     {
-        if ($this->x_handle) {
+        if (filled($this->x_handle)) {
             return $this->x_handle;
         }
-        if ($this->candidate?->x_handle) {
+
+        if ($followOfficial) {
+            $officialHandle = $this->govtOfficial?->resolvedSocials()['x_handle'] ?? null;
+            if (filled($officialHandle)) {
+                return $officialHandle;
+            }
+        }
+
+        if (filled($this->candidate?->x_handle)) {
             return $this->candidate->x_handle;
         }
 
@@ -111,6 +134,7 @@ class PromiseSpeaker extends Model
     public function linkKind(): ?string
     {
         return match (true) {
+            $this->govt_official_id !== null => 'govt_official',
             $this->candidate_id !== null => 'candidate',
             $this->official_entity_id !== null => 'official',
             $this->house_member_id !== null => 'house',
@@ -139,6 +163,7 @@ class PromiseSpeaker extends Model
             'institutionName' => $this->institution?->name_ar ?: $this->institution?->name,
             'status' => $this->status,
             'link' => $this->linkKind(),
+            'govtOfficialId' => $this->govt_official_id,
             'candidateId' => $this->candidate_id,
             'officialEntityId' => $this->official_entity_id,
             'houseMemberId' => $this->house_member_id,

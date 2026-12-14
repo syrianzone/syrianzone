@@ -125,6 +125,10 @@ abstract class PromisesTool extends AuditedTool
             'institution_id' => $schema->string()
                 ->description('Optional institution id from get-promise-form-options.'),
 
+            'govt_official_id' => $schema->string()
+                ->nullable()
+                ->description('Optional UUID of the canonical GovtOfficial record from list-govt-officials.'),
+
             'image_url' => $schema->string()
                 ->description('Optional photo URL (http/https or a /storage/ path). To upload image bytes or mirror a remote photo to R2, use upload-promise-speaker-photo.')
                 ->max(2048),
@@ -144,7 +148,7 @@ abstract class PromisesTool extends AuditedTool
     {
         return [
             'speaker_ref' => $schema->string()
-                ->description('Speaker reference from search-promise-speakers (e.g. "speaker:<uuid>", "official:<id>", "candidate:<uuid>", "house:<id>"). Required.')
+                ->description('Speaker reference from search-promise-speakers (e.g. "speaker:<uuid>", "govt_official:<uuid>", "official:<id>", "candidate:<uuid>", "house:<id>"). Required.')
                 ->required(),
 
             'speaker_title' => $schema->string()

@@ -118,6 +118,7 @@ final class PollRules
         return [
             'poll_id' => 'required|exists:polls,id',
             'candidate_group_id' => 'nullable|exists:candidate_groups,id',
+            'govt_official_id' => ['nullable', 'string', 'uuid', 'exists:govt_officials,id'],
             'name' => 'required|string|max:255',
             'title' => 'nullable|string|max:255',
             'x_handle' => ['nullable', 'string', 'regex:/^@?[A-Za-z0-9_]{1,15}$/'],
@@ -135,6 +136,7 @@ final class PollRules
     {
         return [
             'candidate_group_id' => 'nullable|exists:candidate_groups,id',
+            'govt_official_id' => ['nullable', 'string', 'uuid', 'exists:govt_officials,id'],
             'name' => 'string|max:255',
             'title' => 'nullable|string|max:255',
             'x_handle' => ['nullable', 'string', 'regex:/^@?[A-Za-z0-9_]{1,15}$/'],

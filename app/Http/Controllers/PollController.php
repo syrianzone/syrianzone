@@ -75,8 +75,8 @@ class PollController extends Controller
                 'id' => $c->id,
                 'name' => $c->name,
                 'title' => $c->title,
-                'imageUrl' => $c->image_url ?: null,
-                'originalUrl' => $c->image_url ?: null,
+                'imageUrl' => $c->resolvedImageUrl(),
+                'originalUrl' => $c->resolvedImageUrl(),
                 'category' => $c->category,
                 'candidate_group_id' => $c->candidate_group_id,
             ]);
@@ -120,8 +120,8 @@ class PollController extends Controller
                 'id' => $c->id,
                 'name' => $c->name,
                 'title' => $c->title,
-                'imageUrl' => $c->image_url ?: null,
-                'originalUrl' => $c->image_url ?: null,
+                'imageUrl' => $c->resolvedImageUrl(),
+                'originalUrl' => $c->resolvedImageUrl(),
                 'category' => $c->category,
                 'candidate_group_id' => $c->candidate_group_id,
             ]);
@@ -141,7 +141,7 @@ class PollController extends Controller
      */
     private function publicCandidates(Poll $poll, bool $includeArchived = false, ?Collection $groups = null)
     {
-        $query = $poll->candidates()->orderBy('sort');
+        $query = $poll->candidates()->with('govtOfficial.officialEntity')->orderBy('sort');
 
         if (! $includeArchived) {
             $query->where('status', 'active');

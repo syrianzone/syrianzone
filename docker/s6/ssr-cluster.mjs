@@ -116,6 +116,10 @@ if (cluster.isPrimary) {
             });
         });
 
+        ogServer.on('error', (err) => {
+            console.error(`OG render listener error on 127.0.0.1:${ogPort} (Inertia SSR unaffected; PHP falls back to process spawn):`, err);
+        });
+
         ogServer.listen(ogPort, '127.0.0.1');
     }
 }

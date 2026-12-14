@@ -1,9 +1,23 @@
 #!/bin/sh
-# Brief backoff on non-zero exit so transient MySQL/Valkey outages never cause
-# a tight crash-restart spin under Supervisor (`startsecs=0` + `autorestart=true`).
-php /var/www/html/artisan queue:work --verbose --tries=3 --timeout=300
+# Signal-aware wrapper: keep waiting for PHP to finish its current job on
+# SIGTERM/SIGINT (honouring Supervisor's stopwaitsecs=30), and add a 2s backoff
+# on unexpected non-zero exits during transient DB/Valkey outages.
+stopping=0
+php /var/www/html/artisan queue:work --verbose --tries=3 --timeout=300 &
+pid=$!
+
+trap 'stopping=1; kill -TERM "$pid" 2>/dev/null || true' TERM INT
+
+wait "$pid"
 code=$?
+
+if [ "$stopping" -eq 1 ]; then
+    wait "$pid" 2>/dev/null || true
+    exit 0
+fi
+
 if [ "$code" -ne 0 ]; then
     sleep 2
 fi
+
 exit "$code"

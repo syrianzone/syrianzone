@@ -6,7 +6,11 @@ use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Directories\DirectoryActionException;
 use App\Models\OfficialCategory;
 use App\Models\OfficialEntity;
+use App\Models\SyrianSite;
+use App\Services\Abroad\AbroadDirectory;
 use App\Services\Directories\SquareWebpImageService;
+use App\Services\GovWeb\GovWebAutoSync;
+use App\Services\Promises\SpeakerDirectory;
 use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
 use App\Support\Security\SafeRemoteImageFetcher;
@@ -14,6 +18,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The SyOfficial directory domain, transport-free.
@@ -46,6 +51,7 @@ class SyOfficialDirectoryService
         private readonly SquareWebpImageService $images,
         private readonly SyOfficialPolicy $policy,
         private readonly ?SafeRemoteImageFetcher $remoteImages = null,
+        private readonly ?GovWebAutoSync $govWebAutoSync = null,
     ) {}
 
     /**
@@ -129,6 +135,46 @@ class SyOfficialDirectoryService
     }
 
     /**
+     * Active non-people official entities formatted as lightweight picker options
+     * for admin forms (`/admin/sites`, `/admin/abroad`, etc.).
+     *
+     * @return list<array{id: string, name_ar: string, name: string, category_id: string, socials?: array<string, string>}>
+     */
+    public static function organizationOptions(bool $withSocials = false): array
+    {
+        if (! Schema::hasTable('official_entities')) {
+            return [];
+        }
+
+        $columns = $withSocials
+            ? ['id', 'name_ar', 'name', 'category_id', 'socials']
+            : ['id', 'name_ar', 'name', 'category_id'];
+
+        return OfficialEntity::query()
+            ->where('is_active', true)
+            ->whereNotIn('category_id', SpeakerDirectory::PEOPLE_CATEGORIES)
+            ->orderBy('name_ar')
+            ->orderBy('id')
+            ->get($columns)
+            ->map(static function (OfficialEntity $entity) use ($withSocials): array {
+                $row = [
+                    'id' => (string) $entity->id,
+                    'name_ar' => (string) $entity->name_ar,
+                    'name' => (string) $entity->name,
+                    'category_id' => (string) $entity->category_id,
+                ];
+
+                if ($withSocials) {
+                    $row['socials'] = is_array($entity->socials) ? $entity->socials : [];
+                }
+
+                return $row;
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
      * @return Collection<int, OfficialCategory>
      */
     public function categories()
@@ -206,7 +252,13 @@ class SyOfficialDirectoryService
 
         $this->policy->authorizeChanges($actor, $category, $attributes);
 
+        $wasActive = (bool) $category->is_active;
+
         $category->update($attributes);
+
+        if ((bool) $category->is_active !== $wasActive) {
+            $this->govWebSync()->syncOfficialCategory($category);
+        }
 
         $this->flushCache();
 
@@ -224,6 +276,8 @@ class SyOfficialDirectoryService
         $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
 
         $category->update(['is_active' => $isActive]);
+
+        $this->govWebSync()->syncOfficialCategory($category);
 
         $this->flushCache();
 
@@ -255,9 +309,14 @@ class SyOfficialDirectoryService
 
         $this->policy->authorize($actor, SyOfficialPolicy::DELETE);
 
-        $entityCount = OfficialEntity::where('category_id', $id)->count();
+        $entityIds = OfficialEntity::where('category_id', $id)->pluck('id')->all();
+        $entityCount = count($entityIds);
 
         $category->delete();
+
+        foreach ($entityIds as $entityId) {
+            $this->govWebSync()->deactivateOfficialEntity((string) $entityId);
+        }
 
         $this->flushCache();
 
@@ -309,6 +368,8 @@ class SyOfficialDirectoryService
 
             throw $e;
         }
+
+        $this->govWebSync()->syncOfficialEntity($entity);
 
         $this->flushCache();
 
@@ -372,6 +433,8 @@ class SyOfficialDirectoryService
 
         $entity->save();
 
+        $this->govWebSync()->syncOfficialEntity($entity);
+
         $this->flushCache();
 
         return $entity;
@@ -402,6 +465,8 @@ class SyOfficialDirectoryService
         $entity->is_active = $isActive;
         $entity->save();
 
+        $this->govWebSync()->syncOfficialEntity($entity);
+
         $this->flushCache();
 
         return $entity;
@@ -417,7 +482,11 @@ class SyOfficialDirectoryService
 
         $this->policy->authorize($actor, SyOfficialPolicy::DELETE);
 
+        $entityId = (string) $entity->id;
+
         $entity->delete();
+
+        $this->govWebSync()->deactivateOfficialEntity($entityId);
 
         $this->flushCache();
     }
@@ -546,9 +615,16 @@ class SyOfficialDirectoryService
         }
     }
 
+    protected function govWebSync(): GovWebAutoSync
+    {
+        return $this->govWebAutoSync ?? app(GovWebAutoSync::class);
+    }
+
     protected function flushCache(): void
     {
         Cache::forget(self::CATEGORIES_CACHE_KEY);
         Cache::forget(self::ENTITIES_CACHE_KEY);
+        Cache::forget(SyrianSite::CACHE_KEY);
+        Cache::forget(AbroadDirectory::CACHE_KEY);
     }
 }

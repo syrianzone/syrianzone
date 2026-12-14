@@ -28,24 +28,15 @@ final class AbroadPresenter
     }
 
     /**
-     * @return array{slug: string, country: string|null, country_name_ar: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string|null, verified_via: string, link_status: string|null, link_http_status: int|null, link_checked_at: string|null, sort_order: int, is_active: bool}
+     * @return array{slug: string, country: string|null, country_name_ar: string|null, official_entity_id: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string|null, verified_via: string, link_status: string|null, link_http_status: int|null, link_checked_at: string|null, sort_order: int, is_active: bool}
      */
     public function resource(AbroadResource $resource): array
     {
-        $channels = [];
-        foreach (is_array($resource->channels) ? $resource->channels : [] as $channel) {
-            if (is_array($channel) && isset($channel['platform'], $channel['url'])) {
-                $channels[] = [
-                    'platform' => (string) $channel['platform'],
-                    'url' => (string) $channel['url'],
-                ];
-            }
-        }
-
         return [
             'slug' => $resource->slug,
             'country' => $resource->country?->slug,
             'country_name_ar' => $resource->country?->name_ar,
+            'official_entity_id' => $resource->official_entity_id,
             'kind' => $resource->kind,
             'name_ar' => $resource->name_ar,
             'name_original' => $resource->name_original,
@@ -55,7 +46,7 @@ final class AbroadPresenter
             'languages' => array_values(array_map('strval', $resource->languages ?? [])),
             'topics' => array_values(array_map('strval', $resource->topics ?? [])),
             'description_ar' => $resource->description_ar,
-            'channels' => $channels,
+            'channels' => $resource->resolvedChannels(),
             'internal_path' => $resource->internal_path,
             'sensitive' => (bool) $resource->sensitive,
             'source_url' => $resource->source_url,

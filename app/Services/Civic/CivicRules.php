@@ -111,6 +111,8 @@ final class CivicRules
             'tags' => ['nullable', 'array', 'max:30'],
             'tags.*' => ['string', 'max:64'],
             'icon_url' => ['nullable', 'string', 'max:2048', 'starts_with:http://,https://'],
+            'official_entity_id' => ['nullable', 'string', 'max:255', Rule::exists('official_entities', 'id')],
+            'track_in_gov_web' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
         ];

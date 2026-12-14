@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string $category
  * @property string|null $official_entity_id
  * @property string|null $gov_app_id
+ * @property int|null $syrian_site_id
  * @property string|null $ministry_slug
  * @property bool $is_gov_sy
  * @property bool $is_active
@@ -54,6 +55,7 @@ class GovWebSite extends Model
         'category',
         'official_entity_id',
         'gov_app_id',
+        'syrian_site_id',
         'ministry_slug',
         'is_gov_sy',
         'is_active',
@@ -71,6 +73,7 @@ class GovWebSite extends Model
     protected function casts(): array
     {
         return [
+            'syrian_site_id' => 'integer',
             'is_gov_sy' => 'boolean',
             'is_active' => 'boolean',
             'manual_checks' => 'array',
@@ -112,5 +115,13 @@ class GovWebSite extends Model
     public function govApp(): BelongsTo
     {
         return $this->belongsTo(GovApp::class, 'gov_app_id');
+    }
+
+    /**
+     * @return BelongsTo<SyrianSite, $this>
+     */
+    public function syrianSite(): BelongsTo
+    {
+        return $this->belongsTo(SyrianSite::class, 'syrian_site_id');
     }
 }

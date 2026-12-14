@@ -6,9 +6,13 @@ use App\Exceptions\ActionNotAllowed;
 use App\Models\Crossing;
 use App\Models\HouseMember2026;
 use App\Models\SyrianSite;
+use App\Services\GovWeb\GovWebAutoSync;
+use App\Services\Sites\SyrianSitesDirectory;
 use App\Support\Auth\Actor;
+use App\Support\CanonicalHost;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Every write to the civic datasets, whichever caller makes it: the admin
@@ -20,7 +24,11 @@ use Illuminate\Support\Str;
  */
 final class CivicEditor
 {
-    public function __construct(private readonly CivicPolicy $policy) {}
+    public function __construct(
+        private readonly CivicPolicy $policy,
+        private readonly ?GovWebAutoSync $govWebAutoSync = null,
+        private readonly ?SyrianSitesDirectory $sitesDirectory = null,
+    ) {}
 
     // ── Border crossings ───────────────────────────────────────────────
 
@@ -101,10 +109,16 @@ final class CivicEditor
      * @param  array<string, mixed>  $data  `name`, `url`, and optionally the rest
      *
      * @throws ActionNotAllowed<403> superadminOnly
+     * @throws ValidationException
      */
     public function createSite(Actor $actor, array $data): SyrianSite
     {
         $this->policy->authorize($actor, PermissionCatalogue::CIVIC_SITES);
+
+        $isActive = (bool) ($data['is_active'] ?? true);
+        if ($isActive) {
+            $this->assertNotProjectedDuplicate((string) $data['url']);
+        }
 
         $slug = trim((string) ($data['slug'] ?? ''));
         $generated = $slug === '';
@@ -113,6 +127,10 @@ final class CivicEditor
             $slug = $base.'-'.substr(sha1($data['name'].'|'.$data['url']), 0, 8);
         }
 
+        $officialEntityId = isset($data['official_entity_id']) && trim((string) $data['official_entity_id']) !== ''
+            ? trim((string) $data['official_entity_id'])
+            : null;
+
         $site = SyrianSite::createWithUniqueSlug($slug, $generated, [
             'name' => $data['name'],
             'description' => $data['description'] ?? null,
@@ -120,29 +138,56 @@ final class CivicEditor
             'category' => $data['category'] ?? null,
             'tags' => $data['tags'] ?? [],
             'icon_url' => $data['icon_url'] ?? null,
-            'is_active' => (bool) ($data['is_active'] ?? true),
+            'official_entity_id' => $officialEntityId,
+            'track_in_gov_web' => (bool) ($data['track_in_gov_web'] ?? false),
+            'is_active' => $isActive,
             'sort_order' => (int) ($data['sort_order'] ?? ((int) SyrianSite::max('sort_order')) + 1),
         ]);
 
+        $fresh = $site->fresh() ?? $site;
+        $this->govWebSync()->syncSyrianSite($fresh);
         SyrianSite::forgetPublicCache();
 
-        return $site->fresh();
+        return $fresh;
     }
 
     /**
      * @param  array<string, mixed>  $changes
      *
      * @throws ActionNotAllowed<403> superadminOnly
+     * @throws ValidationException
      */
     public function updateSite(Actor $actor, SyrianSite $site, array $changes): SyrianSite
     {
         $this->policy->authorize($actor, PermissionCatalogue::CIVIC_SITES);
 
+        $nextActive = array_key_exists('is_active', $changes)
+            ? (bool) $changes['is_active']
+            : (bool) $site->is_active;
+
+        $urlChanged = array_key_exists('url', $changes)
+            && trim((string) $changes['url']) !== trim((string) $site->url);
+
+        if ($nextActive && $urlChanged) {
+            $this->assertNotProjectedDuplicate((string) $changes['url']);
+        }
+
+        if (array_key_exists('official_entity_id', $changes)) {
+            $changes['official_entity_id'] = trim((string) $changes['official_entity_id']) !== ''
+                ? trim((string) $changes['official_entity_id'])
+                : null;
+        }
+        if (array_key_exists('track_in_gov_web', $changes)) {
+            $changes['track_in_gov_web'] = (bool) $changes['track_in_gov_web'];
+        }
+
         $site->fill($changes)->save();
 
+        $fresh = $site->fresh() ?? $site;
+        $this->govWebSync()->syncSyrianSite($fresh);
         SyrianSite::forgetPublicCache();
 
-        return $site->fresh();
+        return $fresh;
     }
 
     /**
@@ -152,9 +197,56 @@ final class CivicEditor
     {
         $this->policy->authorize($actor, PermissionCatalogue::CIVIC_SITES);
 
+        $siteId = (int) $site->id;
+        $this->govWebSync()->deactivateSyrianSite($siteId);
+
         $site->delete();
 
         SyrianSite::forgetPublicCache();
+    }
+
+    /**
+     * Refuse creating or repointing an active `SyrianSite` to a root host already
+     * projected live from an active non-people `OfficialEntity` or `GovApp`.
+     *
+     * @throws ValidationException
+     */
+    private function assertNotProjectedDuplicate(string $rawUrl): void
+    {
+        $normalizedUrl = CanonicalHost::normalizeHttpUrl($rawUrl);
+        $host = CanonicalHost::extract($normalizedUrl ?? $rawUrl);
+        if ($host === '') {
+            return;
+        }
+
+        $authoritative = ($this->sitesDirectory ?? app(SyrianSitesDirectory::class))->authoritativeProjectedHosts();
+        if (! isset($authoritative[$host])) {
+            return;
+        }
+
+        $match = $authoritative[$host];
+        if (! SyrianSitesDirectory::isDuplicateOfProjected($normalizedUrl ?? $rawUrl, $match['url'])) {
+            return;
+        }
+
+        $ref = $match['source'].':'.$match['source_id'];
+        $sourceLabel = $match['source'] === 'official_entity' ? 'SyOfficial' : 'GovApps';
+
+        throw ValidationException::withMessages([
+            'url' => [
+                sprintf(
+                    'هذا النطاق (%s) مُدرج تلقائياً في دليل /sites عبر %s (%s). حدّث الرابط من مصدره الأصلي بدلاً من تكراره، أو أضف مساراً فرعياً أو نطاقاً فرعياً مميزاً.',
+                    $host,
+                    $sourceLabel,
+                    $ref,
+                ),
+            ],
+        ]);
+    }
+
+    private function govWebSync(): GovWebAutoSync
+    {
+        return $this->govWebAutoSync ?? app(GovWebAutoSync::class);
     }
 
     // ── House members 2026 ─────────────────────────────────────────────

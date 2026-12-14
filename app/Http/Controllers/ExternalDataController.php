@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\SyrianSite;
 use App\Services\Civic\CivicDirectory;
 use App\Services\ExternalData\ExternalSheetCache;
+use App\Services\Sites\SyrianSitesDirectory;
 use App\Support\Facts;
 use App\Support\HouseMembers;
 use Illuminate\Support\Facades\Log;
@@ -15,6 +15,7 @@ class ExternalDataController extends Controller
 {
     public function __construct(
         private readonly CivicDirectory $civic,
+        private readonly SyrianSitesDirectory $sitesDirectory,
     ) {}
 
     public function syid()
@@ -169,13 +170,11 @@ class ExternalDataController extends Controller
     public function sites()
     {
         try {
-            $dbSites = $this->civic->activeSitesOnceSeeded();
-            if ($dbSites !== null) {
-                $latest = $dbSites->max('updated_at');
-
+            $projected = $this->sitesDirectory->all();
+            if ($projected !== []) {
                 return Inertia::render('Sites/Index', [
-                    'initialWebsites' => $dbSites->map(fn (SyrianSite $site) => $site->toFrontendRow())->values()->all(),
-                    'fetchedAt' => $latest?->toIso8601String(),
+                    'initialWebsites' => $this->sitesDirectory->toFrontendRows($projected),
+                    'fetchedAt' => $this->sitesDirectory->latestUpdatedAt(),
                 ]);
             }
         } catch (\Throwable $e) {

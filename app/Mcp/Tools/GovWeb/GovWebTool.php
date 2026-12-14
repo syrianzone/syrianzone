@@ -30,6 +30,8 @@ abstract class GovWebTool extends AuditedTool
             'category' => $schema->string(),
             'official_entity_id' => $schema->string()->nullable(),
             'gov_app_id' => $schema->string()->nullable(),
+            'syrian_site_id' => $schema->integer()->nullable(),
+            'source_type' => $schema->string()->enum(['official_entity', 'gov_app', 'syrian_site', 'manual']),
             'ministry_slug' => $schema->string()->nullable(),
             'is_gov_sy' => $schema->boolean(),
             'is_active' => $schema->boolean(),

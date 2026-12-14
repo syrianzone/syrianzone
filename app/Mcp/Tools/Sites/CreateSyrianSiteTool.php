@@ -52,6 +52,13 @@ class CreateSyrianSiteTool extends SyrianSitesTool
             'icon_url' => $schema->string()
                 ->description('Optional icon URL starting with http:// or https://.'),
 
+            'official_entity_id' => $schema->string()
+                ->description('Optional linked SyOfficial official_entities.id (for sub-portals/subdomains).'),
+
+            'track_in_gov_web' => $schema->boolean()
+                ->description('Whether to track this site in /gov-web (non-.gov.sy public portals). Defaults to false.')
+                ->default(false),
+
             'is_active' => $schema->boolean()
                 ->description('Whether visible on the public site. Defaults to true.')
                 ->default(true),

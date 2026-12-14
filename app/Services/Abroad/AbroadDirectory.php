@@ -54,7 +54,7 @@ final class AbroadDirectory
      * Active resources in display order. `$country` is a country slug, `global`
      * for the resources that apply in every country, or null for all of them.
      *
-     * @return list<array{slug: string, country: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}>
+     * @return list<array{slug: string, country: string|null, official_entity_id: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}>
      */
     public function resources(?string $country = null): array
     {
@@ -72,7 +72,7 @@ final class AbroadDirectory
     /**
      * One active country with the resources listed for it, or null.
      *
-     * @return array{slug: string, iso2: string, name_ar: string, name_en: string, resource_count: int, mission_count: int, resources: list<array{slug: string, country: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}>}|null
+     * @return array{slug: string, iso2: string, name_ar: string, name_en: string, resource_count: int, mission_count: int, resources: list<array{slug: string, country: string|null, official_entity_id: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}>}|null
      */
     public function countryWithResources(string $slug): ?array
     {
@@ -87,7 +87,7 @@ final class AbroadDirectory
      * description (Arabic spelling variants fold together).
      *
      * @param  array{country?: string|null, kind?: string|null, topic?: string|null, language?: string|null, q?: string|null}  $filters
-     * @return list<array{slug: string, country: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}>
+     * @return list<array{slug: string, country: string|null, official_entity_id: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}>
      */
     public function search(array $filters): array
     {
@@ -129,7 +129,7 @@ final class AbroadDirectory
     }
 
     /**
-     * @return array{countries: list<array{slug: string, iso2: string, name_ar: string, name_en: string, resource_count: int, mission_count: int}>, resources: list<array{slug: string, country: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}>}
+     * @return array{countries: list<array{slug: string, iso2: string, name_ar: string, name_en: string, resource_count: int, mission_count: int}>, resources: list<array{slug: string, country: string|null, official_entity_id: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}>}
      */
     private function snapshot(): array
     {
@@ -138,6 +138,7 @@ final class AbroadDirectory
             $slugById = $countries->pluck('slug', 'id')->all();
 
             $resources = AbroadResource::active()
+                ->with('officialEntity:id,socials,is_active')
                 ->ordered()
                 ->get()
                 // A resource whose country is inactive is not public either.
@@ -172,20 +173,14 @@ final class AbroadDirectory
     }
 
     /**
-     * @return array{slug: string, country: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}
+     * @return array{slug: string, country: string|null, official_entity_id: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}
      */
     private static function present(AbroadResource $r, ?string $countrySlug): array
     {
-        $channels = [];
-        foreach (is_array($r->channels) ? $r->channels : [] as $channel) {
-            if (is_array($channel) && isset($channel['platform'], $channel['url'])) {
-                $channels[] = ['platform' => (string) $channel['platform'], 'url' => (string) $channel['url']];
-            }
-        }
-
         return [
             'slug' => $r->slug,
             'country' => $countrySlug,
+            'official_entity_id' => $r->official_entity_id,
             'kind' => $r->kind,
             'name_ar' => $r->name_ar,
             'name_original' => $r->name_original,
@@ -195,7 +190,7 @@ final class AbroadDirectory
             'languages' => array_values(array_map('strval', $r->languages ?? [])),
             'topics' => array_values(array_map('strval', $r->topics ?? [])),
             'description_ar' => $r->description_ar,
-            'channels' => $channels,
+            'channels' => $r->resolvedChannels(),
             'internal_path' => $r->internal_path,
             'sensitive' => $r->sensitive,
             'source_url' => $r->source_url,

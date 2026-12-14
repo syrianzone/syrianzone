@@ -7,7 +7,9 @@ use App\Exceptions\Directories\DirectoryActionException;
 use App\Models\GovApp;
 use App\Models\GovWebSite;
 use App\Models\OfficialEntity;
+use App\Models\SyrianSite;
 use App\Services\Directories\SquareWebpImageService;
+use App\Services\GovWeb\GovWebAutoSync;
 use App\Support\Auth\Actor;
 use App\Support\Security\SafeRemoteImageFetcher;
 use Illuminate\Database\Eloquent\Collection;
@@ -44,6 +46,7 @@ class GovAppService
         private readonly SquareWebpImageService $images,
         private readonly GovAppPolicy $policy,
         private readonly ?SafeRemoteImageFetcher $remoteImages = null,
+        private readonly ?GovWebAutoSync $govWebAutoSync = null,
     ) {}
 
     /**
@@ -199,6 +202,8 @@ class GovAppService
             throw $e;
         }
 
+        $this->govWebSync()->syncGovApp($app);
+
         $this->flushCache();
 
         return $app;
@@ -271,6 +276,8 @@ class GovAppService
 
         $app->save();
 
+        $this->govWebSync()->syncGovApp($app);
+
         $this->flushCache();
 
         return $app;
@@ -301,6 +308,8 @@ class GovAppService
         $app->is_active = $isActive;
         $app->save();
 
+        $this->govWebSync()->syncGovApp($app);
+
         $this->flushCache();
 
         return $app;
@@ -319,6 +328,8 @@ class GovAppService
         $this->policy->authorize($actor, GovAppPolicy::DELETE);
 
         $app->delete();
+
+        $this->govWebSync()->syncGovApp($app);
 
         $this->flushCache();
 
@@ -344,6 +355,8 @@ class GovAppService
         $this->policy->authorize($actor, GovAppPolicy::EDIT);
 
         $app->restore();
+
+        $this->govWebSync()->syncGovApp($app);
 
         $this->flushCache();
 
@@ -507,8 +520,14 @@ class GovAppService
         }
     }
 
+    protected function govWebSync(): GovWebAutoSync
+    {
+        return $this->govWebAutoSync ?? app(GovWebAutoSync::class);
+    }
+
     protected function flushCache(): void
     {
         Cache::forget(self::APPS_CACHE_KEY);
+        Cache::forget(SyrianSite::CACHE_KEY);
     }
 }

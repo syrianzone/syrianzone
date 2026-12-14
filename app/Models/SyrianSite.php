@@ -4,8 +4,11 @@ namespace App\Models;
 
 use App\Models\Concerns\HasUniqueSlug;
 use App\Services\ExternalData\ExternalSheetCache;
+use App\Support\CanonicalHost;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Cache;
 
 class SyrianSite extends Model
@@ -21,18 +24,45 @@ class SyrianSite extends Model
         'name',
         'description',
         'url',
+        'canonical_host',
         'category',
         'tags',
         'icon_url',
+        'official_entity_id',
+        'track_in_gov_web',
         'is_active',
         'sort_order',
     ];
 
     protected $casts = [
         'tags' => 'array',
+        'track_in_gov_web' => 'boolean',
         'is_active' => 'boolean',
         'sort_order' => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (SyrianSite $site): void {
+            $site->canonical_host = CanonicalHost::extract($site->url) ?: null;
+        });
+    }
+
+    /**
+     * @return BelongsTo<OfficialEntity, $this>
+     */
+    public function officialEntity(): BelongsTo
+    {
+        return $this->belongsTo(OfficialEntity::class, 'official_entity_id', 'id');
+    }
+
+    /**
+     * @return HasOne<GovWebSite, $this>
+     */
+    public function govWebSite(): HasOne
+    {
+        return $this->hasOne(GovWebSite::class, 'syrian_site_id');
+    }
 
     public function scopeActive(Builder $query): Builder
     {
@@ -84,6 +114,8 @@ class SyrianSite extends Model
             'tags' => is_array($this->tags) ? array_values($this->tags) : [],
             'icon_url' => $this->icon_url,
             'sort_order' => $this->sort_order,
+            'source' => 'site',
+            'source_id' => (string) $this->id,
         ];
     }
 }

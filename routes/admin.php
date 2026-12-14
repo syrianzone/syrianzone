@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AbroadAdminController;
 use App\Http\Controllers\Admin\CrossingAdminController;
+use App\Http\Controllers\Admin\DirectoryParityAdminController;
 use App\Http\Controllers\Admin\HouseAdminController;
 use App\Http\Controllers\Admin\SyrianSiteAdminController;
 use App\Http\Controllers\Admin\UsersAdminController;
@@ -108,6 +109,13 @@ Route::prefix('v1/admin')
                 Route::delete('/{id}', [HouseAdminController::class, 'destroy'])
                     ->whereNumber('id')
                     ->name('api.v1.admin.house.members.destroy');
+            });
+
+            Route::prefix('directories')->group(function () {
+                Route::get('/host-lookup', [DirectoryParityAdminController::class, 'hostLookup'])
+                    ->name('api.v1.admin.directories.host-lookup');
+                Route::get('/parity-audit', [DirectoryParityAdminController::class, 'parityAudit'])
+                    ->name('api.v1.admin.directories.parity-audit');
             });
         });
 

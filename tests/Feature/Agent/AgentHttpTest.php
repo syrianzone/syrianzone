@@ -128,7 +128,7 @@ test('a superadmin token with every capability sees the full catalogue', functio
     $names = collect(
         mcpCall($token->plainTextToken, [
             'method' => 'tools/list',
-            'params' => ['per_page' => 50],
+            'params' => ['per_page' => 100],
         ])->assertOk()->json('result.tools')
     )->pluck('name');
 

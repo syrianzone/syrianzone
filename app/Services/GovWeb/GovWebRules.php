@@ -107,18 +107,26 @@ final class GovWebRules
     /**
      * Create or update a tracked government website.
      *
+     * When updating an existing site (matched by slug or model), `name_ar`,
+     * `url`, and `category` may be omitted so callers can update metadata such
+     * as `notes_ar`, `is_active`, or `ministry_slug` without re-specifying or
+     * overwriting upstream directory links.
+     *
      * @return array<string, list<mixed>>
      */
-    public static function upsertSite(): array
+    public static function upsertSite(bool $isExisting = false): array
     {
+        $requiredRule = $isExisting ? ['sometimes', 'required'] : ['required'];
+
         return [
             'slug' => ['nullable', 'string', 'min:2', 'max:160', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
-            'name_ar' => ['required', 'string', 'min:2', 'max:255'],
+            'name_ar' => [...$requiredRule, 'string', 'min:2', 'max:255'],
             'name_en' => ['nullable', 'string', 'max:255'],
-            'url' => ['required', 'url:http,https', 'max:2048'],
-            'category' => ['required', 'string', Rule::in(self::CATEGORIES)],
+            'url' => [...$requiredRule, 'url:http,https', 'max:2048'],
+            'category' => [...$requiredRule, 'string', Rule::in(self::CATEGORIES)],
             'official_entity_id' => ['nullable', 'string', 'max:255'],
             'gov_app_id' => ['nullable', 'string', 'max:255'],
+            'syrian_site_id' => ['nullable', 'integer', Rule::exists('syrian_sites', 'id')],
             'ministry_slug' => ['nullable', 'string', 'max:100', 'regex:/^[a-z0-9-]+$/'],
             'is_active' => ['sometimes', 'boolean'],
             'notes_ar' => ['nullable', 'string', 'max:2000'],

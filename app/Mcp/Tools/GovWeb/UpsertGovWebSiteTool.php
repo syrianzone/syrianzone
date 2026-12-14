@@ -21,7 +21,10 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Title('Upsert Government Website')]
 #[Description(
     'Create a new tracked website or update an existing one (matched by slug) in the /gov-web observatory. '
-    .'Automatically derives canonical_host and is_gov_sy from url.'
+    .'Automatically derives canonical_host and is_gov_sy from url, and exposes source_type '
+    .'(official_entity, gov_app, syrian_site, or manual). When updating an existing site already linked to an '
+    .'upstream directory (official_entity_id, gov_app_id, or syrian_site_id), you may pass just slug plus '
+    .'notes_ar, is_active, and/or ministry_slug without overwriting its upstream link.'
 )]
 #[IsDestructive]
 class UpsertGovWebSiteTool extends GovWebTool
@@ -34,23 +37,23 @@ class UpsertGovWebSiteTool extends GovWebTool
             'slug' => $schema->string()
                 ->description('Unique lowercase slug (a-z, 0-9, dashes). Matches existing site for update, or auto-generated when omitted.'),
             'name_ar' => $schema->string()
-                ->description('Official Arabic name of the government entity or website.')
-                ->required(),
+                ->description('Official Arabic name of the government entity or website (required when creating; optional when updating by slug).'),
             'name_en' => $schema->string()
                 ->description('Optional English name.')
                 ->nullable(),
             'url' => $schema->string()
-                ->description('Official website URL (http or https).')
-                ->required(),
+                ->description('Official website URL (http or https; required when creating; optional when updating by slug).'),
             'category' => $schema->string()
                 ->enum(GovWebRules::CATEGORIES)
-                ->description('Category: ministry, governorate, authority, university, govapp, media, embassy, or other.')
-                ->required(),
+                ->description('Category: ministry, governorate, authority, university, govapp, media, embassy, or other (required when creating; optional when updating by slug).'),
             'official_entity_id' => $schema->string()
                 ->description('Optional linked OfficialEntity id from /syofficial.')
                 ->nullable(),
             'gov_app_id' => $schema->string()
                 ->description('Optional linked GovApp id from /govapps.')
+                ->nullable(),
+            'syrian_site_id' => $schema->integer()
+                ->description('Optional linked SyrianSite id from /sites.')
                 ->nullable(),
             'ministry_slug' => $schema->string()
                 ->description('Optional linked ministry slug from /ministries.')
@@ -65,7 +68,7 @@ class UpsertGovWebSiteTool extends GovWebTool
 
     protected function inputRules(Request $request): array
     {
-        return GovWebRules::upsertSite();
+        return GovWebRules::upsertSite(isExisting: true);
     }
 
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
@@ -79,6 +82,7 @@ class UpsertGovWebSiteTool extends GovWebTool
 
             return Response::structured([
                 'created' => ! $existed,
+                'source_type' => GovWebPresenter::sourceType($site),
                 'site' => app(GovWebPresenter::class)->site($site),
             ]);
         });

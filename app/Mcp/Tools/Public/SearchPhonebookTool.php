@@ -5,6 +5,7 @@ namespace App\Mcp\Tools\Public;
 use App\Mcp\Tools\PublicTool;
 use App\Services\Phonebook\PhonebookCache;
 use App\Services\Phonebook\PhonebookRules;
+use App\Support\Governorates;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -34,6 +35,10 @@ class SearchPhonebookTool extends PublicTool
             'category_id' => $schema->string()
                 ->description('Optional phonebook category id to filter by.'),
 
+            'governorate_id' => $schema->string()
+                ->enum(Governorates::slugs())
+                ->description('Optional canonical Syrian governorate slug to filter by (e.g. "damascus", "aleppo").'),
+
             'limit' => $schema->integer()
                 ->description('Maximum entries to return (1-200, default 50).')
                 ->min(1)
@@ -52,11 +57,12 @@ class SearchPhonebookTool extends PublicTool
         $validated = $this->validated($request);
 
         $categoryId = trim((string) ($validated['category_id'] ?? ''));
+        $governorateId = trim((string) ($validated['governorate_id'] ?? ''));
         $query = trim((string) ($validated['q'] ?? ''));
         $limit = (int) ($validated['limit'] ?? 50);
 
         $categories = PhonebookCache::categories();
-        $filtered = PhonebookCache::search($categoryId, $query);
+        $filtered = PhonebookCache::search($categoryId, $query, $governorateId);
 
         $total = count($filtered);
         $sliced = array_slice($filtered, 0, $limit);

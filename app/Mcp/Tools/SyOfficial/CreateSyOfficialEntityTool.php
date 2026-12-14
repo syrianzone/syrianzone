@@ -21,7 +21,9 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Name('create-syofficial-entity')]
 #[Title('Create SyOfficial Entity')]
 #[Description(
-    'Create an official entity — a ministry, governorate or similar directory entry — inside a category. '
+    'Create an official organization entity — a ministry, governorate, university, or public body — inside a category. '
+    .'Do NOT create people (ministers, governors, public_figures) here: manage them via create-govt-official / '
+    .'update-govt-official with socials and syofficial_category_id so they project live into /syofficial. '
     .'The id is a permanent slug you choose and cannot be changed later. Entities are appended to the end '
     .'of their own category, so creating one does not disturb other categories. Uploaded images are '
     .'centre-cropped to a 200x200 WebP; with no image the entry gets a placeholder.'

@@ -24,7 +24,7 @@ groups, news articles and dated PDFs (they turn into rules by another name).
 | Table | Holds |
 |---|---|
 | `abroad_countries` | slug, ISO-2 code, Arabic/English name, order, `is_active` |
-| `abroad_resources` | slug, country (null = every country), `kind`, Arabic name, original name, publisher, URL, languages, topics, one-sentence Arabic description, official channels, optional internal link, `sensitive`, `source_url`, `verified_at`, `verified_via`, order, `is_active` |
+| `abroad_resources` | slug, country (null = every country), optional `official_entity_id` FK → `official_entities.id`, `kind`, Arabic name, original name, publisher, URL, languages, topics, one-sentence Arabic description, official channels, optional internal link, `sensitive`, `source_url`, `verified_at`, `verified_via`, order, `is_active` |
 
 - Vocabulary: `resources/data/abroad-vocabulary.json` (kinds in display order,
   topics, languages, channel platforms, verification methods). The server
@@ -38,6 +38,14 @@ groups, news articles and dated PDFs (they turn into rules by another name).
   (`meta.missions_source_url`): their `url` is that page (address, phone and
   email live there), and their `channels` are the accounts the ministry lists.
   A website the ministry does not link to a mission is not listed.
+- **Official entity channel inheritance (`official_entity_id`)**: central Syrian
+  government resources (`kind = syrian_gov`, such as `mofa-portal`, `moed`,
+  `mohe`, `moj`, `gaca`, `ncmp`, `nctj`, `cb-sy`) link to their canonical
+  `official_entities.id` so `AbroadResource::resolvedChannels()` inherits their
+  verified social channels live from SyOfficial without manual duplication.
+  Embassy/consulate `kind = mission` rows intentionally keep
+  `official_entity_id = null` so they continue serving embassy-specific channels
+  rather than inheriting global MoFA channels.
 - `sensitive = true` marks an official return programme. The card shows a fixed
   sentence that applying may affect residence or protection status and points
   to the official page; it never repeats the programme's terms.

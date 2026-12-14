@@ -20,9 +20,11 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Name('audit-directory-parity')]
 #[Title('Audit Cross-Directory Parity & Drift')]
 #[Description(
-    'Run a read-only parity audit across SyOfficial, GovApps, Syrian Sites, GovWeb Observatory, and Syrians Abroad. '
-    .'Reports redundant syrian_sites root hosts already projected from OfficialEntity/GovApp, active official/app/tracked '
-    .'websites missing from /gov-web, unlinked Syrian government/mission resources in /abroad, and orphaned /gov-web links.'
+    'Run a read-only parity audit across SyOfficial, GovApps, Syrian Sites, GovWeb Observatory, Syrians Abroad, '
+    .'GovtCVs, Promises, and Polls (scoped to your token capabilities). Reports redundant syrian_sites root hosts '
+    .'already projected from OfficialEntity/GovApp, active official/app/tracked websites missing from /gov-web, '
+    .'unlinked Syrian government/mission resources in /abroad, orphaned /gov-web links, legacy active SyOfficial '
+    .'people rows, and unlinked approved promise speakers or active poll candidates matching a published GovtOfficial.'
 )]
 #[IsReadOnly]
 #[IsIdempotent]

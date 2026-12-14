@@ -10,7 +10,7 @@ Two MCP servers live in `routes/ai.php` (both gated on `MCP_ENABLED=true`):
   community submissions and administer content directories without a browser,
   session cookie, or a human clicking through the dashboard.
 - **`/mcp/public` (`PublicServer`)**: Unauthenticated, strictly read-only,
-  zero-PII public civic data server (`throttle:public-api`) exposing 8 read
+  zero-PII public civic data server (`throttle:public-api`) exposing 12 read
   tools and the `syrianzone://catalog/modules` catalog resource (see §3.1).
 
 ---
@@ -25,23 +25,40 @@ Two MCP servers live in `routes/ai.php` (both gated on `MCP_ENABLED=true`):
 - It is **off by default**. `MCP_ENABLED=false` registers neither route, so
   both endpoints 404.
 
-`/mcp/admin` (`AdminServer`) currently covers thirteen modules:
+`/mcp/admin` (`AdminServer`) currently covers twenty-one modules (49 read tools advertised directly + 119 write/destructive tools behind `ToolSearch`, 168 total):
 
 | Module | Read tools | Write tools | Scoped |
 |---|---:|---:|---|
 | Places (mishwar) | 4 | 7 | no |
 | SyOfficial directory | 2 | 10 | no |
-| Government apps | 1 | 6 | no |
-| Phonebook | 2 | 3 | no |
+| Government apps | 2 | 6 | no |
+| GovWeb observatory (`/gov-web`) | 2 | 4 | no |
+| Phonebook | 2 | 7 | no |
+| Syrians abroad (`/abroad`) | 1 | 4 | no |
+| Crossings (`/crossings`) | 1 | 3 | superadmin + `civic.crossings` |
+| Syrian Sites (`/sites`) | 1 | 3 | superadmin + `civic.sites` |
+| House members (`/house`) | 1 | 3 | superadmin + `civic.house` |
+| Cross-directory parity (`lookup-by-host`, `audit-directory-parity`) | 2 | 0 | **yes**, filtered to token's module permissions |
 | Directory suggestions | 1 | 1 | no |
 | Polls | 3 | 5 | no |
 | Compass | 2 | 3 | no |
 | Guess Who | 2 | 3 | no |
 | Transit | 4 | 6 | **yes**, by governorate |
-| Promises | 7 | 23 | no |
-| Govt CVs | 4 | 14 | no |
-| Wildlife guide | 3 | 7 | no |
+| Promises | 7 | 24 | no |
+| Govt CVs (`/govtcvs`) | 4 | 15 | no |
+| Ministry hierarchy (`/ministries`) | 1 | 2 | no |
+| Wildlife guide (`/wild`) | 3 | 7 | no |
+| Recipes (`/recipes`) | 4 | 5 | no |
 | Users | 0 | 1 | no |
+
+Cross-directory SSoT guidance is baked into `AdminServer` instructions and tool
+descriptions: agents should call `lookup-by-host` before adding websites or
+directory rows, run `audit-directory-parity` to spot drift across all linked
+directories, manage people (`ministers`, `governors`, `public_figures`) in
+`govt_officials` rather than `create-syofficial-entity`, avoid duplicating
+projected ministry/app root hosts in `create-syrian-site`, and link central
+`syrian_gov` `/abroad` resources (but not `mission` embassies) via
+`official_entity_id`.
 
 Other modules are added by dropping tools into
 `app/Mcp/Servers/AdminServer.php`; nothing outside that file is reachable by an
@@ -108,15 +125,18 @@ For `/mcp/admin`, there is no session, no CSRF, and no cookie authentication: a 
 
 | Tool | Description |
 |---|---|
-| `search-phonebook` | Search active emergency, service, and WhatsApp directory numbers |
-| `search-official-accounts` | Search verified Syrian official entity accounts (SyOfficial) |
+| `search-phonebook` | Search active emergency, service, and WhatsApp directory numbers (supports `category_id`, `governorate_id`, and `q`) |
+| `search-official-accounts` | Search verified Syrian official entity accounts (SyOfficial, incl. projected `GovtOfficial` people; supports `category_id`, `governorate_id`, and `q`) |
 | `list-ministries` | List current cabinet, historical ministries, and sovereign bodies |
 | `search-officials` | Search published Syrian government officials & CV summaries |
 | `list-promises` | List published public promises and their verification statuses |
 | `list-wildlife` | List documented Syrian wildlife species from the published guide |
 | `list-governorates` | List the 14 Syrian governorates and their key civic metadata |
-| `list-abroad-resources` | List verified sources for Syrians abroad per host country (missions, official bodies, UN, legal aid), with each link's last check date |
+| `list-abroad-resources` | List verified sources for Syrians abroad per host country (missions, official bodies, UN, legal aid), with live-inherited official channels and link check dates |
 | `list-crossings` | List Syrian border crossings, operating hours, and contact info |
+| `list-recipes` | List published Syrian recipes from Wasfatna (`/recipes`) with city, tag, difficulty, and ingredient filters |
+| `get-recipe` | Fetch full details, ingredients, and steps for a published recipe by slug |
+| `random-recipe` | Pick a random published recipe («شو نطبخ اليوم؟») with optional filters |
 
 It also registers one resource (`CivicModulesCatalogResource`) at URI `syrianzone://catalog/modules` summarizing all public modules.
 

@@ -9,7 +9,13 @@ use App\Mcp\Tools\Public\ListWildlifeTool;
 use App\Mcp\Tools\Public\SearchOfficialAccountsTool;
 use App\Mcp\Tools\Public\SearchOfficialsTool;
 use App\Mcp\Tools\Public\SearchPhonebookTool;
+use App\Models\OfficialCategory;
+use App\Models\OfficialEntity;
+use App\Models\PhonebookCategory;
+use App\Models\PhonebookEntry;
+use App\Services\Phonebook\PhonebookCache;
 use App\Support\Facts;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /*
@@ -67,4 +73,71 @@ it('narrows the published wildlife by group and limit', function () {
 it('reads one governorate and refuses an unknown one', function () {
     expect(toolPayload(callTool(ListGovernoratesTool::class, ['id' => 'damascus'])))->not->toBeNull()
         ->and(toolText(callTool(ListGovernoratesTool::class, ['id' => 'atlantis'])))->toContain("Governorate 'atlantis' was not found.");
+});
+
+it('filters search-official-accounts and search-phonebook by canonical governorate_id', function () {
+    OfficialCategory::create([
+        'id' => 'governorates',
+        'label_ar' => 'المحافظات',
+        'label_en' => 'Governorates',
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+    OfficialEntity::create([
+        'id' => 'gov-damascus',
+        'category_id' => 'governorates',
+        'governorate_id' => 'damascus',
+        'name' => 'Damascus Governorate',
+        'name_ar' => 'محافظة دمشق',
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+    OfficialEntity::create([
+        'id' => 'gov-aleppo',
+        'category_id' => 'governorates',
+        'governorate_id' => 'aleppo',
+        'name' => 'Aleppo Governorate',
+        'name_ar' => 'محافظة حلب',
+        'order_column' => 2,
+        'is_active' => true,
+    ]);
+    Cache::flush();
+
+    PhonebookCategory::create([
+        'id' => 'emergency',
+        'label_ar' => 'الطوارئ',
+        'label_en' => 'Emergency',
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+    PhonebookEntry::create([
+        'id' => 'pb-damascus',
+        'category_id' => 'emergency',
+        'governorate_id' => 'damascus',
+        'name_ar' => 'إسعاف دمشق',
+        'number' => '110',
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+    PhonebookEntry::create([
+        'id' => 'pb-aleppo',
+        'category_id' => 'emergency',
+        'governorate_id' => 'aleppo',
+        'name_ar' => 'إسعاف حلب',
+        'number' => '112',
+        'order_column' => 2,
+        'is_active' => true,
+    ]);
+    PhonebookCache::forget();
+
+    $officialPayload = toolPayload(callTool(SearchOfficialAccountsTool::class, ['governorate_id' => 'damascus']));
+    expect($officialPayload['count'])->toBe(1)
+        ->and($officialPayload['entities'][0]['id'])->toBe('gov-damascus');
+
+    $phonePayload = toolPayload(callTool(SearchPhonebookTool::class, ['governorate_id' => 'aleppo']));
+    expect($phonePayload['count'])->toBe(1)
+        ->and($phonePayload['entries'][0]['id'])->toBe('pb-aleppo');
+
+    expect(callTool(SearchOfficialAccountsTool::class, ['governorate_id' => 'atlantis'])->isError())->toBeTrue()
+        ->and(callTool(SearchPhonebookTool::class, ['governorate_id' => 'atlantis'])->isError())->toBeTrue();
 });

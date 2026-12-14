@@ -20,7 +20,10 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Title('Create Syrian Site')]
 #[Description(
     'Create a new entry in the Syrian sites directory and flush both the public sites cache and ExternalSheetCache. '
-    .'If slug is omitted, one is derived automatically from name and url. Superadmin only.'
+    .'Call lookup-by-host first: active official_entities and gov_apps websites project live into /sites automatically, '
+    .'so do not duplicate root ministry/app hosts here — reserve syrian_sites for independent Syrian websites or '
+    .'distinct sub-portals (linked via official_entity_id). If slug is omitted, one is derived automatically from '
+    .'name and url. Superadmin only.'
 )]
 #[IsDestructive]
 class CreateSyrianSiteTool extends SyrianSitesTool

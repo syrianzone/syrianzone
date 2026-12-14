@@ -73,12 +73,15 @@ final class PhonebookCache
      *
      * @return list<array{id: string, category_id: string, category_ar: string, category_en: string, name_ar: string, name_en: string, number: string, is_whatsapp: bool, source_url: string, governorate_id: ?string, official_entity_id: ?string}>
      */
-    public static function search(string $categoryId, string $query): array
+    public static function search(string $categoryId, string $query, string $governorateId = ''): array
     {
         $folded = ArabicSearch::fold($query);
         $matches = [];
         foreach (self::entries() as $item) {
             if ($categoryId !== '' && $item['category_id'] !== $categoryId) {
+                continue;
+            }
+            if ($governorateId !== '' && ($item['governorate_id'] ?? null) !== $governorateId) {
                 continue;
             }
             if ($folded !== '' && ! str_contains(ArabicSearch::fold(implode(' ', [

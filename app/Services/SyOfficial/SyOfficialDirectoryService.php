@@ -200,12 +200,19 @@ class SyOfficialDirectoryService
      *
      * @return list<array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, governorate_id: ?string, socials: array<string, string>}>
      */
-    public static function searchPublicEntities(SyOfficialPresenter $presenter, string $categoryId, string $query): array
-    {
+    public static function searchPublicEntities(
+        SyOfficialPresenter $presenter,
+        string $categoryId,
+        string $query,
+        string $governorateId = '',
+    ): array {
         $folded = ArabicSearch::fold($query);
         $matches = [];
         foreach (self::publicEntities($presenter) as $item) {
             if ($categoryId !== '' && $item['category'] !== $categoryId) {
+                continue;
+            }
+            if ($governorateId !== '' && ($item['governorate_id'] ?? null) !== $governorateId) {
                 continue;
             }
             if ($folded !== '' && ! str_contains(ArabicSearch::fold(implode(' ', [

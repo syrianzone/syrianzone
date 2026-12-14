@@ -217,6 +217,7 @@ final class PhonebookRules
         return [
             'q' => 'sometimes|nullable|string|max:120',
             'category_id' => 'sometimes|nullable|string|max:64',
+            'governorate_id' => ['sometimes', 'nullable', 'string', Rule::in(Governorates::slugs())],
             'limit' => 'sometimes|integer|min:1|max:200',
         ];
     }

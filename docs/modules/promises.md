@@ -54,17 +54,21 @@ photos, names and handles are not re-entered.
 | `institution_id` | nullable FK → `official_entities.id` (string) — current institution |
 | `image_url` | nullable; falls back to the linked record's image |
 | `x_handle` | nullable |
-| `candidate_id` | nullable unique FK → `candidates.id` (tier list) |
-| `official_entity_id` | nullable unique FK → `official_entities.id` (the person's own directory entry) |
+| `govt_official_id` | nullable unique FK → `govt_officials.id` (canonical people SSoT; synced bidirectionally with `govt_officials.promise_speaker_id`) |
+| `candidate_id` | nullable unique FK → `candidates.id` (tier list; legacy fallback) |
+| `official_entity_id` | nullable unique FK → `official_entities.id` (the person's legacy directory entry) |
 | `house_member_id` | nullable unique FK → `house_members_2026.id` |
 | `status` | `approved` \| `pending` \| `rejected` |
 | `submitted_by` / `reviewed_by` / `reviewed_at` / `rejection_reason` | moderation |
 | timestamps | |
 
-The admin speaker picker searches approved speakers **and** the three source
-tables at once; picking a not-yet-linked person creates the speaker row with the
-link (no bulk copy, no sync job). The unique link columns stop the same tier-list
-or House record from becoming two speakers.
+The admin speaker picker (`SpeakerDirectory`) searches approved speakers **and**
+published `govt_officials` first (`govt_official:<uuid>` ref), plus legacy
+unlinked records across `candidates`, `official_entities` (people categories),
+and `house_members_2026`. Picking a not-yet-linked person creates the speaker
+row with the canonical link (no bulk copy, no sync job), and `PromiseSpeaker`
+inherits portrait/handle/socials from the linked `GovtOfficial`. The unique
+`govt_official_id` column ensures one official never spawns duplicate speakers.
 
 ### `promise_sectors`
 

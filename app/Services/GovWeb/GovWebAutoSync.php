@@ -16,6 +16,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -113,7 +114,8 @@ final class GovWebAutoSync
 
     /**
      * Promote the next eligible tracked `SyrianSite` on `$host` (if any) when a
-     * previous host winner is deactivated, untracked, deleted, or moves hosts.
+     * previous host winner or authoritative source is deactivated, untracked,
+     * deleted, or moves hosts.
      */
     public function promoteSyrianSiteOnHost(string $host, ?int $excludeSiteId = null): void
     {
@@ -121,10 +123,12 @@ final class GovWebAutoSync
             return;
         }
 
-        $runnerUp = $this->winningSyrianSiteForHost($host, $excludeSiteId);
-        if ($runnerUp !== null) {
-            $this->syncSyrianSite($runnerUp);
-        }
+        $this->withSourceLock('gov_web:host:'.$host, function () use ($host, $excludeSiteId): void {
+            $runnerUp = $this->winningSyrianSiteForHost($host, $excludeSiteId);
+            if ($runnerUp !== null) {
+                $this->syncSyrianSite($runnerUp);
+            }
+        });
     }
 
     public function syncOfficialEntity(OfficialEntity $entity): void
@@ -165,16 +169,20 @@ final class GovWebAutoSync
             return;
         }
 
-        $appsToResync = $this->withSourceLock(
+        [$appsToResync, $vacatedHosts] = $this->withSourceLock(
             'official_entity:'.$entityId,
             fn (): array => $this->deactivateOfficialEntityUnlocked($entityId, $detach),
         );
 
         $this->resyncDetachedGovApps($appsToResync);
+
+        foreach (array_values(array_unique($vacatedHosts)) as $oldHost) {
+            $this->promoteSyrianSiteOnHost($oldHost);
+        }
     }
 
     /**
-     * @return list<string> Active `gov_app_id` values detached from deactivated entity rows that must be re-synced.
+     * @return array{0: list<string>, 1: list<string>} Tuple of [detachedAppIds, vacatedHosts].
      */
     private function deactivateOfficialEntityUnlocked(string $entityId, bool $detach): array
     {
@@ -185,21 +193,24 @@ final class GovWebAutoSync
             ->get();
 
         $appsToResync = [];
+        $vacatedHosts = [];
 
         foreach ($rows as $row) {
             if (! $row->is_active && ! $detach && ($row->gov_app_id === null || $row->gov_app_id === '')) {
                 continue;
             }
 
-            $detachedAppId = DB::transaction(function () use ($row, $entityId, $detach): ?string {
+            [$detachedAppId, $vacatedHost] = DB::transaction(function () use ($row, $entityId, $detach): array {
                 /** @var GovWebSite|null $locked */
                 $locked = GovWebSite::query()->whereKey($row->id)->lockForUpdate()->first();
                 if ($locked === null || $locked->official_entity_id !== $entityId || ! $this->isEntityOwned($locked)) {
-                    return null;
+                    return [null, null];
                 }
 
                 $dirty = false;
                 $resyncAppId = null;
+                $wasActive = (bool) $locked->is_active;
+                $rowHost = (string) $locked->canonical_host;
 
                 if ($locked->gov_app_id !== null && $locked->gov_app_id !== '') {
                     $candidateAppId = (string) $locked->gov_app_id;
@@ -222,11 +233,14 @@ final class GovWebAutoSync
                     $locked->save();
                 }
 
-                return $resyncAppId;
+                return [$resyncAppId, ($wasActive || $detach) && $rowHost !== '' ? $rowHost : null];
             }, 5);
 
             if ($detachedAppId !== null) {
                 $appsToResync[] = $detachedAppId;
+            }
+            if ($vacatedHost !== null) {
+                $vacatedHosts[] = $vacatedHost;
             }
         }
 
@@ -238,7 +252,10 @@ final class GovWebAutoSync
                 ->update(['official_entity_id' => null]);
         }
 
-        return array_values(array_unique($appsToResync));
+        return [
+            array_values(array_unique($appsToResync)),
+            array_values(array_unique($vacatedHosts)),
+        ];
     }
 
     /**
@@ -257,165 +274,166 @@ final class GovWebAutoSync
         }
 
         $appsToResync = [];
+        $vacatedHosts = [];
 
         $outcome = $this->withSourceLock('official_entity:'.$entityId, function () use (
             $entityId,
             $ministryByEntityId,
             &$appsToResync,
+            &$vacatedHosts,
         ): string {
-            $fresh = OfficialEntity::with('category')->whereKey($entityId)->first();
-            if ($fresh === null) {
-                $appsToResync = $this->deactivateOfficialEntityUnlocked($entityId, detach: true);
+            return DB::transaction(function () use (
+                $entityId,
+                $ministryByEntityId,
+                &$appsToResync,
+                &$vacatedHosts,
+            ): string {
+                $appsToResync = [];
+                $vacatedHosts = [];
 
-                return 'skipped';
-            }
+                /** @var OfficialEntity|null $fresh */
+                $fresh = OfficialEntity::query()->whereKey($entityId)->lockForUpdate()->first();
+                if ($fresh === null) {
+                    [$appsToResync, $vacatedHosts] = $this->deactivateOfficialEntityUnlocked($entityId, detach: true);
 
-            $categoryId = (string) $fresh->category_id;
-            $category = $fresh->category;
+                    return 'skipped';
+                }
 
-            $rawUrl = is_array($fresh->socials) ? ($fresh->socials['website'] ?? null) : null;
-            $url = is_string($rawUrl) ? CanonicalHost::normalizeHttpUrl($rawUrl) : null;
-            $host = $url !== null ? CanonicalHost::extract($url) : '';
+                $categoryId = (string) $fresh->category_id;
+                /** @var OfficialCategory|null $category */
+                $category = $categoryId !== ''
+                    ? OfficialCategory::query()->whereKey($categoryId)->lockForUpdate()->first()
+                    : null;
 
-            $eligible = (bool) $fresh->is_active
-                && $category !== null
-                && (bool) $category->is_active
-                && ! in_array($categoryId, SpeakerDirectory::PEOPLE_CATEGORIES, true)
-                && $url !== null
-                && $host !== '';
+                $rawUrl = is_array($fresh->socials) ? ($fresh->socials['website'] ?? null) : null;
+                $url = is_string($rawUrl) ? CanonicalHost::normalizeHttpUrl($rawUrl) : null;
+                $host = $url !== null ? CanonicalHost::extract($url) : '';
 
-            if (! $eligible) {
-                $appsToResync = $this->deactivateOfficialEntityUnlocked($entityId, detach: false);
+                $eligible = (bool) $fresh->is_active
+                    && $category !== null
+                    && (bool) $category->is_active
+                    && ! in_array($categoryId, SpeakerDirectory::PEOPLE_CATEGORIES, true)
+                    && $url !== null
+                    && $host !== '';
 
-                return 'skipped';
-            }
+                if (! $eligible) {
+                    [$appsToResync, $vacatedHosts] = $this->deactivateOfficialEntityUnlocked($entityId, detach: false);
+                    if ($host !== '') {
+                        $vacatedHosts[] = $host;
+                    }
 
-            $ministryMap = $ministryByEntityId ?? $this->ministrySlugMap();
-            $mappedCategory = self::ENTITY_CATEGORY_MAP[$categoryId] ?? 'other';
-            $ministrySlug = $ministryMap[$entityId] ?? null;
+                    return 'skipped';
+                }
 
-            $findOwned = static fn (): ?GovWebSite => GovWebSite::query()
-                ->where('official_entity_id', $entityId)
-                ->whereNull('syrian_site_id')
-                ->where(fn ($q) => $q->where('category', '!=', 'govapp')->orWhereNull('gov_app_id'))
-                ->first();
+                $ministryMap = $ministryByEntityId ?? $this->ministrySlugMap();
+                $mappedCategory = self::ENTITY_CATEGORY_MAP[$categoryId] ?? 'other';
+                $ministrySlug = $ministryMap[$entityId] ?? null;
 
-            $existing = $findOwned();
+                $findOwned = static fn (): ?GovWebSite => GovWebSite::query()
+                    ->where('official_entity_id', $entityId)
+                    ->whereNull('syrian_site_id')
+                    ->where(fn ($q) => $q->where('category', '!=', 'govapp')->orWhereNull('gov_app_id'))
+                    ->first();
 
-            if ($existing === null) {
-                // Only adopt an active unlinked same-host row, and NEVER hijack a
-                // SyrianSite subportal row whose normalized URL differs from the entity's URL.
-                $candidates = GovWebSite::query()
-                    ->where('canonical_host', $host)
-                    ->where('is_active', true)
-                    ->whereNull('official_entity_id')
-                    ->orderByRaw('CASE WHEN syrian_site_id IS NULL THEN 0 ELSE 1 END')
-                    ->get();
+                $existing = $findOwned();
 
-                foreach ($candidates as $candidate) {
-                    if ($candidate->syrian_site_id === null || $this->urlsMatch($candidate->url, $url)) {
-                        $existing = $candidate;
-                        break;
+                if ($existing === null) {
+                    // Only adopt an active unlinked same-host row whose normalized target URL
+                    // matches the entity's URL, so a same-host GovApp or SyrianSite subportal
+                    // row with a different path and its own audit history is never hijacked.
+                    $candidates = GovWebSite::query()
+                        ->where('canonical_host', $host)
+                        ->where('is_active', true)
+                        ->whereNull('official_entity_id')
+                        ->orderByRaw('CASE WHEN syrian_site_id IS NULL AND gov_app_id IS NULL THEN 0 WHEN syrian_site_id IS NULL THEN 1 ELSE 2 END')
+                        ->get();
+
+                    foreach ($candidates as $candidate) {
+                        if ($this->urlsMatch($candidate->url, $url)) {
+                            $existing = $candidate;
+                            break;
+                        }
                     }
                 }
-            }
 
-            if ($existing !== null) {
-                $detachedAppId = null;
-
-                $updateStatus = DB::transaction(function () use (
-                    $existing,
-                    $fresh,
-                    $entityId,
-                    $url,
-                    $host,
-                    $mappedCategory,
-                    $ministrySlug,
-                    &$detachedAppId,
-                ): string {
+                if ($existing !== null) {
                     /** @var GovWebSite|null $locked */
                     $locked = GovWebSite::query()->whereKey($existing->id)->lockForUpdate()->first();
-                    if ($locked === null) {
-                        return 'retry_create';
-                    }
+                    $canUpdate = $locked !== null;
 
-                    if ($locked->official_entity_id !== $entityId) {
+                    if ($canUpdate && $locked->official_entity_id !== $entityId) {
                         if (
                             $locked->official_entity_id !== null
                             || ! $locked->is_active
-                            || ($locked->syrian_site_id !== null && ! $this->urlsMatch($locked->url, $url))
+                            || ! $this->urlsMatch($locked->url, $url)
                         ) {
-                            return 'retry_create';
+                            $canUpdate = false;
                         }
                     }
 
-                    if (
-                        $locked->canonical_host !== ''
-                        && $locked->canonical_host !== $host
-                        && $locked->gov_app_id !== null
-                        && $locked->gov_app_id !== ''
-                    ) {
-                        $detachedAppId = (string) $locked->gov_app_id;
-                        $locked->gov_app_id = null;
-                    }
+                    if ($canUpdate) {
+                        if ($locked->canonical_host !== '' && $locked->canonical_host !== $host) {
+                            $vacatedHosts[] = (string) $locked->canonical_host;
+                            if ($locked->gov_app_id !== null && $locked->gov_app_id !== '') {
+                                $appsToResync[] = (string) $locked->gov_app_id;
+                                $locked->gov_app_id = null;
+                            }
+                        }
 
-                    $locked->fill([
+                        $locked->fill([
+                            'name_ar' => trim((string) ($fresh->name_ar ?: $fresh->name)),
+                            'name_en' => trim((string) $fresh->name) !== '' ? trim((string) $fresh->name) : $locked->name_en,
+                            'url' => $url,
+                            'canonical_host' => $host,
+                            'category' => $mappedCategory,
+                            'official_entity_id' => $entityId,
+                            'syrian_site_id' => null,
+                            'ministry_slug' => $ministrySlug ?? $locked->ministry_slug,
+                            'is_gov_sy' => CanonicalHost::isGovSyHost($host),
+                            'is_active' => true,
+                        ]);
+
+                        if (! $locked->isDirty()) {
+                            return 'skipped';
+                        }
+
+                        if ($locked->isDirty('url')) {
+                            $this->resetLatestSnapshot($locked);
+                        }
+                        $locked->save();
+
+                        return 'updated';
+                    }
+                }
+
+                $baseSlug = $ministrySlug ?: Str::slug($entityId) ?: str_replace('.', '-', $host);
+                $result = $this->createWithSlugRetry(
+                    $baseSlug,
+                    $findOwned,
+                    static fn (string $slug): array => [
+                        'slug' => $slug,
                         'name_ar' => trim((string) ($fresh->name_ar ?: $fresh->name)),
-                        'name_en' => trim((string) $fresh->name) !== '' ? trim((string) $fresh->name) : $locked->name_en,
+                        'name_en' => trim((string) $fresh->name) !== '' ? trim((string) $fresh->name) : null,
                         'url' => $url,
                         'canonical_host' => $host,
                         'category' => $mappedCategory,
                         'official_entity_id' => $entityId,
-                        'syrian_site_id' => null,
-                        'ministry_slug' => $ministrySlug ?? $locked->ministry_slug,
+                        'ministry_slug' => $ministrySlug,
                         'is_gov_sy' => CanonicalHost::isGovSyHost($host),
                         'is_active' => true,
-                    ]);
+                        'latest_health_status' => 'unchecked',
+                    ],
+                );
 
-                    if (! $locked->isDirty()) {
-                        return 'skipped';
-                    }
-
-                    if ($locked->isDirty('url')) {
-                        $this->resetLatestSnapshot($locked);
-                    }
-                    $locked->save();
-
-                    return 'updated';
-                }, 5);
-
-                if ($detachedAppId !== null) {
-                    $appsToResync[] = $detachedAppId;
-                }
-
-                if ($updateStatus !== 'retry_create') {
-                    return $updateStatus;
-                }
-            }
-
-            $baseSlug = $ministrySlug ?: Str::slug($entityId) ?: str_replace('.', '-', $host);
-            $result = $this->createWithSlugRetry(
-                $baseSlug,
-                $findOwned,
-                static fn (string $slug): array => [
-                    'slug' => $slug,
-                    'name_ar' => trim((string) ($fresh->name_ar ?: $fresh->name)),
-                    'name_en' => trim((string) $fresh->name) !== '' ? trim((string) $fresh->name) : null,
-                    'url' => $url,
-                    'canonical_host' => $host,
-                    'category' => $mappedCategory,
-                    'official_entity_id' => $entityId,
-                    'ministry_slug' => $ministrySlug,
-                    'is_gov_sy' => CanonicalHost::isGovSyHost($host),
-                    'is_active' => true,
-                    'latest_health_status' => 'unchecked',
-                ],
-            );
-
-            return $result['created'] ? 'created' : 'skipped';
+                return $result['created'] ? 'created' : 'skipped';
+            }, 5);
         });
 
         $this->resyncDetachedGovApps($appsToResync);
+
+        foreach (array_values(array_unique($vacatedHosts)) as $oldHost) {
+            $this->promoteSyrianSiteOnHost($oldHost);
+        }
 
         return $outcome;
     }
@@ -436,38 +454,60 @@ final class GovWebAutoSync
             return;
         }
 
-        $this->withSourceLock('gov_app:'.$appId, function () use ($appId): void {
-            $this->deactivateGovAppUnlocked($appId);
-        });
+        $vacatedHosts = $this->withSourceLock(
+            'gov_app:'.$appId,
+            fn (): array => $this->deactivateGovAppUnlocked($appId),
+        );
+
+        foreach (array_values(array_unique($vacatedHosts)) as $oldHost) {
+            $this->promoteSyrianSiteOnHost($oldHost);
+        }
     }
 
-    private function deactivateGovAppUnlocked(string $appId): void
+    /**
+     * @return list<string>
+     */
+    private function deactivateGovAppUnlocked(string $appId): array
     {
         $rows = GovWebSite::query()
             ->where('gov_app_id', $appId)
             ->get();
 
+        $vacatedHosts = [];
+
         foreach ($rows as $row) {
-            DB::transaction(function () use ($row, $appId): void {
+            $vacatedHost = DB::transaction(function () use ($row, $appId): ?string {
                 /** @var GovWebSite|null $locked */
                 $locked = GovWebSite::query()->whereKey($row->id)->lockForUpdate()->first();
                 if ($locked === null || $locked->gov_app_id !== $appId) {
-                    return;
+                    return null;
                 }
+
+                $rowHost = (string) $locked->canonical_host;
 
                 if ($this->isSharedNonAppOwned($locked)) {
                     $locked->gov_app_id = null;
                     $locked->save();
 
-                    return;
+                    return $rowHost !== '' ? $rowHost : null;
                 }
 
                 if ($locked->is_active) {
                     $locked->is_active = false;
                     $locked->save();
+
+                    return $rowHost !== '' ? $rowHost : null;
                 }
+
+                return null;
             }, 5);
+
+            if ($vacatedHost !== null) {
+                $vacatedHosts[] = $vacatedHost;
+            }
         }
+
+        return array_values(array_unique($vacatedHosts));
     }
 
     /**
@@ -485,10 +525,20 @@ final class GovWebAutoSync
             return 'skipped';
         }
 
-        return $this->withSourceLock('gov_app:'.$appId, function () use ($appId, $ministryByEntityId): string {
+        $vacatedHosts = [];
+
+        $outcome = $this->withSourceLock('gov_app:'.$appId, function () use ($appId, $ministryByEntityId, &$vacatedHosts): string {
             $fresh = GovApp::withTrashed()->whereKey($appId)->first();
             if ($fresh === null || $fresh->trashed()) {
-                $this->deactivateGovAppUnlocked($appId);
+                $vacatedHosts = $this->deactivateGovAppUnlocked($appId);
+                if ($fresh !== null) {
+                    $rawTrashedUrl = is_array($fresh->links) ? ($fresh->links['official'] ?? null) : null;
+                    $trashedUrl = is_string($rawTrashedUrl) ? CanonicalHost::normalizeHttpUrl($rawTrashedUrl) : null;
+                    $trashedHost = $trashedUrl !== null ? CanonicalHost::extract($trashedUrl) : '';
+                    if ($trashedHost !== '') {
+                        $vacatedHosts[] = $trashedHost;
+                    }
+                }
 
                 return 'skipped';
             }
@@ -502,7 +552,10 @@ final class GovWebAutoSync
                 && $host !== '';
 
             if (! $eligible) {
-                $this->deactivateGovAppUnlocked($appId);
+                $vacatedHosts = $this->deactivateGovAppUnlocked($appId);
+                if ($host !== '') {
+                    $vacatedHosts[] = $host;
+                }
 
                 return 'skipped';
             }
@@ -527,14 +580,21 @@ final class GovWebAutoSync
                     return 'skipped';
                 }
 
-                DB::transaction(function () use ($existing, $appId): void {
+                $detachedHost = DB::transaction(function () use ($existing, $appId): ?string {
                     /** @var GovWebSite|null $locked */
                     $locked = GovWebSite::query()->whereKey($existing->id)->lockForUpdate()->first();
                     if ($locked !== null && $locked->gov_app_id === $appId && $this->isSharedNonAppOwned($locked)) {
                         $locked->gov_app_id = null;
                         $locked->save();
+
+                        return (string) $locked->canonical_host ?: null;
                     }
+
+                    return null;
                 }, 5);
+                if ($detachedHost !== null) {
+                    $vacatedHosts[] = $detachedHost;
+                }
                 $existing = null;
             }
 
@@ -578,7 +638,10 @@ final class GovWebAutoSync
             }
 
             if ($existing !== null) {
-                $didUpdate = DB::transaction(function () use ($existing, $fresh, $url, $host, $ministrySlug): bool {
+                $movedFromHost = null;
+
+                $didUpdate = DB::transaction(function () use ($existing, $fresh, $url, $host, $ministrySlug, &$movedFromHost): bool {
+                    $movedFromHost = null;
                     /** @var GovWebSite|null $locked */
                     $locked = GovWebSite::query()->whereKey($existing->id)->lockForUpdate()->first();
                     if ($locked === null) {
@@ -587,6 +650,10 @@ final class GovWebAutoSync
 
                     if ($this->isSharedNonAppOwned($locked)) {
                         return false;
+                    }
+
+                    if ($locked->canonical_host !== '' && $locked->canonical_host !== $host) {
+                        $movedFromHost = (string) $locked->canonical_host;
                     }
 
                     $locked->fill([
@@ -613,6 +680,10 @@ final class GovWebAutoSync
                     return true;
                 }, 5);
 
+                if ($movedFromHost !== null) {
+                    $vacatedHosts[] = $movedFromHost;
+                }
+
                 return $didUpdate ? 'updated' : 'skipped';
             }
 
@@ -637,6 +708,12 @@ final class GovWebAutoSync
 
             return $result['created'] ? 'created' : 'skipped';
         });
+
+        foreach (array_values(array_unique($vacatedHosts)) as $oldHost) {
+            $this->promoteSyrianSiteOnHost($oldHost);
+        }
+
+        return $outcome;
     }
 
     public function syncSyrianSite(SyrianSite $site): void
@@ -659,8 +736,14 @@ final class GovWebAutoSync
             return;
         }
 
-        [$appsToResync, $vacatedHosts] = $this->withSourceLock(
-            'syrian_site:'.$siteId,
+        $lockKeys = array_map(
+            static fn (string $host): string => 'gov_web:host:'.$host,
+            $this->syrianSiteHostsForLocking($siteId),
+        );
+        $lockKeys[] = 'syrian_site:'.$siteId;
+
+        [$appsToResync, $vacatedHosts] = $this->withSourceLocks(
+            $lockKeys,
             fn (): array => $this->deactivateSyrianSiteUnlocked($siteId, $detach),
         );
 
@@ -787,215 +870,258 @@ final class GovWebAutoSync
 
         $postAppsToResync = [];
         $postVacatedHosts = [];
+        $extraHosts = [];
+        $outcome = 'skipped';
 
-        $outcome = $this->withSourceLock('syrian_site:'.$siteId, function () use (
-            $siteId,
-            $ministryByEntityId,
-            &$postAppsToResync,
-            &$postVacatedHosts,
-        ): string {
-            $fresh = SyrianSite::query()->whereKey($siteId)->first();
-            if ($fresh === null) {
-                [$postAppsToResync, $postVacatedHosts] = $this->deactivateSyrianSiteUnlocked($siteId, detach: true);
+        for ($lockAttempt = 0; $lockAttempt < 3; $lockAttempt++) {
+            $hostsToLock = array_values(array_unique(array_filter(array_merge(
+                $extraHosts,
+                $this->syrianSiteHostsForLocking($siteId, $site),
+            ))));
+            $lockKeys = array_map(
+                static fn (string $h): string => 'gov_web:host:'.$h,
+                $hostsToLock,
+            );
+            $lockKeys[] = 'syrian_site:'.$siteId;
 
-                return 'skipped';
-            }
+            $retryHost = null;
+            $postAppsToResync = [];
+            $postVacatedHosts = [];
 
-            $url = CanonicalHost::normalizeHttpUrl((string) $fresh->url);
-            $host = $url !== null ? CanonicalHost::extract($url) : '';
-            $isGovSy = $host !== '' && CanonicalHost::isGovSyHost($host);
+            $outcome = $this->withSourceLocks($lockKeys, function () use (
+                $siteId,
+                $ministryByEntityId,
+                &$postAppsToResync,
+                &$postVacatedHosts,
+                &$retryHost,
+            ): string {
+                $fresh = SyrianSite::query()->whereKey($siteId)->first();
+                if ($fresh === null) {
+                    [$postAppsToResync, $postVacatedHosts] = $this->deactivateSyrianSiteUnlocked($siteId, detach: true);
 
-            $shouldTrack = (bool) $fresh->is_active
-                && $url !== null
-                && $host !== ''
-                && ((bool) $fresh->track_in_gov_web || $isGovSy);
+                    return 'skipped';
+                }
 
-            if (! $shouldTrack) {
-                [$postAppsToResync, $postVacatedHosts] = $this->deactivateSyrianSiteUnlocked($siteId, detach: false);
+                $url = CanonicalHost::normalizeHttpUrl((string) $fresh->url);
+                $host = $url !== null ? CanonicalHost::extract($url) : '';
+                if ($host !== '' && ! isset(self::$heldLocks['gov_web:host:'.$host])) {
+                    $retryHost = $host;
 
-                return 'skipped';
-            }
+                    return '__retry_locks__';
+                }
 
-            $ministryMap = $ministryByEntityId ?? $this->ministrySlugMap();
-            $ministrySlug = is_string($fresh->official_entity_id) && $fresh->official_entity_id !== ''
-                ? ($ministryMap[$fresh->official_entity_id] ?? null)
-                : null;
+                $isGovSy = $host !== '' && CanonicalHost::isGovSyHost($host);
 
-            // Deterministic single-winner selection per canonical host shared with
-            // bulk sync so multiple SyrianSite rows on the same host never ping-pong.
-            $winner = $this->winningSyrianSiteForHost($host);
-            if ($winner === null || (int) $winner->id !== $siteId) {
-                [$postAppsToResync, $postVacatedHosts] = $this->deactivateSyrianSiteUnlocked($siteId, detach: false);
+                $shouldTrack = (bool) $fresh->is_active
+                    && $url !== null
+                    && $host !== ''
+                    && ((bool) $fresh->track_in_gov_web || $isGovSy);
 
-                return 'skipped';
-            }
-
-            $findOwned = static fn (): ?GovWebSite => GovWebSite::query()
-                ->where('syrian_site_id', $siteId)
-                ->first();
-
-            $existingBySiteId = $findOwned();
-
-            // If an active OfficialEntity or GovApp already owns this canonical host
-            // at the root or same URL, yield without overwriting its URL or creating a duplicate.
-            $activeAuthoritativeOnHost = GovWebSite::query()
-                ->where('canonical_host', $host)
-                ->where('is_active', true)
-                ->whereNull('syrian_site_id')
-                ->where(fn ($q) => $q->whereNotNull('official_entity_id')->orWhereNotNull('gov_app_id'))
-                ->first();
-
-            if (
-                $activeAuthoritativeOnHost !== null
-                && (
-                    $this->urlsMatch($activeAuthoritativeOnHost->url, $url)
-                    || ! SyrianSitesDirectory::hasMeaningfulSubPath($url)
-                )
-            ) {
-                if ($existingBySiteId !== null) {
+                if (! $shouldTrack) {
                     [$postAppsToResync, $postVacatedHosts] = $this->deactivateSyrianSiteUnlocked($siteId, detach: false);
+
+                    return 'skipped';
                 }
 
-                return 'skipped';
-            }
+                $ministryMap = $ministryByEntityId ?? $this->ministrySlugMap();
+                $ministrySlug = is_string($fresh->official_entity_id) && $fresh->official_entity_id !== ''
+                    ? ($ministryMap[$fresh->official_entity_id] ?? null)
+                    : null;
 
-            // If a different SyrianSite previously held an active row on this host,
-            // deactivate that losing row (preserving its history) instead of hijacking it.
-            $losingSyrianRows = GovWebSite::query()
-                ->where('canonical_host', $host)
-                ->where('is_active', true)
-                ->whereNotNull('syrian_site_id')
-                ->where('syrian_site_id', '!=', $siteId)
-                ->get(['syrian_site_id']);
+                // Deterministic single-winner selection per canonical host serialized under
+                // `gov_web:host:{$host}` so multiple SyrianSite rows never race or ping-pong.
+                $winner = $this->winningSyrianSiteForHost($host);
+                if ($winner === null || (int) $winner->id !== $siteId) {
+                    [$postAppsToResync, $postVacatedHosts] = $this->deactivateSyrianSiteUnlocked($siteId, detach: false);
 
-            foreach ($losingSyrianRows as $losingRow) {
-                if ($losingRow->syrian_site_id !== null) {
-                    $this->deactivateSyrianSite((int) $losingRow->syrian_site_id, detach: false, promoteRunnerUp: false);
+                    return 'skipped';
                 }
-            }
 
-            $baseSlug = Str::slug((string) ($fresh->slug ?: str_replace('.', '-', $host)));
-            $candidateSlug = $baseSlug !== '' ? $baseSlug : str_replace('.', '-', $host);
+                $findOwned = static fn (): ?GovWebSite => GovWebSite::query()
+                    ->where('syrian_site_id', $siteId)
+                    ->first();
 
-            $target = $existingBySiteId;
-            if ($target === null) {
-                // Never hijack a row owned by a different syrian_site_id, OfficialEntity,
-                // or GovApp, and never resurrect an inactive detached row.
-                $target = GovWebSite::query()
+                $existingBySiteId = $findOwned();
+
+                // If an active OfficialEntity or GovApp already owns this canonical host
+                // at the root or same URL, yield without overwriting its URL or creating a duplicate.
+                $activeAuthoritativeOnHost = GovWebSite::query()
                     ->where('canonical_host', $host)
                     ->where('is_active', true)
-                    ->whereNull('official_entity_id')
-                    ->whereNull('gov_app_id')
                     ->whereNull('syrian_site_id')
+                    ->where(fn ($q) => $q->whereNotNull('official_entity_id')->orWhereNotNull('gov_app_id'))
                     ->first();
-            }
-            if ($target === null) {
-                $target = GovWebSite::query()
-                    ->where('slug', $candidateSlug)
+
+                if (
+                    $activeAuthoritativeOnHost !== null
+                    && (
+                        $this->urlsMatch($activeAuthoritativeOnHost->url, $url)
+                        || ! SyrianSitesDirectory::hasMeaningfulSubPath($url)
+                    )
+                ) {
+                    if ($existingBySiteId !== null) {
+                        [$postAppsToResync, $postVacatedHosts] = $this->deactivateSyrianSiteUnlocked($siteId, detach: false);
+                    }
+
+                    return 'skipped';
+                }
+
+                // If a different SyrianSite previously held an active row on this host,
+                // deactivate that losing row (preserving its audit history on its own row)
+                // while holding `gov_web:host:{$host}` through commit.
+                $losingSyrianRows = GovWebSite::query()
+                    ->where('canonical_host', $host)
                     ->where('is_active', true)
-                    ->whereNull('official_entity_id')
-                    ->whereNull('gov_app_id')
-                    ->whereNull('syrian_site_id')
-                    ->first();
-            }
+                    ->whereNotNull('syrian_site_id')
+                    ->where('syrian_site_id', '!=', $siteId)
+                    ->orderBy('syrian_site_id')
+                    ->get(['syrian_site_id']);
 
-            if ($target !== null) {
-                $detachedAppId = null;
-                $movedFromHost = null;
-
-                $updateStatus = DB::transaction(function () use (
-                    $target,
-                    $fresh,
-                    $siteId,
-                    $url,
-                    $host,
-                    $isGovSy,
-                    $ministrySlug,
-                    &$detachedAppId,
-                    &$movedFromHost,
-                ): string {
-                    /** @var GovWebSite|null $locked */
-                    $locked = GovWebSite::query()->whereKey($target->id)->lockForUpdate()->first();
-                    if ($locked === null) {
-                        return 'retry_create';
-                    }
-
-                    if ($locked->syrian_site_id !== null && (int) $locked->syrian_site_id !== $siteId) {
-                        return 'retry_create';
-                    }
-
-                    if (
-                        (int) ($locked->syrian_site_id ?? 0) !== $siteId
-                        && ($locked->official_entity_id !== null || $locked->gov_app_id !== null || ! $locked->is_active)
-                    ) {
-                        return 'retry_create';
-                    }
-
-                    if ($locked->canonical_host !== '' && $locked->canonical_host !== $host) {
-                        $movedFromHost = (string) $locked->canonical_host;
-                        if ($locked->gov_app_id !== null && $locked->gov_app_id !== '') {
-                            $detachedAppId = (string) $locked->gov_app_id;
-                            $locked->gov_app_id = null;
+                foreach ($losingSyrianRows as $losingRow) {
+                    if ($losingRow->syrian_site_id !== null) {
+                        [$losingApps] = $this->deactivateSyrianSiteUnlocked((int) $losingRow->syrian_site_id, detach: false);
+                        foreach ($losingApps as $detachedAppId) {
+                            $postAppsToResync[] = $detachedAppId;
                         }
                     }
+                }
 
-                    $locked->fill([
+                $baseSlug = Str::slug((string) ($fresh->slug ?: str_replace('.', '-', $host)));
+                $candidateSlug = $baseSlug !== '' ? $baseSlug : str_replace('.', '-', $host);
+
+                $target = $existingBySiteId;
+                if ($target === null) {
+                    // Never hijack a row owned by a different syrian_site_id, OfficialEntity,
+                    // or GovApp, and never resurrect an inactive detached row.
+                    $target = GovWebSite::query()
+                        ->where('canonical_host', $host)
+                        ->where('is_active', true)
+                        ->whereNull('official_entity_id')
+                        ->whereNull('gov_app_id')
+                        ->whereNull('syrian_site_id')
+                        ->first();
+                }
+                if ($target === null) {
+                    $target = GovWebSite::query()
+                        ->where('slug', $candidateSlug)
+                        ->where('is_active', true)
+                        ->whereNull('official_entity_id')
+                        ->whereNull('gov_app_id')
+                        ->whereNull('syrian_site_id')
+                        ->first();
+                }
+
+                if ($target !== null) {
+                    $detachedAppId = null;
+                    $movedFromHost = null;
+
+                    $updateStatus = DB::transaction(function () use (
+                        $target,
+                        $fresh,
+                        $siteId,
+                        $url,
+                        $host,
+                        $isGovSy,
+                        $ministrySlug,
+                        &$detachedAppId,
+                        &$movedFromHost,
+                    ): string {
+                        $detachedAppId = null;
+                        $movedFromHost = null;
+
+                        /** @var GovWebSite|null $locked */
+                        $locked = GovWebSite::query()->whereKey($target->id)->lockForUpdate()->first();
+                        if ($locked === null) {
+                            return 'retry_create';
+                        }
+
+                        if ($locked->syrian_site_id !== null && (int) $locked->syrian_site_id !== $siteId) {
+                            return 'retry_create';
+                        }
+
+                        if (
+                            (int) ($locked->syrian_site_id ?? 0) !== $siteId
+                            && ($locked->official_entity_id !== null || $locked->gov_app_id !== null || ! $locked->is_active)
+                        ) {
+                            return 'retry_create';
+                        }
+
+                        if ($locked->canonical_host !== '' && $locked->canonical_host !== $host) {
+                            $movedFromHost = (string) $locked->canonical_host;
+                            if ($locked->gov_app_id !== null && $locked->gov_app_id !== '') {
+                                $detachedAppId = (string) $locked->gov_app_id;
+                                $locked->gov_app_id = null;
+                            }
+                        }
+
+                        $locked->fill([
+                            'name_ar' => trim((string) $fresh->name),
+                            'url' => $url,
+                            'canonical_host' => $host,
+                            'syrian_site_id' => $siteId,
+                            'official_entity_id' => $fresh->official_entity_id ?: null,
+                            'ministry_slug' => $ministrySlug ?? $locked->ministry_slug,
+                            'is_gov_sy' => $isGovSy,
+                            'is_active' => true,
+                        ]);
+
+                        if (! $locked->isDirty()) {
+                            return 'skipped';
+                        }
+
+                        if ($locked->isDirty('url')) {
+                            $this->resetLatestSnapshot($locked);
+                        }
+                        $locked->save();
+
+                        return 'updated';
+                    }, 5);
+
+                    if ($detachedAppId !== null) {
+                        $postAppsToResync[] = $detachedAppId;
+                    }
+                    if ($movedFromHost !== null) {
+                        $postVacatedHosts[] = $movedFromHost;
+                    }
+
+                    if ($updateStatus !== 'retry_create') {
+                        return $updateStatus;
+                    }
+                }
+
+                $result = $this->createWithSlugRetry(
+                    $candidateSlug,
+                    $findOwned,
+                    static fn (string $slug): array => [
+                        'slug' => $slug,
                         'name_ar' => trim((string) $fresh->name),
+                        'name_en' => null,
                         'url' => $url,
                         'canonical_host' => $host,
+                        'category' => 'authority',
                         'syrian_site_id' => $siteId,
                         'official_entity_id' => $fresh->official_entity_id ?: null,
-                        'ministry_slug' => $ministrySlug ?? $locked->ministry_slug,
+                        'gov_app_id' => null,
+                        'ministry_slug' => $ministrySlug,
                         'is_gov_sy' => $isGovSy,
                         'is_active' => true,
-                    ]);
+                        'latest_health_status' => 'unchecked',
+                    ],
+                );
 
-                    if (! $locked->isDirty()) {
-                        return 'skipped';
-                    }
+                return $result['created'] ? 'created' : 'skipped';
+            });
 
-                    if ($locked->isDirty('url')) {
-                        $this->resetLatestSnapshot($locked);
-                    }
-                    $locked->save();
-
-                    return 'updated';
-                }, 5);
-
-                if ($detachedAppId !== null) {
-                    $postAppsToResync[] = $detachedAppId;
-                }
-                if ($movedFromHost !== null) {
-                    $postVacatedHosts[] = $movedFromHost;
-                }
-
-                if ($updateStatus !== 'retry_create') {
-                    return $updateStatus;
-                }
+            if ($outcome !== '__retry_locks__' || $retryHost === null) {
+                break;
             }
 
-            $result = $this->createWithSlugRetry(
-                $candidateSlug,
-                $findOwned,
-                static fn (string $slug): array => [
-                    'slug' => $slug,
-                    'name_ar' => trim((string) $fresh->name),
-                    'name_en' => null,
-                    'url' => $url,
-                    'canonical_host' => $host,
-                    'category' => 'authority',
-                    'syrian_site_id' => $siteId,
-                    'official_entity_id' => $fresh->official_entity_id ?: null,
-                    'gov_app_id' => null,
-                    'ministry_slug' => $ministrySlug,
-                    'is_gov_sy' => $isGovSy,
-                    'is_active' => true,
-                    'latest_health_status' => 'unchecked',
-                ],
-            );
+            $extraHosts[] = $retryHost;
+        }
 
-            return $result['created'] ? 'created' : 'skipped';
-        });
+        if ($outcome === '__retry_locks__') {
+            $outcome = 'skipped';
+        }
 
         $this->resyncDetachedGovApps($postAppsToResync);
 
@@ -1047,11 +1173,57 @@ final class GovWebAutoSync
         }
 
         $path = parse_url($url, PHP_URL_PATH);
-        $trimmedPath = is_string($path) ? trim($path, '/') : '';
+        $normalizedPath = is_string($path) && $path !== '' ? $path : '/';
+        if (! str_starts_with($normalizedPath, '/')) {
+            $normalizedPath = '/'.$normalizedPath;
+        }
         $query = parse_url($url, PHP_URL_QUERY);
         $trimmedQuery = is_string($query) ? trim($query) : '';
 
-        return $host.'/'.$trimmedPath.($trimmedQuery !== '' ? '?'.$trimmedQuery : '');
+        return $host.$normalizedPath.($trimmedQuery !== '' ? '?'.$trimmedQuery : '');
+    }
+
+    /**
+     * Collect all canonical hosts currently associated with a `SyrianSite` (both
+     * from its own row and any tracked `GovWebSite` rows) so host locks can be
+     * acquired in sorted order before winner selection or replacement.
+     *
+     * @return list<string>
+     */
+    private function syrianSiteHostsForLocking(int $siteId, ?SyrianSite $site = null): array
+    {
+        $hosts = [];
+
+        if ($site !== null) {
+            $siteHost = (string) ($site->canonical_host ?: CanonicalHost::extract((string) $site->url));
+            if ($siteHost !== '') {
+                $hosts[] = $siteHost;
+            }
+        }
+
+        if (Schema::hasTable('syrian_sites')) {
+            $storedHost = SyrianSite::query()->whereKey($siteId)->value('canonical_host');
+            if (is_string($storedHost) && $storedHost !== '') {
+                $hosts[] = $storedHost;
+            }
+        }
+
+        if (Schema::hasTable('gov_web_sites')) {
+            $trackedHosts = GovWebSite::query()
+                ->where('syrian_site_id', $siteId)
+                ->pluck('canonical_host')
+                ->all();
+            foreach ($trackedHosts as $trackedHost) {
+                if (is_string($trackedHost) && $trackedHost !== '') {
+                    $hosts[] = $trackedHost;
+                }
+            }
+        }
+
+        $unique = array_values(array_unique($hosts));
+        sort($unique);
+
+        return $unique;
     }
 
     /**
@@ -1214,14 +1386,29 @@ final class GovWebAutoSync
             }
         }
 
-        return Cache::lock('gov_web_auto_sync:'.sha1($sourceKey), 10)->block(5, function () use ($sourceKey, $callback) {
-            self::$heldLocks[$sourceKey] = true;
+        $lock = Cache::lock('gov_web_auto_sync:'.sha1($sourceKey), 10);
+        $lock->block(5);
+
+        self::$heldLocks[$sourceKey] = true;
+        $callbackCompleted = false;
+
+        try {
+            $result = $callback();
+            $callbackCompleted = true;
+
+            return $result;
+        } finally {
+            unset(self::$heldLocks[$sourceKey]);
             try {
-                return $callback();
-            } finally {
-                unset(self::$heldLocks[$sourceKey]);
+                $lock->release();
+            } catch (\Throwable $e) {
+                Log::warning('gov_web_auto_sync lock release failed', [
+                    'source_key' => $sourceKey,
+                    'callback_completed' => $callbackCompleted,
+                    'error' => $e->getMessage(),
+                ]);
             }
-        });
+        }
     }
 
     /**

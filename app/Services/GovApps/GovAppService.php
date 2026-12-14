@@ -194,22 +194,27 @@ class GovAppService
         $app->order_column = (int) (GovApp::max('order_column') ?? 0) + 1;
         $app->is_active = $attributes['is_active'] ?? true;
 
+        $committed = false;
+
         try {
-            $this->govWebSync()->withSourceLock('gov_app:'.$app->id, function () use ($app): void {
+            $this->govWebSync()->withSourceLock('gov_app:'.$app->id, function () use ($app, &$committed): void {
                 DB::transaction(function () use ($app): void {
                     $app->save();
                     $this->govWebSync()->syncGovApp($app);
                 });
+                $committed = true;
             });
         } catch (\Throwable $e) {
-            if ($storedIcon !== null) {
+            if (! $committed && $storedIcon !== null) {
                 $this->cleanupStoredIcon($storedIcon);
             }
 
             throw $e;
+        } finally {
+            if ($committed) {
+                $this->flushCache();
+            }
         }
-
-        $this->flushCache();
 
         return $app;
     }
@@ -243,9 +248,11 @@ class GovAppService
             $storedIcon = $this->storeIconFromUrl($attributes['icon_url'], $existing->id);
         }
 
+        $committed = false;
+
         try {
-            $app = $this->govWebSync()->withSourceLock('gov_app:'.$id, function () use ($actor, $id, $attributes, $filteredLinks, $storedIcon): GovApp {
-                return DB::transaction(function () use ($actor, $id, $attributes, $filteredLinks, $storedIcon): GovApp {
+            $app = $this->govWebSync()->withSourceLock('gov_app:'.$id, function () use ($actor, $id, $attributes, $filteredLinks, $storedIcon, &$committed): GovApp {
+                $updated = DB::transaction(function () use ($actor, $id, $attributes, $filteredLinks, $storedIcon): GovApp {
                     /** @var GovApp|null $locked */
                     $locked = GovApp::query()->whereKey($id)->lockForUpdate()->first();
                     if ($locked === null) {
@@ -302,16 +309,21 @@ class GovAppService
 
                     return $locked;
                 });
+                $committed = true;
+
+                return $updated;
             });
         } catch (\Throwable $e) {
-            if ($storedIcon !== null && $storedIcon !== $previousIcon) {
+            if (! $committed && $storedIcon !== null && $storedIcon !== $previousIcon) {
                 $this->cleanupStoredIcon($storedIcon);
             }
 
             throw $e;
+        } finally {
+            if ($committed) {
+                $this->flushCache();
+            }
         }
-
-        $this->flushCache();
 
         return $app;
     }
@@ -343,25 +355,34 @@ class GovAppService
      */
     public function setActive(Actor $actor, string $id, bool $isActive): GovApp
     {
-        $app = $this->govWebSync()->withSourceLock('gov_app:'.$id, function () use ($actor, $id, $isActive): GovApp {
-            return DB::transaction(function () use ($actor, $id, $isActive): GovApp {
-                /** @var GovApp|null $locked */
-                $locked = GovApp::query()->whereKey($id)->lockForUpdate()->first();
-                if ($locked === null) {
-                    throw DirectoryActionException::notFound($id, 'App');
-                }
+        $committed = false;
 
-                $this->policy->authorize($actor, GovAppPolicy::TOGGLE);
+        try {
+            $app = $this->govWebSync()->withSourceLock('gov_app:'.$id, function () use ($actor, $id, $isActive, &$committed): GovApp {
+                $updated = DB::transaction(function () use ($actor, $id, $isActive): GovApp {
+                    /** @var GovApp|null $locked */
+                    $locked = GovApp::query()->whereKey($id)->lockForUpdate()->first();
+                    if ($locked === null) {
+                        throw DirectoryActionException::notFound($id, 'App');
+                    }
 
-                $locked->is_active = $isActive;
-                $locked->save();
-                $this->govWebSync()->syncGovApp($locked);
+                    $this->policy->authorize($actor, GovAppPolicy::TOGGLE);
 
-                return $locked;
+                    $locked->is_active = $isActive;
+                    $locked->save();
+                    $this->govWebSync()->syncGovApp($locked);
+
+                    return $locked;
+                });
+                $committed = true;
+
+                return $updated;
             });
-        });
-
-        $this->flushCache();
+        } finally {
+            if ($committed) {
+                $this->flushCache();
+            }
+        }
 
         return $app;
     }
@@ -374,24 +395,33 @@ class GovAppService
      */
     public function delete(Actor $actor, string $id): GovApp
     {
-        $app = $this->govWebSync()->withSourceLock('gov_app:'.$id, function () use ($actor, $id): GovApp {
-            return DB::transaction(function () use ($actor, $id): GovApp {
-                /** @var GovApp|null $locked */
-                $locked = GovApp::query()->whereKey($id)->lockForUpdate()->first();
-                if ($locked === null) {
-                    throw DirectoryActionException::notFound($id, 'App');
-                }
+        $committed = false;
 
-                $this->policy->authorize($actor, GovAppPolicy::DELETE);
+        try {
+            $app = $this->govWebSync()->withSourceLock('gov_app:'.$id, function () use ($actor, $id, &$committed): GovApp {
+                $deleted = DB::transaction(function () use ($actor, $id): GovApp {
+                    /** @var GovApp|null $locked */
+                    $locked = GovApp::query()->whereKey($id)->lockForUpdate()->first();
+                    if ($locked === null) {
+                        throw DirectoryActionException::notFound($id, 'App');
+                    }
 
-                $locked->delete();
-                $this->govWebSync()->syncGovApp($locked);
+                    $this->policy->authorize($actor, GovAppPolicy::DELETE);
 
-                return $locked;
+                    $locked->delete();
+                    $this->govWebSync()->syncGovApp($locked);
+
+                    return $locked;
+                });
+                $committed = true;
+
+                return $deleted;
             });
-        });
-
-        $this->flushCache();
+        } finally {
+            if ($committed) {
+                $this->flushCache();
+            }
+        }
 
         return $app;
     }
@@ -405,25 +435,34 @@ class GovAppService
      */
     public function restore(Actor $actor, string $id): GovApp
     {
-        $app = $this->govWebSync()->withSourceLock('gov_app:'.$id, function () use ($actor, $id): GovApp {
-            return DB::transaction(function () use ($actor, $id): GovApp {
-                /** @var GovApp|null $locked */
-                $locked = GovApp::withTrashed()->whereKey($id)->lockForUpdate()->first();
-                if ($locked === null) {
-                    throw DirectoryActionException::notFound($id, 'App');
-                }
+        $committed = false;
 
-                $this->policy->authorize($actor, GovAppPolicy::DELETE);
-                $this->policy->authorize($actor, GovAppPolicy::EDIT);
+        try {
+            $app = $this->govWebSync()->withSourceLock('gov_app:'.$id, function () use ($actor, $id, &$committed): GovApp {
+                $restored = DB::transaction(function () use ($actor, $id): GovApp {
+                    /** @var GovApp|null $locked */
+                    $locked = GovApp::withTrashed()->whereKey($id)->lockForUpdate()->first();
+                    if ($locked === null) {
+                        throw DirectoryActionException::notFound($id, 'App');
+                    }
 
-                $locked->restore();
-                $this->govWebSync()->syncGovApp($locked);
+                    $this->policy->authorize($actor, GovAppPolicy::DELETE);
+                    $this->policy->authorize($actor, GovAppPolicy::EDIT);
 
-                return $locked;
+                    $locked->restore();
+                    $this->govWebSync()->syncGovApp($locked);
+
+                    return $locked;
+                });
+                $committed = true;
+
+                return $restored;
             });
-        });
-
-        $this->flushCache();
+        } finally {
+            if ($committed) {
+                $this->flushCache();
+            }
+        }
 
         return $app;
     }

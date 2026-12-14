@@ -13,6 +13,8 @@ use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
 use App\Support\CanonicalHost;
 use App\Support\Permissions\PermissionCatalogue;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -114,7 +116,8 @@ final class GovWebService
         $this->authorize($actor, PermissionCatalogue::GOVWEB_EDIT);
 
         $slugInput = trim((string) ($data['slug'] ?? ''));
-        $target = $site ?? ($slugInput !== '' ? GovWebSite::query()->where('slug', strtolower($slugInput))->first() : null);
+        $explicitSlug = $slugInput !== '';
+        $target = $site ?? ($explicitSlug ? GovWebSite::query()->where('slug', strtolower($slugInput))->first() : null);
 
         if ($target !== null) {
             return $this->updateLockedSite($target, $site !== null, $data, $slugInput);
@@ -128,19 +131,15 @@ final class GovWebService
             throw DirectoryActionException::idRequired('GovWebSite');
         }
 
-        if ($slugInput === '') {
+        if ($explicitSlug) {
+            $baseSlug = strtolower($slugInput);
+        } else {
             $seed = trim((string) ($data['name_en'] ?? '')) ?: str_replace('.', '-', $host);
-            $slugInput = rtrim(substr(Str::slug($seed), 0, 140), '-');
+            $baseSlug = strtolower(rtrim(substr(Str::slug($seed), 0, 140), '-'));
         }
-        $slug = strtolower($slugInput);
 
-        if ($slug === '') {
+        if ($baseSlug === '') {
             throw DirectoryActionException::idRequired('GovWebSite');
-        }
-
-        $existingByDerivedSlug = GovWebSite::query()->where('slug', $slug)->first();
-        if ($existingByDerivedSlug !== null) {
-            return $this->updateLockedSite($existingByDerivedSlug, false, $data, $slug);
         }
 
         $nameAr = array_key_exists('name_ar', $data) && trim((string) $data['name_ar']) !== ''
@@ -175,8 +174,7 @@ final class GovWebService
             ? (trim((string) $data['ministry_slug']) !== '' ? strtolower(trim((string) $data['ministry_slug'])) : null)
             : null;
 
-        $created = GovWebSite::create([
-            'slug' => $slug,
+        $attributes = [
             'name_ar' => $nameAr,
             'name_en' => $nameEn,
             'url' => $url,
@@ -192,9 +190,61 @@ final class GovWebService
                 ? (trim((string) $data['notes_ar']) !== '' ? trim((string) $data['notes_ar']) : null)
                 : null,
             'latest_health_status' => 'unchecked',
-        ]);
+        ];
+
+        $created = $this->createSiteWithSlug($baseSlug, $explicitSlug, $attributes);
 
         return $created->fresh(['latestAudit']) ?? $created;
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    private function createSiteWithSlug(string $baseSlug, bool $explicitSlug, array $attributes): GovWebSite
+    {
+        if ($explicitSlug) {
+            return GovWebSite::create(['slug' => $baseSlug] + $attributes);
+        }
+
+        $maxAttempts = 5;
+        for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+            $slug = $this->allocateUniqueSlug($baseSlug);
+            try {
+                return DB::transaction(static fn (): GovWebSite => GovWebSite::create(['slug' => $slug] + $attributes));
+            } catch (QueryException $e) {
+                if (! $this->isUniqueConstraintViolation($e) || $attempt === $maxAttempts) {
+                    throw $e;
+                }
+            }
+        }
+
+        throw new \RuntimeException('Failed to allocate a unique GovWebSite slug after retries.');
+    }
+
+    private function allocateUniqueSlug(string $base): string
+    {
+        $slug = $base;
+        $counter = 2;
+        while (GovWebSite::query()->where('slug', $slug)->exists()) {
+            $slug = substr($base, 0, 130).'-'.$counter;
+            $counter++;
+        }
+
+        return $slug;
+    }
+
+    private function isUniqueConstraintViolation(QueryException $e): bool
+    {
+        if ($e instanceof UniqueConstraintViolationException) {
+            return true;
+        }
+
+        $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
+        $message = strtolower($e->getMessage());
+
+        return in_array($sqlState, ['23000', '23505'], true)
+            || str_contains($message, 'unique constraint')
+            || str_contains($message, 'duplicate entry');
     }
 
     /**
@@ -373,16 +423,16 @@ final class GovWebService
 
                 continue;
             }
-
-            $winner = $sync->winningSyrianSiteForHost($host);
-            if ($winner === null || (int) $winner->id !== (int) $site->id) {
-                $counts['skipped']++;
-
-                continue;
-            }
             $seenSyrianHosts[$host] = true;
 
-            $outcome = $sync->syncSyrianSiteWithOutcome($winner, $ministryByEntityId);
+            $outcome = $sync->withSourceLock('gov_web:host:'.$host, function () use ($sync, $host, $ministryByEntityId): string {
+                $winner = $sync->winningSyrianSiteForHost($host);
+                if ($winner === null) {
+                    return 'skipped';
+                }
+
+                return $sync->syncSyrianSiteWithOutcome($winner, $ministryByEntityId);
+            });
             $counts[$outcome]++;
         }
 
@@ -956,13 +1006,16 @@ final class GovWebService
 
         $port = parse_url($url, PHP_URL_PORT);
         $path = parse_url($url, PHP_URL_PATH);
-        $trimmedPath = is_string($path) ? trim($path, '/') : '';
+        $normalizedPath = is_string($path) && $path !== '' ? $path : '/';
+        if (! str_starts_with($normalizedPath, '/')) {
+            $normalizedPath = '/'.$normalizedPath;
+        }
         $query = parse_url($url, PHP_URL_QUERY);
         $trimmedQuery = is_string($query) ? trim($query) : '';
 
         return $scheme.'://'.$host
             .(is_int($port) ? ':'.$port : '')
-            .'/'.$trimmedPath
+            .$normalizedPath
             .($trimmedQuery !== '' ? '?'.$trimmedQuery : '');
     }
 

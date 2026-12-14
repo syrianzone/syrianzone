@@ -18,6 +18,7 @@ use App\Services\GovWeb\GovWebService;
 use App\Services\Sites\SyrianSitesDirectory;
 use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Support\Auth\Actor;
+use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
@@ -1466,4 +1467,220 @@ it('revalidates people category and active replacement row in sites:deduplicate-
 
     $filesAfterRollback = Storage::disk('public')->files(GovAppService::ICON_DIR);
     expect($filesAfterRollback)->toBe([$existingRel]);
+});
+
+it('reconciles eligible curated SyrianSite rows when an OfficialEntity or GovApp vacates a host', function () {
+    $syOfficial = app(SyOfficialDirectoryService::class);
+    $govApps = app(GovAppService::class);
+    $actor = Actor::system();
+
+    $syOfficial->createCategory($actor, [
+        'id' => 'ministries',
+        'label_ar' => 'الوزارات',
+        'label_en' => 'Ministries',
+        'is_active' => true,
+    ]);
+
+    // 1. OfficialEntity covers host; curated root SyrianSite is suppressed while entity is active
+    $syOfficial->createEntity($actor, [
+        'id' => 'vacate-ministry',
+        'category_id' => 'ministries',
+        'name' => 'Vacate Ministry',
+        'name_ar' => 'وزارة مغادرة',
+    ], ['website' => 'https://vacate-ent.gov.sy/']);
+
+    $curatedRoot = SyrianSite::create([
+        'slug' => 'vacate-ent-curated',
+        'name' => 'بوابة منسقة للوزارة',
+        'url' => 'https://vacate-ent.gov.sy/',
+        'track_in_gov_web' => true,
+        'is_active' => true,
+        'sort_order' => 1,
+    ]);
+
+    expect(GovWebSite::query()->where('syrian_site_id', $curatedRoot->id)->where('is_active', true)->exists())->toBeFalse();
+
+    // Deactivating the entity vacates the host -> curated SyrianSite is reconciled and tracked immediately
+    $syOfficial->setEntityActive($actor, 'vacate-ministry', false);
+    $promotedRow = GovWebSite::query()->where('syrian_site_id', $curatedRoot->id)->first();
+    expect($promotedRow)->not->toBeNull()
+        ->and($promotedRow->is_active)->toBeTrue()
+        ->and($promotedRow->canonical_host)->toBe('vacate-ent.gov.sy');
+
+    // Re-activating the entity, then moving it to a new host also reconciles the vacated host
+    $syOfficial->setEntityActive($actor, 'vacate-ministry', true);
+    $syOfficial->updateEntity($actor, 'vacate-ministry', [], ['website' => 'https://vacate-ent-v2.gov.sy/']);
+    expect(GovWebSite::query()->where('syrian_site_id', $curatedRoot->id)->where('is_active', true)->exists())->toBeTrue();
+
+    // 2. GovApp vacating a host reconciles a curated SyrianSite on that host
+    $govApps->create($actor, [
+        'id' => 'vacate-app',
+        'name' => 'Vacate App',
+        'name_ar' => 'تطبيق مغادر',
+    ], ['official' => 'https://vacate-app.gov.sy/']);
+
+    $curatedAppHost = SyrianSite::create([
+        'slug' => 'vacate-app-curated',
+        'name' => 'بوابة منسقة للتطبيق',
+        'url' => 'https://vacate-app.gov.sy/',
+        'track_in_gov_web' => true,
+        'is_active' => true,
+        'sort_order' => 1,
+    ]);
+
+    expect(GovWebSite::query()->where('syrian_site_id', $curatedAppHost->id)->where('is_active', true)->exists())->toBeFalse();
+
+    $govApps->delete($actor, 'vacate-app');
+    expect(GovWebSite::query()->where('syrian_site_id', $curatedAppHost->id)->where('is_active', true)->exists())->toBeTrue();
+});
+
+it('does not adopt an active same-host GovApp row with a different URL and audit history when an OfficialEntity adds the root URL', function () {
+    $syOfficial = app(SyOfficialDirectoryService::class);
+    $govApps = app(GovAppService::class);
+    $govWeb = app(GovWebService::class);
+    $actor = Actor::system();
+
+    $syOfficial->createCategory($actor, [
+        'id' => 'ministries',
+        'label_ar' => 'الوزارات',
+        'label_en' => 'Ministries',
+        'is_active' => true,
+    ]);
+
+    // Active GovApp owns https://example-split.org/app with audit history (no official_entity_id)
+    $govApps->create($actor, [
+        'id' => 'split-host-app',
+        'name' => 'Split Host App',
+        'name_ar' => 'تطبيق مستقل المسار',
+    ], ['official' => 'https://example-split.org/app']);
+
+    $appRow = GovWebSite::query()->where('gov_app_id', 'split-host-app')->firstOrFail();
+    $govWeb->recordAudit($actor, $appRow, [
+        'health_status' => 'up',
+        'http_status' => 200,
+        'overall_score' => 91,
+        'automated_score' => 91,
+    ]);
+
+    // OfficialEntity adds root https://example-split.org/ -> must create its own row, keeping app row & history intact
+    $syOfficial->createEntity($actor, [
+        'id' => 'split-host-entity',
+        'category_id' => 'ministries',
+        'name' => 'Split Host Entity',
+        'name_ar' => 'جهة النطاق الرئيسي',
+    ], ['website' => 'https://example-split.org/']);
+
+    $appRow->refresh();
+    $entityRow = GovWebSite::query()->where('official_entity_id', 'split-host-entity')->firstOrFail();
+
+    expect($entityRow->id)->not->toBe($appRow->id)
+        ->and($entityRow->url)->toBe('https://example-split.org/')
+        ->and($entityRow->gov_app_id)->toBeNull()
+        ->and($appRow->url)->toBe('https://example-split.org/app')
+        ->and($appRow->gov_app_id)->toBe('split-host-app')
+        ->and($appRow->official_entity_id)->toBeNull()
+        ->and($appRow->latest_health_status)->toBe('up')
+        ->and($appRow->latest_score)->toBe(91)
+        ->and($appRow->audits()->count())->toBe(1);
+});
+
+it('keeps committed staged media and flushes public caches if cache-lock release or post-commit promotion fails', function () {
+    Storage::fake('public');
+    config()->set('filesystems.media_disk', 'public');
+
+    $actor = Actor::system();
+
+    // 1. Failing lock->release() inside GovWebAutoSync::withSourceLock must not delete committed GovApp icon or skip cache flush
+    $failingLock = Mockery::mock(Lock::class);
+    $failingLock->shouldReceive('block')->with(5)->andReturn(true);
+    $failingLock->shouldReceive('release')->andThrow(new RuntimeException('Simulated Redis lock release failure'));
+
+    $realStore = Cache::getStore();
+    Cache::shouldReceive('getStore')->andReturn($realStore);
+    Cache::shouldReceive('lock')->andReturn($failingLock);
+    Cache::shouldReceive('forget')->with(GovAppService::APPS_CACHE_KEY)->atLeast()->once()->andReturn(true);
+    Cache::shouldReceive('forget')->with(SyrianSite::CACHE_KEY)->atLeast()->once()->andReturn(true);
+    Cache::shouldReceive('forget')->with(SyOfficialDirectoryService::CATEGORIES_CACHE_KEY)->atLeast()->once()->andReturn(true);
+    Cache::shouldReceive('forget')->with(SyOfficialDirectoryService::ENTITIES_CACHE_KEY)->atLeast()->once()->andReturn(true);
+    Cache::shouldReceive('forget')->with(AbroadDirectory::CACHE_KEY)->atLeast()->once()->andReturn(true);
+
+    $govApps = app(GovAppService::class);
+    $createdApp = $govApps->create(
+        $actor,
+        [
+            'id' => 'lock-release-app',
+            'name' => 'Lock Release App',
+            'name_ar' => 'تطبيق قفل الكاش',
+        ],
+        ['official' => 'https://lock-release-app.gov.sy/'],
+        UploadedFile::fake()->image('icon.png', 120, 120),
+    );
+
+    expect(GovApp::query()->whereKey('lock-release-app')->exists())->toBeTrue()
+        ->and($createdApp->icon)->not->toBeNull()
+        ->and(Storage::disk('public')->files(GovAppService::ICON_DIR))->toHaveCount(1);
+
+    // Same for SyOfficialDirectoryService::createEntity()
+    $syOfficial = app(SyOfficialDirectoryService::class);
+    $syOfficial->createCategory($actor, [
+        'id' => 'ministries',
+        'label_ar' => 'الوزارات',
+        'label_en' => 'Ministries',
+        'is_active' => true,
+    ]);
+    $createdEntity = $syOfficial->createEntity(
+        $actor,
+        [
+            'id' => 'lock-release-entity',
+            'category_id' => 'ministries',
+            'name' => 'Lock Release Entity',
+            'name_ar' => 'جهة قفل الكاش',
+        ],
+        ['website' => 'https://lock-release-entity.gov.sy/'],
+        UploadedFile::fake()->image('entity.png', 120, 120),
+    );
+
+    expect(OfficialEntity::query()->whereKey('lock-release-entity')->exists())->toBeTrue()
+        ->and($createdEntity->image)->not->toBe(SyOfficialDirectoryService::PLACEHOLDER_IMAGE)
+        ->and(Storage::disk('public')->files(SyOfficialDirectoryService::IMAGE_DIR))->toHaveCount(1);
+});
+
+it('always invalidates SyrianSite public cache after committed deletion even if post-commit runner-up promotion throws', function () {
+    $actor = Actor::system();
+    $editor = app(CivicEditor::class);
+
+    $winner = $editor->createSite($actor, [
+        'name' => 'موقع فائز سيُحذف',
+        'url' => 'https://delete-cache-flush.example.org/one',
+        'track_in_gov_web' => true,
+        'is_active' => true,
+        'sort_order' => 1,
+    ]);
+
+    $runnerUp = $editor->createSite($actor, [
+        'name' => 'موقع بديل سيفشل الترقية',
+        'url' => 'https://delete-cache-flush.example.org/two',
+        'track_in_gov_web' => true,
+        'is_active' => true,
+        'sort_order' => 2,
+    ]);
+
+    Cache::put(SyrianSite::CACHE_KEY, ['stale-sites'], 300);
+
+    $failPromotion = static function (GovWebSite $model) use ($runnerUp): void {
+        if ((int) $model->syrian_site_id === (int) $runnerUp->id) {
+            throw new RuntimeException('Post-commit promotion failed');
+        }
+    };
+
+    Event::listen('eloquent.creating: '.GovWebSite::class, $failPromotion);
+    try {
+        expect(fn () => $editor->deleteSite($actor, $winner))
+            ->toThrow(RuntimeException::class, 'Post-commit promotion failed');
+    } finally {
+        Event::forget('eloquent.creating: '.GovWebSite::class);
+    }
+
+    expect(SyrianSite::query()->whereKey($winner->id)->exists())->toBeFalse()
+        ->and(Cache::has(SyrianSite::CACHE_KEY))->toBeFalse();
 });

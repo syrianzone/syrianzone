@@ -132,27 +132,40 @@ final class CivicEditor
             ? trim((string) $data['official_entity_id'])
             : null;
 
-        $fresh = DB::transaction(function () use ($slug, $generated, $data, $officialEntityId, $isActive): SyrianSite {
-            $site = SyrianSite::createWithUniqueSlug($slug, $generated, [
-                'name' => $data['name'],
-                'description' => $data['description'] ?? null,
-                'url' => $data['url'],
-                'category' => $data['category'] ?? null,
-                'tags' => $data['tags'] ?? [],
-                'icon_url' => $data['icon_url'] ?? null,
-                'official_entity_id' => $officialEntityId,
-                'track_in_gov_web' => (bool) ($data['track_in_gov_web'] ?? false),
-                'is_active' => $isActive,
-                'sort_order' => (int) ($data['sort_order'] ?? ((int) SyrianSite::max('sort_order')) + 1),
-            ]);
+        $host = CanonicalHost::extract((string) $data['url']);
+        $lockKeys = $host !== '' ? ['gov_web:host:'.$host] : [];
+        $committed = false;
 
-            $fresh = $site->fresh() ?? $site;
-            $this->govWebSync()->syncSyrianSite($fresh);
+        try {
+            $fresh = $this->govWebSync()->withSourceLocks($lockKeys, function () use ($slug, $generated, $data, $officialEntityId, $isActive, &$committed): SyrianSite {
+                $created = DB::transaction(function () use ($slug, $generated, $data, $officialEntityId, $isActive): SyrianSite {
+                    $site = SyrianSite::createWithUniqueSlug($slug, $generated, [
+                        'name' => $data['name'],
+                        'description' => $data['description'] ?? null,
+                        'url' => $data['url'],
+                        'category' => $data['category'] ?? null,
+                        'tags' => $data['tags'] ?? [],
+                        'icon_url' => $data['icon_url'] ?? null,
+                        'official_entity_id' => $officialEntityId,
+                        'track_in_gov_web' => (bool) ($data['track_in_gov_web'] ?? false),
+                        'is_active' => $isActive,
+                        'sort_order' => (int) ($data['sort_order'] ?? ((int) SyrianSite::max('sort_order')) + 1),
+                    ]);
 
-            return $fresh;
-        });
+                    $fresh = $site->fresh() ?? $site;
+                    $this->govWebSync()->syncSyrianSite($fresh);
 
-        SyrianSite::forgetPublicCache();
+                    return $fresh;
+                });
+                $committed = true;
+
+                return $created;
+            });
+        } finally {
+            if ($committed) {
+                SyrianSite::forgetPublicCache();
+            }
+        }
 
         return $fresh;
     }
@@ -188,20 +201,41 @@ final class CivicEditor
         }
 
         $siteId = (int) $site->id;
-        $fresh = $this->govWebSync()->withSourceLock('syrian_site:'.$siteId, function () use ($site, $siteId, $changes): SyrianSite {
-            return DB::transaction(function () use ($site, $siteId, $changes): SyrianSite {
-                /** @var SyrianSite|null $locked */
-                $locked = SyrianSite::query()->whereKey($siteId)->lockForUpdate()->first();
-                $target = $locked ?? $site;
-                $target->fill($changes)->save();
-                $fresh = $target->fresh() ?? $target;
-                $this->govWebSync()->syncSyrianSite($fresh);
+        $lockKeys = ['syrian_site:'.$siteId];
+        $oldHost = (string) ($site->canonical_host ?: CanonicalHost::extract((string) $site->url));
+        if ($oldHost !== '') {
+            $lockKeys[] = 'gov_web:host:'.$oldHost;
+        }
+        if (array_key_exists('url', $changes)) {
+            $newHost = CanonicalHost::extract((string) $changes['url']);
+            if ($newHost !== '') {
+                $lockKeys[] = 'gov_web:host:'.$newHost;
+            }
+        }
 
-                return $fresh;
+        $committed = false;
+
+        try {
+            $fresh = $this->govWebSync()->withSourceLocks($lockKeys, function () use ($site, $siteId, $changes, &$committed): SyrianSite {
+                $updated = DB::transaction(function () use ($site, $siteId, $changes): SyrianSite {
+                    /** @var SyrianSite|null $locked */
+                    $locked = SyrianSite::query()->whereKey($siteId)->lockForUpdate()->first();
+                    $target = $locked ?? $site;
+                    $target->fill($changes)->save();
+                    $fresh = $target->fresh() ?? $target;
+                    $this->govWebSync()->syncSyrianSite($fresh);
+
+                    return $fresh;
+                });
+                $committed = true;
+
+                return $updated;
             });
-        });
-
-        SyrianSite::forgetPublicCache();
+        } finally {
+            if ($committed) {
+                SyrianSite::forgetPublicCache();
+            }
+        }
 
         return $fresh;
     }
@@ -215,26 +249,39 @@ final class CivicEditor
 
         $siteId = (int) $site->id;
         $vacatedHosts = [];
+        $committed = false;
 
-        $this->govWebSync()->withSourceLock('syrian_site:'.$siteId, function () use ($siteId, &$vacatedHosts): void {
-            DB::transaction(function () use ($siteId, &$vacatedHosts): void {
-                /** @var SyrianSite|null $locked */
-                $locked = SyrianSite::query()->whereKey($siteId)->lockForUpdate()->first();
-                if ($locked !== null && $locked->canonical_host) {
-                    $vacatedHosts[] = (string) $locked->canonical_host;
-                }
-                $this->govWebSync()->deactivateSyrianSite($siteId, detach: true, promoteRunnerUp: false);
-                if ($locked !== null) {
-                    $locked->delete();
-                }
-            });
-        });
-
-        foreach (array_values(array_unique($vacatedHosts)) as $host) {
-            $this->govWebSync()->promoteSyrianSiteOnHost($host);
+        $lockKeys = ['syrian_site:'.$siteId];
+        $initialHost = (string) ($site->canonical_host ?: CanonicalHost::extract((string) $site->url));
+        if ($initialHost !== '') {
+            $lockKeys[] = 'gov_web:host:'.$initialHost;
         }
 
-        SyrianSite::forgetPublicCache();
+        try {
+            $this->govWebSync()->withSourceLocks($lockKeys, function () use ($siteId, &$vacatedHosts, &$committed): void {
+                DB::transaction(function () use ($siteId, &$vacatedHosts): void {
+                    $vacatedHosts = [];
+                    /** @var SyrianSite|null $locked */
+                    $locked = SyrianSite::query()->whereKey($siteId)->lockForUpdate()->first();
+                    if ($locked !== null && $locked->canonical_host) {
+                        $vacatedHosts[] = (string) $locked->canonical_host;
+                    }
+                    $this->govWebSync()->deactivateSyrianSite($siteId, detach: true, promoteRunnerUp: false);
+                    if ($locked !== null) {
+                        $locked->delete();
+                    }
+                });
+                $committed = true;
+            });
+
+            foreach (array_values(array_unique($vacatedHosts)) as $host) {
+                $this->govWebSync()->promoteSyrianSiteOnHost($host);
+            }
+        } finally {
+            if ($committed) {
+                SyrianSite::forgetPublicCache();
+            }
+        }
     }
 
     /**

@@ -20,6 +20,9 @@ use App\Models\User;
 use App\Services\Civic\CivicDirectory;
 use App\Services\Directories\DirectoryParityService;
 use App\Services\Governorates\GovernorateDataService;
+use App\Services\Phonebook\PhonebookCache;
+use App\Services\SyOfficial\SyOfficialDirectoryService;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -485,4 +488,111 @@ it('backfills official_entities.governorate_id and house_members_2026.governorat
         ->and(Schema::hasColumn('house_members_2026', 'governorate_id'))->toBeTrue()
         ->and(DB::table('official_entities')->where('id', 'gov-lattakia')->value('governorate_id'))->toBe('latakia')
         ->and(DB::table('house_members_2026')->where('name_ar', 'نائب أول')->value('governorate_id'))->toBe('deir-ez-zor');
+});
+
+it('recomputes or clears HouseMember2026 governorate_id when governorate_ar changes unless governorate_id is explicitly changed', function () {
+    $member = HouseMember2026::create([
+        'name_ar' => 'عضو قابل للتحديث',
+        'governorate_ar' => 'دمشق',
+        'status' => 'active',
+    ]);
+    expect($member->governorate_id)->toBe('damascus');
+
+    // Simulating an admin edit that submits the unchanged previous governorate_id alongside a new governorate_ar
+    $member->fill([
+        'governorate_ar' => 'حلب',
+        'governorate_id' => 'damascus',
+    ]);
+    $member->save();
+    expect($member->fresh()->governorate_id)->toBe('aleppo');
+
+    // Clearing governorate_ar without explicitly changing governorate_id clears governorate_id
+    $member->fill([
+        'governorate_ar' => null,
+        'governorate_id' => 'aleppo',
+    ]);
+    $member->save();
+    expect($member->fresh()->governorate_id)->toBeNull();
+
+    // Explicitly changing governorate_id still overrides auto-derivation
+    $member->fill([
+        'governorate_ar' => 'دمشق',
+        'governorate_id' => 'homs',
+    ]);
+    $member->save();
+    expect($member->fresh()->governorate_id)->toBe('homs');
+});
+
+it('does not leak a governorate website tagged for another governorate through legacy slug alias fallback', function () {
+    $govCat = OfficialCategory::factory()->create(['id' => 'governorates', 'is_active' => true]);
+
+    $retagged = OfficialEntity::factory()->inCategory($govCat)->create([
+        'id' => 'gov-lattakia',
+        'governorate_id' => 'tartus',
+        'name' => 'Retagged Entity',
+        'name_ar' => 'جهة أعيد تعيينها',
+        'is_active' => true,
+    ]);
+
+    GovWebSite::create([
+        'slug' => 'retagged-gov-site',
+        'name_ar' => 'موقع جهة أعيد تعيينها',
+        'url' => 'https://tartus-retagged.gov.sy',
+        'canonical_host' => 'tartus-retagged.gov.sy',
+        'category' => 'governorate',
+        'official_entity_id' => $retagged->id,
+        'is_active' => true,
+        'latest_score' => 88,
+        'latest_health_status' => 'good',
+    ]);
+
+    $service = app(GovernorateDataService::class);
+    $latakia = $service->forGovernorate('latakia');
+    $tartus = $service->forGovernorate('tartus');
+
+    expect($latakia['govWeb'])->toBeNull()
+        ->and($tartus['govWeb'])->not->toBeNull()
+        ->and($tartus['govWeb']['slug'])->toBe('retagged-gov-site');
+});
+
+it('invalidates PhonebookCache when a linked OfficialEntity is deleted', function () {
+    $pbCat = PhonebookCategory::create([
+        'id' => 'services-cache-test',
+        'label_ar' => 'خدمات',
+        'label_en' => 'Services',
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+
+    $offCat = OfficialCategory::factory()->create(['id' => 'ministries', 'is_active' => true]);
+    $entity = OfficialEntity::factory()->inCategory($offCat)->create([
+        'id' => 'min-delete-cache-test',
+        'name' => 'Ministry Delete Test',
+        'name_ar' => 'وزارة اختبار الحذف',
+        'is_active' => true,
+    ]);
+
+    PhonebookEntry::create([
+        'id' => 'pb-delete-cache-test',
+        'category_id' => $pbCat->id,
+        'name_ar' => 'بدالة الوزارة',
+        'number' => '011999888',
+        'official_entity_id' => $entity->id,
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+
+    // Warm the phonebook cache first
+    $before = collect(PhonebookCache::entries())->firstWhere('id', 'pb-delete-cache-test');
+    expect($before['official_entity_id'])->toBe('min-delete-cache-test');
+
+    // Delete the OfficialEntity via service (triggers nullOnDelete + cache flush)
+    $superadmin = User::factory()->create(['role' => 'superadmin']);
+    app(SyOfficialDirectoryService::class)->deleteEntity(
+        Actor::system($superadmin),
+        $entity->id,
+    );
+
+    $after = collect(PhonebookCache::entries())->firstWhere('id', 'pb-delete-cache-test');
+    expect($after['official_entity_id'])->toBeNull();
 });

@@ -468,6 +468,7 @@ final class GovernorateDataService
                     ->where('is_active', true)
                     ->where('category', 'governorate')
                     ->whereIn('official_entity_id', $entityIds)
+                    ->whereDoesntHave('officialEntity', fn ($q) => $q->whereNotNull('governorate_id'))
                     ->first();
             }
         } catch (\Throwable) {

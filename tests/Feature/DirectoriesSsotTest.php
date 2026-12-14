@@ -15,6 +15,7 @@ use App\Services\ExternalData\ExternalSheetCache;
 use App\Services\GovApps\GovAppService;
 use App\Services\GovWeb\GovWebAutoSync;
 use App\Services\GovWeb\GovWebService;
+use App\Services\Phonebook\PhonebookCache;
 use App\Services\Sites\SyrianSitesDirectory;
 use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Support\Auth\Actor;
@@ -1603,6 +1604,8 @@ it('keeps committed staged media and flushes public caches if cache-lock release
     Cache::shouldReceive('forget')->with(SyOfficialDirectoryService::CATEGORIES_CACHE_KEY)->atLeast()->once()->andReturn(true);
     Cache::shouldReceive('forget')->with(SyOfficialDirectoryService::ENTITIES_CACHE_KEY)->atLeast()->once()->andReturn(true);
     Cache::shouldReceive('forget')->with(AbroadDirectory::CACHE_KEY)->atLeast()->once()->andReturn(true);
+    Cache::shouldReceive('forget')->with(PhonebookCache::CATEGORIES_KEY)->atLeast()->once()->andReturn(true);
+    Cache::shouldReceive('forget')->with(PhonebookCache::ENTRIES_KEY)->atLeast()->once()->andReturn(true);
 
     $govApps = app(GovAppService::class);
     $createdApp = $govApps->create(

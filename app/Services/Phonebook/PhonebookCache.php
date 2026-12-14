@@ -19,7 +19,7 @@ final class PhonebookCache
 {
     public const CATEGORIES_KEY = 'phonebook:db_categories_v1';
 
-    public const ENTRIES_KEY = 'phonebook:db_entries_v2';
+    public const ENTRIES_KEY = 'phonebook:db_entries_v3';
 
     /**
      * @return Collection<int, PhonebookCategory>

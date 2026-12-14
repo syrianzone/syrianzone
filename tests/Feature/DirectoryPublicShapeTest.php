@@ -38,7 +38,7 @@ test('syofficial page keeps its public entity shape', function () {
     $props = $this->get('/syofficial')->assertOk()->viewData('page')['props'];
 
     expect(array_keys($props['initialData'][0]))->toBe([
-        'id', 'name', 'name_ar', 'description', 'description_ar', 'image', 'category', 'socials',
+        'id', 'name', 'name_ar', 'description', 'description_ar', 'image', 'category', 'governorate_id', 'socials',
         'ministry_slug',
     ]);
     expect($props['initialData'][0]['category'])->toBe('cat-1');

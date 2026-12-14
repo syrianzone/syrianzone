@@ -27,15 +27,28 @@ class HouseMember2026 extends Model
     {
         static::saving(function (self $member): void {
             $govId = is_string($member->governorate_id) ? trim($member->governorate_id) : '';
-            if ($govId === '') {
-                $member->governorate_id = null;
-                $govAr = is_string($member->governorate_ar) ? trim($member->governorate_ar) : '';
-                if ($govAr !== '') {
-                    $resolved = Governorates::fromArabic($govAr);
-                    if ($resolved !== null) {
-                        $member->governorate_id = $resolved;
-                    }
+            $govAr = is_string($member->governorate_ar) ? trim($member->governorate_ar) : '';
+
+            if ($member->isDirty('governorate_id')) {
+                if ($govId !== '') {
+                    $member->governorate_id = $govId;
+
+                    return;
                 }
+
+                $member->governorate_id = $govAr !== '' ? Governorates::fromArabic($govAr) : null;
+
+                return;
+            }
+
+            if ($member->isDirty('governorate_ar')) {
+                $member->governorate_id = $govAr !== '' ? Governorates::fromArabic($govAr) : null;
+
+                return;
+            }
+
+            if ($govId === '') {
+                $member->governorate_id = $govAr !== '' ? Governorates::fromArabic($govAr) : null;
             } else {
                 $member->governorate_id = $govId;
             }

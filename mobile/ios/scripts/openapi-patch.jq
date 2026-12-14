@@ -112,3 +112,9 @@ walk(if type == "object" and (.enum | type) == "array"
 | .paths["/v1/sites/{slug}"].get.responses["200"].content["application/json"].schema.properties.data
     |= (del(.properties.source, .properties.source_id)
         | if has("required") then .required -= ["source", "source_id"] else . end)
+| .paths["/v1/phonebook"].get.responses["200"].content["application/json"].schema.properties.data.properties.entries.items
+    |= (del(.properties.governorate_id, .properties.official_entity_id)
+        | if has("required") then .required -= ["governorate_id", "official_entity_id"] else . end)
+| .paths["/v1/syofficial"].get.responses["200"].content["application/json"].schema.properties.data.properties.entities.items
+    |= (del(.properties.governorate_id)
+        | if has("required") then .required -= ["governorate_id"] else . end)

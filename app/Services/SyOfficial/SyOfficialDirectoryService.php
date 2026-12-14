@@ -10,6 +10,7 @@ use App\Models\SyrianSite;
 use App\Services\Abroad\AbroadDirectory;
 use App\Services\Directories\SquareWebpImageService;
 use App\Services\GovWeb\GovWebAutoSync;
+use App\Services\Phonebook\PhonebookCache;
 use App\Services\Promises\SpeakerDirectory;
 use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
@@ -41,7 +42,7 @@ class SyOfficialDirectoryService
 {
     public const CATEGORIES_CACHE_KEY = 'syofficial:db_categories_v2';
 
-    public const ENTITIES_CACHE_KEY = 'syofficial:db_entities_v3';
+    public const ENTITIES_CACHE_KEY = 'syofficial:db_entities_v4';
 
     public const IMAGE_DIR = 'syofficial/entities';
 
@@ -787,5 +788,6 @@ class SyOfficialDirectoryService
         Cache::forget(self::ENTITIES_CACHE_KEY);
         Cache::forget(SyrianSite::CACHE_KEY);
         Cache::forget(AbroadDirectory::CACHE_KEY);
+        PhonebookCache::forget();
     }
 }

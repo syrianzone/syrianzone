@@ -594,7 +594,13 @@ export default function HouseAdminIndex({ members: initialMembers }: HouseAdminI
                                 <Input
                                     id="member-governorate"
                                     value={form.governorate_ar}
-                                    onChange={(e) => setForm((prev) => ({ ...prev, governorate_ar: e.target.value }))}
+                                    onChange={(e) =>
+                                        setForm((prev) => ({
+                                            ...prev,
+                                            governorate_ar: e.target.value,
+                                            governorate_id: '',
+                                        }))
+                                    }
                                     placeholder="مثال: دمشق"
                                     {...fieldA11y('member-governorate-error', errors.governorate_ar)}
                                 />

@@ -6,9 +6,11 @@ import type {
     GovtEvidenceItem,
     GovtMovementItem,
     GovtOfficeSlotItem,
+    GovtOfficialPayload,
     GovtOfficialSummary,
     GovtOfficialDetail,
     GovtTenureItem,
+    UpdateGovtOfficialPayload,
 } from './types';
 
 /** A write to a record that belongs to an official: the official comes back refreshed. */
@@ -57,11 +59,11 @@ export const govtCvsApi = {
     },
 
     // Admin Official CRUD
-    createOfficial(input: unknown): Promise<ApiEnvelope<GovtOfficialDetail>> {
+    createOfficial(input: GovtOfficialPayload): Promise<ApiEnvelope<GovtOfficialDetail>> {
         return client.post(`${ADMIN}/officials`, input);
     },
 
-    updateOfficial(id: string, input: unknown): Promise<ApiEnvelope<GovtOfficialDetail>> {
+    updateOfficial(id: string, input: UpdateGovtOfficialPayload): Promise<ApiEnvelope<GovtOfficialDetail>> {
         return client.put(`${ADMIN}/officials/${encodeURIComponent(id)}`, input);
     },
 

@@ -68,12 +68,46 @@ import {
     type GovtEvidenceItem,
     type GovtOfficeSlotItem,
     type GovtOfficialDetail,
+    type GovtOfficialPayload,
     type GovtTenureItem,
     type InstitutionOption,
 } from '@/Domain/govtcvs/types';
+import { SOCIAL_PLATFORMS } from '@/Domain/syofficial/social';
 import AdminNav from './_components/AdminNav';
 
 const NONE = '__none';
+
+const SYOFFICIAL_PEOPLE_CATEGORY_OPTIONS = [
+    { value: NONE, label: 'تلقائي حسب المنصب / بدون تحديد' },
+    { value: 'ministers', label: 'الوزراء' },
+    { value: 'governors', label: 'المحافظون' },
+    { value: 'public_figures', label: 'شخصيات عامة' },
+] as const;
+
+export function toSocialsForm(socials?: Record<string, string> | null): Record<string, string> {
+    return Object.fromEntries(
+        SOCIAL_PLATFORMS.map((platform) => {
+            const raw = socials?.[platform.key];
+            const trimmed = typeof raw === 'string' ? raw.trim() : '';
+            return [platform.key, /^https?:\/\//i.test(trimmed) ? trimmed : ''];
+        }),
+    );
+}
+
+export function toSocialsPayload(socials: Record<string, string>): Record<string, string> {
+    const cleaned: Record<string, string> = {};
+    for (const platform of SOCIAL_PLATFORMS) {
+        const rawUrl = socials[platform.key];
+        if (typeof rawUrl !== 'string') {
+            continue;
+        }
+        const trimmed = rawUrl.trim();
+        if (trimmed !== '') {
+            cleaned[platform.key] = trimmed;
+        }
+    }
+    return cleaned;
+}
 
 const EDITOR_TAB_IDS = ['identity', 'tenures', 'cv', 'evidence'] as const;
 type EditorTabId = (typeof EDITOR_TAB_IDS)[number];
@@ -116,6 +150,8 @@ interface IdentityFormState {
     cv_completeness: string;
     publish_status: string;
     verification_level: string;
+    syofficial_category_id: string;
+    socials: Record<string, string>;
     official_entity_id: string;
     candidate_id: string;
     promise_speaker_id: string;
@@ -141,6 +177,8 @@ function toIdentityForm(o: GovtOfficialDetail | null): IdentityFormState {
         cv_completeness: o?.cv_completeness ?? 'positions_only',
         publish_status: o?.publish_status ?? 'draft',
         verification_level: o?.verification_level ?? 'editorial',
+        syofficial_category_id: o?.syofficial_category_id || NONE,
+        socials: toSocialsForm(o?.socials),
         official_entity_id: o?.official_entity_id ?? '',
         candidate_id: o?.candidate_id ?? '',
         promise_speaker_id: o?.promise_speaker_id ?? '',
@@ -384,7 +422,9 @@ export default function GovtCvsAdminEdit({
         setSavingIdentity(true);
         setIdentityErrors({});
 
-        const payload = {
+        const cleanedSocials = toSocialsPayload(form.socials);
+
+        const payload: GovtOfficialPayload = {
             slug: orNull(form.slug),
             full_name_ar: form.full_name_ar.trim(),
             display_name_ar: (form.display_name_ar || form.full_name_ar).trim(),
@@ -404,6 +444,8 @@ export default function GovtCvsAdminEdit({
             cv_completeness: form.cv_completeness,
             publish_status: form.publish_status,
             verification_level: form.verification_level,
+            syofficial_category_id: orNull(form.syofficial_category_id),
+            socials: cleanedSocials,
             official_entity_id: orNull(form.official_entity_id),
             candidate_id: orNull(form.candidate_id),
             promise_speaker_id: orNull(form.promise_speaker_id),
@@ -1169,6 +1211,40 @@ export default function GovtCvsAdminEdit({
                                         </div>
                                     </div>
 
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="syofficial_category_id">
+                                            تصنيف العرض في الحسابات الرسمية (/syofficial)
+                                        </Label>
+                                        <Select
+                                            value={form.syofficial_category_id}
+                                            onValueChange={(v) =>
+                                                setField('syofficial_category_id', v)
+                                            }
+                                        >
+                                            <SelectTrigger
+                                                id="syofficial_category_id"
+                                                aria-label="تصنيف العرض في الحسابات الرسمية"
+                                                {...fieldA11y(
+                                                    'syofficial_category_id-error',
+                                                    identityErrors.syofficial_category_id,
+                                                )}
+                                            >
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {SYOFFICIAL_PEOPLE_CATEGORY_OPTIONS.map((opt) => (
+                                                    <SelectItem key={opt.value} value={opt.value}>
+                                                        {opt.label}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <FieldError
+                                            id="syofficial_category_id-error"
+                                            message={identityErrors.syofficial_category_id}
+                                        />
+                                    </div>
+
                                     <div className="grid gap-4 sm:grid-cols-3">
                                         <div className="space-y-1.5">
                                             <Label htmlFor="birth_year">سنة الميلاد</Label>
@@ -1405,6 +1481,65 @@ export default function GovtCvsAdminEdit({
                                             </div>
                                         ))
                                     )}
+                                </CardContent>
+                            </Card>
+
+                            {/* Social Links */}
+                            <Card>
+                                <CardHeader>
+                                    <h2 className="text-base font-bold text-foreground">
+                                        الحسابات الرسمية والروابط الاجتماعية
+                                    </h2>
+                                    <CardDescription>
+                                        تظهر ملفات المسؤولين المنشورة والتي تتضمن روابط تواصل موثّقة
+                                        تلقائياً في دليل الحسابات الرسمية (
+                                        <span dir="ltr">/syofficial</span>).
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-3">
+                                    <FieldError
+                                        id="socials-error"
+                                        message={identityErrors.socials}
+                                    />
+                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        {SOCIAL_PLATFORMS.map((platform) => {
+                                            const fieldError =
+                                                identityErrors[`socials.${platform.key}`];
+                                            return (
+                                                <div key={platform.key} className="space-y-1">
+                                                    <Label htmlFor={`social-${platform.key}`}>
+                                                        {platform.formLabelAr}
+                                                    </Label>
+                                                    <Input
+                                                        id={`social-${platform.key}`}
+                                                        type="url"
+                                                        aria-label={platform.inputAriaLabel}
+                                                        value={form.socials[platform.key] ?? ''}
+                                                        onChange={(e) =>
+                                                            setField('socials', {
+                                                                ...form.socials,
+                                                                [platform.key]: e.target.value,
+                                                            })
+                                                        }
+                                                        placeholder={platform.placeholder}
+                                                        dir="ltr"
+                                                        spellCheck={false}
+                                                        autoCapitalize="none"
+                                                        autoComplete="off"
+                                                        className="text-left"
+                                                        {...fieldA11y(
+                                                            `social-${platform.key}-error`,
+                                                            fieldError,
+                                                        )}
+                                                    />
+                                                    <FieldError
+                                                        id={`social-${platform.key}-error`}
+                                                        message={fieldError}
+                                                    />
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
                                 </CardContent>
                             </Card>
 

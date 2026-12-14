@@ -89,6 +89,7 @@ export interface AdminHouseMember {
     name_ar: string;
     governorate_ar: string | null;
     governorate_id: string | null;
+    govt_official_id?: string | null;
     district: string | null;
     town: string | null;
     gender: HouseMemberGender | null;
@@ -109,6 +110,7 @@ export interface HouseMemberPayload {
     name_ar: string;
     governorate_ar?: string | null;
     governorate_id?: string | null;
+    govt_official_id?: string | null;
     district?: string | null;
     town?: string | null;
     gender?: HouseMemberGender | null;

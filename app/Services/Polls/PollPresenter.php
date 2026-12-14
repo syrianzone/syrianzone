@@ -53,18 +53,19 @@ final class PollPresenter
      */
     public function candidate(Candidate $candidate): array
     {
-        $candidate->loadMissing('group');
+        $candidate->loadMissing(['group', ...Candidate::GOVT_OFFICIAL_MEDIA_RELATIONS]);
 
         return [
             'id' => $candidate->id,
             'poll_id' => $candidate->poll_id,
             'candidate_group_id' => $candidate->candidate_group_id,
+            'govt_official_id' => $candidate->govt_official_id,
             'group_name' => $candidate->group?->name,
             'group_key' => $candidate->group?->key,
             'name' => $candidate->name,
             'title' => $candidate->title,
-            'x_handle' => $candidate->x_handle,
-            'image_url' => $candidate->image_url,
+            'x_handle' => $candidate->resolvedXHandle(),
+            'image_url' => $candidate->resolvedImageUrl(),
             'category' => $candidate->category,
             'sort' => (int) ($candidate->sort ?? 0),
             'status' => $candidate->status ?? 'active',

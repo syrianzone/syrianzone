@@ -153,6 +153,7 @@ final class PromiseRules
             'name' => [$required ? 'required' : 'nullable', 'string', 'max:255', ...($required ? [] : ['required_without:ref'])],
             'title' => ['nullable', 'string', 'max:255'],
             'institution_id' => ['nullable', 'string', 'exists:official_entities,id'],
+            'govt_official_id' => ['nullable', 'string', 'uuid', 'exists:govt_officials,id'],
             'image_url' => ['nullable', 'string', 'max:2048', 'regex:'.self::LINK_PATTERN],
             'x_handle' => ['nullable', 'string', 'regex:'.self::X_HANDLE_PATTERN],
         ];
@@ -617,6 +618,8 @@ final class PromiseRules
             'quote.required' => 'اكتب نص الوعد كما قيل',
             'quote.max' => $long,
             'institution_id.exists' => 'الجهة المختارة غير موجودة',
+            'govt_official_id.uuid' => 'معرّف المسؤول غير صالح',
+            'govt_official_id.exists' => 'المسؤول المختار غير موجود في السير الذاتية',
             'sector_id.exists' => 'القطاع المختار غير موجود',
             'governorates.*.in' => 'إحدى المحافظات غير صالحة',
             'tags.max' => 'عشرة وسوم كحد أقصى',

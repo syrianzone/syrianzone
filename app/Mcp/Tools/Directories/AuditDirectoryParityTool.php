@@ -39,6 +39,8 @@ class AuditDirectoryParityTool extends AuditedTool
             ...PermissionCatalogue::forModule('phonebook'),
             ...PermissionCatalogue::forModule('abroad'),
             ...PermissionCatalogue::forModule('govtcvs'),
+            ...PermissionCatalogue::forModule('promises'),
+            ...PermissionCatalogue::forModule('polls'),
             PermissionCatalogue::CIVIC_SITES,
         ];
     }
@@ -58,6 +60,9 @@ class AuditDirectoryParityTool extends AuditedTool
                 'missing_gov_web_from_tracked_sites' => $schema->integer(),
                 'unlinked_abroad_syrian_gov' => $schema->integer(),
                 'orphaned_gov_web_links' => $schema->integer(),
+                'legacy_syofficial_people_entities' => $schema->integer(),
+                'unlinked_promise_speakers' => $schema->integer(),
+                'unlinked_candidates' => $schema->integer(),
             ]),
             'duplicate_syrian_site_hosts' => $schema->array()->items($schema->object([
                 'syrian_site_id' => $schema->integer(),
@@ -110,6 +115,29 @@ class AuditDirectoryParityTool extends AuditedTool
                 'link_type' => $schema->string()->enum(['official_entity', 'gov_app', 'syrian_site']),
                 'linked_id' => $schema->string(),
                 'reason' => $schema->string()->enum(['missing', 'inactive']),
+            ])),
+            'legacy_syofficial_people_entities' => $schema->array()->items($schema->object([
+                'official_entity_id' => $schema->string(),
+                'name_ar' => $schema->string(),
+                'category_id' => $schema->string(),
+                'has_linked_official' => $schema->boolean(),
+                'linked_govt_official_id' => $schema->string()->nullable(),
+                'linked_govt_official_slug' => $schema->string()->nullable(),
+            ])),
+            'unlinked_promise_speakers' => $schema->array()->items($schema->object([
+                'promise_speaker_id' => $schema->string(),
+                'name' => $schema->string(),
+                'suggested_govt_official_id' => $schema->string(),
+                'suggested_govt_official_slug' => $schema->string(),
+                'suggested_govt_official_name_ar' => $schema->string(),
+            ])),
+            'unlinked_candidates' => $schema->array()->items($schema->object([
+                'candidate_id' => $schema->string(),
+                'poll_id' => $schema->string(),
+                'name' => $schema->string(),
+                'suggested_govt_official_id' => $schema->string(),
+                'suggested_govt_official_slug' => $schema->string(),
+                'suggested_govt_official_name_ar' => $schema->string(),
             ])),
         ];
     }

@@ -70,10 +70,11 @@ class MinistryDirectoryService
         $rawList = $facts['ministries'];
         $officialsBySlug = $this->loadOfficialsFor($rawList);
         $entitiesById = $this->loadEntitiesFor($rawList);
+        $liveHeadTenuresByEntityId = $this->loadCurrentHeadTenuresFor($rawList);
         $bySlug = $this->indexBySlug($rawList);
 
         $enriched = array_map(
-            fn (array $entry): array => $this->enrichSummary($entry, $officialsBySlug, $entitiesById, $bySlug),
+            fn (array $entry): array => $this->enrichSummary($entry, $officialsBySlug, $entitiesById, $bySlug, $liveHeadTenuresByEntityId),
             $rawList,
         );
 
@@ -165,9 +166,15 @@ class MinistryDirectoryService
 
         $officialsBySlug = $this->loadOfficialsFor([$raw]);
         $entitiesById = $this->loadEntitiesFor([$raw]);
+        $liveHeadTenuresByEntityId = $this->loadCurrentHeadTenuresFor([$raw]);
+        foreach ($liveHeadTenuresByEntityId as $liveTenure) {
+            if ($liveTenure->official instanceof GovtOfficial) {
+                $officialsBySlug[$liveTenure->official->slug] ??= $liveTenure->official;
+            }
+        }
         $bySlug = $this->indexBySlug($rawList);
 
-        $ministry = $this->enrichSummary($raw, $officialsBySlug, $entitiesById, $bySlug);
+        $ministry = $this->enrichSummary($raw, $officialsBySlug, $entitiesById, $bySlug, $liveHeadTenuresByEntityId);
         $ministry['lineage_events'] = array_map(function (array $ev) use ($bySlug): array {
             return $ev + [
                 'related_ministries' => $this->resolveSlugRefs($ev['related_slugs'] ?? [], $bySlug),
@@ -183,7 +190,7 @@ class MinistryDirectoryService
         $officialAccounts = $this->buildOfficialAccounts($raw, $entitiesById);
         $govWeb = $this->loadGovWebSummary($slug, isset($raw['official_entity_id']) ? (string) $raw['official_entity_id'] : null);
         $govApps = $this->loadRelatedGovApps($entityIds);
-        $promises = $this->loadRelatedPromises($raw['holders'] ?? [], $officialsBySlug);
+        $promises = $this->loadRelatedPromises($ministry['holders'], $officialsBySlug);
         $sources = $this->collectSources($raw, $facts['meta']);
 
         // Sibling quick navigation: current ministries (or sovereign bodies if this is sovereign)
@@ -252,9 +259,10 @@ class MinistryDirectoryService
 
         $officialsBySlug = $this->loadOfficialsFor([$raw]);
         $entitiesById = $this->loadEntitiesFor([$raw]);
+        $liveHeadTenuresByEntityId = $this->loadCurrentHeadTenuresFor([$raw]);
         $bySlug = $this->indexBySlug($this->allRaw());
 
-        $summary = $this->enrichSummary($raw, $officialsBySlug, $entitiesById, $bySlug);
+        $summary = $this->enrichSummary($raw, $officialsBySlug, $entitiesById, $bySlug, $liveHeadTenuresByEntityId);
         $primaryEntity = isset($raw['official_entity_id']) ? ($entitiesById[$raw['official_entity_id']] ?? null) : null;
 
         $website = null;
@@ -413,6 +421,63 @@ class MinistryDirectoryService
     }
 
     /**
+     * Load live current minister/presidency tenures for active ministries and
+     * sovereign bodies keyed by primary `official_entity_id`.
+     *
+     * @param  list<array<string, mixed>>  $entries
+     * @return array<string, GovtTenure>
+     */
+    private function loadCurrentHeadTenuresFor(array $entries): array
+    {
+        $primaryEntityIds = [];
+        foreach ($entries as $entry) {
+            if (($entry['status'] ?? null) !== 'current') {
+                continue;
+            }
+            if (! empty($entry['official_entity_id'])) {
+                $primaryEntityIds[] = (string) $entry['official_entity_id'];
+            }
+        }
+
+        $primaryEntityIds = array_values(array_unique($primaryEntityIds));
+        if ($primaryEntityIds === []) {
+            return [];
+        }
+
+        try {
+            /** @var Collection<int, GovtTenure> $tenures */
+            $tenures = GovtTenure::query()
+                ->where('status', 'current')
+                ->whereIn('tier', ['minister', 'presidency'])
+                ->whereIn('institution_id', $primaryEntityIds)
+                ->whereHas('official', fn ($q) => $q->published())
+                ->with([
+                    'official.officialEntity',
+                    'official.candidate',
+                    'official.promiseSpeaker.candidate',
+                    'official.promiseSpeaker.officialEntity',
+                    'evidenceLinks',
+                ])
+                ->orderBy('is_acting')
+                ->orderByDesc('started_at')
+                ->orderBy('id')
+                ->get();
+
+            $byInstitution = [];
+            foreach ($tenures as $tenure) {
+                $instId = (string) $tenure->institution_id;
+                if ($instId !== '' && ! isset($byInstitution[$instId])) {
+                    $byInstitution[$instId] = $tenure;
+                }
+            }
+
+            return $byInstitution;
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /**
      * @param  list<array<string, mixed>>  $entries
      * @return array<string, OfficialEntity>
      */
@@ -466,6 +531,7 @@ class MinistryDirectoryService
      * @param  array<string, GovtOfficial>  $officialsBySlug
      * @param  array<string, OfficialEntity>  $entitiesById
      * @param  array<string, array<string, mixed>>  $bySlug
+     * @param  array<string, GovtTenure>  $liveHeadTenuresByEntityId
      * @return array<string, mixed>
      */
     private function enrichSummary(
@@ -473,6 +539,7 @@ class MinistryDirectoryService
         array $officialsBySlug,
         array $entitiesById,
         array $bySlug,
+        array $liveHeadTenuresByEntityId = [],
     ): array {
         $holders = array_map(
             fn (array $h): array => $this->enrichHolder($h, $officialsBySlug),
@@ -491,7 +558,37 @@ class MinistryDirectoryService
             }
         }
 
-        $primaryEntity = isset($raw['official_entity_id']) ? ($entitiesById[$raw['official_entity_id']] ?? null) : null;
+        $primaryEntityId = isset($raw['official_entity_id']) ? (string) $raw['official_entity_id'] : '';
+        if (
+            ($raw['status'] ?? null) === 'current'
+            && $primaryEntityId !== ''
+            && isset($liveHeadTenuresByEntityId[$primaryEntityId])
+        ) {
+            $liveTenure = $liveHeadTenuresByEntityId[$primaryEntityId];
+            $liveOfficial = $liveTenure->official;
+
+            if ($liveOfficial instanceof GovtOfficial) {
+                $matchedIndex = $this->findMatchingHolderIndex($holders, $liveOfficial);
+                $matchedStatic = $matchedIndex !== null ? $holders[$matchedIndex] : null;
+                $liveHolder = $this->holderFromLiveTenure($liveTenure, $liveOfficial, $raw, $matchedStatic);
+
+                foreach ($holders as $idx => $h) {
+                    if ($idx !== $matchedIndex && ! empty($h['is_current'])) {
+                        $holders[$idx]['is_current'] = false;
+                    }
+                }
+
+                if ($matchedIndex !== null) {
+                    $holders[$matchedIndex] = $liveHolder;
+                } else {
+                    array_unshift($holders, $liveHolder);
+                }
+
+                $currentHolder = $liveHolder;
+            }
+        }
+
+        $primaryEntity = $primaryEntityId !== '' ? ($entitiesById[$primaryEntityId] ?? null) : null;
 
         return [
             'slug' => $raw['slug'],
@@ -511,6 +608,83 @@ class MinistryDirectoryService
             'holders' => $holders,
             'deputies' => $deputies,
         ];
+    }
+
+    /**
+     * Build a ministry holder item from a live current GovtTenure + GovtOfficial,
+     * preserving the exact holder payload contract.
+     *
+     * @param  array<string, mixed>  $raw
+     * @param  array<string, mixed>|null  $matchedStatic
+     * @return array<string, mixed>
+     */
+    private function holderFromLiveTenure(
+        GovtTenure $tenure,
+        GovtOfficial $official,
+        array $raw,
+        ?array $matchedStatic,
+    ): array {
+        $sourceUrl = null;
+        $sourceLabel = null;
+        foreach ($tenure->evidenceLinks as $link) {
+            if (is_string($link->source_url) && trim($link->source_url) !== '') {
+                $sourceUrl = trim($link->source_url);
+                $sourceLabel = filled($link->source_channel_ar)
+                    ? trim((string) $link->source_channel_ar)
+                    : (filled($link->source_title_ar) ? trim((string) $link->source_title_ar) : null);
+                break;
+            }
+        }
+
+        $fallbackUrl = (string) ($matchedStatic['source_url'] ?? ($raw['jard_url'] ?? 'https://jard.chat/government'));
+        $fallbackLabel = (string) ($matchedStatic['source_label'] ?? 'السير الذاتية للمسؤولين');
+
+        return [
+            'name' => (string) ($official->display_name_ar ?: $official->full_name_ar),
+            'title' => (string) ($tenure->role_title_ar ?: ($matchedStatic['title'] ?? '')),
+            'era' => (string) ($tenure->government_phase ?: ($matchedStatic['era'] ?? 'transitional_2025')),
+            'start_date' => $tenure->started_at?->format('Y-m-d') ?? ($matchedStatic['start_date'] ?? null),
+            'end_date' => null,
+            'is_current' => true,
+            'decree' => $tenure->start_decree_ref ?: ($matchedStatic['decree'] ?? null),
+            'notes' => $tenure->notes_ar ?: ($matchedStatic['notes'] ?? null),
+            'source_url' => $sourceUrl ?? $fallbackUrl,
+            'source_label' => $sourceLabel ?? $fallbackLabel,
+            'govtcvs_slug' => $official->slug,
+            'govtcvs_url' => '/govtcvs/'.$official->slug,
+            'portrait_url' => $official->resolvedPortrait(),
+            'bio_summary_ar' => $official->bio_summary_ar,
+            'office_status' => $official->office_status,
+            'cv_completeness' => $official->cv_completeness,
+        ];
+    }
+
+    /**
+     * Find an existing holder index matching the given GovtOfficial by slug or
+     * folded Arabic name so live DB tenures replace static entries without duplicates.
+     *
+     * @param  list<array<string, mixed>>  $holders
+     */
+    private function findMatchingHolderIndex(array $holders, GovtOfficial $official): ?int
+    {
+        $foldedDisplay = ArabicSearch::fold((string) ($official->display_name_ar ?: $official->full_name_ar));
+        $foldedFull = ArabicSearch::fold((string) $official->full_name_ar);
+
+        foreach ($holders as $index => $holder) {
+            if (($holder['govtcvs_slug'] ?? null) === $official->slug) {
+                return $index;
+            }
+
+            $foldedHolder = ArabicSearch::fold((string) ($holder['name'] ?? ''));
+            if (
+                $foldedHolder !== ''
+                && ($foldedHolder === $foldedDisplay || $foldedHolder === $foldedFull)
+            ) {
+                return $index;
+            }
+        }
+
+        return null;
     }
 
     /**

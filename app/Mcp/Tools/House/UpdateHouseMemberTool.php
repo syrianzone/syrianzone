@@ -50,6 +50,10 @@ class UpdateHouseMemberTool extends HouseTool
                 ->nullable()
                 ->description('Optional new canonical governorate slug (e.g. "damascus", "aleppo").'),
 
+            'govt_official_id' => $schema->string()
+                ->nullable()
+                ->description('Optional UUID of the canonical GovtOfficial record from list-govt-officials. Pass null to clear.'),
+
             'district' => $schema->string()
                 ->description('Optional new electoral district.'),
 

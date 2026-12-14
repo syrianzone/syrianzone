@@ -4,6 +4,7 @@ namespace App\Services\Civic;
 
 use App\Exceptions\ActionNotAllowed;
 use App\Models\Crossing;
+use App\Models\GovtOfficial;
 use App\Models\HouseMember2026;
 use App\Models\SyrianSite;
 use App\Services\GovWeb\GovWebAutoSync;
@@ -374,23 +375,40 @@ final class CivicEditor
             ? trim((string) $data['governorate_id'])
             : ($governorateAr !== null ? Governorates::fromArabic($governorateAr) : null);
 
-        $member = HouseMember2026::create([
-            'name_ar' => $data['name_ar'],
-            'governorate_ar' => $data['governorate_ar'] ?? null,
-            'governorate_id' => $governorateId,
-            'district' => $data['district'] ?? null,
-            'town' => $data['town'] ?? null,
-            'gender' => isset($data['gender']) ? strtoupper((string) $data['gender']) : null,
-            'birth_year' => $data['birth_year'] ?? null,
-            'age' => $data['age'] ?? null,
-            'selection_method' => $data['selection_method'] ?? null,
-            'category' => $data['category'] ?? null,
-            'status' => $data['status'] ?? 'active',
-            'member_number' => $data['member_number'] ?? null,
-            'management_position' => $data['management_position'] ?? null,
-            'facebook_url' => $data['facebook_url'] ?? null,
-            'twitter_url' => $data['twitter_url'] ?? null,
-        ]);
+        $govtOfficialId = isset($data['govt_official_id']) && trim((string) $data['govt_official_id']) !== ''
+            ? trim((string) $data['govt_official_id'])
+            : null;
+
+        $member = DB::transaction(function () use ($data, $governorateId, $govtOfficialId): HouseMember2026 {
+            if ($govtOfficialId !== null) {
+                $this->clearDisplacedHouseMemberLinks($govtOfficialId, null);
+            }
+
+            $member = HouseMember2026::create([
+                'name_ar' => $data['name_ar'],
+                'governorate_ar' => $data['governorate_ar'] ?? null,
+                'governorate_id' => $governorateId,
+                'govt_official_id' => $govtOfficialId,
+                'district' => $data['district'] ?? null,
+                'town' => $data['town'] ?? null,
+                'gender' => isset($data['gender']) ? strtoupper((string) $data['gender']) : null,
+                'birth_year' => $data['birth_year'] ?? null,
+                'age' => $data['age'] ?? null,
+                'selection_method' => $data['selection_method'] ?? null,
+                'category' => $data['category'] ?? null,
+                'status' => $data['status'] ?? 'active',
+                'member_number' => $data['member_number'] ?? null,
+                'management_position' => $data['management_position'] ?? null,
+                'facebook_url' => $data['facebook_url'] ?? null,
+                'twitter_url' => $data['twitter_url'] ?? null,
+            ]);
+
+            if ($govtOfficialId !== null) {
+                $this->syncOfficialHouseMemberLink($member);
+            }
+
+            return $member;
+        });
 
         HouseMember2026::forgetRosterCache();
 
@@ -410,6 +428,14 @@ final class CivicEditor
             $changes['gender'] = strtoupper((string) $changes['gender']);
         }
 
+        $syncOfficial = array_key_exists('govt_official_id', $changes);
+        if ($syncOfficial) {
+            $rawOfficialId = $changes['govt_official_id'];
+            $changes['govt_official_id'] = is_string($rawOfficialId) && trim($rawOfficialId) !== ''
+                ? trim($rawOfficialId)
+                : null;
+        }
+
         if (array_key_exists('governorate_id', $changes)) {
             $rawGovId = $changes['governorate_id'];
             $changes['governorate_id'] = is_string($rawGovId) && trim($rawGovId) !== ''
@@ -425,11 +451,55 @@ final class CivicEditor
             }
         }
 
-        $member->fill($changes)->save();
+        DB::transaction(function () use ($member, $changes, $syncOfficial): void {
+            if ($syncOfficial && $changes['govt_official_id'] !== null) {
+                $this->clearDisplacedHouseMemberLinks($changes['govt_official_id'], (int) $member->id);
+            }
+
+            $member->fill($changes)->save();
+
+            if ($syncOfficial) {
+                $this->syncOfficialHouseMemberLink($member);
+            }
+        });
 
         HouseMember2026::forgetRosterCache();
 
         return $member->fresh();
+    }
+
+    private function clearDisplacedHouseMemberLinks(string $officialId, ?int $exceptMemberId): void
+    {
+        HouseMember2026::query()
+            ->where('govt_official_id', $officialId)
+            ->when($exceptMemberId !== null, fn ($q) => $q->whereKeyNot($exceptMemberId))
+            ->update(['govt_official_id' => null]);
+
+        $displacedMemberId = GovtOfficial::query()
+            ->whereKey($officialId)
+            ->value('house_member_id');
+
+        if ($displacedMemberId !== null && (int) $displacedMemberId !== $exceptMemberId) {
+            HouseMember2026::query()
+                ->whereKey($displacedMemberId)
+                ->update(['govt_official_id' => null]);
+        }
+    }
+
+    private function syncOfficialHouseMemberLink(HouseMember2026 $member): void
+    {
+        GovtOfficial::query()
+            ->where('house_member_id', $member->id)
+            ->when($member->govt_official_id !== null, fn ($q) => $q->whereKeyNot($member->govt_official_id))
+            ->update(['house_member_id' => null]);
+
+        if ($member->govt_official_id === null) {
+            return;
+        }
+
+        GovtOfficial::query()
+            ->whereKey($member->govt_official_id)
+            ->update(['house_member_id' => $member->id]);
     }
 
     /**

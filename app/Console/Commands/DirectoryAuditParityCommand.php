@@ -34,6 +34,9 @@ class DirectoryAuditParityCommand extends Command
                 ['Missing gov_web from tracked syrian_sites', (string) $summary['missing_gov_web_from_tracked_sites']],
                 ['Unlinked abroad Syrian gov/mission resources', (string) $summary['unlinked_abroad_syrian_gov']],
                 ['Orphaned gov_web links', (string) $summary['orphaned_gov_web_links']],
+                ['Legacy SyOfficial people entities', (string) $summary['legacy_syofficial_people_entities']],
+                ['Unlinked promise speakers matching GovtOfficial', (string) $summary['unlinked_promise_speakers']],
+                ['Unlinked poll candidates matching GovtOfficial', (string) $summary['unlinked_candidates']],
             ],
         );
 
@@ -126,6 +129,47 @@ class DirectoryAuditParityCommand extends Command
                     $r['linked_id'],
                     $r['reason'],
                 ], $report['orphaned_gov_web_links']),
+            );
+        }
+
+        if ($report['legacy_syofficial_people_entities'] !== []) {
+            $this->newLine();
+            $this->warn('Legacy active official_entities in people categories (migrate to /govtcvs):');
+            $this->table(
+                ['entity_id', 'category', 'name_ar', 'linked_official_slug'],
+                array_map(static fn (array $r): array => [
+                    $r['official_entity_id'],
+                    $r['category_id'],
+                    $r['name_ar'],
+                    $r['linked_govt_official_slug'] ?? '-',
+                ], $report['legacy_syofficial_people_entities']),
+            );
+        }
+
+        if ($report['unlinked_promise_speakers'] !== []) {
+            $this->newLine();
+            $this->warn('Approved promise_speakers missing govt_official_id:');
+            $this->table(
+                ['speaker_id', 'name', 'suggested_official_slug'],
+                array_map(static fn (array $r): array => [
+                    $r['promise_speaker_id'],
+                    $r['name'],
+                    $r['suggested_govt_official_slug'],
+                ], $report['unlinked_promise_speakers']),
+            );
+        }
+
+        if ($report['unlinked_candidates'] !== []) {
+            $this->newLine();
+            $this->warn('Active candidates missing govt_official_id:');
+            $this->table(
+                ['candidate_id', 'poll_id', 'name', 'suggested_official_slug'],
+                array_map(static fn (array $r): array => [
+                    $r['candidate_id'],
+                    $r['poll_id'],
+                    $r['name'],
+                    $r['suggested_govt_official_slug'],
+                ], $report['unlinked_candidates']),
             );
         }
 

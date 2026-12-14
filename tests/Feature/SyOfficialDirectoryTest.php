@@ -139,14 +139,14 @@ it('leaves socials untouched on update when none are supplied', function () {
 
 it('moves an entity to a new category on update and appends it to the destination ordering', function () {
     $source = OfficialCategory::factory()->create(['id' => 'other']);
-    $destination = OfficialCategory::factory()->create(['id' => 'governors']);
+    $destination = OfficialCategory::factory()->create(['id' => 'authorities_agencies']);
 
     OfficialEntity::factory()->inCategory($destination)->create(['order_column' => 4]);
     $entity = OfficialEntity::factory()->inCategory($source)->create(['order_column' => 1]);
 
-    $updated = $this->service->updateEntity($this->actor, $entity->id, ['category_id' => 'governors']);
+    $updated = $this->service->updateEntity($this->actor, $entity->id, ['category_id' => 'authorities_agencies']);
 
-    expect($updated->category_id)->toBe('governors')
+    expect($updated->category_id)->toBe('authorities_agencies')
         ->and($updated->order_column)->toBe(5);
 });
 

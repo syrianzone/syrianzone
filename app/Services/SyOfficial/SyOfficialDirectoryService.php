@@ -4,6 +4,7 @@ namespace App\Services\SyOfficial;
 
 use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Directories\DirectoryActionException;
+use App\Models\GovtOfficial;
 use App\Models\OfficialCategory;
 use App\Models\OfficialEntity;
 use App\Models\SyrianSite;
@@ -20,6 +21,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 
 /**
  * The SyOfficial directory domain, transport-free.
@@ -72,21 +74,123 @@ class SyOfficialDirectoryService
     }
 
     /**
-     * Public cached active entities shaped by SyOfficialPresenter.
+     * Public cached active entities shaped by SyOfficialPresenter, merging
+     * non-people OfficialEntity rows with published GovtOfficial projections
+     * for active people categories (`ministers`, `governors`, `public_figures`).
      *
      * @return list<array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, governorate_id: ?string, socials: array<string, string>}>
      */
     public static function publicEntities(SyOfficialPresenter $presenter): array
     {
         return Cache::remember(self::ENTITIES_CACHE_KEY, 600, function () use ($presenter) {
-            return $presenter->publicEntities(
-                OfficialEntity::with('category')
-                    ->where('is_active', true)
-                    ->whereHas('category', fn ($q) => $q->where('is_active', true))
-                    ->orderBy('order_column')
-                    ->get()
-            );
+            $activePeopleCategories = OfficialCategory::query()
+                ->where('is_active', true)
+                ->whereIn('id', SpeakerDirectory::PEOPLE_CATEGORIES)
+                ->pluck('id')
+                ->map(static fn (mixed $id): string => (string) $id)
+                ->all();
+
+            $activePeopleCategorySet = array_flip($activePeopleCategories);
+
+            $entities = OfficialEntity::with('category')
+                ->where('is_active', true)
+                ->whereHas('category', fn ($q) => $q->where('is_active', true))
+                ->orderBy('order_column')
+                ->get();
+
+            /** @var array<string, array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, governorate_id: ?string, socials: array<string, string>}> $projectedById */
+            $projectedById = [];
+            /** @var list<array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, governorate_id: ?string, socials: array<string, string>}> $projectedList */
+            $projectedList = [];
+
+            if ($activePeopleCategories !== [] && Schema::hasTable('govt_officials')) {
+                $officials = GovtOfficial::published()
+                    ->with([
+                        'currentTenures.institution',
+                        'officialEntity',
+                        'candidate',
+                        'promiseSpeaker.candidate',
+                        'promiseSpeaker.officialEntity',
+                        'houseMember',
+                    ])
+                    ->where(function ($q) use ($activePeopleCategories): void {
+                        $q->whereIn('syofficial_category_id', $activePeopleCategories)
+                            ->orWhereNotNull('socials');
+                    })
+                    ->orderBy('display_name_ar')
+                    ->orderBy('full_name_ar')
+                    ->get();
+
+                foreach ($officials as $official) {
+                    $categoryId = self::resolveProjectedPeopleCategory($official, $activePeopleCategorySet);
+                    if ($categoryId === null) {
+                        continue;
+                    }
+
+                    $socials = $official->syOfficialSocials();
+                    if ($socials === []) {
+                        continue;
+                    }
+
+                    $item = $presenter->publicProjectedOfficial($official, $categoryId, $socials);
+                    $projectedById[$item['id']] = $item;
+                    $projectedList[] = $item;
+                }
+            }
+
+            $out = [];
+            $emittedProjectedIds = [];
+
+            foreach ($entities as $entity) {
+                $entityId = (string) $entity->id;
+                $isPeopleCategory = in_array((string) $entity->category_id, SpeakerDirectory::PEOPLE_CATEGORIES, true);
+
+                if ($isPeopleCategory && isset($projectedById[$entityId])) {
+                    $out[] = $projectedById[$entityId];
+                    $emittedProjectedIds[$entityId] = true;
+
+                    continue;
+                }
+
+                $out[] = $presenter->publicEntity($entity);
+            }
+
+            foreach ($projectedList as $item) {
+                if (! isset($emittedProjectedIds[$item['id']])) {
+                    $out[] = $item;
+                    $emittedProjectedIds[$item['id']] = true;
+                }
+            }
+
+            return $out;
         });
+    }
+
+    /**
+     * Resolve which active SyOfficial people category a published GovtOfficial
+     * projects into, or null if the official does not belong in an active
+     * people category.
+     *
+     * @param  array<string, int>  $activePeopleCategorySet
+     */
+    public static function resolveProjectedPeopleCategory(GovtOfficial $official, array $activePeopleCategorySet): ?string
+    {
+        $explicit = is_string($official->syofficial_category_id) ? trim($official->syofficial_category_id) : '';
+        if ($explicit !== '') {
+            return isset($activePeopleCategorySet[$explicit]) ? $explicit : null;
+        }
+
+        if (! is_array($official->socials) || $official->socials === []) {
+            return null;
+        }
+
+        $inferred = match ($official->highest_tier) {
+            'minister' => 'ministers',
+            'governor' => 'governors',
+            default => 'public_figures',
+        };
+
+        return isset($activePeopleCategorySet[$inferred]) ? $inferred : null;
     }
 
     /**
@@ -400,7 +504,13 @@ class SyOfficialDirectoryService
 
         $this->assertIdFree(OfficialEntity::class, $attributes['id'] ?? null);
 
-        $categoryId = $attributes['category_id'];
+        $categoryId = (string) $attributes['category_id'];
+        if (in_array($categoryId, SpeakerDirectory::PEOPLE_CATEGORIES, true)) {
+            throw ValidationException::withMessages([
+                'category_id' => 'تتم إدارة حسابات المسؤولين والشخصيات العامة من قسم السير الذاتية (/admin/govtcvs) وتظهر تلقائياً في الحسابات الرسمية.',
+            ]);
+        }
+
         $this->assertCategoryExists($categoryId);
 
         $entity = new OfficialEntity;
@@ -474,6 +584,33 @@ class SyOfficialDirectoryService
         }
 
         if (array_key_exists('category_id', $attributes)) {
+            $nextCategoryId = (string) $attributes['category_id'];
+            if (
+                $existing->category_id !== $nextCategoryId
+                && in_array($nextCategoryId, SpeakerDirectory::PEOPLE_CATEGORIES, true)
+            ) {
+                throw ValidationException::withMessages([
+                    'category_id' => 'تتم إدارة حسابات المسؤولين والشخصيات العامة من قسم السير الذاتية (/admin/govtcvs) وتظهر تلقائياً في الحسابات الرسمية.',
+                ]);
+            }
+        }
+
+        if (in_array((string) $existing->category_id, SpeakerDirectory::PEOPLE_CATEGORIES, true) && Schema::hasTable('govt_officials')) {
+            $linkedOfficial = GovtOfficial::query()
+                ->where('official_entity_id', $existing->id)
+                ->first(['id', 'slug']);
+
+            if ($linkedOfficial !== null) {
+                throw ValidationException::withMessages([
+                    'category_id' => sprintf(
+                        'هذا الحساب مرتبط بملف المسؤول في قسم السير الذاتية (/admin/govtcvs — govtcvs/%s). يرجى تعديله من قسم السير الذاتية.',
+                        $linkedOfficial->slug,
+                    ),
+                ]);
+            }
+        }
+
+        if (array_key_exists('category_id', $attributes)) {
             $this->assertCategoryExists($attributes['category_id']);
         }
 
@@ -502,6 +639,33 @@ class SyOfficialDirectoryService
 
                     if (array_key_exists('is_active', $attributes) && (bool) $attributes['is_active'] !== (bool) $locked->is_active) {
                         $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
+                    }
+
+                    if (array_key_exists('category_id', $attributes)) {
+                        $nextCategoryId = (string) $attributes['category_id'];
+                        if (
+                            $locked->category_id !== $nextCategoryId
+                            && in_array($nextCategoryId, SpeakerDirectory::PEOPLE_CATEGORIES, true)
+                        ) {
+                            throw ValidationException::withMessages([
+                                'category_id' => 'تتم إدارة حسابات المسؤولين والشخصيات العامة من قسم السير الذاتية (/admin/govtcvs) وتظهر تلقائياً في الحسابات الرسمية.',
+                            ]);
+                        }
+                    }
+
+                    if (in_array((string) $locked->category_id, SpeakerDirectory::PEOPLE_CATEGORIES, true) && Schema::hasTable('govt_officials')) {
+                        $linkedOfficial = GovtOfficial::query()
+                            ->where('official_entity_id', $locked->id)
+                            ->first(['id', 'slug']);
+
+                        if ($linkedOfficial !== null) {
+                            throw ValidationException::withMessages([
+                                'category_id' => sprintf(
+                                    'هذا الحساب مرتبط بملف المسؤول في قسم السير الذاتية (/admin/govtcvs — govtcvs/%s). يرجى تعديله من قسم السير الذاتية.',
+                                    $linkedOfficial->slug,
+                                ),
+                            ]);
+                        }
                     }
 
                     if (array_key_exists('category_id', $attributes)) {

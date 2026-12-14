@@ -68,6 +68,7 @@ final class CivicRules
             'name_ar' => [$required, 'string', 'max:255'],
             'governorate_ar' => ['nullable', 'string', 'max:128'],
             'governorate_id' => ['nullable', 'string', Rule::in(Governorates::slugs())],
+            'govt_official_id' => ['nullable', 'string', 'uuid', 'exists:govt_officials,id'],
             'district' => ['nullable', 'string', 'max:128'],
             'town' => ['nullable', 'string', 'max:128'],
             'gender' => ['nullable', 'string', Rule::in(self::MEMBER_GENDERS)],

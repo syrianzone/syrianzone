@@ -196,6 +196,6 @@ export interface SpeakerOption {
     name: string;
     title: string | null;
     image: string | null;
-    source: 'speaker' | 'candidate' | 'official' | 'house';
+    source: 'speaker' | 'govt_official' | 'candidate' | 'official' | 'house';
     pending: boolean;
 }

@@ -13,8 +13,11 @@ use App\Services\GovtCvs\GovtCvRules;
 use App\Services\GovtCvs\GovtCvVocabulary;
 use App\Services\GovtCvs\GovtOfficialEditor;
 use App\Services\GovtCvs\GovtTenureTracker;
+use App\Services\Promises\SpeakerDirectory;
+use App\Support\Facts;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\JsonSchema\Types\Type;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 
@@ -173,6 +176,15 @@ abstract class GovtCvsTool extends AuditedTool
                 ->description('Optional portrait URL (http/https, /storage/, or /images/ path). Max 500 characters. To upload image bytes or mirror a remote portrait to R2, use upload-govt-official-portrait.')
                 ->max(500),
 
+            'socials' => $schema->object($this->socialProperties($schema))
+                ->nullable()
+                ->description('Optional canonical social profile links keyed by platform (e.g. {"twitter": "https://x.com/...", "facebook": "..."}). Only http/https links are kept; an empty value drops that platform.'),
+
+            'syofficial_category_id' => $schema->string()
+                ->enum(SpeakerDirectory::PEOPLE_CATEGORIES)
+                ->nullable()
+                ->description('Optional SyOfficial people category ("ministers", "governors", "public_figures") controlling projection into /syofficial.'),
+
             'cv_completeness' => $schema->string()
                 ->description('CV completeness level (from get-govtcv-options). Recomputed automatically from bio and CV entries.')
                 ->enum(GovtCvVocabulary::cvCompleteness()),
@@ -220,6 +232,26 @@ abstract class GovtCvsTool extends AuditedTool
                         ->max(255),
                 ])),
         ];
+    }
+
+    /**
+     * Platform-keyed social URL properties matching `resources/data/social-platforms.json`.
+     *
+     * @return array<string, Type>
+     */
+    protected function socialProperties(JsonSchema $schema): array
+    {
+        $properties = [];
+
+        foreach (Facts::socialPlatforms() as $platform) {
+            $properties[$platform['key']] = $schema
+                ->string()
+                ->nullable()
+                ->max(2048)
+                ->description("{$platform['label_en']} profile URL.");
+        }
+
+        return $properties;
     }
 
     /**

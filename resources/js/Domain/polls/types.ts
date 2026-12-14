@@ -24,6 +24,7 @@ export interface PollCandidate {
   term_ended_at?: string | null;
   archive_reason?: string | null;
   successor_id?: string | null;
+  govt_official_id?: string | null;
 }
 
 export interface PollGroup {
@@ -50,6 +51,7 @@ export interface CandidateInput {
   image_url: string | null;
   candidate_group_id: string | null;
   poll_id?: string;
+  govt_official_id?: string | null;
 }
 
 export interface CandidateArchiveInput {

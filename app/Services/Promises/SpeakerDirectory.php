@@ -4,13 +4,17 @@ namespace App\Services\Promises;
 
 use App\Exceptions\Promises\PromiseActionException;
 use App\Models\Candidate;
+use App\Models\GovtOfficial;
 use App\Models\HouseMember2026;
 use App\Models\OfficialEntity;
 use App\Models\Poll;
 use App\Models\PromiseSpeaker;
 use App\Support\ArabicSearch;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The people a promise can be attributed to.
@@ -42,15 +46,17 @@ class SpeakerDirectory
      * Search every source. Records already linked to a speaker are returned as
      * that speaker, so the same person never shows twice.
      *
-     * @return list<array{ref: string, name: string, title: string|null, image: string|null, source: 'speaker'|'candidate'|'official'|'house', pending: bool}>
+     * @return list<array{ref: string, name: string, title: string|null, image: string|null, source: 'speaker'|'govt_official'|'candidate'|'official'|'house', pending: bool}>
      */
     public function search(string $query, bool $forStaff = false): array
     {
         $query = trim($query);
         $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $query).'%';
+        $folded = ArabicSearch::fold($query);
+        $likeFold = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $folded).'%';
 
         $speakers = PromiseSpeaker::query()
-            ->with(['candidate', 'officialEntity'])
+            ->with(['govtOfficial.officialEntity', 'govtOfficial.candidate', 'candidate', 'officialEntity'])
             ->when($forStaff, fn ($q) => $q->where('status', '!=', 'rejected'), fn ($q) => $q->approved())
             ->when($query !== '', fn ($q) => $q->where('name', 'like', $like))
             ->orderBy('name')
@@ -66,20 +72,49 @@ class SpeakerDirectory
             'pending' => $s->status === 'pending',
         ]);
 
-        $linked = PromiseSpeaker::query()->get(['candidate_id', 'official_entity_id', 'house_member_id']);
+        $linked = PromiseSpeaker::query()->get(['govt_official_id', 'candidate_id', 'official_entity_id', 'house_member_id']);
+
+        $govtOfficials = Schema::hasTable('govt_officials')
+            ? GovtOfficial::published()
+                ->with(['currentTenures', 'officialEntity', 'candidate'])
+                ->whereNull('promise_speaker_id')
+                ->whereNotIn('id', $linked->pluck('govt_official_id')->filter()->all())
+                ->when($query !== '', fn ($q) => $q->where(function ($sub) use ($like, $likeFold, $folded): void {
+                    $sub->where('full_name_ar', 'like', $like)
+                        ->orWhere('display_name_ar', 'like', $like)
+                        ->orWhere('full_name_en', 'like', $like);
+                    if ($folded !== '') {
+                        $sub->orWhere('full_name_ar_fold', 'like', $likeFold)
+                            ->orWhere('display_name_ar_fold', 'like', $likeFold);
+                    }
+                }))
+                ->orderBy('display_name_ar')
+                ->orderBy('full_name_ar')
+                ->limit(self::PER_SOURCE)
+                ->get()
+                ->map(fn (GovtOfficial $o) => [
+                    'ref' => 'govt_official:'.$o->id,
+                    'name' => (string) ($o->display_name_ar ?: $o->full_name_ar),
+                    'title' => $o->currentTenures->first()?->role_title_ar,
+                    'image' => $o->resolvedPortrait(),
+                    'source' => 'govt_official',
+                    'pending' => false,
+                ])
+            : Collection::make();
 
         $candidates = $this->candidates($forStaff)
+            ->with(Candidate::GOVT_OFFICIAL_MEDIA_RELATIONS)
             ->when($query !== '', fn ($q) => $q->where('name', 'like', $like))
             ->whereNotIn('id', $linked->pluck('candidate_id')->filter()->all())
             ->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
             ->orderBy('name')
             ->limit(self::PER_SOURCE)
-            ->get(['id', 'name', 'title', 'image_url', 'status'])
+            ->get(['id', 'govt_official_id', 'name', 'title', 'image_url', 'status'])
             ->map(fn (Candidate $c) => [
                 'ref' => 'candidate:'.$c->id,
                 'name' => $c->name,
                 'title' => $c->title,
-                'image' => $c->image_url,
+                'image' => $c->resolvedImageUrl(),
                 'source' => 'candidate',
                 'pending' => false,
             ]);
@@ -116,6 +151,7 @@ class SpeakerDirectory
 
         $combined = Collection::make()
             ->concat($options)
+            ->concat($govtOfficials)
             ->concat($candidates)
             ->concat($officials)
             ->concat($house);
@@ -156,12 +192,15 @@ class SpeakerDirectory
 
         $pools = [
             'speaker' => PromiseSpeaker::query()->where('status', '!=', 'rejected')->pluck('name', 'id'),
+            'govt_official' => Schema::hasTable('govt_officials')
+                ? GovtOfficial::published()->pluck('display_name_ar', 'id')
+                : Collection::make(),
             'candidate' => $this->candidates(true)->pluck('name', 'id'),
             'official' => $this->officials(true)->pluck('name_ar', 'id'),
             'house' => HouseMember2026::query()->pluck('name_ar', 'id'),
         ];
 
-        $linked = PromiseSpeaker::query()->get(['id', 'candidate_id', 'official_entity_id', 'house_member_id']);
+        $linked = PromiseSpeaker::query()->get(['id', 'govt_official_id', 'candidate_id', 'official_entity_id', 'house_member_id']);
 
         foreach ($pools as $kind => $names) {
             $exact = [];
@@ -175,6 +214,7 @@ class SpeakerDirectory
                 }
 
                 $owner = match ($kind) {
+                    'govt_official' => $linked->firstWhere('govt_official_id', $id),
                     'candidate' => $linked->firstWhere('candidate_id', $id),
                     'official' => $linked->firstWhere('official_entity_id', $id),
                     'house' => $linked->firstWhere('house_member_id', (int) $id),
@@ -360,6 +400,7 @@ class SpeakerDirectory
 
         return match ($kind) {
             'speaker' => PromiseSpeaker::find($id) ?? throw PromiseActionException::badSpeakerRef(),
+            'govt_official' => $this->fromGovtOfficial($id, $forStaff),
             'candidate' => $this->fromCandidate($id, $forStaff),
             'official' => $this->fromOfficial($id, $forStaff),
             'house' => $this->fromHouse($id),
@@ -397,11 +438,36 @@ class SpeakerDirectory
                 ->whereHas('category', fn ($c) => $c->where('is_active', true)));
     }
 
+    private function fromGovtOfficial(string $id, bool $forStaff): PromiseSpeaker
+    {
+        $official = GovtOfficial::query()
+            ->with(['currentTenures'])
+            ->when(! $forStaff, fn ($q) => $q->published())
+            ->find($id) ?? throw PromiseActionException::badSpeakerRef();
+
+        return $this->resolveForOfficial($official);
+    }
+
     private function fromCandidate(string $id, bool $forStaff): PromiseSpeaker
     {
         $candidate = $this->candidates($forStaff)->find($id) ?? throw PromiseActionException::badSpeakerRef();
 
-        return PromiseSpeaker::firstOrCreate(
+        if (Schema::hasTable('govt_officials')) {
+            $official = $candidate->govt_official_id !== null
+                ? GovtOfficial::query()->with(['currentTenures'])->find($candidate->govt_official_id)
+                : GovtOfficial::query()->with(['currentTenures'])->where('candidate_id', $candidate->id)->first();
+
+            if ($official !== null) {
+                return $this->resolveForOfficial(
+                    $official,
+                    candidateId: $candidate->id,
+                    fallbackName: $candidate->name,
+                    fallbackTitle: $candidate->title,
+                );
+            }
+        }
+
+        return $this->firstOrCreateUnique(
             ['candidate_id' => $candidate->id],
             ['name' => $candidate->name, 'title' => $candidate->title, 'status' => 'approved'],
         );
@@ -411,7 +477,23 @@ class SpeakerDirectory
     {
         $entity = $this->officials($forStaff)->find($id) ?? throw PromiseActionException::badSpeakerRef();
 
-        return PromiseSpeaker::firstOrCreate(
+        if (Schema::hasTable('govt_officials')) {
+            $official = GovtOfficial::query()
+                ->with(['currentTenures'])
+                ->where('official_entity_id', $entity->id)
+                ->first();
+
+            if ($official !== null) {
+                return $this->resolveForOfficial(
+                    $official,
+                    officialEntityId: $entity->id,
+                    fallbackName: self::cleanName($entity->name_ar ?: $entity->name),
+                    fallbackTitle: $entity->description_ar,
+                );
+            }
+        }
+
+        return $this->firstOrCreateUnique(
             ['official_entity_id' => $entity->id],
             ['name' => self::cleanName($entity->name_ar ?: $entity->name), 'title' => $entity->description_ar, 'status' => 'approved'],
         );
@@ -421,10 +503,255 @@ class SpeakerDirectory
     {
         $member = HouseMember2026::find((int) $id) ?? throw PromiseActionException::badSpeakerRef();
 
-        return PromiseSpeaker::firstOrCreate(
+        if (Schema::hasTable('govt_officials')) {
+            $official = $member->govt_official_id !== null
+                ? GovtOfficial::query()->with(['currentTenures'])->find($member->govt_official_id)
+                : GovtOfficial::query()->with(['currentTenures'])->where('house_member_id', $member->id)->first();
+
+            if ($official !== null) {
+                return $this->resolveForOfficial(
+                    $official,
+                    houseMemberId: (int) $member->id,
+                    fallbackName: $member->name_ar,
+                    fallbackTitle: $this->houseTitle($member),
+                );
+            }
+        }
+
+        return $this->firstOrCreateUnique(
             ['house_member_id' => $member->id],
             ['name' => $member->name_ar, 'title' => $this->houseTitle($member), 'status' => 'approved'],
         );
+    }
+
+    /**
+     * Resolve or create the single canonical PromiseSpeaker for a GovtOfficial,
+     * reusing any existing speaker linked through `govt_official_id`,
+     * `promise_speaker_id`, `candidate_id`, `official_entity_id`, or
+     * `house_member_id`, and guarding against concurrent creation races.
+     */
+    private function resolveForOfficial(
+        GovtOfficial $official,
+        ?string $candidateId = null,
+        ?string $officialEntityId = null,
+        ?int $houseMemberId = null,
+        ?string $fallbackName = null,
+        ?string $fallbackTitle = null,
+    ): PromiseSpeaker {
+        $effectiveCandidateId = $candidateId
+            ?? $official->candidate_id
+            ?? Candidate::query()->where('govt_official_id', $official->id)->value('id');
+        $effectiveEntityId = $officialEntityId ?? $official->official_entity_id;
+        $effectiveHouseId = $houseMemberId
+            ?? $official->house_member_id
+            ?? ($this->houseMemberColumnExists()
+                ? HouseMember2026::query()->where('govt_official_id', $official->id)->value('id')
+                : null);
+
+        $effectiveHouseId = $effectiveHouseId !== null ? (int) $effectiveHouseId : null;
+
+        try {
+            return DB::transaction(function () use (
+                $official,
+                $effectiveCandidateId,
+                $effectiveEntityId,
+                $effectiveHouseId,
+                $fallbackName,
+                $fallbackTitle,
+            ): PromiseSpeaker {
+                $existing = $this->findExistingSpeakerForOfficial(
+                    $official,
+                    $effectiveCandidateId,
+                    $effectiveEntityId,
+                    $effectiveHouseId,
+                );
+
+                if ($existing !== null) {
+                    return $this->syncSpeakerWithOfficial(
+                        $existing,
+                        $official,
+                        $effectiveCandidateId,
+                        $effectiveEntityId,
+                        $effectiveHouseId,
+                    );
+                }
+
+                $activeTenure = $official->currentTenures->first();
+
+                $attributes = [
+                    'govt_official_id' => $official->id,
+                    'name' => (string) ($official->display_name_ar ?: $official->full_name_ar ?: $fallbackName ?: ''),
+                    'title' => $activeTenure?->role_title_ar ?? $fallbackTitle,
+                    'institution_id' => $activeTenure?->institution_id,
+                    'status' => 'approved',
+                ];
+
+                if ($effectiveCandidateId !== null && ! PromiseSpeaker::query()->where('candidate_id', $effectiveCandidateId)->exists()) {
+                    $attributes['candidate_id'] = $effectiveCandidateId;
+                }
+                if ($effectiveEntityId !== null && ! PromiseSpeaker::query()->where('official_entity_id', $effectiveEntityId)->exists()) {
+                    $attributes['official_entity_id'] = $effectiveEntityId;
+                }
+                if ($effectiveHouseId !== null && $this->houseMemberColumnExists() && ! PromiseSpeaker::query()->where('house_member_id', $effectiveHouseId)->exists()) {
+                    $attributes['house_member_id'] = $effectiveHouseId;
+                }
+
+                $speaker = PromiseSpeaker::create($attributes);
+
+                GovtOfficial::query()
+                    ->whereKey($official->id)
+                    ->whereNull('promise_speaker_id')
+                    ->update(['promise_speaker_id' => $speaker->id]);
+
+                return $speaker->fresh() ?? $speaker;
+            });
+        } catch (QueryException $e) {
+            if (! $this->isUniqueConstraintViolation($e)) {
+                throw $e;
+            }
+
+            $concurrent = $this->findExistingSpeakerForOfficial(
+                $official->fresh() ?? $official,
+                $effectiveCandidateId,
+                $effectiveEntityId,
+                $effectiveHouseId,
+            );
+
+            if ($concurrent === null) {
+                throw $e;
+            }
+
+            return DB::transaction(fn (): PromiseSpeaker => $this->syncSpeakerWithOfficial(
+                $concurrent,
+                $official->fresh() ?? $official,
+                $effectiveCandidateId,
+                $effectiveEntityId,
+                $effectiveHouseId,
+            ));
+        }
+    }
+
+    private function findExistingSpeakerForOfficial(
+        GovtOfficial $official,
+        ?string $candidateId,
+        ?string $officialEntityId,
+        ?int $houseMemberId,
+    ): ?PromiseSpeaker {
+        $byOfficial = PromiseSpeaker::query()->where('govt_official_id', $official->id)->first();
+        if ($byOfficial !== null) {
+            return $byOfficial;
+        }
+
+        if ($official->promise_speaker_id !== null) {
+            $byPointer = PromiseSpeaker::find($official->promise_speaker_id);
+            if ($byPointer !== null) {
+                return $byPointer;
+            }
+        }
+
+        if ($candidateId !== null) {
+            $byCandidate = PromiseSpeaker::query()->where('candidate_id', $candidateId)->first();
+            if ($byCandidate !== null) {
+                return $byCandidate;
+            }
+        }
+
+        if ($officialEntityId !== null) {
+            $byEntity = PromiseSpeaker::query()->where('official_entity_id', $officialEntityId)->first();
+            if ($byEntity !== null) {
+                return $byEntity;
+            }
+        }
+
+        if ($houseMemberId !== null && $this->houseMemberColumnExists()) {
+            $byHouse = PromiseSpeaker::query()->where('house_member_id', $houseMemberId)->first();
+            if ($byHouse !== null) {
+                return $byHouse;
+            }
+        }
+
+        return null;
+    }
+
+    private function syncSpeakerWithOfficial(
+        PromiseSpeaker $speaker,
+        GovtOfficial $official,
+        ?string $candidateId,
+        ?string $officialEntityId,
+        ?int $houseMemberId,
+    ): PromiseSpeaker {
+        $updates = [];
+
+        if ($speaker->govt_official_id === null) {
+            $updates['govt_official_id'] = $official->id;
+        }
+        if ($candidateId !== null && $speaker->candidate_id === null && ! PromiseSpeaker::query()->where('candidate_id', $candidateId)->exists()) {
+            $updates['candidate_id'] = $candidateId;
+        }
+        if ($officialEntityId !== null && $speaker->official_entity_id === null && ! PromiseSpeaker::query()->where('official_entity_id', $officialEntityId)->exists()) {
+            $updates['official_entity_id'] = $officialEntityId;
+        }
+        if ($houseMemberId !== null && $this->houseMemberColumnExists() && $speaker->house_member_id === null && ! PromiseSpeaker::query()->where('house_member_id', $houseMemberId)->exists()) {
+            $updates['house_member_id'] = $houseMemberId;
+        }
+
+        if ($updates !== []) {
+            $speaker->update($updates);
+        }
+
+        if ($speaker->govt_official_id === $official->id && $official->promise_speaker_id !== $speaker->id) {
+            GovtOfficial::query()
+                ->where('promise_speaker_id', $speaker->id)
+                ->whereKeyNot($official->id)
+                ->update(['promise_speaker_id' => null]);
+
+            GovtOfficial::query()
+                ->whereKey($official->id)
+                ->update(['promise_speaker_id' => $speaker->id]);
+        }
+
+        return $speaker->fresh() ?? $speaker;
+    }
+
+    /**
+     * Concurrency-safe firstOrCreate on a unique link column.
+     *
+     * @param  array<string, mixed>  $lookup
+     * @param  array<string, mixed>  $values
+     */
+    private function firstOrCreateUnique(array $lookup, array $values): PromiseSpeaker
+    {
+        try {
+            return DB::transaction(fn (): PromiseSpeaker => PromiseSpeaker::firstOrCreate($lookup, $values));
+        } catch (QueryException $e) {
+            if (! $this->isUniqueConstraintViolation($e)) {
+                throw $e;
+            }
+
+            $existing = PromiseSpeaker::query()->where($lookup)->first();
+            if ($existing !== null) {
+                return $existing;
+            }
+
+            throw $e;
+        }
+    }
+
+    private function houseMemberColumnExists(): bool
+    {
+        return Schema::hasColumn('promise_speakers', 'house_member_id');
+    }
+
+    private function isUniqueConstraintViolation(QueryException $e): bool
+    {
+        $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
+        if (in_array($sqlState, ['23000', '23505'], true)) {
+            return true;
+        }
+
+        $message = strtolower($e->getMessage());
+
+        return str_contains($message, 'unique constraint') || str_contains($message, 'duplicate entry');
     }
 
     private function findMatchingSpeaker(string $name): ?PromiseSpeaker

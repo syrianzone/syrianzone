@@ -5888,6 +5888,7 @@ export interface components {
             archive_reason: string | null;
             successor_id: string | null;
             x_handle: string | null;
+            govt_official_id: string | null;
         };
         /** CandidateGroup */
         CandidateGroup: {
@@ -9650,6 +9651,8 @@ export interface operations {
                 "application/json": {
                     poll_id: string;
                     candidate_group_id?: string | null;
+                    /** Format: uuid */
+                    govt_official_id?: string | null;
                     name: string;
                     title?: string | null;
                     x_handle?: string | null;
@@ -9720,6 +9723,8 @@ export interface operations {
             content: {
                 "application/json": {
                     candidate_group_id?: string | null;
+                    /** Format: uuid */
+                    govt_official_id?: string | null;
                     name?: string;
                     title?: string | null;
                     x_handle?: string | null;
@@ -15984,6 +15989,9 @@ export interface operations {
                                 missing_gov_web_from_tracked_sites: number;
                                 unlinked_abroad_syrian_gov: number;
                                 orphaned_gov_web_links: number;
+                                legacy_syofficial_people_entities: number;
+                                unlinked_promise_speakers: number;
+                                unlinked_candidates: number;
                             };
                             duplicate_syrian_site_hosts: {
                                 syrian_site_id: number;
@@ -16039,6 +16047,29 @@ export interface operations {
                                 linked_id: string;
                                 /** @enum {string} */
                                 reason: "missing" | "inactive";
+                            }[];
+                            legacy_syofficial_people_entities: {
+                                official_entity_id: string;
+                                name_ar: string;
+                                category_id: string;
+                                has_linked_official: boolean;
+                                linked_govt_official_id: string | null;
+                                linked_govt_official_slug: string | null;
+                            }[];
+                            unlinked_promise_speakers: {
+                                promise_speaker_id: string;
+                                name: string;
+                                suggested_govt_official_id: string;
+                                suggested_govt_official_slug: string;
+                                suggested_govt_official_name_ar: string;
+                            }[];
+                            unlinked_candidates: {
+                                candidate_id: string;
+                                poll_id: string;
+                                name: string;
+                                suggested_govt_official_id: string;
+                                suggested_govt_official_slug: string;
+                                suggested_govt_official_name_ar: string;
                             }[];
                         };
                     };
@@ -20157,6 +20188,7 @@ export interface operations {
                             socials: {
                                 [key: string]: string;
                             };
+                            syofficial_category_id: string | null;
                             aliases: {
                                 id: string;
                                 official_id: string;
@@ -20637,6 +20669,7 @@ export interface operations {
                             promise_speaker_id: string | null;
                             official_entity_id: string | null;
                             house_member_id: number | null;
+                            syofficial_category_id: string | null;
                             version: number;
                             published_at: string | null;
                             updated_at: string | null;
@@ -20701,6 +20734,34 @@ export interface operations {
                     languages?: string[] | null;
                     /** @description Matched without regard to letter case. */
                     portrait_url?: string | null;
+                    socials?: {
+                        /** Format: uri */
+                        facebook?: string | null;
+                        /** Format: uri */
+                        facebook_secondary?: string | null;
+                        /** Format: uri */
+                        instagram?: string | null;
+                        /** Format: uri */
+                        instagram_secondary?: string | null;
+                        /** Format: uri */
+                        twitter?: string | null;
+                        /** Format: uri */
+                        twitter_secondary?: string | null;
+                        /** Format: uri */
+                        telegram?: string | null;
+                        /** Format: uri */
+                        telegram_secondary?: string | null;
+                        /** Format: uri */
+                        linkedin?: string | null;
+                        /** Format: uri */
+                        youtube?: string | null;
+                        /** Format: uri */
+                        whatsapp?: string | null;
+                        /** Format: uri */
+                        website?: string | null;
+                    };
+                    /** @enum {string|null} */
+                    syofficial_category_id?: "ministers" | "governors" | "public_figures" | null;
                     /** @enum {string|null} */
                     cv_completeness?: "full_cv" | "partial_bio" | "positions_only" | null;
                     /** Format: date */
@@ -20732,7 +20793,310 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            slug: string;
+                            full_name_ar: string;
+                            display_name_ar: string;
+                            full_name_en: string | null;
+                            honorific_ar: string | null;
+                            bio_summary_ar: string | null;
+                            office_status: string;
+                            office_status_label: string | null;
+                            highest_tier: string;
+                            highest_tier_label: string | null;
+                            cv_completeness: string;
+                            cv_completeness_label: string | null;
+                            verification_level: string;
+                            verification_level_label: string | null;
+                            publish_status: string;
+                            portrait_url: string | null;
+                            resolved_portrait_url: string | null;
+                            birth_year: number | null;
+                            birth_place_ar: string | null;
+                            gender: string | null;
+                            first_seen_in_office_at: string | null;
+                            last_seen_in_office_at: string | null;
+                            primary_role_title_ar: string | null;
+                            primary_institution_id: string | null;
+                            primary_institution_name_ar: string | null;
+                            primary_government_phase: string | null;
+                            tenures_count: number;
+                            cv_entries_count: number;
+                            evidence_count: number;
+                            current_tenure: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            } | null;
+                            current_tenures: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            }[];
+                            latest_tenure: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            } | null;
+                            has_promises: boolean;
+                            has_tierlist: boolean;
+                            version: number;
+                            updated_at: string | null;
+                            languages: string[];
+                            /** @description Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`). */
+                            socials: {
+                                [key: string]: string;
+                            };
+                            syofficial_category_id: string | null;
+                            aliases: {
+                                id: string;
+                                official_id: string;
+                                alias_ar: string;
+                                alias_type: string;
+                                alias_type_label: string | null;
+                                source_note: string | null;
+                            }[];
+                            tenures: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                                start_date_precision_label: string | null;
+                                start_decree_ref: string | null;
+                                end_date_precision_label: string | null;
+                                end_reason: string | null;
+                                end_reason_label: string | null;
+                                end_decree_ref: string | null;
+                                first_operational_seen_at: string | null;
+                                last_operational_seen_at: string | null;
+                                operational_mentions_count: number;
+                                notes_ar: string | null;
+                                office_slot: {
+                                    id: string;
+                                    slug: string;
+                                    title_ar: string;
+                                    status: string;
+                                    lineage_note_ar: string | null;
+                                    replaced_by_slot_id: string | null;
+                                } | null;
+                                predecessor: {
+                                    tenure_id: string;
+                                    official_id: string;
+                                    slug: string;
+                                    official_slug: string;
+                                    display_name_ar: string;
+                                    official_name_ar: string;
+                                    role_title_ar: string | null;
+                                    started_at: string | null;
+                                    ended_at: string | null;
+                                } | null;
+                                successor: {
+                                    tenure_id: string;
+                                    official_id: string;
+                                    slug: string;
+                                    official_slug: string;
+                                    display_name_ar: string;
+                                    official_name_ar: string;
+                                    role_title_ar: string | null;
+                                    started_at: string | null;
+                                    ended_at: string | null;
+                                } | null;
+                                evidence_links: {
+                                    id: string;
+                                    official_id: string;
+                                    tenure_id: string | null;
+                                    evidence_type: string;
+                                    evidence_type_label: string | null;
+                                    paperless_record_id: number | null;
+                                    paperless_channel_id: string | null;
+                                    paperless_message_id: number | null;
+                                    chunk_type: string | null;
+                                    source_title_ar: string;
+                                    source_channel_ar: string | null;
+                                    source_url: string | null;
+                                    published_date: string | null;
+                                    excerpt_ar: string | null;
+                                }[];
+                            }[];
+                            cv_entries: {
+                                id: string;
+                                official_id: string;
+                                section: string;
+                                section_label: string | null;
+                                title_ar: string;
+                                organization_ar: string | null;
+                                location_ar: string | null;
+                                start_year: number | null;
+                                end_year: number | null;
+                                is_ongoing: boolean;
+                                details_ar: string | null;
+                                sort_order: number;
+                            }[];
+                            cv_sections: {
+                                section: string;
+                                label: string;
+                                glyph: string | null;
+                                entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
+                            }[];
+                            evidence_links: {
+                                id: string;
+                                official_id: string;
+                                tenure_id: string | null;
+                                evidence_type: string;
+                                evidence_type_label: string | null;
+                                paperless_record_id: number | null;
+                                paperless_channel_id: string | null;
+                                paperless_message_id: number | null;
+                                chunk_type: string | null;
+                                source_title_ar: string;
+                                source_channel_ar: string | null;
+                                source_url: string | null;
+                                published_date: string | null;
+                                excerpt_ar: string | null;
+                            }[];
+                            links: {
+                                candidate_id: string | null;
+                                promise_speaker_id: string | null;
+                                official_entity_id: string | null;
+                                house_member_id: number | null;
+                                /** @enum {string|null} */
+                                tierlist_url: "/tierlist" | null;
+                                /** @enum {string|null} */
+                                promises_url: "/promises" | null;
+                                syofficial_url: string | null;
+                                /** @enum {string|null} */
+                                house_url: "/house" | null;
+                            };
+                            related_promises: {
+                                id: string;
+                                number: number | null;
+                                title: string;
+                                status: string;
+                                state: string;
+                                display_state: string;
+                                statement_date: string;
+                                deadline_date: string | null;
+                                url: string;
+                            }[];
+                            tierlist_link: {
+                                candidate_id: string | null;
+                                official_entity_id: string | null;
+                                name: string | null;
+                                title: string | null;
+                                status: string | null;
+                                /** @constant */
+                                url: "/tierlist";
+                                /** @constant */
+                                href: "/tierlist";
+                                label: string;
+                            } | null;
+                            official_entity_link: {
+                                href: string | null;
+                                label: string;
+                                entity_id: string | null;
+                            } | null;
+                            house_link: {
+                                /** @constant */
+                                href: "/house";
+                                /** @constant */
+                                label: "عضو في مجلس الشعب 2026";
+                                member_name: string | null;
+                                house_member_id: number;
+                            } | null;
+                            ministry_links: {
+                                slug: string;
+                                href: string;
+                                name_ar: string;
+                                kind: string;
+                                status: string;
+                                is_current: boolean;
+                                role_title: string;
+                            }[];
+                            published_at: string | null;
+                            raw_portrait_url: string | null;
+                            publish_status_label: string | null;
+                            candidate_id: string | null;
+                            promise_speaker_id: string | null;
+                            official_entity_id: string | null;
+                            house_member_id: number | null;
+                        };
                     };
                 };
             };
@@ -20825,7 +21189,310 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            slug: string;
+                            full_name_ar: string;
+                            display_name_ar: string;
+                            full_name_en: string | null;
+                            honorific_ar: string | null;
+                            bio_summary_ar: string | null;
+                            office_status: string;
+                            office_status_label: string | null;
+                            highest_tier: string;
+                            highest_tier_label: string | null;
+                            cv_completeness: string;
+                            cv_completeness_label: string | null;
+                            verification_level: string;
+                            verification_level_label: string | null;
+                            publish_status: string;
+                            portrait_url: string | null;
+                            resolved_portrait_url: string | null;
+                            birth_year: number | null;
+                            birth_place_ar: string | null;
+                            gender: string | null;
+                            first_seen_in_office_at: string | null;
+                            last_seen_in_office_at: string | null;
+                            primary_role_title_ar: string | null;
+                            primary_institution_id: string | null;
+                            primary_institution_name_ar: string | null;
+                            primary_government_phase: string | null;
+                            tenures_count: number;
+                            cv_entries_count: number;
+                            evidence_count: number;
+                            current_tenure: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            } | null;
+                            current_tenures: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            }[];
+                            latest_tenure: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            } | null;
+                            has_promises: boolean;
+                            has_tierlist: boolean;
+                            version: number;
+                            updated_at: string | null;
+                            languages: string[];
+                            /** @description Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`). */
+                            socials: {
+                                [key: string]: string;
+                            };
+                            syofficial_category_id: string | null;
+                            aliases: {
+                                id: string;
+                                official_id: string;
+                                alias_ar: string;
+                                alias_type: string;
+                                alias_type_label: string | null;
+                                source_note: string | null;
+                            }[];
+                            tenures: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                                start_date_precision_label: string | null;
+                                start_decree_ref: string | null;
+                                end_date_precision_label: string | null;
+                                end_reason: string | null;
+                                end_reason_label: string | null;
+                                end_decree_ref: string | null;
+                                first_operational_seen_at: string | null;
+                                last_operational_seen_at: string | null;
+                                operational_mentions_count: number;
+                                notes_ar: string | null;
+                                office_slot: {
+                                    id: string;
+                                    slug: string;
+                                    title_ar: string;
+                                    status: string;
+                                    lineage_note_ar: string | null;
+                                    replaced_by_slot_id: string | null;
+                                } | null;
+                                predecessor: {
+                                    tenure_id: string;
+                                    official_id: string;
+                                    slug: string;
+                                    official_slug: string;
+                                    display_name_ar: string;
+                                    official_name_ar: string;
+                                    role_title_ar: string | null;
+                                    started_at: string | null;
+                                    ended_at: string | null;
+                                } | null;
+                                successor: {
+                                    tenure_id: string;
+                                    official_id: string;
+                                    slug: string;
+                                    official_slug: string;
+                                    display_name_ar: string;
+                                    official_name_ar: string;
+                                    role_title_ar: string | null;
+                                    started_at: string | null;
+                                    ended_at: string | null;
+                                } | null;
+                                evidence_links: {
+                                    id: string;
+                                    official_id: string;
+                                    tenure_id: string | null;
+                                    evidence_type: string;
+                                    evidence_type_label: string | null;
+                                    paperless_record_id: number | null;
+                                    paperless_channel_id: string | null;
+                                    paperless_message_id: number | null;
+                                    chunk_type: string | null;
+                                    source_title_ar: string;
+                                    source_channel_ar: string | null;
+                                    source_url: string | null;
+                                    published_date: string | null;
+                                    excerpt_ar: string | null;
+                                }[];
+                            }[];
+                            cv_entries: {
+                                id: string;
+                                official_id: string;
+                                section: string;
+                                section_label: string | null;
+                                title_ar: string;
+                                organization_ar: string | null;
+                                location_ar: string | null;
+                                start_year: number | null;
+                                end_year: number | null;
+                                is_ongoing: boolean;
+                                details_ar: string | null;
+                                sort_order: number;
+                            }[];
+                            cv_sections: {
+                                section: string;
+                                label: string;
+                                glyph: string | null;
+                                entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
+                            }[];
+                            evidence_links: {
+                                id: string;
+                                official_id: string;
+                                tenure_id: string | null;
+                                evidence_type: string;
+                                evidence_type_label: string | null;
+                                paperless_record_id: number | null;
+                                paperless_channel_id: string | null;
+                                paperless_message_id: number | null;
+                                chunk_type: string | null;
+                                source_title_ar: string;
+                                source_channel_ar: string | null;
+                                source_url: string | null;
+                                published_date: string | null;
+                                excerpt_ar: string | null;
+                            }[];
+                            links: {
+                                candidate_id: string | null;
+                                promise_speaker_id: string | null;
+                                official_entity_id: string | null;
+                                house_member_id: number | null;
+                                /** @enum {string|null} */
+                                tierlist_url: "/tierlist" | null;
+                                /** @enum {string|null} */
+                                promises_url: "/promises" | null;
+                                syofficial_url: string | null;
+                                /** @enum {string|null} */
+                                house_url: "/house" | null;
+                            };
+                            related_promises: {
+                                id: string;
+                                number: number | null;
+                                title: string;
+                                status: string;
+                                state: string;
+                                display_state: string;
+                                statement_date: string;
+                                deadline_date: string | null;
+                                url: string;
+                            }[];
+                            tierlist_link: {
+                                candidate_id: string | null;
+                                official_entity_id: string | null;
+                                name: string | null;
+                                title: string | null;
+                                status: string | null;
+                                /** @constant */
+                                url: "/tierlist";
+                                /** @constant */
+                                href: "/tierlist";
+                                label: string;
+                            } | null;
+                            official_entity_link: {
+                                href: string | null;
+                                label: string;
+                                entity_id: string | null;
+                            } | null;
+                            house_link: {
+                                /** @constant */
+                                href: "/house";
+                                /** @constant */
+                                label: "عضو في مجلس الشعب 2026";
+                                member_name: string | null;
+                                house_member_id: number;
+                            } | null;
+                            ministry_links: {
+                                slug: string;
+                                href: string;
+                                name_ar: string;
+                                kind: string;
+                                status: string;
+                                is_current: boolean;
+                                role_title: string;
+                            }[];
+                            published_at: string | null;
+                            raw_portrait_url: string | null;
+                            publish_status_label: string | null;
+                            candidate_id: string | null;
+                            promise_speaker_id: string | null;
+                            official_entity_id: string | null;
+                            house_member_id: number | null;
+                        };
                     };
                 };
             };
@@ -20895,6 +21562,34 @@ export interface operations {
                     languages?: string[] | null;
                     /** @description Matched without regard to letter case. */
                     portrait_url?: string | null;
+                    socials?: {
+                        /** Format: uri */
+                        facebook?: string | null;
+                        /** Format: uri */
+                        facebook_secondary?: string | null;
+                        /** Format: uri */
+                        instagram?: string | null;
+                        /** Format: uri */
+                        instagram_secondary?: string | null;
+                        /** Format: uri */
+                        twitter?: string | null;
+                        /** Format: uri */
+                        twitter_secondary?: string | null;
+                        /** Format: uri */
+                        telegram?: string | null;
+                        /** Format: uri */
+                        telegram_secondary?: string | null;
+                        /** Format: uri */
+                        linkedin?: string | null;
+                        /** Format: uri */
+                        youtube?: string | null;
+                        /** Format: uri */
+                        whatsapp?: string | null;
+                        /** Format: uri */
+                        website?: string | null;
+                    };
+                    /** @enum {string|null} */
+                    syofficial_category_id?: "ministers" | "governors" | "public_figures" | null;
                     /** @enum {string|null} */
                     cv_completeness?: "full_cv" | "partial_bio" | "positions_only" | null;
                     /** Format: date */
@@ -20926,7 +21621,310 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            slug: string;
+                            full_name_ar: string;
+                            display_name_ar: string;
+                            full_name_en: string | null;
+                            honorific_ar: string | null;
+                            bio_summary_ar: string | null;
+                            office_status: string;
+                            office_status_label: string | null;
+                            highest_tier: string;
+                            highest_tier_label: string | null;
+                            cv_completeness: string;
+                            cv_completeness_label: string | null;
+                            verification_level: string;
+                            verification_level_label: string | null;
+                            publish_status: string;
+                            portrait_url: string | null;
+                            resolved_portrait_url: string | null;
+                            birth_year: number | null;
+                            birth_place_ar: string | null;
+                            gender: string | null;
+                            first_seen_in_office_at: string | null;
+                            last_seen_in_office_at: string | null;
+                            primary_role_title_ar: string | null;
+                            primary_institution_id: string | null;
+                            primary_institution_name_ar: string | null;
+                            primary_government_phase: string | null;
+                            tenures_count: number;
+                            cv_entries_count: number;
+                            evidence_count: number;
+                            current_tenure: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            } | null;
+                            current_tenures: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            }[];
+                            latest_tenure: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            } | null;
+                            has_promises: boolean;
+                            has_tierlist: boolean;
+                            version: number;
+                            updated_at: string | null;
+                            languages: string[];
+                            /** @description Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`). */
+                            socials: {
+                                [key: string]: string;
+                            };
+                            syofficial_category_id: string | null;
+                            aliases: {
+                                id: string;
+                                official_id: string;
+                                alias_ar: string;
+                                alias_type: string;
+                                alias_type_label: string | null;
+                                source_note: string | null;
+                            }[];
+                            tenures: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                                start_date_precision_label: string | null;
+                                start_decree_ref: string | null;
+                                end_date_precision_label: string | null;
+                                end_reason: string | null;
+                                end_reason_label: string | null;
+                                end_decree_ref: string | null;
+                                first_operational_seen_at: string | null;
+                                last_operational_seen_at: string | null;
+                                operational_mentions_count: number;
+                                notes_ar: string | null;
+                                office_slot: {
+                                    id: string;
+                                    slug: string;
+                                    title_ar: string;
+                                    status: string;
+                                    lineage_note_ar: string | null;
+                                    replaced_by_slot_id: string | null;
+                                } | null;
+                                predecessor: {
+                                    tenure_id: string;
+                                    official_id: string;
+                                    slug: string;
+                                    official_slug: string;
+                                    display_name_ar: string;
+                                    official_name_ar: string;
+                                    role_title_ar: string | null;
+                                    started_at: string | null;
+                                    ended_at: string | null;
+                                } | null;
+                                successor: {
+                                    tenure_id: string;
+                                    official_id: string;
+                                    slug: string;
+                                    official_slug: string;
+                                    display_name_ar: string;
+                                    official_name_ar: string;
+                                    role_title_ar: string | null;
+                                    started_at: string | null;
+                                    ended_at: string | null;
+                                } | null;
+                                evidence_links: {
+                                    id: string;
+                                    official_id: string;
+                                    tenure_id: string | null;
+                                    evidence_type: string;
+                                    evidence_type_label: string | null;
+                                    paperless_record_id: number | null;
+                                    paperless_channel_id: string | null;
+                                    paperless_message_id: number | null;
+                                    chunk_type: string | null;
+                                    source_title_ar: string;
+                                    source_channel_ar: string | null;
+                                    source_url: string | null;
+                                    published_date: string | null;
+                                    excerpt_ar: string | null;
+                                }[];
+                            }[];
+                            cv_entries: {
+                                id: string;
+                                official_id: string;
+                                section: string;
+                                section_label: string | null;
+                                title_ar: string;
+                                organization_ar: string | null;
+                                location_ar: string | null;
+                                start_year: number | null;
+                                end_year: number | null;
+                                is_ongoing: boolean;
+                                details_ar: string | null;
+                                sort_order: number;
+                            }[];
+                            cv_sections: {
+                                section: string;
+                                label: string;
+                                glyph: string | null;
+                                entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
+                            }[];
+                            evidence_links: {
+                                id: string;
+                                official_id: string;
+                                tenure_id: string | null;
+                                evidence_type: string;
+                                evidence_type_label: string | null;
+                                paperless_record_id: number | null;
+                                paperless_channel_id: string | null;
+                                paperless_message_id: number | null;
+                                chunk_type: string | null;
+                                source_title_ar: string;
+                                source_channel_ar: string | null;
+                                source_url: string | null;
+                                published_date: string | null;
+                                excerpt_ar: string | null;
+                            }[];
+                            links: {
+                                candidate_id: string | null;
+                                promise_speaker_id: string | null;
+                                official_entity_id: string | null;
+                                house_member_id: number | null;
+                                /** @enum {string|null} */
+                                tierlist_url: "/tierlist" | null;
+                                /** @enum {string|null} */
+                                promises_url: "/promises" | null;
+                                syofficial_url: string | null;
+                                /** @enum {string|null} */
+                                house_url: "/house" | null;
+                            };
+                            related_promises: {
+                                id: string;
+                                number: number | null;
+                                title: string;
+                                status: string;
+                                state: string;
+                                display_state: string;
+                                statement_date: string;
+                                deadline_date: string | null;
+                                url: string;
+                            }[];
+                            tierlist_link: {
+                                candidate_id: string | null;
+                                official_entity_id: string | null;
+                                name: string | null;
+                                title: string | null;
+                                status: string | null;
+                                /** @constant */
+                                url: "/tierlist";
+                                /** @constant */
+                                href: "/tierlist";
+                                label: string;
+                            } | null;
+                            official_entity_link: {
+                                href: string | null;
+                                label: string;
+                                entity_id: string | null;
+                            } | null;
+                            house_link: {
+                                /** @constant */
+                                href: "/house";
+                                /** @constant */
+                                label: "عضو في مجلس الشعب 2026";
+                                member_name: string | null;
+                                house_member_id: number;
+                            } | null;
+                            ministry_links: {
+                                slug: string;
+                                href: string;
+                                name_ar: string;
+                                kind: string;
+                                status: string;
+                                is_current: boolean;
+                                role_title: string;
+                            }[];
+                            published_at: string | null;
+                            raw_portrait_url: string | null;
+                            publish_status_label: string | null;
+                            candidate_id: string | null;
+                            promise_speaker_id: string | null;
+                            official_entity_id: string | null;
+                            house_member_id: number | null;
+                        };
                     };
                 };
             };
@@ -21094,7 +22092,310 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            slug: string;
+                            full_name_ar: string;
+                            display_name_ar: string;
+                            full_name_en: string | null;
+                            honorific_ar: string | null;
+                            bio_summary_ar: string | null;
+                            office_status: string;
+                            office_status_label: string | null;
+                            highest_tier: string;
+                            highest_tier_label: string | null;
+                            cv_completeness: string;
+                            cv_completeness_label: string | null;
+                            verification_level: string;
+                            verification_level_label: string | null;
+                            publish_status: string;
+                            portrait_url: string | null;
+                            resolved_portrait_url: string | null;
+                            birth_year: number | null;
+                            birth_place_ar: string | null;
+                            gender: string | null;
+                            first_seen_in_office_at: string | null;
+                            last_seen_in_office_at: string | null;
+                            primary_role_title_ar: string | null;
+                            primary_institution_id: string | null;
+                            primary_institution_name_ar: string | null;
+                            primary_government_phase: string | null;
+                            tenures_count: number;
+                            cv_entries_count: number;
+                            evidence_count: number;
+                            current_tenure: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            } | null;
+                            current_tenures: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            }[];
+                            latest_tenure: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            } | null;
+                            has_promises: boolean;
+                            has_tierlist: boolean;
+                            version: number;
+                            updated_at: string | null;
+                            languages: string[];
+                            /** @description Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`). */
+                            socials: {
+                                [key: string]: string;
+                            };
+                            syofficial_category_id: string | null;
+                            aliases: {
+                                id: string;
+                                official_id: string;
+                                alias_ar: string;
+                                alias_type: string;
+                                alias_type_label: string | null;
+                                source_note: string | null;
+                            }[];
+                            tenures: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                                start_date_precision_label: string | null;
+                                start_decree_ref: string | null;
+                                end_date_precision_label: string | null;
+                                end_reason: string | null;
+                                end_reason_label: string | null;
+                                end_decree_ref: string | null;
+                                first_operational_seen_at: string | null;
+                                last_operational_seen_at: string | null;
+                                operational_mentions_count: number;
+                                notes_ar: string | null;
+                                office_slot: {
+                                    id: string;
+                                    slug: string;
+                                    title_ar: string;
+                                    status: string;
+                                    lineage_note_ar: string | null;
+                                    replaced_by_slot_id: string | null;
+                                } | null;
+                                predecessor: {
+                                    tenure_id: string;
+                                    official_id: string;
+                                    slug: string;
+                                    official_slug: string;
+                                    display_name_ar: string;
+                                    official_name_ar: string;
+                                    role_title_ar: string | null;
+                                    started_at: string | null;
+                                    ended_at: string | null;
+                                } | null;
+                                successor: {
+                                    tenure_id: string;
+                                    official_id: string;
+                                    slug: string;
+                                    official_slug: string;
+                                    display_name_ar: string;
+                                    official_name_ar: string;
+                                    role_title_ar: string | null;
+                                    started_at: string | null;
+                                    ended_at: string | null;
+                                } | null;
+                                evidence_links: {
+                                    id: string;
+                                    official_id: string;
+                                    tenure_id: string | null;
+                                    evidence_type: string;
+                                    evidence_type_label: string | null;
+                                    paperless_record_id: number | null;
+                                    paperless_channel_id: string | null;
+                                    paperless_message_id: number | null;
+                                    chunk_type: string | null;
+                                    source_title_ar: string;
+                                    source_channel_ar: string | null;
+                                    source_url: string | null;
+                                    published_date: string | null;
+                                    excerpt_ar: string | null;
+                                }[];
+                            }[];
+                            cv_entries: {
+                                id: string;
+                                official_id: string;
+                                section: string;
+                                section_label: string | null;
+                                title_ar: string;
+                                organization_ar: string | null;
+                                location_ar: string | null;
+                                start_year: number | null;
+                                end_year: number | null;
+                                is_ongoing: boolean;
+                                details_ar: string | null;
+                                sort_order: number;
+                            }[];
+                            cv_sections: {
+                                section: string;
+                                label: string;
+                                glyph: string | null;
+                                entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
+                            }[];
+                            evidence_links: {
+                                id: string;
+                                official_id: string;
+                                tenure_id: string | null;
+                                evidence_type: string;
+                                evidence_type_label: string | null;
+                                paperless_record_id: number | null;
+                                paperless_channel_id: string | null;
+                                paperless_message_id: number | null;
+                                chunk_type: string | null;
+                                source_title_ar: string;
+                                source_channel_ar: string | null;
+                                source_url: string | null;
+                                published_date: string | null;
+                                excerpt_ar: string | null;
+                            }[];
+                            links: {
+                                candidate_id: string | null;
+                                promise_speaker_id: string | null;
+                                official_entity_id: string | null;
+                                house_member_id: number | null;
+                                /** @enum {string|null} */
+                                tierlist_url: "/tierlist" | null;
+                                /** @enum {string|null} */
+                                promises_url: "/promises" | null;
+                                syofficial_url: string | null;
+                                /** @enum {string|null} */
+                                house_url: "/house" | null;
+                            };
+                            related_promises: {
+                                id: string;
+                                number: number | null;
+                                title: string;
+                                status: string;
+                                state: string;
+                                display_state: string;
+                                statement_date: string;
+                                deadline_date: string | null;
+                                url: string;
+                            }[];
+                            tierlist_link: {
+                                candidate_id: string | null;
+                                official_entity_id: string | null;
+                                name: string | null;
+                                title: string | null;
+                                status: string | null;
+                                /** @constant */
+                                url: "/tierlist";
+                                /** @constant */
+                                href: "/tierlist";
+                                label: string;
+                            } | null;
+                            official_entity_link: {
+                                href: string | null;
+                                label: string;
+                                entity_id: string | null;
+                            } | null;
+                            house_link: {
+                                /** @constant */
+                                href: "/house";
+                                /** @constant */
+                                label: "عضو في مجلس الشعب 2026";
+                                member_name: string | null;
+                                house_member_id: number;
+                            } | null;
+                            ministry_links: {
+                                slug: string;
+                                href: string;
+                                name_ar: string;
+                                kind: string;
+                                status: string;
+                                is_current: boolean;
+                                role_title: string;
+                            }[];
+                            published_at: string | null;
+                            raw_portrait_url: string | null;
+                            publish_status_label: string | null;
+                            candidate_id: string | null;
+                            promise_speaker_id: string | null;
+                            official_entity_id: string | null;
+                            house_member_id: number | null;
+                        };
                     };
                 };
             };
@@ -21186,7 +22487,310 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            slug: string;
+                            full_name_ar: string;
+                            display_name_ar: string;
+                            full_name_en: string | null;
+                            honorific_ar: string | null;
+                            bio_summary_ar: string | null;
+                            office_status: string;
+                            office_status_label: string | null;
+                            highest_tier: string;
+                            highest_tier_label: string | null;
+                            cv_completeness: string;
+                            cv_completeness_label: string | null;
+                            verification_level: string;
+                            verification_level_label: string | null;
+                            publish_status: string;
+                            portrait_url: string | null;
+                            resolved_portrait_url: string | null;
+                            birth_year: number | null;
+                            birth_place_ar: string | null;
+                            gender: string | null;
+                            first_seen_in_office_at: string | null;
+                            last_seen_in_office_at: string | null;
+                            primary_role_title_ar: string | null;
+                            primary_institution_id: string | null;
+                            primary_institution_name_ar: string | null;
+                            primary_government_phase: string | null;
+                            tenures_count: number;
+                            cv_entries_count: number;
+                            evidence_count: number;
+                            current_tenure: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            } | null;
+                            current_tenures: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            }[];
+                            latest_tenure: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            } | null;
+                            has_promises: boolean;
+                            has_tierlist: boolean;
+                            version: number;
+                            updated_at: string | null;
+                            languages: string[];
+                            /** @description Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`). */
+                            socials: {
+                                [key: string]: string;
+                            };
+                            syofficial_category_id: string | null;
+                            aliases: {
+                                id: string;
+                                official_id: string;
+                                alias_ar: string;
+                                alias_type: string;
+                                alias_type_label: string | null;
+                                source_note: string | null;
+                            }[];
+                            tenures: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                                start_date_precision_label: string | null;
+                                start_decree_ref: string | null;
+                                end_date_precision_label: string | null;
+                                end_reason: string | null;
+                                end_reason_label: string | null;
+                                end_decree_ref: string | null;
+                                first_operational_seen_at: string | null;
+                                last_operational_seen_at: string | null;
+                                operational_mentions_count: number;
+                                notes_ar: string | null;
+                                office_slot: {
+                                    id: string;
+                                    slug: string;
+                                    title_ar: string;
+                                    status: string;
+                                    lineage_note_ar: string | null;
+                                    replaced_by_slot_id: string | null;
+                                } | null;
+                                predecessor: {
+                                    tenure_id: string;
+                                    official_id: string;
+                                    slug: string;
+                                    official_slug: string;
+                                    display_name_ar: string;
+                                    official_name_ar: string;
+                                    role_title_ar: string | null;
+                                    started_at: string | null;
+                                    ended_at: string | null;
+                                } | null;
+                                successor: {
+                                    tenure_id: string;
+                                    official_id: string;
+                                    slug: string;
+                                    official_slug: string;
+                                    display_name_ar: string;
+                                    official_name_ar: string;
+                                    role_title_ar: string | null;
+                                    started_at: string | null;
+                                    ended_at: string | null;
+                                } | null;
+                                evidence_links: {
+                                    id: string;
+                                    official_id: string;
+                                    tenure_id: string | null;
+                                    evidence_type: string;
+                                    evidence_type_label: string | null;
+                                    paperless_record_id: number | null;
+                                    paperless_channel_id: string | null;
+                                    paperless_message_id: number | null;
+                                    chunk_type: string | null;
+                                    source_title_ar: string;
+                                    source_channel_ar: string | null;
+                                    source_url: string | null;
+                                    published_date: string | null;
+                                    excerpt_ar: string | null;
+                                }[];
+                            }[];
+                            cv_entries: {
+                                id: string;
+                                official_id: string;
+                                section: string;
+                                section_label: string | null;
+                                title_ar: string;
+                                organization_ar: string | null;
+                                location_ar: string | null;
+                                start_year: number | null;
+                                end_year: number | null;
+                                is_ongoing: boolean;
+                                details_ar: string | null;
+                                sort_order: number;
+                            }[];
+                            cv_sections: {
+                                section: string;
+                                label: string;
+                                glyph: string | null;
+                                entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
+                            }[];
+                            evidence_links: {
+                                id: string;
+                                official_id: string;
+                                tenure_id: string | null;
+                                evidence_type: string;
+                                evidence_type_label: string | null;
+                                paperless_record_id: number | null;
+                                paperless_channel_id: string | null;
+                                paperless_message_id: number | null;
+                                chunk_type: string | null;
+                                source_title_ar: string;
+                                source_channel_ar: string | null;
+                                source_url: string | null;
+                                published_date: string | null;
+                                excerpt_ar: string | null;
+                            }[];
+                            links: {
+                                candidate_id: string | null;
+                                promise_speaker_id: string | null;
+                                official_entity_id: string | null;
+                                house_member_id: number | null;
+                                /** @enum {string|null} */
+                                tierlist_url: "/tierlist" | null;
+                                /** @enum {string|null} */
+                                promises_url: "/promises" | null;
+                                syofficial_url: string | null;
+                                /** @enum {string|null} */
+                                house_url: "/house" | null;
+                            };
+                            related_promises: {
+                                id: string;
+                                number: number | null;
+                                title: string;
+                                status: string;
+                                state: string;
+                                display_state: string;
+                                statement_date: string;
+                                deadline_date: string | null;
+                                url: string;
+                            }[];
+                            tierlist_link: {
+                                candidate_id: string | null;
+                                official_entity_id: string | null;
+                                name: string | null;
+                                title: string | null;
+                                status: string | null;
+                                /** @constant */
+                                url: "/tierlist";
+                                /** @constant */
+                                href: "/tierlist";
+                                label: string;
+                            } | null;
+                            official_entity_link: {
+                                href: string | null;
+                                label: string;
+                                entity_id: string | null;
+                            } | null;
+                            house_link: {
+                                /** @constant */
+                                href: "/house";
+                                /** @constant */
+                                label: "عضو في مجلس الشعب 2026";
+                                member_name: string | null;
+                                house_member_id: number;
+                            } | null;
+                            ministry_links: {
+                                slug: string;
+                                href: string;
+                                name_ar: string;
+                                kind: string;
+                                status: string;
+                                is_current: boolean;
+                                role_title: string;
+                            }[];
+                            published_at: string | null;
+                            raw_portrait_url: string | null;
+                            publish_status_label: string | null;
+                            candidate_id: string | null;
+                            promise_speaker_id: string | null;
+                            official_entity_id: string | null;
+                            house_member_id: number | null;
+                        };
                     };
                 };
             };
@@ -21271,7 +22875,310 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            slug: string;
+                            full_name_ar: string;
+                            display_name_ar: string;
+                            full_name_en: string | null;
+                            honorific_ar: string | null;
+                            bio_summary_ar: string | null;
+                            office_status: string;
+                            office_status_label: string | null;
+                            highest_tier: string;
+                            highest_tier_label: string | null;
+                            cv_completeness: string;
+                            cv_completeness_label: string | null;
+                            verification_level: string;
+                            verification_level_label: string | null;
+                            publish_status: string;
+                            portrait_url: string | null;
+                            resolved_portrait_url: string | null;
+                            birth_year: number | null;
+                            birth_place_ar: string | null;
+                            gender: string | null;
+                            first_seen_in_office_at: string | null;
+                            last_seen_in_office_at: string | null;
+                            primary_role_title_ar: string | null;
+                            primary_institution_id: string | null;
+                            primary_institution_name_ar: string | null;
+                            primary_government_phase: string | null;
+                            tenures_count: number;
+                            cv_entries_count: number;
+                            evidence_count: number;
+                            current_tenure: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            } | null;
+                            current_tenures: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            }[];
+                            latest_tenure: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            } | null;
+                            has_promises: boolean;
+                            has_tierlist: boolean;
+                            version: number;
+                            updated_at: string | null;
+                            languages: string[];
+                            /** @description Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`). */
+                            socials: {
+                                [key: string]: string;
+                            };
+                            syofficial_category_id: string | null;
+                            aliases: {
+                                id: string;
+                                official_id: string;
+                                alias_ar: string;
+                                alias_type: string;
+                                alias_type_label: string | null;
+                                source_note: string | null;
+                            }[];
+                            tenures: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                                start_date_precision_label: string | null;
+                                start_decree_ref: string | null;
+                                end_date_precision_label: string | null;
+                                end_reason: string | null;
+                                end_reason_label: string | null;
+                                end_decree_ref: string | null;
+                                first_operational_seen_at: string | null;
+                                last_operational_seen_at: string | null;
+                                operational_mentions_count: number;
+                                notes_ar: string | null;
+                                office_slot: {
+                                    id: string;
+                                    slug: string;
+                                    title_ar: string;
+                                    status: string;
+                                    lineage_note_ar: string | null;
+                                    replaced_by_slot_id: string | null;
+                                } | null;
+                                predecessor: {
+                                    tenure_id: string;
+                                    official_id: string;
+                                    slug: string;
+                                    official_slug: string;
+                                    display_name_ar: string;
+                                    official_name_ar: string;
+                                    role_title_ar: string | null;
+                                    started_at: string | null;
+                                    ended_at: string | null;
+                                } | null;
+                                successor: {
+                                    tenure_id: string;
+                                    official_id: string;
+                                    slug: string;
+                                    official_slug: string;
+                                    display_name_ar: string;
+                                    official_name_ar: string;
+                                    role_title_ar: string | null;
+                                    started_at: string | null;
+                                    ended_at: string | null;
+                                } | null;
+                                evidence_links: {
+                                    id: string;
+                                    official_id: string;
+                                    tenure_id: string | null;
+                                    evidence_type: string;
+                                    evidence_type_label: string | null;
+                                    paperless_record_id: number | null;
+                                    paperless_channel_id: string | null;
+                                    paperless_message_id: number | null;
+                                    chunk_type: string | null;
+                                    source_title_ar: string;
+                                    source_channel_ar: string | null;
+                                    source_url: string | null;
+                                    published_date: string | null;
+                                    excerpt_ar: string | null;
+                                }[];
+                            }[];
+                            cv_entries: {
+                                id: string;
+                                official_id: string;
+                                section: string;
+                                section_label: string | null;
+                                title_ar: string;
+                                organization_ar: string | null;
+                                location_ar: string | null;
+                                start_year: number | null;
+                                end_year: number | null;
+                                is_ongoing: boolean;
+                                details_ar: string | null;
+                                sort_order: number;
+                            }[];
+                            cv_sections: {
+                                section: string;
+                                label: string;
+                                glyph: string | null;
+                                entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
+                            }[];
+                            evidence_links: {
+                                id: string;
+                                official_id: string;
+                                tenure_id: string | null;
+                                evidence_type: string;
+                                evidence_type_label: string | null;
+                                paperless_record_id: number | null;
+                                paperless_channel_id: string | null;
+                                paperless_message_id: number | null;
+                                chunk_type: string | null;
+                                source_title_ar: string;
+                                source_channel_ar: string | null;
+                                source_url: string | null;
+                                published_date: string | null;
+                                excerpt_ar: string | null;
+                            }[];
+                            links: {
+                                candidate_id: string | null;
+                                promise_speaker_id: string | null;
+                                official_entity_id: string | null;
+                                house_member_id: number | null;
+                                /** @enum {string|null} */
+                                tierlist_url: "/tierlist" | null;
+                                /** @enum {string|null} */
+                                promises_url: "/promises" | null;
+                                syofficial_url: string | null;
+                                /** @enum {string|null} */
+                                house_url: "/house" | null;
+                            };
+                            related_promises: {
+                                id: string;
+                                number: number | null;
+                                title: string;
+                                status: string;
+                                state: string;
+                                display_state: string;
+                                statement_date: string;
+                                deadline_date: string | null;
+                                url: string;
+                            }[];
+                            tierlist_link: {
+                                candidate_id: string | null;
+                                official_entity_id: string | null;
+                                name: string | null;
+                                title: string | null;
+                                status: string | null;
+                                /** @constant */
+                                url: "/tierlist";
+                                /** @constant */
+                                href: "/tierlist";
+                                label: string;
+                            } | null;
+                            official_entity_link: {
+                                href: string | null;
+                                label: string;
+                                entity_id: string | null;
+                            } | null;
+                            house_link: {
+                                /** @constant */
+                                href: "/house";
+                                /** @constant */
+                                label: "عضو في مجلس الشعب 2026";
+                                member_name: string | null;
+                                house_member_id: number;
+                            } | null;
+                            ministry_links: {
+                                slug: string;
+                                href: string;
+                                name_ar: string;
+                                kind: string;
+                                status: string;
+                                is_current: boolean;
+                                role_title: string;
+                            }[];
+                            published_at: string | null;
+                            raw_portrait_url: string | null;
+                            publish_status_label: string | null;
+                            candidate_id: string | null;
+                            promise_speaker_id: string | null;
+                            official_entity_id: string | null;
+                            house_member_id: number | null;
+                        };
                     };
                 };
             };
@@ -21440,7 +23347,310 @@ export interface operations {
                             }[];
                         };
                         included?: string[] | {
-                            official: unknown[] | null;
+                            official: {
+                                id: string;
+                                slug: string;
+                                full_name_ar: string;
+                                display_name_ar: string;
+                                full_name_en: string | null;
+                                honorific_ar: string | null;
+                                bio_summary_ar: string | null;
+                                office_status: string;
+                                office_status_label: string | null;
+                                highest_tier: string;
+                                highest_tier_label: string | null;
+                                cv_completeness: string;
+                                cv_completeness_label: string | null;
+                                verification_level: string;
+                                verification_level_label: string | null;
+                                publish_status: string;
+                                portrait_url: string | null;
+                                resolved_portrait_url: string | null;
+                                birth_year: number | null;
+                                birth_place_ar: string | null;
+                                gender: string | null;
+                                first_seen_in_office_at: string | null;
+                                last_seen_in_office_at: string | null;
+                                primary_role_title_ar: string | null;
+                                primary_institution_id: string | null;
+                                primary_institution_name_ar: string | null;
+                                primary_government_phase: string | null;
+                                tenures_count: number;
+                                cv_entries_count: number;
+                                evidence_count: number;
+                                current_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                current_tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                }[];
+                                latest_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                has_promises: boolean;
+                                has_tierlist: boolean;
+                                version: number;
+                                updated_at: string | null;
+                                languages: string[];
+                                /** @description Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`). */
+                                socials: {
+                                    [key: string]: string;
+                                };
+                                syofficial_category_id: string | null;
+                                aliases: {
+                                    id: string;
+                                    official_id: string;
+                                    alias_ar: string;
+                                    alias_type: string;
+                                    alias_type_label: string | null;
+                                    source_note: string | null;
+                                }[];
+                                tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                    start_date_precision_label: string | null;
+                                    start_decree_ref: string | null;
+                                    end_date_precision_label: string | null;
+                                    end_reason: string | null;
+                                    end_reason_label: string | null;
+                                    end_decree_ref: string | null;
+                                    first_operational_seen_at: string | null;
+                                    last_operational_seen_at: string | null;
+                                    operational_mentions_count: number;
+                                    notes_ar: string | null;
+                                    office_slot: {
+                                        id: string;
+                                        slug: string;
+                                        title_ar: string;
+                                        status: string;
+                                        lineage_note_ar: string | null;
+                                        replaced_by_slot_id: string | null;
+                                    } | null;
+                                    predecessor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    successor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    evidence_links: {
+                                        id: string;
+                                        official_id: string;
+                                        tenure_id: string | null;
+                                        evidence_type: string;
+                                        evidence_type_label: string | null;
+                                        paperless_record_id: number | null;
+                                        paperless_channel_id: string | null;
+                                        paperless_message_id: number | null;
+                                        chunk_type: string | null;
+                                        source_title_ar: string;
+                                        source_channel_ar: string | null;
+                                        source_url: string | null;
+                                        published_date: string | null;
+                                        excerpt_ar: string | null;
+                                    }[];
+                                }[];
+                                cv_entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
+                                cv_sections: {
+                                    section: string;
+                                    label: string;
+                                    glyph: string | null;
+                                    entries: {
+                                        id: string;
+                                        official_id: string;
+                                        section: string;
+                                        section_label: string | null;
+                                        title_ar: string;
+                                        organization_ar: string | null;
+                                        location_ar: string | null;
+                                        start_year: number | null;
+                                        end_year: number | null;
+                                        is_ongoing: boolean;
+                                        details_ar: string | null;
+                                        sort_order: number;
+                                    }[];
+                                }[];
+                                evidence_links: {
+                                    id: string;
+                                    official_id: string;
+                                    tenure_id: string | null;
+                                    evidence_type: string;
+                                    evidence_type_label: string | null;
+                                    paperless_record_id: number | null;
+                                    paperless_channel_id: string | null;
+                                    paperless_message_id: number | null;
+                                    chunk_type: string | null;
+                                    source_title_ar: string;
+                                    source_channel_ar: string | null;
+                                    source_url: string | null;
+                                    published_date: string | null;
+                                    excerpt_ar: string | null;
+                                }[];
+                                links: {
+                                    candidate_id: string | null;
+                                    promise_speaker_id: string | null;
+                                    official_entity_id: string | null;
+                                    house_member_id: number | null;
+                                    /** @enum {string|null} */
+                                    tierlist_url: "/tierlist" | null;
+                                    /** @enum {string|null} */
+                                    promises_url: "/promises" | null;
+                                    syofficial_url: string | null;
+                                    /** @enum {string|null} */
+                                    house_url: "/house" | null;
+                                };
+                                related_promises: {
+                                    id: string;
+                                    number: number | null;
+                                    title: string;
+                                    status: string;
+                                    state: string;
+                                    display_state: string;
+                                    statement_date: string;
+                                    deadline_date: string | null;
+                                    url: string;
+                                }[];
+                                tierlist_link: {
+                                    candidate_id: string | null;
+                                    official_entity_id: string | null;
+                                    name: string | null;
+                                    title: string | null;
+                                    status: string | null;
+                                    /** @constant */
+                                    url: "/tierlist";
+                                    /** @constant */
+                                    href: "/tierlist";
+                                    label: string;
+                                } | null;
+                                official_entity_link: {
+                                    href: string | null;
+                                    label: string;
+                                    entity_id: string | null;
+                                } | null;
+                                house_link: {
+                                    /** @constant */
+                                    href: "/house";
+                                    /** @constant */
+                                    label: "عضو في مجلس الشعب 2026";
+                                    member_name: string | null;
+                                    house_member_id: number;
+                                } | null;
+                                ministry_links: {
+                                    slug: string;
+                                    href: string;
+                                    name_ar: string;
+                                    kind: string;
+                                    status: string;
+                                    is_current: boolean;
+                                    role_title: string;
+                                }[];
+                                published_at: string | null;
+                                raw_portrait_url: string | null;
+                                publish_status_label: string | null;
+                                candidate_id: string | null;
+                                promise_speaker_id: string | null;
+                                official_entity_id: string | null;
+                                house_member_id: number | null;
+                            } | null;
                         };
                     };
                 };
@@ -21610,7 +23820,310 @@ export interface operations {
                             }[];
                         };
                         included?: string[] | {
-                            official: unknown[] | null;
+                            official: {
+                                id: string;
+                                slug: string;
+                                full_name_ar: string;
+                                display_name_ar: string;
+                                full_name_en: string | null;
+                                honorific_ar: string | null;
+                                bio_summary_ar: string | null;
+                                office_status: string;
+                                office_status_label: string | null;
+                                highest_tier: string;
+                                highest_tier_label: string | null;
+                                cv_completeness: string;
+                                cv_completeness_label: string | null;
+                                verification_level: string;
+                                verification_level_label: string | null;
+                                publish_status: string;
+                                portrait_url: string | null;
+                                resolved_portrait_url: string | null;
+                                birth_year: number | null;
+                                birth_place_ar: string | null;
+                                gender: string | null;
+                                first_seen_in_office_at: string | null;
+                                last_seen_in_office_at: string | null;
+                                primary_role_title_ar: string | null;
+                                primary_institution_id: string | null;
+                                primary_institution_name_ar: string | null;
+                                primary_government_phase: string | null;
+                                tenures_count: number;
+                                cv_entries_count: number;
+                                evidence_count: number;
+                                current_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                current_tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                }[];
+                                latest_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                has_promises: boolean;
+                                has_tierlist: boolean;
+                                version: number;
+                                updated_at: string | null;
+                                languages: string[];
+                                /** @description Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`). */
+                                socials: {
+                                    [key: string]: string;
+                                };
+                                syofficial_category_id: string | null;
+                                aliases: {
+                                    id: string;
+                                    official_id: string;
+                                    alias_ar: string;
+                                    alias_type: string;
+                                    alias_type_label: string | null;
+                                    source_note: string | null;
+                                }[];
+                                tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                    start_date_precision_label: string | null;
+                                    start_decree_ref: string | null;
+                                    end_date_precision_label: string | null;
+                                    end_reason: string | null;
+                                    end_reason_label: string | null;
+                                    end_decree_ref: string | null;
+                                    first_operational_seen_at: string | null;
+                                    last_operational_seen_at: string | null;
+                                    operational_mentions_count: number;
+                                    notes_ar: string | null;
+                                    office_slot: {
+                                        id: string;
+                                        slug: string;
+                                        title_ar: string;
+                                        status: string;
+                                        lineage_note_ar: string | null;
+                                        replaced_by_slot_id: string | null;
+                                    } | null;
+                                    predecessor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    successor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    evidence_links: {
+                                        id: string;
+                                        official_id: string;
+                                        tenure_id: string | null;
+                                        evidence_type: string;
+                                        evidence_type_label: string | null;
+                                        paperless_record_id: number | null;
+                                        paperless_channel_id: string | null;
+                                        paperless_message_id: number | null;
+                                        chunk_type: string | null;
+                                        source_title_ar: string;
+                                        source_channel_ar: string | null;
+                                        source_url: string | null;
+                                        published_date: string | null;
+                                        excerpt_ar: string | null;
+                                    }[];
+                                }[];
+                                cv_entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
+                                cv_sections: {
+                                    section: string;
+                                    label: string;
+                                    glyph: string | null;
+                                    entries: {
+                                        id: string;
+                                        official_id: string;
+                                        section: string;
+                                        section_label: string | null;
+                                        title_ar: string;
+                                        organization_ar: string | null;
+                                        location_ar: string | null;
+                                        start_year: number | null;
+                                        end_year: number | null;
+                                        is_ongoing: boolean;
+                                        details_ar: string | null;
+                                        sort_order: number;
+                                    }[];
+                                }[];
+                                evidence_links: {
+                                    id: string;
+                                    official_id: string;
+                                    tenure_id: string | null;
+                                    evidence_type: string;
+                                    evidence_type_label: string | null;
+                                    paperless_record_id: number | null;
+                                    paperless_channel_id: string | null;
+                                    paperless_message_id: number | null;
+                                    chunk_type: string | null;
+                                    source_title_ar: string;
+                                    source_channel_ar: string | null;
+                                    source_url: string | null;
+                                    published_date: string | null;
+                                    excerpt_ar: string | null;
+                                }[];
+                                links: {
+                                    candidate_id: string | null;
+                                    promise_speaker_id: string | null;
+                                    official_entity_id: string | null;
+                                    house_member_id: number | null;
+                                    /** @enum {string|null} */
+                                    tierlist_url: "/tierlist" | null;
+                                    /** @enum {string|null} */
+                                    promises_url: "/promises" | null;
+                                    syofficial_url: string | null;
+                                    /** @enum {string|null} */
+                                    house_url: "/house" | null;
+                                };
+                                related_promises: {
+                                    id: string;
+                                    number: number | null;
+                                    title: string;
+                                    status: string;
+                                    state: string;
+                                    display_state: string;
+                                    statement_date: string;
+                                    deadline_date: string | null;
+                                    url: string;
+                                }[];
+                                tierlist_link: {
+                                    candidate_id: string | null;
+                                    official_entity_id: string | null;
+                                    name: string | null;
+                                    title: string | null;
+                                    status: string | null;
+                                    /** @constant */
+                                    url: "/tierlist";
+                                    /** @constant */
+                                    href: "/tierlist";
+                                    label: string;
+                                } | null;
+                                official_entity_link: {
+                                    href: string | null;
+                                    label: string;
+                                    entity_id: string | null;
+                                } | null;
+                                house_link: {
+                                    /** @constant */
+                                    href: "/house";
+                                    /** @constant */
+                                    label: "عضو في مجلس الشعب 2026";
+                                    member_name: string | null;
+                                    house_member_id: number;
+                                } | null;
+                                ministry_links: {
+                                    slug: string;
+                                    href: string;
+                                    name_ar: string;
+                                    kind: string;
+                                    status: string;
+                                    is_current: boolean;
+                                    role_title: string;
+                                }[];
+                                published_at: string | null;
+                                raw_portrait_url: string | null;
+                                publish_status_label: string | null;
+                                candidate_id: string | null;
+                                promise_speaker_id: string | null;
+                                official_entity_id: string | null;
+                                house_member_id: number | null;
+                            } | null;
                         };
                     };
                 };
@@ -21689,7 +24202,310 @@ export interface operations {
                     "application/json": {
                         data: null;
                         included?: string[] | {
-                            official: unknown[] | null;
+                            official: {
+                                id: string;
+                                slug: string;
+                                full_name_ar: string;
+                                display_name_ar: string;
+                                full_name_en: string | null;
+                                honorific_ar: string | null;
+                                bio_summary_ar: string | null;
+                                office_status: string;
+                                office_status_label: string | null;
+                                highest_tier: string;
+                                highest_tier_label: string | null;
+                                cv_completeness: string;
+                                cv_completeness_label: string | null;
+                                verification_level: string;
+                                verification_level_label: string | null;
+                                publish_status: string;
+                                portrait_url: string | null;
+                                resolved_portrait_url: string | null;
+                                birth_year: number | null;
+                                birth_place_ar: string | null;
+                                gender: string | null;
+                                first_seen_in_office_at: string | null;
+                                last_seen_in_office_at: string | null;
+                                primary_role_title_ar: string | null;
+                                primary_institution_id: string | null;
+                                primary_institution_name_ar: string | null;
+                                primary_government_phase: string | null;
+                                tenures_count: number;
+                                cv_entries_count: number;
+                                evidence_count: number;
+                                current_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                current_tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                }[];
+                                latest_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                has_promises: boolean;
+                                has_tierlist: boolean;
+                                version: number;
+                                updated_at: string | null;
+                                languages: string[];
+                                /** @description Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`). */
+                                socials: {
+                                    [key: string]: string;
+                                };
+                                syofficial_category_id: string | null;
+                                aliases: {
+                                    id: string;
+                                    official_id: string;
+                                    alias_ar: string;
+                                    alias_type: string;
+                                    alias_type_label: string | null;
+                                    source_note: string | null;
+                                }[];
+                                tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                    start_date_precision_label: string | null;
+                                    start_decree_ref: string | null;
+                                    end_date_precision_label: string | null;
+                                    end_reason: string | null;
+                                    end_reason_label: string | null;
+                                    end_decree_ref: string | null;
+                                    first_operational_seen_at: string | null;
+                                    last_operational_seen_at: string | null;
+                                    operational_mentions_count: number;
+                                    notes_ar: string | null;
+                                    office_slot: {
+                                        id: string;
+                                        slug: string;
+                                        title_ar: string;
+                                        status: string;
+                                        lineage_note_ar: string | null;
+                                        replaced_by_slot_id: string | null;
+                                    } | null;
+                                    predecessor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    successor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    evidence_links: {
+                                        id: string;
+                                        official_id: string;
+                                        tenure_id: string | null;
+                                        evidence_type: string;
+                                        evidence_type_label: string | null;
+                                        paperless_record_id: number | null;
+                                        paperless_channel_id: string | null;
+                                        paperless_message_id: number | null;
+                                        chunk_type: string | null;
+                                        source_title_ar: string;
+                                        source_channel_ar: string | null;
+                                        source_url: string | null;
+                                        published_date: string | null;
+                                        excerpt_ar: string | null;
+                                    }[];
+                                }[];
+                                cv_entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
+                                cv_sections: {
+                                    section: string;
+                                    label: string;
+                                    glyph: string | null;
+                                    entries: {
+                                        id: string;
+                                        official_id: string;
+                                        section: string;
+                                        section_label: string | null;
+                                        title_ar: string;
+                                        organization_ar: string | null;
+                                        location_ar: string | null;
+                                        start_year: number | null;
+                                        end_year: number | null;
+                                        is_ongoing: boolean;
+                                        details_ar: string | null;
+                                        sort_order: number;
+                                    }[];
+                                }[];
+                                evidence_links: {
+                                    id: string;
+                                    official_id: string;
+                                    tenure_id: string | null;
+                                    evidence_type: string;
+                                    evidence_type_label: string | null;
+                                    paperless_record_id: number | null;
+                                    paperless_channel_id: string | null;
+                                    paperless_message_id: number | null;
+                                    chunk_type: string | null;
+                                    source_title_ar: string;
+                                    source_channel_ar: string | null;
+                                    source_url: string | null;
+                                    published_date: string | null;
+                                    excerpt_ar: string | null;
+                                }[];
+                                links: {
+                                    candidate_id: string | null;
+                                    promise_speaker_id: string | null;
+                                    official_entity_id: string | null;
+                                    house_member_id: number | null;
+                                    /** @enum {string|null} */
+                                    tierlist_url: "/tierlist" | null;
+                                    /** @enum {string|null} */
+                                    promises_url: "/promises" | null;
+                                    syofficial_url: string | null;
+                                    /** @enum {string|null} */
+                                    house_url: "/house" | null;
+                                };
+                                related_promises: {
+                                    id: string;
+                                    number: number | null;
+                                    title: string;
+                                    status: string;
+                                    state: string;
+                                    display_state: string;
+                                    statement_date: string;
+                                    deadline_date: string | null;
+                                    url: string;
+                                }[];
+                                tierlist_link: {
+                                    candidate_id: string | null;
+                                    official_entity_id: string | null;
+                                    name: string | null;
+                                    title: string | null;
+                                    status: string | null;
+                                    /** @constant */
+                                    url: "/tierlist";
+                                    /** @constant */
+                                    href: "/tierlist";
+                                    label: string;
+                                } | null;
+                                official_entity_link: {
+                                    href: string | null;
+                                    label: string;
+                                    entity_id: string | null;
+                                } | null;
+                                house_link: {
+                                    /** @constant */
+                                    href: "/house";
+                                    /** @constant */
+                                    label: "عضو في مجلس الشعب 2026";
+                                    member_name: string | null;
+                                    house_member_id: number;
+                                } | null;
+                                ministry_links: {
+                                    slug: string;
+                                    href: string;
+                                    name_ar: string;
+                                    kind: string;
+                                    status: string;
+                                    is_current: boolean;
+                                    role_title: string;
+                                }[];
+                                published_at: string | null;
+                                raw_portrait_url: string | null;
+                                publish_status_label: string | null;
+                                candidate_id: string | null;
+                                promise_speaker_id: string | null;
+                                official_entity_id: string | null;
+                                house_member_id: number | null;
+                            } | null;
                         };
                     };
                 };
@@ -21795,7 +24611,310 @@ export interface operations {
                             sort_order: number;
                         };
                         included?: string[] | {
-                            official: unknown[] | null;
+                            official: {
+                                id: string;
+                                slug: string;
+                                full_name_ar: string;
+                                display_name_ar: string;
+                                full_name_en: string | null;
+                                honorific_ar: string | null;
+                                bio_summary_ar: string | null;
+                                office_status: string;
+                                office_status_label: string | null;
+                                highest_tier: string;
+                                highest_tier_label: string | null;
+                                cv_completeness: string;
+                                cv_completeness_label: string | null;
+                                verification_level: string;
+                                verification_level_label: string | null;
+                                publish_status: string;
+                                portrait_url: string | null;
+                                resolved_portrait_url: string | null;
+                                birth_year: number | null;
+                                birth_place_ar: string | null;
+                                gender: string | null;
+                                first_seen_in_office_at: string | null;
+                                last_seen_in_office_at: string | null;
+                                primary_role_title_ar: string | null;
+                                primary_institution_id: string | null;
+                                primary_institution_name_ar: string | null;
+                                primary_government_phase: string | null;
+                                tenures_count: number;
+                                cv_entries_count: number;
+                                evidence_count: number;
+                                current_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                current_tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                }[];
+                                latest_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                has_promises: boolean;
+                                has_tierlist: boolean;
+                                version: number;
+                                updated_at: string | null;
+                                languages: string[];
+                                /** @description Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`). */
+                                socials: {
+                                    [key: string]: string;
+                                };
+                                syofficial_category_id: string | null;
+                                aliases: {
+                                    id: string;
+                                    official_id: string;
+                                    alias_ar: string;
+                                    alias_type: string;
+                                    alias_type_label: string | null;
+                                    source_note: string | null;
+                                }[];
+                                tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                    start_date_precision_label: string | null;
+                                    start_decree_ref: string | null;
+                                    end_date_precision_label: string | null;
+                                    end_reason: string | null;
+                                    end_reason_label: string | null;
+                                    end_decree_ref: string | null;
+                                    first_operational_seen_at: string | null;
+                                    last_operational_seen_at: string | null;
+                                    operational_mentions_count: number;
+                                    notes_ar: string | null;
+                                    office_slot: {
+                                        id: string;
+                                        slug: string;
+                                        title_ar: string;
+                                        status: string;
+                                        lineage_note_ar: string | null;
+                                        replaced_by_slot_id: string | null;
+                                    } | null;
+                                    predecessor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    successor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    evidence_links: {
+                                        id: string;
+                                        official_id: string;
+                                        tenure_id: string | null;
+                                        evidence_type: string;
+                                        evidence_type_label: string | null;
+                                        paperless_record_id: number | null;
+                                        paperless_channel_id: string | null;
+                                        paperless_message_id: number | null;
+                                        chunk_type: string | null;
+                                        source_title_ar: string;
+                                        source_channel_ar: string | null;
+                                        source_url: string | null;
+                                        published_date: string | null;
+                                        excerpt_ar: string | null;
+                                    }[];
+                                }[];
+                                cv_entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
+                                cv_sections: {
+                                    section: string;
+                                    label: string;
+                                    glyph: string | null;
+                                    entries: {
+                                        id: string;
+                                        official_id: string;
+                                        section: string;
+                                        section_label: string | null;
+                                        title_ar: string;
+                                        organization_ar: string | null;
+                                        location_ar: string | null;
+                                        start_year: number | null;
+                                        end_year: number | null;
+                                        is_ongoing: boolean;
+                                        details_ar: string | null;
+                                        sort_order: number;
+                                    }[];
+                                }[];
+                                evidence_links: {
+                                    id: string;
+                                    official_id: string;
+                                    tenure_id: string | null;
+                                    evidence_type: string;
+                                    evidence_type_label: string | null;
+                                    paperless_record_id: number | null;
+                                    paperless_channel_id: string | null;
+                                    paperless_message_id: number | null;
+                                    chunk_type: string | null;
+                                    source_title_ar: string;
+                                    source_channel_ar: string | null;
+                                    source_url: string | null;
+                                    published_date: string | null;
+                                    excerpt_ar: string | null;
+                                }[];
+                                links: {
+                                    candidate_id: string | null;
+                                    promise_speaker_id: string | null;
+                                    official_entity_id: string | null;
+                                    house_member_id: number | null;
+                                    /** @enum {string|null} */
+                                    tierlist_url: "/tierlist" | null;
+                                    /** @enum {string|null} */
+                                    promises_url: "/promises" | null;
+                                    syofficial_url: string | null;
+                                    /** @enum {string|null} */
+                                    house_url: "/house" | null;
+                                };
+                                related_promises: {
+                                    id: string;
+                                    number: number | null;
+                                    title: string;
+                                    status: string;
+                                    state: string;
+                                    display_state: string;
+                                    statement_date: string;
+                                    deadline_date: string | null;
+                                    url: string;
+                                }[];
+                                tierlist_link: {
+                                    candidate_id: string | null;
+                                    official_entity_id: string | null;
+                                    name: string | null;
+                                    title: string | null;
+                                    status: string | null;
+                                    /** @constant */
+                                    url: "/tierlist";
+                                    /** @constant */
+                                    href: "/tierlist";
+                                    label: string;
+                                } | null;
+                                official_entity_link: {
+                                    href: string | null;
+                                    label: string;
+                                    entity_id: string | null;
+                                } | null;
+                                house_link: {
+                                    /** @constant */
+                                    href: "/house";
+                                    /** @constant */
+                                    label: "عضو في مجلس الشعب 2026";
+                                    member_name: string | null;
+                                    house_member_id: number;
+                                } | null;
+                                ministry_links: {
+                                    slug: string;
+                                    href: string;
+                                    name_ar: string;
+                                    kind: string;
+                                    status: string;
+                                    is_current: boolean;
+                                    role_title: string;
+                                }[];
+                                published_at: string | null;
+                                raw_portrait_url: string | null;
+                                publish_status_label: string | null;
+                                candidate_id: string | null;
+                                promise_speaker_id: string | null;
+                                official_entity_id: string | null;
+                                house_member_id: number | null;
+                            } | null;
                         };
                     };
                 };
@@ -21902,7 +25021,310 @@ export interface operations {
                             sort_order: number;
                         };
                         included?: string[] | {
-                            official: unknown[] | null;
+                            official: {
+                                id: string;
+                                slug: string;
+                                full_name_ar: string;
+                                display_name_ar: string;
+                                full_name_en: string | null;
+                                honorific_ar: string | null;
+                                bio_summary_ar: string | null;
+                                office_status: string;
+                                office_status_label: string | null;
+                                highest_tier: string;
+                                highest_tier_label: string | null;
+                                cv_completeness: string;
+                                cv_completeness_label: string | null;
+                                verification_level: string;
+                                verification_level_label: string | null;
+                                publish_status: string;
+                                portrait_url: string | null;
+                                resolved_portrait_url: string | null;
+                                birth_year: number | null;
+                                birth_place_ar: string | null;
+                                gender: string | null;
+                                first_seen_in_office_at: string | null;
+                                last_seen_in_office_at: string | null;
+                                primary_role_title_ar: string | null;
+                                primary_institution_id: string | null;
+                                primary_institution_name_ar: string | null;
+                                primary_government_phase: string | null;
+                                tenures_count: number;
+                                cv_entries_count: number;
+                                evidence_count: number;
+                                current_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                current_tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                }[];
+                                latest_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                has_promises: boolean;
+                                has_tierlist: boolean;
+                                version: number;
+                                updated_at: string | null;
+                                languages: string[];
+                                /** @description Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`). */
+                                socials: {
+                                    [key: string]: string;
+                                };
+                                syofficial_category_id: string | null;
+                                aliases: {
+                                    id: string;
+                                    official_id: string;
+                                    alias_ar: string;
+                                    alias_type: string;
+                                    alias_type_label: string | null;
+                                    source_note: string | null;
+                                }[];
+                                tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                    start_date_precision_label: string | null;
+                                    start_decree_ref: string | null;
+                                    end_date_precision_label: string | null;
+                                    end_reason: string | null;
+                                    end_reason_label: string | null;
+                                    end_decree_ref: string | null;
+                                    first_operational_seen_at: string | null;
+                                    last_operational_seen_at: string | null;
+                                    operational_mentions_count: number;
+                                    notes_ar: string | null;
+                                    office_slot: {
+                                        id: string;
+                                        slug: string;
+                                        title_ar: string;
+                                        status: string;
+                                        lineage_note_ar: string | null;
+                                        replaced_by_slot_id: string | null;
+                                    } | null;
+                                    predecessor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    successor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    evidence_links: {
+                                        id: string;
+                                        official_id: string;
+                                        tenure_id: string | null;
+                                        evidence_type: string;
+                                        evidence_type_label: string | null;
+                                        paperless_record_id: number | null;
+                                        paperless_channel_id: string | null;
+                                        paperless_message_id: number | null;
+                                        chunk_type: string | null;
+                                        source_title_ar: string;
+                                        source_channel_ar: string | null;
+                                        source_url: string | null;
+                                        published_date: string | null;
+                                        excerpt_ar: string | null;
+                                    }[];
+                                }[];
+                                cv_entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
+                                cv_sections: {
+                                    section: string;
+                                    label: string;
+                                    glyph: string | null;
+                                    entries: {
+                                        id: string;
+                                        official_id: string;
+                                        section: string;
+                                        section_label: string | null;
+                                        title_ar: string;
+                                        organization_ar: string | null;
+                                        location_ar: string | null;
+                                        start_year: number | null;
+                                        end_year: number | null;
+                                        is_ongoing: boolean;
+                                        details_ar: string | null;
+                                        sort_order: number;
+                                    }[];
+                                }[];
+                                evidence_links: {
+                                    id: string;
+                                    official_id: string;
+                                    tenure_id: string | null;
+                                    evidence_type: string;
+                                    evidence_type_label: string | null;
+                                    paperless_record_id: number | null;
+                                    paperless_channel_id: string | null;
+                                    paperless_message_id: number | null;
+                                    chunk_type: string | null;
+                                    source_title_ar: string;
+                                    source_channel_ar: string | null;
+                                    source_url: string | null;
+                                    published_date: string | null;
+                                    excerpt_ar: string | null;
+                                }[];
+                                links: {
+                                    candidate_id: string | null;
+                                    promise_speaker_id: string | null;
+                                    official_entity_id: string | null;
+                                    house_member_id: number | null;
+                                    /** @enum {string|null} */
+                                    tierlist_url: "/tierlist" | null;
+                                    /** @enum {string|null} */
+                                    promises_url: "/promises" | null;
+                                    syofficial_url: string | null;
+                                    /** @enum {string|null} */
+                                    house_url: "/house" | null;
+                                };
+                                related_promises: {
+                                    id: string;
+                                    number: number | null;
+                                    title: string;
+                                    status: string;
+                                    state: string;
+                                    display_state: string;
+                                    statement_date: string;
+                                    deadline_date: string | null;
+                                    url: string;
+                                }[];
+                                tierlist_link: {
+                                    candidate_id: string | null;
+                                    official_entity_id: string | null;
+                                    name: string | null;
+                                    title: string | null;
+                                    status: string | null;
+                                    /** @constant */
+                                    url: "/tierlist";
+                                    /** @constant */
+                                    href: "/tierlist";
+                                    label: string;
+                                } | null;
+                                official_entity_link: {
+                                    href: string | null;
+                                    label: string;
+                                    entity_id: string | null;
+                                } | null;
+                                house_link: {
+                                    /** @constant */
+                                    href: "/house";
+                                    /** @constant */
+                                    label: "عضو في مجلس الشعب 2026";
+                                    member_name: string | null;
+                                    house_member_id: number;
+                                } | null;
+                                ministry_links: {
+                                    slug: string;
+                                    href: string;
+                                    name_ar: string;
+                                    kind: string;
+                                    status: string;
+                                    is_current: boolean;
+                                    role_title: string;
+                                }[];
+                                published_at: string | null;
+                                raw_portrait_url: string | null;
+                                publish_status_label: string | null;
+                                candidate_id: string | null;
+                                promise_speaker_id: string | null;
+                                official_entity_id: string | null;
+                                house_member_id: number | null;
+                            } | null;
                         };
                     };
                 };
@@ -21981,7 +25403,310 @@ export interface operations {
                     "application/json": {
                         data: null;
                         included?: string[] | {
-                            official: unknown[] | null;
+                            official: {
+                                id: string;
+                                slug: string;
+                                full_name_ar: string;
+                                display_name_ar: string;
+                                full_name_en: string | null;
+                                honorific_ar: string | null;
+                                bio_summary_ar: string | null;
+                                office_status: string;
+                                office_status_label: string | null;
+                                highest_tier: string;
+                                highest_tier_label: string | null;
+                                cv_completeness: string;
+                                cv_completeness_label: string | null;
+                                verification_level: string;
+                                verification_level_label: string | null;
+                                publish_status: string;
+                                portrait_url: string | null;
+                                resolved_portrait_url: string | null;
+                                birth_year: number | null;
+                                birth_place_ar: string | null;
+                                gender: string | null;
+                                first_seen_in_office_at: string | null;
+                                last_seen_in_office_at: string | null;
+                                primary_role_title_ar: string | null;
+                                primary_institution_id: string | null;
+                                primary_institution_name_ar: string | null;
+                                primary_government_phase: string | null;
+                                tenures_count: number;
+                                cv_entries_count: number;
+                                evidence_count: number;
+                                current_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                current_tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                }[];
+                                latest_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                has_promises: boolean;
+                                has_tierlist: boolean;
+                                version: number;
+                                updated_at: string | null;
+                                languages: string[];
+                                /** @description Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`). */
+                                socials: {
+                                    [key: string]: string;
+                                };
+                                syofficial_category_id: string | null;
+                                aliases: {
+                                    id: string;
+                                    official_id: string;
+                                    alias_ar: string;
+                                    alias_type: string;
+                                    alias_type_label: string | null;
+                                    source_note: string | null;
+                                }[];
+                                tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                    start_date_precision_label: string | null;
+                                    start_decree_ref: string | null;
+                                    end_date_precision_label: string | null;
+                                    end_reason: string | null;
+                                    end_reason_label: string | null;
+                                    end_decree_ref: string | null;
+                                    first_operational_seen_at: string | null;
+                                    last_operational_seen_at: string | null;
+                                    operational_mentions_count: number;
+                                    notes_ar: string | null;
+                                    office_slot: {
+                                        id: string;
+                                        slug: string;
+                                        title_ar: string;
+                                        status: string;
+                                        lineage_note_ar: string | null;
+                                        replaced_by_slot_id: string | null;
+                                    } | null;
+                                    predecessor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    successor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    evidence_links: {
+                                        id: string;
+                                        official_id: string;
+                                        tenure_id: string | null;
+                                        evidence_type: string;
+                                        evidence_type_label: string | null;
+                                        paperless_record_id: number | null;
+                                        paperless_channel_id: string | null;
+                                        paperless_message_id: number | null;
+                                        chunk_type: string | null;
+                                        source_title_ar: string;
+                                        source_channel_ar: string | null;
+                                        source_url: string | null;
+                                        published_date: string | null;
+                                        excerpt_ar: string | null;
+                                    }[];
+                                }[];
+                                cv_entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
+                                cv_sections: {
+                                    section: string;
+                                    label: string;
+                                    glyph: string | null;
+                                    entries: {
+                                        id: string;
+                                        official_id: string;
+                                        section: string;
+                                        section_label: string | null;
+                                        title_ar: string;
+                                        organization_ar: string | null;
+                                        location_ar: string | null;
+                                        start_year: number | null;
+                                        end_year: number | null;
+                                        is_ongoing: boolean;
+                                        details_ar: string | null;
+                                        sort_order: number;
+                                    }[];
+                                }[];
+                                evidence_links: {
+                                    id: string;
+                                    official_id: string;
+                                    tenure_id: string | null;
+                                    evidence_type: string;
+                                    evidence_type_label: string | null;
+                                    paperless_record_id: number | null;
+                                    paperless_channel_id: string | null;
+                                    paperless_message_id: number | null;
+                                    chunk_type: string | null;
+                                    source_title_ar: string;
+                                    source_channel_ar: string | null;
+                                    source_url: string | null;
+                                    published_date: string | null;
+                                    excerpt_ar: string | null;
+                                }[];
+                                links: {
+                                    candidate_id: string | null;
+                                    promise_speaker_id: string | null;
+                                    official_entity_id: string | null;
+                                    house_member_id: number | null;
+                                    /** @enum {string|null} */
+                                    tierlist_url: "/tierlist" | null;
+                                    /** @enum {string|null} */
+                                    promises_url: "/promises" | null;
+                                    syofficial_url: string | null;
+                                    /** @enum {string|null} */
+                                    house_url: "/house" | null;
+                                };
+                                related_promises: {
+                                    id: string;
+                                    number: number | null;
+                                    title: string;
+                                    status: string;
+                                    state: string;
+                                    display_state: string;
+                                    statement_date: string;
+                                    deadline_date: string | null;
+                                    url: string;
+                                }[];
+                                tierlist_link: {
+                                    candidate_id: string | null;
+                                    official_entity_id: string | null;
+                                    name: string | null;
+                                    title: string | null;
+                                    status: string | null;
+                                    /** @constant */
+                                    url: "/tierlist";
+                                    /** @constant */
+                                    href: "/tierlist";
+                                    label: string;
+                                } | null;
+                                official_entity_link: {
+                                    href: string | null;
+                                    label: string;
+                                    entity_id: string | null;
+                                } | null;
+                                house_link: {
+                                    /** @constant */
+                                    href: "/house";
+                                    /** @constant */
+                                    label: "عضو في مجلس الشعب 2026";
+                                    member_name: string | null;
+                                    house_member_id: number;
+                                } | null;
+                                ministry_links: {
+                                    slug: string;
+                                    href: string;
+                                    name_ar: string;
+                                    kind: string;
+                                    status: string;
+                                    is_current: boolean;
+                                    role_title: string;
+                                }[];
+                                published_at: string | null;
+                                raw_portrait_url: string | null;
+                                publish_status_label: string | null;
+                                candidate_id: string | null;
+                                promise_speaker_id: string | null;
+                                official_entity_id: string | null;
+                                house_member_id: number | null;
+                            } | null;
                         };
                     };
                 };
@@ -22063,7 +25788,310 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            slug: string;
+                            full_name_ar: string;
+                            display_name_ar: string;
+                            full_name_en: string | null;
+                            honorific_ar: string | null;
+                            bio_summary_ar: string | null;
+                            office_status: string;
+                            office_status_label: string | null;
+                            highest_tier: string;
+                            highest_tier_label: string | null;
+                            cv_completeness: string;
+                            cv_completeness_label: string | null;
+                            verification_level: string;
+                            verification_level_label: string | null;
+                            publish_status: string;
+                            portrait_url: string | null;
+                            resolved_portrait_url: string | null;
+                            birth_year: number | null;
+                            birth_place_ar: string | null;
+                            gender: string | null;
+                            first_seen_in_office_at: string | null;
+                            last_seen_in_office_at: string | null;
+                            primary_role_title_ar: string | null;
+                            primary_institution_id: string | null;
+                            primary_institution_name_ar: string | null;
+                            primary_government_phase: string | null;
+                            tenures_count: number;
+                            cv_entries_count: number;
+                            evidence_count: number;
+                            current_tenure: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            } | null;
+                            current_tenures: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            }[];
+                            latest_tenure: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                            } | null;
+                            has_promises: boolean;
+                            has_tierlist: boolean;
+                            version: number;
+                            updated_at: string | null;
+                            languages: string[];
+                            /** @description Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`). */
+                            socials: {
+                                [key: string]: string;
+                            };
+                            syofficial_category_id: string | null;
+                            aliases: {
+                                id: string;
+                                official_id: string;
+                                alias_ar: string;
+                                alias_type: string;
+                                alias_type_label: string | null;
+                                source_note: string | null;
+                            }[];
+                            tenures: {
+                                id: string;
+                                official_id: string;
+                                office_slot_id: string | null;
+                                office_slot_slug: string | null;
+                                office_slot_title_ar: string | null;
+                                institution_id: string | null;
+                                institution_name_ar: string | null;
+                                role_title_ar: string;
+                                tier: string;
+                                tier_label: string | null;
+                                government_phase: string;
+                                government_phase_label: string | null;
+                                status: string;
+                                status_label: string | null;
+                                started_at: string | null;
+                                start_date_precision: string;
+                                ended_at: string | null;
+                                end_date_precision: string | null;
+                                is_acting: boolean;
+                                start_date_precision_label: string | null;
+                                start_decree_ref: string | null;
+                                end_date_precision_label: string | null;
+                                end_reason: string | null;
+                                end_reason_label: string | null;
+                                end_decree_ref: string | null;
+                                first_operational_seen_at: string | null;
+                                last_operational_seen_at: string | null;
+                                operational_mentions_count: number;
+                                notes_ar: string | null;
+                                office_slot: {
+                                    id: string;
+                                    slug: string;
+                                    title_ar: string;
+                                    status: string;
+                                    lineage_note_ar: string | null;
+                                    replaced_by_slot_id: string | null;
+                                } | null;
+                                predecessor: {
+                                    tenure_id: string;
+                                    official_id: string;
+                                    slug: string;
+                                    official_slug: string;
+                                    display_name_ar: string;
+                                    official_name_ar: string;
+                                    role_title_ar: string | null;
+                                    started_at: string | null;
+                                    ended_at: string | null;
+                                } | null;
+                                successor: {
+                                    tenure_id: string;
+                                    official_id: string;
+                                    slug: string;
+                                    official_slug: string;
+                                    display_name_ar: string;
+                                    official_name_ar: string;
+                                    role_title_ar: string | null;
+                                    started_at: string | null;
+                                    ended_at: string | null;
+                                } | null;
+                                evidence_links: {
+                                    id: string;
+                                    official_id: string;
+                                    tenure_id: string | null;
+                                    evidence_type: string;
+                                    evidence_type_label: string | null;
+                                    paperless_record_id: number | null;
+                                    paperless_channel_id: string | null;
+                                    paperless_message_id: number | null;
+                                    chunk_type: string | null;
+                                    source_title_ar: string;
+                                    source_channel_ar: string | null;
+                                    source_url: string | null;
+                                    published_date: string | null;
+                                    excerpt_ar: string | null;
+                                }[];
+                            }[];
+                            cv_entries: {
+                                id: string;
+                                official_id: string;
+                                section: string;
+                                section_label: string | null;
+                                title_ar: string;
+                                organization_ar: string | null;
+                                location_ar: string | null;
+                                start_year: number | null;
+                                end_year: number | null;
+                                is_ongoing: boolean;
+                                details_ar: string | null;
+                                sort_order: number;
+                            }[];
+                            cv_sections: {
+                                section: string;
+                                label: string;
+                                glyph: string | null;
+                                entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
+                            }[];
+                            evidence_links: {
+                                id: string;
+                                official_id: string;
+                                tenure_id: string | null;
+                                evidence_type: string;
+                                evidence_type_label: string | null;
+                                paperless_record_id: number | null;
+                                paperless_channel_id: string | null;
+                                paperless_message_id: number | null;
+                                chunk_type: string | null;
+                                source_title_ar: string;
+                                source_channel_ar: string | null;
+                                source_url: string | null;
+                                published_date: string | null;
+                                excerpt_ar: string | null;
+                            }[];
+                            links: {
+                                candidate_id: string | null;
+                                promise_speaker_id: string | null;
+                                official_entity_id: string | null;
+                                house_member_id: number | null;
+                                /** @enum {string|null} */
+                                tierlist_url: "/tierlist" | null;
+                                /** @enum {string|null} */
+                                promises_url: "/promises" | null;
+                                syofficial_url: string | null;
+                                /** @enum {string|null} */
+                                house_url: "/house" | null;
+                            };
+                            related_promises: {
+                                id: string;
+                                number: number | null;
+                                title: string;
+                                status: string;
+                                state: string;
+                                display_state: string;
+                                statement_date: string;
+                                deadline_date: string | null;
+                                url: string;
+                            }[];
+                            tierlist_link: {
+                                candidate_id: string | null;
+                                official_entity_id: string | null;
+                                name: string | null;
+                                title: string | null;
+                                status: string | null;
+                                /** @constant */
+                                url: "/tierlist";
+                                /** @constant */
+                                href: "/tierlist";
+                                label: string;
+                            } | null;
+                            official_entity_link: {
+                                href: string | null;
+                                label: string;
+                                entity_id: string | null;
+                            } | null;
+                            house_link: {
+                                /** @constant */
+                                href: "/house";
+                                /** @constant */
+                                label: "عضو في مجلس الشعب 2026";
+                                member_name: string | null;
+                                house_member_id: number;
+                            } | null;
+                            ministry_links: {
+                                slug: string;
+                                href: string;
+                                name_ar: string;
+                                kind: string;
+                                status: string;
+                                is_current: boolean;
+                                role_title: string;
+                            }[];
+                            published_at: string | null;
+                            raw_portrait_url: string | null;
+                            publish_status_label: string | null;
+                            candidate_id: string | null;
+                            promise_speaker_id: string | null;
+                            official_entity_id: string | null;
+                            house_member_id: number | null;
+                        };
                     };
                 };
             };
@@ -22175,7 +26203,310 @@ export interface operations {
                             excerpt_ar: string | null;
                         };
                         included?: string[] | {
-                            official: unknown[] | null;
+                            official: {
+                                id: string;
+                                slug: string;
+                                full_name_ar: string;
+                                display_name_ar: string;
+                                full_name_en: string | null;
+                                honorific_ar: string | null;
+                                bio_summary_ar: string | null;
+                                office_status: string;
+                                office_status_label: string | null;
+                                highest_tier: string;
+                                highest_tier_label: string | null;
+                                cv_completeness: string;
+                                cv_completeness_label: string | null;
+                                verification_level: string;
+                                verification_level_label: string | null;
+                                publish_status: string;
+                                portrait_url: string | null;
+                                resolved_portrait_url: string | null;
+                                birth_year: number | null;
+                                birth_place_ar: string | null;
+                                gender: string | null;
+                                first_seen_in_office_at: string | null;
+                                last_seen_in_office_at: string | null;
+                                primary_role_title_ar: string | null;
+                                primary_institution_id: string | null;
+                                primary_institution_name_ar: string | null;
+                                primary_government_phase: string | null;
+                                tenures_count: number;
+                                cv_entries_count: number;
+                                evidence_count: number;
+                                current_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                current_tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                }[];
+                                latest_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                has_promises: boolean;
+                                has_tierlist: boolean;
+                                version: number;
+                                updated_at: string | null;
+                                languages: string[];
+                                /** @description Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`). */
+                                socials: {
+                                    [key: string]: string;
+                                };
+                                syofficial_category_id: string | null;
+                                aliases: {
+                                    id: string;
+                                    official_id: string;
+                                    alias_ar: string;
+                                    alias_type: string;
+                                    alias_type_label: string | null;
+                                    source_note: string | null;
+                                }[];
+                                tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                    start_date_precision_label: string | null;
+                                    start_decree_ref: string | null;
+                                    end_date_precision_label: string | null;
+                                    end_reason: string | null;
+                                    end_reason_label: string | null;
+                                    end_decree_ref: string | null;
+                                    first_operational_seen_at: string | null;
+                                    last_operational_seen_at: string | null;
+                                    operational_mentions_count: number;
+                                    notes_ar: string | null;
+                                    office_slot: {
+                                        id: string;
+                                        slug: string;
+                                        title_ar: string;
+                                        status: string;
+                                        lineage_note_ar: string | null;
+                                        replaced_by_slot_id: string | null;
+                                    } | null;
+                                    predecessor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    successor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    evidence_links: {
+                                        id: string;
+                                        official_id: string;
+                                        tenure_id: string | null;
+                                        evidence_type: string;
+                                        evidence_type_label: string | null;
+                                        paperless_record_id: number | null;
+                                        paperless_channel_id: string | null;
+                                        paperless_message_id: number | null;
+                                        chunk_type: string | null;
+                                        source_title_ar: string;
+                                        source_channel_ar: string | null;
+                                        source_url: string | null;
+                                        published_date: string | null;
+                                        excerpt_ar: string | null;
+                                    }[];
+                                }[];
+                                cv_entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
+                                cv_sections: {
+                                    section: string;
+                                    label: string;
+                                    glyph: string | null;
+                                    entries: {
+                                        id: string;
+                                        official_id: string;
+                                        section: string;
+                                        section_label: string | null;
+                                        title_ar: string;
+                                        organization_ar: string | null;
+                                        location_ar: string | null;
+                                        start_year: number | null;
+                                        end_year: number | null;
+                                        is_ongoing: boolean;
+                                        details_ar: string | null;
+                                        sort_order: number;
+                                    }[];
+                                }[];
+                                evidence_links: {
+                                    id: string;
+                                    official_id: string;
+                                    tenure_id: string | null;
+                                    evidence_type: string;
+                                    evidence_type_label: string | null;
+                                    paperless_record_id: number | null;
+                                    paperless_channel_id: string | null;
+                                    paperless_message_id: number | null;
+                                    chunk_type: string | null;
+                                    source_title_ar: string;
+                                    source_channel_ar: string | null;
+                                    source_url: string | null;
+                                    published_date: string | null;
+                                    excerpt_ar: string | null;
+                                }[];
+                                links: {
+                                    candidate_id: string | null;
+                                    promise_speaker_id: string | null;
+                                    official_entity_id: string | null;
+                                    house_member_id: number | null;
+                                    /** @enum {string|null} */
+                                    tierlist_url: "/tierlist" | null;
+                                    /** @enum {string|null} */
+                                    promises_url: "/promises" | null;
+                                    syofficial_url: string | null;
+                                    /** @enum {string|null} */
+                                    house_url: "/house" | null;
+                                };
+                                related_promises: {
+                                    id: string;
+                                    number: number | null;
+                                    title: string;
+                                    status: string;
+                                    state: string;
+                                    display_state: string;
+                                    statement_date: string;
+                                    deadline_date: string | null;
+                                    url: string;
+                                }[];
+                                tierlist_link: {
+                                    candidate_id: string | null;
+                                    official_entity_id: string | null;
+                                    name: string | null;
+                                    title: string | null;
+                                    status: string | null;
+                                    /** @constant */
+                                    url: "/tierlist";
+                                    /** @constant */
+                                    href: "/tierlist";
+                                    label: string;
+                                } | null;
+                                official_entity_link: {
+                                    href: string | null;
+                                    label: string;
+                                    entity_id: string | null;
+                                } | null;
+                                house_link: {
+                                    /** @constant */
+                                    href: "/house";
+                                    /** @constant */
+                                    label: "عضو في مجلس الشعب 2026";
+                                    member_name: string | null;
+                                    house_member_id: number;
+                                } | null;
+                                ministry_links: {
+                                    slug: string;
+                                    href: string;
+                                    name_ar: string;
+                                    kind: string;
+                                    status: string;
+                                    is_current: boolean;
+                                    role_title: string;
+                                }[];
+                                published_at: string | null;
+                                raw_portrait_url: string | null;
+                                publish_status_label: string | null;
+                                candidate_id: string | null;
+                                promise_speaker_id: string | null;
+                                official_entity_id: string | null;
+                                house_member_id: number | null;
+                            } | null;
                         };
                     };
                 };
@@ -22254,7 +26585,310 @@ export interface operations {
                     "application/json": {
                         data: null;
                         included?: string[] | {
-                            official: unknown[] | null;
+                            official: {
+                                id: string;
+                                slug: string;
+                                full_name_ar: string;
+                                display_name_ar: string;
+                                full_name_en: string | null;
+                                honorific_ar: string | null;
+                                bio_summary_ar: string | null;
+                                office_status: string;
+                                office_status_label: string | null;
+                                highest_tier: string;
+                                highest_tier_label: string | null;
+                                cv_completeness: string;
+                                cv_completeness_label: string | null;
+                                verification_level: string;
+                                verification_level_label: string | null;
+                                publish_status: string;
+                                portrait_url: string | null;
+                                resolved_portrait_url: string | null;
+                                birth_year: number | null;
+                                birth_place_ar: string | null;
+                                gender: string | null;
+                                first_seen_in_office_at: string | null;
+                                last_seen_in_office_at: string | null;
+                                primary_role_title_ar: string | null;
+                                primary_institution_id: string | null;
+                                primary_institution_name_ar: string | null;
+                                primary_government_phase: string | null;
+                                tenures_count: number;
+                                cv_entries_count: number;
+                                evidence_count: number;
+                                current_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                current_tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                }[];
+                                latest_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                has_promises: boolean;
+                                has_tierlist: boolean;
+                                version: number;
+                                updated_at: string | null;
+                                languages: string[];
+                                /** @description Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`). */
+                                socials: {
+                                    [key: string]: string;
+                                };
+                                syofficial_category_id: string | null;
+                                aliases: {
+                                    id: string;
+                                    official_id: string;
+                                    alias_ar: string;
+                                    alias_type: string;
+                                    alias_type_label: string | null;
+                                    source_note: string | null;
+                                }[];
+                                tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                    start_date_precision_label: string | null;
+                                    start_decree_ref: string | null;
+                                    end_date_precision_label: string | null;
+                                    end_reason: string | null;
+                                    end_reason_label: string | null;
+                                    end_decree_ref: string | null;
+                                    first_operational_seen_at: string | null;
+                                    last_operational_seen_at: string | null;
+                                    operational_mentions_count: number;
+                                    notes_ar: string | null;
+                                    office_slot: {
+                                        id: string;
+                                        slug: string;
+                                        title_ar: string;
+                                        status: string;
+                                        lineage_note_ar: string | null;
+                                        replaced_by_slot_id: string | null;
+                                    } | null;
+                                    predecessor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    successor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    evidence_links: {
+                                        id: string;
+                                        official_id: string;
+                                        tenure_id: string | null;
+                                        evidence_type: string;
+                                        evidence_type_label: string | null;
+                                        paperless_record_id: number | null;
+                                        paperless_channel_id: string | null;
+                                        paperless_message_id: number | null;
+                                        chunk_type: string | null;
+                                        source_title_ar: string;
+                                        source_channel_ar: string | null;
+                                        source_url: string | null;
+                                        published_date: string | null;
+                                        excerpt_ar: string | null;
+                                    }[];
+                                }[];
+                                cv_entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
+                                cv_sections: {
+                                    section: string;
+                                    label: string;
+                                    glyph: string | null;
+                                    entries: {
+                                        id: string;
+                                        official_id: string;
+                                        section: string;
+                                        section_label: string | null;
+                                        title_ar: string;
+                                        organization_ar: string | null;
+                                        location_ar: string | null;
+                                        start_year: number | null;
+                                        end_year: number | null;
+                                        is_ongoing: boolean;
+                                        details_ar: string | null;
+                                        sort_order: number;
+                                    }[];
+                                }[];
+                                evidence_links: {
+                                    id: string;
+                                    official_id: string;
+                                    tenure_id: string | null;
+                                    evidence_type: string;
+                                    evidence_type_label: string | null;
+                                    paperless_record_id: number | null;
+                                    paperless_channel_id: string | null;
+                                    paperless_message_id: number | null;
+                                    chunk_type: string | null;
+                                    source_title_ar: string;
+                                    source_channel_ar: string | null;
+                                    source_url: string | null;
+                                    published_date: string | null;
+                                    excerpt_ar: string | null;
+                                }[];
+                                links: {
+                                    candidate_id: string | null;
+                                    promise_speaker_id: string | null;
+                                    official_entity_id: string | null;
+                                    house_member_id: number | null;
+                                    /** @enum {string|null} */
+                                    tierlist_url: "/tierlist" | null;
+                                    /** @enum {string|null} */
+                                    promises_url: "/promises" | null;
+                                    syofficial_url: string | null;
+                                    /** @enum {string|null} */
+                                    house_url: "/house" | null;
+                                };
+                                related_promises: {
+                                    id: string;
+                                    number: number | null;
+                                    title: string;
+                                    status: string;
+                                    state: string;
+                                    display_state: string;
+                                    statement_date: string;
+                                    deadline_date: string | null;
+                                    url: string;
+                                }[];
+                                tierlist_link: {
+                                    candidate_id: string | null;
+                                    official_entity_id: string | null;
+                                    name: string | null;
+                                    title: string | null;
+                                    status: string | null;
+                                    /** @constant */
+                                    url: "/tierlist";
+                                    /** @constant */
+                                    href: "/tierlist";
+                                    label: string;
+                                } | null;
+                                official_entity_link: {
+                                    href: string | null;
+                                    label: string;
+                                    entity_id: string | null;
+                                } | null;
+                                house_link: {
+                                    /** @constant */
+                                    href: "/house";
+                                    /** @constant */
+                                    label: "عضو في مجلس الشعب 2026";
+                                    member_name: string | null;
+                                    house_member_id: number;
+                                } | null;
+                                ministry_links: {
+                                    slug: string;
+                                    href: string;
+                                    name_ar: string;
+                                    kind: string;
+                                    status: string;
+                                    is_current: boolean;
+                                    role_title: string;
+                                }[];
+                                published_at: string | null;
+                                raw_portrait_url: string | null;
+                                publish_status_label: string | null;
+                                candidate_id: string | null;
+                                promise_speaker_id: string | null;
+                                official_entity_id: string | null;
+                                house_member_id: number | null;
+                            } | null;
                         };
                     };
                 };
@@ -23952,6 +28586,7 @@ export interface operations {
                             name_ar: string;
                             governorate_ar: string | null;
                             governorate_id: string | null;
+                            govt_official_id: string | null;
                             district: string | null;
                             town: string | null;
                             gender: string | null;
@@ -24002,6 +28637,8 @@ export interface operations {
                     governorate_ar?: string | null;
                     /** @enum {string|null} */
                     governorate_id?: "damascus" | "rural-damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "idlib" | "deir-ez-zor" | "raqqa" | "hasakah" | "daraa" | "sweida" | "quneitra" | null;
+                    /** Format: uuid */
+                    govt_official_id?: string | null;
                     district?: string | null;
                     town?: string | null;
                     /** @enum {string|null} */
@@ -24031,6 +28668,7 @@ export interface operations {
                             name_ar: string;
                             governorate_ar: string | null;
                             governorate_id: string | null;
+                            govt_official_id: string | null;
                             district: string | null;
                             town: string | null;
                             gender: string | null;
@@ -24101,6 +28739,8 @@ export interface operations {
                     governorate_ar?: string | null;
                     /** @enum {string|null} */
                     governorate_id?: "damascus" | "rural-damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "idlib" | "deir-ez-zor" | "raqqa" | "hasakah" | "daraa" | "sweida" | "quneitra" | null;
+                    /** Format: uuid */
+                    govt_official_id?: string | null;
                     district?: string | null;
                     town?: string | null;
                     /** @enum {string|null} */
@@ -24130,6 +28770,7 @@ export interface operations {
                             name_ar: string;
                             governorate_ar: string | null;
                             governorate_id: string | null;
+                            govt_official_id: string | null;
                             district: string | null;
                             town: string | null;
                             gender: string | null;
@@ -30896,7 +35537,7 @@ export interface operations {
                             title: string | null;
                             image: string | null;
                             /** @enum {string} */
-                            source: "speaker" | "candidate" | "official" | "house";
+                            source: "speaker" | "govt_official" | "candidate" | "official" | "house";
                             pending: boolean;
                         }[];
                     };
@@ -32782,6 +37423,8 @@ export interface operations {
                     name?: string | null;
                     title?: string | null;
                     institution_id?: string | null;
+                    /** Format: uuid */
+                    govt_official_id?: string | null;
                     /** @description Matched without regard to letter case. */
                     image_url?: string | null;
                     x_handle?: string | null;
@@ -32852,6 +37495,8 @@ export interface operations {
                     name: string;
                     title?: string | null;
                     institution_id?: string | null;
+                    /** Format: uuid */
+                    govt_official_id?: string | null;
                     /** @description Matched without regard to letter case. */
                     image_url?: string | null;
                     x_handle?: string | null;

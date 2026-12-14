@@ -38,6 +38,9 @@ class CreatePollCandidateTool extends PollTool
                 ->required(),
             'candidate_group_id' => $schema->string()
                 ->description('Candidate group UUID from list-poll-groups.'),
+            'govt_official_id' => $schema->string()
+                ->nullable()
+                ->description('Optional UUID of the canonical GovtOfficial record from list-govt-officials.'),
             'name' => $schema->string()
                 ->description('Candidate display name (Arabic).')
                 ->required(),
@@ -86,6 +89,7 @@ class CreatePollCandidateTool extends PollTool
             'id' => $id,
             'poll_id' => $poll->id,
             'candidate_group_id' => $validated['candidate_group_id'] ?? null,
+            'govt_official_id' => $validated['govt_official_id'] ?? null,
             'name' => $validated['name'],
             'title' => $validated['title'] ?? null,
             'x_handle' => $validated['x_handle'] ?? null,

@@ -175,6 +175,9 @@ it('audits cross-directory parity drift and passes clean when directories are in
             'missing_gov_web_from_tracked_sites' => 0,
             'unlinked_abroad_syrian_gov' => 0,
             'orphaned_gov_web_links' => 0,
+            'legacy_syofficial_people_entities' => 0,
+            'unlinked_promise_speakers' => 0,
+            'unlinked_candidates' => 0,
         ]);
 
     // Seed drift scenarios across every check
@@ -190,8 +193,8 @@ it('audits cross-directory parity drift and passes clean when directories are in
         'is_active' => true,
     ]);
 
-    // People category should NOT be flagged as missing gov_web
-    OfficialEntity::factory()->inCategory($ministers)->create([
+    // People category should NOT be flagged as missing gov_web (it is flagged as legacy_syofficial_people_entities)
+    $legacyMinister = OfficialEntity::factory()->inCategory($ministers)->create([
         'id' => 'minister-1',
         'name' => 'Minister One',
         'name_ar' => 'الوزير الأول',
@@ -315,6 +318,9 @@ it('audits cross-directory parity drift and passes clean when directories are in
         'missing_gov_web_from_tracked_sites' => 2, // dup-moh (.gov.sy) + tracked-portal (track_in_gov_web)
         'unlinked_abroad_syrian_gov' => 1,
         'orphaned_gov_web_links' => 3,
+        'legacy_syofficial_people_entities' => 1,
+        'unlinked_promise_speakers' => 0,
+        'unlinked_candidates' => 0,
     ])
         ->and($res->json('data.duplicate_syrian_site_hosts.0.slug'))->toBe('dup-moh')
         ->and($res->json('data.duplicate_syrian_site_hosts.0.matched_source'))->toBe('official_entity')
@@ -329,6 +335,7 @@ it('audits cross-directory parity drift and passes clean when directories are in
 
     // Now resolve every drift item and confirm clean parity
     $dupSite->update(['is_active' => false]);
+    $legacyMinister->update(['is_active' => false]);
     $unlinkedGov->update(['official_entity_id' => $moh->id]);
     $orphanEntityRow->update(['is_active' => false]);
     $orphanAppRow->update(['is_active' => false]);
@@ -380,6 +387,9 @@ it('audits cross-directory parity drift and passes clean when directories are in
             'missing_gov_web_from_tracked_sites' => 0,
             'unlinked_abroad_syrian_gov' => 0,
             'orphaned_gov_web_links' => 0,
+            'legacy_syofficial_people_entities' => 0,
+            'unlinked_promise_speakers' => 0,
+            'unlinked_candidates' => 0,
         ]);
 });
 
@@ -470,6 +480,9 @@ it('scopes lookup-by-host and audit-directory-parity MCP tools strictly to autho
             'missing_gov_web_from_tracked_sites' => 0,
             'unlinked_abroad_syrian_gov' => 1,
             'orphaned_gov_web_links' => 0,
+            'legacy_syofficial_people_entities' => 0,
+            'unlinked_promise_speakers' => 0,
+            'unlinked_candidates' => 0,
         ])
         ->and($abroadAudit['unlinked_abroad_syrian_gov'][0]['suggested_official_entity_id'])->toBeNull()
         ->and($abroadAudit['duplicate_syrian_site_hosts'])->toBe([])

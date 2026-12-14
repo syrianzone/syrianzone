@@ -28,7 +28,9 @@ class PromisePresenter
 
     /** Relations every public payload needs. */
     public const PUBLIC_WITH = [
+        'speaker.govtOfficial.officialEntity', 'speaker.govtOfficial.candidate',
         'speaker.candidate', 'speaker.officialEntity', 'speaker.houseMember',
+        'coSpeakerRows.speaker.govtOfficial.officialEntity', 'coSpeakerRows.speaker.govtOfficial.candidate',
         'coSpeakerRows.speaker.candidate', 'coSpeakerRows.speaker.officialEntity', 'coSpeakerRows.speaker.houseMember',
         'institution', 'sector', 'governorateRows', 'tagRows',
     ];
@@ -280,7 +282,9 @@ class PromisePresenter
     public function adminDetail(Promise $promise): array
     {
         $promise->loadMissing([
+            'speaker.govtOfficial.officialEntity', 'speaker.govtOfficial.candidate',
             'speaker.candidate', 'speaker.officialEntity',
+            'coSpeakerRows.speaker.govtOfficial.officialEntity', 'coSpeakerRows.speaker.govtOfficial.candidate',
             'coSpeakerRows.speaker.candidate', 'coSpeakerRows.speaker.officialEntity',
             'sources', 'updates',
             'governorateRows', 'tagRows', 'restates', 'submitter',

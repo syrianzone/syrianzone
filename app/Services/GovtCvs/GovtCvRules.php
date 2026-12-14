@@ -3,6 +3,8 @@
 namespace App\Services\GovtCvs;
 
 use App\Models\GovtOfficial;
+use App\Services\Promises\SpeakerDirectory;
+use App\Support\Facts;
 use App\Support\Images\McpImagePayload;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
@@ -44,6 +46,12 @@ final class GovtCvRules
         $self = $this->resolveOfficialId($id);
         $unique = fn (string $column) => Rule::unique('govt_officials', $column)->ignore($self, 'id');
 
+        $socialKeys = array_column(Facts::socialPlatforms(), 'key');
+        $socialRules = [];
+        foreach ($socialKeys as $platformKey) {
+            $socialRules['socials.'.$platformKey] = ['nullable', 'string', 'max:2048', 'url:http,https'];
+        }
+
         return [
             'slug' => [
                 'nullable', 'string', 'max:160', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
@@ -62,6 +70,9 @@ final class GovtCvRules
             'languages' => ['nullable', 'array', 'list', 'max:15'],
             'languages.*' => ['string', 'max:64'],
             'portrait_url' => ['nullable', 'string', 'max:500', 'regex:'.self::LINK_PATTERN],
+            'socials' => ['nullable', 'array:'.implode(',', $socialKeys)],
+            ...$socialRules,
+            'syofficial_category_id' => ['nullable', 'string', Rule::in(SpeakerDirectory::PEOPLE_CATEGORIES)],
             'cv_completeness' => ['nullable', Rule::in(GovtCvVocabulary::cvCompleteness())],
             'first_seen_in_office_at' => ['nullable', 'date_format:Y-m-d'],
             'last_seen_in_office_at' => ['nullable', 'date_format:Y-m-d'],
@@ -440,6 +451,12 @@ final class GovtCvRules
         $long = 'النص طويل جداً';
         $link = 'يجب أن يكون الرابط صالحاً';
 
+        $socialMessages = [];
+        foreach (array_column(Facts::socialPlatforms(), 'key') as $platformKey) {
+            $socialMessages["socials.{$platformKey}.url"] = 'يجب أن يكون رابط التواصل صالحاً ويبدأ بـ http:// أو https://';
+            $socialMessages["socials.{$platformKey}.max"] = $long;
+        }
+
         return [
             'slug.regex' => 'المعرّف الرابطي يجب أن يتكون من أحرف إنكليزية صغيرة وأرقام وشرطات فقط',
             'slug.unique' => 'هذا المعرّف الرابطي مستخدم مسبقاً',
@@ -458,6 +475,9 @@ final class GovtCvRules
             'gender.in' => 'قيمة الجنس غير صالحة',
             'portrait_url.regex' => $link,
             'portrait_url.max' => $long,
+            'socials.array' => 'روابط التواصل يجب أن تكون كائناً مُفهرَساً باسم المنصة',
+            ...$socialMessages,
+            'syofficial_category_id.in' => 'اختر فئة دليل الحسابات الرسمية من القائمة',
             'cv_completeness.in' => 'اختر مستوى اكتمال السيرة من القائمة',
             'first_seen_in_office_at.date_format' => $date,
             'last_seen_in_office_at.date_format' => $date,

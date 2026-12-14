@@ -194,15 +194,19 @@ it('auto-syncs OfficialEntity, GovApp, and SyrianSite writes into /gov-web while
         'is_active' => true,
     ]);
 
-    // People category entity must NOT be synced to gov_web_sites
-    $syOfficial->createEntity($actor, [
+    // People category entity must NOT be synced to gov_web_sites (inserted directly as a legacy row, since createEntity guards people categories)
+    $personMinister = OfficialEntity::query()->create([
         'id' => 'person-minister',
         'category_id' => 'ministers',
         'name' => 'Minister',
         'name_ar' => 'وزير',
-    ], ['website' => 'https://person.example.org']);
+        'socials' => ['website' => 'https://person.example.org'],
+        'is_active' => true,
+        'order_column' => 1,
+    ]);
+    $govWeb->syncFromDirectories($actor);
 
-    expect(GovWebSite::query()->where('official_entity_id', 'person-minister')->exists())->toBeFalse();
+    expect(GovWebSite::query()->where('official_entity_id', $personMinister->id)->exists())->toBeFalse();
 
     // Prime /sites and /abroad caches to confirm SyOfficial mutations flush both
     Cache::put(SyrianSite::CACHE_KEY, ['stale'], 300);

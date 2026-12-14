@@ -121,6 +121,7 @@ export const UPDATE_TYPE_LABEL: Record<string, string> = {
 /** Where a speaker-picker option comes from (SpeakerDirectory::search). */
 export const SPEAKER_SOURCE_LABEL: Record<string, string> = {
     speaker: 'في القائمة',
+    govt_official: 'من السير الذاتية',
     candidate: 'من تقييم الحكومة',
     official: 'من الحسابات الرسمية',
     house: 'من مجلس الشعب',

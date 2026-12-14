@@ -4,16 +4,21 @@ namespace App\Services\GovtCvs;
 
 use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\GovtCvActionException;
+use App\Models\Candidate;
 use App\Models\GovtCvEntry;
 use App\Models\GovtEvidenceLink;
 use App\Models\GovtOfficial;
 use App\Models\GovtOfficialAlias;
+use App\Models\HouseMember2026;
+use App\Models\PromiseSpeaker;
+use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Support\ArabicPersonName;
 use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
 use App\Support\Images\ImageSanitizer;
 use App\Support\Images\UnprocessableImage;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -159,6 +164,31 @@ final class GovtOfficialEditor
                 $publishedAt = now();
             }
 
+            $oldCandidateId = $official?->candidate_id;
+            $oldSpeakerId = $official?->promise_speaker_id;
+            $oldHouseMemberId = $official?->house_member_id;
+
+            $socials = array_key_exists('socials', $data)
+                ? $this->normalizeSocialMap($data['socials'], explicitClearAsEmpty: $official !== null)
+                : $official?->socials;
+
+            $syofficialCategoryId = array_key_exists('syofficial_category_id', $data)
+                ? (is_string($data['syofficial_category_id']) && trim($data['syofficial_category_id']) !== '' ? trim($data['syofficial_category_id']) : null)
+                : $official?->syofficial_category_id;
+
+            $candidateId = array_key_exists('candidate_id', $data)
+                ? (is_string($data['candidate_id']) && trim($data['candidate_id']) !== '' ? trim($data['candidate_id']) : null)
+                : $official?->candidate_id;
+            $promiseSpeakerId = array_key_exists('promise_speaker_id', $data)
+                ? (is_string($data['promise_speaker_id']) && trim($data['promise_speaker_id']) !== '' ? trim($data['promise_speaker_id']) : null)
+                : $official?->promise_speaker_id;
+            $officialEntityId = array_key_exists('official_entity_id', $data)
+                ? (is_string($data['official_entity_id']) && trim($data['official_entity_id']) !== '' ? trim($data['official_entity_id']) : null)
+                : $official?->official_entity_id;
+            $houseMemberId = array_key_exists('house_member_id', $data)
+                ? ($data['house_member_id'] !== null && $data['house_member_id'] !== '' ? (int) $data['house_member_id'] : null)
+                : $official?->house_member_id;
+
             $attributes = [
                 'slug' => $slug,
                 'full_name_ar' => $fullNameAr,
@@ -173,6 +203,8 @@ final class GovtOfficialEditor
                 'gender' => array_key_exists('gender', $data) ? $data['gender'] : $official?->gender,
                 'languages' => array_key_exists('languages', $data) ? $data['languages'] : $official?->languages,
                 'portrait_url' => array_key_exists('portrait_url', $data) ? $data['portrait_url'] : $official?->portrait_url,
+                'socials' => $socials,
+                'syofficial_category_id' => $syofficialCategoryId,
                 'cv_completeness' => (string) ($data['cv_completeness'] ?? $official?->cv_completeness ?? 'positions_only'),
                 'first_seen_in_office_at' => array_key_exists('first_seen_in_office_at', $data)
                     ? $data['first_seen_in_office_at']
@@ -180,10 +212,10 @@ final class GovtOfficialEditor
                 'last_seen_in_office_at' => array_key_exists('last_seen_in_office_at', $data)
                     ? $data['last_seen_in_office_at']
                     : $official?->last_seen_in_office_at?->format('Y-m-d'),
-                'candidate_id' => array_key_exists('candidate_id', $data) ? $data['candidate_id'] : $official?->candidate_id,
-                'promise_speaker_id' => array_key_exists('promise_speaker_id', $data) ? $data['promise_speaker_id'] : $official?->promise_speaker_id,
-                'official_entity_id' => array_key_exists('official_entity_id', $data) ? $data['official_entity_id'] : $official?->official_entity_id,
-                'house_member_id' => array_key_exists('house_member_id', $data) ? $data['house_member_id'] : $official?->house_member_id,
+                'candidate_id' => $candidateId,
+                'promise_speaker_id' => $promiseSpeakerId,
+                'official_entity_id' => $officialEntityId,
+                'house_member_id' => $houseMemberId,
                 'publish_status' => $publishStatus,
                 'verification_level' => (string) ($data['verification_level'] ?? $official?->verification_level ?? 'editorial'),
                 'published_at' => $publishedAt,
@@ -196,11 +228,16 @@ final class GovtOfficialEditor
                 $official->increment('version');
             }
 
+            $this->syncReciprocalLinks($official, $oldCandidateId, $oldSpeakerId, $oldHouseMemberId);
+
             if (array_key_exists('aliases', $data) && is_array($data['aliases'])) {
                 $this->syncAliases($official, $data['aliases']);
             }
 
-            return $this->tracker->recomputeOfficialSummary($official->fresh());
+            $saved = $this->tracker->recomputeOfficialSummary($official->fresh());
+            $this->forgetSyOfficialCache();
+
+            return $saved;
         });
     }
 
@@ -217,6 +254,8 @@ final class GovtOfficialEditor
             'version' => ((int) $official->version) + 1,
         ]);
 
+        $this->forgetSyOfficialCache();
+
         return $official->fresh();
     }
 
@@ -232,6 +271,8 @@ final class GovtOfficialEditor
             'version' => ((int) $official->version) + 1,
         ]);
 
+        $this->forgetSyOfficialCache();
+
         return $official->fresh();
     }
 
@@ -243,6 +284,7 @@ final class GovtOfficialEditor
         $this->policy->authorize($actor, GovtCvPolicy::DELETE);
 
         $official->delete();
+        $this->forgetSyOfficialCache();
     }
 
     /**
@@ -306,6 +348,8 @@ final class GovtOfficialEditor
                 'portrait_url' => $url,
                 'version' => ((int) $locked->version) + 1,
             ]);
+
+            $this->forgetSyOfficialCache();
 
             return $locked->fresh();
         });
@@ -482,6 +526,158 @@ final class GovtOfficialEditor
                 'source_note' => is_array($item) ? ($item['source_note'] ?? null) : null,
             ]);
         }
+    }
+
+    /**
+     * Normalize a platform-keyed socials map, stripping empty values and
+     * refusing list-shaped arrays so platform keys are never flattened.
+     *
+     * Explicitly supplying `{}` / `[]` (or clearing socials on an update)
+     * persists `[]` rather than `null` so `GovtOfficial::resolvedSocials()`
+     * treats the official as authoritative and does not restore removed links
+     * from legacy linked records.
+     *
+     * @return array<string, string>|null
+     *
+     * @throws ValidationException
+     */
+    private function normalizeSocialMap(mixed $raw, bool $explicitClearAsEmpty = false): ?array
+    {
+        if ($raw === null) {
+            return $explicitClearAsEmpty ? [] : null;
+        }
+
+        if (! is_array($raw)) {
+            throw ValidationException::withMessages([
+                'socials' => 'يجب أن تكون روابط التواصل كائناً مُفهرَساً باسم المنصة.',
+            ]);
+        }
+
+        if ($raw !== [] && array_is_list($raw)) {
+            throw ValidationException::withMessages([
+                'socials' => 'يجب أن تكون روابط التواصل كائناً مُفهرَساً باسم المنصة وليس قائمة.',
+            ]);
+        }
+
+        $filtered = [];
+        foreach ($raw as $platform => $url) {
+            if (! is_string($platform) || trim($platform) === '' || ! is_string($url)) {
+                continue;
+            }
+
+            $trimmed = trim($url);
+            if ($trimmed === '' || (! str_starts_with($trimmed, 'http://') && ! str_starts_with($trimmed, 'https://'))) {
+                continue;
+            }
+
+            $filtered[trim($platform)] = $trimmed;
+        }
+
+        return $filtered;
+    }
+
+    /**
+     * Keep reciprocal `govt_official_id` columns on PromiseSpeaker, Candidate,
+     * and HouseMember2026 synchronized with links stored on GovtOfficial.
+     *
+     * Clears any previous or drifted reciprocal pointers BEFORE writing the new
+     * pointer so unique constraints (e.g. `promise_speakers.govt_official_id`)
+     * never fail and both sides always agree.
+     */
+    private function syncReciprocalLinks(
+        GovtOfficial $official,
+        ?string $oldCandidateId,
+        ?string $oldSpeakerId,
+        ?int $oldHouseMemberId,
+    ): void {
+        PromiseSpeaker::query()
+            ->where('govt_official_id', $official->id)
+            ->when($official->promise_speaker_id !== null, fn ($q) => $q->whereKeyNot($official->promise_speaker_id))
+            ->update(['govt_official_id' => null]);
+
+        if ($oldSpeakerId !== null && $oldSpeakerId !== $official->promise_speaker_id) {
+            PromiseSpeaker::query()
+                ->whereKey($oldSpeakerId)
+                ->where('govt_official_id', $official->id)
+                ->update(['govt_official_id' => null]);
+        }
+        if ($official->promise_speaker_id !== null) {
+            $previousOwnerId = PromiseSpeaker::query()
+                ->whereKey($official->promise_speaker_id)
+                ->value('govt_official_id');
+
+            if ($previousOwnerId !== null && $previousOwnerId !== $official->id) {
+                GovtOfficial::query()
+                    ->whereKey($previousOwnerId)
+                    ->where('promise_speaker_id', $official->promise_speaker_id)
+                    ->update(['promise_speaker_id' => null]);
+            }
+
+            PromiseSpeaker::query()
+                ->whereKey($official->promise_speaker_id)
+                ->update(['govt_official_id' => $official->id]);
+        }
+
+        Candidate::query()
+            ->where('govt_official_id', $official->id)
+            ->when($official->candidate_id !== null, fn ($q) => $q->whereKeyNot($official->candidate_id))
+            ->update(['govt_official_id' => null]);
+
+        if ($oldCandidateId !== null && $oldCandidateId !== $official->candidate_id) {
+            Candidate::query()
+                ->whereKey($oldCandidateId)
+                ->where('govt_official_id', $official->id)
+                ->update(['govt_official_id' => null]);
+        }
+        if ($official->candidate_id !== null) {
+            $previousOwnerId = Candidate::query()
+                ->whereKey($official->candidate_id)
+                ->value('govt_official_id');
+
+            if ($previousOwnerId !== null && $previousOwnerId !== $official->id) {
+                GovtOfficial::query()
+                    ->whereKey($previousOwnerId)
+                    ->where('candidate_id', $official->candidate_id)
+                    ->update(['candidate_id' => null]);
+            }
+
+            Candidate::query()
+                ->whereKey($official->candidate_id)
+                ->update(['govt_official_id' => $official->id]);
+        }
+
+        HouseMember2026::query()
+            ->where('govt_official_id', $official->id)
+            ->when($official->house_member_id !== null, fn ($q) => $q->whereKeyNot($official->house_member_id))
+            ->update(['govt_official_id' => null]);
+
+        if ($oldHouseMemberId !== null && (int) $oldHouseMemberId !== (int) $official->house_member_id) {
+            HouseMember2026::query()
+                ->whereKey($oldHouseMemberId)
+                ->where('govt_official_id', $official->id)
+                ->update(['govt_official_id' => null]);
+        }
+        if ($official->house_member_id !== null) {
+            $previousOwnerId = HouseMember2026::query()
+                ->whereKey($official->house_member_id)
+                ->value('govt_official_id');
+
+            if ($previousOwnerId !== null && $previousOwnerId !== $official->id) {
+                GovtOfficial::query()
+                    ->whereKey($previousOwnerId)
+                    ->where('house_member_id', $official->house_member_id)
+                    ->update(['house_member_id' => null]);
+            }
+
+            HouseMember2026::query()
+                ->whereKey($official->house_member_id)
+                ->update(['govt_official_id' => $official->id]);
+        }
+    }
+
+    private function forgetSyOfficialCache(): void
+    {
+        Cache::forget(SyOfficialDirectoryService::ENTITIES_CACHE_KEY);
     }
 
     private function uniqueSlug(string $sourceText, ?string $ignoreId = null): string

@@ -1,4 +1,5 @@
-import { memo, useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
+import { memo } from 'react';
+import { ChevronLeft } from 'lucide-react';
 import { cn } from '@/Lib/utils';
 import { figureOf, swatchFor, type AtlasIndicator } from '@/Domain/atlas/indicators';
 import type { AtlasLevel, AtlasUnit } from '@/Domain/atlas/units';
@@ -22,11 +23,7 @@ export interface UnitGroup {
  * Every unit of the level shown, ranked or in the official order: the
  * keyboard and screen-reader route to the map (accessibility.md § Maps). Each
  * row's bar takes the same class token as the unit's fill, so the list
- * doubles as the legend in context. Below `lg` the selected row opens its
- * card inline (`detail`), so a phone never loses its place.
- *
- * Memoized: hovering a unit or changing the comparison must not rebuild the
- * list; only the search, the level, the measure and the selection change it.
+ * doubles as the legend in context.
  */
 export const UnitList = memo(function UnitList({
   groups,
@@ -37,8 +34,6 @@ export const UnitList = memo(function UnitList({
   max,
   onSelect,
   onHover,
-  detail,
-  panelProps,
 }: {
   groups: UnitGroup[];
   indicator: AtlasIndicator;
@@ -48,35 +43,14 @@ export const UnitList = memo(function UnitList({
   selectedId: string | null;
   /** The largest value shown, for the bars' lengths. */
   max: number;
-  onSelect: (unitId: string) => void;
+  onSelect: (unitId: string, origin: HTMLButtonElement) => void;
   /** Previews the unit and outlines it on the map; `null` clears it. */
   onHover: (unitId: string | null) => void;
-  /** The selected unit's card, when it opens inside the list (below `lg`). */
-  detail: ReactNode;
-  panelProps?: HTMLAttributes<HTMLDivElement>;
 }) {
-  // A unit picked on the map may be scrolled out of the list: bring its row
-  // into view by scrolling the list alone. Below lg the list is part of the
-  // page, and scrolling the page would carry the map off screen, so it stays.
-  const listRef = useRef<HTMLDivElement>(null);
-  const rowRefs = useRef(new Map<string, HTMLLIElement>());
-  useEffect(() => {
-    const list = listRef.current;
-    const row = selectedId === null ? undefined : rowRefs.current.get(selectedId);
-    if (!list || !row || getComputedStyle(list).overflowY === 'visible') return;
-
-    const rowBox = row.getBoundingClientRect();
-    const listBox = list.getBoundingClientRect();
-    // A group's heading sticks to the top of the list and would cover the row.
-    const top = listBox.top + (row.closest('section')?.querySelector('h2')?.offsetHeight ?? 0);
-    if (rowBox.top < top) list.scrollTop -= top - rowBox.top;
-    else if (rowBox.bottom > listBox.bottom) list.scrollTop += rowBox.bottom - listBox.bottom;
-  }, [selectedId]);
-
   const empty = groups.every((group) => group.rows.length === 0);
 
   return (
-    <div ref={listRef} {...panelProps} className="focus-visible:outline-none lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+    <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
       {empty ? (
         <p className="px-4 py-10 text-center text-sm text-muted-foreground">لا توجد نتائج مطابقة لبحثك.</p>
       ) : (
@@ -97,24 +71,20 @@ export const UnitList = memo(function UnitList({
                 return (
                   <li
                     key={row.unit.id}
-                    ref={(el) => {
-                      if (el) rowRefs.current.set(row.unit.id, el);
-                      else rowRefs.current.delete(row.unit.id);
-                    }}
                     className={cn('border-b border-border/60', selected && 'bg-accent')}
                     onMouseEnter={() => onHover(row.unit.id)}
                     onMouseLeave={() => onHover(null)}
                   >
                     <button
                       type="button"
-                      onClick={() => onSelect(row.unit.id)}
+                      onClick={(event) => onSelect(row.unit.id, event.currentTarget)}
                       aria-current={selected}
-                      className="block w-full px-4 py-2.5 text-start transition-colors hover:bg-accent/60"
+                      className="block min-h-12 w-full px-3 py-2.5 text-start transition-colors hover:bg-accent/60 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-4"
                     >
-                      <span className="flex items-baseline gap-2">
-                        <span className="min-w-0 flex-1 truncate text-sm font-bold text-foreground">
+                      <span className="flex items-center gap-2">
+                        <span className="min-w-0 flex-1 text-sm font-bold text-foreground">
                           {row.unit.name_ar}
-                          {row.parentName && <span className="ms-1.5 text-xs font-normal text-muted-foreground">{row.parentName}</span>}
+                          {row.parentName && <span className="block text-xs font-normal text-muted-foreground">{row.parentName}</span>}
                         </span>
                         {loading ? (
                           <span className="text-xs text-muted-foreground">…</span>
@@ -123,6 +93,7 @@ export const UnitList = memo(function UnitList({
                         ) : (
                           <Value value={row.value} indicator={indicator} />
                         )}
+                        <ChevronLeft aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                       </span>
                       <span aria-hidden="true" className="mt-1.5 block h-1 overflow-hidden rounded-full bg-muted">
                         <span
@@ -131,7 +102,6 @@ export const UnitList = memo(function UnitList({
                         />
                       </span>
                     </button>
-                    {selected && detail}
                   </li>
                 );
               })}

@@ -1,23 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from '@inertiajs/react';
-import { ArrowRight, Search } from 'lucide-react';
+import { ArrowRight, ChevronDown, Search, X } from 'lucide-react';
 import { PageShell } from '@/Components/layout';
 import { Alert } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
-import { FilterChip } from '@/Components/ui/filter-chip';
 import { Input } from '@/Components/ui/input';
 import MainLayout from '@/Layouts/MainLayout';
 import { normalizeArabic } from '@/Lib/arabic';
 import { copyText } from '@/Lib/copy';
 import { ProjectIcon } from '@/Lib/projectIcons';
 import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
-import { useIsMobile } from '@/Lib/useIsMobile';
-import { useTabList } from '@/Lib/useTabList';
 import { useAtlasEnvironment, type AtlasEnvironment } from '@/Domain/atlas/api';
 import { ESTIMATE_NOTES, ESTIMATE_SOURCES, LIVE_SOURCES, citationNumbers, periodAr, sourceAnchor } from '@/Domain/atlas/datasets';
 import { COMPARE_LIMIT, parseCompared, toggleCompared } from '@/Domain/atlas/compare';
 import { DEFAULT_MEASURE, isLive, measureGroups, rankOf, type AtlasIndicator } from '@/Domain/atlas/indicators';
-import { LEVELS, isLevel, type AtlasLevel, type AtlasSummary, type AtlasUnit } from '@/Domain/atlas/units';
+import { LEVEL_LABELS, isLevel, type AtlasLevel, type AtlasSummary, type AtlasUnit } from '@/Domain/atlas/units';
 import { AtlasLegend } from './_components/AtlasLegend';
 import { AtlasMap } from './_components/AtlasMap';
 import { CompareTray } from './_components/CompareTray';
@@ -30,9 +26,6 @@ import { GOVERNORATE_SHAPES, useDistricts } from './_lib/geometry';
 
 type Sort = 'value' | 'official';
 
-/** The floating card's width (22rem) and its 1rem inset: the part of the pane it covers. */
-const FLOAT_CARD_PX = 22 * 16 + 16;
-
 /** A live measure's reading of each governorate, from the environment answer. */
 function liveValues(key: string, environment: AtlasEnvironment | undefined): Record<string, number> | null {
   if (!environment) return null;
@@ -44,18 +37,6 @@ function liveValues(key: string, environment: AtlasEnvironment | undefined): Rec
   return values;
 }
 
-/**
- * `/atlas`: the governorates and the 70 official districts on a drawn map,
- * coloured by one measure at a time (doc 06). Laid out as `/crossings` is:
- * from `lg` a pinned split, the sidebar (title, measure, level, sources,
- * search, ranked list) on the start side and the map filling the rest; below
- * it the map on top and everything else in the page's flow. Under the app,
- * the full table and the sources, server-rendered and crawlable.
- *
- * Everything on first paint comes from the one `atlas` prop and the drawing
- * that ships with the page; only the districts' outlines and the live weather
- * load later, and each fails inside its own corner.
- */
 export default function AtlasPage({ atlas }: { atlas: AtlasSummary }) {
   const groups = useMemo(() => measureGroups(atlas.indicators), [atlas.indicators]);
   if (groups.length === 0 || atlas.units.length === 0) return <EmptyAtlas />;
@@ -69,9 +50,9 @@ function Title({ asOf }: { asOf: string | null }) {
         <ProjectIcon name="atlas" className="h-5 w-5" />
       </span>
       <div>
-        <h1 className="font-display text-lg font-bold leading-tight text-foreground">أطلس سوريا</h1>
-        <p className="text-[11px] leading-snug text-muted-foreground">السكان والنزوح والمناخ والتقسيمات الإدارية، حسب المحافظة والمنطقة</p>
-        {asOf && <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">آخر تحديث للبيانات: {formatGregorianSyrianShort(asOf)}</p>}
+        <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl text-foreground">أطلس سوريا</h1>
+        <p className="text-sm leading-snug text-muted-foreground">السكان والنزوح والمناخ والتقسيمات الإدارية، حسب المحافظة والمنطقة</p>
+        {asOf && <p className="mt-1 text-xs leading-snug text-muted-foreground">آخر تحديث للبيانات: {formatGregorianSyrianShort(asOf)}</p>}
       </div>
     </div>
   );
@@ -163,14 +144,25 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
     if (next !== window.location.href) window.history.replaceState(window.history.state, '', next);
   }, [urlRead, measure, level, selectedId, focused, compared]);
 
-  // The card renders after the list in the DOM: once a unit is picked, move
-  // focus to its heading so its figures and actions follow.
+  const mapHeadingRef = useRef<HTMLHeadingElement>(null);
   const detailHeadingRef = useRef<HTMLHeadingElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const focusDetailRef = useRef(false);
+  const restoreFocusRef = useRef(false);
+
   useEffect(() => {
-    if (selectedId === null || !focusDetailRef.current) return;
-    focusDetailRef.current = false;
-    detailHeadingRef.current?.focus({ preventScroll: true });
+    if (selectedId !== null && focusDetailRef.current) {
+      focusDetailRef.current = false;
+      detailHeadingRef.current?.focus();
+    }
+    if (selectedId === null && restoreFocusRef.current) {
+      restoreFocusRef.current = false;
+      const origin = returnFocusRef.current;
+      if (origin?.isConnected && origin.getClientRects().length > 0) origin.focus();
+      else searchRef.current?.focus();
+      returnFocusRef.current = null;
+    }
   }, [selectedId]);
 
   // A tap fires mouseenter with no mouseleave, which would latch a preview on a
@@ -182,18 +174,24 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
 
   // Picking a unit, from the list or the map, focuses its governorate.
   const select = useCallback(
-    (unitId: string) => {
+    (unitId: string, origin?: HTMLButtonElement) => {
       const unit = byId.get(unitId);
       if (!unit) return;
-      focusDetailRef.current = true;
+      if (unitId === selectedId) {
+        detailHeadingRef.current?.focus();
+      } else {
+        returnFocusRef.current = origin ?? mapHeadingRef.current;
+        focusDetailRef.current = true;
+      }
       setSelectedId(unitId);
       setHoveredId(null);
       setFocused(unit.governorate_id);
     },
-    [byId],
+    [byId, selectedId],
   );
 
   const closeDetail = useCallback(() => {
+    restoreFocusRef.current = true;
     setSelectedId(null);
     setHoveredId(null);
   }, []);
@@ -202,7 +200,7 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
   // Escape closes the card, then leaves the focused governorate.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest('input, textarea, select, [role="dialog"]')) return;
       if (selectedId !== null) closeDetail();
@@ -212,27 +210,21 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedId, focused, closeDetail, unfocus]);
 
-  const levelTabs = useTabList<AtlasLevel>({ ids: LEVELS, active: level, onChange: setLevel });
-  // One object per level: UnitList is memoized, and a fresh panel-prop object
-  // on every page state change (a hover, a keystroke) would defeat it.
-  const { panelProps } = levelTabs;
-  const unitListPanelProps = useMemo(() => (live ? undefined : panelProps(level)), [live, level, panelProps]);
-
   // The list: the level's units, searched, then ranked or in the official order.
   const listGroups = useMemo<UnitGroup[]>(() => {
     const needle = normalizeArabic(query.trim());
     const matches = (unit: AtlasUnit) =>
       !needle || normalizeArabic(unit.name_ar).includes(needle) || (unit.name_en ?? '').toLowerCase().includes(query.trim().toLowerCase());
-    // Focused at the district level, the list keeps to that governorate's districts.
+    // A typed search can find districts anywhere, even when the map is focused.
     const units = atlas.units.filter(
-      (unit) => unit.level === shownLevel && matches(unit) && (shownLevel === 'governorate' || focused === null || unit.governorate_id === focused),
+      (unit) => unit.level === shownLevel && matches(unit) && (shownLevel === 'governorate' || focused === null || needle || unit.governorate_id === focused),
     );
     const row = (unit: AtlasUnit): UnitRow => ({ unit, value: values?.[unit.id] });
 
     if (sort === 'value') {
       const rows = units.map((unit) => ({
         ...row(unit),
-        parentName: shownLevel === 'district' && focused === null ? byId.get(`gov:${unit.governorate_id}`)?.name_ar : undefined,
+        parentName: shownLevel === 'district' && (focused === null || needle) ? byId.get(`gov:${unit.governorate_id}`)?.name_ar : undefined,
       }));
       rows.sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
       return [{ id: 'all', rows }];
@@ -250,13 +242,6 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
   }, [atlas.units, byId, focused, query, shownLevel, sort, values]);
 
   const matchCount = listGroups.reduce((n, group) => n + group.rows.length, 0);
-  // A search, or a focused governorate at the district level, can filter the
-  // selected unit out of the list. Below `lg` its card lives in its row, so
-  // without this the figures would vanish; render the card under the list.
-  const selectedInList = useMemo(
-    () => selectedId !== null && listGroups.some((group) => group.rows.some((row) => row.unit.id === selectedId)),
-    [listGroups, selectedId],
-  );
   const max = useMemo(() => {
     let found = 0;
     for (const unit of atlas.units) {
@@ -281,184 +266,189 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
   const toggleCompare = useCallback((unitId: string) => setCompared((current) => toggleCompared(current, unitId)), []);
   const clearCompare = useCallback(() => setCompared([]), []);
 
-  const narrow = useIsMobile('lg');
   const copyLink = useCallback(() => void copyText(window.location.href, { successMessage: 'تم نسخ الرابط' }), []);
-  const detail = (placement: 'float' | 'inline') =>
-    selected && (
-      <UnitDetail
-        key={selected.id}
-        unit={selected}
-        summary={atlas}
-        byId={byId}
-        indicator={indicator}
-        active={selectedValue}
-        rank={rank}
-        estimate={estimate}
-        citations={citations}
-        placement={placement}
-        headingRef={detailHeadingRef}
-        onClose={closeDetail}
-        onCopyLink={copyLink}
-        compare={{ added: compared.includes(selected.id), full: compared.length >= COMPARE_LIMIT, onToggle: () => toggleCompare(selected.id) }}
-      />
-    );
-
   const focusedUnit = focused === null ? null : byId.get(`gov:${focused}`);
+  const resultLabel = LEVEL_LABELS[shownLevel];
+  const searchLabel = shownLevel === 'governorate' ? 'ابحث باسم المحافظة' : 'ابحث باسم المنطقة';
+  const sourceName = dataset ? [dataset.publisher_ar, dataset.title_ar].filter(Boolean).join(' — ') : liveSource?.publisher_ar;
 
   return (
     <MainLayout>
-      {/*
-        Two layouts from one DOM order, as /crossings: below lg the map sits on
-        top at a fixed height and the sidebar follows in the page's flow (a
-        viewport-height box with its own scroller is what phones handle worst);
-        from lg the sidebar docks on the start side and the list scrolls alone.
-      */}
-      <div className="flex flex-col-reverse lg:h-[calc(100vh-var(--sz-navbar-h))] lg:flex-row lg:overflow-hidden">
-        <aside className="flex flex-col border-border bg-card lg:min-h-0 lg:w-[26%] lg:min-w-[320px] lg:max-w-[440px] lg:border-e">
-          <div className="border-b border-border p-4">
-            <Title asOf={atlas.as_of} />
-          </div>
+      <PageShell className="pb-2 pt-5 sm:pt-8">
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+          <Title asOf={atlas.as_of} />
+          <nav aria-label="أقسام الأطلس" className="flex flex-wrap gap-x-1">
+            <Button asChild variant="ghost" size="sm"><a href="#atlas-data">جدول البيانات</a></Button>
+            <Button asChild variant="ghost" size="sm"><a href="#sources">المصادر</a></Button>
+            {comparedUnits.length > 0 && (
+              <Button asChild variant="ghost" size="sm">
+                <a href="#compare">المقارنة ({comparedUnits.length})</a>
+              </Button>
+            )}
+          </nav>
+        </div>
 
-          <div className="space-y-3 border-b border-border p-4">
+        <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-3 border-y border-border py-3">
+          <div className="w-full min-w-0 sm:w-auto sm:max-w-md sm:flex-1">
             <MeasurePicker groups={groups} measure={measure} onChange={setMeasure} />
-            {!live && <LevelSwitch tabs={levelTabs} level={level} />}
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              المصدر:{' '}
-              {dataset ? (
-                <a href={dataset.landing_url ?? `#${sourceAnchor(dataset.source)}`} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 hover:no-underline">
-                  {[dataset.publisher_ar, dataset.title_ar].filter(Boolean).join(' — ')}
-                </a>
-              ) : liveSource ? (
-                <a href={liveSource.landing_url} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 hover:no-underline">
-                  {liveSource.publisher_ar}
-                </a>
-              ) : (
-                'غير متاح'
-              )}
-              {dataset?.reference_period && <> ({periodAr(dataset.reference_period)})</>}
-              {'. '}
-              <a href={`#${sourceAnchor(indicator.source)}`} className="text-primary underline underline-offset-2 hover:no-underline">
-                كيف حُسب؟
-              </a>
-            </p>
-            {ESTIMATE_NOTES[indicator.source] && <p className="text-xs text-muted-foreground">{ESTIMATE_NOTES[indicator.source]}</p>}
-            {live && <p className="text-xs text-muted-foreground">قراءة حيّة لمراكز المحافظات، لا تُخزَّن.</p>}
           </div>
+          {!live && <LevelSwitch level={level} onChange={setLevel} />}
+          <Button variant="link" size="sm" className="ms-auto h-11 px-0 sm:px-2 lg:hidden" asChild>
+            <a href="#atlas-results">{selected ? 'عرض التفاصيل' : `قائمة ${resultLabel}`}</a>
+          </Button>
+        </div>
 
-          <div className="space-y-2 border-b border-border p-4">
-            <div className="relative">
-              <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                type="text"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={shownLevel === 'governorate' ? 'ابحث باسم المحافظة…' : 'ابحث باسم المنطقة…'}
-                className="ps-9"
-                aria-label={shownLevel === 'governorate' ? 'ابحث باسم المحافظة' : 'ابحث باسم المنطقة'}
-              />
+        <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-[minmax(19rem,1fr)_minmax(0,2.4fr)] lg:gap-5">
+          <section aria-labelledby="atlas-map-heading" className="min-w-0 self-start overflow-hidden rounded-xl border border-border bg-card lg:col-start-2 lg:row-start-1">
+            <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-1.5 sm:px-4">
+              <h2 id="atlas-map-heading" tabIndex={-1} ref={mapHeadingRef} className="scroll-mt-24 font-display text-lg font-bold">
+                {focusedUnit ? `خريطة محافظة ${focusedUnit.name_ar}` : 'خريطة سوريا'}
+              </h2>
+              {focusedUnit ? (
+                <Button variant="outline" size="sm" className="h-11 sm:h-9" onClick={() => {
+                  unfocus();
+                  mapHeadingRef.current?.focus({ preventScroll: true });
+                }}>
+                  <ArrowRight aria-hidden="true" />
+                  كل سوريا
+                </Button>
+              ) : shownLevel === 'district' ? (
+                <span className="text-xs text-muted-foreground">اختر منطقة لتكبير الخريطة</span>
+              ) : null}
             </div>
-            <p role="status" className="sr-only">
-              {query.trim() ? `${matchCount} نتيجة مطابقة` : ''}
-            </p>
-            <FilterChip active={sort === 'value'} onClick={() => setSort(sort === 'value' ? 'official' : 'value')} className="min-h-8 text-xs">
-              الأعلى أولاً
-            </FilterChip>
-          </div>
 
-          <UnitList
-            groups={listGroups}
-            indicator={indicator}
-            level={shownLevel}
-            loading={values === null}
-            selectedId={selectedId}
-            max={max}
-            onSelect={select}
-            onHover={preview}
-            detail={narrow ? detail('inline') : null}
-            panelProps={unitListPanelProps}
-          />
-          {narrow && selected && !selectedInList && detail('inline')}
-        </aside>
-
-        <div className="relative aspect-[1000/831] w-full shrink-0 overflow-hidden bg-background max-lg:max-h-[55vh] lg:aspect-auto lg:h-auto lg:min-h-0 lg:flex-1">
-          <AtlasMap
-            level={shownLevel}
-            indicator={indicator}
-            values={values}
-            districts={districts.data}
-            focused={focused}
-            selectedId={selectedId}
-            hoveredId={hoveredId}
-            names={names}
-            coveredRight={!narrow && selected ? FLOAT_CARD_PX : 0}
-            onSelect={select}
-            onHover={preview}
-            onUnfocus={unfocus}
-          />
-
-          <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-col items-end gap-2">
-            {focusedUnit && (
-              <div className="pointer-events-auto flex items-center gap-1 rounded-lg border border-border bg-card/95 p-1 pe-3 text-sm shadow-sm backdrop-blur">
-                <Button variant="ghost" size="sm" onClick={unfocus}>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  سوريا
-                </Button>
-                <span className="font-bold text-foreground">{focusedUnit.name_ar}</span>
-                <Link href={`/governorates/${focusedUnit.governorate_id}`} className="ms-2 text-xs text-primary underline underline-offset-2 hover:no-underline">
-                  صفحة المحافظة
-                </Link>
+            {/* Limit the drawing’s aspect so the national view retains its outer borders. */}
+            <div className="relative mx-auto aspect-[1000/831] max-h-[34rem] w-full overflow-hidden border-y border-border bg-muted lg:aspect-auto lg:h-[clamp(23rem,48svh,34rem)] [container-type:size]">
+              <div className="mx-auto h-full w-[min(100%,calc(100cqh*1000/665))]">
+                <AtlasMap
+                  level={shownLevel}
+                  indicator={indicator}
+                  values={values}
+                  districts={districts.data}
+                  focused={focused}
+                  selectedId={selectedId}
+                  hoveredId={hoveredId}
+                  names={names}
+                  onSelect={select}
+                  onHover={preview}
+                  onUnfocus={unfocus}
+                />
               </div>
-            )}
-            {districts.status === 'loading' && (
-              <p role="status" className="rounded-md bg-card/95 px-2.5 py-1 text-xs text-muted-foreground shadow-sm">
-                جارٍ تحميل حدود المناطق…
-              </p>
-            )}
+
+              {districts.status === 'loading' && (
+                <p role="status" className="absolute start-2 top-2 rounded-md bg-card px-2.5 py-1 text-xs text-muted-foreground">
+                  جارٍ تحميل حدود المناطق…
+                </p>
+              )}
+            </div>
+
             {districts.status === 'error' && (
-              <Alert variant="destructive" className="pointer-events-auto max-w-sm items-center py-2.5 text-xs">
+              <Alert variant="destructive" className="m-3 w-auto flex-wrap items-center text-xs">
                 <span className="flex-1">تعذّر تحميل حدود المناطق. تحقّق من الاتصال وأعد المحاولة.</span>
-                <Button variant="outline" size="sm" onClick={districts.retry}>
-                  إعادة المحاولة
-                </Button>
+                <Button variant="outline" size="sm" onClick={districts.retry}>إعادة المحاولة</Button>
               </Alert>
             )}
             {live && environment.isError && (
-              <p role="status" className="rounded-md bg-card/95 px-2.5 py-1 text-xs text-muted-foreground shadow-sm">
-                تعذّر جلب القراءات الحيّة الآن.
-              </p>
+              <p role="status" className="px-3 pt-3 text-sm text-muted-foreground">تعذّر جلب القراءات الحيّة الآن.</p>
             )}
             {live && !environment.isError && environment.data?.sources.some((source) => source.key === liveKey && source.stale) === true && (
-              <p role="status" className="rounded-md bg-card/95 px-2.5 py-1 text-xs text-muted-foreground shadow-sm">
-                القراءات الحيّة على الخريطة محفوظة من قراءة سابقة.
-              </p>
+              <p role="status" className="px-3 pt-3 text-sm text-muted-foreground">القراءات الحيّة على الخريطة محفوظة من قراءة سابقة.</p>
             )}
-            {comparedUnits.length > 0 && (
-              <a
-                href="#compare"
-                className="pointer-events-auto rounded-md border border-border bg-card/95 px-2.5 py-1 text-xs font-semibold text-primary shadow-sm backdrop-blur hover:underline"
-              >
-                المقارنة (<span dir="ltr" className="tabular-nums">{comparedUnits.length}</span>) ↓
-              </a>
-            )}
-            {shownLevel === 'district' && focused === null && (
-              <p className="rounded-md bg-card/95 px-2.5 py-1 text-xs text-muted-foreground shadow-sm md:hidden">
-                اختر محافظة لرؤية مناطقها عن قرب.
-              </p>
-            )}
-          </div>
 
-          <AtlasLegend
-            indicator={indicator}
-            level={shownLevel}
-            estimate={estimate}
-            className="pointer-events-none absolute bottom-3 end-3 max-sm:max-w-[11rem] max-sm:p-2"
-          />
+            <AtlasLegend indicator={indicator} level={shownLevel} estimate={estimate} />
+            <details className="group border-t border-border px-3 sm:px-4">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
+                مصدر المؤشر
+                <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground group-open:rotate-180" />
+              </summary>
+              <div className="space-y-1 pb-3 text-sm leading-relaxed text-muted-foreground">
+                <p>
+                  {sourceName ?? 'غير متاح'}
+                  {dataset?.reference_period && <> ({periodAr(dataset.reference_period)})</>}
+                </p>
+                {ESTIMATE_NOTES[indicator.source] && <p>{ESTIMATE_NOTES[indicator.source]}</p>}
+                {live && <p>قراءة حيّة لمراكز المحافظات، لا تُخزَّن.</p>}
+                <div className="flex flex-wrap gap-x-4">
+                  <a href={`#${sourceAnchor(indicator.source)}`} className="inline-flex min-h-9 items-center text-primary underline underline-offset-2">كيف حُسب؟</a>
+                  {(dataset?.landing_url || liveSource?.landing_url) && (
+                    <a href={dataset?.landing_url ?? liveSource?.landing_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center text-primary underline underline-offset-2">موقع المصدر</a>
+                  )}
+                </div>
+              </div>
+            </details>
+          </section>
 
-          {!narrow && selected && (
-            <div className="pointer-events-none absolute inset-y-4 start-4 z-10 flex items-start">{detail('float')}</div>
-          )}
+          <section id="atlas-results" tabIndex={-1} aria-label="استكشاف الوحدات الإدارية" className="min-w-0 scroll-mt-24 rounded-xl border border-border bg-card lg:col-start-1 lg:row-start-1 lg:min-h-0 lg:overflow-hidden lg:[contain:size]">
+            <div hidden={selected !== null} className="lg:h-full">
+              <div className="flex h-full flex-col">
+                <div className="space-y-2 border-b border-border p-3 sm:p-4">
+                  <h2 className="font-display text-xl font-bold">{resultLabel}</h2>
+                  <div className="relative">
+                    <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      ref={searchRef}
+                      type="text"
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                      placeholder={`${searchLabel}…`}
+                      className="h-11 ps-9 pe-12"
+                      aria-label={searchLabel}
+                    />
+                    {query && (
+                      <Button type="button" variant="ghost" size="icon" aria-label="مسح البحث" className="absolute end-0 top-0 size-11" onClick={() => {
+                        setQuery('');
+                        searchRef.current?.focus();
+                      }}>
+                        <X aria-hidden="true" />
+                      </Button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-2">
+                    <p role="status" className="text-xs text-muted-foreground">
+                      {matchCount} نتيجة
+                      {!query.trim() && shownLevel === 'district' && focusedUnit && ` في محافظة ${focusedUnit.name_ar}`}
+                    </p>
+                    <label className="text-sm text-foreground">
+                      <span className="sr-only">ترتيب النتائج</span>
+                      <select value={sort} onChange={(event) => setSort(event.target.value === 'official' ? 'official' : 'value')} className="min-h-11 max-w-full rounded-md bg-card px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-9">
+                        <option value="value">الأعلى أولاً</option>
+                        <option value="official">الترتيب الرسمي</option>
+                      </select>
+                    </label>
+                  </div>
+                </div>
+                <UnitList
+                  groups={listGroups}
+                  indicator={indicator}
+                  level={shownLevel}
+                  loading={values === null}
+                  selectedId={selectedId}
+                  max={max}
+                  onSelect={select}
+                  onHover={preview}
+                />
+              </div>
+            </div>
+            {selected && (
+              <UnitDetail
+                key={selected.id}
+                unit={selected}
+                summary={atlas}
+                byId={byId}
+                indicator={indicator}
+                active={selectedValue}
+                rank={rank}
+                estimate={estimate}
+                citations={citations}
+                headingRef={detailHeadingRef}
+                onClose={closeDetail}
+                onCopyLink={copyLink}
+                compare={{ added: compared.includes(selected.id), full: compared.length >= COMPARE_LIMIT, onToggle: () => toggleCompare(selected.id) }}
+              />
+            )}
+          </section>
         </div>
-      </div>
+      </PageShell>
 
       {comparedUnits.length > 0 && (
         <PageShell className="pt-10">
@@ -467,7 +457,7 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
       )}
 
       <PageShell as="section" className="py-10">
-        <h2 className="font-display text-xl font-bold text-foreground">جدول البيانات</h2>
+        <h2 id="atlas-data" className="scroll-mt-24 font-display text-xl font-bold text-foreground">جدول البيانات</h2>
         <p className="mb-4 mt-1 text-sm text-muted-foreground">
           كل الأرقام لكل محافظة ومناطقها. أرقام السكان والنزوح تقديرية؛ «—» تعني لا بيانات.
         </p>
@@ -475,7 +465,7 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
       </PageShell>
 
       <PageShell as="section" className="pb-14">
-        <h2 id="sources" className="mb-4 font-display text-xl font-bold text-foreground">المصادر والمنهجية</h2>
+        <h2 id="sources" className="mb-4 scroll-mt-24 font-display text-xl font-bold text-foreground">المصادر والمنهجية</h2>
         <SourcesSection datasets={atlas.datasets} citations={citations} />
       </PageShell>
     </MainLayout>

@@ -17,21 +17,20 @@ them, is [plans/atlas-revamp/](../plans/atlas-revamp/README.md).
 | Page state, URL, layout | `Pages/Atlas/Index.tsx` |
 | The drawing | `_components/AtlasMap.tsx`, `_lib/geometry.ts` |
 | The legend | `_components/AtlasLegend.tsx` |
-| Measure tabs and chips, level switch | `_components/MeasurePicker.tsx` |
+| Grouped measure picker, level switch | `_components/MeasurePicker.tsx` |
 | The ranked list | `_components/UnitList.tsx` |
 | The card, its live weather and its DTM rounds | `_components/UnitDetail.tsx`, `_components/LiveStrip.tsx`, `_components/HistoryChart.tsx` |
 | The compare tray, under the map | `_components/CompareTray.tsx`, `Domain/atlas/compare.ts` |
 | The table and the sources, under the app | `_components/DataTable.tsx`, `_components/SourcesSection.tsx` |
 | Types, classes, formatting, citations, the live and history calls | `Domain/atlas/{units,indicators,datasets,api}.ts` |
 
-The layout is `/crossings`'s: one DOM order, two layouts. From `lg` the sidebar
-(title, measure, level, source line, search, list) docks on the start side and
-the map fills the rest, with the list as the only inner scroller; below `lg`
-the map sits on top at 55vh and everything else follows in the page's flow.
-Under the app, in `PageShell`, come the full table (governorates, each followed
-by its districts) and «المصادر والمنهجية». Both are server-rendered, so the
-page has text a crawler and a screen reader can read in order, and the
-footer.
+The title, grouped measure picker and level switch precede the map and results.
+From `lg` the results dock on the start side with the map beside them. Only
+the results panel scrolls internally. On smaller screens the map, legend and
+results follow the page flow, with a shortcut from the map controls to the
+results. The legend and the active measure's source sit below the drawing.
+The full table (governorates, each followed by its districts) and
+«المصادر والمنهجية» remain server-rendered below the explorer.
 
 State lives in `Index.tsx`: `measure`, `level`, `selectedId`, `hoveredId`,
 `focused` (a governorate id), `query`, `sort`, `compared` (up to three unit
@@ -45,19 +44,18 @@ restores that unit's level and governorate, so a district link such as
 - **Selecting** a unit, from the list or the map, opens its card and focuses
   its governorate: the drawing moves to the governorate's focus box (a CSS
   transform on the wrapper around the SVG, `motion-reduce:` off) and its
-  district lines and names appear. From the keyboard, focus moves to the card's
-  heading. Escape
-  closes the card, then leaves the focus; so do «سوريا» in the focus bar and a
-  click on the sea or the neighbours.
-- **The level** (governorates or districts) decides what is filled and listed;
-  the focus decides only the camera. A live measure exists for governorates
-  only, so the level switch is not offered with it.
+  district lines and names appear. Focus moves to the details heading so it is
+  visible even when the map and results are stacked. Returning to the list or
+  pressing Escape restores focus to the originating row or map heading.
+  «كل سوريا» and a click on the sea or the neighbours reset the map focus.
+- **The level** (governorates or districts) decides what is filled and listed.
+  Focusing a governorate scopes the district list until the user types a search,
+  which matches districts nationwide. Live measures are governorate-only.
 - **Hover** previews (an outline on the map, the row's hover) only on
   `(hover: hover)` devices, through the one `preview()` handler, as `/crossings`
   does.
-- **The card** floats over the map's start side from `lg` (and the focus is
-  centred in the part of the pane it leaves free); below `lg` it opens inline
-  under the selected list row, so nothing scrolls the page on its own.
+- **Details** replace the list in the results panel. The search and sort
+  settings are ready to use again when the user returns to the list.
 - **The DTM rounds**: a unit's card draws its population (or the active DTM
   measure) across each available round from round 2, fetched from
   `/api/v1/atlas/units/{unit}/history` when the card opens. The line is
@@ -65,8 +63,8 @@ restores that unit's level and governorate, so a district link such as
   lists every round.
 - **Comparing**: «أضف إلى المقارنة» on a card puts the unit in the tray (three
   at most), which sits under the map, above the table: one column per unit,
-  one row per stored figure, the highest of each row marked. A pill on the
-  map («المقارنة (n) ↓») leads down to it.
+  one row per stored figure, the highest of each row marked. The atlas header
+  and the selected unit’s actions link to the comparison.
 
 ## The drawing
 

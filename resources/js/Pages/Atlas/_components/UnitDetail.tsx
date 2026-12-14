@@ -1,9 +1,8 @@
 import { Fragment, type Ref } from 'react';
 import { Link } from '@inertiajs/react';
-import { Check, Link2, Plus, X } from 'lucide-react';
+import { ArrowRight, Check, Link2, Plus } from 'lucide-react';
 import { Node } from '@/Components/brand/Node';
 import { Button } from '@/Components/ui/button';
-import { cn } from '@/Lib/utils';
 import { figureOf, figureText, unitOf, type AtlasIndicator } from '@/Domain/atlas/indicators';
 import { sourceAnchor } from '@/Domain/atlas/datasets';
 import { STATUS_NOTES, adminCountsLine, unitTrail, type AtlasSummary, type AtlasUnit } from '@/Domain/atlas/units';
@@ -38,8 +37,6 @@ const PART_LABELS: Record<string, string> = {
  * One unit's card (doc 06 § The detail card): its name and trail, the active
  * measure large with its rank, every figure with its citation, the live
  * weather, the notes the official records carry, and a link to this view.
- * One component, two placements: over the map from `lg`, under the selected
- * list row below it.
  */
 export function UnitDetail({
   unit,
@@ -50,7 +47,6 @@ export function UnitDetail({
   rank,
   estimate,
   citations,
-  placement,
   headingRef,
   onClose,
   onCopyLink,
@@ -65,7 +61,6 @@ export function UnitDetail({
   rank: { rank: number; of: number } | null;
   estimate: boolean;
   citations: ReadonlyMap<string, number>;
-  placement: 'float' | 'inline';
   headingRef?: Ref<HTMLHeadingElement>;
   onClose: () => void;
   onCopyLink: () => void;
@@ -93,34 +88,24 @@ export function UnitDetail({
   const hasDtm = valueOf('population_total') !== undefined;
 
   return (
-    <div
-      className={cn(
-        'text-sm',
-        placement === 'float'
-          ? 'pointer-events-auto max-h-full w-[22rem] max-w-full overflow-y-auto rounded-xl border border-border bg-card/95 p-4 shadow-2xl backdrop-blur'
-          : 'border-t border-border bg-card px-4 pb-4 pt-3',
+    <div className="px-3 pb-4 pt-2 text-sm sm:px-4 lg:h-full lg:overflow-y-auto">
+      <Button variant="ghost" size="sm" className="-ms-2 mb-1 h-11 sm:h-9" onClick={onClose}>
+        <ArrowRight aria-hidden="true" />
+        العودة إلى القائمة
+      </Button>
+      <h2 ref={headingRef} tabIndex={-1} className="scroll-mt-24 font-display text-xl font-bold leading-snug text-foreground">
+        {unit.name_ar}
+      </h2>
+      {trail.length > 0 && (
+        <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+          {trail.map((part, index) => (
+            <Fragment key={part}>
+              {index > 0 && <Node size="xs" />}
+              <span>{part}</span>
+            </Fragment>
+          ))}
+        </p>
       )}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h2 ref={headingRef} tabIndex={-1} className="font-display text-lg font-bold leading-snug text-foreground focus:outline-none">
-            {unit.name_ar}
-          </h2>
-          {trail.length > 0 && (
-            <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-              {trail.map((part, index) => (
-                <Fragment key={part}>
-                  {index > 0 && <Node size="xs" />}
-                  <span>{part}</span>
-                </Fragment>
-              ))}
-            </p>
-          )}
-        </div>
-        <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" onClick={onClose} title="إغلاق" aria-label="إغلاق">
-          <X className="h-4 w-4" />
-        </Button>
-      </div>
 
       <div className="mt-3 border-b border-border pb-3">
         <p className="text-xs text-muted-foreground">{indicator.label_ar}</p>
@@ -141,6 +126,27 @@ export function UnitDetail({
           <p className="mt-1 text-xs text-muted-foreground">
             {estimatedActive ? 'تقدير: قيمة المنطقة التي كانت تضمها قبل تقسيم 2025.' : 'تقدير.'}
           </p>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-2 border-b border-border py-3">
+        <Button variant="outline" size="sm" className="h-11 sm:h-9" onClick={compare.onToggle} disabled={!compare.added && compare.full} aria-pressed={compare.added}>
+          {compare.added ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
+          {compare.added ? 'في المقارنة' : compare.full ? 'المقارنة ممتلئة (3)' : 'أضف إلى المقارنة'}
+        </Button>
+        <Button variant="outline" size="sm" className="h-11 sm:h-9" onClick={onCopyLink}>
+          <Link2 className="h-4 w-4" aria-hidden="true" />
+          نسخ الرابط
+        </Button>
+        {compare.added && (
+          <Button variant="link" size="sm" className="h-11 sm:h-9" asChild>
+            <a href="#compare">عرض المقارنة</a>
+          </Button>
+        )}
+        {unit.level === 'governorate' && (
+          <Button variant="ghost" size="sm" className="h-11 sm:h-9" asChild>
+            <Link href={`/governorates/${unit.governorate_id}`}>صفحة المحافظة</Link>
+          </Button>
         )}
       </div>
 
@@ -210,21 +216,6 @@ export function UnitDetail({
         </ul>
       )}
 
-      <div className="flex flex-wrap gap-2 pt-3">
-        <Button variant="outline" size="sm" onClick={compare.onToggle} disabled={!compare.added && compare.full} aria-pressed={compare.added}>
-          {compare.added ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
-          {compare.added ? 'في المقارنة' : compare.full ? 'المقارنة ممتلئة (3)' : 'أضف إلى المقارنة'}
-        </Button>
-        <Button variant="outline" size="sm" onClick={onCopyLink}>
-          <Link2 className="h-4 w-4" aria-hidden="true" />
-          نسخ الرابط
-        </Button>
-        {unit.level === 'governorate' && (
-          <Button variant="ghost" size="sm" asChild>
-            <Link href={`/governorates/${unit.governorate_id}`}>صفحة المحافظة</Link>
-          </Button>
-        )}
-      </div>
     </div>
   );
 }

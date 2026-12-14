@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ATLAS_MAP, GOVERNORATE_SHAPES, focusTransform, readableLabelScale, sliceFit, uncoveredArea } from './geometry';
+import { ATLAS_MAP, GOVERNORATE_SHAPES, focusTransform, readableLabelScale, sliceFit } from './geometry';
 
 const { width, height, safe } = ATLAS_MAP;
 
@@ -85,20 +85,8 @@ describe('the atlas focus transform', () => {
     expect(centre.y).toBeCloseTo(target.y, 6);
   });
 
-  it('centres a focus in the pane the detail card leaves uncovered', () => {
-    const pane = { width: 900, height: 780 };
-    const area = uncoveredArea(pane.width, pane.height, 22 * 16 + 16);
-    const shape = GOVERNORATE_SHAPES.get('aleppo')!;
-    const t = focusTransform(shape.focus, area, pane);
-    const centre = mapped({ x: shape.focus.x + shape.focus.w / 2, y: shape.focus.y + shape.focus.h / 2 }, t, pane);
-    const fit = sliceFit(pane.width, pane.height);
-    expect(centre.x).toBeCloseTo(((area.left + area.right) / 2) * fit.s + fit.dx, 6);
-    expect(centre.y).toBeCloseTo(((area.top + area.bottom) / 2) * fit.s + fit.dy, 6);
-  });
-
   it('keeps a focused governorate inside a short landscape pane', () => {
-    // The narrow map is capped at 55vh: at 844×390 that is 844×214.5, so the
-    // slice crops the drawing's height and the whole safe height is not visible.
+    // The slice crops the drawing’s height in a wide, short pane.
     const pane = { width: 844, height: 214.5 };
     for (const shape of GOVERNORATE_SHAPES.values()) {
       const t = focusTransform(shape.focus, safe, pane);
@@ -112,10 +100,5 @@ describe('the atlas focus transform', () => {
         }
       }
     }
-  });
-
-  it('never squeezes the safe area for a narrow uncovered strip', () => {
-    expect(uncoveredArea(900, 780, 0)).toEqual(safe);
-    expect(uncoveredArea(0, 0, 500)).toEqual(safe);
   });
 });

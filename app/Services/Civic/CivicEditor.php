@@ -10,6 +10,7 @@ use App\Services\GovWeb\GovWebAutoSync;
 use App\Services\Sites\SyrianSitesDirectory;
 use App\Support\Auth\Actor;
 use App\Support\CanonicalHost;
+use App\Support\Governorates;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
@@ -366,9 +367,17 @@ final class CivicEditor
     {
         $this->policy->authorize($actor, PermissionCatalogue::CIVIC_HOUSE);
 
+        $governorateAr = isset($data['governorate_ar']) && trim((string) $data['governorate_ar']) !== ''
+            ? trim((string) $data['governorate_ar'])
+            : null;
+        $governorateId = isset($data['governorate_id']) && trim((string) $data['governorate_id']) !== ''
+            ? trim((string) $data['governorate_id'])
+            : ($governorateAr !== null ? Governorates::fromArabic($governorateAr) : null);
+
         $member = HouseMember2026::create([
             'name_ar' => $data['name_ar'],
             'governorate_ar' => $data['governorate_ar'] ?? null,
+            'governorate_id' => $governorateId,
             'district' => $data['district'] ?? null,
             'town' => $data['town'] ?? null,
             'gender' => isset($data['gender']) ? strtoupper((string) $data['gender']) : null,
@@ -399,6 +408,21 @@ final class CivicEditor
 
         if (array_key_exists('gender', $changes) && $changes['gender'] !== null) {
             $changes['gender'] = strtoupper((string) $changes['gender']);
+        }
+
+        if (array_key_exists('governorate_id', $changes)) {
+            $rawGovId = $changes['governorate_id'];
+            $changes['governorate_id'] = is_string($rawGovId) && trim($rawGovId) !== ''
+                ? trim($rawGovId)
+                : null;
+        } elseif (array_key_exists('governorate_ar', $changes)) {
+            $nextGovAr = is_string($changes['governorate_ar']) ? trim($changes['governorate_ar']) : '';
+            if ($nextGovAr !== '' && $nextGovAr !== trim((string) ($member->governorate_ar ?? ''))) {
+                $resolved = Governorates::fromArabic($nextGovAr);
+                if ($resolved !== null) {
+                    $changes['governorate_id'] = $resolved;
+                }
+            }
         }
 
         $member->fill($changes)->save();

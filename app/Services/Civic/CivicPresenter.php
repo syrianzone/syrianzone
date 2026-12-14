@@ -65,7 +65,7 @@ final class CivicPresenter
     }
 
     /**
-     * @return array{id: int, name_ar: string, governorate_ar: string|null, district: string|null, town: string|null, gender: string|null, birth_year: int|null, age: int|null, selection_method: string|null, category: string|null, status: string, member_number: string|null, management_position: string|null, facebook_url: string|null, twitter_url: string|null}
+     * @return array{id: int, name_ar: string, governorate_ar: string|null, governorate_id: string|null, district: string|null, town: string|null, gender: string|null, birth_year: int|null, age: int|null, selection_method: string|null, category: string|null, status: string, member_number: string|null, management_position: string|null, facebook_url: string|null, twitter_url: string|null}
      */
     public function houseMember(HouseMember2026 $member): array
     {
@@ -73,6 +73,7 @@ final class CivicPresenter
             'id' => (int) $member->id,
             'name_ar' => $member->name_ar,
             'governorate_ar' => $member->governorate_ar,
+            'governorate_id' => $member->governorate_id,
             'district' => $member->district,
             'town' => $member->town,
             'gender' => $member->gender,
@@ -118,7 +119,7 @@ final class CivicPresenter
 
     /**
      * @param  iterable<int, HouseMember2026>  $rows
-     * @return list<array{id: int, name_ar: string, governorate_ar: string|null, district: string|null, town: string|null, gender: string|null, birth_year: int|null, age: int|null, selection_method: string|null, category: string|null, status: string, member_number: string|null, management_position: string|null, facebook_url: string|null, twitter_url: string|null}>
+     * @return list<array{id: int, name_ar: string, governorate_ar: string|null, governorate_id: string|null, district: string|null, town: string|null, gender: string|null, birth_year: int|null, age: int|null, selection_method: string|null, category: string|null, status: string, member_number: string|null, management_position: string|null, facebook_url: string|null, twitter_url: string|null}>
      */
     public function houseMembers(iterable $rows): array
     {

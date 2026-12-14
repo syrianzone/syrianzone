@@ -7,6 +7,7 @@ use App\Services\Directories\DirectorySuggestionService;
 use App\Services\Phonebook\PhonebookDirectoryService;
 use App\Services\Phonebook\PhonebookPresenter;
 use App\Services\Phonebook\PhonebookRules;
+use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,6 +37,7 @@ class PhonebookAdminController extends Controller
         return inertia('Admin/Phonebook/Index', [
             'categories' => $this->directory->categories(),
             'entries' => $this->directory->entries(),
+            'officialEntities' => SyOfficialDirectoryService::organizationOptions(),
             'pendingSuggestionsCount' => app(DirectorySuggestionService::class)->pendingCount('phonebook'),
         ]);
     }

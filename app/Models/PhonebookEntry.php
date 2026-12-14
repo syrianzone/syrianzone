@@ -5,18 +5,23 @@ namespace App\Models;
 use App\Models\Concerns\FoldsSearchColumns;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PhonebookEntry extends Model
 {
     use FoldsSearchColumns, HasFactory;
 
     protected $table = 'phonebook_entries';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
         'id',
         'category_id',
+        'governorate_id',
+        'official_entity_id',
         'name_ar',
         'name_en',
         'number',
@@ -35,8 +40,16 @@ class PhonebookEntry extends Model
         ];
     }
 
-    public function category()
+    public function category(): BelongsTo
     {
         return $this->belongsTo(PhonebookCategory::class, 'category_id', 'id');
+    }
+
+    /**
+     * @return BelongsTo<OfficialEntity, $this>
+     */
+    public function officialEntity(): BelongsTo
+    {
+        return $this->belongsTo(OfficialEntity::class, 'official_entity_id', 'id');
     }
 }

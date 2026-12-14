@@ -11,6 +11,7 @@ import FieldError, { fieldA11y } from '@/Components/ui/field-error';
 import { UploadCloud, Image as ImageIcon } from 'lucide-react';
 import type { AdminOfficialEntity, OfficialCategory, SocialLinks } from '@/Domain/syofficial/types';
 import { SOCIAL_PLATFORMS } from '@/Domain/syofficial/social';
+import { governorateOptions } from '@/Domain/geography/governorates';
 
 interface EntityDialogProps {
     open: boolean;
@@ -36,9 +37,12 @@ export default function EntityDialog({ open, onOpenChange, entity, categories }:
     }, [imagePreview]);
     const imageInputRef = useRef<HTMLInputElement>(null);
 
+    const governorateChoices = governorateOptions();
+
     const { data, setData, post, put, processing, errors, reset } = useJsonForm({
         id: entity?.id || '',
         category_id: entity?.category_id || (categories[0]?.id || ''),
+        governorate_id: entity?.governorate_id || '',
         name: entity?.name || '',
         name_ar: entity?.name_ar || '',
         description: entity?.description || '',
@@ -53,6 +57,7 @@ export default function EntityDialog({ open, onOpenChange, entity, categories }:
             setData({
                 id: entity.id,
                 category_id: entity.category_id,
+                governorate_id: entity.governorate_id || '',
                 name: entity.name,
                 name_ar: entity.name_ar,
                 description: entity.description || '',
@@ -144,6 +149,32 @@ export default function EntityDialog({ open, onOpenChange, entity, categories }:
                             </Select>
                             <FieldError id="entity-category-error" message={errors.category_id} />
                         </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="governorate_id">المحافظة (اختياري)</Label>
+                        <Select
+                            value={data.governorate_id || 'none'}
+                            onValueChange={(val) => setData('governorate_id', val === 'none' ? '' : val)}
+                        >
+                            <SelectTrigger
+                                id="governorate_id"
+                                className="w-full"
+                                aria-label="اختر المحافظة"
+                                {...fieldA11y('entity-governorate-error', errors.governorate_id)}
+                            >
+                                <SelectValue placeholder="وطني / بدون محافظة" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="none">وطني / بدون محافظة</SelectItem>
+                                {governorateChoices.map((opt) => (
+                                    <SelectItem key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <FieldError id="entity-governorate-error" message={errors.governorate_id} />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

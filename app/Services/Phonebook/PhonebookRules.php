@@ -2,7 +2,9 @@
 
 namespace App\Services\Phonebook;
 
+use App\Support\Governorates;
 use App\Support\Validation\PartialRules;
+use Illuminate\Validation\Rule;
 
 /**
  * Validation rules for the phonebook admin: categories, entries and their
@@ -62,6 +64,8 @@ final class PhonebookRules
             'number' => 'required|string|max:64',
             'is_whatsapp' => 'boolean',
             'source_url' => 'nullable|url|max:500',
+            'governorate_id' => ['nullable', 'string', Rule::in(Governorates::slugs())],
+            'official_entity_id' => ['nullable', 'string', 'exists:official_entities,id'],
             'is_active' => 'boolean',
         ];
     }
@@ -80,6 +84,8 @@ final class PhonebookRules
             'number' => 'required|string|max:64',
             'is_whatsapp' => 'boolean',
             'source_url' => 'nullable|url|max:500',
+            'governorate_id' => ['nullable', 'string', Rule::in(Governorates::slugs())],
+            'official_entity_id' => ['nullable', 'string', 'exists:official_entities,id'],
             'is_active' => 'boolean',
         ];
     }
@@ -179,7 +185,12 @@ final class PhonebookRules
      */
     public static function entryFilters(): array
     {
-        return ['category_id' => 'sometimes|string|max:64', 'only_active' => 'sometimes|boolean'];
+        return [
+            'category_id' => 'sometimes|string|max:64',
+            'governorate_id' => ['sometimes', 'nullable', 'string', Rule::in(Governorates::slugs())],
+            'official_entity_id' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'only_active' => 'sometimes|boolean',
+        ];
     }
 
     /**

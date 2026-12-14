@@ -7,6 +7,7 @@ use App\Services\Civic\CivicDirectory;
 use App\Services\Civic\CivicPresenter;
 use App\Services\Civic\CivicRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Governorates;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -32,6 +33,11 @@ class ListHouseMembersAdminTool extends HouseTool
         return [
             'governorate' => $schema->string()
                 ->description('Optional Arabic governorate filter (exact match against governorate_ar).'),
+
+            'governorate_id' => $schema->string()
+                ->enum(Governorates::slugs())
+                ->nullable()
+                ->description('Optional canonical governorate slug filter (e.g. "damascus", "aleppo").'),
 
             'status' => $schema->string()
                 ->enum(['active', 'resigned', 'dead', 'inactive'])
@@ -70,6 +76,7 @@ class ListHouseMembersAdminTool extends HouseTool
             status: ($validated['status'] ?? null) ?: null,
             gender: ($validated['gender'] ?? null) ?: null,
             q: $q !== '' ? $q : null,
+            governorateId: ($validated['governorate_id'] ?? null) ?: null,
         );
 
         $presenter = app(CivicPresenter::class);

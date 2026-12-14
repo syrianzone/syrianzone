@@ -26630,6 +26630,18 @@
                                                                     "null"
                                                                 ]
                                                             },
+                                                            "governorate_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "official_entity_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
                                                             "is_active": {
                                                                 "type": "boolean"
                                                             }
@@ -26639,6 +26651,8 @@
                                                             "name_ar",
                                                             "number",
                                                             "source_url",
+                                                            "governorate_id",
+                                                            "official_entity_id",
                                                             "is_active"
                                                         ]
                                                     }
@@ -51202,6 +51216,12 @@
                                                             "null"
                                                         ]
                                                     },
+                                                    "governorate_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "district": {
                                                         "type": [
                                                             "string",
@@ -51276,6 +51296,7 @@
                                                     "id",
                                                     "name_ar",
                                                     "governorate_ar",
+                                                    "governorate_id",
                                                     "district",
                                                     "town",
                                                     "gender",
@@ -51358,6 +51379,29 @@
                                             "null"
                                         ],
                                         "maxLength": 128
+                                    },
+                                    "governorate_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "damascus",
+                                            "rural-damascus",
+                                            "aleppo",
+                                            "homs",
+                                            "hama",
+                                            "latakia",
+                                            "tartus",
+                                            "idlib",
+                                            "deir-ez-zor",
+                                            "raqqa",
+                                            "hasakah",
+                                            "daraa",
+                                            "sweida",
+                                            "quneitra",
+                                            null
+                                        ]
                                     },
                                     "district": {
                                         "type": [
@@ -51484,6 +51528,12 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "governorate_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "district": {
                                                     "type": [
                                                         "string",
@@ -51558,6 +51608,7 @@
                                                 "id",
                                                 "name_ar",
                                                 "governorate_ar",
+                                                "governorate_id",
                                                 "district",
                                                 "town",
                                                 "gender",
@@ -51681,6 +51732,29 @@
                                         ],
                                         "maxLength": 128
                                     },
+                                    "governorate_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "damascus",
+                                            "rural-damascus",
+                                            "aleppo",
+                                            "homs",
+                                            "hama",
+                                            "latakia",
+                                            "tartus",
+                                            "idlib",
+                                            "deir-ez-zor",
+                                            "raqqa",
+                                            "hasakah",
+                                            "daraa",
+                                            "sweida",
+                                            "quneitra",
+                                            null
+                                        ]
+                                    },
                                     "district": {
                                         "type": [
                                             "string",
@@ -51803,6 +51877,12 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "governorate_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "district": {
                                                     "type": [
                                                         "string",
@@ -51877,6 +51957,7 @@
                                                 "id",
                                                 "name_ar",
                                                 "governorate_ar",
+                                                "governorate_id",
                                                 "district",
                                                 "town",
                                                 "gender",
@@ -58700,6 +58781,35 @@
                                         "format": "uri",
                                         "maxLength": 500
                                     },
+                                    "governorate_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "damascus",
+                                            "rural-damascus",
+                                            "aleppo",
+                                            "homs",
+                                            "hama",
+                                            "latakia",
+                                            "tartus",
+                                            "idlib",
+                                            "deir-ez-zor",
+                                            "raqqa",
+                                            "hasakah",
+                                            "daraa",
+                                            "sweida",
+                                            "quneitra",
+                                            null
+                                        ]
+                                    },
+                                    "official_entity_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
                                     "is_active": {
                                         "type": "boolean"
                                     }
@@ -58757,6 +58867,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "governorate_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "official_entity_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "order_column": {
                                                     "type": "integer"
                                                 },
@@ -58773,6 +58895,8 @@
                                                 "number",
                                                 "is_whatsapp",
                                                 "source_url",
+                                                "governorate_id",
+                                                "official_entity_id",
                                                 "order_column",
                                                 "is_active"
                                             ]
@@ -59058,6 +59182,35 @@
                                         "format": "uri",
                                         "maxLength": 500
                                     },
+                                    "governorate_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "damascus",
+                                            "rural-damascus",
+                                            "aleppo",
+                                            "homs",
+                                            "hama",
+                                            "latakia",
+                                            "tartus",
+                                            "idlib",
+                                            "deir-ez-zor",
+                                            "raqqa",
+                                            "hasakah",
+                                            "daraa",
+                                            "sweida",
+                                            "quneitra",
+                                            null
+                                        ]
+                                    },
+                                    "official_entity_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
                                     "is_active": {
                                         "type": "boolean"
                                     }
@@ -59115,6 +59268,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "governorate_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "official_entity_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "order_column": {
                                                     "type": "integer"
                                                 },
@@ -59131,6 +59296,8 @@
                                                 "number",
                                                 "is_whatsapp",
                                                 "source_url",
+                                                "governorate_id",
+                                                "official_entity_id",
                                                 "order_column",
                                                 "is_active"
                                             ]
@@ -59447,6 +59614,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "governorate_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "official_entity_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "order_column": {
                                                     "type": "integer"
                                                 },
@@ -59463,6 +59642,8 @@
                                                 "number",
                                                 "is_whatsapp",
                                                 "source_url",
+                                                "governorate_id",
+                                                "official_entity_id",
                                                 "order_column",
                                                 "is_active"
                                             ]
@@ -59687,6 +59868,18 @@
                                                             },
                                                             "source_url": {
                                                                 "type": "string"
+                                                            },
+                                                            "governorate_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "official_entity_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
                                                             }
                                                         },
                                                         "required": [
@@ -59698,7 +59891,9 @@
                                                             "name_en",
                                                             "number",
                                                             "is_whatsapp",
-                                                            "source_url"
+                                                            "source_url",
+                                                            "governorate_id",
+                                                            "official_entity_id"
                                                         ]
                                                     }
                                                 }
@@ -94464,6 +94659,29 @@
                                     "category_id": {
                                         "type": "string"
                                     },
+                                    "governorate_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "damascus",
+                                            "rural-damascus",
+                                            "aleppo",
+                                            "homs",
+                                            "hama",
+                                            "latakia",
+                                            "tartus",
+                                            "idlib",
+                                            "deir-ez-zor",
+                                            "raqqa",
+                                            "hasakah",
+                                            "daraa",
+                                            "sweida",
+                                            "quneitra",
+                                            null
+                                        ]
+                                    },
                                     "name": {
                                         "type": "string",
                                         "maxLength": 255
@@ -94553,6 +94771,12 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "governorate_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "name": {
                                                     "type": "string"
                                                 },
@@ -94595,6 +94819,7 @@
                                                 "category_id",
                                                 "category_label_ar",
                                                 "category_label_en",
+                                                "governorate_id",
                                                 "name",
                                                 "name_ar",
                                                 "description",
@@ -94887,6 +95112,29 @@
                                     "category_id": {
                                         "type": "string"
                                     },
+                                    "governorate_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "damascus",
+                                            "rural-damascus",
+                                            "aleppo",
+                                            "homs",
+                                            "hama",
+                                            "latakia",
+                                            "tartus",
+                                            "idlib",
+                                            "deir-ez-zor",
+                                            "raqqa",
+                                            "hasakah",
+                                            "daraa",
+                                            "sweida",
+                                            "quneitra",
+                                            null
+                                        ]
+                                    },
                                     "name": {
                                         "type": "string",
                                         "maxLength": 255
@@ -94974,6 +95222,12 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "governorate_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "name": {
                                                     "type": "string"
                                                 },
@@ -95016,6 +95270,7 @@
                                                 "category_id",
                                                 "category_label_ar",
                                                 "category_label_en",
+                                                "governorate_id",
                                                 "name",
                                                 "name_ar",
                                                 "description",
@@ -95374,6 +95629,12 @@
                                                             "category": {
                                                                 "type": "string"
                                                             },
+                                                            "governorate_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
                                                             "socials": {
                                                                 "type": "object",
                                                                 "additionalProperties": {
@@ -95389,6 +95650,7 @@
                                                             "description_ar",
                                                             "image",
                                                             "category",
+                                                            "governorate_id",
                                                             "socials"
                                                         ]
                                                     }

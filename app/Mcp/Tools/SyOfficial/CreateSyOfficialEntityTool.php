@@ -7,6 +7,7 @@ use App\Services\SyOfficial\SyOfficialPresenter;
 use App\Services\SyOfficial\SyOfficialRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
+use App\Support\Governorates;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -40,6 +41,11 @@ class CreateSyOfficialEntityTool extends SyOfficialTool
             'category_id' => $schema->string()
                 ->description('Category to put this entity in. Get valid ids from list-syofficial-categories.')
                 ->required(),
+
+            'governorate_id' => $schema->string()
+                ->enum(Governorates::slugs())
+                ->nullable()
+                ->description('Optional canonical governorate slug when this entity represents a Syrian governorate (e.g. "damascus", "aleppo").'),
 
             'name' => $schema->string()->description('English name. Required.')->required(),
 

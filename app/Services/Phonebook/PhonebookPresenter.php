@@ -28,7 +28,7 @@ final class PhonebookPresenter
     /**
      * An entry, with its category's Arabic label when the category is loaded.
      *
-     * @return array{id: string, category_id: string, category_label_ar: string|null, name_ar: string, name_en: string|null, number: string, is_whatsapp: bool, source_url: string|null, order_column: int, is_active: bool}
+     * @return array{id: string, category_id: string, category_label_ar: string|null, name_ar: string, name_en: string|null, number: string, is_whatsapp: bool, source_url: string|null, governorate_id: string|null, official_entity_id: string|null, order_column: int, is_active: bool}
      */
     public function entry(PhonebookEntry $entry): array
     {
@@ -41,6 +41,8 @@ final class PhonebookPresenter
             'number' => $entry->number,
             'is_whatsapp' => (bool) $entry->is_whatsapp,
             'source_url' => $entry->source_url,
+            'governorate_id' => $entry->governorate_id,
+            'official_entity_id' => $entry->official_entity_id,
             'order_column' => (int) $entry->order_column,
             'is_active' => (bool) $entry->is_active,
         ];

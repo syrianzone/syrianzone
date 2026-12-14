@@ -28,6 +28,7 @@ abstract class HouseTool extends AuditedTool
             'id' => $schema->integer(),
             'name_ar' => $schema->string(),
             'governorate_ar' => $schema->string()->nullable(),
+            'governorate_id' => $schema->string()->nullable(),
             'district' => $schema->string()->nullable(),
             'town' => $schema->string()->nullable(),
             'gender' => $schema->string()->nullable(),

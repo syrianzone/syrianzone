@@ -15932,6 +15932,8 @@ export interface operations {
                                 name_ar: string;
                                 number: string;
                                 source_url: string | null;
+                                governorate_id: string | null;
+                                official_entity_id: string | null;
                                 is_active: boolean;
                             }[];
                         };
@@ -23949,6 +23951,7 @@ export interface operations {
                             id: number;
                             name_ar: string;
                             governorate_ar: string | null;
+                            governorate_id: string | null;
                             district: string | null;
                             town: string | null;
                             gender: string | null;
@@ -23997,6 +24000,8 @@ export interface operations {
                 "application/json": {
                     name_ar: string;
                     governorate_ar?: string | null;
+                    /** @enum {string|null} */
+                    governorate_id?: "damascus" | "rural-damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "idlib" | "deir-ez-zor" | "raqqa" | "hasakah" | "daraa" | "sweida" | "quneitra" | null;
                     district?: string | null;
                     town?: string | null;
                     /** @enum {string|null} */
@@ -24025,6 +24030,7 @@ export interface operations {
                             id: number;
                             name_ar: string;
                             governorate_ar: string | null;
+                            governorate_id: string | null;
                             district: string | null;
                             town: string | null;
                             gender: string | null;
@@ -24093,6 +24099,8 @@ export interface operations {
                 "application/json": {
                     name_ar?: string;
                     governorate_ar?: string | null;
+                    /** @enum {string|null} */
+                    governorate_id?: "damascus" | "rural-damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "idlib" | "deir-ez-zor" | "raqqa" | "hasakah" | "daraa" | "sweida" | "quneitra" | null;
                     district?: string | null;
                     town?: string | null;
                     /** @enum {string|null} */
@@ -24121,6 +24129,7 @@ export interface operations {
                             id: number;
                             name_ar: string;
                             governorate_ar: string | null;
+                            governorate_id: string | null;
                             district: string | null;
                             town: string | null;
                             gender: string | null;
@@ -26498,6 +26507,9 @@ export interface operations {
                     is_whatsapp?: boolean;
                     /** Format: uri */
                     source_url?: string | null;
+                    /** @enum {string|null} */
+                    governorate_id?: "damascus" | "rural-damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "idlib" | "deir-ez-zor" | "raqqa" | "hasakah" | "daraa" | "sweida" | "quneitra" | null;
+                    official_entity_id?: string | null;
                     is_active?: boolean;
                 };
             };
@@ -26518,6 +26530,8 @@ export interface operations {
                             number: string;
                             is_whatsapp: boolean;
                             source_url: string | null;
+                            governorate_id: string | null;
+                            official_entity_id: string | null;
                             order_column: number;
                             is_active: boolean;
                         };
@@ -26655,6 +26669,9 @@ export interface operations {
                     is_whatsapp?: boolean;
                     /** Format: uri */
                     source_url?: string | null;
+                    /** @enum {string|null} */
+                    governorate_id?: "damascus" | "rural-damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "idlib" | "deir-ez-zor" | "raqqa" | "hasakah" | "daraa" | "sweida" | "quneitra" | null;
+                    official_entity_id?: string | null;
                     is_active?: boolean;
                 };
             };
@@ -26675,6 +26692,8 @@ export interface operations {
                             number: string;
                             is_whatsapp: boolean;
                             source_url: string | null;
+                            governorate_id: string | null;
+                            official_entity_id: string | null;
                             order_column: number;
                             is_active: boolean;
                         };
@@ -26845,6 +26864,8 @@ export interface operations {
                             number: string;
                             is_whatsapp: boolean;
                             source_url: string | null;
+                            governorate_id: string | null;
+                            official_entity_id: string | null;
                             order_column: number;
                             is_active: boolean;
                         };
@@ -26945,6 +26966,8 @@ export interface operations {
                                 number: string;
                                 is_whatsapp: boolean;
                                 source_url: string;
+                                governorate_id: string | null;
+                                official_entity_id: string | null;
                             }[];
                         };
                         meta: {
@@ -40151,6 +40174,8 @@ export interface operations {
                 "multipart/form-data": {
                     id: string;
                     category_id: string;
+                    /** @enum {string|null} */
+                    governorate_id?: "damascus" | "rural-damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "idlib" | "deir-ez-zor" | "raqqa" | "hasakah" | "daraa" | "sweida" | "quneitra" | null;
                     name: string;
                     name_ar: string;
                     description?: string | null;
@@ -40178,6 +40203,7 @@ export interface operations {
                             category_id: string;
                             category_label_ar: string | null;
                             category_label_en: string | null;
+                            governorate_id: string | null;
                             name: string;
                             name_ar: string;
                             description: string | null;
@@ -40334,6 +40360,8 @@ export interface operations {
             content: {
                 "multipart/form-data": {
                     category_id: string;
+                    /** @enum {string|null} */
+                    governorate_id?: "damascus" | "rural-damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "idlib" | "deir-ez-zor" | "raqqa" | "hasakah" | "daraa" | "sweida" | "quneitra" | null;
                     name: string;
                     name_ar: string;
                     description?: string | null;
@@ -40360,6 +40388,7 @@ export interface operations {
                             category_id: string;
                             category_label_ar: string | null;
                             category_label_en: string | null;
+                            governorate_id: string | null;
                             name: string;
                             name_ar: string;
                             description: string | null;
@@ -40545,6 +40574,7 @@ export interface operations {
                                 description_ar: string;
                                 image: string | null;
                                 category: string;
+                                governorate_id: string | null;
                                 socials: {
                                     [key: string]: string;
                                 };

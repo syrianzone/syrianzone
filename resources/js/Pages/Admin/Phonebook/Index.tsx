@@ -18,15 +18,18 @@ import { Label } from "@/Components/ui/label";
 import { Switch } from "@/Components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/Components/ui/table";
 import AdminLayout from '@/Components/admin/AdminLayout';
+import OfficialEntitySelect, { type OfficialEntitySelectOption } from '@/Components/admin/OfficialEntitySelect';
 import { useCan } from '@/Lib/useCan';
 import { notify } from '@/Lib/notify';
 import { adminWrite } from '@/Lib/useJsonForm';
 import { confirmDialog } from '@/Lib/confirm';
-import type { PhonebookCategory, PhonebookEntry } from '@/Domain/phonebook/types';
+import { governorateById, governorateOptions } from '@/Domain/geography/governorates';
+import type { PhonebookCategory, PhonebookEntry, PhonebookEntryPayload } from '@/Domain/phonebook/types';
 
 interface AdminPhonebookProps {
     categories: PhonebookCategory[];
     entries: PhonebookEntry[];
+    officialEntities?: OfficialEntitySelectOption[];
     pendingSuggestionsCount?: number;
 }
 
@@ -36,6 +39,7 @@ const entrySearchText = (entry: PhonebookEntry) =>
 export default function PhonebookAdminIndex({
     categories,
     entries,
+    officialEntities = [],
     pendingSuggestionsCount: initialPendingSuggestionsCount = 0,
 }: AdminPhonebookProps) {
     // Each control is gated on the capability its route requires (routes/web.php).
@@ -83,9 +87,17 @@ export default function PhonebookAdminIndex({
         if (Object.keys(entryErrors).length === 0) return;
         entryFormRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
     }, [entryErrors]);
+    const governorateChoices = useMemo(() => governorateOptions(), []);
+    const entityById = useMemo(
+        () => new Map(officialEntities.map((entity) => [entity.id, entity])),
+        [officialEntities],
+    );
+
     const [entryForm, setEntryForm] = useState({
         id: '',
         category_id: categories[0]?.id || 'emergency',
+        governorate_id: '',
+        official_entity_id: '',
         name_ar: '',
         name_en: '',
         number: '',
@@ -118,6 +130,8 @@ export default function PhonebookAdminIndex({
         setEntryForm({
             id: '',
             category_id: categories[0]?.id || 'emergency',
+            governorate_id: '',
+            official_entity_id: '',
             name_ar: '',
             name_en: '',
             number: '',
@@ -134,6 +148,8 @@ export default function PhonebookAdminIndex({
         setEntryForm({
             id: entry.id,
             category_id: entry.category_id ?? categories[0]?.id ?? 'emergency',
+            governorate_id: entry.governorate_id ?? '',
+            official_entity_id: entry.official_entity_id ?? '',
             name_ar: entry.name_ar,
             name_en: entry.name_en || '',
             number: entry.number,
@@ -160,13 +176,18 @@ export default function PhonebookAdminIndex({
         setEntrySaving(true);
         setEntryErrors({});
         const url = editingEntry ? `/api/v1/admin/phonebook/entries/${editingEntry.id}` : '/api/v1/admin/phonebook/entries';
-        void adminWrite(editingEntry ? 'put' : 'post', url, entryForm, {
+        const payload: PhonebookEntryPayload = {
+            ...entryForm,
+            governorate_id: entryForm.governorate_id || null,
+            official_entity_id: entryForm.official_entity_id || null,
+        };
+        void adminWrite(editingEntry ? 'put' : 'post', url, payload, {
             onSuccess: () => setEntryModalOpen(false),
             onFieldErrors: (errors) => {
                 setEntryErrors(errors);
                 // Errors on fields the form shows are rendered inline; anything
                 // else still needs a visible outcome.
-                const shown = ['name_ar', 'name_en', 'number', 'category_id', 'source_url'];
+                const shown = ['name_ar', 'name_en', 'number', 'category_id', 'governorate_id', 'official_entity_id', 'source_url'];
                 if (!Object.keys(errors).some((key) => shown.includes(key))) {
                     notify.error(Object.values(errors)[0] ?? 'تعذر حفظ البيانات');
                 }
@@ -335,6 +356,22 @@ export default function PhonebookAdminIndex({
                                                 {item.name_en && (
                                                     <span className="text-xs text-muted-foreground block">{item.name_en}</span>
                                                 )}
+                                                {(item.governorate_id || item.official_entity_id) && (
+                                                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                                        {item.governorate_id && (
+                                                            <Badge variant="secondary" className="text-[11px] font-normal">
+                                                                {governorateById(item.governorate_id)?.nameAr ?? item.governorate_id}
+                                                            </Badge>
+                                                        )}
+                                                        {item.official_entity_id && (
+                                                            <Badge variant="outline" className="text-[11px] font-normal">
+                                                                {entityById.get(item.official_entity_id)?.name_ar ||
+                                                                    entityById.get(item.official_entity_id)?.name ||
+                                                                    item.official_entity_id}
+                                                            </Badge>
+                                                        )}
+                                                    </div>
+                                                )}
                                             </div>
                                         </TableCell>
                                         <TableCell className="font-mono font-extrabold text-sm text-foreground">
@@ -403,7 +440,7 @@ export default function PhonebookAdminIndex({
                     </Tabs>
 
                     <Dialog open={entryModalOpen} onOpenChange={setEntryModalOpen}>
-                        <DialogContent className="max-w-lg" dir="rtl">
+                        <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto" dir="rtl">
                             <DialogHeader>
                                 <DialogTitle>{editingEntry ? 'تعديل بيانات الرقم' : 'إضافة رقم هاتف جديد'}</DialogTitle>
                                 <DialogDescription>الرقم وجهته وفئته كما تظهر في دليل الهاتف العام.</DialogDescription>
@@ -464,6 +501,37 @@ export default function PhonebookAdminIndex({
                                         </select>
                                         <FieldError id="entry-category-error" message={entryErrors.category_id} />
                                     </div>
+                                </div>
+
+                                <div className="space-y-1">
+                                    <Label htmlFor="entry-governorate">المحافظة (اختياري)</Label>
+                                    <select
+                                        id="entry-governorate"
+                                        {...fieldA11y('entry-governorate-error', entryErrors.governorate_id)}
+                                        value={entryForm.governorate_id}
+                                        onChange={(e) => setEntryForm({ ...entryForm, governorate_id: e.target.value })}
+                                        className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm"
+                                    >
+                                        <option value="">عام / على مستوى سوريا</option>
+                                        {governorateChoices.map((opt) => (
+                                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                        ))}
+                                    </select>
+                                    <FieldError id="entry-governorate-error" message={entryErrors.governorate_id} />
+                                </div>
+
+                                <div className="space-y-1">
+                                    <Label htmlFor="entry-official-entity">الجهة الرسمية المرتبطة (اختياري)</Label>
+                                    <OfficialEntitySelect
+                                        id="entry-official-entity"
+                                        entities={officialEntities}
+                                        value={entryForm.official_entity_id}
+                                        onChange={(value) => setEntryForm({ ...entryForm, official_entity_id: value })}
+                                        emptyLabel="بدون جهة رسمية"
+                                        invalid={Boolean(entryErrors.official_entity_id)}
+                                        describedBy={entryErrors.official_entity_id ? 'entry-official-entity-error' : undefined}
+                                    />
+                                    <FieldError id="entry-official-entity-error" message={entryErrors.official_entity_id} />
                                 </div>
 
                                 <div className="space-y-1">

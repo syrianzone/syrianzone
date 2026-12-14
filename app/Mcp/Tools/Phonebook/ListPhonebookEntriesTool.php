@@ -8,6 +8,7 @@ use App\Services\Phonebook\PhonebookDirectoryService;
 use App\Services\Phonebook\PhonebookPresenter;
 use App\Services\Phonebook\PhonebookRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Governorates;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -41,6 +42,15 @@ class ListPhonebookEntriesTool extends AuditedTool
             'category_id' => $schema->string()
                 ->description('Restrict to one phonebook category. Get valid ids from list-phonebook-categories.'),
 
+            'governorate_id' => $schema->string()
+                ->enum(Governorates::slugs())
+                ->nullable()
+                ->description('Restrict to entries tagged with one canonical governorate slug.'),
+
+            'official_entity_id' => $schema->string()
+                ->nullable()
+                ->description('Restrict to entries linked to a SyOfficial official_entities.id slug.'),
+
             'only_active' => $schema->boolean()
                 ->description('When true, return only entries visible on the public site.')
                 ->default(false),
@@ -61,6 +71,8 @@ class ListPhonebookEntriesTool extends AuditedTool
                     'number' => $schema->string(),
                     'is_whatsapp' => $schema->boolean(),
                     'source_url' => $schema->string()->nullable(),
+                    'governorate_id' => $schema->string()->nullable(),
+                    'official_entity_id' => $schema->string()->nullable(),
                     'order_column' => $schema->integer(),
                     'is_active' => $schema->boolean(),
                 ])),
@@ -80,6 +92,14 @@ class ListPhonebookEntriesTool extends AuditedTool
             ->when(
                 isset($validated['category_id']),
                 fn ($c) => $c->where('category_id', $validated['category_id']),
+            )
+            ->when(
+                isset($validated['governorate_id']) && $validated['governorate_id'] !== '',
+                fn ($c) => $c->where('governorate_id', $validated['governorate_id']),
+            )
+            ->when(
+                isset($validated['official_entity_id']) && $validated['official_entity_id'] !== '',
+                fn ($c) => $c->where('official_entity_id', $validated['official_entity_id']),
             )
             ->when(
                 ($validated['only_active'] ?? false) === true,

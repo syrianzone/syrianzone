@@ -460,8 +460,17 @@ final class GovernorateDataService
             $site = GovWebSite::query()
                 ->where('is_active', true)
                 ->where('category', 'governorate')
-                ->whereIn('official_entity_id', $entityIds)
+                ->whereHas('officialEntity', fn ($q) => $q->where('governorate_id', $canonicalId))
                 ->first();
+
+            if (! $site instanceof GovWebSite) {
+                $site = GovWebSite::query()
+                    ->where('is_active', true)
+                    ->where('category', 'governorate')
+                    ->whereIn('official_entity_id', $entityIds)
+                    ->whereDoesntHave('officialEntity', fn ($q) => $q->whereNotNull('governorate_id'))
+                    ->first();
+            }
         } catch (\Throwable) {
             return null;
         }
@@ -1000,6 +1009,7 @@ final class GovernorateDataService
     {
         try {
             return PhonebookEntry::query()
+                ->with('officialEntity:id,governorate_id')
                 ->where('phonebook_entries.is_active', true)
                 ->join('phonebook_categories', 'phonebook_categories.id', '=', 'phonebook_entries.category_id')
                 ->where('phonebook_categories.is_active', true)
@@ -1008,6 +1018,8 @@ final class GovernorateDataService
                 ->get([
                     'phonebook_entries.id',
                     'phonebook_entries.category_id',
+                    'phonebook_entries.governorate_id',
+                    'phonebook_entries.official_entity_id',
                     'phonebook_entries.name_ar',
                     'phonebook_entries.name_en',
                     'phonebook_entries.number',
@@ -1060,6 +1072,23 @@ final class GovernorateDataService
                 continue;
             }
 
+            if ($entry->governorate_id !== null && trim((string) $entry->governorate_id) !== '') {
+                if ((string) $entry->governorate_id === $governorateId) {
+                    $matched[] = $this->formatPhonebookEntry($entry);
+                }
+
+                continue;
+            }
+
+            $entityGovernorateId = $entry->officialEntity?->governorate_id;
+            if ($entityGovernorateId !== null && trim((string) $entityGovernorateId) !== '') {
+                if ((string) $entityGovernorateId === $governorateId) {
+                    $matched[] = $this->formatPhonebookEntry($entry);
+                }
+
+                continue;
+            }
+
             $catId = (string) $entry->category_id;
             $directGovMatch = false;
 
@@ -1104,6 +1133,10 @@ final class GovernorateDataService
 
     private function isNationalEmergencyEntry(PhonebookEntry $entry): bool
     {
+        if (filled($entry->governorate_id) || filled($entry->officialEntity?->governorate_id)) {
+            return false;
+        }
+
         $catId = (string) $entry->category_id;
         if (str_ends_with($catId, '_governorate')) {
             return false;

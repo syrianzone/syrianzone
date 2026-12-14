@@ -274,7 +274,7 @@ class PhonebookDirectoryService
      */
     protected function normalizeOptionalText(array $attributes): array
     {
-        foreach (['source_url', 'name_en'] as $field) {
+        foreach (['source_url', 'name_en', 'governorate_id', 'official_entity_id'] as $field) {
             if (! array_key_exists($field, $attributes)) {
                 continue;
             }

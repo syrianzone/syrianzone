@@ -144,6 +144,8 @@ final class DirectoryParityService
      *         name_ar: string,
      *         number: string,
      *         source_url: string|null,
+     *         governorate_id: string|null,
+     *         official_entity_id: string|null,
      *         is_active: bool
      *     }>
      * }
@@ -309,7 +311,7 @@ final class DirectoryParityService
                 ->where('source_url', '!=', '')
                 ->orderBy('order_column')
                 ->orderBy('id')
-                ->get(['id', 'name_ar', 'number', 'source_url', 'is_active']);
+                ->get(['id', 'name_ar', 'number', 'source_url', 'governorate_id', 'official_entity_id', 'is_active']);
 
             foreach ($entries as $entry) {
                 if (CanonicalHost::extract($entry->source_url) !== $host) {
@@ -321,6 +323,8 @@ final class DirectoryParityService
                     'name_ar' => (string) $entry->name_ar,
                     'number' => (string) $entry->number,
                     'source_url' => $entry->source_url !== null ? (string) $entry->source_url : null,
+                    'governorate_id' => $entry->governorate_id !== null ? (string) $entry->governorate_id : null,
+                    'official_entity_id' => $entry->official_entity_id !== null ? (string) $entry->official_entity_id : null,
                     'is_active' => (bool) $entry->is_active,
                 ];
             }

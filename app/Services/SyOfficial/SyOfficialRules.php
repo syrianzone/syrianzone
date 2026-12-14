@@ -2,7 +2,9 @@
 
 namespace App\Services\SyOfficial;
 
+use App\Support\Governorates;
 use App\Support\Validation\PartialRules;
+use Illuminate\Validation\Rule;
 
 /**
  * Validation rules for the SyOfficial admin: categories, entities and their
@@ -69,6 +71,7 @@ final class SyOfficialRules
         return [
             'id' => 'required|string|max:128|unique:official_entities,id|alpha_dash',
             'category_id' => 'required|exists:official_categories,id',
+            'governorate_id' => ['nullable', 'string', Rule::in(Governorates::slugs())],
             'name' => 'required|string|max:255',
             'name_ar' => 'required|string|max:255',
             'description' => 'nullable|string|max:'.self::DESCRIPTION_MAX,
@@ -89,6 +92,7 @@ final class SyOfficialRules
     {
         return [
             'category_id' => 'required|exists:official_categories,id',
+            'governorate_id' => ['nullable', 'string', Rule::in(Governorates::slugs())],
             'name' => 'required|string|max:255',
             'name_ar' => 'required|string|max:255',
             'description' => 'nullable|string|max:'.self::DESCRIPTION_MAX,
@@ -228,7 +232,11 @@ final class SyOfficialRules
      */
     public static function entityFilters(): array
     {
-        return ['category_id' => 'sometimes|string|max:64', 'only_active' => 'sometimes|boolean'];
+        return [
+            'category_id' => 'sometimes|string|max:64',
+            'governorate_id' => ['sometimes', 'nullable', 'string', Rule::in(Governorates::slugs())],
+            'only_active' => 'sometimes|boolean',
+        ];
     }
 
     /**

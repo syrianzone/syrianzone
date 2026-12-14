@@ -16,11 +16,10 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call([
-            \Database\Seeders\PopulationAtlasSeeder::class,
-            \Database\Seeders\AtlasSeeder::class,
-            \Database\Seeders\GuessWhoSeeder::class,
-            \Database\Seeders\HouseMembers2026Seeder::class,
-            \Database\Seeders\PhonebookSeeder::class,
+            AtlasSeeder::class,
+            GuessWhoSeeder::class,
+            HouseMembers2026Seeder::class,
+            PhonebookSeeder::class,
         ]);
     }
 }

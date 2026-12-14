@@ -37,11 +37,10 @@ export interface WeatherCurrent {
 
 /**
  * The weather vocabulary both upstreams speak, from `resources/data/weather.json`:
- * the WMO code table (code, the English wording PHP stores, the Arabic label for
- * the conditions line and the short one the forecast chips use) and the
- * OpenWeather wordings `/api/v1/weather` sends, which have no code. The same file
- * is read by `SyriaClimateService` and the environmental-data aggregator, so a
- * condition cannot be worded three ways.
+ * the WMO code table (code, its English wording, the Arabic label for the
+ * conditions line and the short one the forecast chips use) and the OpenWeather
+ * wordings `/api/v1/weather` sends, which have no code. One file, so a condition
+ * cannot be worded three ways.
  */
 const WEATHER_DESCRIPTIONS_AR: Record<string, string> = Object.fromEntries([
   ...raw.codes.map((row) => [row.en, row.label] as const),

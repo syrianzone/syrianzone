@@ -6,7 +6,6 @@ use App\Models\GovtTenure;
 use App\Models\PhonebookCategory;
 use App\Models\PhonebookEntry;
 use App\Models\Place;
-use App\Models\Population\PopulationDemographic;
 use App\Models\Route as TransitRoute;
 use App\Services\Atlas\Import\AdminDivisionsImporter;
 use App\Services\Atlas\Import\DtmImporter;
@@ -96,20 +95,6 @@ test('the governorates API sums the atlas population and cites the DTM round', f
         ->assertJsonPath('data.governorates.0.population.value', 1300)
         ->assertJsonPath('data.governorates.1.population.value', 4135)
         ->assertJsonPath('data.governorates.2.population', null);
-});
-
-test('the governorate pages read the current DTM round, not the old population table', function () {
-    fakeAladhanSuccess();
-    importAtlasPopulation();
-    PopulationDemographic::create([
-        'data_type' => 'population', 'source_id' => 4, 'note' => 'Governorate populations', 'date' => '2021-01-01',
-        'source_url' => 'https://www.geo-ref.net/en/syr.htm', 'city_name' => 'Aleppo', 'value' => 4118000,
-    ]);
-
-    $this->get('/governorates/aleppo')->assertOk()
-        ->assertInertia(fn ($page) => $page
-            ->where('population.value', 4135)
-            ->where('population.source_url', 'https://example.org/dtm'));
 });
 
 test('the governorates API has no population summary without population data', function () {

@@ -129,15 +129,13 @@ class WeatherService
         }, $answers);
     }
 
-    // Open-Meteo, the same provider and url conventions SyriaClimateService
-    // already uses here: free, no key, and the daily block is exactly the three
-    // series the widget needs. Every failure path returns [] rather than throwing,
+    // Open-Meteo: free, no key, and the daily block is exactly the three series
+    // the widget needs. Every failure path returns [] rather than throwing,
     // because this runs inside a request whose primary job is current conditions.
     //
     // The WMO code is passed through raw. Its Arabic label, and the Arabic of the
     // `description` above, live in resources/data/weather.json (`Domain/weather`),
-    // the same table SyriaClimateService and the environmental aggregator read, so
-    // display vocabulary stays in one place instead of being split across the
+    // so display vocabulary stays in one place instead of being split across the
     // boundary.
     /**
      * @return list<array{date: string, min: int, max: int, code: int}>

@@ -194,10 +194,10 @@ The canonical stays `/atlas`.
 | `resources/js/Lib/atlasPalette.test.ts` | the ramps in all 14 themes |
 | `scripts/atlas/*.test.ts` | the drawing, the datasets, the DTM history reader, the WorldPop sums, the CHIRPS reader |
 
-## Still on the old tables
+## The old population tables
 
-The `pop_*` tables, `PopulationAtlas`, `SyriaClimateService`,
-`PopulationAtlasSeeder` and the hourly `population:update-climate` job are no
-longer read by any page or endpoint. They go in a later release (stage 6 of the
-plan), because a migration must not break the release still serving traffic
-during a deploy ([ADR-0003](../adr/0003-zero-downtime-deploys.md)).
+The old population tables, their services, their seeder and the hourly climate
+job were dropped in `2026_12_13_100000_drop_population_atlas_tables`, one
+release after the new atlas went live, so the release still serving traffic
+during the deploy never needed them
+([ADR-0003](../adr/0003-zero-downtime-deploys.md)). Git history holds them.

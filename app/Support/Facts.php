@@ -496,21 +496,6 @@ final class Facts
     }
 
     /**
-     * The WMO weather codes (`resources/data/weather.json`): the English wording
-     * the population logs store, keyed by code. The same file carries the Arabic
-     * labels `Domain/weather` prints, so a condition is worded once.
-     *
-     * @return array<int, string>
-     */
-    public static function weatherCodes(): array
-    {
-        /** @var array<int, string> $codes */
-        $codes = array_column(self::json('weather')['codes'], 'en', 'code');
-
-        return $codes;
-    }
-
-    /**
      * Pre-generated Ramadan imsakiya timetable for a Hijri year.
      *
      * @return array{

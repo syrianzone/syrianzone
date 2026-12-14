@@ -36,6 +36,18 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\PublicHtmlEdgeCache::class);
         $middleware->append(\App\Http\Middleware\ApiErrorShape::class);
         
+        // Avoid Valkey/DB session reads & writes on anonymous public HTML
+        // requests whose cookies PublicHtmlEdgeCache will strip anyway.
+        $middleware->replaceInGroup(
+            'web',
+            \Illuminate\Session\Middleware\StartSession::class,
+            \App\Http\Middleware\StatelessPublicSession::class
+        );
+        $middleware->prependToPriorityList(
+            \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+            \App\Http\Middleware\StatelessPublicSession::class
+        );
+
         // Order is significant: SecurityHeaders generates the CSP nonce that
         // the Inertia root view stamps onto its script tags, so it has to run
         // before HandleInertiaRequests renders the response.

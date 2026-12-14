@@ -1,0 +1,29 @@
+# Syrian Zone FrankenPHP/Caddy server rules.
+# Loaded inside serversideup/php's (php-app-common) block via
+# `/etc/frankenphp/caddyfile-server.d/*.caddyfile`.
+
+# Proxy WebSocket connections to the Reverb server running on port 6001.
+handle /app/* {
+	reverse_proxy 127.0.0.1:6001
+}
+
+# Prevent directory collision on /tierlist (public/tierlist/ exists on disk).
+@tierlist path /tierlist /tierlist/
+rewrite @tierlist /frankenphp-worker.php
+
+# Serve pre-compressed Brotli and Gzip Vite assets with zero runtime CPU.
+@build_assets path_regexp ^/build/assets/.+\.(js|css|svg)$
+header @build_assets Cache-Control "public, max-age=31536000, immutable"
+handle @build_assets {
+	file_server {
+		precompressed br gzip
+	}
+}
+
+# Long-lived immutable caching for self-hosted fonts, Quran shards, and static packs.
+@immutable_static path /fonts/* /quran-data/* /flag-replacer/* /syid-assets/* /icons/*
+header @immutable_static Cache-Control "public, max-age=31536000, immutable"
+
+# Static brand assets and bundled JSON/GeoJSON datasets (1-day TTL + 7-day SWR).
+@bundled_data path /assets/* /data/*
+header @bundled_data Cache-Control "public, max-age=86400, stale-while-revalidate=604800"

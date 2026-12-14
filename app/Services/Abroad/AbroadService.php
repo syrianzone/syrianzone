@@ -37,7 +37,9 @@ final class AbroadService
         ?bool $isActive = null,
         ?string $q = null,
     ): Collection {
-        $query = AbroadResource::query()->with('country:id,slug,name_ar')->ordered();
+        $query = AbroadResource::query()
+            ->with(['country:id,slug,name_ar', 'officialEntity:id,socials,is_active'])
+            ->ordered();
 
         if ($country === 'global') {
             $query->whereNull('abroad_country_id');
@@ -172,6 +174,7 @@ final class AbroadService
         $resource = AbroadResource::create([
             'slug' => $slug,
             'abroad_country_id' => $countryId,
+            'official_entity_id' => $this->nullableTrim($data['official_entity_id'] ?? null),
             'kind' => (string) $data['kind'],
             'name_ar' => trim((string) $data['name_ar']),
             'name_original' => $this->nullableTrim($data['name_original'] ?? null),
@@ -193,7 +196,7 @@ final class AbroadService
 
         AbroadDirectory::forgetCache();
 
-        return $resource->fresh(['country:id,slug,name_ar']) ?? $resource;
+        return $resource->fresh(['country:id,slug,name_ar', 'officialEntity:id,socials,is_active']) ?? $resource;
     }
 
     /**
@@ -212,6 +215,9 @@ final class AbroadService
 
         if (array_key_exists('country', $data)) {
             $updates['abroad_country_id'] = $this->resolveCountryId($data['country']);
+        }
+        if (array_key_exists('official_entity_id', $data)) {
+            $updates['official_entity_id'] = $this->nullableTrim($data['official_entity_id']);
         }
         if (array_key_exists('kind', $data)) {
             $updates['kind'] = (string) $data['kind'];
@@ -275,7 +281,7 @@ final class AbroadService
             AbroadDirectory::forgetCache();
         }
 
-        return $resource->fresh(['country:id,slug,name_ar']) ?? $resource;
+        return $resource->fresh(['country:id,slug,name_ar', 'officialEntity:id,socials,is_active']) ?? $resource;
     }
 
     /**
@@ -294,7 +300,7 @@ final class AbroadService
         $resource->update(['is_active' => $next]);
         AbroadDirectory::forgetCache();
 
-        return $resource->fresh(['country:id,slug,name_ar']) ?? $resource;
+        return $resource->fresh(['country:id,slug,name_ar', 'officialEntity:id,socials,is_active']) ?? $resource;
     }
 
     private function authorize(Actor $actor, string $capability): void
@@ -307,7 +313,7 @@ final class AbroadService
     private function findResourceOrFail(string $slug): AbroadResource
     {
         $resource = AbroadResource::query()
-            ->with('country:id,slug,name_ar')
+            ->with(['country:id,slug,name_ar', 'officialEntity:id,socials,is_active'])
             ->where('slug', $slug)
             ->first();
 

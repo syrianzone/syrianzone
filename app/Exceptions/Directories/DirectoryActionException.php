@@ -31,6 +31,8 @@ class DirectoryActionException extends DomainActionException
 
     public const LINKS_NOT_KEYED = 'links_not_keyed';
 
+    public const URL_MISMATCH = 'url_mismatch';
+
     /**
      * @param  class-string  $label  Human noun for the message, e.g. 'Entity'.
      */
@@ -98,10 +100,20 @@ class DirectoryActionException extends DomainActionException
         );
     }
 
+    public static function urlMismatch(string $expectedUrl, string $actualUrl): self
+    {
+        return new self(
+            self::URL_MISMATCH,
+            "The tracked website URL changed before manual checks were saved (expected \"{$expectedUrl}\", current \"{$actualUrl}\"). Re-verify the current URL and retry.",
+            ['expected_url' => $expectedUrl, 'actual_url' => $actualUrl],
+        );
+    }
+
     public function httpStatus(): int
     {
         return match ($this->kind) {
             self::NOT_FOUND, self::CATEGORY_NOT_FOUND => 404,
+            self::URL_MISMATCH => 409,
             self::ID_TAKEN, self::SOCIALS_NOT_KEYED, self::LINKS_NOT_KEYED => 422,
             default => 422,
         };

@@ -6,7 +6,11 @@ use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Directories\DirectoryActionException;
 use App\Models\OfficialCategory;
 use App\Models\OfficialEntity;
+use App\Models\SyrianSite;
+use App\Services\Abroad\AbroadDirectory;
 use App\Services\Directories\SquareWebpImageService;
+use App\Services\GovWeb\GovWebAutoSync;
+use App\Services\Promises\SpeakerDirectory;
 use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
 use App\Support\Security\SafeRemoteImageFetcher;
@@ -14,6 +18,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The SyOfficial directory domain, transport-free.
@@ -46,6 +51,7 @@ class SyOfficialDirectoryService
         private readonly SquareWebpImageService $images,
         private readonly SyOfficialPolicy $policy,
         private readonly ?SafeRemoteImageFetcher $remoteImages = null,
+        private readonly ?GovWebAutoSync $govWebAutoSync = null,
     ) {}
 
     /**
@@ -129,6 +135,46 @@ class SyOfficialDirectoryService
     }
 
     /**
+     * Active non-people official entities formatted as lightweight picker options
+     * for admin forms (`/admin/sites`, `/admin/abroad`, etc.).
+     *
+     * @return list<array{id: string, name_ar: string, name: string, category_id: string, socials?: array<string, string>}>
+     */
+    public static function organizationOptions(bool $withSocials = false): array
+    {
+        if (! Schema::hasTable('official_entities')) {
+            return [];
+        }
+
+        $columns = $withSocials
+            ? ['id', 'name_ar', 'name', 'category_id', 'socials']
+            : ['id', 'name_ar', 'name', 'category_id'];
+
+        return OfficialEntity::query()
+            ->where('is_active', true)
+            ->whereNotIn('category_id', SpeakerDirectory::PEOPLE_CATEGORIES)
+            ->orderBy('name_ar')
+            ->orderBy('id')
+            ->get($columns)
+            ->map(static function (OfficialEntity $entity) use ($withSocials): array {
+                $row = [
+                    'id' => (string) $entity->id,
+                    'name_ar' => (string) $entity->name_ar,
+                    'name' => (string) $entity->name,
+                    'category_id' => (string) $entity->category_id,
+                ];
+
+                if ($withSocials) {
+                    $row['socials'] = is_array($entity->socials) ? $entity->socials : [];
+                }
+
+                return $row;
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
      * @return Collection<int, OfficialCategory>
      */
     public function categories()
@@ -202,13 +248,30 @@ class SyOfficialDirectoryService
      */
     public function updateCategory(Actor $actor, string $id, array $attributes): OfficialCategory
     {
-        $category = $this->findCategory($id);
+        $visibilityChanged = false;
+        $category = DB::transaction(function () use ($actor, $id, $attributes, &$visibilityChanged): OfficialCategory {
+            /** @var OfficialCategory|null $locked */
+            $locked = OfficialCategory::query()->whereKey($id)->lockForUpdate()->first();
+            if ($locked === null) {
+                throw DirectoryActionException::notFound($id, 'Category');
+            }
 
-        $this->policy->authorizeChanges($actor, $category, $attributes);
+            $this->policy->authorizeChanges($actor, $locked, $attributes);
 
-        $category->update($attributes);
+            $wasActive = (bool) $locked->is_active;
+            $locked->update($attributes);
+            $visibilityChanged = (bool) $locked->is_active !== $wasActive;
 
-        $this->flushCache();
+            return $locked;
+        });
+
+        try {
+            if ($visibilityChanged || array_key_exists('is_active', $attributes)) {
+                $this->govWebSync()->syncOfficialCategory($category);
+            }
+        } finally {
+            $this->flushCache();
+        }
 
         return $category;
     }
@@ -219,13 +282,25 @@ class SyOfficialDirectoryService
      */
     public function setCategoryActive(Actor $actor, string $id, bool $isActive): OfficialCategory
     {
-        $category = $this->findCategory($id);
+        $category = DB::transaction(function () use ($actor, $id, $isActive): OfficialCategory {
+            /** @var OfficialCategory|null $locked */
+            $locked = OfficialCategory::query()->whereKey($id)->lockForUpdate()->first();
+            if ($locked === null) {
+                throw DirectoryActionException::notFound($id, 'Category');
+            }
 
-        $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
+            $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
 
-        $category->update(['is_active' => $isActive]);
+            $locked->update(['is_active' => $isActive]);
 
-        $this->flushCache();
+            return $locked;
+        });
+
+        try {
+            $this->govWebSync()->syncOfficialCategory($category);
+        } finally {
+            $this->flushCache();
+        }
 
         return $category;
     }
@@ -251,15 +326,61 @@ class SyOfficialDirectoryService
      */
     public function deleteCategory(Actor $actor, string $id): int
     {
-        $category = $this->findCategory($id);
-
+        $this->findCategory($id);
         $this->policy->authorize($actor, SyOfficialPolicy::DELETE);
 
-        $entityCount = OfficialEntity::where('category_id', $id)->count();
+        $initialLockKeys = OfficialEntity::query()
+            ->where('category_id', $id)
+            ->orderBy('id')
+            ->pluck('id')
+            ->map(static fn ($entityId): string => 'official_entity:'.(string) $entityId)
+            ->all();
 
-        $category->delete();
+        $committed = false;
 
-        $this->flushCache();
+        try {
+            $entityCount = $this->govWebSync()->withSourceLocks($initialLockKeys, function () use ($actor, $id, &$committed): int {
+                $deletedCount = DB::transaction(function () use ($actor, $id): int {
+                    /** @var OfficialCategory|null $lockedCategory */
+                    $lockedCategory = OfficialCategory::query()->whereKey($id)->lockForUpdate()->first();
+                    if ($lockedCategory === null) {
+                        throw DirectoryActionException::notFound($id, 'Category');
+                    }
+
+                    $this->policy->authorize($actor, SyOfficialPolicy::DELETE);
+
+                    $entityIds = OfficialEntity::query()
+                        ->where('category_id', $id)
+                        ->orderBy('id')
+                        ->lockForUpdate()
+                        ->pluck('id')
+                        ->map(static fn ($entityId): string => (string) $entityId)
+                        ->all();
+
+                    $lockKeys = array_map(
+                        static fn (string $entityId): string => 'official_entity:'.$entityId,
+                        $entityIds,
+                    );
+
+                    return $this->govWebSync()->withSourceLocks($lockKeys, function () use ($lockedCategory, $entityIds): int {
+                        $lockedCategory->delete();
+
+                        foreach ($entityIds as $entityId) {
+                            $this->govWebSync()->deactivateOfficialEntity($entityId, detach: true);
+                        }
+
+                        return count($entityIds);
+                    });
+                });
+                $committed = true;
+
+                return $deletedCount;
+            });
+        } finally {
+            if ($committed) {
+                $this->flushCache();
+            }
+        }
 
         return $entityCount;
     }
@@ -291,26 +412,39 @@ class SyOfficialDirectoryService
         $entity->socials = $this->filterSocialMap($socials);
         $entity->is_active = $attributes['is_active'] ?? true;
         $entity->order_column = (int) (OfficialEntity::where('category_id', $categoryId)->max('order_column') ?? 0) + 1;
+        $storedImage = null;
         if ($image !== null) {
-            $entity->image = $this->images->storeSquareWebp($image, self::IMAGE_DIR, $entity->id);
+            $storedImage = $this->images->storeSquareWebp($image, self::IMAGE_DIR, $entity->id);
+            $entity->image = $storedImage;
         } elseif (! empty($attributes['image_url']) && self::isHttpUrl($attributes['image_url'])) {
-            $entity->image = $this->storeImageFromUrl((string) $attributes['image_url'], $entity->id)
-                ?? self::PLACEHOLDER_IMAGE;
+            $storedImage = $this->storeImageFromUrl((string) $attributes['image_url'], $entity->id);
+            $entity->image = $storedImage ?? self::PLACEHOLDER_IMAGE;
         } else {
             $entity->image = self::PLACEHOLDER_IMAGE;
         }
 
-        // Wrapped so a failure after the upload does not leave an orphaned file
-        // referenced by nothing: the row is what makes the image reachable.
+        $committed = false;
+
         try {
-            $entity->save();
+            $this->govWebSync()->withSourceLock('official_entity:'.$entity->id, function () use ($entity, &$committed): void {
+                DB::transaction(function () use ($entity): void {
+                    $entity->save();
+                    $entity->load('category');
+                    $this->govWebSync()->syncOfficialEntity($entity);
+                });
+                $committed = true;
+            });
         } catch (\Throwable $e) {
-            $entity->delete();
+            if (! $committed && $storedImage !== null) {
+                $this->cleanupStoredImage($storedImage);
+            }
 
             throw $e;
+        } finally {
+            if ($committed) {
+                $this->flushCache();
+            }
         }
-
-        $this->flushCache();
 
         return $entity;
     }
@@ -325,56 +459,107 @@ class SyOfficialDirectoryService
      */
     public function updateEntity(Actor $actor, string $id, array $attributes, ?array $socials = null, ?UploadedFile $image = null): OfficialEntity
     {
-        $entity = $this->findEntity($id);
+        $existing = $this->findEntity($id);
+        $previousImage = $existing->image;
 
         // The edit form also carries the visibility switch: changing it needs
         // TOGGLE as well, sending it unchanged needs nothing more than EDIT.
         $this->policy->authorize($actor, SyOfficialPolicy::EDIT);
-        if (array_key_exists('is_active', $attributes) && (bool) $attributes['is_active'] !== (bool) $entity->is_active) {
+        if (array_key_exists('is_active', $attributes) && (bool) $attributes['is_active'] !== (bool) $existing->is_active) {
             $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
         }
 
         if (array_key_exists('category_id', $attributes)) {
             $this->assertCategoryExists($attributes['category_id']);
-            if ($entity->category_id !== $attributes['category_id']) {
-                $entity->category_id = $attributes['category_id'];
-                $entity->order_column = (int) (OfficialEntity::where('category_id', $attributes['category_id'])->max('order_column') ?? 0) + 1;
-            }
         }
 
-        $entity->name = $attributes['name'] ?? $entity->name;
-        $entity->name_ar = $attributes['name_ar'] ?? $entity->name_ar;
+        $filteredSocials = $socials !== null ? $this->filterSocialMap($socials) : null;
 
-        if (array_key_exists('is_active', $attributes)) {
-            $entity->is_active = (bool) $attributes['is_active'];
-        }
-
-        if (array_key_exists('description', $attributes)) {
-            $entity->description = $attributes['description'];
-        }
-        if (array_key_exists('description_ar', $attributes)) {
-            $entity->description_ar = $attributes['description_ar'];
-        }
-        if ($socials !== null) {
-            $entity->socials = $this->filterSocialMap($socials);
-        }
+        $storedImage = null;
         if ($image !== null) {
             // The previous file is intentionally left in place: the column only
             // ever points at the current one, and other rows may share nothing
             // but an R2 lifecycle policy should own the orphan.
-            $entity->image = $this->images->storeSquareWebp($image, self::IMAGE_DIR, $entity->id);
+            $storedImage = $this->images->storeSquareWebp($image, self::IMAGE_DIR, $existing->id);
         } elseif (! empty($attributes['image_url']) && self::isHttpUrl($attributes['image_url'])) {
-            $stored = $this->storeImageFromUrl((string) $attributes['image_url'], $entity->id);
-            if ($stored !== null) {
-                $entity->image = $stored;
+            $storedImage = $this->storeImageFromUrl((string) $attributes['image_url'], $existing->id);
+        }
+
+        $committed = false;
+
+        try {
+            $entity = $this->govWebSync()->withSourceLock('official_entity:'.$id, function () use ($actor, $id, $attributes, $filteredSocials, $storedImage, &$committed): OfficialEntity {
+                $updated = DB::transaction(function () use ($actor, $id, $attributes, $filteredSocials, $storedImage): OfficialEntity {
+                    /** @var OfficialEntity|null $locked */
+                    $locked = OfficialEntity::query()->whereKey($id)->lockForUpdate()->first();
+                    if ($locked === null) {
+                        throw DirectoryActionException::notFound($id, 'Entity');
+                    }
+
+                    if (array_key_exists('is_active', $attributes) && (bool) $attributes['is_active'] !== (bool) $locked->is_active) {
+                        $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
+                    }
+
+                    if (array_key_exists('category_id', $attributes)) {
+                        $this->assertCategoryExists($attributes['category_id']);
+                        if ($locked->category_id !== $attributes['category_id']) {
+                            $locked->category_id = $attributes['category_id'];
+                            $locked->order_column = (int) (OfficialEntity::where('category_id', $attributes['category_id'])->max('order_column') ?? 0) + 1;
+                        }
+                    }
+
+                    $locked->name = $attributes['name'] ?? $locked->name;
+                    $locked->name_ar = $attributes['name_ar'] ?? $locked->name_ar;
+
+                    if (array_key_exists('is_active', $attributes)) {
+                        $locked->is_active = (bool) $attributes['is_active'];
+                    }
+
+                    if (array_key_exists('description', $attributes)) {
+                        $locked->description = $attributes['description'];
+                    }
+                    if (array_key_exists('description_ar', $attributes)) {
+                        $locked->description_ar = $attributes['description_ar'];
+                    }
+                    if ($filteredSocials !== null) {
+                        $locked->socials = $filteredSocials;
+                    }
+                    if ($storedImage !== null) {
+                        $locked->image = $storedImage;
+                    }
+
+                    $locked->save();
+                    $locked->load('category');
+                    $this->govWebSync()->syncOfficialEntity($locked);
+
+                    return $locked;
+                });
+                $committed = true;
+
+                return $updated;
+            });
+        } catch (\Throwable $e) {
+            if (! $committed && $storedImage !== null && $storedImage !== $previousImage) {
+                $this->cleanupStoredImage($storedImage);
+            }
+
+            throw $e;
+        } finally {
+            if ($committed) {
+                $this->flushCache();
             }
         }
 
-        $entity->save();
-
-        $this->flushCache();
-
         return $entity;
+    }
+
+    private function cleanupStoredImage(string $url): void
+    {
+        try {
+            $this->images->deleteStoredUrl($url, self::IMAGE_DIR);
+        } catch (\Throwable) {
+            // Best-effort cleanup; never mask the original transaction error.
+        }
     }
 
     private function storeImageFromUrl(string $url, string $entityId): ?string
@@ -395,14 +580,35 @@ class SyOfficialDirectoryService
      */
     public function setEntityActive(Actor $actor, string $id, bool $isActive): OfficialEntity
     {
-        $entity = $this->findEntity($id);
+        $committed = false;
 
-        $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
+        try {
+            $entity = $this->govWebSync()->withSourceLock('official_entity:'.$id, function () use ($actor, $id, $isActive, &$committed): OfficialEntity {
+                $updated = DB::transaction(function () use ($actor, $id, $isActive): OfficialEntity {
+                    /** @var OfficialEntity|null $locked */
+                    $locked = OfficialEntity::query()->whereKey($id)->lockForUpdate()->first();
+                    if ($locked === null) {
+                        throw DirectoryActionException::notFound($id, 'Entity');
+                    }
 
-        $entity->is_active = $isActive;
-        $entity->save();
+                    $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
 
-        $this->flushCache();
+                    $locked->is_active = $isActive;
+                    $locked->save();
+                    $locked->load('category');
+                    $this->govWebSync()->syncOfficialEntity($locked);
+
+                    return $locked;
+                });
+                $committed = true;
+
+                return $updated;
+            });
+        } finally {
+            if ($committed) {
+                $this->flushCache();
+            }
+        }
 
         return $entity;
     }
@@ -413,13 +619,29 @@ class SyOfficialDirectoryService
      */
     public function deleteEntity(Actor $actor, string $id): void
     {
-        $entity = $this->findEntity($id);
+        $committed = false;
 
-        $this->policy->authorize($actor, SyOfficialPolicy::DELETE);
+        try {
+            $this->govWebSync()->withSourceLock('official_entity:'.$id, function () use ($actor, $id, &$committed): void {
+                DB::transaction(function () use ($actor, $id): void {
+                    /** @var OfficialEntity|null $locked */
+                    $locked = OfficialEntity::query()->whereKey($id)->lockForUpdate()->first();
+                    if ($locked === null) {
+                        throw DirectoryActionException::notFound($id, 'Entity');
+                    }
 
-        $entity->delete();
+                    $this->policy->authorize($actor, SyOfficialPolicy::DELETE);
 
-        $this->flushCache();
+                    $locked->delete();
+                    $this->govWebSync()->deactivateOfficialEntity($id, detach: true);
+                });
+                $committed = true;
+            });
+        } finally {
+            if ($committed) {
+                $this->flushCache();
+            }
+        }
     }
 
     /**
@@ -546,9 +768,16 @@ class SyOfficialDirectoryService
         }
     }
 
+    protected function govWebSync(): GovWebAutoSync
+    {
+        return $this->govWebAutoSync ?? app(GovWebAutoSync::class);
+    }
+
     protected function flushCache(): void
     {
         Cache::forget(self::CATEGORIES_CACHE_KEY);
         Cache::forget(self::ENTITIES_CACHE_KEY);
+        Cache::forget(SyrianSite::CACHE_KEY);
+        Cache::forget(AbroadDirectory::CACHE_KEY);
     }
 }

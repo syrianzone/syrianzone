@@ -523,6 +523,13 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | POST | `/api/v1/admin/crossings` | `api.v1.admin.crossings.store` | CrossingAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
 | PUT | `/api/v1/admin/crossings/{id}` | `api.v1.admin.crossings.update` | CrossingAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
 
+## Admin API: /api/v1/admin/directories
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/admin/directories/host-lookup` | `api.v1.admin.directories.host-lookup` | DirectoryParityAdminController@hostLookup | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| GET | `/api/v1/admin/directories/parity-audit` | `api.v1.admin.directories.parity-audit` | DirectoryParityAdminController@parityAudit | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+
 ## Admin API: /api/v1/admin/govapps
 
 | Method | Path | Name | Handler | Guards |

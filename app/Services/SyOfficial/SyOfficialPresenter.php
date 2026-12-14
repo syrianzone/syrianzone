@@ -64,7 +64,7 @@ class SyOfficialPresenter
      * A stored file name is served from the public asset host; an absolute URL
      * or a site path is already usable as it is.
      */
-    private function publicImage(?string $image): ?string
+    public static function resolvePublicImage(?string $image): ?string
     {
         if ($image !== null && $image !== '' && ! str_starts_with($image, 'http') && ! str_starts_with($image, '/')) {
             $r2Url = config('filesystems.disks.r2.url') ?: Facts::media()['public_base'];
@@ -73,6 +73,11 @@ class SyOfficialPresenter
         }
 
         return $image;
+    }
+
+    private function publicImage(?string $image): ?string
+    {
+        return self::resolvePublicImage($image);
     }
 
     /**

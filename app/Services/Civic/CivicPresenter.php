@@ -43,7 +43,7 @@ final class CivicPresenter
     }
 
     /**
-     * @return array{id: int, slug: string, name: string, description: string|null, url: string, category: string|null, tags: list<string>, icon_url: string|null, is_active: bool, sort_order: int}
+     * @return array{id: int, slug: string, name: string, description: string|null, url: string, canonical_host: string|null, category: string|null, tags: list<string>, icon_url: string|null, official_entity_id: string|null, track_in_gov_web: bool, is_active: bool, sort_order: int}
      */
     public function site(SyrianSite $site): array
     {
@@ -53,9 +53,12 @@ final class CivicPresenter
             'name' => $site->name,
             'description' => $site->description,
             'url' => $site->url,
+            'canonical_host' => $site->canonical_host,
             'category' => $site->category,
             'tags' => is_array($site->tags) ? array_values($site->tags) : [],
             'icon_url' => $site->icon_url,
+            'official_entity_id' => $site->official_entity_id,
+            'track_in_gov_web' => (bool) $site->track_in_gov_web,
             'is_active' => (bool) $site->is_active,
             'sort_order' => (int) $site->sort_order,
         ];
@@ -101,7 +104,7 @@ final class CivicPresenter
 
     /**
      * @param  iterable<int, SyrianSite>  $rows
-     * @return list<array{id: int, slug: string, name: string, description: string|null, url: string, category: string|null, tags: list<string>, icon_url: string|null, is_active: bool, sort_order: int}>
+     * @return list<array{id: int, slug: string, name: string, description: string|null, url: string, canonical_host: string|null, category: string|null, tags: list<string>, icon_url: string|null, official_entity_id: string|null, track_in_gov_web: bool, is_active: bool, sort_order: int}>
      */
     public function sites(iterable $rows): array
     {

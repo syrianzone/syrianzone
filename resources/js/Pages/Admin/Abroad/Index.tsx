@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
 import {
     abroadAdminApi,
     type AdminAbroadCountry,
+    type AdminAbroadOfficialEntity,
     type AdminAbroadResource,
 } from '@/Domain/abroad/api';
 import { abroadKind } from '@/Domain/abroad/vocabulary';
@@ -26,6 +27,7 @@ import ResourceDialog from './_components/ResourceDialog';
 interface AdminAbroadProps {
     countries: AdminAbroadCountry[];
     resources: AdminAbroadResource[];
+    officialEntities?: AdminAbroadOfficialEntity[];
     pendingSuggestionsCount?: number;
 }
 
@@ -48,6 +50,7 @@ function linkStatusBadge(status: string | null, httpStatus: number | null) {
 export default function AbroadAdminIndex({
     countries,
     resources,
+    officialEntities = [],
     pendingSuggestionsCount: initialPendingSuggestionsCount = 0,
 }: AdminAbroadProps) {
     const can = useCan();
@@ -113,6 +116,11 @@ export default function AbroadAdminIndex({
     const brokenCount = useMemo(
         () => resources.filter((r) => r.link_status === 'broken').length,
         [resources],
+    );
+
+    const entityById = useMemo(
+        () => new Map(officialEntities.map((entity) => [entity.id, entity])),
+        [officialEntities],
     );
 
     return (
@@ -205,16 +213,24 @@ export default function AbroadAdminIndex({
                             <TableBody>
                                 {filteredResources.map((resource) => {
                                     const kind = abroadKind(resource.kind);
+                                    const linkedEntity = resource.official_entity_id
+                                        ? entityById.get(resource.official_entity_id)
+                                        : undefined;
                                     return (
                                         <TableRow
                                             key={resource.slug}
-                                            className={!resource.is_active ? 'opacity-60' : undefined}
+                                            className={!resource.is_active ? 'bg-muted/35' : undefined}
                                         >
                                             <TableCell className="min-w-0">
-                                                <div className="flex items-center gap-2">
+                                                <div className="flex flex-wrap items-center gap-2">
                                                     <span className="font-semibold text-foreground">
                                                         {resource.name_ar}
                                                     </span>
+                                                    {resource.official_entity_id && (
+                                                        <Badge variant="secondary" className="font-normal">
+                                                            مرتبط: {linkedEntity?.name_ar || linkedEntity?.name || resource.official_entity_id}
+                                                        </Badge>
+                                                    )}
                                                     {!resource.is_active && <Badge variant="outline">مخفي</Badge>}
                                                 </div>
                                                 {resource.publisher && (
@@ -308,6 +324,7 @@ export default function AbroadAdminIndex({
                 onOpenChange={setDialogOpen}
                 resource={selectedResource}
                 countries={countries}
+                officialEntities={officialEntities}
             />
         </AdminLayout>
     );

@@ -22,7 +22,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Name('get-gov-web-site')]
 #[Title('Get Government Website Audit Detail')]
 #[Description(
-    'Fetch full details for one tracked government website by slug or id, including its latest audit snapshot, '
+    'Fetch full details for one tracked government website by slug or id, including its upstream directory link '
+    .'(official_entity_id, gov_app_id, syrian_site_id, source_type), latest audit snapshot, '
     .'merged NANS rule breakdown, manual checks, and up to 12 monthly audit history entries.'
 )]
 #[IsReadOnly]

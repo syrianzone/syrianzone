@@ -22,6 +22,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Title('List Government Websites (Observatory)')]
 #[Description(
     'List tracked Syrian government websites in the /gov-web observatory with latest health status, scores, '
+    .'upstream directory links (official_entity_id, gov_app_id, syrian_site_id, source_type), '
     .'and optional filters by category, health_status, is_active, and search query.'
 )]
 #[IsReadOnly]

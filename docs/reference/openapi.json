@@ -228,6 +228,13 @@
                                         "pattern": "^[a-z0-9-]+$",
                                         "maxLength": 64
                                     },
+                                    "official_entity_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
                                     "kind": {
                                         "type": "string",
                                         "enum": [
@@ -437,6 +444,12 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "official_entity_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "kind": {
                                                     "type": "string"
                                                 },
@@ -480,6 +493,24 @@
                                                     "type": "string"
                                                 },
                                                 "channels": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "platform": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "platform",
+                                                            "url"
+                                                        ]
+                                                    }
+                                                },
+                                                "stored_channels": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
@@ -547,6 +578,7 @@
                                                 "slug",
                                                 "country",
                                                 "country_name_ar",
+                                                "official_entity_id",
                                                 "kind",
                                                 "name_ar",
                                                 "name_original",
@@ -557,6 +589,7 @@
                                                 "topics",
                                                 "description_ar",
                                                 "channels",
+                                                "stored_channels",
                                                 "internal_path",
                                                 "sensitive",
                                                 "source_url",
@@ -686,6 +719,13 @@
                                         ],
                                         "pattern": "^[a-z0-9-]+$",
                                         "maxLength": 64
+                                    },
+                                    "official_entity_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
                                     },
                                     "kind": {
                                         "type": "string",
@@ -885,6 +925,12 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "official_entity_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "kind": {
                                                     "type": "string"
                                                 },
@@ -928,6 +974,24 @@
                                                     "type": "string"
                                                 },
                                                 "channels": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "platform": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "platform",
+                                                            "url"
+                                                        ]
+                                                    }
+                                                },
+                                                "stored_channels": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
@@ -995,6 +1059,7 @@
                                                 "slug",
                                                 "country",
                                                 "country_name_ar",
+                                                "official_entity_id",
                                                 "kind",
                                                 "name_ar",
                                                 "name_original",
@@ -1005,6 +1070,7 @@
                                                 "topics",
                                                 "description_ar",
                                                 "channels",
+                                                "stored_channels",
                                                 "internal_path",
                                                 "sensitive",
                                                 "source_url",
@@ -1161,6 +1227,12 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "official_entity_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "kind": {
                                                     "type": "string"
                                                 },
@@ -1204,6 +1276,24 @@
                                                     "type": "string"
                                                 },
                                                 "channels": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "platform": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "platform",
+                                                            "url"
+                                                        ]
+                                                    }
+                                                },
+                                                "stored_channels": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
@@ -1271,6 +1361,7 @@
                                                 "slug",
                                                 "country",
                                                 "country_name_ar",
+                                                "official_entity_id",
                                                 "kind",
                                                 "name_ar",
                                                 "name_original",
@@ -1281,6 +1372,7 @@
                                                 "topics",
                                                 "description_ar",
                                                 "channels",
+                                                "stored_channels",
                                                 "internal_path",
                                                 "sensitive",
                                                 "source_url",
@@ -1552,6 +1644,12 @@
                                                                     "null"
                                                                 ]
                                                             },
+                                                            "official_entity_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
                                                             "kind": {
                                                                 "type": "string"
                                                             },
@@ -1634,6 +1732,7 @@
                                                         "required": [
                                                             "slug",
                                                             "country",
+                                                            "official_entity_id",
                                                             "kind",
                                                             "name_ar",
                                                             "name_original",
@@ -1827,6 +1926,12 @@
                                                             "null"
                                                         ]
                                                     },
+                                                    "official_entity_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "kind": {
                                                         "type": "string"
                                                     },
@@ -1909,6 +2014,7 @@
                                                 "required": [
                                                     "slug",
                                                     "country",
+                                                    "official_entity_id",
                                                     "kind",
                                                     "name_ar",
                                                     "name_original",
@@ -26240,6 +26346,710 @@
                 ]
             }
         },
+        "/v1/admin/directories/host-lookup": {
+            "get": {
+                "operationId": "v1.admin.directories.host-lookup",
+                "summary": "Look up a URL or bare host across authorized linked directory tables by canonical host",
+                "tags": [
+                    "DirectoryParityAdmin"
+                ],
+                "parameters": [
+                    {
+                        "name": "url",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 2048
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "host": {
+                                                    "type": "string"
+                                                },
+                                                "found": {
+                                                    "type": "boolean"
+                                                },
+                                                "total_matches": {
+                                                    "type": "integer"
+                                                },
+                                                "official_entities": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "category_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "is_active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name_ar",
+                                                            "name",
+                                                            "category_id",
+                                                            "url",
+                                                            "is_active"
+                                                        ]
+                                                    }
+                                                },
+                                                "gov_apps": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "official_entity_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "is_active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name_ar",
+                                                            "name",
+                                                            "official_entity_id",
+                                                            "url",
+                                                            "is_active"
+                                                        ]
+                                                    }
+                                                },
+                                                "syrian_sites": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "category": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "official_entity_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "track_in_gov_web": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "is_active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "slug",
+                                                            "name",
+                                                            "category",
+                                                            "url",
+                                                            "official_entity_id",
+                                                            "track_in_gov_web",
+                                                            "is_active"
+                                                        ]
+                                                    }
+                                                },
+                                                "gov_web_sites": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "category": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "official_entity_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "gov_app_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "syrian_site_id": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "latest_score": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "latest_health_status": {
+                                                                "type": "string"
+                                                            },
+                                                            "is_active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "slug",
+                                                            "name_ar",
+                                                            "category",
+                                                            "url",
+                                                            "official_entity_id",
+                                                            "gov_app_id",
+                                                            "syrian_site_id",
+                                                            "latest_score",
+                                                            "latest_health_status",
+                                                            "is_active"
+                                                        ]
+                                                    }
+                                                },
+                                                "abroad_resources": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "kind": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "official_entity_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "is_active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "slug",
+                                                            "name_ar",
+                                                            "kind",
+                                                            "url",
+                                                            "official_entity_id",
+                                                            "is_active"
+                                                        ]
+                                                    }
+                                                },
+                                                "phonebook_entries": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "number": {
+                                                                "type": "string"
+                                                            },
+                                                            "source_url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "is_active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name_ar",
+                                                            "number",
+                                                            "source_url",
+                                                            "is_active"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "host",
+                                                "found",
+                                                "total_matches",
+                                                "official_entities",
+                                                "gov_apps",
+                                                "syrian_sites",
+                                                "gov_web_sites",
+                                                "abroad_resources",
+                                                "phonebook_entries"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/v1/admin/directories/parity-audit": {
+            "get": {
+                "operationId": "v1.admin.directories.parity-audit",
+                "summary": "Run a read-only cross-directory parity and drift audit scoped to the caller's modules",
+                "tags": [
+                    "DirectoryParityAdmin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "summary": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "duplicate_syrian_site_hosts": {
+                                                            "type": "integer"
+                                                        },
+                                                        "missing_gov_web_from_official": {
+                                                            "type": "integer"
+                                                        },
+                                                        "missing_gov_web_from_govapps": {
+                                                            "type": "integer"
+                                                        },
+                                                        "missing_gov_web_from_tracked_sites": {
+                                                            "type": "integer"
+                                                        },
+                                                        "unlinked_abroad_syrian_gov": {
+                                                            "type": "integer"
+                                                        },
+                                                        "orphaned_gov_web_links": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "duplicate_syrian_site_hosts",
+                                                        "missing_gov_web_from_official",
+                                                        "missing_gov_web_from_govapps",
+                                                        "missing_gov_web_from_tracked_sites",
+                                                        "unlinked_abroad_syrian_gov",
+                                                        "orphaned_gov_web_links"
+                                                    ]
+                                                },
+                                                "duplicate_syrian_site_hosts": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "syrian_site_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "canonical_host": {
+                                                                "type": "string"
+                                                            },
+                                                            "matched_source": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "official_entity",
+                                                                    "gov_app"
+                                                                ]
+                                                            },
+                                                            "matched_source_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "matched_name": {
+                                                                "type": "string"
+                                                            },
+                                                            "matched_url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "syrian_site_id",
+                                                            "slug",
+                                                            "name",
+                                                            "url",
+                                                            "canonical_host",
+                                                            "matched_source",
+                                                            "matched_source_id",
+                                                            "matched_name",
+                                                            "matched_url"
+                                                        ]
+                                                    }
+                                                },
+                                                "missing_gov_web_from_official": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "official_entity_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "category_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "canonical_host": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "official_entity_id",
+                                                            "name_ar",
+                                                            "category_id",
+                                                            "url",
+                                                            "canonical_host"
+                                                        ]
+                                                    }
+                                                },
+                                                "missing_gov_web_from_govapps": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "gov_app_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "official_entity_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "canonical_host": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "gov_app_id",
+                                                            "name_ar",
+                                                            "official_entity_id",
+                                                            "url",
+                                                            "canonical_host"
+                                                        ]
+                                                    }
+                                                },
+                                                "missing_gov_web_from_tracked_sites": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "syrian_site_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "canonical_host": {
+                                                                "type": "string"
+                                                            },
+                                                            "track_in_gov_web": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "is_gov_sy": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "syrian_site_id",
+                                                            "slug",
+                                                            "name",
+                                                            "url",
+                                                            "canonical_host",
+                                                            "track_in_gov_web",
+                                                            "is_gov_sy"
+                                                        ]
+                                                    }
+                                                },
+                                                "unlinked_abroad_syrian_gov": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "abroad_resource_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "kind": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "canonical_host": {
+                                                                "type": "string"
+                                                            },
+                                                            "suggested_official_entity_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "abroad_resource_id",
+                                                            "slug",
+                                                            "name_ar",
+                                                            "kind",
+                                                            "url",
+                                                            "canonical_host",
+                                                            "suggested_official_entity_id"
+                                                        ]
+                                                    }
+                                                },
+                                                "orphaned_gov_web_links": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "gov_web_site_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "link_type": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "official_entity",
+                                                                    "gov_app",
+                                                                    "syrian_site"
+                                                                ]
+                                                            },
+                                                            "linked_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "reason": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "missing",
+                                                                    "inactive"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "gov_web_site_id",
+                                                            "slug",
+                                                            "name_ar",
+                                                            "url",
+                                                            "link_type",
+                                                            "linked_id",
+                                                            "reason"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "summary",
+                                                "duplicate_syrian_site_hosts",
+                                                "missing_gov_web_from_official",
+                                                "missing_gov_web_from_govapps",
+                                                "missing_gov_web_from_tracked_sites",
+                                                "unlinked_abroad_syrian_gov",
+                                                "orphaned_gov_web_links"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
         "/v1/suggestions/{module}": {
             "post": {
                 "operationId": "v1.suggestions.store",
@@ -33460,6 +34270,21 @@
                                                                     "null"
                                                                 ]
                                                             },
+                                                            "syrian_site_id": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "source_type": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "official_entity",
+                                                                    "gov_app",
+                                                                    "syrian_site",
+                                                                    "manual"
+                                                                ]
+                                                            },
                                                             "ministry_slug": {
                                                                 "type": [
                                                                     "string",
@@ -33617,6 +34442,8 @@
                                                             "category",
                                                             "official_entity_id",
                                                             "gov_app_id",
+                                                            "syrian_site_id",
+                                                            "source_type",
                                                             "ministry_slug",
                                                             "is_gov_sy",
                                                             "is_active",
@@ -34062,6 +34889,21 @@
                                                                 "null"
                                                             ]
                                                         },
+                                                        "syrian_site_id": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "source_type": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "official_entity",
+                                                                "gov_app",
+                                                                "syrian_site",
+                                                                "manual"
+                                                            ]
+                                                        },
                                                         "ministry_slug": {
                                                             "type": [
                                                                 "string",
@@ -34219,6 +35061,8 @@
                                                         "category",
                                                         "official_entity_id",
                                                         "gov_app_id",
+                                                        "syrian_site_id",
+                                                        "source_type",
                                                         "ministry_slug",
                                                         "is_gov_sy",
                                                         "is_active",
@@ -94680,6 +95524,12 @@
                                                     "url": {
                                                         "type": "string"
                                                     },
+                                                    "canonical_host": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "category": {
                                                         "type": [
                                                             "string",
@@ -94698,6 +95548,15 @@
                                                             "null"
                                                         ]
                                                     },
+                                                    "official_entity_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "track_in_gov_web": {
+                                                        "type": "boolean"
+                                                    },
                                                     "is_active": {
                                                         "type": "boolean"
                                                     },
@@ -94711,9 +95570,12 @@
                                                     "name",
                                                     "description",
                                                     "url",
+                                                    "canonical_host",
                                                     "category",
                                                     "tags",
                                                     "icon_url",
+                                                    "official_entity_id",
+                                                    "track_in_gov_web",
                                                     "is_active",
                                                     "sort_order"
                                                 ]
@@ -94824,6 +95686,16 @@
                                         ],
                                         "maxLength": 2048
                                     },
+                                    "official_entity_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "track_in_gov_web": {
+                                        "type": "boolean"
+                                    },
                                     "is_active": {
                                         "type": "boolean"
                                     },
@@ -94869,6 +95741,12 @@
                                                 "url": {
                                                     "type": "string"
                                                 },
+                                                "canonical_host": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "category": {
                                                     "type": [
                                                         "string",
@@ -94887,6 +95765,15 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "official_entity_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "track_in_gov_web": {
+                                                    "type": "boolean"
+                                                },
                                                 "is_active": {
                                                     "type": "boolean"
                                                 },
@@ -94900,9 +95787,12 @@
                                                 "name",
                                                 "description",
                                                 "url",
+                                                "canonical_host",
                                                 "category",
                                                 "tags",
                                                 "icon_url",
+                                                "official_entity_id",
+                                                "track_in_gov_web",
                                                 "is_active",
                                                 "sort_order"
                                             ]
@@ -95050,6 +95940,16 @@
                                         ],
                                         "maxLength": 2048
                                     },
+                                    "official_entity_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "track_in_gov_web": {
+                                        "type": "boolean"
+                                    },
                                     "is_active": {
                                         "type": "boolean"
                                     },
@@ -95091,6 +95991,12 @@
                                                 "url": {
                                                     "type": "string"
                                                 },
+                                                "canonical_host": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "category": {
                                                     "type": [
                                                         "string",
@@ -95109,6 +96015,15 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "official_entity_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "track_in_gov_web": {
+                                                    "type": "boolean"
+                                                },
                                                 "is_active": {
                                                     "type": "boolean"
                                                 },
@@ -95122,9 +96037,12 @@
                                                 "name",
                                                 "description",
                                                 "url",
+                                                "canonical_host",
                                                 "category",
                                                 "tags",
                                                 "icon_url",
+                                                "official_entity_id",
+                                                "track_in_gov_web",
                                                 "is_active",
                                                 "sort_order"
                                             ]
@@ -95408,6 +96326,17 @@
                                                     },
                                                     "sort_order": {
                                                         "type": "integer"
+                                                    },
+                                                    "source": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "site",
+                                                            "official_entity",
+                                                            "gov_app"
+                                                        ]
+                                                    },
+                                                    "source_id": {
+                                                        "type": "string"
                                                     }
                                                 },
                                                 "required": [
@@ -95420,7 +96349,9 @@
                                                     "type",
                                                     "tags",
                                                     "icon_url",
-                                                    "sort_order"
+                                                    "sort_order",
+                                                    "source",
+                                                    "source_id"
                                                 ]
                                             }
                                         },
@@ -95549,6 +96480,17 @@
                                                 },
                                                 "sort_order": {
                                                     "type": "integer"
+                                                },
+                                                "source": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "site",
+                                                        "official_entity",
+                                                        "gov_app"
+                                                    ]
+                                                },
+                                                "source_id": {
+                                                    "type": "string"
                                                 }
                                             },
                                             "required": [
@@ -95561,7 +96503,9 @@
                                                 "type",
                                                 "tags",
                                                 "icon_url",
-                                                "sort_order"
+                                                "sort_order",
+                                                "source",
+                                                "source_id"
                                             ]
                                         }
                                     },

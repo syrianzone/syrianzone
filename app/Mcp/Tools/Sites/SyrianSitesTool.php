@@ -30,9 +30,12 @@ abstract class SyrianSitesTool extends AuditedTool
             'name' => $schema->string(),
             'description' => $schema->string()->nullable(),
             'url' => $schema->string(),
+            'canonical_host' => $schema->string()->nullable(),
             'category' => $schema->string()->nullable(),
             'tags' => $schema->array()->items($schema->string()),
             'icon_url' => $schema->string()->nullable(),
+            'official_entity_id' => $schema->string()->nullable(),
+            'track_in_gov_web' => $schema->boolean(),
             'is_active' => $schema->boolean(),
             'sort_order' => $schema->integer(),
         ];

@@ -6,6 +6,7 @@ use App\Models\Crossing;
 use App\Models\GovtOfficial;
 use App\Models\HouseMember2026;
 use App\Models\SyrianSite;
+use App\Services\Sites\SyrianSitesDirectory;
 use App\Support\ArabicSearch;
 use App\Support\Facts;
 use App\Support\HouseMembers;
@@ -21,6 +22,10 @@ use Illuminate\Support\Facades\Schema;
  */
 class CivicDirectory
 {
+    public function __construct(
+        private readonly ?SyrianSitesDirectory $sitesDirectory = null,
+    ) {}
+
     // ── Border crossings ───────────────────────────────────────────────
 
     /**
@@ -172,31 +177,15 @@ class CivicDirectory
     }
 
     /**
-     * The active sites as the public API serves them, from the cache when it
-     * holds them. A failed read is logged and gives none.
+     * The active projected sites as the public API serves them, from the cache
+     * when it holds them. Combines OfficialEntity websites, GovApp official
+     * portals, and curated SyrianSite entries.
      *
      * @return list<array<string, mixed>>
      */
     public function activeSitePayloads(): array
     {
-        $cached = Cache::get(SyrianSite::CACHE_KEY);
-        if (is_array($cached)) {
-            return $cached;
-        }
-
-        try {
-            $rows = SyrianSite::active()->ordered()->get();
-            if ($rows->isNotEmpty()) {
-                $list = $rows->map(fn (SyrianSite $s) => $s->toPublicPayload())->values()->all();
-                Cache::put(SyrianSite::CACHE_KEY, $list, 300);
-
-                return $list;
-            }
-        } catch (\Throwable $e) {
-            Log::warning('syrian_sites DB read failed', ['error' => $e->getMessage()]);
-        }
-
-        return [];
+        return ($this->sitesDirectory ?? app(SyrianSitesDirectory::class))->all();
     }
 
     /**

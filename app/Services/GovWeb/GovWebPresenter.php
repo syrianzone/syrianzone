@@ -26,6 +26,8 @@ final class GovWebPresenter
      *     category: string,
      *     official_entity_id: string|null,
      *     gov_app_id: string|null,
+     *     syrian_site_id: int|null,
+     *     source_type: 'official_entity'|'gov_app'|'syrian_site'|'manual',
      *     ministry_slug: string|null,
      *     is_gov_sy: bool,
      *     is_active: bool,
@@ -54,7 +56,7 @@ final class GovWebPresenter
     {
         $latestAudit = $site->relationLoaded('latestAudit') ? $site->latestAudit : null;
         $axisScores = $latestAudit !== null ? $this->normalizeAxisScores($latestAudit->axis_scores) : null;
-        $manualChecks = is_array($site->manual_checks) ? $site->manual_checks : [];
+        $manualChecks = GovWebService::activeManualChecks($site);
 
         return [
             'id' => (string) $site->id,
@@ -66,6 +68,8 @@ final class GovWebPresenter
             'category' => (string) $site->category,
             'official_entity_id' => $site->official_entity_id !== null ? (string) $site->official_entity_id : null,
             'gov_app_id' => $site->gov_app_id !== null ? (string) $site->gov_app_id : null,
+            'syrian_site_id' => $site->syrian_site_id !== null ? (int) $site->syrian_site_id : null,
+            'source_type' => self::sourceType($site),
             'ministry_slug' => $site->ministry_slug !== null ? (string) $site->ministry_slug : null,
             'is_gov_sy' => (bool) $site->is_gov_sy,
             'is_active' => (bool) $site->is_active,
@@ -81,6 +85,28 @@ final class GovWebPresenter
             'notes_ar' => $site->notes_ar !== null ? (string) $site->notes_ar : null,
             'ministry_context' => $this->ministryContext($site->ministry_slug),
         ];
+    }
+
+    /**
+     * Resolve the authoritative upstream directory owning this tracked website.
+     *
+     * @return 'official_entity'|'gov_app'|'syrian_site'|'manual'
+     */
+    public static function sourceType(GovWebSite $site): string
+    {
+        if ($site->syrian_site_id !== null) {
+            return 'syrian_site';
+        }
+
+        if ($site->gov_app_id !== null && ($site->official_entity_id === null || $site->category === 'govapp')) {
+            return 'gov_app';
+        }
+
+        if ($site->official_entity_id !== null && $site->official_entity_id !== '') {
+            return 'official_entity';
+        }
+
+        return 'manual';
     }
 
     /**
@@ -345,7 +371,7 @@ final class GovWebPresenter
             }
         }
 
-        $manualChecks = is_array($site->manual_checks) ? $site->manual_checks : [];
+        $manualChecks = GovWebService::activeManualChecks($site);
         $breakdown = [];
 
         foreach ($catalog->rules() as $rule) {

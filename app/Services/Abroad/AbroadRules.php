@@ -100,6 +100,7 @@ final class AbroadRules
         return [
             'slug' => ['nullable', 'string', 'max:96', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
             'country' => ['nullable', 'string', 'max:64', 'regex:/^[a-z0-9-]+$/'],
+            'official_entity_id' => ['nullable', 'string', 'max:255', Rule::exists('official_entities', 'id')],
             'kind' => ['required', 'string', Rule::in(self::kinds())],
             'name_ar' => ['required', 'string', 'min:2', 'max:200'],
             'name_original' => ['nullable', 'string', 'max:200'],
@@ -133,6 +134,7 @@ final class AbroadRules
     {
         return [
             'country' => ['sometimes', 'nullable', 'string', 'max:64', 'regex:/^[a-z0-9-]+$/'],
+            'official_entity_id' => ['sometimes', 'nullable', 'string', 'max:255', Rule::exists('official_entities', 'id')],
             'kind' => ['sometimes', 'required', 'string', Rule::in(self::kinds())],
             'name_ar' => ['sometimes', 'required', 'string', 'min:2', 'max:200'],
             'name_original' => ['sometimes', 'nullable', 'string', 'max:200'],

@@ -42,15 +42,25 @@ export interface CrossingPayload {
     meta?: Record<string, unknown> | null;
 }
 
+export interface CivicOfficialEntityOption {
+    id: string;
+    name_ar: string;
+    name: string;
+    category_id: string;
+}
+
 export interface AdminSyrianSite {
     id: number;
     slug: string;
     name: string;
     description: string | null;
     url: string;
+    canonical_host?: string | null;
     category: string | null;
     tags: string[] | null;
     icon_url: string | null;
+    official_entity_id: string | null;
+    track_in_gov_web: boolean;
     is_active: boolean;
     sort_order: number;
     created_at?: string | null;
@@ -65,6 +75,8 @@ export interface SyrianSitePayload {
     category?: string | null;
     tags?: string[] | null;
     icon_url?: string | null;
+    official_entity_id?: string | null;
+    track_in_gov_web?: boolean;
     is_active?: boolean;
     sort_order?: number;
 }

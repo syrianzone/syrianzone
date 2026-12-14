@@ -34,6 +34,9 @@ class UpdateGovWebManualChecksTool extends GovWebTool
             'slug' => $schema->string()
                 ->description('Tracked website slug.')
                 ->required(),
+            'expected_url' => $schema->string()
+                ->description('Optional tracked website URL that was manually verified. When provided, the update is rejected if the site URL changed before saving.')
+                ->nullable(),
             'checks' => $schema->array()
                 ->items($schema->object([
                     'rule_id' => $schema->string()->description('Rule id from resources/data/gov_web_rules.json.')->required(),
@@ -61,10 +64,15 @@ class UpdateGovWebManualChecksTool extends GovWebTool
         }
 
         return $this->attempt(function () use ($service, $site, $data, $context) {
+            $expectedUrl = isset($data['expected_url']) && trim((string) $data['expected_url']) !== ''
+                ? trim((string) $data['expected_url'])
+                : null;
+
             $updated = $service->updateManualChecks(
                 Actor::fromAgent($context),
                 $site,
                 $data['checks'],
+                $expectedUrl,
             );
 
             return Response::structured([

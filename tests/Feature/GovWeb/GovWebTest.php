@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\Directories\DirectoryActionException;
 use App\Mcp\Tools\GovWeb\GetGovWebSiteTool;
 use App\Mcp\Tools\GovWeb\ListGovWebSitesTool;
 use App\Mcp\Tools\GovWeb\RecordGovWebAuditTool;
@@ -540,4 +541,78 @@ it('rejects record-gov-web-audit MCP call when target_url no longer matches the 
 
     expect(toolText($result))->toContain('Skipped audit')
         ->and(GovWebSite::query()->where('slug', 'mcp-target-url-guard')->firstOrFail()->latest_audit_id)->toBeNull();
+});
+
+it('allocates a unique slug when upsertSite omits slug instead of overwriting an existing row owning the derived slug', function () {
+    $service = app(GovWebService::class);
+    $actor = Actor::system();
+
+    $existing = $service->upsertSite($actor, null, [
+        'slug' => 'portal-gov-sy',
+        'name_ar' => 'البوابة الأصلية',
+        'url' => 'https://portal.gov.sy/',
+        'category' => 'ministry',
+        'notes_ar' => 'يجب ألا تتأثر',
+    ]);
+
+    // Create path with omitted slug whose derived slug ("portal-gov-sy") collides with $existing
+    $created = $service->upsertSite($actor, null, [
+        'name_ar' => 'بوابة الخدمات الفرعية',
+        'url' => 'https://portal.gov.sy/services',
+        'category' => 'authority',
+    ]);
+
+    $existing->refresh();
+
+    expect($created->id)->not->toBe($existing->id)
+        ->and($created->slug)->toBe('portal-gov-sy-2')
+        ->and($created->url)->toBe('https://portal.gov.sy/services')
+        ->and($existing->slug)->toBe('portal-gov-sy')
+        ->and($existing->name_ar)->toBe('البوابة الأصلية')
+        ->and($existing->url)->toBe('https://portal.gov.sy/')
+        ->and($existing->notes_ar)->toBe('يجب ألا تتأثر');
+});
+
+it('preserves non-root trailing slashes in updateManualChecks expectedUrl guard while normalizing root paths', function () {
+    $service = app(GovWebService::class);
+    $actor = Actor::system();
+
+    $rootSite = $service->upsertSite($actor, null, [
+        'slug' => 'root-slash-guard',
+        'name_ar' => 'موقع جذري',
+        'url' => 'https://example.gov.sy/',
+        'category' => 'ministry',
+    ]);
+
+    // Root path without trailing slash matches root path with trailing slash
+    $updatedRoot = $service->updateManualChecks(
+        $actor,
+        $rootSite,
+        [['rule_id' => 'cnt-manual-freshness', 'status' => 'pass', 'note_ar' => 'مطابق للجذر']],
+        expectedUrl: 'https://example.gov.sy',
+    );
+    expect($updatedRoot->manual_checks['cnt-manual-freshness']['verified_url'] ?? null)->toBe('https://example.gov.sy/');
+
+    $subpathSite = $service->upsertSite($actor, null, [
+        'slug' => 'subpath-slash-guard',
+        'name_ar' => 'موقع فرعي',
+        'url' => 'https://example.gov.sy/portal/',
+        'category' => 'authority',
+    ]);
+
+    // Non-root /portal vs /portal/ MUST fail with URL_MISMATCH
+    try {
+        $service->updateManualChecks(
+            $actor,
+            $subpathSite,
+            [['rule_id' => 'cnt-manual-freshness', 'status' => 'pass']],
+            expectedUrl: 'https://example.gov.sy/portal',
+        );
+        $this->fail('Expected DirectoryActionException::URL_MISMATCH for /portal vs /portal/.');
+    } catch (DirectoryActionException $e) {
+        expect($e->kind)->toBe(DirectoryActionException::URL_MISMATCH)
+            ->and($e->httpStatus())->toBe(409);
+    }
+
+    expect($subpathSite->fresh()->manual_checks)->toBeNull();
 });

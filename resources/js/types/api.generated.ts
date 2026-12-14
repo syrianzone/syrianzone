@@ -1616,6 +1616,40 @@ export interface paths {
         patch: operations["v1.admin.users.ban"];
         trace?: never;
     };
+    "/v1/admin/directories/host-lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Look up a URL or bare host across authorized linked directory tables by canonical host */
+        get: operations["v1.admin.directories.host-lookup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/directories/parity-audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Run a read-only cross-directory parity and drift audit scoped to the caller's modules */
+        get: operations["v1.admin.directories.parity-audit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/suggestions/{module}": {
         parameters: {
             query?: never;
@@ -6123,6 +6157,7 @@ export interface operations {
                 "application/json": {
                     slug?: string | null;
                     country?: string | null;
+                    official_entity_id?: string | null;
                     /** @enum {string} */
                     kind: "mission" | "syrian_gov" | "host_gov" | "international" | "ngo" | "media" | "data";
                     name_ar: string;
@@ -6164,6 +6199,7 @@ export interface operations {
                             slug: string;
                             country: string | null;
                             country_name_ar: string | null;
+                            official_entity_id: string | null;
                             kind: string;
                             name_ar: string;
                             name_original: string | null;
@@ -6174,6 +6210,10 @@ export interface operations {
                             topics: string[];
                             description_ar: string;
                             channels: {
+                                platform: string;
+                                url: string;
+                            }[];
+                            stored_channels: {
                                 platform: string;
                                 url: string;
                             }[];
@@ -6246,6 +6286,7 @@ export interface operations {
             content: {
                 "application/json": {
                     country?: string | null;
+                    official_entity_id?: string | null;
                     /** @enum {string} */
                     kind?: "mission" | "syrian_gov" | "host_gov" | "international" | "ngo" | "media" | "data";
                     name_ar?: string;
@@ -6287,6 +6328,7 @@ export interface operations {
                             slug: string;
                             country: string | null;
                             country_name_ar: string | null;
+                            official_entity_id: string | null;
                             kind: string;
                             name_ar: string;
                             name_original: string | null;
@@ -6297,6 +6339,10 @@ export interface operations {
                             topics: string[];
                             description_ar: string;
                             channels: {
+                                platform: string;
+                                url: string;
+                            }[];
+                            stored_channels: {
                                 platform: string;
                                 url: string;
                             }[];
@@ -6383,6 +6429,7 @@ export interface operations {
                             slug: string;
                             country: string | null;
                             country_name_ar: string | null;
+                            official_entity_id: string | null;
                             kind: string;
                             name_ar: string;
                             name_original: string | null;
@@ -6393,6 +6440,10 @@ export interface operations {
                             topics: string[];
                             description_ar: string;
                             channels: {
+                                platform: string;
+                                url: string;
+                            }[];
+                            stored_channels: {
                                 platform: string;
                                 url: string;
                             }[];
@@ -6528,6 +6579,7 @@ export interface operations {
                             resources: {
                                 slug: string;
                                 country: string | null;
+                                official_entity_id: string | null;
                                 kind: string;
                                 name_ar: string;
                                 name_original: string | null;
@@ -6595,6 +6647,7 @@ export interface operations {
                         data: {
                             slug: string;
                             country: string | null;
+                            official_entity_id: string | null;
                             kind: string;
                             name_ar: string;
                             name_original: string | null;
@@ -15805,6 +15858,210 @@ export interface operations {
             };
         };
     };
+    "v1.admin.directories.host-lookup": {
+        parameters: {
+            query: {
+                url: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            host: string;
+                            found: boolean;
+                            total_matches: number;
+                            official_entities: {
+                                id: string;
+                                name_ar: string;
+                                name: string;
+                                category_id: string;
+                                url: string;
+                                is_active: boolean;
+                            }[];
+                            gov_apps: {
+                                id: string;
+                                name_ar: string;
+                                name: string;
+                                official_entity_id: string | null;
+                                url: string;
+                                is_active: boolean;
+                            }[];
+                            syrian_sites: {
+                                id: number;
+                                slug: string;
+                                name: string;
+                                category: string | null;
+                                url: string;
+                                official_entity_id: string | null;
+                                track_in_gov_web: boolean;
+                                is_active: boolean;
+                            }[];
+                            gov_web_sites: {
+                                id: string;
+                                slug: string;
+                                name_ar: string;
+                                category: string;
+                                url: string;
+                                official_entity_id: string | null;
+                                gov_app_id: string | null;
+                                syrian_site_id: number | null;
+                                latest_score: number | null;
+                                latest_health_status: string;
+                                is_active: boolean;
+                            }[];
+                            abroad_resources: {
+                                id: number;
+                                slug: string;
+                                name_ar: string;
+                                kind: string;
+                                url: string;
+                                official_entity_id: string | null;
+                                is_active: boolean;
+                            }[];
+                            phonebook_entries: {
+                                id: string;
+                                name_ar: string;
+                                number: string;
+                                source_url: string | null;
+                                is_active: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.directories.parity-audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            summary: {
+                                duplicate_syrian_site_hosts: number;
+                                missing_gov_web_from_official: number;
+                                missing_gov_web_from_govapps: number;
+                                missing_gov_web_from_tracked_sites: number;
+                                unlinked_abroad_syrian_gov: number;
+                                orphaned_gov_web_links: number;
+                            };
+                            duplicate_syrian_site_hosts: {
+                                syrian_site_id: number;
+                                slug: string;
+                                name: string;
+                                url: string;
+                                canonical_host: string;
+                                /** @enum {string} */
+                                matched_source: "official_entity" | "gov_app";
+                                matched_source_id: string;
+                                matched_name: string;
+                                matched_url: string;
+                            }[];
+                            missing_gov_web_from_official: {
+                                official_entity_id: string;
+                                name_ar: string;
+                                category_id: string;
+                                url: string;
+                                canonical_host: string;
+                            }[];
+                            missing_gov_web_from_govapps: {
+                                gov_app_id: string;
+                                name_ar: string;
+                                official_entity_id: string | null;
+                                url: string;
+                                canonical_host: string;
+                            }[];
+                            missing_gov_web_from_tracked_sites: {
+                                syrian_site_id: number;
+                                slug: string;
+                                name: string;
+                                url: string;
+                                canonical_host: string;
+                                track_in_gov_web: boolean;
+                                is_gov_sy: boolean;
+                            }[];
+                            unlinked_abroad_syrian_gov: {
+                                abroad_resource_id: number;
+                                slug: string;
+                                name_ar: string;
+                                kind: string;
+                                url: string;
+                                canonical_host: string;
+                                suggested_official_entity_id: string | null;
+                            }[];
+                            orphaned_gov_web_links: {
+                                gov_web_site_id: string;
+                                slug: string;
+                                name_ar: string;
+                                url: string;
+                                /** @enum {string} */
+                                link_type: "official_entity" | "gov_app" | "syrian_site";
+                                linked_id: string;
+                                /** @enum {string} */
+                                reason: "missing" | "inactive";
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
     "v1.suggestions.store": {
         parameters: {
             query?: never;
@@ -18368,6 +18625,9 @@ export interface operations {
                                 category: string;
                                 official_entity_id: string | null;
                                 gov_app_id: string | null;
+                                syrian_site_id: number | null;
+                                /** @enum {string} */
+                                source_type: "official_entity" | "gov_app" | "syrian_site" | "manual";
                                 ministry_slug: string | null;
                                 is_gov_sy: boolean;
                                 is_active: boolean;
@@ -18548,6 +18808,9 @@ export interface operations {
                                 category: string;
                                 official_entity_id: string | null;
                                 gov_app_id: string | null;
+                                syrian_site_id: number | null;
+                                /** @enum {string} */
+                                source_type: "official_entity" | "gov_app" | "syrian_site" | "manual";
                                 ministry_slug: string | null;
                                 is_gov_sy: boolean;
                                 is_active: boolean;
@@ -40341,9 +40604,12 @@ export interface operations {
                             name: string;
                             description: string | null;
                             url: string;
+                            canonical_host: string | null;
                             category: string | null;
                             tags: string[];
                             icon_url: string | null;
+                            official_entity_id: string | null;
+                            track_in_gov_web: boolean;
                             is_active: boolean;
                             sort_order: number;
                         }[];
@@ -40387,6 +40653,8 @@ export interface operations {
                     category?: string | null;
                     tags?: string[] | null;
                     icon_url?: string | null;
+                    official_entity_id?: string | null;
+                    track_in_gov_web?: boolean;
                     is_active?: boolean;
                     sort_order?: number;
                 };
@@ -40405,9 +40673,12 @@ export interface operations {
                             name: string;
                             description: string | null;
                             url: string;
+                            canonical_host: string | null;
                             category: string | null;
                             tags: string[];
                             icon_url: string | null;
+                            official_entity_id: string | null;
+                            track_in_gov_web: boolean;
                             is_active: boolean;
                             sort_order: number;
                         };
@@ -40471,6 +40742,8 @@ export interface operations {
                     category?: string | null;
                     tags?: string[] | null;
                     icon_url?: string | null;
+                    official_entity_id?: string | null;
+                    track_in_gov_web?: boolean;
                     is_active?: boolean;
                     sort_order?: number;
                 };
@@ -40489,9 +40762,12 @@ export interface operations {
                             name: string;
                             description: string | null;
                             url: string;
+                            canonical_host: string | null;
                             category: string | null;
                             tags: string[];
                             icon_url: string | null;
+                            official_entity_id: string | null;
+                            track_in_gov_web: boolean;
                             is_active: boolean;
                             sort_order: number;
                         };
@@ -40626,6 +40902,9 @@ export interface operations {
                             tags: string[];
                             icon_url: string | null;
                             sort_order: number;
+                            /** @enum {string} */
+                            source: "site" | "official_entity" | "gov_app";
+                            source_id: string;
                         }[];
                         meta: {
                             total: number;
@@ -40681,6 +40960,9 @@ export interface operations {
                             tags: string[];
                             icon_url: string | null;
                             sort_order: number;
+                            /** @enum {string} */
+                            source: "site" | "official_entity" | "gov_app";
+                            source_id: string;
                         };
                     };
                 };

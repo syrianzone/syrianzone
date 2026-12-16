@@ -43,3 +43,6 @@ public/hot
 # Ignore OS specific files
 .DS_Store
 Thumbs.db
+
+# The Laravel Rust port builds its own image; the PHP image never reads it
+rust/

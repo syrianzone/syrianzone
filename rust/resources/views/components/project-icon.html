@@ -1,0 +1,48 @@
+{# TODO(port): the @php block (PHP lines 11-59) is not ported. MiniJinja has no regex, so it must be Rust:
+   `pub fn render(name: Option<&str>) -> laravel::Result<Html>` in src/support/project_icon.rs (inertia.md 5), with the
+   private `resolve` and `paint`. That file does not exist and has no manifest row, so nothing renders this view yet.
+   It ends in `view("components.project-icon", data! { icon }).with_html("body", Html::raw(body)).render()`, and in
+   `view("components.project-icon", ()).render()` for a null or unknown name. `body` must come through with_html, or the
+   autoescape prints it as text. `icon` and `body` are passed together or not at all: SemiStrict makes `icon.viewBox`
+   an error when `icon` is undefined.
+   What the port of PHP lines 13-59 must keep:
+   - resolve: at most 5 hops over facts::project_icons()?["icons"]. An entry that is not an object ends in null. An
+     entry with no `alias` key, or with `alias: null` (isset), is the result. The alias is cast to string. After 5 hops
+     the result is null.
+   - paint, line 29: `php::preg(r#"/\sclass="([^"]*)"/"#)`. The match takes the whitespace before `class=`, and the
+     replacement is the pairs ` attr="value"`, each with its leading space. A class with no matching token is removed
+     with that whitespace.
+   - paint, lines 31-40: trim, split on `/\s+/`, and keep a token only when it matches
+     `/^(fill|stroke)-\[(#[0-9a-fA-F]{3,8})\](?:\/(\d{1,3}))?$/` (no `u` flag, so `\d` is ASCII; a `dark:` token does
+     not match). The attributes are a PHP array: the print order is the order of first insertion (`stroke` before
+     `fill` when the class has it first), and a repeated key overwrites its value in place. Use an IndexMap.
+   - paint, line 38: `<key>-opacity` only for a non-empty third group, as
+     `php::number_format(n as f64 / 100.0, 2, ".", "")` with the trailing zeros and then a trailing `.` cut:
+     /50 is `0.5`, /100 is `1`, /5 is `0.05`.
+   - paint, line 51: replace `hsl(var(--primary))` with `rgb(var(--primary-500, 37 99 235))`, then `hsl(var(--sz-node))`
+     with `#AF7808`, in that order.
+   - line 59: an entry without `body` paints '' and still renders an empty svg. Only a null icon renders nothing.
+   The contract is tests/Feature/SiteModuleCatalogueTest.php:133-159. #}
+{# TODO(port): `with_html`, `Html::raw`, `View::render`, the `is defined` test and a view name with a hyphen are not in
+   verified.md. They come from inertia.md 5 and the http 0.1.3 source (view/mod.rs:142, http/html.rs:21,
+   view/finder.rs:295). #}
+{% if body is defined %}
+    {# PORT NOTE: Blade printed `{{ $attributes }}` after aria-hidden. No caller passes an attribute, so it is dropped. #}
+    <svg
+        viewBox="{{ icon.viewBox }}"
+        width="20"
+        height="20"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+    >
+        {{ body }}
+    </svg>
+{% endif %}
+{# PORT STATUS
+     source:     resources/views/components/project-icon.blade.php (74 lines)
+     confidence: low
+     todos:      2
+     notes:      the view is only the svg shell; PHP lines 11-59 need src/support/project_icon.rs (no manifest row, not written by this unit, spec in the first TODO); the confidence is low until that file lands and a test renders the view
+     review:     5 fixed, 1 rejected
+#}

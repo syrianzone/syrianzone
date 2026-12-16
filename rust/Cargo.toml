@@ -1,0 +1,63 @@
+[package]
+name = "syrianzone"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+# Keep `app` as the library name. Laravel and the tests find the code by it.
+[lib]
+name = "app"
+
+[dependencies]
+# These small crates are in Cargo.lock already as dependencies of the framework. A direct line only names the version.
+base64 = "0.23"
+bigdecimal = "0.4"
+# crc32 of PHP (RecipeOfTheDay) and the checksum at the end of a Sanctum token.
+crc = "3"
+deunicode = "1"
+getrandom = "0.4"
+hex = "0.4"
+hmac = "0.13"
+# HTML entity decoding beyond the table of src/support/php (porting/crates.md).
+html-escape = "0.3"
+# Hijri dates of /roznama (DECISIONS, Services).
+icu_calendar = "2.4"
+# Intervention and GD: decode, EXIF orientation, resize, JPEG encode (porting/crates.md 3.1). Not in Cargo.lock yet.
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
+# An ordered map with integer or string keys, for a PHP array whose key order reaches the output.
+indexmap = { version = "2", features = ["serde"] }
+ipnet = "2"
+# Production runs MySQL. The test suite runs SQLite, the same as the Pest suite it replaces.
+laravel-rust = { version = "0.1.3", features = ["database-mysql", "database-sqlite"] }
+md-5 = "0.11"
+mimalloc = "0.1"
+percent-encoding = "2"
+regex = "1"
+# KML and RSS or Atom feeds, namespace aware (porting/crates.md 3.4).
+roxmltree = "0.21"
+serde = { version = "1", features = ["derive"] }
+# preserve_order keeps the key order of a `json!` map, so a response matches the PHP array it replaces.
+serde_json = { version = "1", features = ["preserve_order"] }
+# Parses a query string into pairs for the strict query validation.
+serde_urlencoded = "0.7"
+sha1 = "0.11"
+sha2 = "0.11"
+# Constant-time compare of token hashes, the hash_equals of PHP.
+subtle = "2"
+thiserror = "2"
+# "net" is on already through laravel-rust; naming it keeps tokio::net::lookup_host honest.
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net"] }
+tracing = "0.1"
+url = "2"
+# Lossy WebP through libwebp (SquareWebpImageService). `image` writes only lossless WebP (porting/crates.md 3.1).
+webp = { version = "0.3", default-features = false }
+# KMZ is a ZIP. Deflate in pure Rust, read only (porting/crates.md 3.4).
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+# Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

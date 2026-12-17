@@ -9,7 +9,7 @@ use App\Models\JobListingSource;
 final class JobPresenter
 {
     /**
-     * @return array{slug: string, origin: string, source_key: string|null, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, posted_at: string|null, deadline: string|null, is_open: bool, is_active: bool, last_seen_at: string|null}
+     * @return array{slug: string, origin: string, source_key: string|null, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, posted_at: string|null, deadline: string|null, status: string, is_open: bool, is_active: bool, last_seen_at: string|null}
      */
     public function job(JobListing $job): array
     {
@@ -30,6 +30,8 @@ final class JobPresenter
             'url' => $job->url,
             'posted_at' => $job->posted_at?->toDateString(),
             'deadline' => $job->deadline?->toDateString(),
+            // What was decided; `is_open` also weighs the deadline.
+            'status' => $job->status,
             'is_open' => $job->isOpen(),
             'is_active' => $job->is_active,
             'last_seen_at' => $job->last_seen_at?->toIso8601String(),

@@ -377,7 +377,7 @@ export default function DirectorySuggestionDialog({
             const res = await suggestionsApi.submit(module, {
                 kind: effectiveKind,
                 target_id: effectiveTargetId,
-                title: title.trim() || selectedTarget?.label || '',
+                title: title.trim() || (selectedTarget?.label ?? '').slice(0, 200),
                 details,
                 source_url: sourceUrl.trim() || null,
                 payload: buildPayload(),

@@ -150,6 +150,30 @@ it('gives clients a new version when a job passes its last day', function () {
     expect($version())->not->toBe($before);
 });
 
+it('takes a correction to a job with a very long name', function () {
+    $job = jobListing(['title' => str_repeat('م', 250), 'organization' => str_repeat('ج', 100)]);
+
+    $this->actingAs(User::factory()->create())->postJson('/api/v1/suggestions/jobs', [
+        'kind' => 'edit', 'target_id' => $job->slug, 'details' => 'مُدد التقديم أسبوعاً.',
+    ])->assertSuccessful();
+
+    $sent = DirectorySuggestion::sole();
+    expect(mb_strlen($sent->target_label))->toBe(255)->and(mb_strlen($sent->title))->toBe(200);
+});
+
+it('lists an old closed job when a link or a suggestion points to it', function () {
+    foreach (range(1, 501) as $i) {
+        jobListing(['status' => JobListing::CLOSED, 'closed_at' => now()->subDays(1000 - $i)]);
+    }
+    $old = JobListing::orderBy('closed_at')->first()->slug;
+    $listed = fn (string $query = ''): bool => collect($this->actingAs(capabilityUser('jobs.edit'))->get('/admin/jobs'.$query)
+        ->assertOk()->inertiaProps('jobs'))->contains('slug', $old);
+
+    expect($listed())->toBeFalse()->and($listed('?edit='.$old))->toBeTrue();
+    DirectorySuggestion::create(['module' => 'jobs', 'kind' => 'edit', 'target_id' => $old, 'title' => 'تعديل', 'details' => 'تفاصيل', 'user_id' => User::factory()->create()->id, 'status' => 'pending']);
+    expect($listed())->toBeTrue();
+});
+
 it('opens the admin page to jobs staff only', function () {
     jobListing(['status' => JobListing::CLOSED]);
 

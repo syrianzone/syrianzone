@@ -14,6 +14,7 @@ class JobListingSource extends Model
         'key',
         'checked_at',
         'succeeded_at',
+        'emptied_at',
         'open_count',
         'error',
     ];
@@ -21,6 +22,7 @@ class JobListingSource extends Model
     protected $casts = [
         'checked_at' => 'datetime',
         'succeeded_at' => 'datetime',
+        'emptied_at' => 'datetime',
         'open_count' => 'integer',
     ];
 }

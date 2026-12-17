@@ -2930,6 +2930,8 @@ export interface paths {
          * Open jobs from the official pages of Syrian institutions, soonest
          *     deadline first, filtered by the query. Each links to the page it was
          *     announced on, where the description and the application are
+         * @description `meta.checked_at` is the latest time any one official page was read; the
+         *     jobs of a page that did not answer then may be older.
          */
         get: operations["v1.jobs.index"];
         put?: never;
@@ -29589,6 +29591,7 @@ export interface operations {
                             url: string;
                             posted_at: string | null;
                             deadline: string | null;
+                            status: string;
                             is_open: boolean;
                             is_active: boolean;
                             last_seen_at: string | null;
@@ -29700,6 +29703,7 @@ export interface operations {
                             url: string;
                             posted_at: string | null;
                             deadline: string | null;
+                            status: string;
                             is_open: boolean;
                             is_active: boolean;
                             last_seen_at: string | null;
@@ -29789,6 +29793,7 @@ export interface operations {
                             url: string;
                             posted_at: string | null;
                             deadline: string | null;
+                            status: string;
                             is_open: boolean;
                             is_active: boolean;
                             last_seen_at: string | null;

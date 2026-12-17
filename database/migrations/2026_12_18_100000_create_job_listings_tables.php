@@ -55,6 +55,8 @@ return new class extends Migration
                 $table->string('key', 32)->unique();
                 $table->timestamp('checked_at')->nullable();
                 $table->timestamp('succeeded_at')->nullable();
+                // Set while a list that just became empty waits for a second check.
+                $table->timestamp('emptied_at')->nullable();
                 $table->unsignedInteger('open_count')->default(0);
                 $table->string('error')->nullable();
                 $table->timestamps();

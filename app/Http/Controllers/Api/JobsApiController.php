@@ -17,6 +17,9 @@ class JobsApiController extends Controller
      * Open jobs from the official pages of Syrian institutions, soonest
      * deadline first, filtered by the query. Each links to the page it was
      * announced on, where the description and the application are.
+     *
+     * `meta.checked_at` is the latest time any one official page was read; the
+     * jobs of a page that did not answer then may be older.
      */
     public function index(Request $request, JobDirectory $directory): JsonResponse
     {

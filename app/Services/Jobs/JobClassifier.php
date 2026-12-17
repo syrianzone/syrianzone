@@ -67,11 +67,17 @@ final class JobClassifier
             }
         }
 
+        $names = [];
         foreach (Facts::governorates() as $governorate) {
-            foreach ([$governorate['name_ar'], $governorate['name_en']] as $name) {
-                if (str_contains($folded, ArabicSearch::fold($name))) {
-                    return $governorate['id'];
-                }
+            $names[ArabicSearch::fold($governorate['name_ar'])] = $governorate['id'];
+            $names[ArabicSearch::fold($governorate['name_en'])] = $governorate['id'];
+        }
+        // Longest first: "Rural Damascus" also contains "Damascus".
+        uksort($names, fn (string $a, string $b): int => mb_strlen($b) <=> mb_strlen($a));
+
+        foreach ($names as $name => $id) {
+            if (str_contains($folded, $name)) {
+                return $id;
             }
         }
 

@@ -53,7 +53,7 @@ const formOf = (job: AdminJob | null): Form => ({
     is_remote: job?.is_remote ?? false,
     url: job?.url ?? '',
     deadline: job?.deadline ?? '',
-    is_closed: job !== null && !job.is_open,
+    is_closed: job?.status === 'closed',
 });
 
 const orNull = (value: string): string | null => (value === NONE ? null : value.trim() || null);
@@ -170,7 +170,8 @@ export default function JobDialog({
     );
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        // Stays open while saving: the answer belongs to the job it was sent for.
+        <Dialog open={open} onOpenChange={(next) => !saving && onOpenChange(next)}>
             <DialogContent dir="rtl" className="max-h-[90dvh] max-w-2xl overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>{job ? `تعديل الوظيفة: ${job.title}` : 'إضافة وظيفة جديدة'}</DialogTitle>
@@ -233,7 +234,7 @@ export default function JobDialog({
                             {saving && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
                             حفظ
                         </Button>
-                        <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                        <Button type="button" variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>
                             إلغاء
                         </Button>
                     </DialogFooter>

@@ -79612,6 +79612,9 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "status": {
+                                                    "type": "string"
+                                                },
                                                 "is_open": {
                                                     "type": "boolean"
                                                 },
@@ -79642,6 +79645,7 @@
                                                 "url",
                                                 "posted_at",
                                                 "deadline",
+                                                "status",
                                                 "is_open",
                                                 "is_active",
                                                 "last_seen_at"
@@ -79972,6 +79976,9 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "status": {
+                                                    "type": "string"
+                                                },
                                                 "is_open": {
                                                     "type": "boolean"
                                                 },
@@ -80002,6 +80009,7 @@
                                                 "url",
                                                 "posted_at",
                                                 "deadline",
+                                                "status",
                                                 "is_open",
                                                 "is_active",
                                                 "last_seen_at"
@@ -80208,6 +80216,9 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "status": {
+                                                    "type": "string"
+                                                },
                                                 "is_open": {
                                                     "type": "boolean"
                                                 },
@@ -80238,6 +80249,7 @@
                                                 "url",
                                                 "posted_at",
                                                 "deadline",
+                                                "status",
                                                 "is_open",
                                                 "is_active",
                                                 "last_seen_at"
@@ -80337,6 +80349,7 @@
         "/v1/jobs": {
             "get": {
                 "operationId": "v1.jobs.index",
+                "description": "`meta.checked_at` is the latest time any one official page was read; the\njobs of a page that did not answer then may be older.",
                 "summary": "Open jobs from the official pages of Syrian institutions, soonest\ndeadline first, filtered by the query. Each links to the page it was\nannounced on, where the description and the application are",
                 "tags": [
                     "JobsApi"

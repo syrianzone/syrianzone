@@ -66,6 +66,10 @@ const usedTerms = (terms: readonly JobTerm[], jobs: readonly Job[], keyOf: (job:
         .filter((term) => jobs.some((job) => keyOf(job) === term.key))
         .map((term) => ({ value: term.key, label: term.labelAr }));
 
+/** A filter is worth showing when some choice in it leaves jobs out. */
+const narrows = (facet: DirectoryFacet<Job>, jobs: readonly Job[]) =>
+    facet.options.length > 1 || (facet.options.length === 1 && jobs.some((job) => facet.valueOf(job) === null));
+
 const noteLink = 'underline underline-offset-2 hover:text-foreground';
 
 export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndexProps) {
@@ -181,7 +185,7 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
                             />
                             <div role="group" aria-label="تصفية الوظائف" className="flex flex-wrap items-center gap-2">
                                 {facets
-                                    .filter((facet) => facet.key !== REGION && facet.options.length > 1)
+                                    .filter((facet) => facet.key !== REGION && narrows(facet, jobs))
                                     .map((facet) => (
                                         <DirectoryFacetFilter
                                             key={facet.key}

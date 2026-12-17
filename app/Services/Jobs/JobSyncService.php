@@ -4,6 +4,7 @@ namespace App\Services\Jobs;
 
 use App\Models\JobListing;
 use App\Models\JobListingSource;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -15,6 +16,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class JobSyncService
 {
+    /** Longer than the slowest list of pages can take. */
+    private const LOCK_SECONDS = 3600;
+
     public function __construct(
         private readonly JobSourceReader $reader,
         private readonly JobPageFetcher $fetcher,
@@ -26,6 +30,25 @@ final class JobSyncService
      */
     public function syncSource(array $source): array
     {
+        // Two runs at once could each close what only the other one read.
+        $lock = Cache::lock('jobs-sync:'.$source['key'], self::LOCK_SECONDS);
+        if (! $lock->get()) {
+            return ['ok' => false, 'open' => 0, 'added' => 0, 'closed' => 0, 'error' => 'another check is reading it now'];
+        }
+
+        try {
+            return $this->readAndApply($source);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * @param  Source  $source
+     * @return array{ok: bool, open: int, added: int, closed: int, error: string|null}
+     */
+    private function readAndApply(array $source): array
+    {
         $state = JobListingSource::firstOrNew(['key' => $source['key']]);
         $state->checked_at = now();
 
@@ -33,23 +56,23 @@ final class JobSyncService
             $found = $this->reader->read($source);
 
             // A site that was just redesigned can look like an empty list, so
-            // a list that empties at once is believed on the second check.
-            if ($found === [] && $state->open_count > 0) {
-                $state->fill(['open_count' => 0, 'error' => 'the list is empty; its jobs close if the next check agrees'])->save();
+            // a list that empties at once is believed on the second check in a row.
+            if ($found === [] && $state->open_count > 0 && $state->emptied_at === null) {
+                $state->fill(['emptied_at' => now(), 'error' => 'the list is empty; its jobs close if the next check agrees'])->save();
 
                 return ['ok' => false, 'open' => 0, 'added' => 0, 'closed' => 0, 'error' => $state->error];
             }
 
             $result = DB::transaction(fn (): array => $this->apply($source, $found));
         } catch (JobSourceException $e) {
-            $state->fill(['error' => mb_substr($e->getMessage(), 0, 250)])->save();
+            $state->fill(['emptied_at' => null, 'error' => mb_substr($e->getMessage(), 0, 250)])->save();
 
             return ['ok' => false, 'open' => 0, 'added' => 0, 'closed' => 0, 'error' => $state->error];
         } finally {
             JobDirectory::forgetCache();
         }
 
-        $state->fill(['succeeded_at' => now(), 'open_count' => count($found), 'error' => null])->save();
+        $state->fill(['succeeded_at' => now(), 'open_count' => count($found), 'emptied_at' => null, 'error' => null])->save();
 
         return ['ok' => true, 'open' => count($found), ...$result, 'error' => null];
     }
@@ -68,8 +91,8 @@ final class JobSyncService
         $manual = JobListing::active()->open()->where('origin', JobListing::ORIGIN_MANUAL)->get(['id', 'url']);
         foreach ($manual as $job) {
             if ($this->fetcher->isGone($job->url)) {
-                JobListing::query()->whereKey($job->id)->update($this->closing());
-                $closed++;
+                // Only while it is still the address that was checked.
+                $closed += JobListing::query()->whereKey($job->id)->open()->where('url', $job->url)->update($this->closing());
             }
         }
 
@@ -85,7 +108,7 @@ final class JobSyncService
      */
     private function apply(array $source, array $found): array
     {
-        $known = JobListing::query()->where('source_key', $source['key'])->get()->keyBy('external_id');
+        $known = JobListing::query()->where('source_key', $source['key'])->lockForUpdate()->get()->keyBy('external_id');
         $added = 0;
 
         foreach ($found as $job) {

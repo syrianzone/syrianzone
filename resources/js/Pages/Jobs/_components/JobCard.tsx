@@ -31,10 +31,10 @@ export function JobCard({ job, today, onSuggestEdit }: { job: Job; today: string
             aria-labelledby={headingId}
             className="relative flex h-full flex-col gap-3 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4 transition-colors hover:border-primary/50"
         >
-            <p className="flex flex-wrap items-center justify-between gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <Badge variant="node">{jobFieldLabel(job.field)}</Badge>
                 {days !== null && <StatusBadge tone={urgency(days)}>{daysLeftLabel(days)}</StatusBadge>}
-            </p>
+            </div>
 
             <h3
                 id={headingId}

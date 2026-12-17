@@ -25,10 +25,12 @@ class JobsAdminController extends Controller
         private readonly DirectorySuggestionService $suggestions,
     ) {}
 
-    public function renderIndex(): Response
+    public function renderIndex(Request $request): Response
     {
+        $linked = array_values(array_filter([$request->string('edit')->toString(), ...$this->suggestions->pendingTargets('jobs')]));
+
         return Inertia::render('Admin/Jobs/Index', [
-            'jobs' => $this->service->list()->map(fn (JobListing $job) => $this->presenter->job($job))->values()->all(),
+            'jobs' => $this->service->list($linked)->map(fn (JobListing $job) => $this->presenter->job($job))->values()->all(),
             'sources' => $this->presenter->sources(),
             'pendingSuggestionsCount' => $this->suggestions->pendingCount('jobs'),
         ]);

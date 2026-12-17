@@ -42,6 +42,10 @@ class JobPageFetcher
         if (trim($body) === '') {
             throw new JobSourceException('empty response');
         }
+        // The transfer limit in open() counts compressed bytes.
+        if (strlen($body) > self::MAX_BYTES) {
+            throw new JobSourceException('response too large');
+        }
 
         return $body;
     }
@@ -96,7 +100,11 @@ class JobPageFetcher
                 return $response;
             }
 
-            $url = (string) UriResolver::resolve(new Uri($target['url']), new Uri($location));
+            try {
+                $url = (string) UriResolver::resolve(new Uri($target['url']), new Uri($location));
+            } catch (\InvalidArgumentException $e) {
+                throw new JobSourceException('a redirect to a broken address', previous: $e);
+            }
         }
 
         throw new JobSourceException('too many redirects');

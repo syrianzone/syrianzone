@@ -63,7 +63,7 @@ final class DirectorySuggestionService
         $payload = $this->sanitizePayload($module, is_array($data['payload'] ?? null) ? $data['payload'] : []);
         $title = trim((string) ($data['title'] ?? ''));
         if ($title === '' && $targetLabel !== null) {
-            $title = $targetLabel;
+            $title = mb_substr($targetLabel, 0, 200);
         }
 
         return DirectorySuggestion::create([
@@ -121,6 +121,16 @@ final class DirectorySuggestionService
     public function pendingCount(string $module): int
     {
         return DirectorySuggestion::forModule($module)->pending()->count();
+    }
+
+    /**
+     * The entries the module's pending corrections are about.
+     *
+     * @return list<string>
+     */
+    public function pendingTargets(string $module): array
+    {
+        return array_values(DirectorySuggestion::forModule($module)->pending()->whereNotNull('target_id')->distinct()->pluck('target_id')->all());
     }
 
     /**
@@ -348,7 +358,8 @@ final class DirectorySuggestionService
 
         return $job === null ? null : [
             'id' => $job->slug,
-            'label' => $job->title.'، '.$job->organization,
+            // target_label holds 255 characters; a job's two names can be longer.
+            'label' => mb_substr($job->title.'، '.$job->organization, 0, 255),
         ];
     }
 

@@ -18,6 +18,8 @@ export interface AdminJob {
     url: string;
     posted_at: string | null;
     deadline: string | null;
+    status: 'open' | 'closed';
+    /** Open and not past its deadline. */
     is_open: boolean;
     is_active: boolean;
     last_seen_at: string | null;

@@ -65,12 +65,13 @@ final class JobSourceReader
      */
     private function jsonRows(array $source): array
     {
-        $items = json_decode($this->fetcher->body($source['fetch_url'] ?? $source['page_url']), true);
-        if (! is_array($items) || ! array_is_list($items)) {
+        $body = $this->fetcher->body($source['fetch_url'] ?? $source['page_url']);
+        // Decoded as objects first: as arrays, `{}` would pass for an empty list.
+        if (! is_array(json_decode($body))) {
             throw new JobSourceException('the answer is not a JSON list');
         }
 
-        return array_map(fn (mixed $item): array => self::jsonRow($source, $item), $items);
+        return array_map(fn (mixed $item): array => self::jsonRow($source, $item), json_decode($body, true));
     }
 
     /**
@@ -84,13 +85,18 @@ final class JobSourceReader
     {
         $size = $source['pages']['size'] ?? PHP_INT_MAX;
         $rows = [];
+        $total = null;
         for ($page = 0; $page < self::MAX_PAGES; $page++) {
             $url = $page === 0 ? $source['fetch_url'] ?? $source['page_url'] : self::pageUrl($source, $page);
             $list = NextPageData::list($this->fetcher->body($url), $source['item'] ?? '');
             $items = $list['data'] ?? null;
-            $total = $list['meta']['total'] ?? null;
-            if (! is_array($items) || ! is_int($total)) {
+            $announced = $list['meta']['total'] ?? null;
+            if (! is_array($items) || ! is_int($announced)) {
                 throw new JobSourceException('the page no longer looks like a job list');
+            }
+            $total ??= $announced;
+            if ($announced !== $total) {
+                throw new JobSourceException('the list changed while it was read');
             }
 
             $rows = self::withPage($rows, array_map(fn (mixed $item): array => self::jsonRow($source, $item), array_values($items)));
@@ -98,7 +104,7 @@ final class JobSourceReader
                 break;
             }
         }
-        self::assertComplete($rows, $total);
+        self::assertComplete($rows, (int) $total);
 
         return $rows;
     }
@@ -173,8 +179,11 @@ final class JobSourceReader
         }
 
         if (isset($source['total'])) {
-            $announced = (int) preg_replace('/\D/', '', (string) self::pick($first->documentElement, $source['total']));
-            self::assertComplete($rows, $announced);
+            $announced = (string) preg_replace('/\D/', '', (string) self::pick($first->documentElement, $source['total']));
+            if ($announced === '') {
+                throw new JobSourceException('the page no longer says how many jobs it lists');
+            }
+            self::assertComplete($rows, (int) $announced);
         }
 
         return $rows;
@@ -318,14 +327,18 @@ final class JobSourceReader
         ];
     }
 
-    /** The job's own page when it is on the source's site, else the list. */
+    /** The job's own page when its link works and is on the source's site, else the list. */
     private static function absoluteUrl(string $base, ?string $link): string
     {
         if ($link === null) {
             return $base;
         }
 
-        $resolved = UriResolver::resolve(new Uri($base), new Uri($link));
+        try {
+            $resolved = UriResolver::resolve(new Uri($base), new Uri($link));
+        } catch (\InvalidArgumentException) {
+            return $base;
+        }
         $sameSite = $resolved->getHost() === (new Uri($base))->getHost();
 
         return in_array($resolved->getScheme(), ['http', 'https'], true) && $sameSite ? (string) $resolved : $base;

@@ -32,6 +32,7 @@
   "syria": ["سوريا", "syria", "الجمهورية العربية السورية"],
   "places": [
     { "match": "ريف دمشق", "governorate": "rural-damascus" },
+    { "match": "rif dimashq", "governorate": "rural-damascus" },
     { "match": "يعفور", "governorate": "rural-damascus" },
     { "match": "مشروع دمر", "governorate": "damascus" },
     { "match": "الشيخ نجار", "governorate": "aleppo" },

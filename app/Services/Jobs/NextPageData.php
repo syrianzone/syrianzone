@@ -21,9 +21,10 @@ final class NextPageData
 
         $name = json_encode($key).':';
         for ($at = strpos($data, $name.'{'); $at !== false; $at = strpos($data, $name.'{', $at + 1)) {
-            $object = json_decode(self::balanced($data, $at + strlen($name)), true);
-            if (is_array($object) && is_array($object['data'] ?? null)) {
-                return self::plain($object);
+            $json = self::balanced($data, $at + strlen($name));
+            // Decoded as objects first: as arrays, `{}` would pass for an empty list.
+            if (is_array(json_decode($json)->data ?? null)) {
+                return self::plain(json_decode($json, true));
             }
         }
 

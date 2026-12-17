@@ -2,6 +2,7 @@
 
 use App\Models\JobListing;
 use App\Models\JobListingSource;
+use App\Services\Jobs\JobClassifier;
 use App\Services\Jobs\JobDirectory;
 use App\Services\Jobs\JobPageFetcher;
 use App\Services\Jobs\JobRules;
@@ -11,10 +12,15 @@ use App\Services\Jobs\JobSources;
 use App\Services\Jobs\JobSyncService;
 use App\Support\Security\SafeRemoteImageFetcher;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 
 /** Serves the pages a test gives it; a missing page is a site that is down. */
 class FakeJobPages extends JobPageFetcher
 {
+    /** @var list<string> */
+    public array $opened = [];
+
     /** @param array<string, string> $pages */
     public function __construct(public array $pages = [], public array $gone = [])
     {
@@ -23,6 +29,8 @@ class FakeJobPages extends JobPageFetcher
 
     public function body(string $url): string
     {
+        $this->opened[] = $url;
+
         return $this->pages[$url] ?? throw new JobSourceException('HTTP 503');
     }
 
@@ -137,9 +145,10 @@ it('refuses a list with more pages than it reads', function () {
     foreach (range(1, 30) as $page) {
         $pages[JOBS_PAGE.'?page='.$page] = jobsPage([['id' => 100 + $page, 'title' => 'محاسب']]);
     }
-    serveJobPages($pages);
+    $site = serveJobPages($pages);
 
-    expect(fn () => app(JobSourceReader::class)->read($source))->toThrow(JobSourceException::class);
+    expect(fn () => app(JobSourceReader::class)->read($source))->toThrow(JobSourceException::class, 'goes on after 20 pages')
+        ->and($site->opened)->toHaveCount(20);
 });
 
 it('counts a job listed twice once against the announced total', function () {
@@ -237,6 +246,50 @@ it('refuses a list it cannot trust', function (string $page) {
     'no longer a job list' => ['<html><body><h1>صيانة</h1></body></html>'],
     'fewer jobs than it announces' => [fn () => jobsPage([['id' => 1, 'title' => 'محاسب']], total: 5)],
     'a job without a title' => [fn () => jobsPage([['id' => 1, 'title' => '']])],
+    'no count of its jobs' => [fn () => str_replace(' data-total="1"', '', jobsPage([['id' => 1, 'title' => 'محاسب']]))],
+]);
+
+it('refuses a JSON answer that is not a list', function () {
+    serveJobPages([JOBS_PAGE => '{}']);
+
+    expect(fn () => app(JobSourceReader::class)->read(jobSource(['format' => 'json'])))->toThrow(JobSourceException::class);
+});
+
+it('refuses a Next.js list whose total changes or that is no list', function (array $pages) {
+    serveJobPages($pages);
+
+    expect(fn () => app(JobSourceReader::class)->read(nextJobSource()))->toThrow(JobSourceException::class);
+})->with([
+    'another total on the second page' => [fn () => [
+        JOBS_PAGE => nextJobsPage([['code' => 'A1', 'title' => ['ar' => 'محاسب']], ['code' => 'A2', 'title' => ['ar' => 'سائق']]], 4),
+        JOBS_PAGE.'?page=2' => nextJobsPage([['code' => 'A3', 'title' => ['ar' => 'ممرض']]], 3),
+    ]],
+    'an object for a list' => [fn () => [JOBS_PAGE => str_replace('[]', '{}', nextJobsPage([], 0))]],
+]);
+
+it('links a job with a broken address to the list', function () {
+    serveJobPages([JOBS_PAGE => str_replace('/jobs/1', 'https://', jobsPage([['id' => 1, 'title' => 'محاسب']]))]);
+
+    expect(app(JobSourceReader::class)->read(jobSource())[0]['url'])->toBe(JOBS_PAGE);
+});
+
+it('turns a broken redirect or a page too large into a failed read', function (string $url) {
+    Http::fake([
+        '*/moved' => Http::response('', 302, ['Location' => 'http://example.org:99999/']),
+        '*/large' => Http::response(str_repeat('a', 5 * 1024 * 1024 + 1)),
+    ]);
+    // A public address, so no name has to be resolved.
+    $fetcher = app(JobPageFetcher::class);
+
+    expect(fn () => $fetcher->body('https://1.1.1.1'.$url))->toThrow(JobSourceException::class, $url === '/large' ? 'too large' : 'redirect')
+        ->and($fetcher->isGone('https://1.1.1.1'.$url))->toBeFalse();
+})->with(['/moved', '/large']);
+
+it('tells the governorates whose names contain each other apart', function (string $place, string $governorate) {
+    expect(JobClassifier::governorate($place))->toBe($governorate);
+})->with([
+    ['Rural Damascus', 'rural-damascus'], ['Rif Dimashq', 'rural-damascus'], ['ريف دمشق', 'rural-damascus'],
+    ['Damascus, Syria', 'damascus'], ['دمشق', 'damascus'],
 ]);
 
 it('never links a job to another site', function () {
@@ -277,6 +330,45 @@ it('believes a list that empties at once only on the second check', function () 
 
     expect(syncJobs([])['ok'])->toBeFalse()->and(JobListing::open()->count())->toBe(1);
     expect(syncJobs([]))->toMatchArray(['ok' => true, 'closed' => 1])->and(JobListing::open()->count())->toBe(0);
+});
+
+it('wants the two empty checks in a row', function () {
+    syncJobs([['id' => 1, 'title' => 'محاسب']]);
+    syncJobs([]);
+    serveJobPages([]);
+    app(JobSyncService::class)->syncSource(jobSource());
+
+    expect(syncJobs([])['ok'])->toBeFalse()->and(JobListing::open()->count())->toBe(1);
+    expect(syncJobs([]))->toMatchArray(['ok' => true, 'closed' => 1]);
+});
+
+it('leaves a source alone while another run reads it', function () {
+    syncJobs([['id' => 1, 'title' => 'محاسب']]);
+    $lock = Cache::lock('jobs-sync:example', 60);
+    $lock->get();
+
+    expect(syncJobs([['id' => 2, 'title' => 'سائق']])['ok'])->toBeFalse()->and(JobListing::pluck('external_id')->all())->toBe(['1']);
+
+    $lock->release();
+    expect(syncJobs([['id' => 2, 'title' => 'سائق']])['ok'])->toBeTrue();
+});
+
+it('keeps a job whose address an editor changed during the check', function () {
+    $job = JobListing::create([
+        'slug' => 'manual-moved', 'origin' => JobListing::ORIGIN_MANUAL, 'title' => 'وظيفة', 'organization' => 'شركة', 'org_type' => 'company',
+        'field' => 'other', 'status' => JobListing::OPEN, 'is_active' => true, 'is_remote' => false, 'url' => 'https://example.sy/old',
+    ]);
+    app()->instance(JobPageFetcher::class, new class extends FakeJobPages
+    {
+        public function isGone(string $url): bool
+        {
+            JobListing::query()->update(['url' => 'https://example.sy/new']);
+
+            return true;
+        }
+    });
+
+    expect(app(JobSyncService::class)->closeEnded())->toBe(0)->and($job->refresh()->status)->toBe(JobListing::OPEN);
 });
 
 it('keeps what an editor corrected', function () {

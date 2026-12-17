@@ -7,8 +7,10 @@ use App\Exceptions\Directories\DirectoryActionException;
 use App\Models\JobListing;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /** Transport-free admin reads and mutations for the jobs section. */
@@ -20,20 +22,26 @@ final class JobService
      */
     public const SYNCED_EDITABLE = ['field', 'governorate', 'is_active'];
 
+    private const CLOSED_LISTED = 500;
+
     /**
-     * Open jobs first, then the most recently closed.
+     * Every open job, then the most recently closed, and whichever of `$slugs`
+     * are older than those: what a link or a pending suggestion points to.
      *
+     * @param  list<string>  $slugs
      * @return Collection<int, JobListing>
      */
-    public function list(): Collection
+    public function list(array $slugs = []): Collection
     {
+        $closed = JobListing::query()->where('status', JobListing::CLOSED)->orderByDesc('closed_at')->orderByDesc('id')->limit(self::CLOSED_LISTED)->pluck('id');
+
         return JobListing::query()
+            ->where(fn (Builder $q) => $q->where('status', JobListing::OPEN)->orWhereIn('id', $closed)->orWhereIn('slug', $slugs))
             ->orderByRaw("CASE WHEN status = 'open' THEN 0 ELSE 1 END")
             ->orderByDesc('closed_at')
             ->orderByRaw('deadline IS NULL')
             ->orderBy('deadline')
             ->orderByDesc('id')
-            ->limit(1000)
             ->get();
     }
 
@@ -68,8 +76,21 @@ final class JobService
     public function update(Actor $actor, string $slug, array $data): JobListing
     {
         $this->authorize($actor, PermissionCatalogue::JOBS_EDIT);
-        $job = $this->find($slug);
 
+        // Locked, so a daily check cannot move the job while it is edited.
+        $job = DB::transaction(fn (): JobListing => $this->applyEdit($actor, $this->find($slug, lock: true), $data));
+        JobDirectory::forgetCache();
+
+        return $job;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403>
+     */
+    private function applyEdit(Actor $actor, JobListing $job, array $data): JobListing
+    {
         if ($job->origin === JobListing::ORIGIN_SYNC) {
             $data = Arr::only($data, self::SYNCED_EDITABLE);
             // The official page already says the job is remote or abroad.
@@ -85,7 +106,6 @@ final class JobService
         }
 
         $job->update(self::oneWorkplace($data));
-        JobDirectory::forgetCache();
 
         return $job;
     }
@@ -127,9 +147,9 @@ final class JobService
         return empty($data['governorate']) ? $data : [...$data, 'is_remote' => false, 'country' => null];
     }
 
-    private function find(string $slug): JobListing
+    private function find(string $slug, bool $lock = false): JobListing
     {
-        return JobListing::query()->where('slug', $slug)->first()
+        return JobListing::query()->where('slug', $slug)->when($lock, fn (Builder $q) => $q->lockForUpdate())->first()
             ?? throw DirectoryActionException::notFound("الوظيفة المطلوبة ({$slug}) غير موجودة.");
     }
 

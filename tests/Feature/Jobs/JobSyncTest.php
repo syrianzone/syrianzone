@@ -119,6 +119,35 @@ it('follows the pages of a long list', function () {
     expect(array_column(app(JobSourceReader::class)->read($source), 'external_id'))->toBe(['1', '2', '3']);
 });
 
+it('refuses a long list it did not read to the end', function (string $second) {
+    $source = jobSource(['pages' => ['url' => JOBS_PAGE.'?skip={offset}', 'size' => 2]]);
+    unset($source['total']);
+    serveJobPages([JOBS_PAGE => jobsPage([['id' => 1, 'title' => 'محاسب'], ['id' => 2, 'title' => 'سائق']]), JOBS_PAGE.'?skip=2' => $second]);
+
+    expect(fn () => app(JobSourceReader::class)->read($source))->toThrow(JobSourceException::class);
+})->with([
+    'maintenance page' => ['<html><body><h1>صيانة</h1></body></html>'],
+    'the first page again' => [fn () => jobsPage([['id' => 1, 'title' => 'محاسب'], ['id' => 2, 'title' => 'سائق']])],
+]);
+
+it('refuses a list with more pages than it reads', function () {
+    $source = jobSource(['pages' => ['url' => JOBS_PAGE.'?page={page}', 'size' => 1]]);
+    unset($source['total']);
+    $pages = [JOBS_PAGE => jobsPage([['id' => 100, 'title' => 'محاسب']])];
+    foreach (range(1, 30) as $page) {
+        $pages[JOBS_PAGE.'?page='.$page] = jobsPage([['id' => 100 + $page, 'title' => 'محاسب']]);
+    }
+    serveJobPages($pages);
+
+    expect(fn () => app(JobSourceReader::class)->read($source))->toThrow(JobSourceException::class);
+});
+
+it('counts a job listed twice once against the announced total', function () {
+    serveJobPages([JOBS_PAGE => jobsPage([['id' => 1, 'title' => 'محاسب'], ['id' => 1, 'title' => 'محاسب']])]);
+
+    expect(fn () => app(JobSourceReader::class)->read(jobSource()))->toThrow(JobSourceException::class, 'read 1 jobs, the page announces 2');
+});
+
 it('reads a JSON list', function () {
     serveJobPages(['https://api.example.gov.sy/jobs' => '[{"id":7,"text":"مدير مشروع"}]']);
 
@@ -192,6 +221,13 @@ it('refuses a Next.js page without its whole list', function (string $page) {
     'no list' => ['<html><body><script>self.__next_f.push([1,"{\"jobs\":{\"title\":\"x\"}}"])</script></body></html>'],
     'fewer jobs than it announces' => [fn () => nextJobsPage([['code' => 'A1', 'title' => ['ar' => 'محاسب']]], 5)],
 ]);
+
+it('refuses a Next.js list that sends its first page again', function () {
+    $page = nextJobsPage([['code' => 'A1', 'title' => ['ar' => 'محاسب']], ['code' => 'A2', 'title' => ['ar' => 'سائق']]], 4);
+    serveJobPages([JOBS_PAGE => $page, JOBS_PAGE.'?page=2' => $page]);
+
+    expect(fn () => app(JobSourceReader::class)->read(nextJobSource()))->toThrow(JobSourceException::class, 'repeats');
+});
 
 it('refuses a list it cannot trust', function (string $page) {
     serveJobPages([JOBS_PAGE => $page]);

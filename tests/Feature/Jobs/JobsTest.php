@@ -8,6 +8,7 @@ use App\Services\Jobs\JobRules;
 use App\Support\Facts;
 use Database\Seeders\JobListingSeeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /** @param array<string, mixed> $extra */
@@ -109,6 +110,44 @@ it('changes only the field and governorate of a job copied from an official page
         ->assertOk();
 
     expect($job->refresh())->title->toBe('محاسب')->field->toBe('admin')->governorate->toBe('homs')->status->toBe(JobListing::OPEN);
+});
+
+it('keeps a job in one place when an edit names only the new one', function (array $saved, array $edit, array $expected) {
+    $job = jobListing(['origin' => JobListing::ORIGIN_MANUAL, 'source_key' => null, 'external_id' => null, 'governorate' => null, ...$saved]);
+
+    $this->actingAs(capabilityUser('jobs.edit'))->putJson("/api/v1/admin/jobs/{$job->slug}", $edit)->assertOk();
+
+    expect($job->refresh()->only(['is_remote', 'country', 'governorate']))->toBe($expected);
+})->with([
+    'remote, now abroad' => [['is_remote' => true], ['country' => 'بلجيكا'], ['is_remote' => false, 'country' => 'بلجيكا', 'governorate' => null]],
+    'remote, now in Homs' => [['is_remote' => true], ['governorate' => 'homs'], ['is_remote' => false, 'country' => null, 'governorate' => 'homs']],
+    'abroad, now in Homs' => [['country' => 'بلجيكا'], ['governorate' => 'homs'], ['is_remote' => false, 'country' => null, 'governorate' => 'homs']],
+    'in Homs, now remote' => [['governorate' => 'homs'], ['is_remote' => true], ['is_remote' => true, 'country' => null, 'governorate' => null]],
+    'abroad, only the title changes' => [['country' => 'بلجيكا'], ['title' => 'سائق'], ['is_remote' => false, 'country' => 'بلجيكا', 'governorate' => null]],
+]);
+
+it('does not put a remote job of an official page into a governorate', function () {
+    $job = jobListing(['is_remote' => true, 'governorate' => null]);
+
+    $this->actingAs(capabilityUser('jobs.edit'))->putJson("/api/v1/admin/jobs/{$job->slug}", ['governorate' => 'homs', 'field' => 'it'])->assertOk();
+
+    expect($job->refresh())->governorate->toBeNull()->field->toBe('it')->is_remote->toBeTrue();
+});
+
+it('gives clients a new version when a job passes its last day', function () {
+    jobListing(['deadline' => '2026-12-17']);
+    $version = function (): string {
+        Cache::flush();
+
+        return $this->getJson('/api/v1/bootstrap')->assertOk()->json('data.datasetVersions.jobs');
+    };
+    $before = $version();
+
+    // 21:30 UTC is already the next day in Damascus.
+    Carbon::setTestNow('2026-12-17 20:30:00');
+    expect($version())->toBe($before);
+    Carbon::setTestNow('2026-12-17 21:30:00');
+    expect($version())->not->toBe($before);
 });
 
 it('opens the admin page to jobs staff only', function () {

@@ -13,8 +13,8 @@ use GuzzleHttp\Psr7\UriResolver;
  *
  * A wrong "nothing here" would close every job of an organisation, so the
  * reader throws whenever it cannot be sure it saw the whole list: a page
- * without its marker, a job without a title, or fewer jobs than the page
- * itself announces.
+ * without its marker, a job without a title, a part of the list sent twice,
+ * more parts than it reads, or fewer jobs than the page itself announces.
  *
  * @phpstan-import-type Source from JobSources
  *
@@ -93,15 +93,12 @@ final class JobSourceReader
                 throw new JobSourceException('the page no longer looks like a job list');
             }
 
-            array_push($rows, ...array_map(fn (mixed $item): array => self::jsonRow($source, $item), array_values($items)));
-            if (count($rows) >= $total || count($items) < $size) {
+            $rows = self::withPage($rows, array_map(fn (mixed $item): array => self::jsonRow($source, $item), array_values($items)));
+            if (self::distinct($rows) >= $total || count($items) < $size) {
                 break;
             }
         }
-
-        if (count($rows) < $total) {
-            throw new JobSourceException('read '.count($rows)." jobs, the page announces {$total}");
-        }
+        self::assertComplete($rows, $total);
 
         return $rows;
     }
@@ -159,28 +156,69 @@ final class JobSourceReader
         $this->assertMarker($source, $first);
 
         $rows = $this->rowsOf($source, $first);
-        $seen = count($first->querySelectorAll($source['item']));
 
-        if (isset($source['pages']) && $seen >= $source['pages']['size']) {
-            for ($page = 1; $page < self::MAX_PAGES; $page++) {
-                $next = $this->document(self::pageUrl($source, $page));
-                $found = count($next->querySelectorAll($source['item']));
-                array_push($rows, ...$this->rowsOf($source, $next));
-                $seen += $found;
-                if ($found < $source['pages']['size']) {
-                    break;
+        if (isset($source['pages']) && count($first->querySelectorAll($source['item'])) >= $source['pages']['size']) {
+            $page = 1;
+            do {
+                if ($page === self::MAX_PAGES) {
+                    throw new JobSourceException('the list goes on after '.self::MAX_PAGES.' pages');
                 }
-            }
+                $next = $this->document(self::pageUrl($source, $page++));
+                // A later part may be a bare fragment; then the total vouches for it.
+                if (! isset($source['total'])) {
+                    $this->assertMarker($source, $next);
+                }
+                $rows = self::withPage($rows, $this->rowsOf($source, $next));
+            } while (count($next->querySelectorAll($source['item'])) >= $source['pages']['size']);
         }
 
         if (isset($source['total'])) {
             $announced = (int) preg_replace('/\D/', '', (string) self::pick($first->documentElement, $source['total']));
-            if (count($rows) < $announced) {
-                throw new JobSourceException('read '.count($rows)." jobs, the page announces {$announced}");
-            }
+            self::assertComplete($rows, $announced);
         }
 
         return $rows;
+    }
+
+    /**
+     * The rows with the next part of the list added. A site or its cache can
+     * answer with a part it already sent; the jobs of the real one are unread.
+     *
+     * @param  list<array<string, string|null>>  $rows
+     * @param  list<array<string, string|null>>  $page
+     * @return list<array<string, string|null>>
+     */
+    private static function withPage(array $rows, array $page): array
+    {
+        $all = [...$rows, ...$page];
+        if ($page !== [] && self::distinct($all) === self::distinct($rows)) {
+            throw new JobSourceException('a page of the list repeats jobs already read');
+        }
+
+        return $all;
+    }
+
+    /** @param  list<array<string, string|null>>  $rows */
+    private static function assertComplete(array $rows, int $announced): void
+    {
+        $read = self::distinct($rows);
+        if ($read < $announced) {
+            throw new JobSourceException("read {$read} jobs, the page announces {$announced}");
+        }
+    }
+
+    /**
+     * How many different jobs the rows hold. Rows without an id or a link
+     * cannot be told apart, so each one counts.
+     *
+     * @param  list<array<string, string|null>>  $rows
+     */
+    private static function distinct(array $rows): int
+    {
+        $ids = array_map(fn (array $row): ?string => $row['id'] ?? $row['link'] ?? null, $rows);
+        $known = array_filter($ids, fn (?string $id): bool => $id !== null);
+
+        return count(array_unique($known)) + count($ids) - count($known);
     }
 
     private function document(string $url): HTMLDocument

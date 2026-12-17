@@ -32,8 +32,9 @@ Then it closes every job past its deadline, and every job added by hand whose
 own page now answers 404 or 410. Days are Syrian calendar days (`JobClock`).
 
 **A page that cannot be trusted changes nothing.** The reader refuses a page
-that does not answer 200, has lost its marker, holds a job without a title, or
-lists fewer jobs than it announces. A list that becomes empty at once is
+that does not answer 200, has lost its marker, holds a job without a title,
+repeats a part of its list, has more than 20 parts, or lists fewer jobs than it
+announces. A list that becomes empty at once is
 believed only when the next check agrees. `/admin/jobs` → «المصادر» shows the
 last result of every page.
 

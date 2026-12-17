@@ -72,6 +72,10 @@ final class JobService
 
         if ($job->origin === JobListing::ORIGIN_SYNC) {
             $data = Arr::only($data, self::SYNCED_EDITABLE);
+            // The official page already says the job is remote or abroad.
+            if ($job->is_remote || $job->country !== null) {
+                unset($data['governorate']);
+            }
         }
         if (array_key_exists('is_active', $data) && (bool) $data['is_active'] !== $job->is_active) {
             $this->authorize($actor, PermissionCatalogue::JOBS_TOGGLE);
@@ -105,6 +109,7 @@ final class JobService
 
     /**
      * A job is in one place: remote, in a country abroad, or in a governorate.
+     * Naming one clears the others, also those the request left out.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
@@ -115,7 +120,11 @@ final class JobService
             return [...$data, 'governorate' => null, 'country' => null];
         }
 
-        return empty($data['country']) ? $data : [...$data, 'governorate' => null];
+        if (! empty($data['country'])) {
+            return [...$data, 'is_remote' => false, 'governorate' => null];
+        }
+
+        return empty($data['governorate']) ? $data : [...$data, 'is_remote' => false, 'country' => null];
     }
 
     private function find(string $slug): JobListing

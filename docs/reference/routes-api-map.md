@@ -889,6 +889,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
+| GET | `/_scramble/dev-tools/devtools.js` | `scramble.dev-tools.asset` | closure |  |
 | GET | `/` |  | HomeController@index |  |
 | GET | `/about` |  | AboutController@index |  |
 | GET | `/abroad/{slug}` |  | AbroadController@show |  |

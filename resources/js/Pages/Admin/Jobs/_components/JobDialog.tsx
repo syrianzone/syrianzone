@@ -200,7 +200,7 @@ export default function JobDialog({
                             </>
                         )}
                         {selectField('field', 'المجال', options(JOB_FIELDS))}
-                        {selectField('governorate', 'المحافظة', [NOT_STATED, ...governorateOptions()], form.is_remote)}
+                        {selectField('governorate', 'المحافظة', [NOT_STATED, ...governorateOptions()], form.is_remote || form.country.trim() !== '')}
                         {!synced && (
                             <>
                                 {textField('place', 'المدينة أو العنوان (اختياري)')}

@@ -112,11 +112,11 @@ final class JobSyncService
 
             // The field is a guess an editor may have corrected, so it is only
             // made again when the words it was made from changed. The same for
-            // a governorate an editor filled in where the page names none.
+            // a governorate an editor filled in where the page names no place.
             if ($row->title === $job['title'] && $row->unit === $job['unit']) {
                 unset($facts['field']);
             }
-            if ($job['governorate'] === null) {
+            if ($job['governorate'] === null && $job['country'] === null && ! $job['is_remote']) {
                 unset($facts['governorate']);
             }
             $row->update($facts);

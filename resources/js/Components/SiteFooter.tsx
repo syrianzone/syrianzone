@@ -13,6 +13,7 @@ const FOOTER_COLUMNS = [
             { href: '/currency', label: 'محوّل الليرة' },
             { href: '/phonebook', label: 'دليل الهاتف' },
             { href: '/crossings', label: 'المنافذ الحدودية' },
+            { href: '/jobs', label: 'فرص العمل' },
         ],
     },
     {

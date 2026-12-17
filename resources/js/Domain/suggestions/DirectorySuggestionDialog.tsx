@@ -158,6 +158,23 @@ const MODULE_COPY: Record<SuggestionModule, ModuleCopy> = {
         detailsPlaceholderEdit: 'وضّح الرابط الجديد أو التصحيح المطلوب أو سبب الإبلاغ...',
         sourceLabel: 'رابط مصدر إضافي (اختياري)',
     },
+    jobs: {
+        dialogTitleAdd: 'إضافة وظيفة أو اقتراح تعديل',
+        dialogTitleEdit: 'اقتراح تعديل على وظيفة',
+        dialogDescription:
+            'أضف وظيفة شاغرة أعلنتها جهة سورية على موقعها، أو أبلغ عن وظيفة أُغلقت أو تغيّرت بياناتها، وسيراجعها فريق التحرير قبل نشرها.',
+        addTabLabel: 'إضافة وظيفة جديدة',
+        editTabLabel: 'تعديل وظيفة موجودة',
+        addTitleLabel: 'المسمى الوظيفي',
+        addTitlePlaceholder: 'مثال: محاسب أو مهندسة برمجيات',
+        editTitleLabel: 'ملخص التعديل المقترح (اختياري)',
+        editTitlePlaceholder: 'مثال: أُغلق باب التقديم أو تغيّر الموعد',
+        targetPickerLabel: 'اختر الوظيفة المراد تعديلها (اختياري)',
+        targetSearchPlaceholder: 'ابحث بالمسمى أو الجهة...',
+        detailsPlaceholderAdd: 'اذكر نوع الدوام وأهم الشروط وطريقة التقديم...',
+        detailsPlaceholderEdit: 'وضّح ما تغيّر: أُغلقت الوظيفة، رابط معطّل، موعد جديد...',
+        sourceLabel: 'رابط مصدر إضافي (اختياري)',
+    },
 };
 
 export interface DirectorySuggestionDialogProps {
@@ -207,6 +224,10 @@ export default function DirectorySuggestionDialog({
     const [abroadUrl, setAbroadUrl] = useState('');
     const [abroadPublisher, setAbroadPublisher] = useState('');
     const [siteUrl, setSiteUrl] = useState('');
+    const [jobOrganization, setJobOrganization] = useState('');
+    const [jobUrl, setJobUrl] = useState('');
+    const [jobPlace, setJobPlace] = useState('');
+    const [jobDeadline, setJobDeadline] = useState('');
 
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [saving, setSaving] = useState(false);
@@ -241,6 +262,10 @@ export default function DirectorySuggestionDialog({
         setAbroadUrl('');
         setAbroadPublisher('');
         setSiteUrl('');
+        setJobOrganization('');
+        setJobUrl('');
+        setJobPlace('');
+        setJobDeadline('');
         setErrors({});
         setSubmittedMessage(null);
     };
@@ -324,6 +349,14 @@ export default function DirectorySuggestionDialog({
                 category: categoryId || undefined,
             };
         }
+        if (module === 'jobs') {
+            return {
+                organization: jobOrganization.trim() || undefined,
+                url: jobUrl.trim() || undefined,
+                place: jobPlace.trim() || undefined,
+                deadline: jobDeadline || undefined,
+            };
+        }
         return {
             category_id: categoryId || undefined,
             number: phoneNumber.trim() || undefined,
@@ -344,7 +377,7 @@ export default function DirectorySuggestionDialog({
             const res = await suggestionsApi.submit(module, {
                 kind: effectiveKind,
                 target_id: effectiveTargetId,
-                title: title.trim() || selectedTarget?.label || '',
+                title: title.trim() || (selectedTarget?.label ?? '').slice(0, 200),
                 details,
                 source_url: sourceUrl.trim() || null,
                 payload: buildPayload(),
@@ -875,6 +908,75 @@ export default function DirectorySuggestionDialog({
                                         </Select>
                                     </div>
                                 )}
+                            </div>
+                        )}
+
+                        {module === 'jobs' && (
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div className="space-y-1.5 sm:col-span-2">
+                                    <Label htmlFor="sg-job-organization">
+                                        {effectiveKind === 'add'
+                                            ? 'الجهة صاحبة الوظيفة'
+                                            : 'الجهة صاحبة الوظيفة (اختياري)'}
+                                    </Label>
+                                    <Input
+                                        id="sg-job-organization"
+                                        placeholder="مثال: وزارة الطاقة أو اسم الشركة"
+                                        required={effectiveKind === 'add'}
+                                        value={jobOrganization}
+                                        onChange={(e) => setJobOrganization(e.target.value)}
+                                        maxLength={200}
+                                        {...fieldA11y('sg-job-organization-error', errors['payload.organization'])}
+                                    />
+                                    <FieldError
+                                        id="sg-job-organization-error"
+                                        message={errors['payload.organization']}
+                                    />
+                                </div>
+                                <div className="space-y-1.5 sm:col-span-2">
+                                    <Label htmlFor="sg-job-url">
+                                        {effectiveKind === 'add'
+                                            ? 'رابط إعلان الوظيفة على موقع الجهة'
+                                            : 'رابط إعلان الوظيفة (اختياري)'}
+                                    </Label>
+                                    <Input
+                                        id="sg-job-url"
+                                        type="url"
+                                        dir="ltr"
+                                        inputMode="url"
+                                        placeholder="https://"
+                                        required={effectiveKind === 'add'}
+                                        value={jobUrl}
+                                        onChange={(e) => setJobUrl(e.target.value)}
+                                        {...fieldA11y('sg-job-url-error', errors['payload.url'])}
+                                    />
+                                    <FieldError id="sg-job-url-error" message={errors['payload.url']} />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="sg-job-place">مكان العمل (اختياري)</Label>
+                                    <Input
+                                        id="sg-job-place"
+                                        placeholder="مثال: حلب أو عن بُعد"
+                                        value={jobPlace}
+                                        onChange={(e) => setJobPlace(e.target.value)}
+                                        maxLength={200}
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="sg-job-deadline">آخر موعد للتقديم (اختياري)</Label>
+                                    <Input
+                                        id="sg-job-deadline"
+                                        type="date"
+                                        dir="ltr"
+                                        value={jobDeadline}
+                                        onChange={(e) => setJobDeadline(e.target.value)}
+                                        {...fieldA11y('sg-job-deadline-error', errors['payload.deadline'])}
+                                    />
+                                    <FieldError
+                                        id="sg-job-deadline-error"
+                                        message={errors['payload.deadline']}
+                                    />
+                                </div>
                             </div>
                         )}
 

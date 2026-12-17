@@ -1,0 +1,217 @@
+{
+  "$comment": "Where the jobs section (/jobs) takes its listings from. `sources` are read every day by `php artisan jobs:sync`; `portals` are official job pages it cannot read (a login, a CAPTCHA, a script-only page, or nothing published yet), listed on the page as links. Every organisation here is in the sites, ministries or official-accounts directories. Field reference: docs/modules/jobs.md.",
+  "sources": [
+    {
+      "key": "moad",
+      "organization": "وزارة التنمية الإدارية",
+      "org_type": "government",
+      "page_url": "https://moad.gov.sy/recruitment/jobs?governorates=1,2,3,4,5,6,7,8,9,10,11,12,13,14",
+      "format": "next",
+      "item": "jobs",
+      "pages": { "url": "https://moad.gov.sy/recruitment/jobs?governorates=1,2,3,4,5,6,7,8,9,10,11,12,13,14&page={page}", "size": 15, "first": 1 },
+      "fields": {
+        "id": "code",
+        "title": "title.ar",
+        "link": "/recruitment/jobs/{code}",
+        "organization": "employers.0.ar",
+        "unit": "employers.1.ar",
+        "place": "governorate.ar",
+        "deadline": "end_date"
+      }
+    },
+    {
+      "key": "mofa-civil",
+      "organization": "وزارة الخارجية والمغتربين",
+      "org_type": "government",
+      "page_url": "https://jobs.mofa.gov.sy/contracts/civil-service",
+      "defaults": { "employment_type": "contract" },
+      "format": "html",
+      "marker": "main h1",
+      "item": "main li > article",
+      "total": "main h1 + p .tabular-nums",
+      "fields": {
+        "title": "h3 a",
+        "link": "h3 a@href",
+        "unit": { "label": "الوحدة الإدارية:" },
+        "place": { "label": "مكان العمل:" },
+        "deadline": "time@datetime"
+      },
+      "closed_text": "التقديم مغلق"
+    },
+    {
+      "key": "mofa-local",
+      "organization": "وزارة الخارجية والمغتربين",
+      "org_type": "government",
+      "page_url": "https://jobs.mofa.gov.sy/contracts/local-service",
+      "defaults": { "employment_type": "contract" },
+      "format": "html",
+      "marker": "main h1",
+      "item": "main li > article",
+      "total": "main h1 + p .tabular-nums",
+      "fields": {
+        "title": "h3 a",
+        "link": "h3 a@href",
+        "unit": { "label": "الوحدة الإدارية:" },
+        "place": { "label": "مكان العمل:" },
+        "deadline": "time@datetime"
+      },
+      "closed_text": "التقديم مغلق"
+    },
+    {
+      "key": "ssf",
+      "organization": "الصندوق السيادي السوري",
+      "org_type": "government",
+      "page_url": "https://recruitment.ssf.gov.sy/Jobs",
+      "format": "html",
+      "marker": "#jobs-list",
+      "item": "a.jc[data-job-id]",
+      "total": "[data-jobs-count]@data-total",
+      "pages": { "url": "https://recruitment.ssf.gov.sy/Jobs/LoadMore?skip={offset}", "size": 10 },
+      "fields": {
+        "id": "@data-job-id",
+        "title": "h3",
+        "link": "@href",
+        "unit": ".jc-k bdi",
+        "place": ".jc-meta bdi",
+        "type": ".jc-meta > span:last-child",
+        "deadline": "time.jc-date@datetime",
+        "posted": ".jc-side small"
+      }
+    },
+    {
+      "key": "nctj",
+      "organization": "الهيئة الوطنية للعدالة الانتقالية",
+      "org_type": "government",
+      "page_url": "https://nctj.gov.sy/ar/careers",
+      "format": "html",
+      "marker": "[class*=vacancies]",
+      "item": ".jv-card",
+      "pages": { "url": "https://nctj.gov.sy/ar/careers?page={page}", "size": 5 },
+      "fields": {
+        "title": ".jv-card__title a",
+        "link": ".jv-card__title a@href",
+        "unit": ".jv-card__unit",
+        "place": ".jv-card__facts li:first-child"
+      }
+    },
+    {
+      "key": "moenergy",
+      "organization": "وزارة الطاقة",
+      "org_type": "government",
+      "page_url": "https://career.moenergy.gov.sy",
+      "fetch_url": "https://api-career.moenergy.gov.sy/api/ar/ajax/vacancies?categories%5B0%5D=34",
+      "defaults": { "place": "دمشق", "employment_type": "full_time" },
+      "format": "json",
+      "fields": { "id": "id", "title": "text" }
+    },
+    {
+      "key": "syrfund",
+      "organization": "صندوق التنمية السوري",
+      "org_type": "government",
+      "page_url": "https://syrfund.gov.sy/ar/join-us",
+      "format": "html",
+      "marker_text": "الوظائف الشاغرة",
+      "item": "div.grid.grid-cols-3 > div:has(p.text-xl):has(button)",
+      "fields": {
+        "title": "p.text-xl",
+        "type": "div.rounded-full:nth-child(1) p",
+        "place": "div.rounded-full:nth-child(2) p"
+      }
+    },
+    {
+      "key": "thaura",
+      "organization": "ثورة (Thaura)",
+      "org_type": "company",
+      "page_url": "https://thaura.ai/ar/careers",
+      "format": "html",
+      "marker": "main h1, h1",
+      "item": "div.rounded-xl:has(> a[href^='mailto:']):has(h3)",
+      "fields": {
+        "title": "h3",
+        "place": ".text-badge:nth-child(1)",
+        "type": ".text-badge:nth-child(2)"
+      }
+    },
+    {
+      "key": "aramlab",
+      "organization": "مختبر آرام (Aram Lab)",
+      "org_type": "company",
+      "page_url": "https://www.aramlab.info/ar/careers",
+      "format": "html",
+      "marker": "main h1",
+      "item": "a[href^='/ar/careers/']:has(h3)",
+      "fields": {
+        "title": "h3",
+        "link": "@href",
+        "place": "h3 + div span:nth-child(3)",
+        "type": "h3 + div span:nth-child(5)"
+      }
+    },
+    {
+      "key": "bitcoding",
+      "organization": "BitCoding",
+      "org_type": "company",
+      "page_url": "https://bit-coding.com/ar/jobs",
+      "defaults": { "place": "دمشق" },
+      "format": "html",
+      "marker": "a[href^='/ar']",
+      "item": "a[href^='/ar/jobs/']",
+      "fields": { "title": "", "link": "@href" }
+    },
+    {
+      "key": "startupsyria",
+      "organization": "ستارتب سوريا",
+      "org_type": "ngo",
+      "page_url": "https://jobs.startupsyria.org",
+      "format": "html",
+      "marker": "h1",
+      "item": ".container:has(.job-meta)",
+      "fields": {
+        "title": "h1",
+        "place": ".job-meta span:nth-child(1)",
+        "type": ".job-meta span:nth-child(2)"
+      }
+    },
+    {
+      "key": "syriadirect",
+      "organization": "سوريا على طول",
+      "org_type": "ngo",
+      "page_url": "https://syriadirect.org/jobs-trainings/",
+      "format": "html",
+      "marker": "#jobs",
+      "item": "section.sdjb[data-deadline]",
+      "fields": {
+        "id": "@id",
+        "title": ".sdjb-title",
+        "place": "dd",
+        "type": ".sdjb-fact:nth-child(2) dd",
+        "deadline": "@data-deadline"
+      }
+    },
+    {
+      "key": "molham",
+      "organization": "فريق ملهم التطوعي",
+      "org_type": "ngo",
+      "page_url": "https://molhamteam.com/ar/jobs",
+      "format": "html",
+      "marker": "h1",
+      "item": ".card:has(a[href^='/jobs/'])",
+      "fields": {
+        "title": "h5",
+        "link": "a[href^='/jobs/']@href",
+        "place": "div:has(> .fe-map-pin)",
+        "deadline": "div:has(> .fe-calendar) strong"
+      },
+      "closed_text": "مغلق"
+    }
+  ],
+  "portals": [
+    { "name": "إعلانات التوظيف، وزارة الطاقة", "org_type": "government", "url": "https://moenergy.gov.sy/ar/recruitment" },
+    { "name": "وزارة الإدارة المحلية والبيئة", "org_type": "government", "url": "https://molae.gov.sy/job/" },
+    { "name": "وزارة الطوارئ وإدارة الكوارث", "org_type": "government", "url": "https://med.gov.sy/get-involved/careers" },
+    { "name": "هيئة تنمية المشروعات الصغيرة والمتوسطة", "org_type": "government", "url": "https://smeda.gov.sy/services/workforce/jobs-list.php" },
+    { "name": "منصة وظائف، غرفة تجارة حمص", "org_type": "company", "url": "https://hcc-wazayef.com/" },
+    { "name": "جامعة قاسيون الخاصة", "org_type": "university", "url": "https://qpu.edu.sy/vacancies" },
+    { "name": "جامعة الحواش الخاصة", "org_type": "university", "url": "https://hpu.edu.sy/job-opportunities-at-al-hawash-private-university/" }
+  ]
+}

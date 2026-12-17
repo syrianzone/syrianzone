@@ -1,5 +1,5 @@
 {
-  "recipe": "660dd9b8a30fb947",
+  "recipe": "b0b5a3c7c2ec003a",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -23,6 +23,7 @@
     "transit-studio": "433be3a511",
     "crossings": "d4b2bd85cd",
     "abroad": "58168749ab",
+    "jobs": "2a700e9e15",
     "wild": "93c822ffdc",
     "ghars": "8570d5329b",
     "ghars-advisor": "ddb5dc8922",

@@ -24,7 +24,7 @@ php /var/www/html/artisan migrate --force
 # on every later boot, and when the tables already have rows). Combined into one
 # artisan invocation to avoid extra PHP CLI boots before the container serves.
 echo "📦 Seeding bundled datasets if never seeded..."
-php /var/www/html/artisan datasets:seed-once crossings abroad sites || echo "⚠️ Bundled datasets first seed failed; it is retried on the next boot."
+php /var/www/html/artisan datasets:seed-once crossings abroad sites jobs || echo "⚠️ Bundled datasets first seed failed; it is retried on the next boot."
 
 # Docker layers don't preserve symlinks.
 php /var/www/html/artisan storage:link || true

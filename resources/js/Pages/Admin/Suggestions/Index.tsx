@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import {
     AbroadIcon,
+    JobsIcon,
     GovAppsIcon,
     GovtCvsIcon,
     MishwarIcon,
@@ -70,6 +71,7 @@ const SECTION_ICONS: Record<IncomingSectionId, React.ComponentType<{ className?:
     phonebook: PhonebookIcon,
     abroad: AbroadIcon,
     sites: SitesIcon,
+    jobs: JobsIcon,
     promises: PromisesIcon,
     places: MishwarIcon,
     transit: TransitIcon,
@@ -114,6 +116,9 @@ const PAYLOAD_LABELS: Record<string, string> = {
     country: 'البلد',
     url: 'رابط المصدر',
     publisher: 'الجهة الناشرة',
+    organization: 'الجهة صاحبة الوظيفة',
+    place: 'مكان العمل',
+    deadline: 'آخر موعد للتقديم',
     sources_count: 'المصادر',
     statement_date: 'تاريخ التصريح',
     origin: 'المصدر',

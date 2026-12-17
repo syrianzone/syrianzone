@@ -48,6 +48,9 @@ const PAYLOAD_LABELS: Record<string, string> = {
     country: 'البلد',
     url: 'الرابط',
     publisher: 'الجهة الناشرة',
+    organization: 'الجهة صاحبة الوظيفة',
+    place: 'مكان العمل',
+    deadline: 'آخر موعد للتقديم',
     category: 'التصنيف',
 };
 

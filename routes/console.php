@@ -27,6 +27,13 @@ if (app()->environment('production')) {
         ->withoutOverlapping(60)
         ->onOneServer();
 
+    // Read the official job pages of /jobs every morning (06:30 in Damascus):
+    // new openings appear, filled and expired ones close.
+    Schedule::command('jobs:sync')
+        ->dailyAt('03:30')
+        ->withoutOverlapping(60)
+        ->onOneServer();
+
     // Note: `gov-web:scan` requires Python + Playwright/Chromium which are not
     // shipped in the lean PHP production container; monthly scans run externally
     // and publish snapshots via the `record-gov-web-audit` MCP tool.

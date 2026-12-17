@@ -81,6 +81,12 @@
    "object": "globe with a suitcase"
   },
   {
+   "id": "jobs",
+   "group": "daily",
+   "label": "فرص العمل",
+   "object": "briefcase"
+  },
+  {
    "id": "phonebook",
    "group": "daily",
    "label": "دليل الهاتف",

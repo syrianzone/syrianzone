@@ -7,7 +7,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Validation rules for visitor suggestions across `govtcvs`, `syofficial`,
- * `govapps`, `phonebook` and `abroad`, and for an editor's review of one.
+ * `govapps`, `phonebook`, `abroad`, `sites` and `jobs`, and for an editor's review of one.
  */
 final class DirectorySuggestionRules
 {
@@ -58,7 +58,10 @@ final class DirectorySuggestionRules
             'payload.official_url.url' => 'يرجى إدخال رابط موقع رسمي صحيح.',
             'payload.android_url.url' => 'يرجى إدخال رابط Google Play صحيح.',
             'payload.apple_url.url' => 'يرجى إدخال رابط App Store صحيح.',
+            'payload.url.required' => 'يرجى إدخال الرابط.',
             'payload.url.url' => 'يرجى إدخال رابط موقع صحيح يبدأ بـ https:// أو http://.',
+            'payload.organization.required' => 'يرجى كتابة اسم الجهة صاحبة الوظيفة.',
+            'payload.deadline.date_format' => 'يرجى اختيار آخر موعد للتقديم من التقويم.',
         ];
     }
 
@@ -148,6 +151,22 @@ final class DirectorySuggestionRules
                     'max:2048',
                 ],
                 'payload.category' => ['nullable', 'string', 'max:120'],
+            ],
+            'jobs' => [
+                'payload.url' => [
+                    Rule::requiredIf(fn () => $kind === 'add'),
+                    'nullable',
+                    'url:http,https',
+                    'max:2048',
+                ],
+                'payload.organization' => [
+                    Rule::requiredIf(fn () => $kind === 'add'),
+                    'nullable',
+                    'string',
+                    'max:200',
+                ],
+                'payload.place' => ['nullable', 'string', 'max:200'],
+                'payload.deadline' => ['nullable', 'date_format:Y-m-d'],
             ],
             default => [],
         };

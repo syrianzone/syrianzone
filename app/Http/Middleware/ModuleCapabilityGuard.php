@@ -75,6 +75,7 @@ final class ModuleCapabilityGuard
         'transit_admin' => 'transit',
         'syofficial_admin' => 'syofficial',
         'abroad_admin' => 'abroad',
+        'jobs_admin' => 'jobs',
         'phonebook_admin' => 'phonebook',
         'places_admin' => 'places',
         'polls_admin' => 'polls',

@@ -17,6 +17,7 @@ use App\Http\Controllers\GovAppsAdminController;
 use App\Http\Controllers\GovtCvAdminController;
 use App\Http\Controllers\GuessWhoAdminController;
 use App\Http\Controllers\IncomingSuggestionsAdminController;
+use App\Http\Controllers\JobsAdminController;
 use App\Http\Controllers\PhonebookAdminController;
 use App\Http\Controllers\PlaceAdminController;
 use App\Http\Controllers\PlaceEditSuggestionController;
@@ -581,6 +582,31 @@ Route::prefix('v1/admin')
                 ->whereNumber('id')->defaults('module', 'abroad')
                 ->middleware('abroad_admin:abroad.edit')
                 ->name('api.v1.admin.abroad.suggestions.dismiss');
+        });
+
+        Route::prefix('jobs')->middleware('jobs_admin')->where(['slug' => '[a-z0-9-]+'])->group(function () {
+            Route::post('/', [JobsAdminController::class, 'store'])
+                ->middleware('jobs_admin:jobs.create')
+                ->name('api.v1.admin.jobs.store');
+            Route::put('/{slug}', [JobsAdminController::class, 'update'])
+                ->middleware('jobs_admin:jobs.edit')
+                ->name('api.v1.admin.jobs.update');
+            Route::patch('/{slug}/toggle', [JobsAdminController::class, 'toggle'])
+                ->middleware('jobs_admin:jobs.toggle')
+                ->name('api.v1.admin.jobs.toggle');
+
+            Route::get('/suggestions', [DirectorySuggestionAdminController::class, 'index'])
+                ->defaults('module', 'jobs')
+                ->middleware('jobs_admin:any')
+                ->name('api.v1.admin.jobs.suggestions.index');
+            Route::post('/suggestions/{id}/accept', [DirectorySuggestionAdminController::class, 'accept'])
+                ->whereNumber('id')->defaults('module', 'jobs')
+                ->middleware('jobs_admin:jobs.edit')
+                ->name('api.v1.admin.jobs.suggestions.accept');
+            Route::post('/suggestions/{id}/dismiss', [DirectorySuggestionAdminController::class, 'dismiss'])
+                ->whereNumber('id')->defaults('module', 'jobs')
+                ->middleware('jobs_admin:jobs.edit')
+                ->name('api.v1.admin.jobs.suggestions.dismiss');
         });
 
         Route::middleware('site_admin')->group(function () {

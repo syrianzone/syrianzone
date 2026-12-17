@@ -1,5 +1,5 @@
 {
-  "version": "989ce627",
+  "version": "c5fd3caa",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -120,6 +120,10 @@
     "jisr": {
       "light": "b27301d0",
       "dark": "32814fb6"
+    },
+    "jobs": {
+      "light": "1b41536a",
+      "dark": "d76bd106"
     },
     "justice": {
       "light": "4879a218",

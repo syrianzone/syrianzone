@@ -288,6 +288,8 @@ Route::get('/justice', function () {
 Route::get('/abroad', [\App\Http\Controllers\AbroadController::class, 'index']);
 Route::get('/abroad/{slug}', [\App\Http\Controllers\AbroadController::class, 'show'])
     ->where('slug', '[a-z0-9-]+');
+// Open jobs from the official pages of Syrian institutions, read daily by jobs:sync.
+Route::get('/jobs', [\App\Http\Controllers\JobsController::class, 'index']);
 Route::get('/crossings', function () {
     $data = \App\Models\Crossing::publicDataset();
 
@@ -585,6 +587,11 @@ Route::middleware('auth:web,sanctum')->group(function () {
     Route::middleware('abroad_admin')->group(function () {
         Route::get('/admin/abroad', [\App\Http\Controllers\AbroadAdminController::class, 'renderIndex'])
             ->middleware('abroad_admin:any');
+    });
+
+    Route::middleware('jobs_admin')->group(function () {
+        Route::get('/admin/jobs', [\App\Http\Controllers\JobsAdminController::class, 'renderIndex'])
+            ->middleware('jobs_admin:any');
     });
 
     // 7. Compass Admin Panel: anonymised statistics + character roster.

@@ -7,6 +7,7 @@ use App\Models\AbroadResource;
 use App\Models\DirectorySuggestion;
 use App\Models\GovApp;
 use App\Models\GovtOfficial;
+use App\Models\JobListing;
 use App\Models\OfficialEntity;
 use App\Models\PhonebookEntry;
 use App\Models\SyrianSite;
@@ -22,7 +23,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Shared public submission and editorial review workflow for directory
  * suggestions (`add` and `edit`) across `govtcvs`, `syofficial`, `govapps`,
- * `phonebook`, and `abroad`.
+ * `phonebook`, `abroad`, `sites` and `jobs`.
  */
 final class DirectorySuggestionService
 {
@@ -204,6 +205,7 @@ final class DirectorySuggestionService
             'phonebook' => $this->resolvePhonebook($targetId),
             'abroad' => $this->resolveAbroad($targetId),
             'sites' => $this->resolveSite($targetId),
+            'jobs' => $this->resolveJob($targetId),
             default => null,
         };
     }
@@ -337,6 +339,19 @@ final class DirectorySuggestionService
         ];
     }
 
+    /**
+     * @return array{id: string, label: string}|null
+     */
+    private function resolveJob(string $targetId): ?array
+    {
+        $job = JobListing::active()->where('slug', $targetId)->first(['slug', 'title', 'organization']);
+
+        return $job === null ? null : [
+            'id' => $job->slug,
+            'label' => $job->title.'، '.$job->organization,
+        ];
+    }
+
     private function targetEditUrl(string $module, ?string $targetId): ?string
     {
         if (! $targetId) {
@@ -350,6 +365,7 @@ final class DirectorySuggestionService
             'phonebook' => '/admin/phonebook?edit='.rawurlencode($targetId),
             'abroad' => '/admin/abroad?edit='.rawurlencode($targetId),
             'sites' => '/admin/sites?edit='.rawurlencode($targetId),
+            'jobs' => '/admin/jobs?edit='.rawurlencode($targetId),
             default => null,
         };
     }
@@ -369,6 +385,7 @@ final class DirectorySuggestionService
             'phonebook' => ['category_id', 'number', 'is_whatsapp'],
             'abroad' => ['country', 'url', 'publisher'],
             'sites' => ['url', 'category'],
+            'jobs' => ['organization', 'url', 'place', 'deadline'],
             default => [],
         };
 

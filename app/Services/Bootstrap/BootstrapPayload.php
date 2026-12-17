@@ -168,6 +168,9 @@ class BootstrapPayload
                     $this->tableStamp('abroad_countries'),
                     $this->tableStamp('abroad_resources'),
                 ]),
+                'jobs' => $this->hashParts([
+                    $this->tableStamp('job_listings'),
+                ]),
                 'governorates' => $this->hashParts([
                     $this->fileStamp(resource_path('data/governorates.json')),
                     $this->fileStamp(resource_path('data/governorates/governors.json')),

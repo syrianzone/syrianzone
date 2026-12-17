@@ -60,6 +60,12 @@ final class PermissionCatalogue
 
     public const ABROAD_TOGGLE = 'abroad.toggle';
 
+    public const JOBS_CREATE = 'jobs.create';
+
+    public const JOBS_EDIT = 'jobs.edit';
+
+    public const JOBS_TOGGLE = 'jobs.toggle';
+
     public const TRANSIT_REVIEW_DRAFTS = 'transit.review_drafts';
 
     public const TRANSIT_APPROVE = 'transit.approve';
@@ -196,6 +202,11 @@ final class PermissionCatalogue
                 self::ABROAD_EDIT => 'تعديل المصادر وتأكيد التحقق منها ومراجعة الاقتراحات',
                 self::ABROAD_TOGGLE => 'إظهار المصادر وإخفاؤها',
             ],
+            'jobs' => [
+                self::JOBS_CREATE => 'إضافة فرص العمل',
+                self::JOBS_EDIT => 'تعديل فرص العمل ومراجعة الاقتراحات',
+                self::JOBS_TOGGLE => 'إظهار فرص العمل وإخفاؤها',
+            ],
             'transit' => [
                 self::TRANSIT_REVIEW_DRAFTS => 'مراجعة المسارات المقترحة',
                 self::TRANSIT_APPROVE => 'الموافقة على المسارات ونشرها',
@@ -289,6 +300,7 @@ final class PermissionCatalogue
             'govapps' => ['label' => 'التطبيقات الحكومية', 'icon' => 'govapps'],
             'govweb' => ['label' => 'مرصد المواقع الحكومية', 'icon' => 'sites'],
             'abroad' => ['label' => 'السوريون في الخارج', 'icon' => 'abroad'],
+            'jobs' => ['label' => 'فرص العمل', 'icon' => 'jobs'],
             'transit' => ['label' => 'ترانزيت', 'icon' => 'transit'],
             'places' => ['label' => 'مشوار', 'icon' => 'places'],
             'phonebook' => ['label' => 'دليل الهاتف', 'icon' => 'phonebook'],

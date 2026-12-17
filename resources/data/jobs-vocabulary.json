@@ -1,0 +1,40 @@
+{
+  "$comment": "Vocabulary of the jobs section (/jobs). `org_types`, `fields` and `employment_types` are the only keys a listing may use: Domain/jobs/vocabulary.ts reads the labels and App\\Services\\Jobs\\JobRules validates against the keys. `match` words (compared after App\\Support\\ArabicSearch::fold) let App\\Services\\Jobs\\JobClassifier sort a synced title into a field or an employment type, first entry that matches wins. `places` maps a place written on a source page to its governorate, for places that do not name it; it is read before the governorate names themselves.",
+  "org_types": [
+    { "key": "government", "label_ar": "جهة حكومية", "plural_ar": "جهات حكومية" },
+    { "key": "company", "label_ar": "شركة", "plural_ar": "شركات" },
+    { "key": "ngo", "label_ar": "منظمة أو مبادرة", "plural_ar": "منظمات ومبادرات" },
+    { "key": "university", "label_ar": "جامعة أو معهد", "plural_ar": "جامعات ومعاهد" }
+  ],
+  "fields": [
+    { "key": "health", "label_ar": "طب وصحة", "match": ["طبي ", "طبية", "طبيب", "الطب ", "طب ", "جراح", "أمراض", "صيدل", "تمريض", "ممرض", "تخدير", "مخبري", "أشعة", "شعاع", "تشريح", "العينية", "العناية المشددة", "تدبير الألم", "نفسي", "صحة", "health", "medical", "nurse", "pharma"] },
+    { "key": "it", "label_ar": "تقانة وبرمجيات", "match": ["برمج", "تقانة", "تقنية المعلومات", "مخدمات", "خوادم", "شبكات", "سيبراني", "أمن المعلومات", "نظام تخطيط الموارد", "خدمات إلكترونية", "دعم فني", "الدعم الفني", "devops", "software", "web developer", "frontend", "backend", "full stack", "it manager"] },
+    { "key": "design", "label_ar": "تصميم وإعلام", "match": ["مصمم", "مصور", "مونتير", "إعلام", "تسويق", "محتوى", "صحف", "designer", "marketing", "journalis", "motion"] },
+    { "key": "finance", "label_ar": "مالية ومحاسبة", "match": ["محاسب", "حسابات", "مراقب دخل", "مالي", "مدقق", "استثمار", "امتثال", "مخاطر", "finance", "accountant"] },
+    { "key": "legal", "label_ar": "قانون", "match": ["قانون", "محام", "legal"] },
+    { "key": "supply", "label_ar": "نقل ومشتريات ومستودعات", "match": ["سائق", "مشتريات", "مستودع", "لوجست", "توريد", "driver", "procurement", "logistic"] },
+    { "key": "engineering", "label_ar": "هندسة وصيانة", "match": ["مهندس", "هندس", "صيانة", "فني ", "engineer"] },
+    { "key": "social", "label_ar": "عمل اجتماعي وحماية", "match": ["اجتماعي", "السلامة", "عنف", "حماية", "social"] },
+    { "key": "research", "label_ar": "تعليم وبحث وترجمة", "match": ["باحث", "مترجم", "مدرب", "مدرس", "رسم خرائط", "trainer", "research", "translator", "curriculum"] },
+    { "key": "hr", "label_ar": "موارد بشرية وتدريب", "match": ["موارد بشرية", "توظيف", "التدريب", "تقييم الأداء", "تنمية إدارية", "ثقافة المؤسسية", "human resources", "recruit"] },
+    { "key": "admin", "label_ar": "إدارة ومكاتب", "match": ["إدار", "مدير", "مكتب", "مراجعين", "استقبال", "مراسم", "سكرتير", "بيانات", "مساعد", "منسق", "مشرف", "موظف", "operations", "assistant", "manager", "officer"] },
+    { "key": "other", "label_ar": "مجالات أخرى", "match": [] }
+  ],
+  "employment_types": [
+    { "key": "full_time", "label_ar": "دوام كامل", "match": ["دوام كامل", "full-time", "full time"] },
+    { "key": "part_time", "label_ar": "دوام جزئي", "match": ["دوام جزئي", "part-time", "part time"] },
+    { "key": "contract", "label_ar": "بعقد", "match": ["عقد", "consultancy", "contract", "استشار"] },
+    { "key": "freelance", "label_ar": "عمل حر", "match": ["عمل حر", "freelance", "مستقل"] },
+    { "key": "internship", "label_ar": "تدريب", "match": ["تدريب", "internship"] },
+    { "key": "volunteer", "label_ar": "تطوع", "match": ["تطوع", "volunteer"] }
+  ],
+  "remote": ["عن بعد", "remote"],
+  "syria": ["سوريا", "syria", "الجمهورية العربية السورية"],
+  "places": [
+    { "match": "ريف دمشق", "governorate": "rural-damascus" },
+    { "match": "يعفور", "governorate": "rural-damascus" },
+    { "match": "مشروع دمر", "governorate": "damascus" },
+    { "match": "الشيخ نجار", "governorate": "aleppo" },
+    { "match": "سرمدا", "governorate": "idlib" }
+  ]
+}

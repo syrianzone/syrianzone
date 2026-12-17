@@ -1,0 +1,133 @@
+<?php
+
+namespace App\Services\Jobs;
+
+use App\Exceptions\ActionNotAllowed;
+use App\Exceptions\Directories\DirectoryActionException;
+use App\Models\JobListing;
+use App\Support\Auth\Actor;
+use App\Support\Permissions\PermissionCatalogue;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+
+/** Transport-free admin reads and mutations for the jobs section. */
+final class JobService
+{
+    /**
+     * What an editor may change on a synced job. Everything else is copied
+     * from the official page again every day, so an edit would not last.
+     */
+    public const SYNCED_EDITABLE = ['field', 'governorate', 'is_active'];
+
+    /**
+     * Open jobs first, then the most recently closed.
+     *
+     * @return Collection<int, JobListing>
+     */
+    public function list(): Collection
+    {
+        return JobListing::query()
+            ->orderByRaw("CASE WHEN status = 'open' THEN 0 ELSE 1 END")
+            ->orderByDesc('closed_at')
+            ->orderByRaw('deadline IS NULL')
+            ->orderBy('deadline')
+            ->orderByDesc('id')
+            ->limit(1000)
+            ->get();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403>
+     */
+    public function create(Actor $actor, array $data): JobListing
+    {
+        $this->authorize($actor, PermissionCatalogue::JOBS_CREATE);
+
+        $job = JobListing::create([
+            'is_remote' => false,
+            'is_active' => true,
+            ...self::oneWorkplace($data),
+            'slug' => 'manual-'.Str::lower(Str::random(10)),
+            'origin' => JobListing::ORIGIN_MANUAL,
+            'status' => JobListing::OPEN,
+        ]);
+        JobDirectory::forgetCache();
+
+        return $job;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403>
+     * @throws DirectoryActionException
+     */
+    public function update(Actor $actor, string $slug, array $data): JobListing
+    {
+        $this->authorize($actor, PermissionCatalogue::JOBS_EDIT);
+        $job = $this->find($slug);
+
+        if ($job->origin === JobListing::ORIGIN_SYNC) {
+            $data = Arr::only($data, self::SYNCED_EDITABLE);
+        }
+        if (array_key_exists('is_active', $data) && (bool) $data['is_active'] !== $job->is_active) {
+            $this->authorize($actor, PermissionCatalogue::JOBS_TOGGLE);
+        }
+        if (isset($data['status']) && $data['status'] !== $job->status) {
+            $data['closed_at'] = $data['status'] === JobListing::CLOSED ? now() : null;
+        }
+
+        $job->update(self::oneWorkplace($data));
+        JobDirectory::forgetCache();
+
+        return $job;
+    }
+
+    /**
+     * Show or hide a job. Null flips its current visibility.
+     *
+     * @throws ActionNotAllowed<403>
+     * @throws DirectoryActionException
+     */
+    public function setActive(Actor $actor, string $slug, ?bool $isActive = null): JobListing
+    {
+        $this->authorize($actor, PermissionCatalogue::JOBS_TOGGLE);
+
+        $job = $this->find($slug);
+        $job->update(['is_active' => $isActive ?? ! $job->is_active]);
+        JobDirectory::forgetCache();
+
+        return $job;
+    }
+
+    /**
+     * A job is in one place: remote, in a country abroad, or in a governorate.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private static function oneWorkplace(array $data): array
+    {
+        if (! empty($data['is_remote'])) {
+            return [...$data, 'governorate' => null, 'country' => null];
+        }
+
+        return empty($data['country']) ? $data : [...$data, 'governorate' => null];
+    }
+
+    private function find(string $slug): JobListing
+    {
+        return JobListing::query()->where('slug', $slug)->first()
+            ?? throw DirectoryActionException::notFound("الوظيفة المطلوبة ({$slug}) غير موجودة.");
+    }
+
+    private function authorize(Actor $actor, string $capability): void
+    {
+        if (! $actor->can($capability)) {
+            throw ActionNotAllowed::missing($capability);
+        }
+    }
+}

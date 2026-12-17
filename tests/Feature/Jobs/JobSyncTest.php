@@ -1,0 +1,305 @@
+<?php
+
+use App\Models\JobListing;
+use App\Models\JobListingSource;
+use App\Services\Jobs\JobDirectory;
+use App\Services\Jobs\JobPageFetcher;
+use App\Services\Jobs\JobRules;
+use App\Services\Jobs\JobSourceException;
+use App\Services\Jobs\JobSourceReader;
+use App\Services\Jobs\JobSources;
+use App\Services\Jobs\JobSyncService;
+use App\Support\Security\SafeRemoteImageFetcher;
+use Illuminate\Support\Carbon;
+
+/** Serves the pages a test gives it; a missing page is a site that is down. */
+class FakeJobPages extends JobPageFetcher
+{
+    /** @param array<string, string> $pages */
+    public function __construct(public array $pages = [], public array $gone = [])
+    {
+        parent::__construct(app(SafeRemoteImageFetcher::class));
+    }
+
+    public function body(string $url): string
+    {
+        return $this->pages[$url] ?? throw new JobSourceException('HTTP 503');
+    }
+
+    public function isGone(string $url): bool
+    {
+        return in_array($url, $this->gone, true);
+    }
+}
+
+const JOBS_PAGE = 'https://jobs.example.gov.sy/list';
+
+/** @param array<string, mixed> $overrides */
+function jobSource(array $overrides = []): array
+{
+    return [
+        'key' => 'example',
+        'organization' => 'هيئة المثال',
+        'org_type' => 'government',
+        'page_url' => JOBS_PAGE,
+        'format' => 'html',
+        'marker' => '#jobs',
+        'item' => 'li.job',
+        'total' => '#jobs@data-total',
+        'fields' => [
+            'title' => 'h3 a', 'link' => 'h3 a@href', 'unit' => '.unit',
+            'place' => ['label' => 'مكان العمل:'], 'deadline' => 'time@datetime',
+        ],
+        'closed_text' => 'التقديم مغلق',
+        ...$overrides,
+    ];
+}
+
+/** @param list<array{id: int, title: string, unit?: string, place?: string, deadline?: string, note?: string}> $jobs */
+function jobsPage(array $jobs, ?int $total = null): string
+{
+    $items = implode('', array_map(fn (array $job): string => "<li class=\"job\"><h3><a href=\"/jobs/{$job['id']}\">{$job['title']}</a></h3>"
+        .(isset($job['unit']) ? "<p class=\"unit\">{$job['unit']}</p>" : '')
+        .(isset($job['place']) ? "<p><span class=\"sr-only\">مكان العمل:</span> {$job['place']}</p>" : '')
+        .(isset($job['deadline']) ? "<time datetime=\"{$job['deadline']}\">موعد</time>" : '')
+        .($job['note'] ?? '').'</li>', $jobs));
+
+    return '<!doctype html><html lang="ar"><body><ul id="jobs" data-total="'.($total ?? count($jobs)).'">'.$items.'</ul></body></html>';
+}
+
+/** @param array<string, string> $pages */
+function serveJobPages(array $pages, array $gone = []): FakeJobPages
+{
+    $fake = new FakeJobPages($pages, $gone);
+    app()->instance(JobPageFetcher::class, $fake);
+
+    return $fake;
+}
+
+/** @param list<array<string, mixed>> $jobs */
+function syncJobs(array $jobs): array
+{
+    serveJobPages([JOBS_PAGE => jobsPage($jobs)]);
+
+    return app(JobSyncService::class)->syncSource(jobSource());
+}
+
+beforeEach(function () {
+    Carbon::setTestNow('2026-12-17 09:00:00');
+    JobDirectory::forgetCache();
+});
+
+it('reads the facts of each job and leaves out closed and past ones', function () {
+    serveJobPages([JOBS_PAGE => jobsPage([
+        ['id' => 1, 'title' => 'مهندس شبكات', 'unit' => 'تقانة المعلومات', 'place' => 'حلب', 'deadline' => '2026-12-17'],
+        ['id' => 2, 'title' => 'محاسب', 'place' => 'بلجيكا، بروكسل'],
+        ['id' => 3, 'title' => 'سائق', 'deadline' => '2026-12-16'],
+        ['id' => 4, 'title' => 'مترجم', 'note' => '<p>التقديم مغلق</p>'],
+    ], total: 3)]);
+
+    $jobs = app(JobSourceReader::class)->read(jobSource());
+
+    expect($jobs)->toHaveCount(2)
+        ->and($jobs[0])->toMatchArray([
+            'external_id' => '1', 'title' => 'مهندس شبكات', 'unit' => 'تقانة المعلومات', 'field' => 'it',
+            'governorate' => 'aleppo', 'country' => null, 'is_remote' => false,
+            'url' => 'https://jobs.example.gov.sy/jobs/1', 'deadline' => '2026-12-17',
+        ])
+        ->and($jobs[1])->toMatchArray(['field' => 'finance', 'governorate' => null, 'country' => 'بلجيكا', 'deadline' => null]);
+});
+
+it('follows the pages of a long list', function () {
+    $source = jobSource(['total' => null, 'pages' => ['url' => JOBS_PAGE.'?skip={offset}', 'size' => 2]]);
+    unset($source['total']);
+    serveJobPages([
+        JOBS_PAGE => jobsPage([['id' => 1, 'title' => 'محاسب'], ['id' => 2, 'title' => 'سائق']]),
+        JOBS_PAGE.'?skip=2' => jobsPage([['id' => 3, 'title' => 'مترجم']]),
+    ]);
+
+    expect(array_column(app(JobSourceReader::class)->read($source), 'external_id'))->toBe(['1', '2', '3']);
+});
+
+it('reads a JSON list', function () {
+    serveJobPages(['https://api.example.gov.sy/jobs' => '[{"id":7,"text":"مدير مشروع"}]']);
+
+    $jobs = app(JobSourceReader::class)->read([
+        'key' => 'api', 'organization' => 'هيئة', 'org_type' => 'government', 'page_url' => JOBS_PAGE,
+        'fetch_url' => 'https://api.example.gov.sy/jobs', 'format' => 'json',
+        'defaults' => ['place' => 'دمشق'], 'fields' => ['id' => 'id', 'title' => 'text'],
+    ]);
+
+    expect($jobs)->toHaveCount(1)
+        ->and($jobs[0])->toMatchArray(['external_id' => '7', 'title' => 'مدير مشروع', 'governorate' => 'damascus', 'url' => JOBS_PAGE]);
+});
+
+/**
+ * A Next.js list page: its data is split over script calls, after texts that
+ * use the same key.
+ *
+ * @param  list<array<string, mixed>>  $jobs
+ */
+function nextJobsPage(array $jobs, int $total): string
+{
+    $data = '1:{"texts":{"jobs":{"title":"الوظائف {count}"}}}'."\n".'2:["$",{"jobs":'
+        .json_encode(['data' => $jobs, 'meta' => ['total' => $total]], JSON_UNESCAPED_UNICODE).'}]';
+    $scripts = array_map(
+        fn (string $part): string => '<script>self.__next_f.push([1,'.json_encode($part, JSON_UNESCAPED_UNICODE).'])</script>',
+        mb_str_split($data, 60),
+    );
+
+    return '<!doctype html><html><body><script>self.__next_f=[]</script>'.implode('', $scripts).'</body></html>';
+}
+
+/** @return array<string, mixed> */
+function nextJobSource(): array
+{
+    return [
+        'key' => 'portal', 'organization' => 'بوابة المثال', 'org_type' => 'government', 'page_url' => JOBS_PAGE,
+        'format' => 'next', 'item' => 'jobs',
+        'pages' => ['url' => JOBS_PAGE.'?page={page}', 'size' => 2, 'first' => 1],
+        'fields' => [
+            'id' => 'code', 'title' => 'title.ar', 'link' => '/jobs/{code}', 'organization' => 'employers.0.ar',
+            'unit' => 'employers.1.ar', 'place' => 'governorate.ar', 'deadline' => 'end_date',
+        ],
+    ];
+}
+
+it('reads the list a Next.js page carries, with the employer of each job', function () {
+    $job = fn (string $code, string $title, array $extra = []): array => [
+        'code' => $code, 'title' => ['ar' => $title], 'governorate' => ['ar' => 'ريف دمشق'], 'end_date' => '$D2026-12-19T00:00:00.000Z',
+        'employers' => [['ar' => 'وزارة الصحة'], ['ar' => 'مشفى "المثال" }']], ...$extra,
+    ];
+    serveJobPages([
+        JOBS_PAGE => nextJobsPage([$job('A1', 'أخصائي ( جراحة عامة )'), $job('A2', 'مراقب دخل', ['employers' => [], 'end_date' => '$undefined'])], 3),
+        JOBS_PAGE.'?page=2' => nextJobsPage([$job('A3', 'ممرض')], 3),
+    ]);
+
+    $jobs = app(JobSourceReader::class)->read(nextJobSource());
+
+    expect(array_column($jobs, 'external_id'))->toBe(['A1', 'A2', 'A3'])
+        ->and($jobs[0])->toMatchArray([
+            'title' => 'أخصائي (جراحة عامة)', 'organization' => 'وزارة الصحة', 'unit' => 'مشفى "المثال" }', 'field' => 'health',
+            'governorate' => 'rural-damascus', 'url' => 'https://jobs.example.gov.sy/jobs/A1', 'deadline' => '2026-12-19',
+        ])
+        ->and($jobs[1])->toMatchArray(['organization' => 'بوابة المثال', 'field' => 'finance', 'deadline' => null]);
+});
+
+it('refuses a Next.js page without its whole list', function (string $page) {
+    serveJobPages([JOBS_PAGE => $page]);
+
+    expect(fn () => app(JobSourceReader::class)->read(nextJobSource()))->toThrow(JobSourceException::class);
+})->with([
+    'no list' => ['<html><body><script>self.__next_f.push([1,"{\"jobs\":{\"title\":\"x\"}}"])</script></body></html>'],
+    'fewer jobs than it announces' => [fn () => nextJobsPage([['code' => 'A1', 'title' => ['ar' => 'محاسب']]], 5)],
+]);
+
+it('refuses a list it cannot trust', function (string $page) {
+    serveJobPages([JOBS_PAGE => $page]);
+
+    expect(fn () => app(JobSourceReader::class)->read(jobSource()))->toThrow(JobSourceException::class);
+})->with([
+    'no longer a job list' => ['<html><body><h1>صيانة</h1></body></html>'],
+    'fewer jobs than it announces' => [fn () => jobsPage([['id' => 1, 'title' => 'محاسب']], total: 5)],
+    'a job without a title' => [fn () => jobsPage([['id' => 1, 'title' => '']])],
+]);
+
+it('never links a job to another site', function () {
+    $page = str_replace('/jobs/1', 'https://elsewhere.example/1', jobsPage([['id' => 1, 'title' => 'محاسب']]));
+    serveJobPages([JOBS_PAGE => $page]);
+
+    expect(app(JobSourceReader::class)->read(jobSource())[0]['url'])->toBe(JOBS_PAGE);
+});
+
+it('adds new jobs, closes the ones that left the page, and reopens one that came back', function () {
+    expect(syncJobs([['id' => 1, 'title' => 'محاسب'], ['id' => 2, 'title' => 'سائق']]))
+        ->toMatchArray(['ok' => true, 'open' => 2, 'added' => 2, 'closed' => 0]);
+
+    expect(syncJobs([['id' => 2, 'title' => 'سائق'], ['id' => 3, 'title' => 'مترجم']]))
+        ->toMatchArray(['added' => 1, 'closed' => 1]);
+    $first = JobListing::where('external_id', '1')->sole();
+    expect($first->status)->toBe(JobListing::CLOSED)->and($first->closed_at)->not->toBeNull()
+        ->and(array_column(app(JobDirectory::class)->jobs(), 'title'))->toEqualCanonicalizing(['سائق', 'مترجم']);
+
+    syncJobs([['id' => 1, 'title' => 'محاسب'], ['id' => 2, 'title' => 'سائق'], ['id' => 3, 'title' => 'مترجم']]);
+    expect($first->refresh()->status)->toBe(JobListing::OPEN)->and($first->closed_at)->toBeNull()
+        ->and(JobListing::count())->toBe(3);
+});
+
+it('keeps the jobs of a page it could not read', function () {
+    syncJobs([['id' => 1, 'title' => 'محاسب']]);
+    serveJobPages([]);
+
+    $result = app(JobSyncService::class)->syncSource(jobSource());
+
+    expect($result['ok'])->toBeFalse()
+        ->and(JobListing::open()->count())->toBe(1)
+        ->and(JobListingSource::sole()->error)->toBe('HTTP 503');
+});
+
+it('believes a list that empties at once only on the second check', function () {
+    syncJobs([['id' => 1, 'title' => 'محاسب']]);
+
+    expect(syncJobs([])['ok'])->toBeFalse()->and(JobListing::open()->count())->toBe(1);
+    expect(syncJobs([]))->toMatchArray(['ok' => true, 'closed' => 1])->and(JobListing::open()->count())->toBe(0);
+});
+
+it('keeps what an editor corrected', function () {
+    syncJobs([['id' => 1, 'title' => 'منسق']]);
+    JobListing::sole()->update(['field' => 'social', 'governorate' => 'homs', 'is_active' => false]);
+
+    syncJobs([['id' => 1, 'title' => 'منسق']]);
+    expect(JobListing::sole())->field->toBe('social')->governorate->toBe('homs')->is_active->toBeFalse();
+
+    // Another title is another job to classify.
+    syncJobs([['id' => 1, 'title' => 'محاسب']]);
+    expect(JobListing::sole()->field)->toBe('finance');
+});
+
+it('closes jobs past their deadline and added jobs whose page is gone', function () {
+    $manual = fn (array $extra) => JobListing::create([
+        'slug' => 'manual-'.fake()->unique()->lexify('??????'), 'origin' => JobListing::ORIGIN_MANUAL, 'title' => 'وظيفة', 'organization' => 'شركة',
+        'org_type' => 'company', 'field' => 'other', 'status' => JobListing::OPEN, 'is_active' => true, 'is_remote' => false,
+        'url' => 'https://example.sy/a', ...$extra,
+    ]);
+    $past = $manual(['deadline' => '2026-12-16']);
+    $today = $manual(['deadline' => '2026-12-17']);
+    $gone = $manual(['url' => 'https://example.sy/gone']);
+    serveJobPages([], gone: ['https://example.sy/gone']);
+
+    expect(app(JobSyncService::class)->closeEnded())->toBe(2)
+        ->and($past->refresh()->status)->toBe(JobListing::CLOSED)
+        ->and($gone->refresh()->status)->toBe(JobListing::CLOSED)
+        ->and($today->refresh()->status)->toBe(JobListing::OPEN);
+});
+
+it('reads every source through the command and reports the ones that failed', function () {
+    serveJobPages([]);
+
+    $this->artisan('jobs:sync', ['--source' => ['ssf']])->expectsOutputToContain('ssf');
+    expect(JobListingSource::pluck('key')->all())->toBe(['ssf']);
+});
+
+it('configures only sources and links the page can show', function () {
+    $sources = JobSources::all();
+    expect($sources)->not->toBeEmpty()
+        ->and(array_unique(array_column($sources, 'key')))->toHaveCount(count($sources));
+
+    foreach ($sources as $source) {
+        expect($source['page_url'])->toStartWith('https://')
+            ->and($source['org_type'])->toBeIn(JobRules::orgTypes())
+            ->and($source['fields'])->toHaveKey('title')
+            ->and($source['format'])->toBeIn(['html', 'json', 'next']);
+        if ($source['format'] === 'next') {
+            expect($source)->toHaveKey('item');
+        }
+        if ($source['format'] === 'html') {
+            // Without a marker, a redesigned page would read as "no jobs".
+            expect($source)->toHaveKey('item')
+                ->and(isset($source['marker']) || isset($source['marker_text']))->toBeTrue($source['key']);
+        }
+    }
+
+    foreach (JobSources::portals() as $portal) {
+        expect($portal['url'])->toStartWith('https://')->and($portal['org_type'])->toBeIn(JobRules::orgTypes());
+    }
+});

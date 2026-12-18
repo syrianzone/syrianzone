@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, Search, X } from 'lucide-react';
+import { Link } from '@inertiajs/react';
 import { PageShell } from '@/Components/layout';
 import { Alert } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
@@ -278,6 +279,7 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
           <Title asOf={atlas.as_of} />
           <nav aria-label="أقسام الأطلس" className="flex flex-wrap gap-x-1">
+            <Button asChild variant="ghost" size="sm"><Link href={focused ? `/atlas/nights?gov=${focused}` : '/atlas/nights'}>سوريا في الليل</Link></Button>
             <Button asChild variant="ghost" size="sm"><a href="#atlas-data">جدول البيانات</a></Button>
             <Button asChild variant="ghost" size="sm"><a href="#sources">المصادر</a></Button>
             {comparedUnits.length > 0 && (

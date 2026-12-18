@@ -882,6 +882,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/aman/reels` |  | AmanController@reels |  |
 | GET | `/aman/simulator` |  | AmanController@simulator |  |
 | GET | `/aman` |  | AmanController@index |  |
+| GET | `/atlas/nights` |  | AtlasController@nights |  |
 | GET | `/atlas` |  | AtlasController@index |  |
 | GET | `/auth/google/callback` |  | AuthController@handleProviderCallback |  |
 | GET | `/auth/google` | `login` | AuthController@redirectToProvider |  |

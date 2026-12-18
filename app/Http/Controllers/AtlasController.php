@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Services\Atlas\AtlasData;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -23,5 +25,42 @@ class AtlasController extends Controller
         return Inertia::render('Atlas/Index', [
             'atlas' => $atlas->summary(),
         ]);
+    }
+
+    /**
+     * Serve the selected Black Marble record's summary before its grid loads.
+     */
+    public function nights(Request $request): Response
+    {
+        $records = [
+            'vnp46a3' => $this->nightsManifest('atlas-nights.json'),
+        ];
+        if (File::exists(resource_path('data/atlas-nights-vj146a3.json'))) {
+            $records['vj146a3'] = $this->nightsManifest('atlas-nights-vj146a3.json');
+        }
+
+        $requested = $request->query('series');
+        $series = is_string($requested) && isset($records[$requested]) ? $requested : 'vnp46a3';
+        $manifest = $records[$series];
+
+        $detailPath = resource_path('data/atlas-nights-detail.json');
+        $detail = $series === 'vnp46a3' && File::exists($detailPath)
+            ? json_decode(File::get($detailPath), true)
+            : null;
+
+        return Inertia::render('Atlas/Nights', [
+            'nights' => $manifest,
+            'seriesOptions' => collect($records)->map(fn (array $record, string $id) => [
+                'id' => $id,
+                'satellite' => $record['source']['satellite'],
+            ])->values()->all(),
+            'unavailableSeries' => $requested !== null && $series !== $requested,
+            'detail' => ($detail['overview_sha256'] ?? null) === $manifest['grid']['packed_sha256'] ? $detail : null,
+        ]);
+    }
+
+    private function nightsManifest(string $file): array
+    {
+        return json_decode(File::get(resource_path("data/{$file}")), true, 512, JSON_THROW_ON_ERROR);
     }
 }

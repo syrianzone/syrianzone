@@ -7,6 +7,9 @@ drawn map, coloured by one measure at a time: population, displacement and
 return, rainfall and the weather now, and the official administrative units.
 Every figure on the page names its source, its date and its licence.
 
+The night-lights map at `/atlas/nights` lets readers browse and compare months
+in the NASA Black Marble radiance record (2012-01 .. 2026-10).
+
 The plan it was built from, with the decisions and the measurements behind
 them, is [plans/atlas-revamp/](../plans/atlas-revamp/README.md).
 
@@ -148,6 +151,329 @@ of each theme's own colours, mapped to `fill-atlas-*` / `bg-atlas-*` in
 `Lib/atlasPalette.test.ts` resolves them in all 14 themes and checks that
 neighbouring classes differ (ΔE in OKLab ≥ 0.04), that the strongest classes
 reach 3:1 against the card, and that the selection outline shows on every class.
+
+## Nights (`/atlas/nights`)
+
+A map of Syria's measured night lights with national and governorate readings,
+a monthly timeline, a comparison view, a same-month gallery and a recurrence map.
+
+| Part | Where |
+|---|---|
+| Page, selection, playback and readout | `Pages/Atlas/Nights.tsx` |
+| National trend, month range, stepping and year picker | `Pages/Atlas/_components/NightsTimeline.tsx` |
+| Comparison controls and text summary | `Pages/Atlas/_components/NightsComparison.tsx` |
+| Threshold classifier and share URLs | `Pages/Atlas/_lib/nightsComparison.ts` |
+| Canvas drawing, clipped to the Syria outline | `Pages/Atlas/_components/NightsCanvas.tsx`, `Pages/Atlas/_lib/nightsRaster.ts` |
+| Cell inspection and calendar | `Pages/Atlas/_components/NightsCellMarker.tsx`, `NightsHistory.tsx`, `_lib/nightsHistory.ts` |
+| Recurrence analysis and frequency legend | `Pages/Atlas/_lib/nightsRecurrence.ts`, `Pages/Atlas/_components/NightsRecurrence.tsx` |
+| Same-month gallery and shared thumbnail painter | `Pages/Atlas/_components/NightsYears.tsx` |
+| Governorate cells and regional statistics | `resources/data/atlas-nights-places.json`, `Pages/Atlas/_lib/nightsPlaces.ts` |
+| Offline governorate lookup builder | `scripts/atlas/build-nights-places.mjs` |
+| Manifest types, grid decode, LUT, colour ramp | `Pages/Atlas/_lib/nights.ts` |
+| Square PNG and monthly CSV exports | `Pages/Atlas/_components/NightsShare.tsx`, `Pages/Atlas/_lib/nightsShareMap.ts`, `Pages/Atlas/_lib/nightsCsv.ts` |
+| Dataset generator | `scripts/atlas/build-nightlights.py` |
+| Manifest + monthly statistics (SSR) | `resources/data/atlas-nights.json` |
+| Packed uint8 grids and release reports | `public/assets/atlas/nights/grid-<series>-<sha256>.bin` and `report-<sha256>.json` |
+| Optional native grid catalog and content-addressed planes | `resources/data/atlas-nights-detail.json`, `public/assets/atlas/nights/detail/` |
+
+**Data.** NASA Black Marble VNP46A3 Collection 2.0 (DOI
+`10.5067/VIIRS/VNP46A3.002`), monthly `AllAngle_Composite_Snow_Free`
+(nW/cm²/sr) and its quality layer, tiles `h21v05` and `h22v05` (30–50E,
+30–40N), quality flags 0, 1 and 2 (good, poor, gap-filled); fill (`255` /
+`-999.9`) is excluded. The generator reads the HDF5 windows needed for the Atlas frame and
+averages them into a 278 × 189 grid of ~0.04° cells (52,542 cells; 11,633
+inside Syria). Each month uses uint8 logarithmic codes (0.002–3000 nW/cm²/sr,
+with 0 for zero and 255 for missing data). The published Suomi NPP archive
+contains 178 months from January 2012 to October 2026. Its grid bytes and
+monthly statistics match the original release. The legacy `grid.bin` remains
+available for cached pages and historical checks.
+
+Suomi NPP science data delivery ended on November 2, 2026 at 15:40 UTC. The
+available western November granule opens successfully and contains no good
+pixels in its whole-tile quality field. The release report records an
+incomplete observation period. The January 2012 acquisition edge is flagged
+for review on rebuild. NOAA-20 VJ146A3.002 is a candidate continuation with
+a separate instrument record, a January 2018 start and a separate DOI.
+[NOAA delivery notice](https://www.nesdis.noaa.gov/news/update-3-cessation-of-suomi-national-polar-orbiting-partnership-s-npp-data-users-november-02-2026-1540-utc-and-decommissioning-issued-october-30-2026-1400-utc) ·
+[NASA NOAA-20 product](https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VJ146A3)
+
+The page shows the active satellite and instrument beside the date and in the
+source disclosure. Old date links continue to open the Suomi NPP archive.
+New links carry an explicit `series` and CSV rows include product, collection,
+satellite, instrument, DOI and the full grid digest. When two releases are
+available, the switch keeps the selected month where available and reports
+when it falls back to the latest month. Comparisons and recurrence use the
+active record. The browser requests one active grid and aborts its request
+when leaving the record.
+
+**Render.** The page ships the manifest (monthly statistics, LUT, source and
+method copy) on the server, so the latest month's readout, stats and legend are
+in the SSR HTML. The browser fetches the packed grid once, decompresses it with
+`fflate.unzlibSync`, and paints the selected month's 52,542 codes into an
+reusable ImageData at grid resolution. Generated outline bounds set the padded
+national crop in the original 1000 × 831 Atlas frame. The sea, raster and
+outlines fit uniformly, with letterboxing in short panes. The divider clips
+the aligned frames after fitting. Place names can be hidden. Up to six city
+locators on wide panes and three on phones use short leaders and keep their
+positions through playback. The full governorate picker remains available.
+
+The renderer uses nearest-neighbour sampling and the source cell mask. Only
+missing cells in the active scope show a hatch. Zero and values up to the
+display floor use the first colour of the seven-stop ramp. The map, exported
+images, thumbnails and legend share the same scoped colours and fixed
+logarithmic endpoints (currently ≤ 0.05 and ≥ 150 nW/cm²/sr). The legend marks
+0.5 and adds 5 and 50 as space permits.
+
+**Controls and a11y.** The RTL range scrubs the national mean on a zero-based
+trend. Gaps keep their calendar width and break the line. Arrow keys and the
+month buttons step between available dates. The year picker preserves the
+calendar month where possible and otherwise selects the nearest available month
+of that year. Playback starts on request, advances every 360 ms and stops at
+the newest reading. Manual selection, a hidden tab or a map failure pauses it.
+The summary and all four measures remain available when the grid fails, and
+retry keeps the selected dates. The monthly table can select a date directly.
+
+**Cell history.** In the single national view, «استكشف خلية» pauses playback
+and opens a local cell selection near Aleppo. Readers can choose any of the six
+named anchors, tap inside the national grid, drag the marked handle with a
+magnified view, or nudge the cell in four directions. The readout shows the
+approximate radiance for that cell and month alongside the national figures.
+The calendar reads one byte per month from the grid already in memory. Zero,
+below-scale readings, missing cell samples, unavailable months and dates
+outside the record have distinct readings or markers. The timeline and calendar
+move the same date. A reference year can open a national comparison for the same
+calendar month. Escape returns focus to the inspection button and keeps the
+selected date. Governorate selection, comparisons and recurring light close inspection.
+Shared links and images contain the map selection.
+
+**Compare two months.** Start against the same month a year earlier when available
+or use the October 2012 and October 2026 invitation. The reference stays on the
+right of the fitted map, and the selected month stays on the left. A divider
+reveals more of either of the two aligned frames. The change view counts cells
+that cross the 0.5 nW/cm²/sr threshold and can outline either direction. When both
+months have verified threshold bits, classification uses their pre-quantisation
+means. The approximate comparison uses logarithmic storage intervals for both
+months and marks bins spanning the threshold with a dotted texture. Counts
+use the common valid footprint, including uncertain cells. National readings
+use each month's valid cells and show share changes in percentage points.
+The generator and the browser read the threshold from
+`resources/data/atlas-nights-settings.json`.
+
+A copied link includes the selected month and governorate and, when comparing,
+the reference, view and reveal split. A shared URL restores those choices after the newest
+national month hydrates. The route retains its fixed canonical URL and OG card.
+
+The national mean and lit share come from the original statistics before
+quantisation. Lit share is the fraction of valid cells reaching 0.5
+nW/cm²/sr. Coverage is the fraction of cells inside Syria with accepted samples,
+including poor and gap-filled measurements. The methodology disclosure records
+the licence, DOI, source resolution and displayed grid size.
+
+**Governorates and years.** Choose a governorate using the map or the labelled
+picker. The map highlights the governorate and zooms up to 3×. The timeline,
+readings, table and change counts use that governorate's cells. Changing place
+pauses playback and keeps both dates and the comparison view. Atlas links carry
+the governorate in both directions. Damascus covers six cells in this release.
+
+The browser loads the geographic lookup alongside the packed grid and validates
+it against the active frame. The lookup supplies the national sampling mask and
+the governorate cells. The browser caches the monthly readings per decoded grid
+and governorate. The timeline, month table, readout and CSV use pre-quantisation
+cell means, maxima and threshold counts wherever the separate regional series
+has a verified month. CSV rows identify these readings with
+`prequantized_grid`. Other rows use `decoded_grid`, with lit-share intervals
+from the definitely lit cells through the cells with uncertain bins. Comparison
+deltas subtract those intervals in percentage points. True zeros count as
+valid observations. National readings come from the manifest.
+
+Open the disclosure under the map to see the selected calendar month across
+years. Years share a crop and a fixed radiance legend. The gallery paints
+thumbnails on demand from the existing grid and leaves a labelled gap for a
+missing date. Choosing a year sets the selected month and pauses playback.
+
+**Recurring light.** Choose «أين تكرّر الضوء؟» beside the year gallery to map
+how often each cell reached 0.5 nW/cm²/sr for the same calendar month. The map
+keeps the selected territory. Change the calendar month with the native selector,
+highlight a class from the count table, or open a year thumbnail to resume the
+monthly map at that date. Exiting through the time controls restores the month
+selected on entry. Links store the selected month, recurrence view and
+governorate.
+
+The view uses the active Black Marble product's published span, with at least two
+expected observations. The October 2012–2026 fixture has 397 cells reaching the
+threshold in all 15 years out of 11,633 inside cells. December ends in 2025 on
+this release. A gap in a required year or sample gives the cell a diagonal hatch.
+A dotted class marks cells whose possible counts, derived from the comparison
+classifier's threshold bins, span two classes. Counts use the displayed
+footprint. Exact categories require verified threshold bits for every year in
+the selected group. Other groups use the approximate overview classifier.
+Monthly composites cannot establish continuous lighting or hours of service.
+
+**Quality and precision.** The version 2 overview manifest binds optional
+evidence to the full SHA-256 of the existing packed grid. Threshold decisions
+use one least-significant-bit-first bit per row-major cell, cleared for
+missing and exterior cells and zero-padded to 6,568 bytes per month. Each
+compressed record begins with its seven-byte date. The browser checks the
+asset digest, date order, padding and valid and lit-share counts, and checks
+each bit against the radiance bin when that bin lies entirely above or below
+the threshold. The threshold is an editorial definition of light. The raster
+colour keeps using the radiance codes.
+
+Open «ما جودة الرصد؟» in a single-month view to load the selected month’s
+quality asset. It holds source-pixel counts by parent cell and quality class,
+the observation-count distribution, and the median temporal radiance standard
+deviation. Each companion median gives its own eligible denominator. Valid
+zero observations count, and fill values do not. The table totals exact
+source-pixel counts by governorate. A dashed outline identifies overview cells
+that have accepted inputs but no good ones. An unavailable month gives a
+separate message. This layer preserves the headline series and includes
+historically filled inputs. Region statistics describe equal-weight display
+cells of about 0.04°, each averaging its accepted NASA pixels.
+
+Run the offline audit against the shipped grid and the original NASA granules.
+Provide a directory outside the repository for raw inputs and the report.
+Omit `--hdf-dir` to read NASA granules with authenticated range requests. The
+range run defaults to every published month. Use `--month YYYY-MM` for selected
+dates and `--resume` after an interrupted run. `--publish` installs the
+selected set only after every requested month reconciles. It writes the
+content-addressed evidence before replacing the manifest. Each month’s
+report includes the source granule IDs, good-only loss and matched-cell
+change by territory, national quantisation checks and outlier distributions.
+
+```bash
+python3 scripts/atlas/build-nights-precision.py \
+  --hdf-dir /tmp/source-hdf --output /tmp/atlas-nights-evidence
+python3 scripts/atlas/build-nights-precision.py \
+  --hdf-dir /tmp/source-hdf --output /tmp/atlas-nights-evidence --resume --publish
+python3 -m unittest discover -s scripts/atlas -p 'test_nightlights_precision.py'
+```
+
+**Source resolution.** On five pilot dates, «تفاصيل أدق» shows the download
+size and opens the paused month on the original 15 arcsecond NASA Black Marble
+VNP46A3.002 grid. The overview stays visible while the detail downloads and
+after a failed load. Readers can retry, zoom toward the selected governorate,
+reset the zoom and pan with the arrow keys when the map has focus. Both
+resolutions use the Atlas projection. The detail is visual context. Headline
+readings and the timeline use the overview grid. Stepping through dates,
+starting playback, comparing, entering recurrence, inspecting a cell or
+exporting returns to that grid. Shared links restore the date and governorate
+and leave the download to the recipient.
+
+The 2,662 × 1,815 source window starts just outside the Atlas frame. Both HDF-EOS
+coordinate vectors start at the outer pixel edge. The generator records the
+centre origin with a half-cell shift and validates the 40°E junction. Its
+centre-based Syria mask includes polygon holes. Each zlib asset holds one
+row-major uint8 radiance plane followed by a row-major, least-significant-bit
+first mask. Exterior samples are clear, missing samples inside the mask are
+hatched, and observed zeros use the low end of the colour scale. The browser
+validates each content hash, retains at most two decoded planes in memory, and
+paints the visible window into a canvas capped at 1,440 pixels per side.
+
+| Pilot month | Packed bytes |
+|---|---:|
+| October 2012 | 272,380 |
+| January 2016 | 69,157 |
+| June 2025 | 498,810 |
+| January 2026 | 138,630 |
+| October 2026 | 249,399 |
+
+The median is 249,399 bytes, the maximum 498,810 bytes and total storage
+1,228,376 bytes. Each decoded plane uses 5,435,472 bytes. The local HDF5 build
+took 0.71 seconds for the five dates, excluding source downloads. The 600 KiB
+monthly budget leaves June 2025 as the largest pilot. A 390 CSS pixel wide
+Chromium test throttled to 125,000 bytes/s and 250 ms observed a 2.25-second
+October transfer and about 5.4 MB of additional retained buffer storage.
+Independent full-field HDF5 reads reproduced January's codes, and the January
+mask matched a Shapely check at every source sample centre. The overview and
+detail projections agreed within 0.00005 source cells at four check points.
+
+Stage the pilot using the dependencies and Earthdata configuration documented
+by the generator. Supply `--detail-hdf-dir /tmp/source-hdf` to use local
+originals and repeat `--detail-month YYYY-MM` for selected accepted dates. The
+staged manifest describes the complete availability list for that release.
+
+```bash
+python3 scripts/atlas/build-nightlights.py --detail-output /tmp/nightlights-detail-stage
+python3 scripts/atlas/build-nightlights.py --publish-detail /tmp/nightlights-detail-stage
+python3 -m unittest discover -s scripts/atlas -p test_nightlights_detail.py
+```
+
+Promotion validates the files and writes the optional catalog after the
+immutable assets. Keep earlier assets available for cached pages. The catalog
+is linked to the published overview digest. Rebuild and review it alongside any
+overview change. Both detail commands leave the national grid and statistics
+files untouched.
+
+**Exports.** Copy the selection link or open the square share card below the
+timeline. Opening the preview pauses playback and captures the dates,
+governorate, split and locator visibility. The card paints from the same
+decoded data and fixed map palette. Changing the card theme affects its
+surrounding frame. Change cards include all categories, crossing counts and
+uncertainty even when a category is isolated on the page. Recurrence cards show
+all frequency classes and counts for the selected calendar month and territory.
+The dialog offers link
+copy during an image error and sends the selection URL with a native share.
+
+The monthly table downloads a UTF-8 CSV with a BOM. It includes all available
+months for the chosen scope in chronological order, with radiance in nW/cm²/sr
+and lit share and coverage as fractions. National rows retain manifest precision
+and a point lit share, and are available without the grid. Governorate rows
+use decoded estimates and lit share bounds once the regional series is ready.
+Missing measurements are empty, and observed zeros remain numeric. Each row
+carries the source DOI, generation timestamp and packed grid digest.
+
+**Refresh.** Follow [the continuity refresh workflow](#stage-and-review-a-continuity-refresh)
+to publish the manifest and its matching packed grid. Run
+`node scripts/atlas/build-nights-places.mjs` against the release grid and local
+Atlas boundaries. Review any gap or overlap reported by coordinate, then run
+`npm run test:js -- scripts/atlas/build-nights-places.test.ts resources/js/Pages/Atlas`
+before shipping. Check the packed asset length and digest, revisit the reviewed
+last month and exclusion, and open the exported PNG and CSV against the
+matching map and table. The latest available date and trend scale follow the manifest.
+
+
+### Stage and review a continuity refresh
+
+Use a Python environment with `numpy`, `h5py`, and `httpx[http2]`. Install
+`matplotlib` for the overlap figure. The screen and data export use the
+published release manifests. All acquisition and checks happen offline from
+the browser. Set `EARTHDATA_TOKEN` or store it in
+`~/.config/syrianzone/earthdata.token` for downloads. For local granules,
+repeat `--hdf-dir` to read several directories without credentials.
+
+```bash
+python scripts/atlas/build-nightlights.py --product vnp46a3 --start 2024-01 --end 2026-10 --pilot --output /tmp/nights-suomi-pilot
+python scripts/atlas/build-nightlights.py --product vj146a3 --start 2024-01 --end 2026-10 --pilot --output /tmp/nights-noaa20-pilot
+python scripts/atlas/build-nightlights.py --compare /tmp/nights-suomi-pilot /tmp/nights-noaa20-pilot --holdout 2026 --review /tmp/nights-pilot.json
+python scripts/atlas/build-nightlights.py --validate /tmp/nights-noaa20-pilot
+```
+
+The audit checks the calendar, both tiles, granule dates, collection, satellite,
+instrument, coordinates and field units. The reader uses each field's HDF5
+encoding and verifies the returned HTTP range before passing bytes to h5py.
+It reads the window intersecting Syria's overview cells.
+A tile needs usable good observations over its Syrian footprint. National
+coverage must reach 90%. The report records regional coverage, quality counts,
+chosen files and other candidate revisions. Source-read failures and missing
+tiles appear as gaps with their causes. Each cache entry identifies its inputs,
+including source revisions, frame, mask, method and processor version.
+
+After the pilot, stage Suomi NPP from `2018-01` to `2026-10` with monthly
+sampling. Stage NOAA-20 over its full calendar by omitting `--start`, `--end`
+and `--pilot`. Then compare those two stages with the same held-out year.
+The report and PNG use the original unadjusted cell means on common dates and
+cells. The report groups absolute differences, coverage, threshold crossings
+and quality mix by governorate, season and brightness band. It also includes
+the coast, the 40°E junction, and separate held-out-year measurements.
+
+NOAA-20 publication requires a complete overlap report generated from the
+same staged release. Review its figures, gap reasons and held-out year, then use
+`--product vj146a3 --promote /tmp/nights-noaa20-full --review /tmp/nights-overlap.json`.
+Promotion checks the current baseline, writes and verifies each digest-named
+asset, saves the previous manifest to the stage and atomically replaces the
+published manifest. Keep old assets available. To roll back, restore the saved
+manifest atomically and leave the assets in place for pages that used the newer
+release. The public route currently defaults to the Suomi NPP archive.
 
 ## API
 

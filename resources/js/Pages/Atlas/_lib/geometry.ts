@@ -17,8 +17,10 @@ export interface Box {
 export interface AtlasMapGeometry {
   width: number;
   height: number;
+  projection: { minLon: number; maxLat: number; kx: number; scale: number };
   /** The part of the drawing every pane aspect shows. */
   safe: { left: number; right: number; top: number; bottom: number };
+  outlineBounds: { left: number; right: number; top: number; bottom: number };
   outline: string;
   sea: string;
   neighbours: { key: string; text: string; x: number; y: number }[];

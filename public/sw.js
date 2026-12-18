@@ -120,19 +120,17 @@ self.addEventListener('activate', (event) => {
     self.clients.claim();
 });
 
-function runtimeCacheFirst(request) {
-    return caches.open(RUNTIME_CACHE).then((cache) =>
-        cache.match(request).then(
-            (hit) =>
-                hit ||
-                fetch(request).then((response) => {
-                    if (response && (response.status === 200 || response.type === 'opaque')) {
-                        cache.put(request, response.clone()).catch(() => undefined);
-                    }
-                    return response;
-                }),
-        ),
-    );
+async function runtimeCacheFirst(request) {
+    const cache = await caches.open(RUNTIME_CACHE);
+    if (request.cache !== 'reload') {
+        const hit = await cache.match(request);
+        if (hit) return hit;
+    }
+    const response = await fetch(request);
+    if (response && (response.status === 200 || response.type === 'opaque')) {
+        cache.put(request, response.clone()).catch(() => undefined);
+    }
+    return response;
 }
 
 function runtimeStaleWhileRevalidate(request) {

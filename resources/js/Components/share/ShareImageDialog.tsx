@@ -22,6 +22,7 @@ export type ShareCardStatus = 'loading' | 'ready' | 'error';
 export interface ShareImageDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
   title?: string;
   description?: string;
   filename: string;
@@ -82,6 +83,7 @@ function defaultMadarChoice(activeThemeId: string): ShareThemeChoice {
 export default function ShareImageDialog({
   open,
   onOpenChange,
+  onCloseAutoFocus,
   title = 'مشاركة الصورة',
   description = 'معاينة البطاقة الجاهزة للمشاركة والتنزيل.',
   filename,
@@ -318,7 +320,7 @@ export default function ShareImageDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
+      <DialogContent onCloseAutoFocus={onCloseAutoFocus} dir="rtl" className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

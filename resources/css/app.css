@@ -1156,6 +1156,221 @@ html body[data-scroll-locked] {
     background-image: repeating-linear-gradient(45deg, hsl(var(--muted-foreground) / 0.35) 0 1.5px, transparent 1.5px 4px);
 }
 
+@theme inline {
+    --color-nights-bg: hsl(var(--nights-bg));
+    --color-nights-surface: hsl(var(--nights-surface));
+    --color-nights-raised: hsl(var(--nights-raised));
+    --color-nights-ink: hsl(var(--nights-ink));
+    --color-nights-muted: hsl(var(--nights-muted));
+    --color-nights-border: hsl(var(--nights-border));
+    --color-nights-accent: hsl(var(--nights-accent));
+    --color-nights-accent-ink: hsl(var(--nights-accent-ink));
+}
+
+/* The /atlas/nights observatory stage: a fixed dark chamber, independent of the
+   reader's theme and scheme, so the night-lights ramp reads the same for
+   everyone. The ramp tokens are HSL triplets so the canvas can
+   resolve the same ramp as the legend. */
+.sz-nights-stage {
+    --nights-bg: 222 36% 6%;
+    --nights-surface: 223 30% 9%;
+    --nights-raised: 222 24% 14%;
+    --nights-ink: 40 30% 94%;
+    --nights-muted: 218 16% 67%;
+    --nights-border: 219 22% 22%;
+    --nights-accent: 42 92% 62%;
+    --nights-accent-ink: 222 36% 8%;
+    --nights-sea: 218 34% 10%;
+    --nights-land: 223 20% 13%;
+    --nights-land-line: 219 17% 42%;
+    --nights-outline: 40 55% 78%;
+    --nights-ramp-0: 212 52% 15.5%;
+    --nights-ramp-1: 210 47% 26.5%;
+    --nights-ramp-2: 264 14% 44.7%;
+    --nights-ramp-3: 13 46% 57.6%;
+    --nights-ramp-4: 27 82% 64.3%;
+    --nights-ramp-5: 38 100% 74.7%;
+    --nights-ramp-6: 49 100% 90.6%;
+    --nights-aonly: 197 72% 54%;
+    --nights-bonly: 25 89% 62%;
+    --nights-both: 223 10% 47%;
+    --nights-neither: 222 26% 17%;
+    --nights-uncertain: 257 18% 44%;
+    --nights-zero: 222 26% 17%;
+    --nights-rare: 216 55% 36%;
+    --nights-occasional: 205 68% 52%;
+    --nights-frequent: 186 66% 64%;
+    --nights-all: 42 92% 70%;
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+}
+
+.sz-nights-date {
+    font-family: 'Beiruti', 'IBM Plex Sans Arabic', sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+.sz-nights-map {
+    width: 100%;
+    height: min(45svh, 34rem);
+    min-height: 10rem;
+    background: hsl(var(--nights-surface));
+}
+
+@media (width < 1024px) {
+    .sz-nights-map {
+        height: auto;
+        max-height: 42svh;
+        aspect-ratio: 675 / 620;
+    }
+}
+
+.sz-nights-sea {
+    fill: hsl(var(--nights-sea));
+}
+
+.sz-nights-land {
+    fill: hsl(var(--nights-land));
+}
+
+.sz-nights-cells {
+    image-rendering: pixelated;
+}
+
+.sz-nights-place-label {
+    fill: hsl(var(--nights-ink));
+    font-weight: 500;
+}
+
+.sz-nights-place-label path {
+    stroke: hsl(var(--nights-muted));
+}
+
+.sz-nights-place-label circle {
+    stroke: hsl(var(--nights-bg));
+    vector-effect: non-scaling-stroke;
+}
+
+.sz-nights-place-label text {
+    stroke: hsl(var(--nights-bg));
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    paint-order: stroke;
+}
+
+.sz-nights-plot {
+    margin-inline: 0.675rem;
+}
+
+.sz-nights-inner-line {
+    stroke: hsl(var(--nights-land-line) / 0.55);
+}
+
+.sz-nights-outline {
+    stroke: hsl(var(--nights-outline) / 0.85);
+}
+
+.sz-nights-ramp {
+    background: linear-gradient(
+        to right in srgb,
+        hsl(var(--nights-ramp-0)),
+        hsl(var(--nights-ramp-1)),
+        hsl(var(--nights-ramp-2)),
+        hsl(var(--nights-ramp-3)),
+        hsl(var(--nights-ramp-4)),
+        hsl(var(--nights-ramp-5)),
+        hsl(var(--nights-ramp-6))
+    );
+}
+
+.sz-nights-legend {
+    container-type: inline-size;
+}
+
+.sz-nights-legend-tick::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 0;
+    block-size: 0.5rem;
+    border-inline-start: 1px solid hsl(var(--nights-ink));
+    box-shadow: 1px 0 hsl(var(--nights-bg));
+}
+
+@container (width < 17rem) {
+    .sz-nights-legend-tick[data-tick="50"] {
+        display: none;
+    }
+}
+
+@container (width < 12rem) {
+    .sz-nights-legend-tick[data-tick="5"] {
+        display: none;
+    }
+}
+
+.sz-nights-hatch {
+    background: repeating-linear-gradient(45deg, hsl(var(--nights-land-line) / 0.75) 0 1.5px, transparent 1.5px 5.65px) hsl(var(--nights-land));
+}
+
+/* The month slider: RTL, so the earliest month is at the start (right) and the
+   fill grows from that side. */
+.sz-nights-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2.25rem;
+    background: transparent;
+    cursor: pointer;
+}
+
+.sz-nights-range::-webkit-slider-runnable-track {
+    height: 0.35rem;
+    border-radius: 9999px;
+    background: linear-gradient(
+        to left,
+        hsl(var(--nights-accent)) 0 var(--sz-range-progress, 0%),
+        hsl(var(--nights-border)) var(--sz-range-progress, 0%) 100%
+    );
+}
+
+.sz-nights-range::-moz-range-track {
+    height: 0.35rem;
+    border-radius: 9999px;
+    background: linear-gradient(
+        to left,
+        hsl(var(--nights-accent)) 0 var(--sz-range-progress, 0%),
+        hsl(var(--nights-border)) var(--sz-range-progress, 0%) 100%
+    );
+}
+
+.sz-nights-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-top: calc((0.35rem - 1.35rem) / 2);
+    border-radius: 9999px;
+    border: 3px solid hsl(var(--nights-accent));
+    background: hsl(var(--nights-ink));
+    box-shadow: 0 0 0 4px hsl(var(--nights-accent) / 0.18);
+}
+
+.sz-nights-range::-moz-range-thumb {
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 9999px;
+    border: 3px solid hsl(var(--nights-accent));
+    background: hsl(var(--nights-ink));
+    box-shadow: 0 0 0 4px hsl(var(--nights-accent) / 0.18);
+}
+
+.sz-nights-range:focus-visible {
+    outline: 2px solid hsl(var(--nights-accent));
+    outline-offset: 4px;
+    border-radius: 9999px;
+}
+
 /* Mobile menu reveal: the full-screen sheet opens as a circle growing from the
    trigger button (its centre is passed in as --sz-menu-x/--sz-menu-y). Unlayered
    so it wins over the sheet's default slide-in/out utilities. */
@@ -1604,4 +1819,36 @@ html[data-font="ibm-plex"] body {
         background: #ffffff !important;
         color: #000000 !important;
     }
+}
+
+
+.sz-nights-divider {
+    background: hsl(var(--nights-ink));
+    box-shadow: 0 0 0 1px hsl(var(--nights-bg));
+}
+
+.sz-nights-grip {
+    border-color: hsl(var(--nights-ink));
+    box-shadow: 0 0 0 2px hsl(var(--nights-bg));
+}
+
+.sz-nights-swatch[data-category="uncertain"] {
+    background: radial-gradient(hsl(var(--nights-ink)) 0.6px, transparent 0.8px) 0 0 / 3px 3px,
+        hsl(var(--nights-uncertain));
+}
+
+.sz-nights-focus {
+    transform-origin: 0 0;
+    transition: transform 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-nights-focus {
+        transition: none;
+    }
+}
+
+.sz-nights-cell-mark {
+    outline: 1px solid hsl(var(--nights-ink));
+    box-shadow: 0 0 0 2px hsl(var(--nights-bg));
 }

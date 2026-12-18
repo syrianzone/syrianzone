@@ -213,6 +213,17 @@
             "changefreq": "monthly"
         },
         {
+            "path": "/atlas/nights",
+            "title": "سوريا في الليل: تغيّر الإضاءة الليلية من الفضاء 2012–2026",
+            "description": "خريطة شهرية للإضاءة الليلية في سوريا من NASA Black Marble. يمتد سجل القمر الصناعي Suomi NPP من كانون الثاني 2012 إلى تشرين الأول 2026.",
+            "card": "atlas-nights",
+            "schema": "Dataset",
+            "parent": "/atlas",
+            "parentLabel": "أطلس سوريا",
+            "priority": 0.8,
+            "changefreq": "monthly"
+        },
+        {
             "path": "/syid",
             "title": "الهوية البصرية السورية: الألوان والخطوط والشعار والعلم",
             "description": "عناصر الهوية البصرية السورية الجديدة: أكواد الألوان والخطوط الرسمية وتحميل شعار العقاب الذهبي والعلم السوري بصيغ SVG وPNG 4K وPDF.",

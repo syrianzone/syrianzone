@@ -280,6 +280,7 @@ export async function buildAtlasDrawing() {
     height,
     safe,
     projection,
+    outlineBounds: boxOf(rings(outlineGeometry).map((ring) => projectRing(ring, project))),
     outline: polygonPath(outlineGeometry, project),
     sea: seaPath(rings(border.features[0].geometry).reduce((a, b) => (a.length >= b.length ? a : b)), project, SEA_TOLERANCE),
     neighbours: neighbourLabels(project),

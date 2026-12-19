@@ -18,6 +18,7 @@ use App\Models\PromiseSpeaker;
 use App\Models\SiteSetting;
 use App\Models\SyrianSite;
 use App\Models\WildlifeSpecies;
+use App\Services\Jobs\JobClock;
 use App\Support\Facts;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -167,6 +168,11 @@ class BootstrapPayload
                 'abroad' => $this->hashParts([
                     $this->tableStamp('abroad_countries'),
                     $this->tableStamp('abroad_resources'),
+                ]),
+                'jobs' => $this->hashParts([
+                    $this->tableStamp('job_listings'),
+                    // A job leaves the list when its last day ends in Damascus.
+                    JobClock::today(),
                 ]),
                 'governorates' => $this->hashParts([
                     $this->fileStamp(resource_path('data/governorates.json')),

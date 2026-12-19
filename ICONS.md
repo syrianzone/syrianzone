@@ -42,6 +42,7 @@ The group comes from `resources/data/site-modules.json`. Colours are the nili (l
 | `board` | لوح | daily | Tiled board |
 | `crossings` | المنافذ الحدودية | daily | Border barrier |
 | `abroad` | السوريون في الخارج | daily | Globe with a suitcase |
+| `jobs` | فرص العمل | daily | Briefcase |
 | `phonebook` | دليل الهاتف | daily | Handset with a call wave |
 | `govapps` | التطبيقات الحكومية | daily | App grid, the fourth app is the badge |
 | `ministries` | وزارات سوريا | state | Pediment building |

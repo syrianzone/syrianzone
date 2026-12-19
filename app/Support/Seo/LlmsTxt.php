@@ -21,7 +21,7 @@ class LlmsTxt
     private const SECTIONS = [
         'بيانات وأدلة' => [
             '/promises', '/govtcvs', '/ministries', '/syofficial', '/phonebook', '/govapps', '/sites',
-            '/house', '/justice', '/crossings', '/atlas', '/governorates', '/wild', '/ghars', '/ghars/advisor', '/ghars/campaigns', '/ghars/vegetation', '/abroad',
+            '/house', '/justice', '/crossings', '/atlas', '/governorates', '/wild', '/ghars', '/ghars/advisor', '/ghars/campaigns', '/ghars/vegetation', '/abroad', '/jobs',
         ],
         'خدمات يومية' => [
             '/recipes', '/transit', '/mishwar', '/currency', '/roznama', '/muslim/prayer', '/muslim/ramadan',
@@ -68,6 +68,7 @@ class LlmsTxt
                 .'ولكل عضو في مجلس الشعب صفحة على '.$base.'/house/members/{member_number}، '
                 .'ولكل محافظة سورية صفحة شاملة على '.$base.'/governorates/{id}، '
                 .'ولأرقام أطلس سوريا (السكان والنزوح والهطول والتقسيمات الإدارية لكل محافظة ومنطقة، مع مصادرها) واجهة JSON على '.$base.'/api/v1/atlas، '
+                .'ولفرص العمل المفتوحة في سوريا (الوزارات والهيئات والمنظمات، مع آخر موعد للتقديم والمحافظة ورابط الإعلان الرسمي) واجهة JSON على '.$base.'/api/v1/jobs، '
                 .'وللأماكن السياحية في كل محافظة صفحة دليل على '.$base.'/mishwar/{governorate}، '
                 .'ولمواقيت الصلاة لكل محافظة على '.$base.'/muslim/prayer/{city}، '
                 .'ولإمساكية رمضان لكل محافظة على '.$base.'/muslim/ramadan/{city}، '

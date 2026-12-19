@@ -1640,6 +1640,20 @@ describe('pages render their content on the server', () => {
         }
     });
 
+    it('renders the jobs page with one h1 and a link to every announcement on its first page', async () => {
+        const { jobs, read_at: readAt } = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/jobs.json'), 'utf8')) as {
+            read_at: string;
+            jobs: Array<{ url: string }>;
+        };
+        const portals = [{ name: 'بوابة الوظائف', org_type: 'government', url: 'https://example.gov.sy/jobs' }];
+        const page = await renderOnServer('Jobs/Index', { jobs, portals, today: readAt.slice(0, 10), checkedAt: readAt }, '/jobs');
+        expect(page.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(page.match(/<main[\s>]/g)).toHaveLength(1);
+        for (const job of jobs.slice(0, 24)) expect(page).toContain(`href="${job.url.replace(/&/g, '&amp;')}"`);
+        expect(page).toContain('href="https://example.gov.sy/jobs"');
+        expect(page).toContain('href="/sites"');
+    });
+
     it('renders every /aman page and /aman/fakenews cleanly on SSR with one h1, one main, and meaningful Arabic copy', async () => {
         const amanHub = await renderOnServer('Aman/Index', {}, '/aman');
         const cleanHub = amanHub.replace(/<!-- -->/g, '');

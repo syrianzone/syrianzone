@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\CompassPublicApiController;
 use App\Http\Controllers\Api\GovAppsApiController;
 use App\Http\Controllers\Api\GovernoratesApiController;
 use App\Http\Controllers\Api\GovWebApiController;
+use App\Http\Controllers\Api\JobsApiController;
 use App\Http\Controllers\Api\MinistriesApiController;
 use App\Http\Controllers\Api\PhonebookApiController;
 use App\Http\Controllers\Api\PromisesPublicApiController;
@@ -80,6 +81,10 @@ Route::middleware('throttle:public-api')->group(function () {
         ->name('api.v1.abroad.countries.show');
     Route::get('/abroad/resources', [AbroadApiController::class, 'resources'])
         ->name('api.v1.abroad.resources.index');
+
+    // Jobs announced on the official pages of Syrian institutions (/jobs).
+    Route::get('/jobs', [JobsApiController::class, 'index'])
+        ->name('api.v1.jobs.index');
 
     // Content that ships with the site: the priorities simulator and justice.
     Route::get('/priorities', [CivicContentApiController::class, 'priorities'])

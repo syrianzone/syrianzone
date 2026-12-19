@@ -143,6 +143,7 @@ Controllers issue raw spatial SQL (`ST_AsGeoJSON`, `ST_Distance_Sphere`) against
 | Governorates (المحافظات السورية) | `/governorates`, `/governorates/{id}` | GovernorateController, `app/Services/Governorates/*` | Governorates/ | — |
 | Crossings (المعابر الحدودية) | `/crossings`, `/crossings/{slug}`, `/admin/crossings` | Inertia closures; Admin\CrossingAdminController | Crossings/, Admin/Crossings/ | [modules/crossings.md](../modules/crossings.md) |
 | Syrians abroad (دليل السوريين في الخارج) | `/abroad`, `/abroad/{country}`; `/api/v1/abroad/*` | AbroadController, Api\AbroadApiController; `abroad:check-links` (monthly) | Abroad/ | [modules/abroad.md](../modules/abroad.md) |
+| Jobs (فرص العمل) | `/jobs`, `/admin/jobs`; `/api/v1/jobs` | JobsController, JobsAdminController, Api\JobsApiController; `jobs:sync` (daily) | Jobs/, Admin/Jobs/ | [modules/jobs.md](../modules/jobs.md) |
 | Currency (الليرة السورية) | `/currency` | Inertia closure | Currency/ | — |
 | Wildlife (الحياة البرية) | `/wild`, `/wild/{slug}` | WildlifeController | Wild/ | [modules/wildlife.md](../modules/wildlife.md) |
 | Wasfatna recipes (وصفاتنا) | `/recipes*`, `/admin/recipes*`, `/api/v1/recipes*`, `/api/v1/admin/recipes/*` | Recipe* controllers, `app/Services/Recipes/*` | Recipes/, Admin/Recipes/ | [modules/recipes.md](../modules/recipes.md) |

@@ -440,7 +440,7 @@ html body[data-scroll-locked] {
     --color-sz-node-foreground: hsl(var(--sz-node-foreground));
     --color-sz-politics: hsl(var(--sz-politics));
     --color-sz-utility: hsl(var(--sz-utility));
-    --color-sz-maps: hsl(var(--sz-maps));
+    --color-sz-maps: hsl(var(--sz-maps, var(--info)));
     --color-sz-community: hsl(var(--sz-community));
     --color-sz-external: hsl(var(--sz-external));
     --color-success: hsl(var(--success));

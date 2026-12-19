@@ -483,6 +483,21 @@
    "groupOrder": 7
   },
   {
+   "id": "jobs",
+   "title": "فرص العمل",
+   "subtitle": "شواغر الوزارات والهيئات والمنظمات السورية من صفحاتها الرسمية",
+   "href": "/jobs",
+   "type": "web",
+   "target": "/jobs",
+   "iconKey": "jobs",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [],
+   "description": "شواغر الوزارات والهيئات والمنظمات السورية من صفحاتها الرسمية",
+   "group": "daily",
+   "groupOrder": 8
+  },
+  {
    "id": "recipes",
    "title": "وصفاتنا",
    "subtitle": "موسوعة وصفات المطبخ السوري التقليدي الأصيل",
@@ -885,6 +900,7 @@
      "govapps.edit",
      "phonebook.edit",
      "abroad.edit",
+     "jobs.edit",
      "promises.review",
      "places.review",
      "places.approve",
@@ -971,6 +987,15 @@
    "group": "directories",
    "gate": {
     "module": "abroad"
+   }
+  },
+  {
+   "id": "jobs",
+   "label": "فرص العمل",
+   "href": "/admin/jobs",
+   "group": "directories",
+   "gate": {
+    "module": "jobs"
    }
   },
   {

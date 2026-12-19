@@ -200,7 +200,7 @@ Single-call cold-start payload (`App\Http\Controllers\Api\BootstrapController`, 
   - `data.popup`: Homepage popup configuration from `SiteSetting::getPopup()`
   - `data.themes`: `{ defaults: { light, dark }, items: [{ id, nameAr, isDark, bg, primary }] }`
   - `data.reference`: `{ governorates: [{ id, name_ar, name_en, lat, lng, sort_order }], prayerMethods: { default_method, methods: [{ id, name_ar, name_en, detail }] }, mediaBaseUrl }`
-  - `data.datasetVersions`: 12-character SHA-1 fingerprints (cached 60s) for `phonebook`, `syofficial`, `govapps`, `wildlife`, `promises`, `govtcvs`, `crossings`, `ministries`, `sites`, `house`, `compass`, `governorates`, and `abroad` — clients compare hashes and only re-fetch datasets whose version changed.
+  - `data.datasetVersions`: 12-character SHA-1 fingerprints (cached 60s) for `phonebook`, `syofficial`, `govapps`, `wildlife`, `promises`, `govtcvs`, `crossings`, `ministries`, `sites`, `house`, `compass`, `governorates`, `abroad`, and `jobs` — clients compare hashes and only re-fetch datasets whose version changed.
 - The exact shape is in [`openapi.json`](openapi.json) (`GET /v1/bootstrap`), built by `App\Services\Bootstrap\BootstrapPayload`.
 
 ### 2.2 Dynamic Navigation & Exported Module Icons (`/api/v1/navigation`)
@@ -784,6 +784,7 @@ rather than after the 60s TTL.
 | `GET /api/v1/abroad/countries` | `api.v1.abroad.countries.index` | `api-public-civic.php` | Host countries of the Syrians-abroad directory with resource and mission counts |
 | `GET /api/v1/abroad/countries/{slug}` | `api.v1.abroad.countries.show` | `api-public-civic.php` | One host country and its resources (`[a-z0-9-]+`) |
 | `GET /api/v1/abroad/resources` | `api.v1.abroad.resources.index` | `api-public-civic.php` | Resources filtered by `country` (a slug or `global`), `kind`, `topic`, `language`, `q` |
+| `GET /api/v1/jobs` | `api.v1.jobs.index` | `api-public-civic.php` | Open jobs, nearest deadline first, filtered by `governorate` (an id, `remote` or `abroad`), `field`, `org_type`, `employment_type`, `q`; `meta.checked_at` is the last daily check |
 | `GET /api/v1/compass/stats` | `api.v1.compass.stats.index` | Public | `public-api` (`60/min`) | Public anonymous aggregate statistics (`routes/api-public-civic.php`) |
 | `GET /api/v1/compass/config` | `api.v1.compass.config` | Public | `public-api` (`60/min`) | Public compass axes, questions, active figures & personas config (`routes/api-public-civic.php`) |
 | `POST /api/v1/compass/stats` | `api.v1.compass.stats.store` | Public | `compass-stats` | Submit opt-in anonymous compass statistics. `answers` takes statement keys only (`<axis>#<n>`, `align#<n>`) with JSON-number values `-2..2`; `scores` known axes within `-1..1`; `align` known blocs within `±100`; anything else is a `422` (saved runs and shares follow the same rules) |

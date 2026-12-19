@@ -236,6 +236,12 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/api/v1/house/members/{member_number}` | `api.v1.house.members.show` | HouseApiController@show | `throttle:public-api` |
 | GET | `/api/v1/house/members` | `api.v1.house.members.index` | HouseApiController@index | `throttle:public-api` |
 
+## API: /api/v1/jobs
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/jobs` | `api.v1.jobs.index` | JobsApiController@index | `throttle:public-api` |
+
 ## API: /api/v1/justice
 
 | Method | Path | Name | Handler | Guards |
@@ -592,6 +598,17 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | POST | `/api/v1/admin/house/members` | `api.v1.admin.house.members.store` | HouseAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
 | PUT | `/api/v1/admin/house/members/{id}` | `api.v1.admin.house.members.update` | HouseAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
 
+## Admin API: /api/v1/admin/jobs
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/admin/jobs/suggestions` | `api.v1.admin.jobs.suggestions.index` | DirectorySuggestionAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `jobs_admin`, `jobs_admin:any` |
+| PATCH | `/api/v1/admin/jobs/{slug}/toggle` | `api.v1.admin.jobs.toggle` | JobsAdminController@toggle | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `jobs_admin`, `jobs_admin:jobs.toggle` |
+| POST | `/api/v1/admin/jobs/suggestions/{id}/accept` | `api.v1.admin.jobs.suggestions.accept` | DirectorySuggestionAdminController@accept | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `jobs_admin`, `jobs_admin:jobs.edit` |
+| POST | `/api/v1/admin/jobs/suggestions/{id}/dismiss` | `api.v1.admin.jobs.suggestions.dismiss` | DirectorySuggestionAdminController@dismiss | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `jobs_admin`, `jobs_admin:jobs.edit` |
+| POST | `/api/v1/admin/jobs` | `api.v1.admin.jobs.store` | JobsAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `jobs_admin`, `jobs_admin:jobs.create` |
+| PUT | `/api/v1/admin/jobs/{slug}` | `api.v1.admin.jobs.update` | JobsAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `jobs_admin`, `jobs_admin:jobs.edit` |
+
 ## Admin API: /api/v1/admin/navigation
 
 | Method | Path | Name | Handler | Guards |
@@ -835,6 +852,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/admin/govtcvs` |  | GovtCvAdminController@renderIndex | `auth:web,sanctum`, `govtcvs_admin`, `govtcvs_admin:any` |
 | GET | `/admin/guesswho` |  | GuessWhoAdminController@renderIndex | `auth:web,sanctum`, `guesswho_admin`, `guesswho_admin:guesswho.manage` |
 | GET | `/admin/house` | `admin.house.index` | CivicAdminPagesController@house | `auth`, `superadmin` |
+| GET | `/admin/jobs` |  | JobsAdminController@renderIndex | `auth:web,sanctum`, `jobs_admin`, `jobs_admin:any` |
 | GET | `/admin/navigation` |  | SiteNavigationAdminController@renderIndex | `auth:web,sanctum`, `site_admin`, `site_admin:site.navigation` |
 | GET | `/admin/phonebook` |  | PhonebookAdminController@renderIndex | `auth:web,sanctum`, `phonebook_admin`, `phonebook_admin:any` |
 | GET | `/admin/places` |  | PlaceAdminController@renderIndex | `auth:web,sanctum`, `places_admin`, `places_admin:any` |
@@ -942,6 +960,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/healthcheck` |  | closure |  |
 | GET | `/house/members/{member_number}` |  | ExternalDataController@houseMember |  |
 | GET | `/house` |  | ExternalDataController@house |  |
+| GET | `/jobs` |  | JobsController@index |  |
 | GET | `/justice` |  | closure |  |
 | GET | `/llms.txt` |  | LlmsTxtController@show |  |
 | GET | `/ministries/{slug}` |  | MinistryController@show |  |

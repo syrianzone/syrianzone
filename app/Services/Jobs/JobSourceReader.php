@@ -19,7 +19,7 @@ use GuzzleHttp\Psr7\UriResolver;
  *
  * @phpstan-import-type Source from JobSources
  *
- * @phpstan-type FoundJob array{external_id: string, title: string, organization: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, official_url: string|null, posted_at: string|null, deadline: string|null}
+ * @phpstan-type FoundJob array{external_id: string, title: string, organization: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, official_url: string|null, posted_at: string|null, deadline: string|null, explicit_location?: bool}
  */
 final class JobSourceReader
 {
@@ -150,7 +150,13 @@ final class JobSourceReader
 
         for ($page = 0; $page < self::MAX_PAGES; $page++) {
             $url = $page === 0 ? ($source['fetch_url'] ?? $source['page_url']) : self::pageUrl($source, $page);
-            $decoded = json_decode($this->fetcher->body($url), true);
+            $body = $this->fetcher->body($url);
+            // Decoded as objects first: as arrays, `{"items":{}}` would pass for an empty list.
+            $raw = json_decode($body);
+            if (! is_object($raw) || ! is_array($raw->items ?? null)) {
+                throw new JobSourceException('the page no longer looks like a job list');
+            }
+            $decoded = json_decode($body, true);
             $items = is_array($decoded) ? ($decoded['items'] ?? null) : null;
             $announced = is_array($decoded) ? ($decoded['pagination']['total'] ?? null) : null;
             if (! is_array($items) || ! is_int($announced) || $announced < 0) {
@@ -201,9 +207,9 @@ final class JobSourceReader
     {
         $row = self::jsonRow($source, $item);
 
-        // Preserve official Telegram/channel post URL alongside Jard's archive URL.
+        // Preserve official Telegram channel post URL alongside Jard's archive URL.
         $official = is_string($item['source_url'] ?? null) ? self::clean($item['source_url']) : null;
-        $row['official_url'] = self::publicHttpsUrl($official);
+        $row['official_url'] = self::telegramUrl($official);
 
         // Map Jard canonical job_roles[0] as a field hint when title is generic.
         $roles = is_array($item['job_roles'] ?? null) ? $item['job_roles'] : [];
@@ -239,8 +245,10 @@ final class JobSourceReader
         } elseif (count($govs) > 1) {
             $names = array_values(array_filter(array_map(fn (string $id): ?string => Facts::governorate($id)['name_ar'] ?? null, $govs)));
             $row['place_exact'] = $names !== [] ? implode('، ', $names) : null;
+            $row['explicit_location'] = '1';
         } elseif ($isNational) {
             $row['place_exact'] = 'جميع المحافظات';
+            $row['explicit_location'] = '1';
         }
 
         return $row;
@@ -461,7 +469,7 @@ final class JobSourceReader
             $field = $row['field_hint'];
         }
 
-        return [
+        $result = [
             'external_id' => mb_substr($id, 0, 128),
             'title' => mb_substr((string) preg_replace(['/\(\s+/u', '/\s+\)/u'], ['(', ')'], $title), 0, 250),
             'organization' => mb_substr($row['organization'] ?? $source['organization'], 0, 250),
@@ -474,10 +482,16 @@ final class JobSourceReader
             'posted_at' => self::date($row['posted'] ?? null),
             'deadline' => self::date($row['deadline'] ?? null),
         ];
+
+        if (($row['explicit_location'] ?? null) === '1') {
+            $result['explicit_location'] = true;
+        }
+
+        return $result;
     }
 
-    /** Validates an external official channel URL (e.g. https://t.me/...) when provided alongside an aggregator link. */
-    private static function publicHttpsUrl(?string $url): ?string
+    /** Allows only HTTPS Telegram channel links for Jard's secondary Telegram destination. */
+    private static function telegramUrl(?string $url): ?string
     {
         if ($url === null) {
             return null;
@@ -489,7 +503,11 @@ final class JobSourceReader
             return null;
         }
 
-        return $uri->getScheme() === 'https' && $uri->getHost() !== '' ? mb_substr((string) $uri, 0, 2048) : null;
+        $host = strtolower($uri->getHost());
+
+        return $uri->getScheme() === 'https' && in_array($host, ['t.me', 'telegram.me'], true)
+            ? mb_substr((string) $uri, 0, 2048)
+            : null;
     }
 
     /** The job's own page when its link works and is on the source's site, else the list. */

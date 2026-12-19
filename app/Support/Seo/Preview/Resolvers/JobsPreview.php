@@ -47,6 +47,8 @@ final class JobsPreview implements PreviewResolver
                 ArabicSearch::fold($job['organization']),
                 ArabicSearch::fold((string) ($job['unit'] ?? '')),
                 ArabicSearch::fold($job['title']),
+                $job['field'],
+                (string) ($job['employment_type'] ?? ''),
                 (string) ($job['deadline'] ?? ''),
             ]);
             if (isset($seen[$sig])) {

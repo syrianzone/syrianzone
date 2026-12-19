@@ -112,6 +112,13 @@ export function governorateCountLabel(count: number): string {
     return rest >= 3 && rest <= 10 ? `${count} محافظات` : `${count} محافظة`;
 }
 
+export function locationCountLabel(count: number): string {
+    if (count === 1) return 'موقع واحد';
+    if (count === 2) return 'موقعان';
+    const rest = count % 100;
+    return rest >= 3 && rest <= 10 ? `${count} مواقع` : `${count} موقعاً`;
+}
+
 export interface JobGroup {
     key: string;
     primary: Job;

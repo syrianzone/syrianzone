@@ -112,6 +112,9 @@ final class JobSyncService
         $added = 0;
 
         foreach ($found as $job) {
+            $explicitLocation = (bool) ($job['explicit_location'] ?? false);
+            unset($job['explicit_location']);
+
             $facts = [
                 ...$job,
                 'org_type' => $source['org_type'],
@@ -135,11 +138,12 @@ final class JobSyncService
 
             // The field is a guess an editor may have corrected, so it is only
             // made again when the words it was made from changed. The same for
-            // a governorate an editor filled in where the page names no place.
+            // a governorate an editor filled in where the page names no place
+            // (explicit multi-governorate / nationwide coverage clears stale single-governorate assignments).
             if ($row->title === $job['title'] && $row->unit === $job['unit']) {
                 unset($facts['field']);
             }
-            if ($job['governorate'] === null && $job['country'] === null && ! $job['is_remote']) {
+            if ($job['governorate'] === null && $job['country'] === null && ! $job['is_remote'] && ! $explicitLocation) {
                 unset($facts['governorate']);
             }
             $row->update($facts);

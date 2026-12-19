@@ -12,6 +12,7 @@ import {
     jobCountLabel,
     jobPlaceLabel,
     jobRegion,
+    locationCountLabel,
     tally,
     type Job,
 } from './jobs';
@@ -89,6 +90,9 @@ describe('jobs', () => {
         expect(groups[1].variants).toHaveLength(1);
         expect([1, 2, 3, 10, 14].map(governorateCountLabel)).toEqual([
             'محافظة واحدة', 'محافظتان', '3 محافظات', '10 محافظات', '14 محافظة',
+        ]);
+        expect([1, 2, 3, 10, 14].map(locationCountLabel)).toEqual([
+            'موقع واحد', 'موقعان', '3 مواقع', '10 مواقع', '14 موقعاً',
         ]);
     });
 });

@@ -5,7 +5,6 @@ namespace App\Services\Jobs;
 use App\Models\JobListing;
 use App\Models\JobListingSource;
 use App\Support\ArabicSearch;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -35,11 +34,34 @@ final class JobDirectory
     {
         $today = JobClock::today();
 
-        // The snapshot may have been cached just before midnight in Damascus.
-        return array_values(array_filter(
+        // Filter expired rows BEFORE deduplication so an undated ministry row
+        // is never hidden after its matching MOAD row expires at Damascus midnight.
+        $current = array_values(array_filter(
             $this->snapshot()['jobs'],
             fn (array $job): bool => $job['deadline'] === null || $job['deadline'] >= $today,
         ));
+
+        return array_map(
+            static fn (array $job): array => [
+                'slug' => $job['slug'],
+                'title' => $job['title'],
+                'organization' => $job['organization'],
+                'org_type' => $job['org_type'],
+                'unit' => $job['unit'],
+                'field' => $job['field'],
+                'employment_type' => $job['employment_type'],
+                'governorate' => $job['governorate'],
+                'place' => $job['place'],
+                'country' => $job['country'],
+                'is_remote' => $job['is_remote'],
+                'url' => $job['url'],
+                'official_url' => $job['official_url'],
+                'via' => $job['via'],
+                'posted_at' => $job['posted_at'],
+                'deadline' => $job['deadline'],
+            ],
+            self::deduplicate($current),
+        );
     }
 
     /** When the official pages were last read, as an ISO 8601 time. */
@@ -82,7 +104,7 @@ final class JobDirectory
     }
 
     /**
-     * @return array{jobs: list<array{slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}>, checked_at: string|null}
+     * @return array{jobs: list<array{id: int, origin: string, source_key: string|null, slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}>, checked_at: string|null}
      */
     private function snapshot(): array
     {
@@ -94,15 +116,16 @@ final class JobDirectory
                 }
             }
 
-            $rows = JobListing::active()->open()
+            $jobs = JobListing::active()->open()
                 ->orderByRaw('deadline IS NULL')
                 ->orderBy('deadline')
                 ->orderByDesc('posted_at')
                 ->orderBy('id')
-                ->get();
-
-            $jobs = self::deduplicate($rows)
+                ->get()
                 ->map(fn (JobListing $job): array => [
+                    'id' => $job->id,
+                    'origin' => $job->origin,
+                    'source_key' => $job->source_key,
                     'slug' => $job->slug,
                     'title' => $job->title,
                     'organization' => $job->organization,
@@ -132,31 +155,34 @@ final class JobDirectory
     /**
      * Removes cross-source duplicates when the same opening appears on both
      * MOAD (the central civil-service portal) and another source. MOAD wins as
-     * the canonical entry; rows from the same source are never collapsed here
-     * (multi-governorate MOAD postings keep distinct apply URLs and are grouped
-     * visually on the page).
+     * the canonical entry; distinct departments (`unit`) or distinct workplaces
+     * (`place`), as well as rows from the same source, are preserved. The final
+     * list is re-sorted to uphold soonest-deadline-first ordering.
      *
-     * @param  Collection<int, JobListing>  $rows
-     * @return Collection<int, JobListing>
+     * @param  list<array{id: int, origin: string, source_key: string|null, slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}>  $rows
+     * @return list<array{id: int, origin: string, source_key: string|null, slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}>
      */
-    private static function deduplicate(Collection $rows): Collection
+    private static function deduplicate(array $rows): array
     {
-        /** @var list<array{sig: string, source: string|null, deadline: string|null, row: JobListing}> $kept */
         $kept = [];
 
         foreach ($rows as $row) {
             $sig = self::dedupeSignature($row);
-            $deadline = $row->deadline?->toDateString();
+            $unit = self::foldOptional($row['unit']);
+            $place = self::foldOptional($row['place']);
             $matchedIndex = null;
 
             foreach ($kept as $index => $existing) {
                 if ($existing['sig'] !== $sig) {
                     continue;
                 }
-                if ($existing['source'] === $row->source_key) {
+                if ($existing['source'] === $row['source_key']) {
                     continue;
                 }
-                if (! self::deadlinesCompatible($existing['deadline'], $deadline)) {
+                if (! self::optionalMatches($existing['unit'], $unit) || ! self::optionalMatches($existing['place'], $place)) {
+                    continue;
+                }
+                if (! self::optionalMatches($existing['deadline'], $row['deadline'])) {
                     continue;
                 }
                 $matchedIndex = $index;
@@ -164,48 +190,70 @@ final class JobDirectory
             }
 
             if ($matchedIndex === null) {
-                $kept[] = ['sig' => $sig, 'source' => $row->source_key, 'deadline' => $deadline, 'row' => $row];
+                $kept[] = ['sig' => $sig, 'source' => $row['source_key'], 'unit' => $unit, 'place' => $place, 'deadline' => $row['deadline'], 'row' => $row];
 
                 continue;
             }
 
             if (self::prefersOver($row, $kept[$matchedIndex]['row'])) {
-                $kept[$matchedIndex] = ['sig' => $sig, 'source' => $row->source_key, 'deadline' => $deadline, 'row' => $row];
+                $kept[$matchedIndex] = ['sig' => $sig, 'source' => $row['source_key'], 'unit' => $unit, 'place' => $place, 'deadline' => $row['deadline'], 'row' => $row];
             }
         }
 
-        return collect(array_column($kept, 'row'));
+        $result = array_column($kept, 'row');
+        usort($result, static function (array $a, array $b): int {
+            $aHasDeadline = $a['deadline'] !== null ? 0 : 1;
+            $bHasDeadline = $b['deadline'] !== null ? 0 : 1;
+
+            return [$aHasDeadline, $a['deadline'] ?? '', $b['posted_at'] ?? '', $a['id']]
+                <=> [$bHasDeadline, $b['deadline'] ?? '', $a['posted_at'] ?? '', $b['id']];
+        });
+
+        return $result;
     }
 
-    private static function dedupeSignature(JobListing $job): string
+    /** @param  array{organization: string, title: string, is_remote: bool, country: string|null, governorate: string|null}  $job */
+    private static function dedupeSignature(array $job): string
     {
-        $workplace = $job->is_remote
+        $workplace = $job['is_remote']
             ? 'remote'
-            : ($job->country !== null ? 'abroad:'.ArabicSearch::fold($job->country) : ($job->governorate ?? 'unplaced'));
+            : ($job['country'] !== null ? 'abroad:'.ArabicSearch::fold($job['country']) : ($job['governorate'] ?? 'unplaced'));
 
-        return ArabicSearch::fold($job->organization).'|'.ArabicSearch::fold($job->title).'|'.$workplace;
+        return ArabicSearch::fold($job['organization']).'|'.ArabicSearch::fold($job['title']).'|'.$workplace;
     }
 
-    private static function deadlinesCompatible(?string $a, ?string $b): bool
+    private static function foldOptional(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        $folded = ArabicSearch::fold($value);
+
+        return $folded === '' ? null : $folded;
+    }
+
+    private static function optionalMatches(?string $a, ?string $b): bool
     {
         return $a === $b || $a === null || $b === null;
     }
 
-    private static function prefersOver(JobListing $candidate, JobListing $existing): bool
+    /** @param  array{source_key: string|null, deadline: string|null, origin: string}  $candidate
+     *  @param  array{source_key: string|null, deadline: string|null, origin: string}  $existing */
+    private static function prefersOver(array $candidate, array $existing): bool
     {
-        if ($candidate->source_key === 'moad' && $existing->source_key !== 'moad') {
+        if ($candidate['source_key'] === 'moad' && $existing['source_key'] !== 'moad') {
             return true;
         }
-        if ($existing->source_key === 'moad' && $candidate->source_key !== 'moad') {
+        if ($existing['source_key'] === 'moad' && $candidate['source_key'] !== 'moad') {
             return false;
         }
-        if ($candidate->deadline !== null && $existing->deadline === null) {
+        if ($candidate['deadline'] !== null && $existing['deadline'] === null) {
             return true;
         }
-        if ($existing->deadline !== null && $candidate->deadline === null) {
+        if ($existing['deadline'] !== null && $candidate['deadline'] === null) {
             return false;
         }
 
-        return $candidate->origin === JobListing::ORIGIN_SYNC && $existing->origin !== JobListing::ORIGIN_SYNC;
+        return $candidate['origin'] === JobListing::ORIGIN_SYNC && $existing['origin'] !== JobListing::ORIGIN_SYNC;
     }
 }

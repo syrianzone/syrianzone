@@ -291,3 +291,30 @@ it('exposes Jard attribution and official Telegram URL on Jard listings', functi
         ->official_url->toBe('https://t.me/SyMOHEASR/14188')
         ->via->toBe('جَرد (jard.chat)');
 });
+
+it('preserves distinct departments, restores deadline order, and survives midnight expiration during deduplication', function () {
+    // Distinct department on manual row must not be shadowed by synced row.
+    jobListing(['slug' => 'ssf-dept-a', 'source_key' => 'ssf', 'title' => 'محاسب', 'organization' => 'هيئة', 'unit' => 'قسم الرواتب', 'deadline' => '2026-12-20']);
+    jobListing(['slug' => 'manual-dept-b', 'origin' => JobListing::ORIGIN_MANUAL, 'source_key' => null, 'external_id' => null, 'title' => 'محاسب', 'organization' => 'هيئة', 'unit' => 'قسم الموازنة', 'deadline' => '2026-12-20']);
+
+    // Undated MOAD row beating a dated ministry mirror must sort after unrelated dated rows, not ahead of them.
+    jobListing(['slug' => 'moenergy-dated', 'source_key' => 'moenergy', 'title' => 'مهندس', 'organization' => 'وزارة الطاقة', 'deadline' => '2026-12-17']);
+    jobListing(['slug' => 'unrelated-dated', 'source_key' => 'ssf', 'title' => 'مترجم', 'organization' => 'هيئة', 'deadline' => '2026-12-21']);
+    jobListing(['slug' => 'moad-undated', 'source_key' => 'moad', 'title' => 'مهندس', 'organization' => 'وزارة الطاقة', 'deadline' => null]);
+
+    $slugs = collect($this->getJson('/api/v1/jobs')->assertOk()->json('data'))->pluck('slug')->all();
+    expect($slugs)->toBe(['ssf-dept-a', 'manual-dept-b', 'unrelated-dated', 'moad-undated']);
+
+    // Midnight cache transition: if MOAD closes today and ministry row is undated, ministry row re-emerges immediately.
+    JobListing::query()->delete();
+    JobDirectory::forgetCache();
+    jobListing(['slug' => 'moad-closing-today', 'source_key' => 'moad', 'title' => 'فني', 'organization' => 'وزارة الطاقة', 'deadline' => '2026-12-17']);
+    jobListing(['slug' => 'moenergy-undated', 'source_key' => 'moenergy', 'title' => 'فني', 'organization' => 'وزارة الطاقة', 'deadline' => null]);
+
+    // Warm the cache before Damascus midnight (MOAD wins).
+    expect(collect($this->getJson('/api/v1/jobs')->assertOk()->json('data'))->pluck('slug')->all())->toBe(['moad-closing-today']);
+
+    // Advance past Damascus midnight without clearing cache: MOAD expires, undated ministry row appears.
+    Carbon::setTestNow('2026-12-17 21:30:00');
+    expect(collect($this->getJson('/api/v1/jobs')->assertOk()->json('data'))->pluck('slug')->all())->toBe(['moenergy-undated']);
+});

@@ -10,6 +10,7 @@ import {
     isLatinText,
     jobPlaceLabel,
     jobRegion,
+    locationCountLabel,
     regionLabel,
     type Job,
 } from '@/Domain/jobs/jobs';
@@ -48,6 +49,17 @@ export function JobCard({
     onSuggestEdit: (job: Job) => void;
 }) {
     const items = variants && variants.length > 1 ? variants : null;
+    const distinctGovs = items
+        ? new Set(items.map((v) => v.governorate).filter((g): g is string => g !== null))
+        : null;
+    const isMultiGovernorate = Boolean(
+        items && distinctGovs && items.every((v) => v.governorate !== null) && distinctGovs.size === items.length,
+    );
+    const groupCountLabel = items
+        ? isMultiGovernorate
+            ? governorateCountLabel(items.length)
+            : locationCountLabel(items.length)
+        : null;
     const headingId = `job-${job.slug}`;
     const latin = isLatinText(job.title);
     const days = job.deadline ? daysBetween(today, job.deadline) : null;
@@ -63,9 +75,9 @@ export function JobCard({
             <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <div className="flex flex-wrap items-center gap-1.5">
                     <Badge variant="node">{jobFieldLabel(job.field)}</Badge>
-                    {items && (
+                    {groupCountLabel && (
                         <Badge variant="secondary" className="tabular-nums">
-                            {governorateCountLabel(items.length)}
+                            {groupCountLabel}
                         </Badge>
                     )}
                 </div>
@@ -136,11 +148,15 @@ export function JobCard({
                 </div>
             )}
 
-            {items && (
+            {items && groupCountLabel && (
                 <div className="grid gap-2">
                     <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                         <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-                        <span>اختر المحافظة لفتح إعلان التقديم الخاص بها:</span>
+                        <span>
+                            {isMultiGovernorate
+                                ? 'اختر المحافظة لفتح إعلان التقديم الخاص بها:'
+                                : 'اختر مكان العمل لفتح إعلان التقديم الخاص به:'}
+                        </span>
                     </div>
                     {items.length <= 4 ? (
                         <ul className="flex flex-wrap gap-1.5">
@@ -165,7 +181,7 @@ export function JobCard({
                     ) : (
                         <details className="group rounded-lg border border-border/80 bg-muted/25">
                             <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-2 px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-                                <span>{`عرض روابط التقديم (${governorateCountLabel(items.length)})`}</span>
+                                <span>{`عرض روابط التقديم (${groupCountLabel})`}</span>
                                 <ChevronDown
                                     className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
                                     aria-hidden="true"

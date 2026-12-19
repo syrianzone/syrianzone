@@ -170,19 +170,23 @@ final class JobDirectory
             $sig = self::dedupeSignature($row);
             $unit = self::foldOptional($row['unit']);
             $place = self::foldOptional($row['place']);
+            $employmentType = $row['employment_type'];
+            $deadline = $row['deadline'];
             $matchedIndex = null;
 
             foreach ($kept as $index => $existing) {
                 if ($existing['sig'] !== $sig) {
                     continue;
                 }
-                if ($existing['source'] === $row['source_key']) {
+                if (in_array($row['source_key'], $existing['sources'], true)) {
                     continue;
                 }
-                if (! self::optionalMatches($existing['unit'], $unit) || ! self::optionalMatches($existing['place'], $place)) {
-                    continue;
-                }
-                if (! self::optionalMatches($existing['deadline'], $row['deadline'])) {
+                if (
+                    ! self::optionalMatches($existing['unit'], $unit)
+                    || ! self::optionalMatches($existing['place'], $place)
+                    || ! self::optionalMatches($existing['employment_type'], $employmentType)
+                    || ! self::optionalMatches($existing['deadline'], $deadline)
+                ) {
                     continue;
                 }
                 $matchedIndex = $index;
@@ -190,13 +194,27 @@ final class JobDirectory
             }
 
             if ($matchedIndex === null) {
-                $kept[] = ['sig' => $sig, 'source' => $row['source_key'], 'unit' => $unit, 'place' => $place, 'deadline' => $row['deadline'], 'row' => $row];
+                $kept[] = [
+                    'sig' => $sig,
+                    'sources' => [$row['source_key']],
+                    'unit' => $unit,
+                    'place' => $place,
+                    'employment_type' => $employmentType,
+                    'deadline' => $deadline,
+                    'row' => $row,
+                ];
 
                 continue;
             }
 
+            $kept[$matchedIndex]['sources'][] = $row['source_key'];
+            $kept[$matchedIndex]['unit'] ??= $unit;
+            $kept[$matchedIndex]['place'] ??= $place;
+            $kept[$matchedIndex]['employment_type'] ??= $employmentType;
+            $kept[$matchedIndex]['deadline'] ??= $deadline;
+
             if (self::prefersOver($row, $kept[$matchedIndex]['row'])) {
-                $kept[$matchedIndex] = ['sig' => $sig, 'source' => $row['source_key'], 'unit' => $unit, 'place' => $place, 'deadline' => $row['deadline'], 'row' => $row];
+                $kept[$matchedIndex]['row'] = $row;
             }
         }
 

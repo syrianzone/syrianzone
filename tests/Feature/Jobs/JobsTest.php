@@ -317,4 +317,16 @@ it('preserves distinct departments, restores deadline order, and survives midnig
     // Advance past Damascus midnight without clearing cache: MOAD expires, undated ministry row appears.
     Carbon::setTestNow('2026-12-17 21:30:00');
     expect(collect($this->getJson('/api/v1/jobs')->assertOk()->json('data'))->pluck('slug')->all())->toBe(['moenergy-undated']);
+
+    // Distinct employment types and distinct units separated by a generic MOAD mirror must all survive.
+    Carbon::setTestNow('2026-12-17 09:00:00');
+    JobListing::query()->delete();
+    JobDirectory::forgetCache();
+    jobListing(['slug' => 'manual-unit-a', 'origin' => JobListing::ORIGIN_MANUAL, 'source_key' => null, 'external_id' => null, 'title' => 'محاسب', 'organization' => 'هيئة', 'unit' => 'قسم أ', 'employment_type' => 'full_time', 'deadline' => '2026-12-20']);
+    jobListing(['slug' => 'moad-generic', 'source_key' => 'moad', 'title' => 'محاسب', 'organization' => 'هيئة', 'unit' => null, 'employment_type' => null, 'deadline' => '2026-12-20']);
+    jobListing(['slug' => 'manual-unit-b', 'origin' => JobListing::ORIGIN_MANUAL, 'source_key' => null, 'external_id' => null, 'title' => 'محاسب', 'organization' => 'هيئة', 'unit' => 'قسم ب', 'employment_type' => 'full_time', 'deadline' => '2026-12-20']);
+    jobListing(['slug' => 'manual-part-time', 'origin' => JobListing::ORIGIN_MANUAL, 'source_key' => null, 'external_id' => null, 'title' => 'محاسب', 'organization' => 'هيئة', 'unit' => 'قسم أ', 'employment_type' => 'part_time', 'deadline' => '2026-12-20']);
+
+    $slugs = collect($this->getJson('/api/v1/jobs')->assertOk()->json('data'))->pluck('slug')->all();
+    expect($slugs)->toBe(['moad-generic', 'manual-unit-b', 'manual-part-time']);
 });

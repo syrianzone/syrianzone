@@ -13,6 +13,7 @@ import { CardGrid, PageBody, PageHeader, SplitLayout } from '@/Components/layout
 import { Button } from '@/Components/ui/button';
 import {
     deadlineLabel,
+    groupJobs,
     jobCountLabel,
     jobPlaceLabel,
     jobRegion,
@@ -34,6 +35,7 @@ import {
 import type { SuggestionTargetOption } from '@/Domain/suggestions/types';
 import { useAutoOpenSuggestion } from '@/Domain/suggestions/useAutoOpenSuggestion';
 import { formatSyrianDateTime } from '@/Lib/syrian-date';
+import { useProgressiveList } from '@/Lib/useProgressiveList';
 import { JobCard } from './_components/JobCard';
 import { JobsMap } from './_components/JobsMap';
 
@@ -119,7 +121,10 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
         [jobs, organizations, regions, today],
     );
 
-    const directory = useDirectory<Job>({ items: jobs, searchText, facets, pageSize: PAGE_SIZE });
+    const directory = useDirectory<Job>({ items: jobs, searchText, facets, pageSize: 0 });
+    const grouped = useMemo(() => groupJobs(directory.results), [directory.results]);
+    const resetKey = `${directory.query}\u0000${JSON.stringify(directory.filters)}`;
+    const progressive = useProgressiveList(grouped, { initial: PAGE_SIZE, step: PAGE_SIZE, resetKey });
     const choose = (facet: string, values: string[]) => directory.setFilters({ ...directory.filters, [facet]: values });
     const chosen = (facet: string) => directory.filters[facet]?.[0] ?? null;
 
@@ -142,7 +147,7 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
             <div dir="rtl">
                 <PageHeader
                     title="فرص العمل"
-                    description="وظائف مفتوحة من صفحات التوظيف الرسمية في سوريا."
+                    description="وظائف مفتوحة في الوزارات والهيئات الحكومية والمنظمات السورية من صفحاتها الرسمية، مع روابط بوابات توظيف أخرى."
                     actions={
                         <Button type="button" size="sm" onClick={() => suggest(null)} className="gap-1.5">
                             <Plus className="size-4" aria-hidden="true" />
@@ -199,8 +204,12 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
                             <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
                                 <DirectoryResultCount>
                                     {directory.isFiltered
-                                        ? `${jobCountLabel(directory.total)} من أصل ${jobs.length}`
-                                        : `${jobCountLabel(jobs.length)} لدى ${organizations.length} من الجهات`}
+                                        ? grouped.length < directory.total
+                                            ? `${jobCountLabel(grouped.length)} (${directory.total} شاغراً في المحافظات) من أصل ${jobs.length}`
+                                            : `${jobCountLabel(directory.total)} من أصل ${jobs.length}`
+                                        : grouped.length < jobs.length
+                                          ? `${jobCountLabel(grouped.length)} (${jobs.length} شاغراً في المحافظات) لدى ${organizations.length} من الجهات`
+                                          : `${jobCountLabel(jobs.length)} لدى ${organizations.length} من الجهات`}
                                 </DirectoryResultCount>
                                 {directory.isFiltered && (
                                     <Button type="button" variant="ghost" size="sm" onClick={directory.clear}>
@@ -222,12 +231,23 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
                                 />
                             ) : (
                                 <CardGrid columns={2}>
-                                    {directory.visible.map((job) => (
-                                        <JobCard key={job.slug} job={job} today={today} onSuggestEdit={(item) => suggest(asTarget(item))} />
+                                    {progressive.visibleItems.map((group) => (
+                                        <JobCard
+                                            key={group.key}
+                                            job={group.primary}
+                                            variants={group.variants}
+                                            today={today}
+                                            onSuggestEdit={(item) => suggest(asTarget(item))}
+                                        />
                                     ))}
                                 </CardGrid>
                             )}
-                            {directory.hasMore && <DirectoryLoadMore onClick={directory.loadMore} className="mt-4 pb-2" />}
+                            {progressive.hasMore && (
+                                <>
+                                    <div ref={progressive.sentinelRef} aria-hidden="true" />
+                                    <DirectoryLoadMore onClick={progressive.showMore} className="mt-4 pb-2" />
+                                </>
+                            )}
                         </section>
                     </SplitLayout>
 
@@ -265,7 +285,7 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
                         </section>
                     )}
 
-                    <p className="text-[10px] leading-relaxed text-muted-foreground">
+                    <p className="text-xs leading-relaxed text-muted-foreground">
                         الوظائف منقولة عن المواقع الرسمية لجهات مدرجة في{' '}
                         <Link href="/sites" className={noteLink}>
                             دليل المواقع
@@ -277,7 +297,12 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
                         و
                         <Link href="/syofficial" className={noteLink}>
                             الحسابات الرسمية
-                        </Link>
+                        </Link>{' '}
+                        ومن مرصد{' '}
+                        <a href="https://jard.chat/jobs" target="_blank" rel="noopener noreferrer" className={noteLink}>
+                            جَرد (jard.chat)
+                            <span className="sr-only"> (يُفتح في نافذة جديدة)</span>
+                        </a>
                         ، وتُراجَع كل يوم.
                         {checkedAt && (
                             <>

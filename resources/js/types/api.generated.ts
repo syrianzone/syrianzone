@@ -29877,6 +29877,8 @@ export interface operations {
                             country: string | null;
                             is_remote: boolean;
                             url: string;
+                            official_url: string | null;
+                            via: string | null;
                             posted_at: string | null;
                             deadline: string | null;
                         }[];

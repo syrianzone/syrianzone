@@ -50,7 +50,7 @@ final class JobPresenter
 
             return [
                 'key' => $source['key'],
-                'organization' => $source['organization'],
+                'organization' => $source['label'] ?? $source['organization'],
                 'page_url' => $source['page_url'],
                 'checked_at' => $state?->checked_at?->toIso8601String(),
                 'succeeded_at' => $state?->succeeded_at?->toIso8601String(),

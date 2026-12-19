@@ -17,6 +17,10 @@ export interface Job {
     country: string | null;
     is_remote: boolean;
     url: string;
+    /** Direct official Telegram/channel post URL when `url` is an aggregator archive page (e.g. Jard). */
+    official_url?: string | null;
+    /** Aggregator attribution label (e.g. «جَرد (jard.chat)») when synced via a partner hub. */
+    via?: string | null;
     posted_at: string | null;
     /** Last day to apply; null while the job is open until filled. */
     deadline: string | null;
@@ -46,7 +50,7 @@ export function jobRegion(job: Workplace): string {
 export function regionLabel(region: string): string {
     if (region === REMOTE) return 'عن بُعد';
     if (region === ABROAD) return 'خارج سوريا';
-    if (region === UNPLACED) return 'مكان غير محدد';
+    if (region === UNPLACED) return 'متعدد أو غير محدد';
     return governorateById(region)?.nameAr ?? region;
 }
 
@@ -99,6 +103,52 @@ export function jobCountLabel(count: number): string {
     if (count === 2) return 'وظيفتان';
     const rest = count % 100;
     return rest >= 3 && rest <= 10 ? `${count} وظائف` : `${count} وظيفة`;
+}
+
+export function governorateCountLabel(count: number): string {
+    if (count === 1) return 'محافظة واحدة';
+    if (count === 2) return 'محافظتان';
+    const rest = count % 100;
+    return rest >= 3 && rest <= 10 ? `${count} محافظات` : `${count} محافظة`;
+}
+
+export interface JobGroup {
+    key: string;
+    primary: Job;
+    variants: Job[];
+}
+
+/**
+ * Groups identical openings published once per governorate (e.g. MOAD's
+ * 14-governorate postings) into one card while preserving every posting's own
+ * application link and first-seen sort order.
+ */
+export function groupJobs(jobs: readonly Job[]): JobGroup[] {
+    const groups: JobGroup[] = [];
+    const byKey = new Map<string, JobGroup>();
+
+    for (const job of jobs) {
+        const key = [
+            normalizeArabic(job.organization),
+            normalizeArabic(job.unit ?? ''),
+            normalizeArabic(job.title),
+            job.field,
+            job.employment_type ?? '',
+            job.deadline ?? '',
+        ].join('|');
+
+        const existing = byKey.get(key);
+        if (existing) {
+            existing.variants.push(job);
+            continue;
+        }
+
+        const group: JobGroup = { key: `${job.slug}`, primary: job, variants: [job] };
+        byKey.set(key, group);
+        groups.push(group);
+    }
+
+    return groups;
 }
 
 /** The Latin titles some companies publish read left to right. */

@@ -37,6 +37,7 @@ class JobListing extends Model
         'country',
         'is_remote',
         'url',
+        'official_url',
         'posted_at',
         'deadline',
         'status',

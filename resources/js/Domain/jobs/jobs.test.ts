@@ -1,7 +1,40 @@
 import { describe, expect, it } from 'vitest';
-import { ABROAD, NO_DEADLINE, REMOTE, UNPLACED, daysBetween, deadlineLabel, daysLeftLabel, jobCountLabel, jobPlaceLabel, jobRegion, tally, type Job } from './jobs';
+import {
+    ABROAD,
+    NO_DEADLINE,
+    REMOTE,
+    UNPLACED,
+    daysBetween,
+    deadlineLabel,
+    daysLeftLabel,
+    governorateCountLabel,
+    groupJobs,
+    jobCountLabel,
+    jobPlaceLabel,
+    jobRegion,
+    tally,
+    type Job,
+} from './jobs';
 
 const workplace = (extra: Partial<Job> = {}) => ({ governorate: null, place: null, country: null, is_remote: false, ...extra });
+
+const sampleJob = (extra: Partial<Job> = {}): Job => ({
+    slug: 'moad-1',
+    title: 'محاسب إدارة',
+    organization: 'وزارة المالية',
+    org_type: 'government',
+    unit: null,
+    field: 'finance',
+    employment_type: null,
+    governorate: 'damascus',
+    place: null,
+    country: null,
+    is_remote: false,
+    url: 'https://moad.gov.sy/recruitment/jobs/MD1',
+    posted_at: null,
+    deadline: '2026-12-20',
+    ...extra,
+});
 
 describe('jobs', () => {
     it('counts a job in one region only', () => {
@@ -41,5 +74,21 @@ describe('jobs', () => {
     it('tallies by key, most first, and skips jobs without one', () => {
         const jobs = ['2026-12-19', null, '2026-12-20', '2026-12-20'].map((deadline) => ({ deadline }) as Job);
         expect(tally(jobs, (job) => job.deadline)).toEqual([{ key: '2026-12-20', count: 2 }, { key: '2026-12-19', count: 1 }]);
+    });
+
+    it('groups identical multi-governorate postings into one card while preserving order', () => {
+        const groups = groupJobs([
+            sampleJob({ slug: 'moad-raqqa', governorate: 'raqqa', url: 'https://moad.gov.sy/recruitment/jobs/1' }),
+            sampleJob({ slug: 'ssf-1', title: 'مدقق داخلي', organization: 'الصندوق السيادي السوري', governorate: 'damascus' }),
+            sampleJob({ slug: 'moad-aleppo', governorate: 'aleppo', url: 'https://moad.gov.sy/recruitment/jobs/2' }),
+        ]);
+
+        expect(groups).toHaveLength(2);
+        expect(groups[0].primary.slug).toBe('moad-raqqa');
+        expect(groups[0].variants.map((j) => j.governorate)).toEqual(['raqqa', 'aleppo']);
+        expect(groups[1].variants).toHaveLength(1);
+        expect([1, 2, 3, 10, 14].map(governorateCountLabel)).toEqual([
+            'محافظة واحدة', 'محافظتان', '3 محافظات', '10 محافظات', '14 محافظة',
+        ]);
     });
 });

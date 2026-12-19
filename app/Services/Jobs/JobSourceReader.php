@@ -2,6 +2,7 @@
 
 namespace App\Services\Jobs;
 
+use App\Support\Facts;
 use Dom\Element;
 use Dom\HTMLDocument;
 use GuzzleHttp\Psr7\Uri;
@@ -18,7 +19,7 @@ use GuzzleHttp\Psr7\UriResolver;
  *
  * @phpstan-import-type Source from JobSources
  *
- * @phpstan-type FoundJob array{external_id: string, title: string, organization: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, posted_at: string|null, deadline: string|null}
+ * @phpstan-type FoundJob array{external_id: string, title: string, organization: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, official_url: string|null, posted_at: string|null, deadline: string|null}
  */
 final class JobSourceReader
 {
@@ -27,6 +28,26 @@ final class JobSourceReader
     private const MONTHS = [
         'كانون الثاني' => 1, 'شباط' => 2, 'آذار' => 3, 'نيسان' => 4, 'أيار' => 5, 'حزيران' => 6,
         'تموز' => 7, 'آب' => 8, 'أيلول' => 9, 'تشرين الأول' => 10, 'تشرين الثاني' => 11, 'كانون الأول' => 12,
+    ];
+
+    private const JARD_GOVERNORATES = [
+        'rif_damascus' => 'rural-damascus',
+        'suwayda' => 'sweida',
+        'deir_ez_zor' => 'deir-ez-zor',
+    ];
+
+    private const JARD_ROLES = [
+        'finance_audit' => 'finance',
+        'it_tech' => 'it',
+        'medical_health' => 'health',
+        'education' => 'research',
+        'engineering' => 'engineering',
+        'technical_trades' => 'engineering',
+        'media_comms' => 'design',
+        'legal_oversight' => 'legal',
+        'admin_hr' => 'hr',
+        'middle_management' => 'admin',
+        'support_services' => 'supply',
     ];
 
     public function __construct(
@@ -44,6 +65,7 @@ final class JobSourceReader
         $rows = match ($source['format']) {
             'json' => $this->jsonRows($source),
             'next' => $this->nextRows($source),
+            'jard' => $this->jardRows($source),
             default => $this->htmlRows($source),
         };
 
@@ -91,7 +113,7 @@ final class JobSourceReader
             $list = NextPageData::list($this->fetcher->body($url), $source['item'] ?? '');
             $items = $list['data'] ?? null;
             $announced = $list['meta']['total'] ?? null;
-            if (! is_array($items) || ! is_int($announced)) {
+            if (! is_array($items) || ! is_int($announced) || $announced < 0) {
                 throw new JobSourceException('the page no longer looks like a job list');
             }
             $total ??= $announced;
@@ -107,6 +129,121 @@ final class JobSourceReader
         self::assertComplete($rows, (int) $total);
 
         return $rows;
+    }
+
+    /**
+     * Jard's public deduplicated jobs feed (`GET /api/v1/jobs?status=open&dedup=1`):
+     * `{items: [...], pagination: {current_page, last_page, per_page, total}}`.
+     * Completeness is verified against `pagination.total` before skipping items
+     * that mirror portals we already scrape role-by-role (e.g. MOAD).
+     *
+     * @param  Source  $source
+     * @return list<array<string, string|null>>
+     */
+    private function jardRows(array $source): array
+    {
+        $size = $source['pages']['size'] ?? 100;
+        $skipPortals = $source['skip_portal_sources'] ?? [];
+        $all = [];
+        $kept = [];
+        $total = null;
+
+        for ($page = 0; $page < self::MAX_PAGES; $page++) {
+            $url = $page === 0 ? ($source['fetch_url'] ?? $source['page_url']) : self::pageUrl($source, $page);
+            $decoded = json_decode($this->fetcher->body($url), true);
+            $items = is_array($decoded) ? ($decoded['items'] ?? null) : null;
+            $announced = is_array($decoded) ? ($decoded['pagination']['total'] ?? null) : null;
+            if (! is_array($items) || ! is_int($announced) || $announced < 0) {
+                throw new JobSourceException('the page no longer looks like a job list');
+            }
+            $total ??= $announced;
+            if ($announced !== $total) {
+                throw new JobSourceException('the list changed while it was read');
+            }
+
+            $pageRows = [];
+            $pageKept = [];
+            foreach ($items as $item) {
+                if (! is_array($item)) {
+                    throw new JobSourceException('the page no longer looks like a job list');
+                }
+                $row = self::jardRow($source, $item);
+                $pageRows[] = $row;
+
+                $mentionsMoad = (bool) ($item['mentions_moad'] ?? false);
+                $portals = is_array($item['portal_sources'] ?? null) ? $item['portal_sources'] : [];
+                $mirrorsSkippedPortal = $mentionsMoad || array_intersect($portals, $skipPortals) !== [];
+                if (! $mirrorsSkippedPortal && ($item['is_primary'] ?? true) !== false) {
+                    $pageKept[] = $row;
+                }
+            }
+
+            $all = self::withPage($all, $pageRows);
+            $kept = [...$kept, ...$pageKept];
+            if (self::distinct($all) >= $total || count($items) < $size) {
+                break;
+            }
+        }
+        self::assertComplete($all, (int) $total);
+
+        return $kept;
+    }
+
+    /**
+     * Maps one Jard API notice into a normalized reader row, converting Jard's
+     * canonical governorates and job_roles into Syrian Zone's vocabulary.
+     *
+     * @param  Source  $source
+     * @param  array<string, mixed>  $item
+     * @return array<string, string|null>
+     */
+    private static function jardRow(array $source, array $item): array
+    {
+        $row = self::jsonRow($source, $item);
+
+        // Preserve official Telegram/channel post URL alongside Jard's archive URL.
+        $official = is_string($item['source_url'] ?? null) ? self::clean($item['source_url']) : null;
+        $row['official_url'] = self::publicHttpsUrl($official);
+
+        // Map Jard canonical job_roles[0] as a field hint when title is generic.
+        $roles = is_array($item['job_roles'] ?? null) ? $item['job_roles'] : [];
+        foreach ($roles as $role) {
+            if (is_string($role) && isset(self::JARD_ROLES[$role])) {
+                $row['field_hint'] = self::JARD_ROLES[$role];
+                break;
+            }
+        }
+
+        // Map Jard governorates[]: 1 governorate -> governorate id, multiple -> Arabic list in `place`, national -> "جميع المحافظات".
+        $rawGovs = is_array($item['governorates'] ?? null) ? $item['governorates'] : [];
+        $govs = [];
+        $isNational = false;
+        foreach ($rawGovs as $slug) {
+            if (! is_string($slug) || $slug === '') {
+                continue;
+            }
+            if ($slug === 'national') {
+                $isNational = true;
+
+                continue;
+            }
+            $mapped = self::JARD_GOVERNORATES[$slug] ?? str_replace('_', '-', $slug);
+            if (Facts::governorate($mapped) !== null) {
+                $govs[] = $mapped;
+            }
+        }
+        $govs = array_values(array_unique($govs));
+
+        if (count($govs) === 1) {
+            $row['governorate_exact'] = $govs[0];
+        } elseif (count($govs) > 1) {
+            $names = array_values(array_filter(array_map(fn (string $id): ?string => Facts::governorate($id)['name_ar'] ?? null, $govs)));
+            $row['place_exact'] = $names !== [] ? implode('، ', $names) : null;
+        } elseif ($isNational) {
+            $row['place_exact'] = 'جميع المحافظات';
+        }
+
+        return $row;
     }
 
     /**
@@ -313,18 +450,46 @@ final class JobSourceReader
         $id = $row['id'] ?? ($link === null ? null : basename((string) parse_url($link, PHP_URL_PATH)));
         $id = $id === null || $id === '' ? sha1($title.'|'.$place) : $id;
 
+        $placeData = isset($row['governorate_exact'])
+            ? ['place' => null, 'governorate' => $row['governorate_exact'], 'country' => null, 'is_remote' => false]
+            : (isset($row['place_exact'])
+                ? ['place' => $row['place_exact'], 'governorate' => null, 'country' => null, 'is_remote' => false]
+                : JobClassifier::place($place));
+
+        $field = JobClassifier::field($title, $row['unit'] ?? null);
+        if ($field === 'other' && isset($row['field_hint'])) {
+            $field = $row['field_hint'];
+        }
+
         return [
             'external_id' => mb_substr($id, 0, 128),
             'title' => mb_substr((string) preg_replace(['/\(\s+/u', '/\s+\)/u'], ['(', ')'], $title), 0, 250),
             'organization' => mb_substr($row['organization'] ?? $source['organization'], 0, 250),
             'unit' => isset($row['unit']) ? mb_substr($row['unit'], 0, 250) : null,
-            'field' => JobClassifier::field($title, $row['unit'] ?? null),
+            'field' => $field,
             'employment_type' => JobClassifier::employmentType($row['type'] ?? null) ?? $defaults['employment_type'] ?? null,
-            ...JobClassifier::place($place),
+            ...$placeData,
             'url' => self::absoluteUrl($source['page_url'], $link),
+            'official_url' => $row['official_url'] ?? null,
             'posted_at' => self::date($row['posted'] ?? null),
             'deadline' => self::date($row['deadline'] ?? null),
         ];
+    }
+
+    /** Validates an external official channel URL (e.g. https://t.me/...) when provided alongside an aggregator link. */
+    private static function publicHttpsUrl(?string $url): ?string
+    {
+        if ($url === null) {
+            return null;
+        }
+
+        try {
+            $uri = new Uri($url);
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
+
+        return $uri->getScheme() === 'https' && $uri->getHost() !== '' ? mb_substr((string) $uri, 0, 2048) : null;
     }
 
     /** The job's own page when its link works and is on the source's site, else the list. */

@@ -22,6 +22,7 @@
     {
       "key": "mofa-civil",
       "organization": "وزارة الخارجية والمغتربين",
+      "label": "وزارة الخارجية والمغتربين — العقود المدنية",
       "org_type": "government",
       "page_url": "https://jobs.mofa.gov.sy/contracts/civil-service",
       "defaults": { "employment_type": "contract" },
@@ -41,6 +42,7 @@
     {
       "key": "mofa-local",
       "organization": "وزارة الخارجية والمغتربين",
+      "label": "وزارة الخارجية والمغتربين — العقود المحلية والبعثات",
       "org_type": "government",
       "page_url": "https://jobs.mofa.gov.sy/contracts/local-service",
       "defaults": { "employment_type": "contract" },
@@ -119,57 +121,23 @@
       }
     },
     {
-      "key": "thaura",
-      "organization": "ثورة (Thaura)",
-      "org_type": "company",
-      "page_url": "https://thaura.ai/ar/careers",
-      "format": "html",
-      "marker": "main h1, h1",
-      "item": "div.rounded-xl:has(> a[href^='mailto:']):has(h3)",
+      "key": "jard",
+      "organization": "جَرد — إعلانات القنوات الحكومية",
+      "label": "جَرد (jard.chat) — إعلانات القنوات الحكومية على تلغرام",
+      "attribution": "جَرد (jard.chat)",
+      "org_type": "government",
+      "page_url": "https://jard.chat/jobs",
+      "fetch_url": "https://jard.chat/api/v1/jobs?status=open&dedup=1&per_page=100",
+      "format": "jard",
+      "pages": { "url": "https://jard.chat/api/v1/jobs?status=open&dedup=1&per_page=100&page={page}", "size": 100, "first": 1 },
+      "skip_portal_sources": ["moad", "mofa", "ssf", "nctj", "syrfund"],
       "fields": {
-        "title": "h3",
-        "place": ".text-badge:nth-child(1)",
-        "type": ".text-badge:nth-child(2)"
-      }
-    },
-    {
-      "key": "aramlab",
-      "organization": "مختبر آرام (Aram Lab)",
-      "org_type": "company",
-      "page_url": "https://www.aramlab.info/ar/careers",
-      "format": "html",
-      "marker": "main h1",
-      "item": "a[href^='/ar/careers/']:has(h3)",
-      "fields": {
-        "title": "h3",
-        "link": "@href",
-        "place": "h3 + div span:nth-child(3)",
-        "type": "h3 + div span:nth-child(5)"
-      }
-    },
-    {
-      "key": "bitcoding",
-      "organization": "BitCoding",
-      "org_type": "company",
-      "page_url": "https://bit-coding.com/ar/jobs",
-      "defaults": { "place": "دمشق" },
-      "format": "html",
-      "marker": "a[href^='/ar']",
-      "item": "a[href^='/ar/jobs/']",
-      "fields": { "title": "", "link": "@href" }
-    },
-    {
-      "key": "startupsyria",
-      "organization": "ستارتب سوريا",
-      "org_type": "ngo",
-      "page_url": "https://jobs.startupsyria.org",
-      "format": "html",
-      "marker": "h1",
-      "item": ".container:has(.job-meta)",
-      "fields": {
-        "title": "h1",
-        "place": ".job-meta span:nth-child(1)",
-        "type": ".job-meta span:nth-child(2)"
+        "id": "id",
+        "title": "title",
+        "link": "jard_url",
+        "organization": "entity",
+        "posted": "date",
+        "deadline": "deadline"
       }
     },
     {

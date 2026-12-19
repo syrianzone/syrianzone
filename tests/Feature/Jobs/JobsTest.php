@@ -2,6 +2,7 @@
 
 use App\Models\DirectorySuggestion;
 use App\Models\JobListing;
+use App\Models\JobListingSource;
 use App\Models\User;
 use App\Services\Jobs\JobDirectory;
 use App\Services\Jobs\JobRules;
@@ -206,4 +207,87 @@ it('takes a visitor\'s job and a correction to one through the shared suggestion
     expect(collect($queue->json('data'))->firstWhere('kind', 'edit'))
         ->target_label->toContain('محاسب')
         ->target_edit_url->toContain("/admin/jobs?edit={$job->slug}");
+});
+
+it('deduplicates cross-source duplicates in favor of MOAD while preserving multi-governorate MOAD postings', function () {
+    // Same opening on MOAD (with deadline) and ministry site (without deadline): MOAD wins.
+    jobListing([
+        'slug' => 'moenergy-dup',
+        'source_key' => 'moenergy',
+        'external_id' => '10',
+        'title' => 'مهندس كهرباء',
+        'organization' => 'وزارة الطاقة',
+        'governorate' => 'damascus',
+        'deadline' => null,
+        'url' => 'https://career.moenergy.gov.sy',
+    ]);
+    jobListing([
+        'slug' => 'moad-canonical',
+        'source_key' => 'moad',
+        'external_id' => 'MD26009999',
+        'title' => 'مهندس كهرباء',
+        'organization' => 'وزارة الطاقة',
+        'governorate' => 'damascus',
+        'deadline' => '2026-12-30',
+        'url' => 'https://moad.gov.sy/recruitment/jobs/MD26009999',
+    ]);
+    // Same MOAD posting in another governorate stays distinct so per-governorate links and map counts work.
+    jobListing([
+        'slug' => 'moad-aleppo',
+        'source_key' => 'moad',
+        'external_id' => 'MD26009998',
+        'title' => 'مهندس كهرباء',
+        'organization' => 'وزارة الطاقة',
+        'governorate' => 'aleppo',
+        'deadline' => '2026-12-30',
+        'url' => 'https://moad.gov.sy/recruitment/jobs/MD26009998',
+    ]);
+
+    $slugs = collect($this->getJson('/api/v1/jobs')->assertOk()->json('data'))->pluck('slug')->all();
+
+    expect($slugs)->toBe(['moad-canonical', 'moad-aleppo']);
+});
+
+it('emits CollectionPage with deduplicated ItemList JSON-LD and real dateModified on /jobs', function () {
+    JobListingSource::create([
+        'key' => 'moad',
+        'checked_at' => '2026-12-17 08:00:00',
+        'succeeded_at' => '2026-12-17 08:00:00',
+        'open_count' => 2,
+    ]);
+    jobListing(['slug' => 'moad-1', 'source_key' => 'moad', 'title' => 'محاسب إدارة', 'organization' => 'وزارة المالية', 'governorate' => 'damascus', 'deadline' => '2026-12-20']);
+    jobListing(['slug' => 'moad-2', 'source_key' => 'moad', 'title' => 'محاسب إدارة', 'organization' => 'وزارة المالية', 'governorate' => 'aleppo', 'deadline' => '2026-12-20']);
+    jobListing(['slug' => 'ssf-1', 'source_key' => 'ssf', 'title' => 'مدقق داخلي', 'organization' => 'الصندوق السيادي السوري', 'governorate' => 'damascus', 'deadline' => '2026-12-21']);
+
+    $html = $this->get('/jobs')->assertOk()->getContent();
+    preg_match('/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/s', $html, $m);
+    $graph = json_decode($m[1], true)['@graph'];
+    $page = collect($graph)->firstWhere('@type', 'CollectionPage');
+
+    expect($page)->not->toBeNull()
+        ->and($page['dateModified'])->toStartWith('2026-12-17T08:00:00')
+        ->and($page['mainEntity']['@type'])->toBe('ItemList')
+        ->and($page['mainEntity']['numberOfItems'])->toBe(2)
+        ->and($page['mainEntity']['itemListElement'][0]['name'])->toBe('محاسب إدارة — وزارة المالية');
+});
+
+it('exposes Jard attribution and official Telegram URL on Jard listings', function () {
+    jobListing([
+        'slug' => 'jard-sample',
+        'source_key' => 'jard',
+        'external_id' => '284332',
+        'title' => 'مسابقة تعيين أعضاء الهيئة التدريسية',
+        'organization' => 'وزارة التعليم العالي والبحث العلمي السورية',
+        'url' => 'https://jard.chat/jobs/item/284332',
+        'official_url' => 'https://t.me/SyMOHEASR/14188',
+        'deadline' => '2026-12-30',
+    ]);
+
+    $response = $this->getJson('/api/v1/jobs')->assertOk();
+    assertMatchesContract($response, 'GET', '/v1/jobs');
+
+    expect($response->json('data.0'))
+        ->url->toBe('https://jard.chat/jobs/item/284332')
+        ->official_url->toBe('https://t.me/SyMOHEASR/14188')
+        ->via->toBe('جَرد (jard.chat)');
 });

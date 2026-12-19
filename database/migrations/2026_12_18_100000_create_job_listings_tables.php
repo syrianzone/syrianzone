@@ -36,6 +36,8 @@ return new class extends Migration
                 $table->string('country', 64)->nullable();
                 $table->boolean('is_remote')->default(false);
                 $table->string('url', 2048);
+                // Original Telegram/channel URL when `url` is an aggregator archive page (e.g. Jard).
+                $table->string('official_url', 2048)->nullable();
                 $table->date('posted_at')->nullable();
                 // Last day to apply, Syria time. Null: open until filled.
                 $table->date('deadline')->nullable()->index();

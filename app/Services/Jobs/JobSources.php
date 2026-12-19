@@ -7,7 +7,7 @@ use App\Support\Facts;
 /**
  * The job sources and the link-only portals of resources/data/job-sources.json.
  *
- * @phpstan-type Source array{key: string, organization: string, org_type: string, page_url: string, fetch_url?: string, format: 'html'|'json'|'next', marker?: string, marker_text?: string, item?: string, total?: string, pages?: array{url: string, size: int, first?: int}, defaults?: array<string, string>, fields: array<string, string|array{label: string}>, closed_text?: string}
+ * @phpstan-type Source array{key: string, organization: string, label?: string, attribution?: string, org_type: string, page_url: string, fetch_url?: string, format: 'html'|'json'|'next'|'jard', marker?: string, marker_text?: string, item?: string, total?: string, pages?: array{url: string, size: int, first?: int}, skip_portal_sources?: list<string>, defaults?: array<string, string>, fields: array<string, string|array{label: string}>, closed_text?: string}
  */
 final class JobSources
 {

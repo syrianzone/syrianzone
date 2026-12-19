@@ -229,6 +229,7 @@ it('refuses a Next.js page without its whole list', function (string $page) {
 })->with([
     'no list' => ['<html><body><script>self.__next_f.push([1,"{\"jobs\":{\"title\":\"x\"}}"])</script></body></html>'],
     'fewer jobs than it announces' => [fn () => nextJobsPage([['code' => 'A1', 'title' => ['ar' => 'محاسب']]], 5)],
+    'negative announced total' => [fn () => nextJobsPage([['code' => 'A1', 'title' => ['ar' => 'محاسب']]], -1)],
 ]);
 
 it('refuses a Next.js list that sends its first page again', function () {
@@ -400,6 +401,118 @@ it('closes jobs past their deadline and added jobs whose page is gone', function
         ->and($today->refresh()->status)->toBe(JobListing::OPEN);
 });
 
+it('reads a Jard deduplicated API feed, skips portal mirrors, and maps governorates and roles', function () {
+    $jardSource = [
+        'key' => 'jard',
+        'organization' => 'جَرد',
+        'attribution' => 'جَرد (jard.chat)',
+        'org_type' => 'government',
+        'page_url' => 'https://jard.chat/jobs',
+        'fetch_url' => 'https://jard.chat/api/v1/jobs?status=open&dedup=1&per_page=100',
+        'format' => 'jard',
+        'pages' => ['url' => 'https://jard.chat/api/v1/jobs?status=open&dedup=1&per_page=100&page={page}', 'size' => 100, 'first' => 1],
+        'skip_portal_sources' => ['moad', 'mofa'],
+        'fields' => [
+            'id' => 'id',
+            'title' => 'title',
+            'link' => 'jard_url',
+            'organization' => 'entity',
+            'posted' => 'date',
+            'deadline' => 'deadline',
+        ],
+    ];
+
+    $payload = [
+        'items' => [
+            [
+                'id' => 101,
+                'title' => 'إعلان وزارة التنمية الإدارية',
+                'entity' => 'وزارة التنمية الإدارية السورية',
+                'date' => '2026-12-17',
+                'deadline' => '2026-12-27',
+                'job_roles' => ['finance_audit'],
+                'governorates' => ['damascus'],
+                'source_url' => 'https://t.me/SyMOAD/10125',
+                'jard_url' => 'https://jard.chat/jobs/item/101',
+                'mentions_moad' => true,
+                'portal_sources' => ['moad'],
+                'is_primary' => true,
+            ],
+            [
+                'id' => 102,
+                'title' => 'تعلن محافظة دير الزور عن شاغر وظيفي',
+                'entity' => 'محافظة دير الزور',
+                'date' => '2026-12-15',
+                'deadline' => '2026-12-22',
+                'job_roles' => ['media_comms'],
+                'governorates' => ['deir_ez_zor'],
+                'source_url' => 'https://t.me/DeirezZorGov1/16177',
+                'jard_url' => 'https://jard.chat/jobs/item/102',
+                'mentions_moad' => false,
+                'portal_sources' => [],
+                'is_primary' => true,
+            ],
+            [
+                'id' => 103,
+                'title' => 'مسابقة تعيين أعضاء الهيئة التدريسية',
+                'entity' => 'وزارة التعليم العالي والبحث العلمي السورية',
+                'date' => '2026-12-09',
+                'deadline' => '2027-02-28',
+                'job_roles' => ['education'],
+                'governorates' => ['damascus', 'aleppo'],
+                'source_url' => 'https://t.me/SyMOHEASR/14188',
+                'jard_url' => 'https://jard.chat/jobs/item/103',
+                'mentions_moad' => false,
+                'portal_sources' => [],
+                'is_primary' => true,
+            ],
+        ],
+        'pagination' => ['current_page' => 1, 'last_page' => 1, 'per_page' => 100, 'total' => 3],
+    ];
+
+    serveJobPages(['https://jard.chat/api/v1/jobs?status=open&dedup=1&per_page=100' => json_encode($payload, JSON_UNESCAPED_UNICODE)]);
+
+    $jobs = app(JobSourceReader::class)->read($jardSource);
+
+    expect($jobs)->toHaveCount(2)
+        ->and($jobs[0])->toMatchArray([
+            'external_id' => '102',
+            'organization' => 'محافظة دير الزور',
+            'field' => 'design',
+            'governorate' => 'deir-ez-zor',
+            'place' => null,
+            'url' => 'https://jard.chat/jobs/item/102',
+            'official_url' => 'https://t.me/DeirezZorGov1/16177',
+            'deadline' => '2026-12-22',
+        ])
+        ->and($jobs[1])->toMatchArray([
+            'external_id' => '103',
+            'field' => 'research',
+            'governorate' => null,
+            'place' => 'دمشق، حلب',
+            'url' => 'https://jard.chat/jobs/item/103',
+            'official_url' => 'https://t.me/SyMOHEASR/14188',
+        ]);
+});
+
+it('refuses a Jard feed with negative or incomplete total', function (array $payload) {
+    $jardSource = [
+        'key' => 'jard',
+        'organization' => 'جَرد',
+        'org_type' => 'government',
+        'page_url' => 'https://jard.chat/jobs',
+        'fetch_url' => 'https://jard.chat/api/v1/jobs?status=open&dedup=1&per_page=100',
+        'format' => 'jard',
+        'fields' => ['id' => 'id', 'title' => 'title', 'link' => 'jard_url'],
+    ];
+    serveJobPages(['https://jard.chat/api/v1/jobs?status=open&dedup=1&per_page=100' => json_encode($payload)]);
+
+    expect(fn () => app(JobSourceReader::class)->read($jardSource))->toThrow(JobSourceException::class);
+})->with([
+    'negative total' => [['items' => [['id' => 1, 'title' => 'وظيفة']], 'pagination' => ['total' => -1]]],
+    'fewer items than announced' => [['items' => [['id' => 1, 'title' => 'وظيفة']], 'pagination' => ['total' => 5]]],
+]);
+
 it('reads every source through the command and reports the ones that failed', function () {
     serveJobPages([]);
 
@@ -414,9 +527,9 @@ it('configures only sources and links the page can show', function () {
 
     foreach ($sources as $source) {
         expect($source['page_url'])->toStartWith('https://')
-            ->and($source['org_type'])->toBeIn(JobRules::orgTypes())
+            ->and($source['org_type'])->toBeIn(['government', 'ngo'])
             ->and($source['fields'])->toHaveKey('title')
-            ->and($source['format'])->toBeIn(['html', 'json', 'next']);
+            ->and($source['format'])->toBeIn(['html', 'json', 'next', 'jard']);
         if ($source['format'] === 'next') {
             expect($source)->toHaveKey('item');
         }

@@ -6,6 +6,7 @@
  *  - Every Radix SheetContent has both SheetTitle and SheetDescription.
  *  - Zero physical RTL spacing utilities (ml/mr/pl/pr) outside deliberate dir="ltr" islands.
  *  - Zero clickable <Badge onClick> controls (use <FilterChip> or <Button>).
+ *  - Zero row-level opacity-* classes on <tr> or <TableRow> (use a surface tint like bg-muted/35).
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -85,6 +86,22 @@ describe('a11y and RTL structural guardrails', () => {
     const offenders = TSX_FILES.filter(({ source }) =>
       /<Badge\b[^>]*\bonClick\b/.test(source),
     ).map(({ relative }) => relative);
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('never applies row-level opacity-* classes to <tr> or <TableRow> (use bg-muted/35 instead)', () => {
+    const rowTagWithOpacity = /<(?:tr|TableRow)\b[^>]*\bopacity-\d+/g;
+    const offenders: string[] = [];
+
+    for (const { relative, source } of TSX_FILES) {
+      let match: RegExpExecArray | null;
+      while ((match = rowTagWithOpacity.exec(source)) !== null) {
+        const line = source.slice(0, match.index).split('\n').length;
+        offenders.push(`${relative}:${line}: ${match[0].replace(/\s+/g, ' ').trim()}`);
+      }
+      rowTagWithOpacity.lastIndex = 0;
+    }
 
     expect(offenders).toEqual([]);
   });

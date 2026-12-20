@@ -28,6 +28,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListCompassPersonasTool extends AuditedTool
 {
+    protected ?int $defaultLimit = 100;
+
     protected array $permissions = [PermissionCatalogue::COMPASS_PERSONAS];
 
     public function schema(JsonSchema $schema): array
@@ -36,13 +38,16 @@ class ListCompassPersonasTool extends AuditedTool
             'only_enabled' => $schema->boolean()
                 ->description('When true, return only personas enabled on the public compass.')
                 ->default(false),
+            'limit' => $this->limitField($schema, 'personas'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'personas' => $schema->array()
                 ->items($schema->object([
                     'id' => $schema->integer(),
@@ -65,9 +70,14 @@ class ListCompassPersonasTool extends AuditedTool
 
         $personas = app(CompassRoster::class)->personas(($validated['only_enabled'] ?? false) === true);
 
+        $presented = $personas->map(fn (CompassPersona $p) => $p->toAdminPayload())->all();
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
-            'count' => $personas->count(),
-            'personas' => $personas->map(fn (CompassPersona $p) => $p->toAdminPayload())->all(),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'personas' => $sliced,
         ]);
     }
 }

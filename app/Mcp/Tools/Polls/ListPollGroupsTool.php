@@ -27,6 +27,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListPollGroupsTool extends PollTool
 {
+    protected ?int $defaultLimit = 100;
+
     public function __construct()
     {
         $this->anyPermissions = PermissionCatalogue::forModule('polls');
@@ -38,6 +40,7 @@ class ListPollGroupsTool extends PollTool
             'poll' => $schema->string()
                 ->description('Poll UUID or slug, e.g. "best-ministers".')
                 ->required(),
+            'limit' => $this->limitField($schema, 'groups'),
         ];
     }
 
@@ -59,11 +62,16 @@ class ListPollGroupsTool extends PollTool
         $groups = $polls->groupsWithCandidateCounts($poll->id);
         $presenter = app(PollPresenter::class);
 
+        $presented = $groups->map(fn ($group) => $presenter->group($group))->all();
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
             'poll_id' => $poll->id,
             'poll_slug' => $poll->slug,
-            'count' => $groups->count(),
-            'groups' => $groups->map(fn ($group) => $presenter->group($group))->all(),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'groups' => $sliced,
         ]);
     }
 }

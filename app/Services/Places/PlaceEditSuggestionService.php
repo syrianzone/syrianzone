@@ -92,6 +92,25 @@ final class PlaceEditSuggestionService
     }
 
     /**
+     * One page of the agents' edit-suggestion queue, newest first.
+     *
+     * @return LengthAwarePaginator<int, PlaceEditSuggestion>
+     */
+    public function page(string $status, int $perPage, int $page): LengthAwarePaginator
+    {
+        $query = PlaceEditSuggestion::query()
+            ->whereHas('place')
+            ->with(['user:id,name', 'reviewer:id,name', 'place'])
+            ->latest();
+
+        if ($status !== 'all' && in_array($status, PlaceEditSuggestion::STATUSES, true)) {
+            $query->where('status', $status);
+        }
+
+        return $query->paginate($perPage, ['*'], 'page', $page);
+    }
+
+    /**
      * Approve a pending suggestion and apply its proposed fields directly to the place.
      *
      * @throws ActionNotAllowed<403>

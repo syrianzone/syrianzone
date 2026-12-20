@@ -28,6 +28,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListAbroadResourcesAdminTool extends AbroadTool
 {
+    protected ?int $defaultLimit = 100;
+
     public function __construct()
     {
         $this->anyPermissions = PermissionCatalogue::forModule('abroad');
@@ -52,13 +54,17 @@ class ListAbroadResourcesAdminTool extends AbroadTool
 
             'q' => $schema->string()
                 ->description('Optional search text matched against slug, Arabic/original name, publisher, description, or country.'),
+
+            'limit' => $this->limitField($schema, 'resources'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'countries' => $schema->array()->items($schema->object([
                 'slug' => $schema->string(),
                 'name_ar' => $schema->string(),
@@ -88,10 +94,15 @@ class ListAbroadResourcesAdminTool extends AbroadTool
             q: ($validated['q'] ?? null) ?: null,
         );
 
+        $presented = $resources->map(fn (AbroadResource $r) => $presenter->resource($r))->values()->all();
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
-            'count' => $resources->count(),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
             'countries' => $service->countries()->map(fn ($c) => $presenter->country($c))->values()->all(),
-            'resources' => $resources->map(fn (AbroadResource $r) => $presenter->resource($r))->values()->all(),
+            'resources' => $sliced,
         ]);
     }
 }

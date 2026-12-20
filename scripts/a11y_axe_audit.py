@@ -72,7 +72,7 @@ ADMIN_ROUTES = [
     "/admin/recipes", "/recipes/create", "/recipes/meal-plans/create",
 ]
 
-AXE_AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]
+AXE_AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 AXE_CDN = "https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.10.2/axe.min.js"
 
 # How the app identifies itself. A dev server on the wrong port, a fresh

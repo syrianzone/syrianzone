@@ -211,3 +211,37 @@ it('aggregates incoming pending suggestions, submissions, reports, and drafts fr
             ->where('incomingSuggestionsCount', 0)
         );
 });
+
+it('includes pending sites directory suggestions in AdminOverview pendingCountsFor for superadmins only', function () {
+    $superadmin = User::factory()->create(['role' => 'superadmin']);
+    $moderator = User::factory()->create([
+        'role' => 'user',
+        'permissions' => ['phonebook.edit'],
+    ]);
+
+    DirectorySuggestion::create([
+        'module' => 'sites',
+        'kind' => 'add',
+        'title' => 'موقع سوري مقترح',
+        'details' => 'تفاصيل الموقع',
+        'user_id' => $moderator->id,
+        'status' => 'pending',
+    ]);
+    DirectorySuggestion::create([
+        'module' => 'sites',
+        'kind' => 'edit',
+        'title' => 'تعديل مقبول سابقاً',
+        'details' => 'يجب ألا يُحسب',
+        'user_id' => $moderator->id,
+        'status' => 'accepted',
+    ]);
+
+    $overview = app(\App\Services\Admin\AdminOverview::class);
+
+    $superCounts = $overview->pendingCountsFor($superadmin);
+    expect($superCounts)->toHaveKey('sites')
+        ->and($superCounts['sites'])->toBe(1);
+
+    $modCounts = $overview->pendingCountsFor($moderator);
+    expect($modCounts)->not->toHaveKey('sites');
+});

@@ -2,6 +2,8 @@
 
 namespace App\Mcp\Tools\Concerns;
 
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
@@ -15,6 +17,15 @@ use Laravel\Mcp\Request;
  */
 trait ValidatesToolInput
 {
+    /**
+     * When non-null, this tool accepts an optional `limit` argument (1..$maxLimit,
+     * defaulting to $defaultLimit) via sharedRules(), so list tools stay bounded
+     * without duplicating limit rules across module Rules classes.
+     */
+    protected ?int $defaultLimit = null;
+
+    protected int $maxLimit = 200;
+
     /**
      * The tool's input rules: one call on the module's Rules class, or [] for
      * a tool that takes no input.
@@ -45,7 +56,57 @@ trait ValidatesToolInput
      */
     protected function sharedRules(): array
     {
-        return [];
+        return $this->limitRules();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function limitRules(): array
+    {
+        return $this->defaultLimit !== null
+            ? ['limit' => ['sometimes', 'integer', 'min:1', 'max:'.$this->maxLimit]]
+            : [];
+    }
+
+    protected function limitField(JsonSchema $schema, string $itemLabel = 'items'): Type
+    {
+        $default = $this->defaultLimit ?? 100;
+
+        return $schema->integer()
+            ->description("Maximum {$itemLabel} to return (1-{$this->maxLimit}, default {$default}).")
+            ->min(1)
+            ->max($this->maxLimit)
+            ->default($default);
+    }
+
+    protected function resolvedLimit(Request $request): int
+    {
+        $default = $this->defaultLimit ?? 100;
+        $raw = $request->get('limit');
+
+        if ($raw === null || $raw === '') {
+            return $default;
+        }
+
+        return max(1, min($this->maxLimit, (int) $raw));
+    }
+
+    /**
+     * Slice a list to the resolved limit, returning [sliced, total, truncated].
+     *
+     * @template T
+     *
+     * @param  list<T>  $items
+     * @return array{0: list<T>, 1: int, 2: bool}
+     */
+    protected function sliceBounded(array $items, Request $request): array
+    {
+        $limit = $this->resolvedLimit($request);
+        $total = count($items);
+        $sliced = array_slice($items, 0, $limit);
+
+        return [$sliced, $total, $total > count($sliced)];
     }
 
     /**

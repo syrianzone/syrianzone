@@ -34,6 +34,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListSyOfficialCategoriesTool extends SyOfficialTool
 {
+    protected ?int $defaultLimit = 100;
+
     protected array $anyPermissions = [
         PermissionCatalogue::SYOFFICIAL_CREATE,
         PermissionCatalogue::SYOFFICIAL_EDIT,
@@ -42,10 +44,19 @@ class ListSyOfficialCategoriesTool extends SyOfficialTool
         PermissionCatalogue::SYOFFICIAL_REORDER,
     ];
 
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'limit' => $this->limitField($schema, 'categories'),
+        ];
+    }
+
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer()->description('How many categories were returned.'),
+            'truncated' => $schema->boolean(),
             'categories' => $schema->array()
                 ->items($schema->object([
                     'id' => $schema->string()->description('Stable slug, used as the category_id everywhere else.'),
@@ -60,11 +71,17 @@ class ListSyOfficialCategoriesTool extends SyOfficialTool
 
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
+        $this->validated($request);
+
         $categories = app(SyOfficialDirectoryService::class)->categories();
+        $presented = app(SyOfficialPresenter::class)->categories($categories);
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
 
         return Response::structured([
-            'count' => $categories->count(),
-            'categories' => app(SyOfficialPresenter::class)->categories($categories),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'categories' => $sliced,
         ]);
     }
 }

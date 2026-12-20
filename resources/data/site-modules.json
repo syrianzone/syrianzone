@@ -923,7 +923,7 @@
    "href": "/admin/transit",
    "group": "moderation",
    "gate": {
-    "capability": "transit.review_drafts"
+    "module": "transit"
    }
   },
   {

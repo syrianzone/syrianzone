@@ -28,6 +28,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListHouseMembersAdminTool extends HouseTool
 {
+    protected ?int $defaultLimit = 100;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -49,13 +51,17 @@ class ListHouseMembersAdminTool extends HouseTool
 
             'q' => $schema->string()
                 ->description('Optional search text matched against name_ar, governorate_ar, district, town, member_number, or management_position.'),
+
+            'limit' => $this->limitField($schema, 'members'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'members' => $schema->array()
                 ->items($schema->object($this->memberOutputProperties($schema))),
         ];
@@ -81,9 +87,14 @@ class ListHouseMembersAdminTool extends HouseTool
 
         $presenter = app(CivicPresenter::class);
 
+        $presented = $members->map(fn (HouseMember2026 $member) => $presenter->houseMember($member))->values()->all();
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
-            'count' => $members->count(),
-            'members' => $members->map(fn (HouseMember2026 $member) => $presenter->houseMember($member))->values()->all(),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'members' => $sliced,
         ]);
     }
 }

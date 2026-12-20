@@ -595,11 +595,12 @@ Route::middleware('auth:web,sanctum')->group(function () {
     });
 
     // 7. Compass Admin Panel: anonymised statistics + character roster.
-    // Each route names its own capability; the read pages are not tagged `any`
-    // so a future route has to declare what it needs.
+    // The index entry accepts any compass capability so figures/personas-only
+    // moderators clicking the sidebar link are redirected to their section
+    // instead of hitting a 403.
     Route::middleware('compass_admin')->group(function () {
         Route::get('/admin/compass', [CompassAdminController::class, 'renderIndex'])
-            ->middleware('compass_admin:compass.stats');
+            ->middleware('compass_admin:any');
         Route::get('/admin/compass/figures', [CompassAdminController::class, 'renderFigures'])
             ->middleware('compass_admin:compass.figures');
         Route::get('/admin/compass/personas', [CompassAdminController::class, 'renderPersonas'])

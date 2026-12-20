@@ -2,6 +2,7 @@
 
 namespace App\Services\Places;
 
+use App\Models\PlaceEditSuggestion;
 use App\Models\PlaceReport;
 use App\Support\Facts;
 use App\Support\RejectionReason;
@@ -273,6 +274,19 @@ final class PlaceRules
     public function reportDecision(): array
     {
         return ['action' => 'required|string|in:dismiss,unpublish'];
+    }
+
+    /**
+     * An agent resolving one place report.
+     *
+     * @return array<string, mixed>
+     */
+    public function resolveReport(): array
+    {
+        return [
+            'report_id' => ['required', 'integer', 'min:1'],
+            ...$this->reportDecision(),
+        ];
     }
 
     /**
@@ -624,6 +638,32 @@ final class PlaceRules
     {
         return [
             'resolution_note' => ['nullable', 'string', 'max:1000'],
+        ];
+    }
+
+    /**
+     * An agent's edit-suggestion queue: status filter, paged.
+     *
+     * @return array<string, mixed>
+     */
+    public function editSuggestionQueue(): array
+    {
+        return [
+            'status' => ['sometimes', 'string', Rule::in([...PlaceEditSuggestion::STATUSES, 'all'])],
+            ...$this->paging(),
+        ];
+    }
+
+    /**
+     * An agent approving or rejecting one place edit suggestion.
+     *
+     * @return array<string, mixed>
+     */
+    public function mcpReviewEditSuggestion(): array
+    {
+        return [
+            'suggestion_id' => ['required', 'integer', 'min:1'],
+            ...$this->reviewEditSuggestion(),
         ];
     }
 }

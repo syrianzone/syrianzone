@@ -20,21 +20,78 @@ class LlmsTxt
      */
     private const SECTIONS = [
         'بيانات وأدلة' => [
-            '/promises', '/govtcvs', '/ministries', '/syofficial', '/phonebook', '/govapps', '/sites',
-            '/house', '/justice', '/crossings', '/atlas', '/governorates', '/wild', '/ghars', '/ghars/advisor', '/ghars/campaigns', '/ghars/vegetation', '/abroad', '/jobs',
+            '/promises', '/promises/suggest', '/govtcvs', '/govtcvs/movements', '/ministries', '/gov-web',
+            '/syofficial', '/phonebook', '/govapps', '/sites', '/house', '/justice', '/crossings',
+            '/atlas', '/telecom-map', '/governorates', '/wild', '/ghars', '/ghars/advisor', '/ghars/campaigns',
+            '/ghars/vegetation', '/abroad', '/jobs',
         ],
         'خدمات يومية' => [
-            '/recipes', '/transit', '/mishwar', '/currency', '/roznama', '/muslim/prayer', '/muslim/ramadan',
+            '/recipes', '/recipes/cities', '/recipes/lists', '/recipes/meal-plans', '/recipes/randomizer',
+            '/transit', '/transit/studio', '/mishwar', '/currency', '/roznama',
+            '/muslim', '/muslim/prayer', '/muslim/ramadan', '/muslim/qibla', '/muslim/adhkar',
             '/aman', '/aman/reels', '/aman/simulator', '/aman/fakenews', '/aman/checklist',
         ],
         'رأي ومشاركة' => [
             '/tierlist', '/tierlist/leaderboard', '/polls', '/compass',
-            '/compass/stats', '/priorities',
+            '/compass/stats', '/alignment', '/priorities',
         ],
-        'عن المنصة' => ['/about', '/privacy', '/terms'],
+        'عن المنصة' => ['/about', '/changelog', '/stats', '/privacy', '/terms'],
         'Optional' => [
             '/syid', '/syid/logo', '/syid/flag', '/syrian-contributors', '/muslim/quran', '/muslim/radio',
-            '/board', '/games',
+            '/recipes/about', '/shawarma', '/board', '/games',
+        ],
+    ];
+
+    /**
+     * Machine-readable endpoints and agent resources (not fixed Inertia pages).
+     *
+     * @var list<array{title: string, path: string, description: string}>
+     */
+    private const AGENT_LINKS = [
+        [
+            'title' => 'خادم MCP العام للقراءة فقط (Public Civic MCP)',
+            'path' => '/mcp/public',
+            'description' => 'نقطة اتصال Model Context Protocol بدون مصادقة للبيانات المدنية العامة فقط (صفر بيانات شخصية، للقراءة فقط). يوفر المورد syrianzone://catalog/modules لاستكشاف الوحدات العامة وأدوات البحث في دليل الهاتف والحسابات الرسمية والوزارات والمسؤولين والوعود والحياة البرية والمحافظات والمعابر ودليل الخارج ووصفات المطبخ السوري.',
+        ],
+        [
+            'title' => 'واجهة بطاقات الإجابة (Answer Cards API)',
+            'path' => '/api/v1/answers',
+            'description' => 'واجهة JSON منظّمة لإجابات سريعة وموثّقة حول الخدمات والبيانات السورية (أرقام الطوارئ، العملة، المواقيت، وغيرها) مخصّصة للوكلاء ومحركات البحث.',
+        ],
+        [
+            'title' => 'واجهة أطلس سوريا (Atlas API)',
+            'path' => '/api/v1/atlas',
+            'description' => 'بيانات JSON لأطلس سوريا: السكان والنزوح والهطول والتقسيمات الإدارية لكل محافظة ومنطقة مع مصادرها.',
+        ],
+        [
+            'title' => 'واجهة فرص العمل (Jobs API)',
+            'path' => '/api/v1/jobs',
+            'description' => 'فرص العمل المفتوحة في سوريا (الوزارات والهيئات والمنظمات) مع آخر موعد للتقديم والمحافظة ورابط الإعلان الرسمي.',
+        ],
+        [
+            'title' => 'واجهة مرصد المواقع الحكومية (Gov-Web API)',
+            'path' => '/api/v1/gov-web',
+            'description' => 'نتائج الرصد الشهري وتقارير المطابقة للمواقع الحكومية السورية ومعايير دليل الهيئة (NAITS)، وتتوفر القواعد عبر /api/v1/gov-web/rules وتقرير كل موقع عبر /api/v1/gov-web/{slug}.',
+        ],
+        [
+            'title' => 'واجهة عداد الوعود (Promises API)',
+            'path' => '/api/v1/promises',
+            'description' => 'قائمة الوعود العلنية للمسؤولين السوريين مع حالة التحقق والمصادر، وتفصيل كل وعد عبر /api/v1/promises/{number}.',
+        ],
+        [
+            'title' => 'واجهة الوزارات والمحافظات والأدلة الرسمية (Public Civic JSON)',
+            'path' => '/api/v1/ministries',
+            'description' => 'نقاط JSON عامة للقراءة فقط تشمل /api/v1/ministries و/api/v1/governorates و/api/v1/phonebook و/api/v1/syofficial و/api/v1/govapps و/api/v1/wildlife و/api/v1/abroad/countries.',
+        ],
+        [
+            'title' => 'الدليل الكامل للوصفات السورية (Markdown)',
+            'path' => '/recipes/llms-full.txt',
+            'description' => 'ملف Markdown شامل يضم وصفات المطبخ السوري من وصفاتنا مع المكونات والخطوات.',
+        ],
+        [
+            'title' => 'خريطة الموقع (sitemap.xml)',
+            'path' => '/sitemap.xml',
+            'description' => 'القائمة الكاملة بالصفحات العامة المفهرسة على المنصة.',
         ],
     ];
 
@@ -48,6 +105,16 @@ class LlmsTxt
         return array_merge(...array_values(self::SECTIONS));
     }
 
+    /**
+     * Every machine-readable/agent endpoint linked in the file.
+     *
+     * @return list<string>
+     */
+    public static function agentPaths(): array
+    {
+        return array_column(self::AGENT_LINKS, 'path');
+    }
+
     public function render(): string
     {
         $base = rtrim((string) config('seo.base_url'), '/');
@@ -59,6 +126,7 @@ class LlmsTxt
             '',
             'الموقع باللغة العربية. لكل مسؤول في السير الذاتية صفحة على '.$base.'/govtcvs/{slug}، '
                 .'ولكل وزارة وهيئة سيادية صفحة على '.$base.'/ministries/{slug}، '
+                .'ولكل موقع حكومي في مرصد المواقع الحكومية تقرير مطابقة على '.$base.'/gov-web/{slug}، '
                 .'ولكل وعد في عداد الوعود صفحة على '.$base.'/promises/{number}، '
                 .'ولكل تطبيق حكومي دليل رسمي على '.$base.'/govapps/{id}، '
                 .'ولكل منفذ حدودي صفحة على '.$base.'/crossings/{slug}، '
@@ -69,6 +137,8 @@ class LlmsTxt
                 .'ولكل محافظة سورية صفحة شاملة على '.$base.'/governorates/{id}، '
                 .'ولأرقام أطلس سوريا (السكان والنزوح والهطول والتقسيمات الإدارية لكل محافظة ومنطقة، مع مصادرها) واجهة JSON على '.$base.'/api/v1/atlas، '
                 .'ولفرص العمل المفتوحة في سوريا (الوزارات والهيئات والمنظمات، مع آخر موعد للتقديم والمحافظة ورابط الإعلان الرسمي) واجهة JSON على '.$base.'/api/v1/jobs، '
+                .'وللإجابات السريعة المنظّمة (بطاقات الإجابة) واجهة JSON على '.$base.'/api/v1/answers، '
+                .'وللوصول المباشر عبر بروتوكول MCP للقراءة فقط استخدم '.$base.'/mcp/public (المورد syrianzone://catalog/modules)، '
                 .'وللأماكن السياحية في كل محافظة صفحة دليل على '.$base.'/mishwar/{governorate}، '
                 .'ولمواقيت الصلاة لكل محافظة على '.$base.'/muslim/prayer/{city}، '
                 .'ولإمساكية رمضان لكل محافظة على '.$base.'/muslim/ramadan/{city}، '
@@ -80,6 +150,17 @@ class LlmsTxt
         ];
 
         foreach (self::SECTIONS as $heading => $paths) {
+            if ($heading === 'Optional') {
+                $lines[] = '';
+                $lines[] = '## وصول آلي وواجهات برمجية';
+                $lines[] = '';
+
+                foreach (self::AGENT_LINKS as $link) {
+                    $lines[] = '- ['.self::inline($link['title']).']('.$base.$link['path'].'): '
+                        .self::inline($link['description']);
+                }
+            }
+
             $lines[] = '';
             $lines[] = '## '.$heading;
             $lines[] = '';

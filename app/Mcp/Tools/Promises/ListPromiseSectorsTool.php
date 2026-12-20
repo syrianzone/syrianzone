@@ -26,22 +26,35 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListPromiseSectorsTool extends PromisesTool
 {
+    protected ?int $defaultLimit = 100;
+
     protected array $permissions = [PermissionCatalogue::PROMISES_SPEAKERS];
 
     public function schema(JsonSchema $schema): array
     {
-        return [];
+        return [
+            'limit' => $this->limitField($schema, 'sectors'),
+        ];
     }
 
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        return $this->attempt(function () {
+        $this->validated($request);
+
+        return $this->attempt(function () use ($request) {
             $presenter = app(PromisePresenter::class);
+            $all = app(PromiseSectorService::class)->list()
+                ->map(fn (PromiseSector $s) => $presenter->adminSector($s))
+                ->values()
+                ->all();
+
+            [$sectors, $total, $truncated] = $this->sliceBounded($all, $request);
 
             return Response::structured([
-                'sectors' => app(PromiseSectorService::class)->list()
-                    ->map(fn (PromiseSector $s) => $presenter->adminSector($s))
-                    ->all(),
+                'total' => $total,
+                'count' => count($sectors),
+                'truncated' => $truncated,
+                'sectors' => $sectors,
             ]);
         });
     }

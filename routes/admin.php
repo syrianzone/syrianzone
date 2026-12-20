@@ -280,13 +280,13 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.transit.drafts.reject');
 
             Route::get('/routes', [TransitAdminController::class, 'getPublishedRoutes'])
-                ->middleware('transit_admin:transit.review_drafts')
+                ->middleware('transit_admin:any')
                 ->name('api.v1.admin.transit.routes.index');
             Route::get('/routes/logs', [TransitAdminController::class, 'getLogs'])
-                ->middleware('transit_admin:transit.review_drafts')
+                ->middleware('transit_admin:any')
                 ->name('api.v1.admin.transit.routes.logs');
             Route::get('/routes/{id}/geojson', [TransitAdminController::class, 'getRouteGeoJson'])
-                ->middleware('transit_admin:transit.review_drafts')
+                ->middleware('transit_admin:any')
                 ->name('api.v1.admin.transit.routes.geojson');
             Route::patch('/routes/{id}/status', [TransitAdminController::class, 'updateRouteStatus'])
                 ->middleware('transit_admin:transit.edit_routes')
@@ -307,7 +307,7 @@ Route::prefix('v1/admin')
                 ->middleware('transit_admin:transit.edit_routes')
                 ->name('api.v1.admin.transit.routes.split');
             Route::get('/routes/{id}/stops', [TransitAdminController::class, 'getRouteStops'])
-                ->middleware('transit_admin:transit.review_drafts')
+                ->middleware('transit_admin:any')
                 ->name('api.v1.admin.transit.routes.stops');
             // Preview responses are cached per-mid for an hour, so repeated
             // reviews are cheap: allow an admin-friendly rate instead of

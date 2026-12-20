@@ -9,7 +9,9 @@ use App\Models\RecipeTag;
 use App\Services\Recipes\RecipeAiRules;
 use App\Services\Recipes\RecipeAiService;
 use App\Services\Recipes\RecipeBulkImportService;
+use App\Services\Recipes\RecipeRules;
 use App\Services\Recipes\RecipeSettingsService;
+use App\Support\Ai\GeminiClient;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use App\Support\Security\SafeRemoteImageFetcher;
@@ -376,4 +378,35 @@ it('maps upstream HTTP 429 to AI_QUOTA_EXCEEDED and exposes RecipeAiRules valida
     expect(Validator::make(['locale' => 'fr'], RecipeAiRules::process())->fails())->toBeTrue()
         ->and(Validator::make(['ids' => []], RecipeAiRules::bulkTag())->fails())->toBeTrue()
         ->and(Validator::make(['recipes' => [['name' => 'كبة']]], RecipeAiRules::bulkImport())->passes())->toBeTrue();
+});
+
+it('enforces a strict allowlist on Gemini model identifiers across client, settings service, and validation rules', function () {
+    expect(GeminiClient::normalizeModelName('gemini-2.5-flash'))->toBe('gemini-2.5-flash')
+        ->and(GeminiClient::normalizeModelName('models/gemini-2.5-pro'))->toBe('gemini-2.5-pro');
+
+    $invalid = [
+        '../foo?bar=1',
+        'models/../secret',
+        'gemini-2.5-flash:generateContent?key=x',
+        'gemini 2.5 flash',
+        'models/models/gemini-2.5-flash',
+        str_repeat('a', 101),
+    ];
+
+    foreach ($invalid as $badModel) {
+        expect(fn () => GeminiClient::normalizeModelName($badModel))
+            ->toThrow(\InvalidArgumentException::class);
+
+        expect(fn () => app(RecipeSettingsService::class)->update(['gemini_model' => $badModel]))
+            ->toThrow(\InvalidArgumentException::class);
+
+        expect(Validator::make(['gemini_model' => $badModel], RecipeRules::adminSettings())->fails())
+            ->toBeTrue("Expected RecipeRules::adminSettings() to reject {$badModel}");
+    }
+
+    expect(Validator::make(['gemini_model' => 'gemini-2.5-flash'], RecipeRules::adminSettings())->passes())->toBeTrue()
+        ->and(Validator::make(['gemini_model' => 'models/gemini-2.5-pro'], RecipeRules::adminSettings())->passes())->toBeTrue();
+
+    $updated = app(RecipeSettingsService::class)->update(['gemini_model' => 'models/gemini-2.5-pro']);
+    expect($updated['gemini_model'])->toBe('gemini-2.5-pro');
 });

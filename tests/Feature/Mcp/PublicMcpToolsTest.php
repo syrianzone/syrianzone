@@ -3,6 +3,7 @@
 use App\Mcp\Tools\Public\ListAbroadResourcesTool;
 use App\Mcp\Tools\Public\ListCrossingsTool;
 use App\Mcp\Tools\Public\ListGovernoratesTool;
+use App\Mcp\Tools\Public\ListJobsTool;
 use App\Mcp\Tools\Public\ListMinistriesTool;
 use App\Mcp\Tools\Public\ListPromisesTool;
 use App\Mcp\Tools\Public\ListWildlifeTool;
@@ -30,9 +31,10 @@ use Illuminate\Support\Facades\DB;
 */
 
 dataset('public tools', [
-    'list-abroad-resources' => [ListAbroadResourcesTool::class, ['countries', 'count', 'resources']],
-    'list-crossings' => [ListCrossingsTool::class, ['meta', 'count', 'crossings']],
+    'list-abroad-resources' => [ListAbroadResourcesTool::class, ['countries', 'total', 'count', 'truncated', 'resources']],
+    'list-crossings' => [ListCrossingsTool::class, ['meta', 'total', 'count', 'truncated', 'crossings']],
     'list-governorates' => [ListGovernoratesTool::class, ['count', 'governorates']],
+    'list-jobs' => [ListJobsTool::class, ['checked_at', 'total', 'count', 'truncated', 'jobs']],
     'list-ministries' => [ListMinistriesTool::class, ['count', 'stats', 'ministries']],
     'list-promises' => [ListPromisesTool::class, ['total', 'count', 'stats', 'promises']],
     'list-wildlife' => [ListWildlifeTool::class, ['total', 'count', 'species']],

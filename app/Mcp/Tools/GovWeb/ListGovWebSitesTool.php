@@ -29,6 +29,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListGovWebSitesTool extends GovWebTool
 {
+    protected ?int $defaultLimit = 100;
+
     protected array $permissions = [PermissionCatalogue::GOVWEB_EDIT];
 
     public function schema(JsonSchema $schema): array
@@ -44,13 +46,16 @@ class ListGovWebSitesTool extends GovWebTool
                 ->description('Optional visibility filter (true for active only, false for inactive only).'),
             'q' => $schema->string()
                 ->description('Optional search text matched against slug, Arabic/English name, canonical host, or ministry_slug.'),
+            'limit' => $this->limitField($schema, 'sites'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'sites' => $schema->array()
                 ->items($schema->object($this->siteOutputProperties($schema))),
         ];
@@ -74,9 +79,14 @@ class ListGovWebSitesTool extends GovWebTool
             q: ($validated['q'] ?? null) ?: null,
         );
 
+        $presented = $sites->map(static fn (GovWebSite $s): array => $presenter->site($s))->values()->all();
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
-            'count' => $sites->count(),
-            'sites' => $sites->map(static fn (GovWebSite $s): array => $presenter->site($s))->values()->all(),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'sites' => $sliced,
         ]);
     }
 }

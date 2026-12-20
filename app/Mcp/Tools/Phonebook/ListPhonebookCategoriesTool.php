@@ -29,6 +29,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListPhonebookCategoriesTool extends AuditedTool
 {
+    protected ?int $defaultLimit = 100;
+
     public function __construct()
     {
         $this->anyPermissions = PermissionCatalogue::forModule('phonebook');
@@ -40,13 +42,16 @@ class ListPhonebookCategoriesTool extends AuditedTool
             'only_active' => $schema->boolean()
                 ->description('When true, return only categories visible on the public site.')
                 ->default(false),
+            'limit' => $this->limitField($schema, 'categories'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'categories' => $schema->array()
                 ->items($schema->object([
                     'id' => $schema->string(),
@@ -75,9 +80,14 @@ class ListPhonebookCategoriesTool extends AuditedTool
             )
             ->values();
 
+        $presented = $categories->map(fn (PhonebookCategory $cat) => app(PhonebookPresenter::class)->category($cat))->all();
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
-            'count' => $categories->count(),
-            'categories' => $categories->map(fn (PhonebookCategory $cat) => app(PhonebookPresenter::class)->category($cat))->all(),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'categories' => $sliced,
         ]);
     }
 }

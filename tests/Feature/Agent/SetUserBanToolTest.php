@@ -77,7 +77,7 @@ it('refuses to ban the agent\'s own owner', function () {
 
 it('still allows unban on yourself, so a self-ban is recoverable', function () {
     $owner = capabilityUser(['users.ban']);
-    $owner->update(['is_banned' => true]);
+    $owner->forceFill(['is_banned' => true])->save();
     agentToken($owner, ['users.ban']);
 
     $payload = toolPayload(callTool(SetUserBanTool::class, [

@@ -28,6 +28,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListCompassFiguresTool extends AuditedTool
 {
+    protected ?int $defaultLimit = 100;
+
     protected array $permissions = [PermissionCatalogue::COMPASS_FIGURES];
 
     public function schema(JsonSchema $schema): array
@@ -40,13 +42,17 @@ class ListCompassFiguresTool extends AuditedTool
             'only_enabled' => $schema->boolean()
                 ->description('When true, return only figures enabled on the public compass.')
                 ->default(false),
+
+            'limit' => $this->limitField($schema, 'figures'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'figures' => $schema->array()
                 ->items($schema->object([
                     'id' => $schema->integer(),
@@ -73,9 +79,14 @@ class ListCompassFiguresTool extends AuditedTool
             ($validated['only_enabled'] ?? false) === true,
         );
 
+        $presented = $figures->map(fn (CompassFigure $f) => $f->toAdminPayload())->all();
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
-            'count' => $figures->count(),
-            'figures' => $figures->map(fn (CompassFigure $f) => $f->toAdminPayload())->all(),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'figures' => $sliced,
         ]);
     }
 }

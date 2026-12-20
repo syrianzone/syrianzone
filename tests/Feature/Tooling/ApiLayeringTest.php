@@ -464,15 +464,11 @@ it('follows $ref into the shared component schemas', function () {
     expect(hasUntypedSchema(['$ref' => '#/components/schemas/Typed'], $spec, $seen))->toBeFalse();
 });
 
-it('documents a type for every public response', function () {
+it('documents a type for every API response', function () {
     $spec = json_decode(File::get(base_path('docs/reference/openapi.json')), true);
     $current = [];
 
     foreach ($spec['paths'] as $path => $operations) {
-        if (str_contains($path, '/admin/')) {
-            continue;
-        }
-
         foreach ($operations as $method => $operation) {
             if (! in_array($method, ['get', 'post', 'put', 'patch', 'delete'], true)) {
                 continue;
@@ -486,6 +482,6 @@ it('documents a type for every public response', function () {
         }
     }
 
-    // Every public response is typed: no ratchet, no exceptions.
-    expect(array_keys($current))->toBe([], 'A public response must document its shape: the public docs are generated from the contract. Type it at the source (an exact @return shape on the service), or mark a value that is open by design with App\\Support\\ApiDocs\\FreeFormJson');
+    // Every API response (public and admin) is typed: no ratchet, no exceptions.
+    expect(array_keys($current))->toBe([], 'Every API response must document its shape: the contract is generated from the code. Type it at the source (an exact @return shape on the service), or mark a value that is open by design with App\\Support\\ApiDocs\\FreeFormJson');
 });

@@ -370,3 +370,18 @@ it('refuses the moderation routes to a caller with no transit capability', funct
     ['patchJson', '/api/v1/admin/routes/{route}/status'],
     ['postJson', '/api/v1/admin/routes/{route}/move'],
 ]);
+
+it('lets route editors and deleters without transit.review_drafts read routes and logs while keeping drafts gated', function (string $capability) {
+    seedCity('homs');
+    transitRoute('route-homs-1', 'homs');
+
+    $operator = capabilityUser([$capability]);
+
+    $this->actingAs($operator)->get('/admin/transit')->assertOk();
+    $this->actingAs($operator)->getJson('/api/v1/admin/routes')->assertOk();
+    $this->actingAs($operator)->getJson('/api/v1/admin/routes/logs')->assertOk();
+    $this->actingAs($operator)->getJson('/api/v1/admin/route-drafts')->assertForbidden();
+})->with([
+    'edit_routes only' => ['transit.edit_routes'],
+    'delete_routes only' => ['transit.delete_routes'],
+]);

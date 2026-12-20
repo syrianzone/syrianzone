@@ -38,11 +38,25 @@ class CompassAdminController extends Controller
 
     public function renderIndex(Request $request)
     {
+        $user = $request->user();
+
+        if (! $user?->hasPermission(PermissionCatalogue::COMPASS_STATS)) {
+            if ($user?->hasPermission(PermissionCatalogue::COMPASS_FIGURES)) {
+                return redirect('/admin/compass/figures');
+            }
+
+            if ($user?->hasPermission(PermissionCatalogue::COMPASS_PERSONAS)) {
+                return redirect('/admin/compass/personas');
+            }
+
+            abort(403);
+        }
+
         return inertia('Admin/Compass/Index', [
             'stats' => $this->adminStats->summary(),
             'personas' => $this->roster->personaNames(),
-            'canManageFigures' => (bool) $request->user()?->hasPermission(PermissionCatalogue::COMPASS_FIGURES),
-            'canManagePersonas' => (bool) $request->user()?->hasPermission(PermissionCatalogue::COMPASS_PERSONAS),
+            'canManageFigures' => $user->hasPermission(PermissionCatalogue::COMPASS_FIGURES),
+            'canManagePersonas' => $user->hasPermission(PermissionCatalogue::COMPASS_PERSONAS),
         ]);
     }
 

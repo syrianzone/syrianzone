@@ -38242,7 +38242,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            name: string;
+                            title: string | null;
+                            image: string | null;
+                            xHandle: string | null;
+                            imageUrl: string | null;
+                            institutionId: string | null;
+                            institutionName: string | null;
+                            status: string;
+                            /** @enum {string|null} */
+                            link: "govt_official" | "candidate" | "official" | "house" | null;
+                            govtOfficialId: string | null;
+                            candidateId: string | null;
+                            officialEntityId: string | null;
+                            houseMemberId: number | null;
+                            promisesCount: number;
+                            rejectionReason: string | null;
+                        };
                     };
                 };
             };
@@ -38314,7 +38332,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            name: string;
+                            title: string | null;
+                            image: string | null;
+                            xHandle: string | null;
+                            imageUrl: string | null;
+                            institutionId: string | null;
+                            institutionName: string | null;
+                            status: string;
+                            /** @enum {string|null} */
+                            link: "govt_official" | "candidate" | "official" | "house" | null;
+                            govtOfficialId: string | null;
+                            candidateId: string | null;
+                            officialEntityId: string | null;
+                            houseMemberId: number | null;
+                            promisesCount: number;
+                            rejectionReason: string | null;
+                        };
                     };
                 };
             };
@@ -38877,7 +38913,13 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            label: string;
+                            icon: string | null;
+                            isActive: boolean;
+                            promisesCount: number;
+                        };
                     };
                 };
             };
@@ -39006,7 +39048,13 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            label: string;
+                            icon: string | null;
+                            isActive: boolean;
+                            promisesCount: number;
+                        };
                     };
                 };
             };
@@ -39174,7 +39222,13 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            label: string;
+                            icon: string | null;
+                            isActive: boolean;
+                            promisesCount: number;
+                        };
                     };
                 };
             };
@@ -47639,7 +47693,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            name_ar: string;
+                            name_en: string | null;
+                            price: number | null;
+                            notes: string | null;
+                            geojson: {
+                                /** @constant */
+                                type: "FeatureCollection";
+                                features: {
+                                    /** @constant */
+                                    type: "Feature";
+                                    properties: {
+                                        nameAr?: string;
+                                    };
+                                    geometry: {
+                                        /** @constant */
+                                        type: "LineString";
+                                        coordinates: [
+                                            number,
+                                            number
+                                        ][];
+                                    } | {
+                                        /** @constant */
+                                        type: "Point";
+                                        coordinates: [
+                                            number,
+                                            number
+                                        ];
+                                    };
+                                }[];
+                            };
+                            vertex_count: number;
+                            stop_count: number;
+                            bounds: [
+                                number,
+                                number,
+                                number,
+                                number
+                            ] | null;
+                            warnings: string[];
+                            source: {
+                                doc_name: string;
+                                doc_description: string | null;
+                            };
+                            suggested_city_id: string | null;
+                        }[];
                         meta?: {
                             mid: string | null;
                             scope_filtered: number;

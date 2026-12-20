@@ -29,6 +29,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListMinistryHierarchyTool extends MinistryTool
 {
+    protected ?int $defaultLimit = 100;
+
     protected array $permissions = [PermissionCatalogue::GOVTCVS_VIEW];
 
     public function schema(JsonSchema $schema): array
@@ -41,6 +43,8 @@ class ListMinistryHierarchyTool extends MinistryTool
 
             'include_inactive' => $schema->boolean()
                 ->description('When true, include inactive subordinate bodies in the result. Defaults to false.'),
+
+            'limit' => $this->limitField($schema, 'subordinate bodies'),
         ];
     }
 
@@ -75,6 +79,7 @@ class ListMinistryHierarchyTool extends MinistryTool
             ->all();
 
         $activeCount = $bodies->where('is_active', true)->count();
+        [$slicedBodies, $totalBodies, $truncated] = $this->sliceBounded($serializedBodies, $request);
 
         return Response::structured([
             'ministry' => [
@@ -85,10 +90,13 @@ class ListMinistryHierarchyTool extends MinistryTool
                 'status' => (string) $raw['status'],
             ],
             'leadership_tiers' => $hierarchy['leadership_tiers'],
-            'subordinate_bodies' => $serializedBodies,
+            'subordinate_bodies' => $slicedBodies,
+            'total' => $totalBodies,
+            'count' => count($slicedBodies),
+            'truncated' => $truncated,
             'stats' => [
                 'leadership_count' => $hierarchy['stats']['leadership_count'],
-                'subordinate_bodies_count' => count($serializedBodies),
+                'subordinate_bodies_count' => $totalBodies,
                 'active_subordinate_bodies_count' => $activeCount,
             ],
         ]);

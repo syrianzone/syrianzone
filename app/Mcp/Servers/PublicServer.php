@@ -7,6 +7,7 @@ use App\Mcp\Tools\Public\GetRecipePublicTool;
 use App\Mcp\Tools\Public\ListAbroadResourcesTool;
 use App\Mcp\Tools\Public\ListCrossingsTool;
 use App\Mcp\Tools\Public\ListGovernoratesTool;
+use App\Mcp\Tools\Public\ListJobsTool;
 use App\Mcp\Tools\Public\ListMinistriesTool;
 use App\Mcp\Tools\Public\ListPromisesTool;
 use App\Mcp\Tools\Public\ListRecipesPublicTool;
@@ -40,6 +41,8 @@ publicly published, non-personal Syrian civic information:
 - `list-wildlife`: documented Syrian wildlife species guide.
 - `list-governorates`: the 14 Syrian governorates and their key civic metadata.
 - `list-crossings`: Syrian border crossings, operating hours, and contact info.
+- `list-abroad-resources`: verified sources for Syrians living abroad, per host country or global.
+- `list-jobs`: open job listings in Syria and for Syrians (public sector, NGOs, UN, and remote roles) from /jobs.
 - `list-recipes`: published Syrian recipes from Wasfatna (/recipes) with city, tag, difficulty, and ingredient filters.
 - `get-recipe`: full details, ingredients, and steps for a published recipe by slug.
 - `random-recipe`: random published recipe picker ("شو نطبخ اليوم؟") with optional filters.
@@ -61,6 +64,7 @@ class PublicServer extends Server
         ListGovernoratesTool::class,
         ListCrossingsTool::class,
         ListAbroadResourcesTool::class,
+        ListJobsTool::class,
         ListRecipesPublicTool::class,
         GetRecipePublicTool::class,
         RandomRecipePublicTool::class,

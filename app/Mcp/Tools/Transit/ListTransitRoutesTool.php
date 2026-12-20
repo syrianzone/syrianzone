@@ -30,6 +30,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListTransitRoutesTool extends TransitTool
 {
+    protected ?int $defaultLimit = 100;
+
     protected array $permissions = [PermissionCatalogue::TRANSIT_REVIEW_DRAFTS];
 
     public function schema(JsonSchema $schema): array
@@ -42,13 +44,17 @@ class ListTransitRoutesTool extends TransitTool
 
             'city_id' => $schema->string()
                 ->description('Restrict to one governorate. Optional.'),
+
+            'limit' => $this->limitField($schema, 'routes'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'scope' => $schema->array()
                 ->description('The governorates this agent is restricted to; empty means unrestricted.')
                 ->items($schema->string()),
@@ -91,11 +97,15 @@ class ListTransitRoutesTool extends TransitTool
         $status = $validated['status'] ?? 'all';
 
         $routes = app(TransitAdminService::class)->routes($allowed, $status === 'all' ? null : $status);
+        $presented = app(TransitPresenter::class)->routes($routes);
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
 
         return Response::structured([
-            'count' => $routes->count(),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
             'scope' => $allowed ?? [],
-            'routes' => app(TransitPresenter::class)->routes($routes),
+            'routes' => $sliced,
         ]);
     }
 }

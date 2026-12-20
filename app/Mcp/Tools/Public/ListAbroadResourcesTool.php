@@ -27,6 +27,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListAbroadResourcesTool extends PublicTool
 {
+    protected ?int $defaultLimit = 100;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -43,6 +45,7 @@ class ListAbroadResourcesTool extends PublicTool
                 ->description('Optional language code a resource must be available in, e.g. ar.'),
             'q' => $schema->string()
                 ->description('Optional Arabic or English search text.'),
+            'limit' => $this->limitField($schema, 'resources'),
         ];
     }
 
@@ -54,11 +57,14 @@ class ListAbroadResourcesTool extends PublicTool
     protected function run(Request $request): Response|ResponseFactory
     {
         $directory = app(AbroadDirectory::class);
-        $resources = $directory->search($this->validated($request));
+        $all = $directory->search($this->validated($request));
+        [$resources, $total, $truncated] = $this->sliceBounded($all, $request);
 
         return Response::structured([
             'countries' => $directory->countries(),
+            'total' => $total,
             'count' => count($resources),
+            'truncated' => $truncated,
             'resources' => $resources,
         ]);
     }

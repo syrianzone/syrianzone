@@ -652,7 +652,7 @@ export default function UsersIndex({
                             </TableRow>
                         }
                         renderDesktopRow={(user) => (
-                            <TableRow key={user.id} className={cn(user.deleted_at && 'opacity-65')}>
+                            <TableRow key={user.id} className={cn(user.deleted_at && 'bg-muted/35')}>
                                 <TableCell>
                                     <div className="flex flex-col">
                                         <span className="font-medium text-foreground">
@@ -678,7 +678,7 @@ export default function UsersIndex({
                             </TableRow>
                         )}
                         renderMobileItem={(user) => (
-                            <div className={cn('space-y-2', user.deleted_at && 'opacity-65')}>
+                            <div className={cn('space-y-2', user.deleted_at && 'bg-muted/35')}>
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="min-w-0">
                                         <p className="font-medium text-sm text-foreground truncate">

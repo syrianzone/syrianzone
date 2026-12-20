@@ -27,8 +27,12 @@ test('public anonymous html sends sha256 csp hashes, edge cache headers, no cook
         ->and($csp)->toContain("object-src 'none'")
         ->and($csp)->toContain("base-uri 'none'")
         ->and($csp)->toContain("frame-ancestors 'self'")
+        ->and($csp)->toContain("form-action 'self'")
         ->and($csp)->toContain("'report-sample'")
-        ->and($csp)->not->toContain("'nonce-");
+        ->and($csp)->not->toContain("'nonce-")
+        ->and($csp)->not->toContain("'unsafe-inline'")
+        ->and($csp)->not->toMatch('/\shttps:(?:\s|;|$)/')
+        ->and($csp)->not->toContain('https://www.googletagmanager.com');
 
     foreach (InlineScripts::cspHashes() as $hash) {
         expect($csp)->toContain($hash);
@@ -124,6 +128,27 @@ test('inertia navigation reloads the document across the qibla boundary', functi
 
     $this->get('/muslim/qibla', $fromQibla)->assertOk()->assertHeaderMissing('Permissions-Policy');
     $this->get('/muslim', $headers)->assertOk()->assertHeaderMissing('Permissions-Policy');
+});
+
+test('hash csp includes googletagmanager only when google analytics is configured', function () {
+    config(['services.google_analytics.id' => 'G-TEST12345']);
+
+    $response = $this->get('/games')->assertOk();
+    $csp = (string) $response->headers->get('Content-Security-Policy-Report-Only');
+
+    expect($csp)->toContain('https://www.googletagmanager.com')
+        ->and($csp)->not->toContain("'unsafe-inline'")
+        ->and($csp)->not->toMatch('/\shttps:(?:\s|;|$)/');
+});
+
+test('enforcing csp sends Content-Security-Policy instead of report-only', function () {
+    config(['security.csp_enforce' => true]);
+
+    $response = $this->get('/games')->assertOk();
+
+    expect($response->headers->has('Content-Security-Policy'))->toBeTrue()
+        ->and($response->headers->has('Content-Security-Policy-Report-Only'))->toBeFalse()
+        ->and($response->headers->get('Content-Security-Policy'))->toContain("form-action 'self'");
 });
 
 test('the report-only policy can be switched off without a code deploy', function () {

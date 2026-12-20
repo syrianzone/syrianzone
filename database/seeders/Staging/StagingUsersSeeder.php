@@ -59,8 +59,6 @@ class StagingUsersSeeder extends StagingSeed
         ['email' => $handle.self::DOMAIN],
         [
           'name' => $name,
-          'role' => $role,
-          'is_banned' => $banned,
           'password' => self::PASSWORD,
           'google_id' => 'staging-'.$handle,
           // dicebear renders deterministically from the seed and needs no api key,
@@ -75,6 +73,8 @@ class StagingUsersSeeder extends StagingSeed
       // through that command: it lands the same either way. saveQuietly skips
       // the model events, which is what we want for backdated fixture rows.
       $user->forceFill([
+        'role' => $role,
+        'is_banned' => $banned,
         'email_verified_at' => $verifiedAt = $this->pastDate(400, 200),
         'created_at' => $verifiedAt,
         'deleted_at' => $softDeleted ? $this->pastDate(30, 5) : null,

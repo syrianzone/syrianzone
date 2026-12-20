@@ -27,6 +27,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListCrossingsAdminTool extends CrossingsTool
 {
+    protected ?int $defaultLimit = 100;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -43,13 +45,17 @@ class ListCrossingsAdminTool extends CrossingsTool
 
             'q' => $schema->string()
                 ->description('Optional search text matched against Arabic/English name, slug, country, or governorate.'),
+
+            'limit' => $this->limitField($schema, 'crossings'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'crossings' => $schema->array()
                 ->items($schema->object($this->crossingOutputProperties($schema))),
         ];
@@ -74,9 +80,14 @@ class ListCrossingsAdminTool extends CrossingsTool
 
         $presenter = app(CivicPresenter::class);
 
+        $presented = $crossings->map(fn (Crossing $c) => $presenter->crossing($c))->values()->all();
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
-            'count' => $crossings->count(),
-            'crossings' => $crossings->map(fn (Crossing $c) => $presenter->crossing($c))->values()->all(),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'crossings' => $sliced,
         ]);
     }
 }

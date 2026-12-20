@@ -143,9 +143,19 @@ test('add-promise-update adds a progress entry with a source; a progress entry w
     ]);
     expect($failRes->isError())->toBeTrue();
 
+    $unconfirmed = callTool(RemovePromiseUpdateTool::class, [
+        'id' => $promise->id,
+        'update_id' => $update->id,
+        'confirm' => false,
+    ]);
+    expect($unconfirmed->isError())->toBeTrue()
+        ->and(toolText($unconfirmed))->toContain('confirm=true')
+        ->and($promise->updates()->where('id', $update->id)->exists())->toBeTrue();
+
     $remRes = callTool(RemovePromiseUpdateTool::class, [
         'id' => $promise->id,
         'update_id' => $update->id,
+        'confirm' => true,
     ]);
     expect(toolPayload($remRes)['removed'])->toBeTrue()
         ->and($promise->updates()->where('id', $update->id)->exists())->toBeFalse();
@@ -167,6 +177,7 @@ test('remove-promise-update refuses a status_change entry', function () {
     $remRes = callTool(RemovePromiseUpdateTool::class, [
         'id' => $promise->id,
         'update_id' => $statusUpdate->id,
+        'confirm' => true,
     ]);
 
     expect($remRes->isError())->toBeTrue()
@@ -194,8 +205,8 @@ test('the change-log tools work on published promises, keeping status changes pe
     ]);
     $note = $promise->updates()->where('type', 'note')->sole();
 
-    $removeNote = callTool(RemovePromiseUpdateTool::class, ['id' => $promise->id, 'update_id' => $note->id]);
-    $removeVerdict = callTool(RemovePromiseUpdateTool::class, ['id' => $promise->id, 'update_id' => $verdict->id]);
+    $removeNote = callTool(RemovePromiseUpdateTool::class, ['id' => $promise->id, 'update_id' => $note->id, 'confirm' => true]);
+    $removeVerdict = callTool(RemovePromiseUpdateTool::class, ['id' => $promise->id, 'update_id' => $verdict->id, 'confirm' => true]);
 
     expect(toolPayload($add)['added'])->toBeTrue()
         ->and(toolPayload($removeNote)['removed'])->toBeTrue()

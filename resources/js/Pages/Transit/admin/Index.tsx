@@ -15,7 +15,9 @@ import { ROUTE_COLOR_COUNT, ROUTE_PALETTE, TRANSIT_MAP_COLORS, getRouteColor, bu
 import { transitCities } from '@/Domain/transit/api'
 import type { TransitCity } from '@/Domain/transit/types'
 import type { ActivityLog, Draft, PublishedRoute, RouteStop } from '../_types/admin'
-import TransitLayout from '../layout'
+import '../transit.css'
+import AdminLayout from '@/Components/admin/AdminLayout'
+import { useCan } from '@/Lib/useCan'
 import { Button } from '@/Components/ui/button'
 import { Badge } from '@/Components/ui/badge'
 import { Card, CardHeader, CardTitle, CardContent } from '@/Components/ui/card'
@@ -37,8 +39,8 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/Components/ui/dialog'
 import {
-  ArrowRight, MapPin, CheckCircle2, XCircle, Eye, EyeOff,
-  GitMerge, GitBranch, MoveRight, LogOut, Map, Loader2,
+  CheckCircle2, XCircle, EyeOff,
+  GitMerge, GitBranch, MoveRight, Map, Loader2,
   Route, Users, History, Pencil, Upload, Trash2
 } from 'lucide-react'
 import ImportTab from './ImportTab'
@@ -132,7 +134,14 @@ function TransitAdminPageContent() {
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   const mapHidden = mounted && isBelowLg && mobileView === 'list'
-  const [adminTab, setAdminTab] = useState<string>('drafts')
+  const can = useCan()
+  const { canInCity, allowedTransitCities } = useAuth()
+  const canReviewDrafts = can('transit.review_drafts')
+  const canApproveDrafts = can('transit.approve')
+  const canRejectDrafts = can('transit.reject')
+  const canEditRoutes = can('transit.edit_routes')
+  const canDeleteRoutes = can('transit.delete_routes')
+  const [adminTab, setAdminTab] = useState<string>(() => (canReviewDrafts ? 'drafts' : 'routes'))
 
   const [publishedRoutes, setPublishedRoutes] = useState<PublishedRoute[]>([])
   const [loadingRoutes, setLoadingRoutes] = useState(false)
@@ -146,7 +155,6 @@ function TransitAdminPageContent() {
   const [cities, setCities] = useState<TransitCity[]>([])
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
 
-  const { user, can, canInCity, allowedTransitCities } = useAuth()
   const allowedCities = allowedTransitCities()
   const scopeRestricted = allowedCities !== null
   const visibleCities = scopeRestricted ? cities.filter(c => allowedCities!.includes(c.id)) : cities
@@ -187,10 +195,8 @@ function TransitAdminPageContent() {
   const [importCityId, setImportCityId] = useState<string | undefined>(undefined)
 
   const queryClient = useQueryClient()
-  // Both the drafts listing and the logs tab are tagged transit.review_drafts, so
-  // a transit.edit_routes-only operator must not be handed a fetcher and a tab
-  // that 403 on arrival.
-  const canReviewDrafts = can('transit.review_drafts')
+  // Drafts listing is tagged transit.review_drafts, so an operator without it
+  // must not fire the drafts fetch (which would 403 on arrival).
   const { data: drafts = [], isLoading, error: draftsError } = useAdminDrafts(canReviewDrafts)
 
   const activeCityId = adminTab === 'drafts' ? selectedDraft?.city_id : adminTab === 'import' ? importCityId : selectedRoute?.city_id
@@ -228,6 +234,12 @@ function TransitAdminPageContent() {
       return []
     } finally { setLoadingRoutes(false) }
   }, [])
+
+  useEffect(() => {
+    if (!canReviewDrafts) {
+      void fetchRoutes()
+    }
+  }, [canReviewDrafts, fetchRoutes])
 
   const fetchLogs = useCallback(async () => {
     setLoadingLogs(true)
@@ -592,12 +604,12 @@ function TransitAdminPageContent() {
       return r.name_ar.toLowerCase().includes(q) || (r.name_en?.toLowerCase() || '').includes(q)
     })
 
-  const canEditSelectedRoute = selectedRoute ? canInCity('transit.edit_routes', selectedRoute.city_id) : false
-  const canDeleteSelectedRoute = selectedRoute ? canInCity('transit.delete_routes', selectedRoute.city_id) : false
+  const canEditSelectedRoute = selectedRoute ? canEditRoutes && canInCity('transit.edit_routes', selectedRoute.city_id) : false
+  const canDeleteSelectedRoute = selectedRoute ? canDeleteRoutes && canInCity('transit.delete_routes', selectedRoute.city_id) : false
 
   return (
     <>
-    <div className="h-full overflow-hidden flex flex-col lg:flex-row bg-background text-foreground" dir="rtl">
+    <div className="transit-root h-full overflow-hidden flex flex-col lg:flex-row bg-background text-foreground" dir="rtl">
       <div className="flex lg:hidden items-center justify-between gap-2 px-4 py-2 border-b border-border bg-card shrink-0">
         <div className="flex items-center gap-1.5 flex-1">
           <Button
@@ -623,17 +635,7 @@ function TransitAdminPageContent() {
         </div>
       </div>
 
-      <aside className={`w-full lg:w-[400px] xl:w-[440px] flex-shrink-0 flex-col border-e border-border bg-card overflow-hidden max-h-full ${mobileView === 'list' ? 'flex flex-1 lg:flex-none' : 'hidden lg:flex'}`}>
-        <header className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <div>
-            <h1 className="text-lg font-bold text-foreground">لوحة إدارة النقل</h1>
-            <p className="text-xs text-muted-foreground mt-0.5">إدارة ومراجعة خطوط النقل</p>
-          </div>
-          <Button aria-label="تسجيل الخروج" variant="ghost" size="icon" onClick={() => router.post('/logout')} title="تسجيل الخروج">
-            <LogOut className="h-4 w-4" />
-          </Button>
-        </header>
-
+      <aside aria-label="لوحة التحكم بالمسارات" className={`w-full lg:w-[400px] xl:w-[440px] flex-shrink-0 flex-col border-e border-border bg-card overflow-hidden max-h-full ${mobileView === 'list' ? 'flex flex-1 lg:flex-none' : 'hidden lg:flex'}`}>
         {scopeRestricted && (
           <div className="mx-4 mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300">
             نطاقك محدد بالمحافظات: {allowedCities.map(cityLabel).join('، ')}
@@ -648,19 +650,22 @@ function TransitAdminPageContent() {
           if (v === 'import') { setSelectedDraft(null); setSelectedRoute(null); setSelectedRouteGeoJson(null) }
         }} className="flex flex-col flex-1 overflow-hidden">
           <TabsList className="mx-4 mt-3" dir="rtl">
-            <TabsTrigger value="drafts" className="flex-1 text-xs gap-1.5">
-              <Users className="h-3.5 w-3.5" /> المسودات
-            </TabsTrigger>
+            {canReviewDrafts && (
+              <TabsTrigger value="drafts" className="flex-1 text-xs gap-1.5">
+                <Users className="h-3.5 w-3.5" /> المسودات
+              </TabsTrigger>
+            )}
             <TabsTrigger value="routes" className="flex-1 text-xs gap-1.5">
               <Route className="h-3.5 w-3.5" /> الخطوط
             </TabsTrigger>
-            <TabsTrigger value="import" className="flex-1 text-xs gap-1.5">
-              <Upload className="h-3.5 w-3.5" /> استيراد
-            </TabsTrigger>
-            {canReviewDrafts && (<TabsTrigger value="logs" className="flex-1 text-xs gap-1.5">
-                <History className="h-3.5 w-3.5" /> السجل
+            {canReviewDrafts && (
+              <TabsTrigger value="import" className="flex-1 text-xs gap-1.5">
+                <Upload className="h-3.5 w-3.5" /> استيراد
               </TabsTrigger>
             )}
+            <TabsTrigger value="logs" className="flex-1 text-xs gap-1.5">
+              <History className="h-3.5 w-3.5" /> السجل
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="drafts" className="flex-1 flex flex-col overflow-hidden mt-0">
@@ -751,7 +756,7 @@ function TransitAdminPageContent() {
           </TabsContent>
 
           <TabsContent value="routes" className="flex-1 flex flex-col overflow-hidden mt-0">
-            {can('transit.edit_routes') && (
+            {canEditRoutes && (
               <div className="px-4 pt-3">
                 <Button variant="default" size="sm" className="w-full text-xs gap-1.5" onClick={() => { setCombineCityId(''); setCombineRouteAId(''); setCombineRouteBId(''); setCombineNameAr(''); setCombineNameEn(''); setCombinePrice(''); setIsCombineModalOpen(true) }}>
                   <GitMerge className="h-3.5 w-3.5" /> دمج خطين
@@ -816,9 +821,9 @@ function TransitAdminPageContent() {
           <TabsContent value="import" className="flex-1 flex flex-col overflow-hidden mt-0 pt-3">
             <ImportTab
               cities={visibleCities}
-              canReview={can('transit.review_drafts')}
-              canEdit={can('transit.edit_routes')}
-              canApprove={can('transit.approve')}
+              canReview={canReviewDrafts}
+              canEdit={canEditRoutes}
+              canApprove={canApproveDrafts}
               showToast={showToast}
               onPreview={(geojson, colorIdx, city) => {
                 setImportPreviewGeoJson(geojson)
@@ -901,7 +906,7 @@ function TransitAdminPageContent() {
 
               {selectedDraft.status === 'pending' && (
                 <div className="space-y-2 pt-1 border-t border-border/50">
-                  {canInCity('transit.approve', selectedDraft.city_id) && (
+                  {canApproveDrafts && canInCity('transit.approve', selectedDraft.city_id) && (
                     <div className="space-y-1">
                       <span id="approve-color-label" className="text-[11px] font-semibold text-muted-foreground block">اختيار لون الخط على الخريطة:</span>
                       <div role="group" aria-labelledby="approve-color-label" className="flex items-center gap-1.5 flex-wrap">
@@ -919,15 +924,15 @@ function TransitAdminPageContent() {
                       </div>
                     </div>
                   )}
-                  {(canInCity('transit.approve', selectedDraft.city_id) || canInCity('transit.reject', selectedDraft.city_id)) ? (
+                  {((canApproveDrafts && canInCity('transit.approve', selectedDraft.city_id)) || (canRejectDrafts && canInCity('transit.reject', selectedDraft.city_id))) ? (
                     <div className="flex gap-2 pt-1">
-                      {canInCity('transit.approve', selectedDraft.city_id) && (
+                      {canApproveDrafts && canInCity('transit.approve', selectedDraft.city_id) && (
                         <Button className="flex-1" size="sm" disabled={actionLoading} onClick={() => handleApprove(selectedDraft.id, approveColorIndex)}>
                           {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                           {selectedDraft.route_id ? 'تطبيق التعديلات' : 'موافقة ونشر'}
                         </Button>
                       )}
-                      {canInCity('transit.reject', selectedDraft.city_id) && (
+                      {canRejectDrafts && canInCity('transit.reject', selectedDraft.city_id) && (
                         <Button variant="destructive" size="sm" className="flex-1" disabled={actionLoading} onClick={() => { setRejectReason(''); setRejectOpen(true) }}>
                           <XCircle className="h-4 w-4" /> رفض
                         </Button>
@@ -1272,9 +1277,15 @@ function TransitAdminPageContent() {
 
 export default function TransitAdminPage() {
   return (
-    <TransitLayout>
-      
+    <AdminLayout
+      title="لوحة إدارة النقل"
+      subtitle="إدارة ومراجعة خطوط النقل"
+      activeSection="transit"
+      publicHref="/transit"
+      publicLabel="عرض خريطة ترانزيت"
+      fullBleed
+    >
       <TransitAdminPageContent />
-    </TransitLayout>
+    </AdminLayout>
   )
 }

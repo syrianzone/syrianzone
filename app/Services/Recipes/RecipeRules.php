@@ -315,7 +315,7 @@ final class RecipeRules
     {
         return [
             'default_city_id' => ['nullable', 'integer', 'exists:recipe_cities,id'],
-            'gemini_model' => ['nullable', 'string', 'max:120'],
+            'gemini_model' => ['nullable', 'string', 'max:107', 'regex:/^(?:models\/)?[A-Za-z0-9._-]{1,100}$/', 'not_regex:/\.\./'],
             'randomizer_tag_ids' => ['nullable', 'array'],
             'randomizer_tag_ids.*' => ['integer', 'exists:recipe_tags,id'],
         ];
@@ -447,6 +447,8 @@ final class RecipeRules
             'admin_reply.max' => 'رد الإدارة طويل جداً.',
             'default_city_id.exists' => 'المدينة الافتراضية المختارة غير موجودة.',
             'gemini_model.max' => 'اسم نموذج الذكاء الاصطناعي طويل جداً.',
+            'gemini_model.regex' => 'اسم نموذج الذكاء الاصطناعي غير صالح.',
+            'gemini_model.not_regex' => 'اسم نموذج الذكاء الاصطناعي غير صالح.',
             'randomizer_tag_ids.array' => 'قائمة وسوم العشوائي غير صالحة.',
             'randomizer_tag_ids.*.exists' => 'أحد وسوم العشوائي المختارة غير موجود.',
         ];

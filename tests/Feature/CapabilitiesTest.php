@@ -105,7 +105,7 @@ it('does not let an unset role grant anything', function () {
     // reachable case is an unsaved model — a form being validated, a factory
     // mid-build — which is the state that used to index the prefix table with
     // null, a PHP 8.1 deprecation that `?? null` does not suppress.
-    $unsaved = new User(['permissions' => ['polls.create']]);
+    $unsaved = (new User)->forceFill(['permissions' => ['polls.create']]);
 
     expect($unsaved->role)->toBeNull()
         ->and($unsaved->hasPermission('polls.create'))->toBeTrue()
@@ -222,13 +222,14 @@ it('syncs a dev account that predates the capability backing', function () {
     // An account created back when the preset really was a role: stale role, and
     // only the capabilities the 2026-07 backfill happened to give it.
     $spec = AutoLoginDevUser::DEV_USERS['transit_admin'];
-    $legacy = User::create([
+    $legacy = new User;
+    $legacy->forceFill([
         'name' => $spec['name'],
         'email' => $spec['email'],
         'password' => bcrypt('password'),
         'role' => 'transit_admin',
         'permissions' => ['transit.approve'],
-    ]);
+    ])->save();
 
     $user = $middleware->ensureDevUser('transit_admin');
 
@@ -242,7 +243,7 @@ it('re-syncs a dev account whose capabilities were edited', function () {
     $middleware = new AutoLoginDevUser;
     $user = $middleware->ensureDevUser('places_admin');
 
-    $user->update(['permissions' => []]);
+    $user->forceFill(['permissions' => []])->save();
 
     expect($middleware->ensureDevUser('places_admin')->effectivePermissions())
         ->toHaveCount(count(PermissionCatalogue::forModule('places')));
@@ -576,7 +577,7 @@ it('skips rather than re-granting when re-run', function () {
     // An operator then trims the account down. A re-run must not undo that,
     // which is why the migration skips on an existing backup table instead of
     // throwing the way the phase A backfill does.
-    $admin->update(['permissions' => ['polls.create']]);
+    $admin->forceFill(['permissions' => ['polls.create']])->save();
     runRoleNormalisation();
 
     expect($admin->fresh()->permissions)->toBe(['polls.create']);

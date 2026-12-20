@@ -142,7 +142,7 @@ class PromiseSpeaker extends Model
         };
     }
 
-    /** @return array<string, mixed> */
+    /** @return array{id: string, name: string, title: string|null, image: string|null, xHandle: string|null} */
     public function toPublicPayload(): array
     {
         return [
@@ -154,7 +154,7 @@ class PromiseSpeaker extends Model
         ];
     }
 
-    /** @return array<string, mixed> */
+    /** @return array{id: string, name: string, title: string|null, image: string|null, xHandle: string|null, imageUrl: string|null, institutionId: string|null, institutionName: string|null, status: string, link: 'govt_official'|'candidate'|'official'|'house'|null, govtOfficialId: string|null, candidateId: string|null, officialEntityId: string|null, houseMemberId: int|null, promisesCount: int, rejectionReason: string|null} */
     public function toAdminPayload(): array
     {
         return $this->toPublicPayload() + [

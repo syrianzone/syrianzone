@@ -33,6 +33,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListGovAppsTool extends GovAppsTool
 {
+    protected ?int $defaultLimit = 100;
+
     protected array $anyPermissions = [
         PermissionCatalogue::GOVAPPS_CREATE,
         PermissionCatalogue::GOVAPPS_EDIT,
@@ -47,13 +49,16 @@ class ListGovAppsTool extends GovAppsTool
             'only_active' => $schema->boolean()
                 ->description('When true, return only the apps visible on the public site.')
                 ->default(false),
+            'limit' => $this->limitField($schema, 'apps'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'apps' => $schema->array()
                 ->items($schema->object([
                     'id' => $schema->string(),
@@ -96,9 +101,14 @@ class ListGovAppsTool extends GovAppsTool
             )
             ->values();
 
+        $presented = app(GovAppPresenter::class)->items($apps);
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
-            'count' => $apps->count(),
-            'apps' => app(GovAppPresenter::class)->items($apps),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'apps' => $sliced,
         ]);
     }
 }

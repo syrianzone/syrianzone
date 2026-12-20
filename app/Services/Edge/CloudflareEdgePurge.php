@@ -94,6 +94,12 @@ final class CloudflareEdgePurge
 
     /**
      * Drain all queued pending URLs and send purge requests to Cloudflare.
+     *
+     * Any failed batches are merged back into the pending set so the queued job
+     * retry (or the next write) can re-attempt them without ever failing the
+     * original content write.
+     *
+     * @throws \RuntimeException when one or more batches fail, so the queued job retries.
      */
     public function drainAndPurge(): void
     {
@@ -119,18 +125,37 @@ final class CloudflareEdgePurge
             return;
         }
 
-        $this->purgeUrlsNow($urls);
+        $failed = $this->purgeUrlsNow($urls);
+        if ($failed !== []) {
+            $requeue = static function () use ($failed): void {
+                $existing = Cache::get(self::PENDING_URLS_KEY, []);
+                $merged = array_values(array_unique([
+                    ...(is_array($existing) ? array_filter($existing, 'is_string') : []),
+                    ...$failed,
+                ]));
+                Cache::put(self::PENDING_URLS_KEY, $merged, 300);
+            };
+
+            try {
+                Cache::lock(self::LOCK_KEY, 5)->block(2, $requeue);
+            } catch (Throwable) {
+                $requeue();
+            }
+
+            throw new \RuntimeException(sprintf('Cloudflare edge cache purge failed for %d URL(s).', count($failed)));
+        }
     }
 
     /**
      * Immediately purge absolute URLs in Cloudflare-compliant batches (<= 30).
      *
      * @param  list<string>  $urls
+     * @return list<string> URLs whose batch failed to purge.
      */
-    public function purgeUrlsNow(array $urls): void
+    public function purgeUrlsNow(array $urls): array
     {
         if (! $this->isEnabled()) {
-            return;
+            return [];
         }
 
         $unique = array_values(array_unique(array_filter(
@@ -139,11 +164,12 @@ final class CloudflareEdgePurge
         )));
 
         if ($unique === []) {
-            return;
+            return [];
         }
 
         $endpoint = self::API_BASE.'/zones/'.$this->zoneId().'/purge_cache';
         $token = $this->apiToken();
+        $failed = [];
 
         foreach (array_chunk($unique, self::MAX_BATCH_SIZE) as $batch) {
             try {
@@ -154,6 +180,7 @@ final class CloudflareEdgePurge
                     ->post($endpoint, ['files' => $batch]);
 
                 if (! $response->successful() || $response->json('success') !== true) {
+                    $failed = [...$failed, ...$batch];
                     Log::warning('Cloudflare edge cache purge returned non-success response.', [
                         'status' => $response->status(),
                         'count' => count($batch),
@@ -161,12 +188,15 @@ final class CloudflareEdgePurge
                     ]);
                 }
             } catch (Throwable $e) {
+                $failed = [...$failed, ...$batch];
                 Log::warning('Cloudflare edge cache purge request failed.', [
                     'error' => $e->getMessage(),
                     'count' => count($batch),
                 ]);
             }
         }
+
+        return $failed;
     }
 
     /**

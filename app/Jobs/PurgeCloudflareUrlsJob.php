@@ -15,6 +15,9 @@ final class PurgeCloudflareUrlsJob implements ShouldQueue
 
     public int $tries = 2;
 
+    /** @var list<int> */
+    public array $backoff = [10, 30];
+
     public int $timeout = 30;
 
     public function handle(CloudflareEdgePurge $purge): void

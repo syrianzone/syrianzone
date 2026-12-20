@@ -55,10 +55,6 @@ class SearchPlacesTool extends PublicTool
                 ->enum(array_column(Facts::governorates(), 'id'))
                 ->description('Optional canonical Syrian governorate slug filter.'),
 
-            'page' => $schema->integer()
-                ->min(1)
-                ->description('Optional page number (default 1).'),
-
             'limit' => $this->limitField($schema, 'places'),
             'offset' => $this->offsetField($schema, 'places'),
         ];
@@ -100,20 +96,20 @@ class SearchPlacesTool extends PublicTool
             'q' => $validated['q'] ?? null,
             'sort' => $validated['sort'] ?? null,
             'governorate' => $validated['governorate'] ?? null,
-            'page' => $validated['page'] ?? null,
         ], fn ($v) => $v !== null && $v !== '');
 
-        $paginator = $directory->search($filters);
-        $items = array_map(fn ($p) => $presenter->publicListItem($p), $paginator->items());
-        [$sliced, , $truncated] = $this->sliceBounded($items, $request);
+        $limit = $this->resolvedLimit($request);
+        $offset = $this->resolvedOffset($request);
+        $result = $directory->searchSlice($filters, $limit, $offset);
+        $items = array_map(fn ($p) => $presenter->publicListItem($p), $result['places']);
+        $total = $result['total'];
 
         return Response::structured([
-            'total' => $paginator->total(),
-            'page' => $paginator->currentPage(),
-            'last_page' => $paginator->lastPage(),
-            'count' => count($sliced),
-            'truncated' => $truncated || $paginator->hasMorePages(),
-            'places' => $sliced,
+            'total' => $total,
+            'offset' => $offset,
+            'count' => count($items),
+            'truncated' => ($offset + count($items)) < $total,
+            'places' => $items,
         ]);
     }
 }

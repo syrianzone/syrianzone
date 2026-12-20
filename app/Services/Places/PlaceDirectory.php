@@ -5,6 +5,7 @@ namespace App\Services\Places;
 use App\Models\Place;
 use App\Models\PlacePhoto;
 use App\Support\ArabicSearch;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -88,6 +89,35 @@ class PlaceDirectory
      */
     public function search(array $filters): LengthAwarePaginator
     {
+        return $this->searchQuery($filters)->paginate(self::PER_PAGE);
+    }
+
+    /**
+     * Slice approved places matching the list filters directly on the full query
+     * using SQL offset/limit so callers (such as Public MCP) can paginate across
+     * all matching rows without double-paginating.
+     *
+     * @param  array{user_id?: int|string|null, category?: string|null, governorate?: string|null, q?: string|null, sort?: string|null}  $filters
+     * @return array{places: list<Place>, total: int}
+     */
+    public function searchSlice(array $filters, int $limit, int $offset = 0): array
+    {
+        $query = $this->searchQuery($filters);
+        $total = (clone $query)->count();
+        $places = $query->skip(max(0, $offset))->take(max(1, $limit))->get()->all();
+
+        return [
+            'places' => $places,
+            'total' => $total,
+        ];
+    }
+
+    /**
+     * @param  array{user_id?: int|string|null, category?: string|null, governorate?: string|null, q?: string|null, sort?: string|null}  $filters
+     * @return Builder<Place>
+     */
+    private function searchQuery(array $filters): Builder
+    {
         $query = Place::where('status', 'approved')->with(self::thumbPhotos());
 
         if (! empty($filters['user_id'])) {
@@ -121,7 +151,7 @@ class PlaceDirectory
             $query->latest();
         }
 
-        return $query->paginate(self::PER_PAGE);
+        return $query;
     }
 
     /**

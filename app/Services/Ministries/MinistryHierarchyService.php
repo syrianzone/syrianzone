@@ -276,7 +276,7 @@ class MinistryHierarchyService
      *
      * @return array{
      *     ministry: array{slug: string, name_ar: string, name_en: string, kind: string, status: string},
-     *     leadership_tiers: list<array{tier_key: string, label_ar: string, members: list<array<string, string|int|bool|null>>}>,
+     *     leadership_tiers: list<array{tier: string, tier_label_ar: string, members: list<array<string, string|int|bool|null>>}>,
      *     subordinate_bodies: list<array{
      *         id: string,
      *         ministry_slug: string,

@@ -65,7 +65,7 @@ dataset('public tools', [
     'list-gov-web-sites' => [ListGovWebSitesTool::class, ['total', 'count', 'truncated', 'summary', 'sites']],
     'list-syrian-sites' => [ListSyrianSitesTool::class, ['total', 'count', 'truncated', 'sites']],
     'list-house-members' => [ListHouseMembersTool::class, ['source_url', 'total', 'count', 'truncated', 'members']],
-    'search-places' => [SearchPlacesTool::class, ['total', 'page', 'last_page', 'count', 'truncated', 'places']],
+    'search-places' => [SearchPlacesTool::class, ['total', 'offset', 'count', 'truncated', 'places']],
     'list-transit' => [ListTransitTool::class, ['total', 'count', 'truncated', 'cities']],
     'get-atlas' => [GetAtlasTool::class, ['as_of', 'datasets', 'indicators', 'units', 'values', 'estimated']],
     'list-polls' => [ListPollsTool::class, ['total', 'count', 'truncated', 'polls']],
@@ -237,6 +237,31 @@ it('never leaks unapproved places or inactive polls via public MCP tools', funct
     expect(callTool(SearchPlacesTool::class, ['id' => $pending->id])->isError())->toBeTrue();
     $approvedPayload = toolPayload(callTool(SearchPlacesTool::class, ['id' => $approved->id]));
     expect($approvedPayload['place']['id'])->toBe($approved->id);
+
+    // Seed 24 more approved places (25 total) and verify offset fetches past the first 20 rows.
+    for ($i = 2; $i <= 25; $i++) {
+        Place::create([
+            'user_id' => $owner->id,
+            'name' => "Approved Place {$i}",
+            'category' => 'nature',
+            'description' => "Description {$i}",
+            'lat' => 33.5138,
+            'lng' => 36.2765,
+            'status' => 'approved',
+        ]);
+    }
+
+    $batch1 = toolPayload(callTool(SearchPlacesTool::class, ['limit' => 20, 'offset' => 0]));
+    expect($batch1['total'])->toBe(25)
+        ->and($batch1['offset'])->toBe(0)
+        ->and($batch1['count'])->toBe(20)
+        ->and($batch1['truncated'])->toBeTrue();
+
+    $batch2 = toolPayload(callTool(SearchPlacesTool::class, ['limit' => 20, 'offset' => 20]));
+    expect($batch2['total'])->toBe(25)
+        ->and($batch2['offset'])->toBe(20)
+        ->and($batch2['count'])->toBe(5)
+        ->and($batch2['truncated'])->toBeFalse();
 
     $inactivePoll = Poll::create([
         'id' => (string) Str::uuid(),

@@ -4,6 +4,7 @@ use App\Jobs\PurgeCloudflareUrlsJob;
 use App\Models\SiteSetting;
 use App\Services\Edge\CloudflareEdgePurge;
 use App\Services\Jobs\JobDirectory;
+use App\Services\Transit\TransitCache;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
@@ -118,9 +119,47 @@ test('cloudflare api failures are logged and never fail the caller', function ()
         'services.cloudflare.api_token' => 'cf-token-err',
     ]);
 
-    app(CloudflareEdgePurge::class)->purgeUrlsNow(['https://syrian.zone/']);
+    $failed = app(CloudflareEdgePurge::class)->purgeUrlsNow(['https://syrian.zone/']);
 
+    expect($failed)->toBe(['https://syrian.zone/']);
     Log::shouldHaveReceived('warning')->once();
+});
+
+test('failed purge batches are retained in cache so the job retry succeeds', function () {
+    Queue::fake();
+    $attempt = 0;
+    Http::fake([
+        'https://api.cloudflare.com/client/v4/zones/zone-retry/purge_cache' => function () use (&$attempt) {
+            $attempt++;
+
+            return $attempt === 1
+                ? Http::response(['success' => false, 'errors' => [['message' => 'rate limited']]], 429)
+                : Http::response(['success' => true], 200);
+        },
+    ]);
+
+    config([
+        'services.cloudflare.purge_enabled' => true,
+        'services.cloudflare.zone_id' => 'zone-retry',
+        'services.cloudflare.api_token' => 'cf-token-retry',
+    ]);
+
+    CloudflareEdgePurge::purgePaths(['/mishwar', '/jobs']);
+
+    expect(fn () => (new PurgeCloudflareUrlsJob)->handle(app(CloudflareEdgePurge::class)))
+        ->toThrow(RuntimeException::class);
+
+    // Failed URLs remain queued for the retry attempt.
+    expect(Cache::get(CloudflareEdgePurge::PENDING_URLS_KEY))->toBe([
+        'https://syrian.zone/mishwar',
+        'https://syrian.zone/jobs',
+    ]);
+
+    // Second attempt drains and clears them cleanly.
+    (new PurgeCloudflareUrlsJob)->handle(app(CloudflareEdgePurge::class));
+
+    expect(Cache::get(CloudflareEdgePurge::PENDING_URLS_KEY))->toBeNull()
+        ->and($attempt)->toBe(2);
 });
 
 test('core cache invalidation helpers queue edge purge paths when enabled', function () {
@@ -134,6 +173,7 @@ test('core cache invalidation helpers queue edge purge paths when enabled', func
 
     SiteSetting::flushNavigationCache();
     JobDirectory::forgetCache();
+    app(TransitCache::class)->forgetCity('aleppo');
 
     Queue::assertPushed(PurgeCloudflareUrlsJob::class, 1);
 
@@ -141,5 +181,8 @@ test('core cache invalidation helpers queue edge purge paths when enabled', func
         'https://syrian.zone/',
         'https://syrian.zone/jobs',
         'https://syrian.zone/api/v1/jobs',
+        'https://syrian.zone/transit/city/aleppo',
+        'https://syrian.zone/api/v1/transit/cities/aleppo/routes',
+        'https://syrian.zone/api/v1/transit/cities/aleppo/map-data',
     );
 });

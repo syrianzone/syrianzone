@@ -33472,8 +33472,8 @@ export interface operations {
                                 status: string;
                             };
                             leadership_tiers: {
-                                tier_key: string;
-                                label_ar: string;
+                                tier: string;
+                                tier_label_ar: string;
                                 members: {
                                     [key: string]: string | number | boolean | null;
                                 }[];

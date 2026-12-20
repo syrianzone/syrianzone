@@ -91874,10 +91874,10 @@
                                                     "items": {
                                                         "type": "object",
                                                         "properties": {
-                                                            "tier_key": {
+                                                            "tier": {
                                                                 "type": "string"
                                                             },
-                                                            "label_ar": {
+                                                            "tier_label_ar": {
                                                                 "type": "string"
                                                             },
                                                             "members": {
@@ -91896,8 +91896,8 @@
                                                             }
                                                         },
                                                         "required": [
-                                                            "tier_key",
-                                                            "label_ar",
+                                                            "tier",
+                                                            "tier_label_ar",
                                                             "members"
                                                         ]
                                                     }

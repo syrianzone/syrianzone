@@ -114,7 +114,7 @@ export const wildlifeAdminApi = {
         return (
             await api.delete<ApiEnvelope<WildlifeDetail>>(
                 `${API_V1}/admin/wildlife/species/${encodeURIComponent(slug)}/draft`,
-                { data: { expected_version: expectedVersion } },
+                { expected_version: expectedVersion },
             )
         ).data;
     },
@@ -148,7 +148,7 @@ export const wildlifeAdminApi = {
 
     async remove(slug: string, expectedVersion: number): Promise<void> {
         await api.delete(`${API_V1}/admin/wildlife/species/${encodeURIComponent(slug)}`, {
-            data: { expected_version: expectedVersion },
+            expected_version: expectedVersion,
         });
     },
 };

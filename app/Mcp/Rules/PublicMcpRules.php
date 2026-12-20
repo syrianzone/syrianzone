@@ -3,6 +3,7 @@
 namespace App\Mcp\Rules;
 
 use App\Models\Atlas\AtlasUnit;
+use App\Services\Atlas\AtlasRules;
 use App\Services\Civic\CivicRules;
 use App\Services\GovWeb\GovWebRules;
 use App\Services\Places\PlaceRules;
@@ -117,7 +118,6 @@ final class PublicMcpRules
             'q' => ['sometimes', 'nullable', 'string', 'max:100'],
             'sort' => ['sometimes', 'nullable', 'string', Rule::in(['newest', 'popular'])],
             'governorate' => ['sometimes', 'nullable', 'string', Rule::in(array_column(Facts::governorates(), 'id'))],
-            'page' => ['sometimes', 'integer', 'min:1'],
         ];
     }
 
@@ -139,7 +139,7 @@ final class PublicMcpRules
     {
         return [
             'level' => ['sometimes', 'nullable', 'string', Rule::in([AtlasUnit::LEVEL_GOVERNORATE, AtlasUnit::LEVEL_DISTRICT])],
-            'unit' => ['sometimes', 'nullable', 'string', 'max:80', 'regex:/^'.\App\Services\Atlas\AtlasRules::UNIT_PATTERN.'$/'],
+            'unit' => ['sometimes', 'nullable', 'string', 'max:80', 'regex:/^'.AtlasRules::UNIT_PATTERN.'$/'],
             'include_history' => ['sometimes', 'boolean'],
         ];
     }

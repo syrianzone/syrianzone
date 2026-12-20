@@ -44,16 +44,17 @@ export interface MinistrySubordinateBody {
 
 export interface MinistryLeadershipMember {
     name_ar?: string | null;
-    title_ar?: string | null;
-    role_ar?: string | null;
-    slug?: string | null;
+    role_title_ar?: string | null;
+    tier?: string | null;
+    tier_label_ar?: string | null;
+    govtcvs_slug?: string | null;
     govtcvs_url?: string | null;
     [key: string]: string | number | boolean | null | undefined;
 }
 
 export interface MinistryLeadershipTier {
-    tier_key: string;
-    label_ar: string;
+    tier: string;
+    tier_label_ar: string;
     members: MinistryLeadershipMember[];
 }
 

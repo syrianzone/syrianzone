@@ -52,7 +52,8 @@ class TransitCache
         foreach (City::mapGroup($cityId) as $groupMember) {
             Cache::forget($this->mapDataKey($groupMember));
             Cache::forget($this->routesKey(City::mapGroup($groupMember)));
-            $paths[] = "/transit/{$groupMember}";
+            $paths[] = "/transit/city/{$groupMember}";
+            $paths[] = "/api/v1/transit/cities/{$groupMember}/routes";
             $paths[] = "/api/v1/transit/cities/{$groupMember}/map-data";
         }
 

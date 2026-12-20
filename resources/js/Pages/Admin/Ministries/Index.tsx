@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Building2, Edit, ExternalLink, Plus, Trash2, Users } from 'lucide-react';
 import AdminLayout from '@/Components/admin/AdminLayout';
 import DirectoryEmptyState from '@/Components/directory/DirectoryEmptyState';
@@ -99,6 +99,11 @@ export default function MinistriesAdminIndex({
     const [selectedSlug, setSelectedSlug] = useState<string>(initialMinistrySlug);
     const [hierarchy, setHierarchy] = useState<MinistryHierarchyPayload | null>(initialHierarchy);
     const [loading, setLoading] = useState(false);
+    const [switchFailed, setSwitchFailed] = useState(false);
+    const switchRequestId = useRef(0);
+
+    const loadedSlug = hierarchy?.ministry.slug ?? '';
+    const canEditLoaded = canManage && !loading && !switchFailed && loadedSlug !== '' && selectedSlug === loadedSlug;
 
     // Body create / edit dialog
     const [dialogOpen, setDialogOpen] = useState(false);
@@ -118,19 +123,27 @@ export default function MinistriesAdminIndex({
     );
 
     const selectMinistry = async (slug: string) => {
-        setSelectedSlug(slug);
+        const requestId = ++switchRequestId.current;
         setLoading(true);
+        setSwitchFailed(false);
         try {
             const data = await ministriesAdminApi.getHierarchy(slug, true);
+            if (requestId !== switchRequestId.current) return;
+            setSelectedSlug(data.ministry.slug);
             setHierarchy(data);
         } catch (err) {
+            if (requestId !== switchRequestId.current) return;
+            setSwitchFailed(true);
             notify.error(apiErrorMessage(err));
         } finally {
-            setLoading(false);
+            if (requestId === switchRequestId.current) {
+                setLoading(false);
+            }
         }
     };
 
     const openCreateDialog = () => {
+        if (!canEditLoaded) return;
         setEditingBody(null);
         setForm(EMPTY_FORM);
         setErrors({});
@@ -138,6 +151,7 @@ export default function MinistriesAdminIndex({
     };
 
     const openEditDialog = (body: MinistrySubordinateBody) => {
+        if (!canEditLoaded) return;
         setEditingBody(body);
         setForm({
             slug: body.slug,
@@ -158,14 +172,16 @@ export default function MinistriesAdminIndex({
 
     const handleSaveBody = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!selectedSlug) return;
+        if (!canEditLoaded || !loadedSlug) return;
 
         setSaving(true);
         setErrors({});
 
+        const targetMinistrySlug = editingBody ? editingBody.ministry_slug : loadedSlug;
+
         const payload: SaveMinistryBodyPayload = {
             body_id: editingBody?.id ?? undefined,
-            ministry_slug: selectedSlug,
+            ministry_slug: targetMinistrySlug,
             slug: form.slug.trim() || undefined,
             name_ar: form.name_ar.trim(),
             name_en: form.name_en.trim() || null,
@@ -181,11 +197,12 @@ export default function MinistriesAdminIndex({
 
         try {
             await ministriesAdminApi.saveBody(payload);
-            const refreshed = await ministriesAdminApi.getHierarchy(selectedSlug, true);
+            const refreshed = await ministriesAdminApi.getHierarchy(targetMinistrySlug, true);
             setHierarchy(refreshed);
+            setSelectedSlug(refreshed.ministry.slug);
             setMinistries((prev) =>
                 prev.map((m) =>
-                    m.slug === selectedSlug
+                    m.slug === targetMinistrySlug
                         ? { ...m, subordinate_bodies_count: refreshed.stats.subordinate_bodies_count }
                         : m,
                 ),
@@ -201,6 +218,7 @@ export default function MinistriesAdminIndex({
     };
 
     const handleDeleteBody = async (body: MinistrySubordinateBody) => {
+        if (!canEditLoaded || !loadedSlug) return;
         const ok = await confirmDialog({
             title: 'حذف الجهة التابعة نهائياً؟',
             description: `سيتم حذف «${body.name_ar}» نهائياً من هيكلة الوزارة. لإخفائها مؤقتاً يمكنك تعطيل خيار النشاط بدلاً من الحذف.`,
@@ -212,11 +230,12 @@ export default function MinistriesAdminIndex({
         setDeletingId(body.id);
         try {
             await ministriesAdminApi.deleteBody(body.id);
-            const refreshed = await ministriesAdminApi.getHierarchy(selectedSlug, true);
+            const refreshed = await ministriesAdminApi.getHierarchy(loadedSlug, true);
             setHierarchy(refreshed);
+            setSelectedSlug(refreshed.ministry.slug);
             setMinistries((prev) =>
                 prev.map((m) =>
-                    m.slug === selectedSlug
+                    m.slug === loadedSlug
                         ? { ...m, subordinate_bodies_count: refreshed.stats.subordinate_bodies_count }
                         : m,
                 ),
@@ -234,11 +253,11 @@ export default function MinistriesAdminIndex({
             title="إدارة هيكلة الوزارات"
             subtitle="استعراض مستويات القيادة وإدارة الهيئات والمديريات والمؤسسات التابعة لكل وزارة."
             activeSection="ministries"
-            publicHref={selectedSlug ? `/ministries/${selectedSlug}` : '/ministries'}
+            publicHref={loadedSlug ? `/ministries/${loadedSlug}` : '/ministries'}
             publicLabel="عرض صفحة الوزارة"
             actions={
-                canManage && selectedSlug ? (
-                    <Button type="button" size="sm" onClick={openCreateDialog}>
+                canManage && loadedSlug ? (
+                    <Button type="button" size="sm" disabled={!canEditLoaded} onClick={openCreateDialog}>
                         <Plus className="me-1.5 h-4 w-4" aria-hidden="true" />
                         إضافة جهة تابعة
                     </Button>
@@ -301,24 +320,24 @@ export default function MinistriesAdminIndex({
                                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                                         {hierarchy.leadership_tiers.map((tier) => (
                                             <div
-                                                key={tier.tier_key}
+                                                key={tier.tier}
                                                 className="rounded-lg border border-border bg-muted/20 p-3"
                                             >
                                                 <div className="text-xs font-semibold text-muted-foreground">
-                                                    {tier.label_ar}
+                                                    {tier.tier_label_ar}
                                                 </div>
                                                 <ul className="mt-2 space-y-1.5 text-sm">
                                                     {tier.members.map((member, idx) => (
                                                         <li
-                                                            key={`${tier.tier_key}-${idx}`}
+                                                            key={`${tier.tier}-${idx}`}
                                                             className="flex items-center justify-between gap-2"
                                                         >
                                                             <span className="font-medium text-foreground">
                                                                 {String(member.name_ar ?? '—')}
                                                             </span>
-                                                            {member.title_ar && (
+                                                            {member.role_title_ar && (
                                                                 <span className="text-xs text-muted-foreground">
-                                                                    {String(member.title_ar)}
+                                                                    {String(member.role_title_ar)}
                                                                 </span>
                                                             )}
                                                         </li>
@@ -379,6 +398,7 @@ export default function MinistriesAdminIndex({
                                                         type="button"
                                                         variant="outline"
                                                         size="sm"
+                                                        disabled={!canEditLoaded}
                                                         onClick={() => openEditDialog(body)}
                                                     >
                                                         <Edit className="me-1 h-3.5 w-3.5" aria-hidden="true" />
@@ -388,7 +408,7 @@ export default function MinistriesAdminIndex({
                                                         type="button"
                                                         variant="ghost"
                                                         size="icon"
-                                                        disabled={deletingId === body.id}
+                                                        disabled={!canEditLoaded || deletingId === body.id}
                                                         onClick={() => handleDeleteBody(body)}
                                                         aria-label={`حذف ${body.name_ar}`}
                                                         className="text-destructive hover:text-destructive"
@@ -455,6 +475,7 @@ export default function MinistriesAdminIndex({
                                                                 type="button"
                                                                 variant="outline"
                                                                 size="sm"
+                                                                disabled={!canEditLoaded}
                                                                 onClick={() => openEditDialog(body)}
                                                             >
                                                                 <Edit className="me-1 h-3.5 w-3.5" aria-hidden="true" />
@@ -464,7 +485,7 @@ export default function MinistriesAdminIndex({
                                                                 type="button"
                                                                 variant="ghost"
                                                                 size="icon"
-                                                                disabled={deletingId === body.id}
+                                                                disabled={!canEditLoaded || deletingId === body.id}
                                                                 onClick={() => handleDeleteBody(body)}
                                                                 aria-label={`حذف ${body.name_ar}`}
                                                                 className="text-destructive hover:text-destructive"

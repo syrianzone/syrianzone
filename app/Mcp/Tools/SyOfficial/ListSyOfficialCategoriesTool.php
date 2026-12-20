@@ -48,6 +48,7 @@ class ListSyOfficialCategoriesTool extends SyOfficialTool
     {
         return [
             'limit' => $this->limitField($schema, 'categories'),
+            'offset' => $this->offsetField($schema, 'categories'),
         ];
     }
 

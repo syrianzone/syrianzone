@@ -50,6 +50,7 @@ class ListGovAppsTool extends GovAppsTool
                 ->description('When true, return only the apps visible on the public site.')
                 ->default(false),
             'limit' => $this->limitField($schema, 'apps'),
+            'offset' => $this->offsetField($schema, 'apps'),
         ];
     }
 

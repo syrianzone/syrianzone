@@ -45,6 +45,7 @@ class ListMinistryHierarchyTool extends MinistryTool
                 ->description('When true, include inactive subordinate bodies in the result. Defaults to false.'),
 
             'limit' => $this->limitField($schema, 'subordinate bodies'),
+            'offset' => $this->offsetField($schema, 'subordinate bodies'),
         ];
     }
 

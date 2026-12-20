@@ -50,6 +50,7 @@ class ListPollCandidatesTool extends PollTool
             'search' => $schema->string()
                 ->description('Optional substring match on candidate name or title.'),
             'limit' => $this->limitField($schema, 'candidates'),
+            'offset' => $this->offsetField($schema, 'candidates'),
         ];
     }
 

@@ -47,6 +47,7 @@ class ListCrossingsAdminTool extends CrossingsTool
                 ->description('Optional search text matched against Arabic/English name, slug, country, or governorate.'),
 
             'limit' => $this->limitField($schema, 'crossings'),
+            'offset' => $this->offsetField($schema, 'crossings'),
         ];
     }
 

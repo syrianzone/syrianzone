@@ -47,6 +47,7 @@ class ListGovWebSitesTool extends GovWebTool
             'q' => $schema->string()
                 ->description('Optional search text matched against slug, Arabic/English name, canonical host, or ministry_slug.'),
             'limit' => $this->limitField($schema, 'sites'),
+            'offset' => $this->offsetField($schema, 'sites'),
         ];
     }
 

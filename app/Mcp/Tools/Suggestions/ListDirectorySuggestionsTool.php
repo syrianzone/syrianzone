@@ -60,6 +60,7 @@ class ListDirectorySuggestionsTool extends AuditedTool
                 ->default('pending'),
 
             'limit' => $this->limitField($schema, 'suggestions'),
+            'offset' => $this->offsetField($schema, 'suggestions'),
         ];
     }
 

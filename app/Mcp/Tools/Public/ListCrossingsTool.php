@@ -40,6 +40,7 @@ class ListCrossingsTool extends PublicTool
                 ->description('Optional border direction filter (north, south, east, west).'),
 
             'limit' => $this->limitField($schema, 'crossings'),
+            'offset' => $this->offsetField($schema, 'crossings'),
         ];
     }
 

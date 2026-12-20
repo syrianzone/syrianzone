@@ -44,6 +44,7 @@ class ListCompassFiguresTool extends AuditedTool
                 ->default(false),
 
             'limit' => $this->limitField($schema, 'figures'),
+            'offset' => $this->offsetField($schema, 'figures'),
         ];
     }
 

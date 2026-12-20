@@ -53,6 +53,7 @@ class ListHouseMembersAdminTool extends HouseTool
                 ->description('Optional search text matched against name_ar, governorate_ar, district, town, member_number, or management_position.'),
 
             'limit' => $this->limitField($schema, 'members'),
+            'offset' => $this->offsetField($schema, 'members'),
         ];
     }
 

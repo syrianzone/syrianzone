@@ -34,6 +34,7 @@ class ListPromiseSectorsTool extends PromisesTool
     {
         return [
             'limit' => $this->limitField($schema, 'sectors'),
+            'offset' => $this->offsetField($schema, 'sectors'),
         ];
     }
 

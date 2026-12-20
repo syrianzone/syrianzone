@@ -56,6 +56,7 @@ class ListSyOfficialEntitiesTool extends SyOfficialTool
                 ->description('When true, return only entries visible on the public site.')
                 ->default(false),
             'limit' => $this->limitField($schema, 'entities'),
+            'offset' => $this->offsetField($schema, 'entities'),
         ];
     }
 

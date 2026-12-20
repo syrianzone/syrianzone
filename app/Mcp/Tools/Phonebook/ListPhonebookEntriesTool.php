@@ -58,6 +58,7 @@ class ListPhonebookEntriesTool extends AuditedTool
                 ->default(false),
 
             'limit' => $this->limitField($schema, 'entries'),
+            'offset' => $this->offsetField($schema, 'entries'),
         ];
     }
 

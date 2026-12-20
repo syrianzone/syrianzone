@@ -6,6 +6,7 @@ use App\Mcp\Tools\Jobs\ListJobsAdminTool;
 use App\Mcp\Tools\Jobs\ToggleJobTool;
 use App\Mcp\Tools\Jobs\UpdateJobTool;
 use App\Mcp\Tools\Phonebook\ListPhonebookCategoriesTool;
+use App\Mcp\Tools\Phonebook\ListPhonebookEntriesTool;
 use App\Mcp\Tools\Places\ApprovePlaceEditSuggestionTool;
 use App\Mcp\Tools\Places\ListPlaceEditSuggestionsTool;
 use App\Mcp\Tools\Places\RejectPlaceEditSuggestionTool;
@@ -17,6 +18,7 @@ use App\Mcp\Tools\Public\ListCrossingsTool;
 use App\Mcp\Tools\Public\ListJobsTool;
 use App\Models\JobListing;
 use App\Models\PhonebookCategory;
+use App\Models\PhonebookEntry;
 use App\Models\Place;
 use App\Models\PlaceEditSuggestion;
 use App\Models\PlaceReport;
@@ -290,4 +292,59 @@ it('bounds list tools with limit and rejects out-of-range limits', function () {
     $abroad = toolPayload(callTool(ListAbroadResourcesTool::class, ['limit' => 2]));
     expect($abroad['count'])->toBeLessThanOrEqual(2);
     expect(callTool(ListAbroadResourcesTool::class, ['limit' => 0])->isError())->toBeTrue();
+});
+
+it('paginates bounded MCP list tools beyond 200 rows via offset', function () {
+    $category = PhonebookCategory::create([
+        'id' => 'cat-bulk',
+        'label_ar' => 'تصنيف كبير',
+        'label_en' => 'Bulk Category',
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+
+    $rows = [];
+    $now = now();
+    for ($i = 1; $i <= 205; $i++) {
+        $rows[] = [
+            'id' => sprintf('entry-%03d', $i),
+            'category_id' => $category->id,
+            'name_ar' => "خدمة {$i}",
+            'name_en' => "Service {$i}",
+            'number' => sprintf('110%04d', $i),
+            'is_whatsapp' => false,
+            'order_column' => $i,
+            'is_active' => true,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ];
+    }
+    PhonebookEntry::insert($rows);
+
+    $user = agentUser(['permissions' => [PermissionCatalogue::PHONEBOOK_EDIT]]);
+    agentToken($user, [PermissionCatalogue::PHONEBOOK_EDIT]);
+
+    $first = toolPayload(callTool(ListPhonebookEntriesTool::class, [
+        'category_id' => $category->id,
+        'limit' => 200,
+        'offset' => 0,
+    ]));
+    expect($first['total'])->toBe(205)
+        ->and($first['count'])->toBe(200)
+        ->and($first['truncated'])->toBeTrue()
+        ->and($first['entries'][0]['id'])->toBe('entry-001')
+        ->and($first['entries'][199]['id'])->toBe('entry-200');
+
+    $second = toolPayload(callTool(ListPhonebookEntriesTool::class, [
+        'category_id' => $category->id,
+        'limit' => 200,
+        'offset' => 200,
+    ]));
+    expect($second['total'])->toBe(205)
+        ->and($second['count'])->toBe(5)
+        ->and($second['truncated'])->toBeFalse()
+        ->and($second['entries'][0]['id'])->toBe('entry-201')
+        ->and($second['entries'][4]['id'])->toBe('entry-205');
+
+    expect(callTool(ListPhonebookEntriesTool::class, ['offset' => -1])->isError())->toBeTrue();
 });

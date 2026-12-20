@@ -56,6 +56,7 @@ class ListAbroadResourcesAdminTool extends AbroadTool
                 ->description('Optional search text matched against slug, Arabic/original name, publisher, description, or country.'),
 
             'limit' => $this->limitField($schema, 'resources'),
+            'offset' => $this->offsetField($schema, 'resources'),
         ];
     }
 

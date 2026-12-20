@@ -41,6 +41,7 @@ class ListPollGroupsTool extends PollTool
                 ->description('Poll UUID or slug, e.g. "best-ministers".')
                 ->required(),
             'limit' => $this->limitField($schema, 'groups'),
+            'offset' => $this->offsetField($schema, 'groups'),
         ];
     }
 

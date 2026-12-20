@@ -42,6 +42,7 @@ class ListSyrianSitesAdminTool extends SyrianSitesTool
                 ->description('Optional search text matched against name, slug, description, url, or category.'),
 
             'limit' => $this->limitField($schema, 'sites'),
+            'offset' => $this->offsetField($schema, 'sites'),
         ];
     }
 

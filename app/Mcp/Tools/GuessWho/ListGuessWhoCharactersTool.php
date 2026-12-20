@@ -44,6 +44,7 @@ class ListGuessWhoCharactersTool extends AuditedTool
                 ->default(false),
 
             'limit' => $this->limitField($schema, 'characters'),
+            'offset' => $this->offsetField($schema, 'characters'),
         ];
     }
 

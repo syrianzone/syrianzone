@@ -39,6 +39,7 @@ class ListCompassPersonasTool extends AuditedTool
                 ->description('When true, return only personas enabled on the public compass.')
                 ->default(false),
             'limit' => $this->limitField($schema, 'personas'),
+            'offset' => $this->offsetField($schema, 'personas'),
         ];
     }
 

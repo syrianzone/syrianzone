@@ -41,6 +41,7 @@ class ListWildlifeSpeciesTool extends WildlifeTool
             'group' => $schema->string()->enum(['mammal', 'bird', 'reptile', 'amphibian', 'fish', 'invertebrate']),
             'query' => $schema->string()->description('Matches the slug, Arabic, English or scientific name.'),
             'limit' => $this->limitField($schema, 'species'),
+            'offset' => $this->offsetField($schema, 'species'),
         ];
     }
 

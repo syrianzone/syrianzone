@@ -46,6 +46,7 @@ class ListAbroadResourcesTool extends PublicTool
             'q' => $schema->string()
                 ->description('Optional Arabic or English search text.'),
             'limit' => $this->limitField($schema, 'resources'),
+            'offset' => $this->offsetField($schema, 'resources'),
         ];
     }
 

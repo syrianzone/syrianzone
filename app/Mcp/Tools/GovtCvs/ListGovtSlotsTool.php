@@ -34,6 +34,7 @@ class ListGovtSlotsTool extends GovtCvsTool
     {
         return [
             'limit' => $this->limitField($schema, 'slots'),
+            'offset' => $this->offsetField($schema, 'slots'),
         ];
     }
 

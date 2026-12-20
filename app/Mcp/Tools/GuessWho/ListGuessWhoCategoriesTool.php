@@ -39,6 +39,7 @@ class ListGuessWhoCategoriesTool extends AuditedTool
                 ->description('When true, return only active categories.')
                 ->default(false),
             'limit' => $this->limitField($schema, 'categories'),
+            'offset' => $this->offsetField($schema, 'categories'),
         ];
     }
 

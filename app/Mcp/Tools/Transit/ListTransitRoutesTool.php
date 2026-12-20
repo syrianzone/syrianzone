@@ -46,6 +46,7 @@ class ListTransitRoutesTool extends TransitTool
                 ->description('Restrict to one governorate. Optional.'),
 
             'limit' => $this->limitField($schema, 'routes'),
+            'offset' => $this->offsetField($schema, 'routes'),
         ];
     }
 

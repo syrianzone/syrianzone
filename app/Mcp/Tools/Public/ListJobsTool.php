@@ -56,6 +56,7 @@ class ListJobsTool extends PublicTool
                 ->nullable(),
 
             'limit' => $this->limitField($schema, 'jobs'),
+            'offset' => $this->offsetField($schema, 'jobs'),
         ];
     }
 

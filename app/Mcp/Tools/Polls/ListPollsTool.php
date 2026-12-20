@@ -42,6 +42,7 @@ class ListPollsTool extends AuditedTool
                 ->description('When true, return only currently active polls.')
                 ->default(false),
             'limit' => $this->limitField($schema, 'polls'),
+            'offset' => $this->offsetField($schema, 'polls'),
         ];
     }
 

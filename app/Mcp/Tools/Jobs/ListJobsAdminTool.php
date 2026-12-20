@@ -65,6 +65,7 @@ class ListJobsAdminTool extends JobsTool
                 ->description('Optional Arabic or English search text matched against slug, title, organization, unit, place, or country.'),
 
             'limit' => $this->limitField($schema, 'jobs'),
+            'offset' => $this->offsetField($schema, 'jobs'),
         ];
     }
 

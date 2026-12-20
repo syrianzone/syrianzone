@@ -43,6 +43,7 @@ class ListPhonebookCategoriesTool extends AuditedTool
                 ->description('When true, return only categories visible on the public site.')
                 ->default(false),
             'limit' => $this->limitField($schema, 'categories'),
+            'offset' => $this->offsetField($schema, 'categories'),
         ];
     }
 

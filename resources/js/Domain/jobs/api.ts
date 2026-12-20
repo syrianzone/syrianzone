@@ -1,4 +1,5 @@
 import { api, API_V1, type ApiEnvelope } from '@/Lib/api';
+import type { paths } from '@/types/api.generated';
 
 export interface AdminJob {
     slug: string;
@@ -52,7 +53,11 @@ export interface JobWriteInput {
     status?: 'open' | 'closed';
 }
 
-type WriteEnvelope = ApiEnvelope<AdminJob, Record<string, never>, { message: string }>;
+export type AdminJobResponse = NonNullable<
+    paths['/v1/admin/jobs']['post']['responses'][201]['content']['application/json']['data']
+>;
+
+type WriteEnvelope = ApiEnvelope<AdminJobResponse, Record<string, never>, { message: string }>;
 
 const BASE = `${API_V1}/admin/jobs`;
 

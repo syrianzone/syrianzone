@@ -34,6 +34,7 @@ import {
     MishwarIcon,
     PhonebookIcon,
     PromisesIcon,
+    RecipesIcon,
     SitesIcon,
     SyOfficialIcon,
     TransitIcon,
@@ -75,6 +76,7 @@ const SECTION_ICONS: Record<IncomingSectionId, React.ComponentType<{ className?:
     promises: PromisesIcon,
     places: MishwarIcon,
     transit: TransitIcon,
+    recipes: RecipesIcon,
 };
 
 const DIRECTORY_SECTION_CAPABILITY: Record<SuggestionModule, Capability> = {
@@ -102,6 +104,10 @@ const ITEM_TYPE_META: Record<
     place_report: { label: 'بلاغ على مكان', category: 'reports', variant: 'destructive' },
     transit_new_route: { label: 'مسار جديد', category: 'additions', variant: 'default' },
     transit_route_edit: { label: 'تعديل مسار', category: 'edits', variant: 'secondary' },
+    recipe_submission: { label: 'وصفة جديدة', category: 'additions', variant: 'default' },
+    recipe_reapproval: { label: 'إعادة موافقة وصفة', category: 'edits', variant: 'secondary' },
+    recipe_report: { label: 'بلاغ على وصفة', category: 'reports', variant: 'destructive' },
+    recipe_list: { label: 'قائمة وصفات', category: 'additions', variant: 'outline' },
 };
 
 const CATEGORY_OPTIONS: ReadonlyArray<{ value: CategoryFilter; label: string }> = [
@@ -359,6 +365,30 @@ export default function IncomingSuggestionsIndex({ initialOverview }: Props) {
                 : published
                     ? 'تم إخفاء المكان وإغلاق البلاغ.'
                     : 'تم إغلاق البلاغ.',
+        );
+    };
+
+    const handlePlaceEditSuggestionDecision = async (
+        item: IncomingSuggestionItem,
+        action: 'approve' | 'reject',
+    ) => {
+        if (action === 'reject') {
+            const ok = await confirmDialog({
+                title: `رفض اقتراح تعديل «${item.title}»؟`,
+                description: 'سيُرفض الاقتراح دون تعديل بيانات المكان.',
+                destructive: true,
+                confirmText: 'رفض',
+            });
+            if (!ok) return;
+        }
+        const note = notes[item.uid];
+        await runAction(
+            item.uid,
+            () =>
+                action === 'approve'
+                    ? placesApi.adminApproveEditSuggestion(Number(item.record_id), note)
+                    : placesApi.adminRejectEditSuggestion(Number(item.record_id), note),
+            action === 'approve' ? 'تم اعتماد التعديل وتطبيقه على المكان.' : 'تم رفض اقتراح التعديل.',
         );
     };
 
@@ -635,6 +665,7 @@ export default function IncomingSuggestionsIndex({ initialOverview }: Props) {
                                     item.item_type === 'promise_report_error';
                                 const isPlaceItem =
                                     item.item_type === 'place_submission' || item.item_type === 'place_report';
+                                const isPlaceEditSuggestion = item.item_type === 'place_edit_suggestion';
                                 const isTransitItem =
                                     item.item_type === 'transit_new_route' ||
                                     item.item_type === 'transit_route_edit';
@@ -644,12 +675,16 @@ export default function IncomingSuggestionsIndex({ initialOverview }: Props) {
                                 const canActDirectory = Boolean(directoryCapability && can(directoryCapability));
                                 const canActPromise = isPromiseItem && can('promises.review');
                                 const canActPlace = isPlaceItem && can('places.approve');
+                                const canApprovePlaceEdit = isPlaceEditSuggestion && can('places.edit');
+                                const canRejectPlaceEdit = isPlaceEditSuggestion && can('places.review');
                                 const canApproveTransit = isTransitItem && can('transit.approve');
                                 const canRejectTransit = isTransitItem && can('transit.reject');
                                 const canActOnItem =
                                     canActDirectory ||
                                     canActPromise ||
                                     canActPlace ||
+                                    canApprovePlaceEdit ||
+                                    canRejectPlaceEdit ||
                                     canApproveTransit ||
                                     canRejectTransit;
                                 const payloadEntries = Object.entries(item.payload ?? {}).filter(
@@ -986,6 +1021,52 @@ export default function IncomingSuggestionsIndex({ initialOverview }: Props) {
                                                                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                                                                 رفض البلاغ
                                                             </Button>
+                                                        </div>
+                                                    ) : item.item_type === 'place_edit_suggestion' &&
+                                                      (canApprovePlaceEdit || canRejectPlaceEdit) ? (
+                                                        <div className="flex flex-wrap items-center gap-2">
+                                                            {canApprovePlaceEdit && (
+                                                                <Button
+                                                                    type="button"
+                                                                    size="sm"
+                                                                    disabled={isBusy}
+                                                                    onClick={() =>
+                                                                        void handlePlaceEditSuggestionDecision(
+                                                                            item,
+                                                                            'approve',
+                                                                        )
+                                                                    }
+                                                                    className="gap-1.5"
+                                                                >
+                                                                    {isBusy ? (
+                                                                        <Loader2
+                                                                            className="h-3.5 w-3.5 animate-spin"
+                                                                            aria-hidden="true"
+                                                                        />
+                                                                    ) : (
+                                                                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                                                    )}
+                                                                    اعتماد وتطبيق
+                                                                </Button>
+                                                            )}
+                                                            {canRejectPlaceEdit && (
+                                                                <Button
+                                                                    type="button"
+                                                                    size="sm"
+                                                                    variant="outline"
+                                                                    disabled={isBusy}
+                                                                    onClick={() =>
+                                                                        void handlePlaceEditSuggestionDecision(
+                                                                            item,
+                                                                            'reject',
+                                                                        )
+                                                                    }
+                                                                    className="gap-1.5 text-destructive hover:text-destructive"
+                                                                >
+                                                                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                                                                    رفض
+                                                                </Button>
+                                                            )}
                                                         </div>
                                                     ) : (
                                                         <div className="flex flex-wrap items-center gap-2">

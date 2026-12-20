@@ -4,6 +4,7 @@ namespace App\Services\Jobs;
 
 use App\Models\JobListing;
 use App\Models\JobListingSource;
+use App\Services\Edge\CloudflareEdgePurge;
 use App\Support\ArabicSearch;
 use Illuminate\Support\Facades\Cache;
 
@@ -23,6 +24,7 @@ final class JobDirectory
     public static function forgetCache(): void
     {
         Cache::forget(self::CACHE_KEY);
+        CloudflareEdgePurge::purgePaths(['/jobs', '/api/v1/jobs']);
     }
 
     /**
@@ -108,7 +110,7 @@ final class JobDirectory
      */
     private function snapshot(): array
     {
-        return Cache::remember(self::CACHE_KEY, self::CACHE_SECONDS, function (): array {
+        return Cache::flexible(self::CACHE_KEY, [self::CACHE_SECONDS, self::CACHE_SECONDS * 2], function (): array {
             $attributions = [];
             foreach (JobSources::all() as $source) {
                 if (isset($source['attribution'])) {

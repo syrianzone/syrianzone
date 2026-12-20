@@ -3,6 +3,7 @@
 namespace App\Services\Recipes;
 
 use App\Models\SiteSetting;
+use App\Services\Edge\CloudflareEdgePurge;
 use App\Support\Ai\GeminiClient;
 use Illuminate\Support\Facades\Cache;
 
@@ -22,7 +23,7 @@ final class RecipeSettingsService
      */
     public function get(): array
     {
-        return Cache::remember(self::CACHE_KEY, 300, function (): array {
+        return Cache::flexible(self::CACHE_KEY, [300, 600], function (): array {
             $defaults = $this->defaults();
 
             try {
@@ -89,6 +90,7 @@ final class RecipeSettingsService
     public function flushCache(): void
     {
         Cache::forget(self::CACHE_KEY);
+        CloudflareEdgePurge::purgePaths(['/recipes']);
     }
 
     /**

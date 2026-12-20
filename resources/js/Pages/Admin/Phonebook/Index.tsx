@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { router } from '@inertiajs/react';
 import {
-    Plus, Edit, Trash2, Eye, EyeOff, Phone, ExternalLink, Inbox
+    Plus, Edit, Trash2, Eye, EyeOff, Phone, ExternalLink, Inbox, ArrowUpDown
 } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/Components/ui/card";
+import SortableList from '@/Components/directory/SortableList';
 import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
 import { Badge } from "@/Components/ui/badge";
@@ -21,9 +23,9 @@ import AdminLayout from '@/Components/admin/AdminLayout';
 import OfficialEntitySelect, { type OfficialEntitySelectOption } from '@/Components/admin/OfficialEntitySelect';
 import { useCan } from '@/Lib/useCan';
 import { notify } from '@/Lib/notify';
-import { adminWrite } from '@/Lib/useJsonForm';
 import { confirmDialog } from '@/Lib/confirm';
 import { governorateById, governorateOptions } from '@/Domain/geography/governorates';
+import { phonebookAdminApi } from '@/Domain/phonebook/api';
 import type { PhonebookCategory, PhonebookEntry, PhonebookEntryPayload } from '@/Domain/phonebook/types';
 
 interface AdminPhonebookProps {
@@ -48,6 +50,7 @@ export default function PhonebookAdminIndex({
     const canEdit = can('phonebook.edit');
     const canToggle = can('phonebook.toggle');
     const canDelete = can('phonebook.delete');
+    const canReorder = can('phonebook.reorder');
 
     const [activeTab, setActiveTab] = useState('entries');
     const [pendingSuggestionsCount, setPendingSuggestionsCount] = useState(initialPendingSuggestionsCount);
@@ -119,9 +122,13 @@ export default function PhonebookAdminIndex({
     const handleDeleteCategory = async (id: string) => {
         const ok = await confirmDialog({ title: 'حذف هذه الفئة بالكامل؟', destructive: true, confirmText: 'حذف' });
         if (!ok) return;
-        await adminWrite('delete', `/api/v1/admin/phonebook/categories/${id}`, undefined, {
+        await phonebookAdminApi.deleteCategory(id, {
             onSuccess: () => setCategoryModalOpen(false),
         });
+    };
+
+    const handleToggleCategory = (id: string) => {
+        void phonebookAdminApi.toggleCategory(id);
     };
 
     const openCreateEntry = () => {
@@ -175,13 +182,12 @@ export default function PhonebookAdminIndex({
         if (entrySaving) return;
         setEntrySaving(true);
         setEntryErrors({});
-        const url = editingEntry ? `/api/v1/admin/phonebook/entries/${editingEntry.id}` : '/api/v1/admin/phonebook/entries';
         const payload: PhonebookEntryPayload = {
             ...entryForm,
             governorate_id: entryForm.governorate_id || null,
             official_entity_id: entryForm.official_entity_id || null,
         };
-        void adminWrite(editingEntry ? 'put' : 'post', url, payload, {
+        void phonebookAdminApi.saveEntry(editingEntry ? editingEntry.id : null, payload, {
             onSuccess: () => setEntryModalOpen(false),
             onFieldErrors: (errors) => {
                 setEntryErrors(errors);
@@ -196,13 +202,13 @@ export default function PhonebookAdminIndex({
     };
 
     const handleToggleActive = (id: string) => {
-        void adminWrite('patch', `/api/v1/admin/phonebook/entries/${id}/toggle`);
+        void phonebookAdminApi.toggleEntry(id);
     };
 
     const handleDeleteEntry = async (id: string) => {
         const ok = await confirmDialog({ title: 'حذف هذا الرقم؟', destructive: true, confirmText: 'حذف' });
         if (!ok) return;
-        await adminWrite('delete', `/api/v1/admin/phonebook/entries/${id}`);
+        await phonebookAdminApi.deleteEntry(id);
     };
 
     return (
@@ -230,6 +236,10 @@ export default function PhonebookAdminIndex({
                             <TabsTrigger value="entries" className="gap-2 text-sm">
                                 <Phone className="w-4 h-4" />
                                 <span>الأرقام ({entries.length})</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="sorting" className="gap-2 text-sm">
+                                <ArrowUpDown className="w-4 h-4" />
+                                <span>إعادة الترتيب</span>
                             </TabsTrigger>
                             <TabsTrigger value="suggestions" className="gap-2 text-sm">
                                 <Inbox className="w-4 h-4" />
@@ -265,6 +275,22 @@ export default function PhonebookAdminIndex({
                                             {count}
                                         </Badge>
                                     </Button>
+                                    {canToggle && (
+                                        <Button
+                                            aria-label={cat.is_active ? `إخفاء فئة ${cat.label_ar}` : `تفعيل فئة ${cat.label_ar}`}
+                                            variant="ghost"
+                                            size="icon"
+                                            onClick={() => handleToggleCategory(cat.id)}
+                                            className="h-9 w-9 text-muted-foreground hover:text-foreground"
+                                            title={cat.is_active ? 'إخفاء الفئة' : 'تفعيل الفئة'}
+                                        >
+                                            {cat.is_active ? (
+                                                <Eye className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                                            ) : (
+                                                <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                                            )}
+                                        </Button>
+                                    )}
                                     {canEdit && (
                                         <Button aria-label="تعديل الفئة"
                                             variant="ghost"
@@ -429,6 +455,58 @@ export default function PhonebookAdminIndex({
                     </div>
                         </TabsContent>
 
+                        <TabsContent value="sorting" className="space-y-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <Card className="border-border">
+                                    <CardHeader>
+                                        <CardTitle className="text-lg">ترتيب الفئات</CardTitle>
+                                        <CardDescription>تحديد ترتيب ظهور الفئات في دليل الهاتف</CardDescription>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <SortableList
+                                            items={categories.map((c) => ({ id: c.id, label: c.label_ar, subtitle: c.label_en ?? c.id }))}
+                                            endpoint={phonebookAdminApi.reorderCategoriesEndpoint()}
+                                            capability="phonebook.reorder"
+                                            canReorder={canReorder}
+                                            onSaved={() => router.reload()}
+                                        />
+                                    </CardContent>
+                                </Card>
+
+                                <Card className="border-border">
+                                    <CardHeader>
+                                        <CardTitle className="text-lg">ترتيب أرقام فئة محددة</CardTitle>
+                                        <CardDescription>اختر فئة لإعادة ترتيب الأرقام التابعة لها</CardDescription>
+                                    </CardHeader>
+                                    <CardContent className="space-y-4">
+                                        <select
+                                            aria-label="اختر فئة للترتيب"
+                                            value={selectedCategory === 'all' ? (categories[0]?.id ?? '') : selectedCategory}
+                                            onChange={(e) => directory.setFilters({ ...directory.filters, category: [e.target.value] })}
+                                            className="w-full h-9 px-3 rounded-md border border-input bg-card text-sm text-foreground"
+                                        >
+                                            {categories.map((c) => (
+                                                <option key={c.id} value={c.id}>
+                                                    {c.label_ar}
+                                                </option>
+                                            ))}
+                                        </select>
+
+                                        <SortableList
+                                            key={selectedCategory === 'all' ? (categories[0]?.id ?? 'all') : selectedCategory}
+                                            items={entries
+                                                .filter((e) => e.category_id === (selectedCategory === 'all' ? categories[0]?.id : selectedCategory))
+                                                .map((e) => ({ id: e.id, label: e.name_ar, subtitle: e.number }))}
+                                            endpoint={phonebookAdminApi.reorderEntriesEndpoint()}
+                                            capability="phonebook.reorder"
+                                            canReorder={canReorder}
+                                            onSaved={() => router.reload()}
+                                        />
+                                    </CardContent>
+                                </Card>
+                            </div>
+                        </TabsContent>
+
                         <TabsContent value="suggestions" className="space-y-4">
                             <SuggestionsReviewPanel
                                 module="phonebook"
@@ -582,7 +660,7 @@ export default function PhonebookAdminIndex({
                         open={categoryModalOpen}
                         onOpenChange={setCategoryModalOpen}
                         category={editingCategory}
-                        endpoint="/api/v1/admin/phonebook/categories"
+                        endpoint={phonebookAdminApi.categoriesEndpoint()}
                         title={{ create: 'إضافة فئة جديدة', edit: 'تعديل بيانات الفئة' }}
                         submit={{ create: 'حفظ الفئة', edit: 'حفظ الفئة' }}
                         slug={{ label: 'معرف الفئة (Slug)', placeholder: 'emergency, governorates, hospitals...', maxLength: 64 }}

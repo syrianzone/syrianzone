@@ -58,6 +58,16 @@ class GovAppService
     }
 
     /**
+     * Soft-deleted apps available to restore in the admin console.
+     *
+     * @return Collection<int, GovApp>
+     */
+    public function trashedApps()
+    {
+        return GovApp::onlyTrashed()->orderByDesc('deleted_at')->get();
+    }
+
+    /**
      * The public feed: active apps with their official entity, in order.
      *
      * @return Collection<int, GovApp>
@@ -369,6 +379,44 @@ class GovAppService
                     $this->policy->authorize($actor, GovAppPolicy::TOGGLE);
 
                     $locked->is_active = $isActive;
+                    $locked->save();
+                    $this->govWebSync()->syncGovApp($locked);
+
+                    return $locked;
+                });
+                $committed = true;
+
+                return $updated;
+            });
+        } finally {
+            if ($committed) {
+                $this->flushCache();
+            }
+        }
+
+        return $app;
+    }
+
+    /**
+     * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
+     */
+    public function toggleActive(Actor $actor, string $id): GovApp
+    {
+        $committed = false;
+
+        try {
+            $app = $this->govWebSync()->withSourceLock('gov_app:'.$id, function () use ($actor, $id, &$committed): GovApp {
+                $updated = DB::transaction(function () use ($actor, $id): GovApp {
+                    /** @var GovApp|null $locked */
+                    $locked = GovApp::query()->whereKey($id)->lockForUpdate()->first();
+                    if ($locked === null) {
+                        throw DirectoryActionException::notFound($id, 'App');
+                    }
+
+                    $this->policy->authorize($actor, GovAppPolicy::TOGGLE);
+
+                    $locked->is_active = ! (bool) $locked->is_active;
                     $locked->save();
                     $this->govWebSync()->syncGovApp($locked);
 

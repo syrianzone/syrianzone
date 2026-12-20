@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Resource;
 #[Uri('syrianzone://catalog/modules')]
 #[Title('Syrian Zone Civic Modules Catalog')]
 #[Description(
-    'Directory of public Syrian Zone civic modules, routes, Arabic/English titles, and descriptions. '
+    'Directory of public Syrian Zone civic modules, routes, Arabic titles, and descriptions. '
     .'Use this resource to discover which civic datasets and pages exist on Syrian Zone.'
 )]
 class CivicModulesCatalogResource extends Resource

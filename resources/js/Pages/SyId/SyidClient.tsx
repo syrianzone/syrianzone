@@ -305,7 +305,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
     };
 
     return (
-        <div className="min-h-screen bg-background text-foreground transition-colors" dir="rtl">
+        <div className="min-h-dvh bg-background text-foreground transition-colors" dir="rtl">
             <PageHeader
                 title="عناصر الهوية البصرية السورية"
                 description="دليل متكامل للمواد الرقمية والملفات الرسمية المتصلة بالهوية البصرية السورية: الشعار والعلم ولوحات الألوان والخطوط وأيقونات المحافظات."

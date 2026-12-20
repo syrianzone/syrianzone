@@ -5,6 +5,7 @@
         "sitemap.xml",
         "sitemap-images.xml",
         "llms.txt",
+        "llms-full.txt",
         "recipes/llms-full.txt",
         "broadcasting/auth",
         "sanctum/csrf-cookie",
@@ -509,7 +510,7 @@
             "changefreq": "daily"
         },
         {
-            "path": "/games/solitare",
+            "path": "/games/solitaire",
             "title": "سوليتير | الألعاب",
             "description": "لعبة سوليتير (كلوندايك) الكلاسيكية مجاناً على المساحة السورية: رتّب أوراق اللعب تنازلياً بألوان متناوبة، وانقلها إلى الأسس الأربعة لتفوز.",
             "card": "games-solitaire",

@@ -120,7 +120,7 @@ class BootstrapPayload
      */
     private function datasetVersions(): array
     {
-        return Cache::remember('api_v1_bootstrap_dataset_versions', 60, function (): array {
+        return Cache::flexible('api_v1_bootstrap_dataset_versions', [60, 120], function (): array {
             return [
                 'phonebook' => $this->hashParts([
                     $this->tableStamp((new PhonebookEntry)->getTable()),

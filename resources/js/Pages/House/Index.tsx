@@ -93,7 +93,7 @@ export default function HousePage({ members2026 }: Props) {
 
     return (
         <MainLayout>
-            <div className="min-h-screen bg-background">
+            <div className="min-h-dvh bg-background">
                 <Hero2026 total={counts.total} female={counts.female} male={counts.male} onOpenArchive={() => setArchiveOpen(true)} />
                 <PageBody className="space-y-6">
                     <ParliamentChart2026

@@ -6,7 +6,7 @@ import { Label } from '@/Components/ui/label';
 import { Switch } from '@/Components/ui/switch';
 import FieldError, { fieldA11y } from '@/Components/ui/field-error';
 import { notify } from '@/Lib/notify';
-import { adminWrite } from '@/Lib/useJsonForm';
+import { guessWhoAdminApi } from '@/Domain/guesswho/api';
 
 export interface GuessWhoCategoryData {
     id: number;
@@ -71,9 +71,9 @@ export default function CategoryDialog({ open, onOpenChange, category }: Categor
             },
         };
         if (isEdit) {
-            void adminWrite('put', `/api/v1/admin/guesswho/categories/${category.id}`, payload, opts).finally(() => setProcessing(false));
+            void guessWhoAdminApi.updateCategory(category.id, payload, opts).finally(() => setProcessing(false));
         } else {
-            void adminWrite('post', '/api/v1/admin/guesswho/categories', payload, opts).finally(() => setProcessing(false));
+            void guessWhoAdminApi.createCategory(payload, opts).finally(() => setProcessing(false));
         }
     };
 

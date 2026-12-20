@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { apiErrorMessage, apiFieldErrors } from '@/Lib/api';
-import { apiTokensApi } from './_lib/api';
+import { apiTokensApi } from '@/Domain/apiTokens/api';
 import AdminLayout from '@/Components/admin/AdminLayout';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';

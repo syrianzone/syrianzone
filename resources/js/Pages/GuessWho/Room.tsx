@@ -9,7 +9,7 @@ import { Card } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { apiErrorMessage } from '@/Lib/api';
 import { copyText } from '@/Lib/copy';
-import { guessWhoApi } from './_lib/api';
+import { guessWhoApi } from '@/Domain/guesswho/api';
 import { getGuessWhoSessionId } from '@/Lib/guessWhoSession';
 import { notify } from '@/Lib/notify';
 import { initEcho } from '@/echo';
@@ -477,7 +477,7 @@ export default function GameRoom({ game }: GameProps) {
   if (loadingJoin) {
     return (
       <MainLayout>
-        <div className="min-h-screen bg-background text-foreground p-6 font-sans flex items-center justify-center relative overflow-hidden" dir="rtl">
+        <div className="min-h-dvh bg-background text-foreground p-6 font-sans flex items-center justify-center relative overflow-hidden" dir="rtl">
           <div className="absolute top-0 inset-x-0 mx-auto w-full max-w-7xl h-[350px] bg-gradient-to-b from-primary/10 via-transparent to-transparent pointer-events-none blur-3xl rounded-full" />
           
           

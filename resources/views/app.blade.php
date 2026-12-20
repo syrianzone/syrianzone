@@ -49,6 +49,9 @@
     @if (!empty($meta['twitter_site'] ?? config('seo.twitter_site')))
     <meta name="twitter:site" content="{{ $meta['twitter_site'] ?? config('seo.twitter_site') }}" inertia>
     @endif
+    @if (!empty($meta['markdown_alternate']))
+    <link rel="alternate" type="text/markdown" href="{{ $meta['markdown_alternate'] }}" inertia>
+    @endif
     @if (!empty($meta['json_ld']))
     {{-- No nonce here on purpose: JSON-LD is a non-executable data block, so
          script-src does not apply to it, and SeoHead re-injects the same block
@@ -68,6 +71,9 @@
             static fn (array $theme): string => $theme['id'],
             array_filter($themeFacts['themes'], static fn (array $theme): bool => $theme['isDark']),
         ));
+        $themesById = array_column($themeFacts['themes'], null, 'id');
+        $lightThemeColor = $themesById[$themeFacts['theme']['defaults']['light']]['bg'] ?? '#f7f6f1';
+        $darkThemeColor = $themesById[$themeFacts['theme']['defaults']['dark']]['bg'] ?? '#0e1129';
         $bootConfig = [
             'isSyrianIp' => $isSyrianIp,
             'themeKey' => $themeFacts['theme']['key'],
@@ -92,6 +98,8 @@
             $bootConfig['gaId'] = (string) config('services.google_analytics.id');
         }
     @endphp
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="{{ $lightThemeColor }}">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="{{ $darkThemeColor }}">
 
     {{-- Fonts. IBM Plex Sans Arabic is self-hosted (public/fonts, declared in
          app.css): the Google Fonts stylesheet was render-blocking and cost two

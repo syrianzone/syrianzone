@@ -324,7 +324,7 @@ export default function GovtCvsAdminEdit({
     slots: propSlots,
     options,
 }: Props) {
-    const can = useCan() as (cap: string) => boolean;
+    const can = useCan();
     const canCreate = can('govtcvs.create');
     const canEdit = can('govtcvs.edit');
     const canPublish = can('govtcvs.publish');
@@ -372,6 +372,7 @@ export default function GovtCvsAdminEdit({
 
     // 4. Evidence state
     const [evidenceFormOpen, setEvidenceFormOpen] = useState(false);
+    const [editingEvidenceId, setEditingEvidenceId] = useState<string | null>(null);
     const [evidenceForm, setEvidenceForm] = useState<EvidenceFormState>(emptyEvidenceForm);
     const [evidenceErrors, setEvidenceErrors] = useState<Record<string, string>>({});
     const [savingEvidence, setSavingEvidence] = useState(false);
@@ -655,7 +656,23 @@ export default function GovtCvsAdminEdit({
 
     // Evidence handlers
     const openCreateEvidence = () => {
+        setEditingEvidenceId(null);
         setEvidenceForm(emptyEvidenceForm());
+        setEvidenceErrors({});
+        setEvidenceFormOpen(true);
+    };
+
+    const openEditEvidence = (ev: GovtEvidenceItem) => {
+        setEditingEvidenceId(ev.id);
+        setEvidenceForm({
+            evidence_type: ev.evidence_type || 'appointment_decree',
+            tenure_id: ev.tenure_id ?? NONE,
+            source_title_ar: ev.source_title_ar ?? '',
+            source_channel_ar: ev.source_channel_ar ?? '',
+            source_url: ev.source_url ?? '',
+            published_date: ev.published_date ?? '',
+            excerpt_ar: ev.excerpt_ar ?? '',
+        });
         setEvidenceErrors({});
         setEvidenceFormOpen(true);
     };
@@ -677,15 +694,18 @@ export default function GovtCvsAdminEdit({
         };
 
         try {
-            const res = await govtCvsApi.createEvidence(official.id, payload);
-            notify.success('أُضيف المصدر الرسمي');
+            const res = editingEvidenceId
+                ? await govtCvsApi.updateEvidence(editingEvidenceId, payload)
+                : await govtCvsApi.createEvidence(official.id, payload);
+            notify.success(editingEvidenceId ? 'حُفظ تعديل المصدر الرسمي' : 'أُضيف المصدر الرسمي');
             setEvidenceFormOpen(false);
+            setEditingEvidenceId(null);
             const refreshed = refreshedOfficialOf(res);
             if (refreshed) adoptOfficial(refreshed);
             else refreshOfficial();
         } catch (err) {
             setEvidenceErrors(apiFieldErrors(err));
-            notify.error(apiErrorMessage(err, 'تعذّر إضافة المصدر'));
+            notify.error(apiErrorMessage(err, editingEvidenceId ? 'تعذّر تعديل المصدر' : 'تعذّر إضافة المصدر'));
         } finally {
             setSavingEvidence(false);
         }
@@ -1526,7 +1546,7 @@ export default function GovtCvsAdminEdit({
                                                         spellCheck={false}
                                                         autoCapitalize="none"
                                                         autoComplete="off"
-                                                        className="text-left"
+                                                        className="text-start"
                                                         {...fieldA11y(
                                                             `social-${platform.key}-error`,
                                                             fieldError,
@@ -2792,12 +2812,15 @@ export default function GovtCvsAdminEdit({
                                                         aria-hidden="true"
                                                     />
                                                 )}
-                                                إضافة المصدر
+                                                {editingEvidenceId ? 'حفظ التعديلات' : 'إضافة المصدر'}
                                             </Button>
                                             <Button
                                                 type="button"
                                                 variant="outline"
-                                                onClick={() => setEvidenceFormOpen(false)}
+                                                onClick={() => {
+                                                    setEvidenceFormOpen(false);
+                                                    setEditingEvidenceId(null);
+                                                }}
                                             >
                                                 إلغاء
                                             </Button>
@@ -2857,19 +2880,33 @@ export default function GovtCvsAdminEdit({
                                                 </div>
 
                                                 {canEdit && (
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className="text-destructive"
-                                                        aria-label={`حذف مصدر «${ev.source_title_ar}»`}
-                                                        onClick={() => deleteEvidence(ev)}
-                                                    >
-                                                        <Trash2
-                                                            className="h-4 w-4"
-                                                            aria-hidden="true"
-                                                        />
-                                                    </Button>
+                                                    <div className="flex items-center gap-1">
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            aria-label={`تعديل مصدر «${ev.source_title_ar}»`}
+                                                            onClick={() => openEditEvidence(ev)}
+                                                        >
+                                                            <Pencil
+                                                                className="h-4 w-4"
+                                                                aria-hidden="true"
+                                                            />
+                                                        </Button>
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="text-destructive"
+                                                            aria-label={`حذف مصدر «${ev.source_title_ar}»`}
+                                                            onClick={() => deleteEvidence(ev)}
+                                                        >
+                                                            <Trash2
+                                                                className="h-4 w-4"
+                                                                aria-hidden="true"
+                                                            />
+                                                        </Button>
+                                                    </div>
                                                 )}
                                             </div>
                                         );

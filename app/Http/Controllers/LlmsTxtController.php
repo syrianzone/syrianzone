@@ -16,4 +16,14 @@ class LlmsTxtController extends Controller
             ->header('Content-Type', 'text/plain; charset=UTF-8')
             ->header('Cache-Control', 'public, max-age=3600');
     }
+
+    /**
+     * Serve /llms-full.txt with expanded civic module, governorate, and ministry index.
+     */
+    public function showFull(LlmsTxt $llms)
+    {
+        return response($llms->renderFull(), 200)
+            ->header('Content-Type', 'text/plain; charset=UTF-8')
+            ->header('Cache-Control', 'public, max-age=3600');
+    }
 }

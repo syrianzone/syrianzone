@@ -74,7 +74,26 @@ export interface AbroadResourceWriteInput {
     is_active?: boolean;
 }
 
+export interface AbroadCountryWriteInput {
+    slug: string;
+    iso2: string;
+    name_ar: string;
+    name_en: string;
+    sort_order?: number;
+    is_active?: boolean;
+}
+
 export const abroadAdminApi = {
+    async createCountry(
+        input: AbroadCountryWriteInput,
+    ): Promise<{ country: AdminAbroadCountry; message: string }> {
+        const res = await api.post<
+            ApiEnvelope<AdminAbroadCountry, Record<string, never>, { message: string }>
+        >(`${API_V1}/admin/abroad/countries`, input);
+
+        return { country: res.data, message: res.meta?.message ?? 'تمت إضافة الدولة بنجاح' };
+    },
+
     async createResource(
         input: AbroadResourceWriteInput,
     ): Promise<{ resource: AdminAbroadResource; message: string }> {

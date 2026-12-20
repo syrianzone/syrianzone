@@ -180,15 +180,22 @@ class PlaceDirectory
      */
     public function mapGeoJson(): array
     {
-        return Cache::remember(PlaceModerationService::MAP_CACHE_KEY, 300, function () {
+        return Cache::flexible(PlaceModerationService::MAP_CACHE_KEY, [300, 600], function () {
             // Every approved place is a pin, so this is the largest read in the
             // module and it is rebuilt after any moderation or photo change. Plain
             // rows instead of a model per place and per photo, with only the pin's
             // columns (no description, no moderation fields) and only the cover.
+            $minSortByPlace = DB::table('place_photos')
+                ->selectRaw('place_id, min(sort) as min_sort')
+                ->groupBy('place_id');
+
             $covers = DB::table('place_photos')
                 ->join('places', 'places.id', '=', 'place_photos.place_id')
+                ->joinSub($minSortByPlace, 'cover', function ($join): void {
+                    $join->on('cover.place_id', '=', 'place_photos.place_id')
+                        ->on('cover.min_sort', '=', 'place_photos.sort');
+                })
                 ->where('places.status', 'approved')
-                ->whereRaw('place_photos.sort = (select min(cover.sort) from place_photos as cover where cover.place_id = place_photos.place_id)')
                 ->orderBy('place_photos.id')
                 ->get(['place_photos.place_id', 'place_photos.thumb_path', 'place_photos.updated_at']);
 

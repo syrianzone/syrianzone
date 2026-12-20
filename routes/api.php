@@ -352,6 +352,7 @@ Route::prefix('v1')->group(function () {
                 ->middleware('throttle:60,1')
                 ->name('api.v1.transit.studio.routes.index');
             Route::get('/studio/routes/{id}', [TransitStudioController::class, 'show'])
+                ->middleware('throttle:60,1')
                 ->name('api.v1.transit.studio.routes.show');
             Route::put('/studio/routes/{id}', [TransitStudioController::class, 'update'])
                 ->middleware('throttle:60,1')
@@ -360,6 +361,7 @@ Route::prefix('v1')->group(function () {
                 ->middleware('throttle:10,1')
                 ->name('api.v1.transit.studio.routes.destroy');
             Route::get('/studio/routes/{id}/from-route', [TransitStudioController::class, 'showForEdit'])
+                ->middleware('throttle:60,1')
                 ->name('api.v1.transit.studio.routes.from-route');
         });
     });

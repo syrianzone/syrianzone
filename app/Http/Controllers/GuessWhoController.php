@@ -10,6 +10,7 @@ use App\Services\GuessWho\GuessWhoRules;
 use App\Support\GuessWho\RoomChannel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 
 class GuessWhoController extends Controller
@@ -78,12 +79,14 @@ class GuessWhoController extends Controller
      */
     public function authenticateBroadcasting(Request $request)
     {
-        $socketId = $request->input('socket_id');
-        $channelName = $request->input('channel_name');
+        $validator = Validator::make($request->all(), GuessWhoRules::broadcastingAuth());
 
-        if (!$socketId || !$channelName) {
+        if ($validator->fails()) {
             return $this->jsonError('البيانات غير صالحة.', 400);
         }
+
+        $socketId = (string) $request->input('socket_id');
+        $channelName = (string) $request->input('channel_name');
 
         // Only guesswho room channels may be authorized through this endpoint.
         // Anything else must fall back to Laravel's standard broadcasting auth

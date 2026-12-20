@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\SiteSetting;
+use App\Services\Admin\AdminOverview;
 use App\Support\ClientHints;
 use App\Support\Seo\SeoMeta;
 use Illuminate\Http\Request;
@@ -37,10 +38,15 @@ class HandleInertiaRequests extends Middleware
         $navKey = $site['navigationKey'];
         $popupKey = $site['popupKey'];
 
+        $user = $request->user();
+        $shareAdminPendingCounts = $request->is('admin', 'admin/*')
+            && $user !== null
+            && ($user->isSuperAdmin() || $user->effectivePermissions() !== []);
+
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user()?->toAuthPayload(),
+                'user' => $user?->toAuthPayload(),
             ],
             // What the browser will render with (platform, theme, font), so the
             // server renders the same thing and nothing changes on hydration.
@@ -59,6 +65,12 @@ class HandleInertiaRequests extends Middleware
             // browser never falls back to a second, hand-written list. Sent once:
             // Inertia omits it on later visits until its content key changes.
             'siteNavigation' => Inertia::once(fn () => $site['navigation'])->as("siteNavigation:{$navKey}"),
+            // Shared pending review counts for the admin sidebar across all /admin/*
+            // pages. Omitted completely on public routes to avoid any leakage or
+            // extra queries for anonymous/non-admin requests.
+            ...($shareAdminPendingCounts
+                ? ['adminPendingCounts' => fn () => app(AdminOverview::class)->pendingCountsFor($user)]
+                : []),
             // One resolved SEO object per request, rendered by the single
             // <SeoHead> component. The root view renders the same values
             // server-side when SSR is off. See docs/guidelines/seo.md.

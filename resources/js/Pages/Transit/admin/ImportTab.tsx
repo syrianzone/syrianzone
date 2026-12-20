@@ -227,7 +227,7 @@ export default function ImportTab({
           onChange={(e) => setUrl(e.target.value)}
           placeholder="https://www.google.com/maps/d/...?mid=..."
           dir="ltr"
-          className="h-9 text-xs text-left"
+          className="h-9 text-xs text-start"
         />
         <div className="flex items-center gap-2">
           {/* the input stays in the tab order (sr-only, not display:none); the label shows its focus */}

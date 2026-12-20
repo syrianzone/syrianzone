@@ -21,7 +21,7 @@ const num = (value: number) => (
 export default function Leaderboard({ players }: { players: ChessPlayer[] }) {
   return (
     <MainLayout>
-      <div className="chess-room min-h-screen bg-background text-foreground">
+      <div className="chess-room min-h-dvh bg-background text-foreground">
         <PageHeader
           width="narrow"
           title="المتصدرون"

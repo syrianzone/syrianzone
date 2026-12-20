@@ -3,6 +3,7 @@ import { usePage } from '@inertiajs/react'
 import Navbar from './Navbar'
 import SiteFooter from './SiteFooter'
 import UnblockSyriaNotification from './UnblockSyriaNotification'
+import ErrorBoundary from './ErrorBoundary'
 import { FocusModeProvider } from '@/Contexts/FocusModeContext'
 import { recordVisit } from '@/Lib/visit'
 import { isFullBleed, isNavbarSticky, pathnameOf, routeFamily } from '@/Lib/routes'
@@ -49,7 +50,9 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
             (fullBleed ? 'flex-1 min-h-0 overflow-hidden ' : 'flex-1 ') + 'focus:outline-none'
           }
         >
-          {children}
+          <ErrorBoundary resetKey={path}>
+            {children}
+          </ErrorBoundary>
         </main>
         {!focus && !fullBleed && <SiteFooter variant={isHome ? 'slim' : 'full'} />}
         {/* The popup is suppressed on transit and full-bleed interactive apps so it never blocks controls. */}

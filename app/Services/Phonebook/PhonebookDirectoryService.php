@@ -191,6 +191,23 @@ class PhonebookDirectoryService
      * @throws DirectoryActionException<404> notFound
      * @throws ActionNotAllowed<403> missing
      */
+    public function toggleCategoryActive(Actor $actor, string $id): PhonebookCategory
+    {
+        $category = $this->findCategory($id);
+        $this->policy->authorize($actor, PhonebookPolicy::TOGGLE);
+
+        $category->is_active = ! $category->is_active;
+        $category->save();
+
+        $this->flushCache();
+
+        return $category;
+    }
+
+    /**
+     * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
+     */
     public function toggleEntryActive(Actor $actor, string $id): PhonebookEntry
     {
         $entry = $this->findEntry($id);

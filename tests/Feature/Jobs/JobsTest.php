@@ -268,7 +268,13 @@ it('emits CollectionPage with deduplicated ItemList JSON-LD and real dateModifie
         ->and($page['dateModified'])->toStartWith('2026-12-17T08:00:00')
         ->and($page['mainEntity']['@type'])->toBe('ItemList')
         ->and($page['mainEntity']['numberOfItems'])->toBe(2)
-        ->and($page['mainEntity']['itemListElement'][0]['name'])->toBe('محاسب إدارة — وزارة المالية');
+        ->and($page['mainEntity']['itemListElement'][0]['name'])->toBe('محاسب إدارة — وزارة المالية')
+        ->and($page['mainEntity']['itemListElement'][0]['item']['@type'])->toBe('JobPosting')
+        ->and($page['mainEntity']['itemListElement'][0]['item']['title'])->toBe('محاسب إدارة')
+        ->and($page['mainEntity']['itemListElement'][0]['item']['hiringOrganization']['name'])->toBe('وزارة المالية')
+        ->and($page['mainEntity']['itemListElement'][0]['item']['validThrough'])->toBe('2026-12-20')
+        ->and($page['mainEntity']['itemListElement'][0]['item']['jobLocation']['address']['addressCountry'])->toBe('SY')
+        ->and($page['mainEntity']['itemListElement'][0]['item'])->not->toHaveKey('datePosted');
 });
 
 it('exposes Jard attribution and official Telegram URL on Jard listings', function () {

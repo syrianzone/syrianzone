@@ -158,7 +158,7 @@ export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientP
     };
 
     return (
-        <div className="min-h-screen bg-background" dir="rtl">
+        <div className="min-h-dvh bg-background" dir="rtl">
             <PageHeader
                 title="التطبيقات الحكومية"
                 description="دليل التطبيقات والخدمات الحكومية الإلكترونية الرسمية على أندرويد وآيفون والويب."

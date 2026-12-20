@@ -13,7 +13,7 @@ import {
     Trash2, RefreshCw, ExternalLink, FileText, Image as ImageIcon, Archive
 } from 'lucide-react';
 import { apiErrorMessage } from '@/Lib/api';
-import { assetsApi, type R2File, type UploadResult } from './_lib/api';
+import { assetsApi, type R2File, type UploadResult } from '@/Domain/assets/api';
 import JSZip from 'jszip';
 import { notify } from '@/Lib/notify';
 import { copyText } from '@/Lib/copy';

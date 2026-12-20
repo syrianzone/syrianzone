@@ -6,7 +6,7 @@ import { PageBody, PageHeader } from '@/Components/layout';
 export default function PrioritiesPage() {
     return (
         <MainLayout>
-            <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
+            <div className="min-h-dvh flex flex-col bg-background text-foreground transition-colors">
                 <PageHeader
                     title="أولويات سوريا المستقبل"
                     description="اصنع بطاقة تخبر الناس فيها عن أولوياتك لسوريا الحرة."

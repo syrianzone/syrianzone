@@ -418,6 +418,35 @@ class SyOfficialDirectoryService
     }
 
     /**
+     * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
+     */
+    public function toggleCategoryActive(Actor $actor, string $id): OfficialCategory
+    {
+        $category = DB::transaction(function () use ($actor, $id): OfficialCategory {
+            /** @var OfficialCategory|null $locked */
+            $locked = OfficialCategory::query()->whereKey($id)->lockForUpdate()->first();
+            if ($locked === null) {
+                throw DirectoryActionException::notFound($id, 'Category');
+            }
+
+            $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
+
+            $locked->update(['is_active' => ! (bool) $locked->is_active]);
+
+            return $locked;
+        });
+
+        try {
+            $this->govWebSync()->syncOfficialCategory($category);
+        } finally {
+            $this->flushCache();
+        }
+
+        return $category;
+    }
+
+    /**
      * How many entities a category holds: what deleting it would take along.
      *
      * @throws DirectoryActionException<404> notFound
@@ -774,6 +803,45 @@ class SyOfficialDirectoryService
                     $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
 
                     $locked->is_active = $isActive;
+                    $locked->save();
+                    $locked->load('category');
+                    $this->govWebSync()->syncOfficialEntity($locked);
+
+                    return $locked;
+                });
+                $committed = true;
+
+                return $updated;
+            });
+        } finally {
+            if ($committed) {
+                $this->flushCache();
+            }
+        }
+
+        return $entity;
+    }
+
+    /**
+     * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
+     */
+    public function toggleEntityActive(Actor $actor, string $id): OfficialEntity
+    {
+        $committed = false;
+
+        try {
+            $entity = $this->govWebSync()->withSourceLock('official_entity:'.$id, function () use ($actor, $id, &$committed): OfficialEntity {
+                $updated = DB::transaction(function () use ($actor, $id): OfficialEntity {
+                    /** @var OfficialEntity|null $locked */
+                    $locked = OfficialEntity::query()->whereKey($id)->lockForUpdate()->first();
+                    if ($locked === null) {
+                        throw DirectoryActionException::notFound($id, 'Entity');
+                    }
+
+                    $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
+
+                    $locked->is_active = ! (bool) $locked->is_active;
                     $locked->save();
                     $locked->load('category');
                     $this->govWebSync()->syncOfficialEntity($locked);

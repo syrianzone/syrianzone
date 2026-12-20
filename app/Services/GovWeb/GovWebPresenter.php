@@ -5,6 +5,7 @@ namespace App\Services\GovWeb;
 use App\Models\GovWebAudit;
 use App\Models\GovWebSite;
 use App\Support\Facts;
+use Illuminate\Support\Collection;
 
 /**
  * Canonical array representations for tracked government websites, audit
@@ -85,6 +86,49 @@ final class GovWebPresenter
             'notes_ar' => $site->notes_ar !== null ? (string) $site->notes_ar : null,
             'ministry_context' => $this->ministryContext($site->ministry_slug),
         ];
+    }
+
+    /**
+     * @param  Collection<int, GovWebSite>  $sites
+     * @return list<array{
+     *     id: string,
+     *     slug: string,
+     *     name_ar: string,
+     *     name_en: string|null,
+     *     url: string,
+     *     canonical_host: string,
+     *     category: string,
+     *     official_entity_id: string|null,
+     *     gov_app_id: string|null,
+     *     syrian_site_id: int|null,
+     *     source_type: 'official_entity'|'gov_app'|'syrian_site'|'manual',
+     *     ministry_slug: string|null,
+     *     is_gov_sy: bool,
+     *     is_active: bool,
+     *     latest_audit_id: string|null,
+     *     latest_score: int|null,
+     *     latest_automated_score: int|null,
+     *     latest_health_status: string,
+     *     latest_http_status: int|null,
+     *     latest_response_time_ms: int|null,
+     *     latest_checked_at: string|null,
+     *     latest_axis_scores: array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int}|null,
+     *     manual_checks_count: int,
+     *     notes_ar: string|null,
+     *     ministry_context: array{
+     *         slug: string,
+     *         name_ar: string,
+     *         status: string,
+     *         kind: string,
+     *         is_defunct: bool,
+     *         lineage_summary_ar: string|null,
+     *         successors: list<array{slug: string, name_ar: string, url: string}>
+     *     }|null
+     * }>
+     */
+    public function sites(Collection $sites): array
+    {
+        return $sites->map(fn (GovWebSite $site): array => $this->site($site))->values()->all();
     }
 
     /**

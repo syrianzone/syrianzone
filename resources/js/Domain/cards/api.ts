@@ -1,4 +1,5 @@
-import { api as client, API_V1, type ApiEnvelope, type ApiRequestConfig } from '@/Lib/api';
+import { api as client, API_V1, pageOf, type ApiEnvelope, type ApiRequestConfig, type PaginatedEnvelope } from '@/Lib/api';
+import type { paths } from '@/types/api.generated';
 import type {
   CardAction,
   CardGameSlug,
@@ -15,6 +16,13 @@ import type {
  * unwrapped `data` of the envelope; failures reject with the axios error, for
  * `apiErrorMessage` and `apiErrorStatus` at the call site.
  */
+
+export type CardMeWire = NonNullable<
+  paths['/v1/cards/{game}/me']['get']['responses'][200]['content']['application/json']['data']
+>;
+export type CardTableWire = NonNullable<
+  paths['/v1/cards/{game}/tables/{code}']['get']['responses'][200]['content']['application/json']['data']
+>;
 
 const base = (game: CardGameSlug) => `${API_V1}/cards/${game}`;
 const tablePath = (game: CardGameSlug, code: string) => `${base(game)}/tables/${encodeURIComponent(code)}`;
@@ -85,16 +93,16 @@ export function cardsApi(game: CardGameSlug) {
 
     leaderboard(page = 1): Promise<CardLeaderboardPage> {
       return client
-        .get<ApiEnvelope<CardPlayer[], Record<string, never>, { page?: number; per_page?: number; total?: number }>>(
-          `${base(game)}/leaderboard`,
-          { params: { page } },
-        )
-        .then((res) => ({
-          players: res.data,
-          page: res.meta?.page ?? page,
-          perPage: res.meta?.per_page ?? 50,
-          total: res.meta?.total ?? res.data.length,
-        }));
+        .get<PaginatedEnvelope<CardPlayer>>(`${base(game)}/leaderboard`, { params: { page } })
+        .then((res) => {
+          const paged = pageOf(res);
+          return {
+            players: paged.data,
+            page: paged.current_page,
+            perPage: paged.per_page,
+            total: paged.total,
+          };
+        });
     },
 
     player(handle: string): Promise<CardPlayerProfile> {

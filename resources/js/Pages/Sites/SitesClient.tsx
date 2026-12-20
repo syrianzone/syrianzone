@@ -182,7 +182,7 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
     });
 
     return (
-        <div className="min-h-screen transition-colors" dir="rtl">
+        <div className="min-h-dvh transition-colors" dir="rtl">
             <PageHeader
                 title="المواقع السورية"
                 description="قاعدة بيانات المواقع السورية مصنفة حسب القطاعات."
@@ -272,8 +272,8 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                                         rel="noopener noreferrer"
                                                         className="flex flex-col items-center w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
                                                     >
-                                                        {/* Light-shaded icon frame for optimal icon contrast even in dark mode */}
-                                                        <div className="w-14 h-14 mb-3.5 bg-white dark:bg-slate-100 rounded-xl p-2.5 flex items-center justify-center relative overflow-hidden shadow-xs ring-1 ring-border/80 group-hover:scale-105 transition-transform shrink-0">
+                                                        {/* Light-surface chip using semantic tokens so dark favicons stay legible on dark themes */}
+                                                        <div className="w-14 h-14 mb-3.5 bg-background dark:bg-foreground/95 rounded-xl p-2.5 flex items-center justify-center relative overflow-hidden shadow-xs ring-1 ring-border/80 group-hover:scale-105 transition-transform shrink-0">
                                                             <img
                                                                 src={iconSrc}
                                                                 alt=""
@@ -288,7 +288,7 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                                                     e.currentTarget.nextElementSibling?.classList.remove('hidden');
                                                                 }}
                                                             />
-                                                            <Globe className="w-8 h-8 text-zinc-700 hidden" aria-hidden="true" />
+                                                            <Globe className="w-8 h-8 text-muted-foreground dark:text-background hidden" aria-hidden="true" />
                                                         </div>
 
                                                         <h2 className="font-bold text-sm text-foreground mb-1.5 group-hover:text-primary transition-colors line-clamp-2 leading-snug">
@@ -298,8 +298,8 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                                     </a>
                                                 ) : (
                                                     <div className="flex flex-col items-center w-full">
-                                                        <div className="w-14 h-14 mb-3.5 bg-white dark:bg-slate-100 rounded-xl p-2.5 flex items-center justify-center relative overflow-hidden shadow-xs ring-1 ring-border/80 shrink-0">
-                                                            <Globe className="w-8 h-8 text-zinc-700" aria-hidden="true" />
+                                                        <div className="w-14 h-14 mb-3.5 bg-background dark:bg-foreground/95 rounded-xl p-2.5 flex items-center justify-center relative overflow-hidden shadow-xs ring-1 ring-border/80 shrink-0">
+                                                            <Globe className="w-8 h-8 text-muted-foreground dark:text-background" aria-hidden="true" />
                                                         </div>
                                                         <h2 className="font-bold text-sm text-foreground mb-1.5 line-clamp-2 leading-snug">
                                                             {site.name}
@@ -377,7 +377,7 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                         <>
                                             <div className="flex items-center justify-between gap-2.5">
                                                 <div className="flex items-center gap-2.5 min-w-0">
-                                                    <div className="w-8 h-8 rounded-lg bg-white dark:bg-slate-100 border border-border/80 flex items-center justify-center shrink-0 p-1">
+                                                    <div className="w-8 h-8 rounded-lg bg-background dark:bg-foreground/95 border border-border/80 flex items-center justify-center shrink-0 p-1">
                                                         <img
                                                             src={iconSrc}
                                                             alt=""
@@ -392,7 +392,7 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                                                 e.currentTarget.nextElementSibling?.classList.remove('hidden');
                                                             }}
                                                         />
-                                                        <Globe className="w-4 h-4 text-zinc-700 hidden" aria-hidden="true" />
+                                                        <Globe className="w-4 h-4 text-muted-foreground dark:text-background hidden" aria-hidden="true" />
                                                     </div>
                                                     <span className="text-foreground font-semibold text-sm truncate">{site.name}</span>
                                                 </div>
@@ -469,7 +469,7 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                         <TableRow key={site.id} className="hover:bg-muted/50 transition-colors">
                                             <TableCell className="font-medium">
                                                 <div className="flex items-center gap-3">
-                                                    <div className="w-8 h-8 rounded-lg bg-white dark:bg-slate-100 border border-border/80 flex items-center justify-center shrink-0 p-1">
+                                                    <div className="w-8 h-8 rounded-lg bg-background dark:bg-foreground/95 border border-border/80 flex items-center justify-center shrink-0 p-1">
                                                         <img
                                                             src={iconSrc}
                                                             alt=""
@@ -484,7 +484,7 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                                                 e.currentTarget.nextElementSibling?.classList.remove('hidden');
                                                             }}
                                                         />
-                                                        <Globe className="w-4 h-4 text-zinc-700 hidden" aria-hidden="true" />
+                                                        <Globe className="w-4 h-4 text-muted-foreground dark:text-background hidden" aria-hidden="true" />
                                                     </div>
                                                     <div className="min-w-0">
                                                         <span className="text-foreground font-semibold block">{site.name}</span>

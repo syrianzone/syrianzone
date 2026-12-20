@@ -504,7 +504,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
     return (
         <MainLayout>
             <div 
-                className="min-h-screen text-foreground transition-colors" 
+                className="min-h-dvh text-foreground transition-colors" 
                 dir="rtl"
                 style={{ fontFamily: "var(--site-font, inherit)" }}
             >

@@ -83,6 +83,7 @@ final class ModuleCapabilityGuard
         'promises_admin' => 'promises',
         'govtcvs_admin' => 'govtcvs',
         'govapps_admin' => 'govapps',
+        'govweb_admin' => 'govweb',
         'users_admin' => 'users',
         'guesswho_admin' => 'guesswho',
         'assets_admin' => 'assets',

@@ -66,6 +66,19 @@ final class GuessWhoRules
     }
 
     /**
+     * Pusher/Reverb channel authorization payload.
+     *
+     * @return array<string, array<int, string>>
+     */
+    public static function broadcastingAuth(): array
+    {
+        return [
+            'socket_id' => ['required', 'string', 'regex:/^\d+\.\d+$/'],
+            'channel_name' => ['required', 'string'],
+        ];
+    }
+
+    /**
      * A category, new or edited; its slug stays unique among the others.
      *
      * @return array<string, string>
@@ -155,6 +168,28 @@ final class GuessWhoRules
     public static function categoryFilters(): array
     {
         return ['only_active' => 'sometimes|boolean'];
+    }
+
+    /**
+     * Naming one category.
+     *
+     * @return array<string, string>
+     */
+    public static function categoryRef(): array
+    {
+        return ['id' => 'required|integer|min:1'];
+    }
+
+    /**
+     * An agent's edit of a category: its id and any fields to change.
+     *
+     * @return array<string, mixed>
+     */
+    public static function agentCategoryChanges(mixed $id = null): array
+    {
+        $ignore = is_numeric($id) ? (int) $id : null;
+
+        return [...self::categoryRef(), ...PartialRules::of(self::category($ignore))];
     }
 
     /**

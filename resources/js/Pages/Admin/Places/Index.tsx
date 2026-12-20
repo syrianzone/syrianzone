@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Head } from '@inertiajs/react';
 
-import { Loader2 } from 'lucide-react';
+import { Loader2, SearchCheck } from 'lucide-react';
 import { AdminLayout } from '@/Components/admin/AdminLayout';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
@@ -15,9 +15,10 @@ import {
 import { api } from '@/Domain/places/api';
 import { apiErrorMessage } from '@/Lib/api';
 import type { AdminPlace, Paginated } from '@/Domain/places/types';
-import { notify } from '@/Lib/notify';
 import { confirmDialog } from '@/Lib/confirm';
+import { useCan } from '@/Lib/useCan';
 import { PlaceReviewCard } from './PlaceReviewCard';
+import { PlaceAuditMergeDialog } from './PlaceAuditMergeDialog';
 import { RejectDialog } from './RejectDialog';
 import { ReportsTab } from './ReportsTab';
 import { EditSuggestionsTab } from './EditSuggestionsTab';
@@ -48,14 +49,31 @@ function initialTabFromUrl(): Tab {
 }
 
 export default function Index() {
-  const [tab, setTab] = useState<Tab>(initialTabFromUrl);
-  const tabs = useTabList({ ids: TABS, active: tab, onChange: setTab });
+  const can = useCan();
+  const canReview = can('places.review');
+  const canAuditOrMerge = canReview || (can('places.edit') && can('places.delete'));
+  const visibleTabs = useMemo<Tab[]>(
+    () => (canReview ? [...TABS] : ['places']),
+    [canReview],
+  );
+  const [tab, setTab] = useState<Tab>(() => {
+    const initial = initialTabFromUrl();
+    return visibleTabs.includes(initial) ? initial : 'places';
+  });
+  const tabs = useTabList({ ids: visibleTabs, active: tab, onChange: setTab });
   const [status, setStatus] = useState<StatusFilter>('pending');
   const [page, setPage] = useState(1);
   const [places, setPlaces] = useState<Paginated<AdminPlace> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [rejectId, setRejectId] = useState<number | null>(null);
+  const [auditOpen, setAuditOpen] = useState(false);
+
+  useEffect(() => {
+    if (!visibleTabs.includes(tab)) {
+      setTab('places');
+    }
+  }, [visibleTabs, tab]);
 
   const fetchPlaces = useCallback(async (s: StatusFilter, p: number) => {
     setLoading(true);
@@ -123,11 +141,25 @@ export default function Index() {
       activeSection="places"
       publicHref="/mishwar"
       publicLabel="عرض مشوار"
+      actions={
+        canAuditOrMerge ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setAuditOpen(true)}
+            className="gap-1.5"
+          >
+            <SearchCheck className="h-4 w-4" aria-hidden="true" />
+            تدقيق ودمج
+          </Button>
+        ) : undefined
+      }
     >
       <Head title="إدارة أماكن مشوار" />
 
         <div {...tabs.tabListProps} aria-label="أقسام الإدارة" className="mb-4 flex gap-1 border-b border-border">
-          {TABS.map((id) => (
+          {visibleTabs.map((id) => (
             <button
               key={id}
               type="button"
@@ -235,6 +267,12 @@ export default function Index() {
             if (!open) setRejectId(null);
           }}
           onConfirm={handleRejectConfirm}
+        />
+
+        <PlaceAuditMergeDialog
+          open={auditOpen}
+          onOpenChange={setAuditOpen}
+          onMerged={refetch}
         />
     </AdminLayout>
   );

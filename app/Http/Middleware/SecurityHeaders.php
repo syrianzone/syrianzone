@@ -123,6 +123,10 @@ class SecurityHeaders
             $response->headers->set('Content-Language', str_replace('_', '-', app()->getLocale()));
         }
 
+        if (! $response->headers->has('Cross-Origin-Opener-Policy')) {
+            $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+        }
+
         $allow = $qiblaDocument ? 'self' : '';
         $response->headers->set('Permissions-Policy', self::PERMISSIONS_POLICY
             .", magnetometer=({$allow}), gyroscope=({$allow}), accelerometer=({$allow})");

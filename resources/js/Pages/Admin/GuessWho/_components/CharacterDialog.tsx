@@ -8,7 +8,7 @@ import { Switch } from '@/Components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import FieldError, { fieldA11y } from '@/Components/ui/field-error';
 import { notify } from '@/Lib/notify';
-import { adminWrite } from '@/Lib/useJsonForm';
+import { guessWhoAdminApi } from '@/Domain/guesswho/api';
 import { ImagePlus } from 'lucide-react';
 import type { GuessWhoCategoryData } from './CategoryDialog';
 
@@ -157,9 +157,9 @@ export default function CharacterDialog({ open, onOpenChange, character, categor
         if (isEdit) {
             // A PUT carrying a file goes as POST with Laravel's `_method` override.
             formData.append('_method', 'PUT');
-            void adminWrite('post', `/api/v1/admin/guesswho/characters/${character.id}`, formData, opts).finally(() => setProcessing(false));
+            void guessWhoAdminApi.updateCharacter(character.id, formData, opts).finally(() => setProcessing(false));
         } else {
-            void adminWrite('post', '/api/v1/admin/guesswho/characters', formData, opts).finally(() => setProcessing(false));
+            void guessWhoAdminApi.createCharacter(formData, opts).finally(() => setProcessing(false));
         }
     };
 

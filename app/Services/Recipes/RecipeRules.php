@@ -387,6 +387,72 @@ final class RecipeRules
     }
 
     /**
+     * Reference a single recipe report by ID (used by admin MCP tool).
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function reportRef(): array
+    {
+        return [
+            'report_id' => ['required', 'integer', 'min:1'],
+        ];
+    }
+
+    /**
+     * Create or update a recipe city/region (used by admin MCP tool).
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function saveCityTool(): array
+    {
+        return [
+            'city_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'name' => ['required_without:city_id', 'nullable', 'string', 'max:120'],
+            'slug' => ['sometimes', 'nullable', 'string', 'max:120', 'regex:'.self::SLUG_PATTERN],
+            'governorate_id' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'description' => ['sometimes', 'nullable', 'string', 'max:1000'],
+        ];
+    }
+
+    /**
+     * Reference a single recipe city by ID (used by admin MCP tool).
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function cityRef(): array
+    {
+        return [
+            'city_id' => ['required', 'integer', 'min:1'],
+        ];
+    }
+
+    /**
+     * Create or update a recipe tag (used by admin MCP tool).
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function saveTagTool(): array
+    {
+        return [
+            'tag_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'name' => ['required_without:tag_id', 'nullable', 'string', 'max:120'],
+            'slug' => ['sometimes', 'nullable', 'string', 'max:120', 'regex:'.self::SLUG_PATTERN],
+        ];
+    }
+
+    /**
+     * Reference a single recipe tag by ID (used by admin MCP tool).
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function tagRef(): array
+    {
+        return [
+            'tag_id' => ['required', 'integer', 'min:1'],
+        ];
+    }
+
+    /**
      * Arabic validation error messages shared across recipe forms and endpoints.
      *
      * @return array<string, string>

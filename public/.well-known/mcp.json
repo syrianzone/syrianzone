@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "name": "Syrian Zone Public Civic MCP",
+  "description": "Read-only public Model Context Protocol (MCP) server for Syrian civic data, official directories, government observatory metrics, ministries, promises, governorates, crossings, wildlife, abroad resources, and Syrian recipes. Zero personal data, no authentication required.",
+  "endpoint": "https://syrian.zone/mcp/public",
+  "transport": "streamable-http",
+  "authentication": {
+    "type": "none",
+    "read_only": true
+  },
+  "resources": [
+    {
+      "uri": "syrianzone://catalog/modules",
+      "name": "Public Civic Modules Catalog",
+      "description": "Overview of available public read-only civic modules and tools."
+    }
+  ],
+  "documentation": {
+    "llms_txt": "https://syrian.zone/llms.txt",
+    "llms_full_txt": "https://syrian.zone/llms-full.txt",
+    "sitemap_xml": "https://syrian.zone/sitemap.xml"
+  }
+}

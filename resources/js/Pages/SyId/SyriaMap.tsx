@@ -113,33 +113,33 @@ export default function SyriaMap({ geoJsonData, selectedGovId }: SyriaMapProps) 
                     outline-offset: 2px;
                 }
                 .syid-map .leaflet-control-zoom {
-                    border: 1px solid #30363d !important;
-                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+                    border: 1px solid hsl(var(--border)) !important;
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
                     border-radius: 8px !important;
                     overflow: hidden;
                 }
                 .syid-map .leaflet-control-zoom a {
-                    background: #161b22 !important;
-                    color: #e6edf3 !important;
-                    border-bottom-color: #30363d !important;
+                    background: hsl(var(--card)) !important;
+                    color: hsl(var(--card-foreground)) !important;
+                    border-bottom-color: hsl(var(--border)) !important;
                 }
                 .syid-map .leaflet-control-zoom a:hover {
-                    background: #30363d !important;
-                    color: #ffffff !important;
+                    background: hsl(var(--muted)) !important;
+                    color: hsl(var(--foreground)) !important;
                 }
                 .syid-map .leaflet-control-attribution {
-                    background: rgba(13, 17, 23, 0.85) !important;
-                    color: #9ca3af !important;
-                    border-top: 1px solid #30363d !important;
-                    border-inline-start: 1px solid #30363d !important;
+                    background: hsl(var(--card) / 0.9) !important;
+                    color: hsl(var(--muted-foreground)) !important;
+                    border-top: 1px solid hsl(var(--border)) !important;
+                    border-inline-start: 1px solid hsl(var(--border)) !important;
                 }
                 .syid-map .leaflet-control-attribution a {
-                    color: #e6edf3 !important;
+                    color: hsl(var(--foreground)) !important;
                 }
                 .syid-map .custom-tooltip {
-                    background: rgba(0, 0, 0, 0.8) !important;
-                    border: 1px solid #444 !important;
-                    color: white !important;
+                    background: hsl(var(--popover)) !important;
+                    border: 1px solid hsl(var(--border)) !important;
+                    color: hsl(var(--popover-foreground)) !important;
                     padding: 8px 12px !important;
                     border-radius: 6px !important;
                     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;

@@ -60,12 +60,13 @@ export default function Stats() {
                                     src={ANALYTICS_REPORT_URL}
                                     width="100%"
                                     height="750"
-                                    frameBorder="0"
                                     style={{ border: 0 }}
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer-when-downgrade"
                                     allowFullScreen
                                     sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
                                     className="w-full min-h-[600px] md:min-h-[750px]"
-                                    title="Syrian Zone Analytics Report"
+                                    title="تقرير إحصاءات المساحة السورية"
                                 />
                             </div>
                         </CardContent>

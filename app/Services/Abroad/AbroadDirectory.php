@@ -4,6 +4,7 @@ namespace App\Services\Abroad;
 
 use App\Models\AbroadCountry;
 use App\Models\AbroadResource;
+use App\Services\Edge\CloudflareEdgePurge;
 use App\Support\ArabicSearch;
 use Illuminate\Support\Facades\Cache;
 
@@ -21,6 +22,7 @@ final class AbroadDirectory
     public static function forgetCache(): void
     {
         Cache::forget(self::CACHE_KEY);
+        CloudflareEdgePurge::purgePaths(['/abroad', '/api/v1/abroad']);
     }
 
     /**
@@ -133,7 +135,7 @@ final class AbroadDirectory
      */
     private function snapshot(): array
     {
-        return Cache::remember(self::CACHE_KEY, self::CACHE_SECONDS, function (): array {
+        return Cache::flexible(self::CACHE_KEY, [self::CACHE_SECONDS, self::CACHE_SECONDS * 2], function (): array {
             $countries = AbroadCountry::active()->ordered()->get();
             $slugById = $countries->pluck('slug', 'id')->all();
 

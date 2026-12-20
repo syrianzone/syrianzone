@@ -41,7 +41,7 @@ final class RecipeAdminService
      */
     public function listRecipes(Actor $actor, array $filters = []): LengthAwarePaginator
     {
-        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+        $this->policy->authorizeAny($actor, RecipePolicy::REVIEW, RecipePolicy::APPROVE, RecipePolicy::DELETE);
 
         $query = Recipe::query()
             ->with(['city', 'tags', 'user', 'anonymousAuthor'])
@@ -95,7 +95,7 @@ final class RecipeAdminService
      */
     public function getRecipe(Actor $actor, int $recipeId): Recipe
     {
-        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+        $this->policy->authorizeAny($actor, RecipePolicy::REVIEW, RecipePolicy::APPROVE, RecipePolicy::DELETE);
 
         $recipe = Recipe::query()
             ->with(['city', 'tags', 'user', 'anonymousAuthor', 'ingredients'])
@@ -127,7 +127,7 @@ final class RecipeAdminService
      */
     public function overviewCounts(Actor $actor): array
     {
-        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+        $this->policy->authorizeAny($actor, RecipePolicy::REVIEW, RecipePolicy::APPROVE, RecipePolicy::DELETE);
 
         return [
             'pending' => Recipe::query()->where('status', Recipe::STATUS_PENDING)->count(),
@@ -172,6 +172,17 @@ final class RecipeAdminService
         $this->policy->authorize($actor, RecipePolicy::APPROVE);
 
         return $this->unpublish($actor, $this->findRecipeOrFail($recipeId));
+    }
+
+    /**
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<404>
+     */
+    public function deleteById(Actor $actor, int $recipeId): void
+    {
+        $this->policy->authorize($actor, RecipePolicy::DELETE);
+
+        $this->delete($actor, $this->findRecipeOrFail($recipeId));
     }
 
     /**
@@ -418,7 +429,7 @@ final class RecipeAdminService
      */
     public function listCities(Actor $actor): Collection
     {
-        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+        $this->policy->authorizeAny($actor, RecipePolicy::REVIEW, RecipePolicy::EDIT);
 
         return RecipeCity::query()
             ->withCount('recipes')
@@ -513,13 +524,51 @@ final class RecipeAdminService
     }
 
     /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<404|409>
+     */
+    public function saveCityById(Actor $actor, ?int $cityId, array $data): RecipeCity
+    {
+        $this->policy->authorize($actor, RecipePolicy::EDIT);
+
+        if ($cityId === null) {
+            return $this->createCity($actor, $data);
+        }
+
+        $city = RecipeCity::query()->find($cityId);
+        if ($city === null) {
+            throw RecipeActionException::notFound('المدينة المطلوبة غير موجودة.');
+        }
+
+        return $this->updateCity($actor, $city, $data);
+    }
+
+    /**
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<404>
+     */
+    public function deleteCityById(Actor $actor, int $cityId): void
+    {
+        $this->policy->authorize($actor, RecipePolicy::DELETE);
+
+        $city = RecipeCity::query()->find($cityId);
+        if ($city === null) {
+            throw RecipeActionException::notFound('المدينة المطلوبة غير موجودة.');
+        }
+
+        $this->deleteCity($actor, $city);
+    }
+
+    /**
      * @return Collection<int, RecipeTag>
      *
      * @throws ActionNotAllowed<403>
      */
     public function listTags(Actor $actor): Collection
     {
-        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+        $this->policy->authorizeAny($actor, RecipePolicy::REVIEW, RecipePolicy::EDIT);
 
         return RecipeTag::query()
             ->withCount('recipes')
@@ -603,13 +652,51 @@ final class RecipeAdminService
     }
 
     /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<404|409>
+     */
+    public function saveTagById(Actor $actor, ?int $tagId, array $data): RecipeTag
+    {
+        $this->policy->authorize($actor, RecipePolicy::EDIT);
+
+        if ($tagId === null) {
+            return $this->createTag($actor, $data);
+        }
+
+        $tag = RecipeTag::query()->find($tagId);
+        if ($tag === null) {
+            throw RecipeActionException::notFound('الوسم المطلوب غير موجود.');
+        }
+
+        return $this->updateTag($actor, $tag, $data);
+    }
+
+    /**
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<404>
+     */
+    public function deleteTagById(Actor $actor, int $tagId): void
+    {
+        $this->policy->authorize($actor, RecipePolicy::DELETE);
+
+        $tag = RecipeTag::query()->find($tagId);
+        if ($tag === null) {
+            throw RecipeActionException::notFound('الوسم المطلوب غير موجود.');
+        }
+
+        $this->deleteTag($actor, $tag);
+    }
+
+    /**
      * @return Collection<int, RecipeAnonymousAuthor>
      *
      * @throws ActionNotAllowed<403>
      */
     public function listAnonymousAuthors(Actor $actor): Collection
     {
-        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+        $this->policy->authorizeAny($actor, RecipePolicy::REVIEW, RecipePolicy::EDIT);
 
         return RecipeAnonymousAuthor::query()
             ->withCount('recipes')
@@ -641,7 +728,7 @@ final class RecipeAdminService
      */
     public function getSettings(Actor $actor): array
     {
-        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+        $this->policy->authorizeAny($actor, RecipePolicy::REVIEW, RecipePolicy::EDIT);
 
         return $this->settings->get();
     }

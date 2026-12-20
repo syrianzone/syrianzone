@@ -27,7 +27,7 @@ class GuideLeaderboard
      */
     public function top(string $sort): array
     {
-        $rows = Cache::remember(self::cacheKey($sort), 300, fn () => $this->rank($sort));
+        $rows = Cache::flexible(self::cacheKey($sort), [300, 600], fn () => $this->rank($sort));
 
         $ranked = [];
         foreach ($rows as $i => $row) {

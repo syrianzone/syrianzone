@@ -500,7 +500,7 @@ describe('leaderboard and profiles', function () {
         arbaaUser('gone', ['rating' => 1900, 'games' => 9])->delete();
 
         $this->getJson('/api/v1/arbaa/leaderboard')->assertOk()
-            ->assertJsonPath('meta', ['page' => 1, 'per_page' => 50, 'total' => 4])
+            ->assertJsonPath('meta.pagination', ['current_page' => 1, 'last_page' => 1, 'per_page' => 50, 'total' => 4])
             ->assertJsonPath('data.*.handle', ['top', 'tie_a', 'tie_b', 'low'])
             ->assertJsonPath('data.*.rank', [1, 2, 2, 4]);
 
@@ -519,7 +519,7 @@ describe('leaderboard and profiles', function () {
         }
 
         $this->getJson('/api/v1/arbaa/leaderboard?page=2')->assertOk()
-            ->assertJsonPath('meta', ['page' => 2, 'per_page' => 50, 'total' => 55])
+            ->assertJsonPath('meta.pagination', ['current_page' => 2, 'last_page' => 2, 'per_page' => 50, 'total' => 55])
             ->assertJsonCount(5, 'data')
             ->assertJsonPath('data.0.rank', 51)->assertJsonPath('data.4.handle', 'p1x');
     });

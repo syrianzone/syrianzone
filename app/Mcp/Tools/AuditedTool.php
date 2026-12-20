@@ -177,7 +177,7 @@ abstract class AuditedTool extends Tool
      */
     final public function shouldRegister(?AgentContext $context = null): bool
     {
-        if ($this->anyPermissions === [] && $this->permissions === [] && ! $this->superadminOnly) {
+        if ($this->permissions === [] && $this->anyPermissions === [] && ! $this->superadminOnly) {
             return true;
         }
 
@@ -191,9 +191,15 @@ abstract class AuditedTool extends Tool
             return false;
         }
 
-        return $this->anyPermissions !== []
-            ? $context->canAny($this->anyPermissions)
-            : $context->canAll($this->permissions);
+        if ($this->permissions !== []) {
+            return $context->canAll($this->permissions);
+        }
+
+        if ($this->anyPermissions !== []) {
+            return $context->canAny($this->anyPermissions);
+        }
+
+        return true;
     }
 
     final protected function authorize(AgentContext $context, Request $request): void
@@ -204,12 +210,12 @@ abstract class AuditedTool extends Tool
             );
         }
 
-        if ($this->anyPermissions !== []) {
+        if ($this->permissions !== []) {
+            $context->authorize(...$this->permissions);
+        } elseif ($this->anyPermissions !== []) {
             if (! $context->canAny($this->anyPermissions)) {
                 $context->authorizeAny($this->anyPermissions);
             }
-        } elseif ($this->permissions !== []) {
-            $context->authorize(...$this->permissions);
         }
 
         $cityId = $this->cityIdFor($request);
@@ -243,7 +249,10 @@ abstract class AuditedTool extends Tool
 
     protected function sharedRules(): array
     {
-        return $this->confirmsDeletion ? ['confirm' => ['required', 'boolean']] : [];
+        return [
+            ...$this->limitRules(),
+            ...($this->confirmsDeletion ? ['confirm' => ['required', 'boolean']] : []),
+        ];
     }
 
     private function unconfirmedDeletion(Request $request): ?Response

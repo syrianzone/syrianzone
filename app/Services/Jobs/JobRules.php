@@ -97,4 +97,48 @@ final class JobRules
     {
         return ['is_active' => ['sometimes', 'boolean']];
     }
+
+    /**
+     * Admin listing filters for MCP / admin queries.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function adminFilters(): array
+    {
+        return [
+            'status' => ['sometimes', 'string', Rule::in([JobListing::OPEN, JobListing::CLOSED])],
+            'origin' => ['sometimes', 'string', Rule::in([JobListing::ORIGIN_MANUAL, JobListing::ORIGIN_SYNC])],
+            'is_active' => ['sometimes', 'boolean'],
+            'field' => ['sometimes', 'string', Rule::in(self::fields())],
+            'org_type' => ['sometimes', 'string', Rule::in(self::orgTypes())],
+            'governorate' => ['sometimes', 'string', Rule::in([...self::governorates(), 'abroad', 'remote'])],
+            'q' => ['sometimes', 'string', 'max:100'],
+        ];
+    }
+
+    /**
+     * MCP update requires the target slug plus any editable fields.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function mcpUpdate(): array
+    {
+        return [
+            'slug' => ['required', 'string', 'max:191'],
+            ...self::update(),
+        ];
+    }
+
+    /**
+     * MCP toggle requires explicit slug and target visibility.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function mcpToggle(): array
+    {
+        return [
+            'slug' => ['required', 'string', 'max:191'],
+            'is_active' => ['required', 'boolean'],
+        ];
+    }
 }

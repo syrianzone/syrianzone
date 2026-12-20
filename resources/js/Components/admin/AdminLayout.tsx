@@ -20,6 +20,8 @@ export interface AdminLayoutProps {
     publicHref?: string;
     publicLabel?: string;
     pendingCounts?: Record<string, number>;
+    /** Full-viewport flush workspace (e.g. map editors) without outer scrolling or max-width padding. */
+    fullBleed?: boolean;
     children: React.ReactNode;
 }
 
@@ -31,6 +33,7 @@ export function AdminLayout({
     publicHref,
     publicLabel,
     pendingCounts,
+    fullBleed = false,
     children,
 }: AdminLayoutProps) {
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -51,10 +54,10 @@ export function AdminLayout({
 
     return (
         <MainLayout>
-            <div dir="rtl" className="min-w-0">
+            <div dir="rtl" className={fullBleed ? 'flex h-full min-w-0 flex-col overflow-hidden' : 'min-w-0'}>
                 {/* Mobile navigation trigger bar */}
-                <div className="border-b border-border bg-card/70 backdrop-blur-sm lg:hidden">
-                    <PageShell width="default" className="flex items-center justify-between gap-2 py-2.5">
+                <div className="shrink-0 border-b border-border bg-card/70 backdrop-blur-sm lg:hidden">
+                    <PageShell width={fullBleed ? 'full' : 'default'} className="flex items-center justify-between gap-2 py-2.5">
                         <Button
                             type="button"
                             variant="outline"
@@ -87,31 +90,71 @@ export function AdminLayout({
                     </SheetContent>
                 </Sheet>
 
-                <PageHeader
-                    title={title}
-                    description={subtitle}
-                    actions={headerActions}
-                    divider
-                    width="default"
-                />
+                {fullBleed ? (
+                    <>
+                        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-2.5 lg:px-5">
+                            <div className="min-w-0">
+                                <h1 className="font-display text-lg font-extrabold leading-tight text-foreground sm:text-xl">
+                                    {title}
+                                </h1>
+                                {subtitle && (
+                                    <p className="mt-0.5 text-xs text-muted-foreground">
+                                        {subtitle}
+                                    </p>
+                                )}
+                            </div>
+                            {headerActions && (
+                                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                                    {headerActions}
+                                </div>
+                            )}
+                        </header>
 
-                <PageShell width="default" className="pb-14 pt-6">
-                    <div className="flex items-start gap-6 lg:gap-8">
-                        <aside
-                            aria-label="الشريط الجانبي للوحة الإدارة"
-                            className="sticky top-20 hidden max-h-[calc(100vh-6rem)] w-60 shrink-0 overflow-y-auto rounded-[calc(var(--radius)+4px)] border border-border bg-card p-3 lg:block"
-                        >
-                            <AdminSubNav
-                                activeSection={activeSection}
-                                pendingCounts={pendingCounts}
-                            />
-                        </aside>
+                        <div className="flex min-h-0 flex-1 overflow-hidden">
+                            <aside
+                                aria-label="الشريط الجانبي للوحة الإدارة"
+                                className="hidden w-60 shrink-0 overflow-y-auto border-e border-border bg-card p-3 lg:block"
+                            >
+                                <AdminSubNav
+                                    activeSection={activeSection}
+                                    pendingCounts={pendingCounts}
+                                />
+                            </aside>
 
-                        <div className="min-w-0 flex-1 space-y-6">
-                            {children}
+                            <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
+                                {children}
+                            </div>
                         </div>
-                    </div>
-                </PageShell>
+                    </>
+                ) : (
+                    <>
+                        <PageHeader
+                            title={title}
+                            description={subtitle}
+                            actions={headerActions}
+                            divider
+                            width="default"
+                        />
+
+                        <PageShell width="default" className="pb-14 pt-6">
+                            <div className="flex items-start gap-6 lg:gap-8">
+                                <aside
+                                    aria-label="الشريط الجانبي للوحة الإدارة"
+                                    className="sticky top-20 hidden max-h-[calc(100vh-6rem)] w-60 shrink-0 overflow-y-auto rounded-[calc(var(--radius)+4px)] border border-border bg-card p-3 lg:block"
+                                >
+                                    <AdminSubNav
+                                        activeSection={activeSection}
+                                        pendingCounts={pendingCounts}
+                                    />
+                                </aside>
+
+                                <div className="min-w-0 flex-1 space-y-6">
+                                    {children}
+                                </div>
+                            </div>
+                        </PageShell>
+                    </>
+                )}
             </div>
         </MainLayout>
     );

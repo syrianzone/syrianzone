@@ -165,7 +165,7 @@ describe('Recipe Lists', function () {
             ->toThrow(ActionNotAllowed::class);
 
         // Banned owner blocked.
-        $owner->update(['is_banned' => true]);
+        $owner->forceFill(['is_banned' => true])->save();
         $owner->refresh();
         expect($policy->owns(sessionActor($owner), $list))->toBeFalse();
         expect(fn () => $service->toggleRecipe(sessionActor($owner), $list, $recipe->id))
@@ -174,7 +174,7 @@ describe('Recipe Lists', function () {
             ->toThrow(ActionNotAllowed::class);
 
         // MCP agent acting on behalf of owner does not get owner bypass.
-        $owner->update(['is_banned' => false]);
+        $owner->forceFill(['is_banned' => false])->save();
         $owner->refresh();
         agentToken($owner, []);
         $agentContext = app(AgentContext::class);

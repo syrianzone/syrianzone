@@ -36,6 +36,10 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
+        <!-- Pin APP_NAME and SESSION_COOKIE so OpenApiSpecTest emits the same
+             session cookie name regardless of a developer's local .env. -->
+        <env name="APP_NAME" value="Syrian Zone" force="true"/>
+        <env name="SESSION_COOKIE" value="syrian_zone_session" force="true"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <!-- Dev auto-login must never leak into tests: with APP_ENV=testing
              (non-production) a true value from .env would override actingAs()

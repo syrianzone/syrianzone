@@ -770,10 +770,10 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
 | DELETE | `/api/v1/admin/routes/{id}` | `api.v1.admin.transit.routes.destroy` | TransitAdminController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.delete_routes` |
-| GET | `/api/v1/admin/routes/logs` | `api.v1.admin.transit.routes.logs` | TransitAdminController@getLogs | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.review_drafts` |
-| GET | `/api/v1/admin/routes/{id}/geojson` | `api.v1.admin.transit.routes.geojson` | TransitAdminController@getRouteGeoJson | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.review_drafts` |
-| GET | `/api/v1/admin/routes/{id}/stops` | `api.v1.admin.transit.routes.stops` | TransitAdminController@getRouteStops | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.review_drafts` |
-| GET | `/api/v1/admin/routes` | `api.v1.admin.transit.routes.index` | TransitAdminController@getPublishedRoutes | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.review_drafts` |
+| GET | `/api/v1/admin/routes/logs` | `api.v1.admin.transit.routes.logs` | TransitAdminController@getLogs | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:any` |
+| GET | `/api/v1/admin/routes/{id}/geojson` | `api.v1.admin.transit.routes.geojson` | TransitAdminController@getRouteGeoJson | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:any` |
+| GET | `/api/v1/admin/routes/{id}/stops` | `api.v1.admin.transit.routes.stops` | TransitAdminController@getRouteStops | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:any` |
+| GET | `/api/v1/admin/routes` | `api.v1.admin.transit.routes.index` | TransitAdminController@getPublishedRoutes | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:any` |
 | PATCH | `/api/v1/admin/routes/{id}/status` | `api.v1.admin.transit.routes.status` | TransitAdminController@updateRouteStatus | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.edit_routes` |
 | POST | `/api/v1/admin/routes/combine` | `api.v1.admin.transit.routes.combine` | TransitAdminController@combineRoutes | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.edit_routes` |
 | POST | `/api/v1/admin/routes/import-preview` | `api.v1.admin.transit.import.preview` | TransitImportController@preview | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.review_drafts`, `throttle:30,1,transit-import` |
@@ -843,7 +843,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/admin/assets` |  | AssetUploadController@index | `auth:web,sanctum`, `assets_admin`, `assets_admin:assets.manage` |
 | GET | `/admin/compass/figures` |  | CompassAdminController@renderFigures | `auth:web,sanctum`, `compass_admin`, `compass_admin:compass.figures` |
 | GET | `/admin/compass/personas` |  | CompassAdminController@renderPersonas | `auth:web,sanctum`, `compass_admin`, `compass_admin:compass.personas` |
-| GET | `/admin/compass` |  | CompassAdminController@renderIndex | `auth:web,sanctum`, `compass_admin`, `compass_admin:compass.stats` |
+| GET | `/admin/compass` |  | CompassAdminController@renderIndex | `auth:web,sanctum`, `compass_admin`, `compass_admin:any` |
 | GET | `/admin/crossings` | `admin.crossings.index` | CivicAdminPagesController@crossings | `auth`, `superadmin` |
 | GET | `/admin/govapps` |  | GovAppsAdminController@renderIndex | `auth:web,sanctum`, `govapps_admin`, `govapps_admin:any` |
 | GET | `/admin/govtcvs/new` |  | GovtCvAdminController@renderEditor | `auth:web,sanctum`, `govtcvs_admin`, `govtcvs_admin:govtcvs.create` |

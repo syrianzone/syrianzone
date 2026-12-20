@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Http\Middleware\PublicHtmlEdgeCache;
 use Illuminate\Http\Request;
 
 /**
@@ -32,6 +33,22 @@ final class ClientHints
     {
         $facts = Facts::themes();
         $syrianIp = self::isSyrianIp($request);
+
+        // Edge-cacheable anonymous HTML is shared across visitors on the CDN
+        // (Vary only splits on Accept-Encoding, X-Inertia, and CF-IPCountry),
+        // so never bake visitor-specific cookies or UA/client hints into it.
+        // The pre-paint script (#sz-boot) applies local preferences on load.
+        if (PublicHtmlEdgeCache::isCandidate($request)) {
+            $defaults = $facts['font']['defaults'];
+
+            return [
+                'platform' => 'other',
+                'mobile' => false,
+                'theme' => $facts['theme']['system'],
+                'font' => $syrianIp ? $defaults['syrian'] : $defaults['other'],
+                'syrianIp' => $syrianIp,
+            ];
+        }
 
         return [
             'platform' => self::isMac($request) ? 'mac' : 'other',

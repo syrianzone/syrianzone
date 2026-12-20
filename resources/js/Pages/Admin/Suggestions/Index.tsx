@@ -77,6 +77,16 @@ const SECTION_ICONS: Record<IncomingSectionId, React.ComponentType<{ className?:
     transit: TransitIcon,
 };
 
+const DIRECTORY_SECTION_CAPABILITY: Record<SuggestionModule, Capability> = {
+    govtcvs: 'govtcvs.edit',
+    syofficial: 'syofficial.edit',
+    govapps: 'govapps.edit',
+    phonebook: 'phonebook.edit',
+    abroad: 'abroad.edit',
+    sites: 'civic.sites',
+    jobs: 'jobs.edit',
+};
+
 const ITEM_TYPE_META: Record<
     IncomingItemType,
     { label: string; category: Exclude<CategoryFilter, 'all'>; variant: 'default' | 'secondary' | 'destructive' | 'outline' }
@@ -628,8 +638,10 @@ export default function IncomingSuggestionsIndex({ initialOverview }: Props) {
                                 const isTransitItem =
                                     item.item_type === 'transit_new_route' ||
                                     item.item_type === 'transit_route_edit';
-                                const canActDirectory =
-                                    isDirectory && can(`${item.section}.edit` as Capability);
+                                const directoryCapability = isDirectory
+                                    ? DIRECTORY_SECTION_CAPABILITY[item.section as SuggestionModule]
+                                    : undefined;
+                                const canActDirectory = Boolean(directoryCapability && can(directoryCapability));
                                 const canActPromise = isPromiseItem && can('promises.review');
                                 const canActPlace = isPlaceItem && can('places.approve');
                                 const canApproveTransit = isTransitItem && can('transit.approve');

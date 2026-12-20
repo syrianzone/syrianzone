@@ -15,7 +15,6 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
-use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[Name('rotate-place-photo')]
 #[Title('Rotate Place Photo')]
@@ -24,7 +23,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
     .'Fails if the underlying file is missing from disk, in which case the photo must be re-uploaded instead.'
 )]
 #[IsDestructive]
-#[IsIdempotent]
 class RotatePlacePhotoTool extends PlacesTool
 {
     protected array $permissions = [PermissionCatalogue::PLACES_MODERATE_PHOTOS];

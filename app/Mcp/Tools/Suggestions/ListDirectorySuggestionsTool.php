@@ -32,6 +32,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListDirectorySuggestionsTool extends AuditedTool
 {
+    protected ?int $defaultLimit = 100;
+
     public function __construct()
     {
         $this->anyPermissions = [
@@ -56,6 +58,9 @@ class ListDirectorySuggestionsTool extends AuditedTool
                 ->enum([...DirectorySuggestion::STATUSES, 'all'])
                 ->description('Suggestion status to list. Defaults to "pending". Use "all" to include accepted and dismissed suggestions.')
                 ->default('pending'),
+
+            'limit' => $this->limitField($schema, 'suggestions'),
+            'offset' => $this->offsetField($schema, 'suggestions'),
         ];
     }
 
@@ -64,7 +69,9 @@ class ListDirectorySuggestionsTool extends AuditedTool
         return [
             'status' => $schema->string(),
             'modules' => $schema->array()->items($schema->string()),
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'counts' => $schema->object([
                 'pending' => $schema->integer(),
                 'accepted' => $schema->integer(),
@@ -142,13 +149,17 @@ class ListDirectorySuggestionsTool extends AuditedTool
             return strcmp((string) ($b['created_at'] ?? ''), (string) ($a['created_at'] ?? ''));
         });
 
+        [$sliced, $total, $truncated] = $this->sliceBounded($suggestions, $request);
+
         return Response::structured([
             'status' => $status,
             'modules' => $modules,
-            'count' => count($suggestions),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
             'counts' => $totals,
             'by_module' => $byModule,
-            'suggestions' => $suggestions,
+            'suggestions' => $sliced,
         ]);
     }
 }

@@ -18,6 +18,7 @@ import AlignmentCard from '@/Domain/compass/AlignmentCard';
 import QuestionAverage from '@/Domain/compass/QuestionAverage';
 import { STATS_SCOPES, VERSION_LABEL, type AlignBloc, type CompassStatsPayload, type QuizVersion } from '@/Domain/compass/types';
 import { formatSyrianDateTime } from '@/Lib/syrian-date';
+import { useCan } from '@/Lib/useCan';
 
 interface RecentRow {
     id: number;
@@ -76,14 +77,16 @@ function StatCard({
 export default function CompassAdminIndex({
     stats,
     personas = [],
-    canManageFigures = false,
-    canManagePersonas = false,
 }: {
     stats: Stats;
     personas?: { id: string; name: string }[];
     canManageFigures?: boolean;
     canManagePersonas?: boolean;
 }) {
+    const can = useCan();
+    const canViewStats = can('compass.stats');
+    const canManageFigures = can('compass.figures');
+    const canManagePersonas = can('compass.personas');
     const [scope, setScope] = useState('all');
 
     const spectrumName = (id: string | null) => spectrumNameFrom(personas, id);
@@ -103,11 +106,13 @@ export default function CompassAdminIndex({
             publicLabel="عرض بوصلة سوريا"
         >
             <nav aria-label="أقسام بوصلة سوريا" className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
-                <Button asChild size="sm" variant="default">
-                    <Link href="/admin/compass" aria-current="page">
-                        نظرة عامة
-                    </Link>
-                </Button>
+                {canViewStats && (
+                    <Button asChild size="sm" variant="default">
+                        <Link href="/admin/compass" aria-current="page">
+                            نظرة عامة
+                        </Link>
+                    </Button>
+                )}
                 {canManageFigures && (
                     <Button asChild size="sm" variant="outline">
                         <Link href="/admin/compass/figures">

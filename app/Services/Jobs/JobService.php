@@ -5,6 +5,7 @@ namespace App\Services\Jobs;
 use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Directories\DirectoryActionException;
 use App\Models\JobListing;
+use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Database\Eloquent\Builder;
@@ -43,6 +44,60 @@ final class JobService
             ->orderBy('deadline')
             ->orderByDesc('id')
             ->get();
+    }
+
+    /**
+     * Filtered admin listing for MCP tools.
+     *
+     * @return Collection<int, JobListing>
+     */
+    public function listFiltered(
+        ?string $status = null,
+        ?string $origin = null,
+        ?bool $isActive = null,
+        ?string $field = null,
+        ?string $orgType = null,
+        ?string $governorate = null,
+        ?string $q = null,
+    ): Collection {
+        $needle = ArabicSearch::fold((string) ($q ?? ''));
+
+        return $this->list()->filter(function (JobListing $job) use ($status, $origin, $isActive, $field, $orgType, $governorate, $needle): bool {
+            if ($status !== null && $job->status !== $status) {
+                return false;
+            }
+            if ($origin !== null && $job->origin !== $origin) {
+                return false;
+            }
+            if ($isActive !== null && $job->is_active !== $isActive) {
+                return false;
+            }
+            if ($field !== null && $job->field !== $field) {
+                return false;
+            }
+            if ($orgType !== null && $job->org_type !== $orgType) {
+                return false;
+            }
+            if ($governorate !== null) {
+                $matchesPlace = match ($governorate) {
+                    'remote' => $job->is_remote,
+                    'abroad' => $job->country !== null,
+                    default => $job->governorate === $governorate,
+                };
+                if (! $matchesPlace) {
+                    return false;
+                }
+            }
+
+            if ($needle === '') {
+                return true;
+            }
+
+            return str_contains(
+                ArabicSearch::fold(implode(' ', array_filter([$job->slug, $job->title, $job->organization, $job->unit, $job->place, $job->country]))),
+                $needle,
+            );
+        })->values();
     }
 
     /**

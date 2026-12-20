@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\FirstPartyAdminTransport;
 use App\Models\User;
 use App\Support\ApiDocs\ArrayKeysRule;
 use App\Support\ApiDocs\CallbackResultExtension;
@@ -101,10 +102,10 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
             ->withOperationTransformers(function (Operation $operation, RouteInfo $routeInfo): void {
                 $middleware = $routeInfo->route->gatherMiddleware();
 
-                // Agent-token management refuses every Bearer token (an
-                // agent's or a mobile app's), so no token can mint another:
-                // it is a browser-session action only.
-                if (in_array('agent_tokens', $middleware, true)) {
+                // Routes behind agent_tokens or FirstPartyAdminTransport refuse
+                // every Bearer token: they are browser-session actions only.
+                if (in_array('agent_tokens', $middleware, true)
+                    || in_array(FirstPartyAdminTransport::class, $middleware, true)) {
                     $operation->addSecurity(new SecurityRequirement([self::SESSION => []]));
 
                     return;

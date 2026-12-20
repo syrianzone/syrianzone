@@ -25,6 +25,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListCrossingsTool extends PublicTool
 {
+    protected ?int $defaultLimit = 100;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -36,6 +38,9 @@ class ListCrossingsTool extends PublicTool
 
             'direction' => $schema->string()
                 ->description('Optional border direction filter (north, south, east, west).'),
+
+            'limit' => $this->limitField($schema, 'crossings'),
+            'offset' => $this->offsetField($schema, 'crossings'),
         ];
     }
 
@@ -53,10 +58,14 @@ class ListCrossingsTool extends PublicTool
             direction: trim((string) ($validated['direction'] ?? '')),
         );
 
+        [$crossings, $total, $truncated] = $this->sliceBounded($result['crossings'], $request);
+
         return Response::structured([
             'meta' => $result['meta'],
-            'count' => count($result['crossings']),
-            'crossings' => $result['crossings'],
+            'total' => $total,
+            'count' => count($crossings),
+            'truncated' => $truncated,
+            'crossings' => $crossings,
         ]);
     }
 }

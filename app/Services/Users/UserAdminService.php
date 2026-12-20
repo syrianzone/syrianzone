@@ -128,7 +128,8 @@ class UserAdminService
         );
 
         return DB::transaction(function () use ($data, $permissions, $permissionScopes, $wantsBanned, $actor): User {
-            $created = User::create([
+            $created = new User;
+            $created->forceFill([
                 'name' => trim($data['name']),
                 'email' => trim($data['email']),
                 'password' => Hash::make($data['password']),
@@ -136,7 +137,7 @@ class UserAdminService
                 'is_banned' => false,
                 'permissions' => $permissions,
                 'permission_scopes' => $permissionScopes,
-            ]);
+            ])->save();
 
             if ($wantsBanned) {
                 $this->moderation->setBanned($created, true, $actor);

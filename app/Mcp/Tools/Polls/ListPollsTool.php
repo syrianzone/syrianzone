@@ -28,6 +28,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListPollsTool extends AuditedTool
 {
+    protected ?int $defaultLimit = 100;
+
     public function __construct()
     {
         $this->anyPermissions = PermissionCatalogue::forModule('polls');
@@ -39,13 +41,17 @@ class ListPollsTool extends AuditedTool
             'only_active' => $schema->boolean()
                 ->description('When true, return only currently active polls.')
                 ->default(false),
+            'limit' => $this->limitField($schema, 'polls'),
+            'offset' => $this->offsetField($schema, 'polls'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'polls' => $schema->array()
                 ->items($schema->object([
                     'id' => $schema->string(),
@@ -71,9 +77,14 @@ class ListPollsTool extends AuditedTool
         $polls = app(PollDirectory::class)->withCandidateCountsNewestFirst(($validated['only_active'] ?? false) === true);
         $presenter = app(PollPresenter::class);
 
+        $presented = $polls->map(fn ($poll) => $presenter->poll($poll))->all();
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
-            'count' => $polls->count(),
-            'polls' => $polls->map(fn ($poll) => $presenter->poll($poll))->all(),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'polls' => $sliced,
         ]);
     }
 }

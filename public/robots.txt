@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Allow: /mcp/public
 Disallow: /admin/
 Disallow: /superadmin
 Disallow: /transit/admin
@@ -7,7 +8,53 @@ Disallow: /dashboard
 Disallow: /auth/
 Disallow: /user
 Disallow: /dev/
-Disallow: /mcp/
+Disallow: /mcp/admin/
+Disallow: /docs/api
+Disallow: /docs/api.json
+Disallow: /_scramble
+Disallow: /recipes/create
+Disallow: /recipes/meal-plans/create
+# Intentionally left crawlable so crawlers can read their `noindex, follow` meta tag:
+# - /compass/s/
+# - /recipes/meal-plans/shared
+# - /flag-replacer/privacy-policy.html
+Disallow: /guesswho/room/
+Disallow: /games/arbaa/play/
+Disallow: /games/arbaa/players/
+Disallow: /games/chess/play/
+Disallow: /games/chess/players/
+Disallow: /games/tarneeb/play/
+Disallow: /games/tarneeb/players/
+Disallow: /games/trix/play/
+Disallow: /games/trix/players/
+Disallow: /games/ludo/play/
+Disallow: /games/ludo/players/
+Disallow: /games/barsis/play/
+Disallow: /games/barsis/players/
+
+# AI search and retrieval crawlers: explicitly allow public civic pages and
+# the unauthenticated read-only MCP server (/mcp/public). RFC 9309 requires
+# repeating disallows here because named groups do not inherit from `User-agent: *`.
+User-agent: OAI-SearchBot
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+Allow: /
+Allow: /mcp/public
+Disallow: /admin/
+Disallow: /superadmin
+Disallow: /transit/admin
+Disallow: /dashboard
+Disallow: /auth/
+Disallow: /user
+Disallow: /dev/
+Disallow: /mcp/admin/
+Disallow: /docs/api
+Disallow: /docs/api.json
+Disallow: /_scramble
+Disallow: /recipes/create
+Disallow: /recipes/meal-plans/create
 Disallow: /guesswho/room/
 Disallow: /games/arbaa/play/
 Disallow: /games/arbaa/players/

@@ -194,7 +194,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -685,7 +685,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -1166,7 +1166,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -1471,7 +1471,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -6379,7 +6379,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -6520,7 +6520,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -6636,7 +6636,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -10305,7 +10305,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -10470,7 +10470,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -10571,7 +10571,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -10708,7 +10708,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -10811,7 +10811,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -10890,7 +10890,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -11004,7 +11004,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -11080,7 +11080,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -11206,7 +11206,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -11319,7 +11319,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -11458,7 +11458,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -11588,7 +11588,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -21000,7 +21000,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -21220,7 +21220,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -21347,7 +21347,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -21582,7 +21582,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -21683,7 +21683,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -21838,7 +21838,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -21977,7 +21977,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -22244,7 +22244,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -22526,7 +22526,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -22627,7 +22627,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -22802,7 +22802,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -24696,7 +24696,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -25002,7 +25002,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -25316,7 +25316,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -25417,7 +25417,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -26647,7 +26647,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -27020,7 +27020,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -27484,7 +27484,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -27838,7 +27838,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -28069,7 +28069,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -28300,7 +28300,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -28495,7 +28495,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -28726,7 +28726,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -28957,7 +28957,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -29152,7 +29152,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -29383,7 +29383,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -29614,7 +29614,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -29809,7 +29809,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -30040,7 +30040,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -30271,7 +30271,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -30466,7 +30466,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -30697,7 +30697,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -30928,7 +30928,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -31123,7 +31123,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -31354,7 +31354,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -31585,7 +31585,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -31780,7 +31780,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -32011,7 +32011,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -32242,7 +32242,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -33703,7 +33703,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -33843,7 +33843,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -34309,7 +34309,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -34446,7 +34446,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -43316,7 +43316,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -43879,7 +43879,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -46076,7 +46076,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -47856,7 +47856,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -50059,7 +50059,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -50184,7 +50184,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -52018,7 +52018,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -53825,7 +53825,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -55660,7 +55660,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -58022,7 +58022,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -60379,7 +60379,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -62210,7 +62210,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -64197,7 +64197,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -66179,7 +66179,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -68010,7 +68010,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -69843,7 +69843,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -71864,7 +71864,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -73697,7 +73697,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -74025,7 +74025,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -74507,7 +74507,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -75023,7 +75023,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -75175,7 +75175,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -76259,7 +76259,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -76409,7 +76409,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -76522,7 +76522,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -76737,7 +76737,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -76967,7 +76967,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -77080,7 +77080,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -77867,7 +77867,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -78222,7 +78222,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -78588,7 +78588,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -78689,7 +78689,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -79379,7 +79379,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -79734,7 +79734,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -80098,7 +80098,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -80341,7 +80341,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -86026,7 +86026,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -86166,7 +86166,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -86373,7 +86373,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -86510,7 +86510,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -86767,7 +86767,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -86907,7 +86907,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -87195,7 +87195,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -87332,7 +87332,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -87541,7 +87541,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -90225,7 +90225,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -90419,7 +90419,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -90607,7 +90607,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -90900,7 +90900,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -91010,7 +91010,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -91208,7 +91208,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -91351,7 +91351,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -91491,7 +91491,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -91630,7 +91630,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -92342,7 +92342,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -92639,7 +92639,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -92936,7 +92936,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -93699,7 +93699,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -93923,7 +93923,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -95064,7 +95064,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -95199,7 +95199,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -95300,7 +95300,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -96889,7 +96889,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -96996,7 +96996,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -97103,7 +97103,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -97892,7 +97892,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -98697,7 +98697,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -98795,7 +98795,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -99346,7 +99346,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -99858,7 +99858,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -100370,7 +100370,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -100882,7 +100882,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -101394,7 +101394,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -101925,7 +101925,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -102429,7 +102429,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -102954,7 +102954,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -103038,8 +103038,118 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "array",
-                                            "items": {}
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "title": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "image": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "xHandle": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "imageUrl": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "institutionId": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "institutionName": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "link": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "govt_official",
+                                                        "candidate",
+                                                        "official",
+                                                        "house",
+                                                        null
+                                                    ]
+                                                },
+                                                "govtOfficialId": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "candidateId": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "officialEntityId": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "houseMemberId": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "promisesCount": {
+                                                    "type": "integer"
+                                                },
+                                                "rejectionReason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "title",
+                                                "image",
+                                                "xHandle",
+                                                "imageUrl",
+                                                "institutionId",
+                                                "institutionName",
+                                                "status",
+                                                "link",
+                                                "govtOfficialId",
+                                                "candidateId",
+                                                "officialEntityId",
+                                                "houseMemberId",
+                                                "promisesCount",
+                                                "rejectionReason"
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -103112,7 +103222,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -103197,8 +103307,118 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "array",
-                                            "items": {}
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "title": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "image": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "xHandle": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "imageUrl": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "institutionId": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "institutionName": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "link": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "govt_official",
+                                                        "candidate",
+                                                        "official",
+                                                        "house",
+                                                        null
+                                                    ]
+                                                },
+                                                "govtOfficialId": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "candidateId": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "officialEntityId": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "houseMemberId": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "promisesCount": {
+                                                    "type": "integer"
+                                                },
+                                                "rejectionReason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "title",
+                                                "image",
+                                                "xHandle",
+                                                "imageUrl",
+                                                "institutionId",
+                                                "institutionName",
+                                                "status",
+                                                "link",
+                                                "govtOfficialId",
+                                                "candidateId",
+                                                "officialEntityId",
+                                                "houseMemberId",
+                                                "promisesCount",
+                                                "rejectionReason"
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -103298,7 +103518,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -103450,7 +103670,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -103604,7 +103824,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -103779,7 +103999,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -103954,7 +104174,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -104129,7 +104349,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -104181,8 +104401,34 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "array",
-                                            "items": {}
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "label": {
+                                                    "type": "string"
+                                                },
+                                                "icon": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "isActive": {
+                                                    "type": "boolean"
+                                                },
+                                                "promisesCount": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "label",
+                                                "icon",
+                                                "isActive",
+                                                "promisesCount"
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -104255,7 +104501,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -104371,7 +104617,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -104427,8 +104673,34 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "array",
-                                            "items": {}
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "label": {
+                                                    "type": "string"
+                                                },
+                                                "icon": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "isActive": {
+                                                    "type": "boolean"
+                                                },
+                                                "promisesCount": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "label",
+                                                "icon",
+                                                "isActive",
+                                                "promisesCount"
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -104528,7 +104800,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -104680,7 +104952,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -104710,8 +104982,34 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "array",
-                                            "items": {}
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "label": {
+                                                    "type": "string"
+                                                },
+                                                "icon": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "isActive": {
+                                                    "type": "boolean"
+                                                },
+                                                "promisesCount": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "label",
+                                                "icon",
+                                                "isActive",
+                                                "promisesCount"
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -104808,7 +105106,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -106593,7 +106891,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -106770,7 +107068,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -107034,7 +107332,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -107183,7 +107481,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -107417,7 +107715,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -107531,7 +107829,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -107784,7 +108082,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -107933,7 +108231,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -108120,7 +108418,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -108307,7 +108605,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -108441,7 +108739,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -108653,7 +108951,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -108881,7 +109179,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -108995,7 +109293,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -109108,7 +109406,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -109285,7 +109583,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -109478,7 +109776,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -109592,7 +109890,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -109708,7 +110006,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -109860,7 +110158,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -109996,7 +110294,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -110200,7 +110498,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -110413,7 +110711,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -110527,7 +110825,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -110639,7 +110937,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -110665,7 +110963,8 @@
                                             "string",
                                             "null"
                                         ],
-                                        "maxLength": 120
+                                        "pattern": "^(?:models\\/)?[A-Za-z0-9._-]{1,100}$",
+                                        "maxLength": 107
                                     },
                                     "randomizer_tag_ids": {
                                         "type": [
@@ -110797,7 +111096,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -111208,7 +111507,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -111322,7 +111621,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -111731,7 +112030,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -112142,7 +112441,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -112557,7 +112856,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -112781,7 +113080,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -112899,7 +113198,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -113107,7 +113406,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -113227,7 +113526,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -121499,7 +121798,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -121594,7 +121893,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -121773,7 +122072,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -121948,7 +122247,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -122088,7 +122387,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -122295,7 +122594,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -122432,7 +122731,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -122738,7 +123037,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -122878,7 +123177,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -123189,7 +123488,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -123326,7 +123625,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -123682,7 +123981,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -123928,7 +124227,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -124181,7 +124480,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -124282,7 +124581,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -125452,7 +125751,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -125591,7 +125890,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -125754,7 +126053,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -125820,7 +126119,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -125886,7 +126185,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -126123,7 +126422,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -126344,7 +126643,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -126531,7 +126830,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -126617,7 +126916,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -126752,7 +127051,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -126899,7 +127198,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -127064,7 +127363,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -127170,7 +127469,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -127232,7 +127531,200 @@
                                     "properties": {
                                         "data": {
                                             "type": "array",
-                                            "items": {}
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "name_ar": {
+                                                        "type": "string"
+                                                    },
+                                                    "name_en": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "price": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "notes": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "geojson": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "type": {
+                                                                "type": "string",
+                                                                "const": "FeatureCollection"
+                                                            },
+                                                            "features": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "type": {
+                                                                            "type": "string",
+                                                                            "const": "Feature"
+                                                                        },
+                                                                        "properties": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "nameAr": {
+                                                                                    "type": "string"
+                                                                                }
+                                                                            }
+                                                                        },
+                                                                        "geometry": {
+                                                                            "anyOf": [
+                                                                                {
+                                                                                    "type": "object",
+                                                                                    "properties": {
+                                                                                        "type": {
+                                                                                            "type": "string",
+                                                                                            "const": "LineString"
+                                                                                        },
+                                                                                        "coordinates": {
+                                                                                            "type": "array",
+                                                                                            "items": {
+                                                                                                "type": "array",
+                                                                                                "prefixItems": [
+                                                                                                    {
+                                                                                                        "type": "number"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "type": "number"
+                                                                                                    }
+                                                                                                ],
+                                                                                                "minItems": 2,
+                                                                                                "maxItems": 2
+                                                                                            }
+                                                                                        }
+                                                                                    },
+                                                                                    "required": [
+                                                                                        "type",
+                                                                                        "coordinates"
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "object",
+                                                                                    "properties": {
+                                                                                        "type": {
+                                                                                            "type": "string",
+                                                                                            "const": "Point"
+                                                                                        },
+                                                                                        "coordinates": {
+                                                                                            "type": "array",
+                                                                                            "prefixItems": [
+                                                                                                {
+                                                                                                    "type": "number"
+                                                                                                },
+                                                                                                {
+                                                                                                    "type": "number"
+                                                                                                }
+                                                                                            ],
+                                                                                            "minItems": 2,
+                                                                                            "maxItems": 2
+                                                                                        }
+                                                                                    },
+                                                                                    "required": [
+                                                                                        "type",
+                                                                                        "coordinates"
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "type",
+                                                                        "properties",
+                                                                        "geometry"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "type",
+                                                            "features"
+                                                        ]
+                                                    },
+                                                    "vertex_count": {
+                                                        "type": "integer"
+                                                    },
+                                                    "stop_count": {
+                                                        "type": "integer"
+                                                    },
+                                                    "bounds": {
+                                                        "type": [
+                                                            "array",
+                                                            "null"
+                                                        ],
+                                                        "prefixItems": [
+                                                            {
+                                                                "type": "number"
+                                                            },
+                                                            {
+                                                                "type": "number"
+                                                            },
+                                                            {
+                                                                "type": "number"
+                                                            },
+                                                            {
+                                                                "type": "number"
+                                                            }
+                                                        ],
+                                                        "minItems": 4,
+                                                        "maxItems": 4
+                                                    },
+                                                    "warnings": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "source": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "doc_name": {
+                                                                "type": "string"
+                                                            },
+                                                            "doc_description": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "doc_name",
+                                                            "doc_description"
+                                                        ]
+                                                    },
+                                                    "suggested_city_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "name_ar",
+                                                    "name_en",
+                                                    "price",
+                                                    "notes",
+                                                    "geojson",
+                                                    "vertex_count",
+                                                    "stop_count",
+                                                    "bounds",
+                                                    "warnings",
+                                                    "source",
+                                                    "suggested_city_id"
+                                                ]
+                                            }
                                         },
                                         "meta": {
                                             "type": "object",
@@ -127296,7 +127788,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -127614,7 +128106,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -129377,7 +129869,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -129603,7 +130095,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             },
@@ -129740,7 +130232,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -129934,7 +130426,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }

@@ -27,6 +27,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListSyrianSitesAdminTool extends SyrianSitesTool
 {
+    protected ?int $defaultLimit = 100;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -38,13 +40,18 @@ class ListSyrianSitesAdminTool extends SyrianSitesTool
 
             'q' => $schema->string()
                 ->description('Optional search text matched against name, slug, description, url, or category.'),
+
+            'limit' => $this->limitField($schema, 'sites'),
+            'offset' => $this->offsetField($schema, 'sites'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'sites' => $schema->array()
                 ->items($schema->object($this->siteOutputProperties($schema))),
         ];
@@ -68,9 +75,14 @@ class ListSyrianSitesAdminTool extends SyrianSitesTool
 
         $presenter = app(CivicPresenter::class);
 
+        $presented = $sites->map(fn (SyrianSite $site) => $presenter->site($site))->values()->all();
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
-            'count' => $sites->count(),
-            'sites' => $sites->map(fn (SyrianSite $site) => $presenter->site($site))->values()->all(),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'sites' => $sliced,
         ]);
     }
 }

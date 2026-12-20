@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Http;
  */
 final class GeminiClient
 {
+    public const MODEL_NAME_PATTERN = '/^[A-Za-z0-9._-]{1,100}$/';
+
     private const MODELS_CACHE_KEY = 'gemini_available_models_v1';
 
     public function __construct(private readonly GeminiBudget $budget) {}
@@ -41,7 +43,7 @@ final class GeminiClient
 
         $apiKey = trim((string) config('services.gemini.api_key'));
         $baseUrl = rtrim((string) config('services.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'), '/');
-        $targetModel = $this->normalizeModelName($model);
+        $targetModel = self::normalizeModelName($model);
 
         try {
             $response = Http::timeout($timeoutSeconds)
@@ -142,6 +144,9 @@ final class GeminiClient
             }
 
             $value = preg_replace('/^models\//', '', trim($rawName)) ?: trim($rawName);
+            if (! self::isValidModelIdentifier($value)) {
+                continue;
+            }
             $label = isset($entry['displayName']) && is_string($entry['displayName']) && trim($entry['displayName']) !== ''
                 ? trim($entry['displayName'])
                 : $value;
@@ -157,7 +162,7 @@ final class GeminiClient
         return $models;
     }
 
-    private function normalizeModelName(?string $model): string
+    public static function normalizeModelName(?string $model): string
     {
         $selected = is_string($model) && trim($model) !== ''
             ? trim($model)
@@ -167,7 +172,18 @@ final class GeminiClient
             $selected = 'gemini-2.5-flash';
         }
 
-        return preg_replace('/^models\//', '', $selected) ?: $selected;
+        $normalized = preg_replace('/^models\//', '', $selected);
+        if (! is_string($normalized) || ! self::isValidModelIdentifier($normalized)) {
+            throw new \InvalidArgumentException("Invalid Gemini model identifier: {$selected}");
+        }
+
+        return $normalized;
+    }
+
+    public static function isValidModelIdentifier(string $identifier): bool
+    {
+        return preg_match(self::MODEL_NAME_PATTERN, $identifier) === 1
+            && ! str_contains($identifier, '..');
     }
 
     private function stripMarkdownFences(string $text): string

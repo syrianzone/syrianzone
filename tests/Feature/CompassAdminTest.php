@@ -65,3 +65,27 @@ it('counts only anonymous rows that consented', function () {
             ->where('stats.byVersion.short', 1)
         );
 });
+
+it('redirects figures-only and personas-only moderators visiting /admin/compass to their permitted page', function () {
+    $figuresOnly = capabilityUser('compass.figures');
+    $this->actingAs($figuresOnly)
+        ->get('/admin/compass')
+        ->assertRedirect('/admin/compass/figures');
+
+    $personasOnly = capabilityUser('compass.personas');
+    $this->actingAs($personasOnly)
+        ->get('/admin/compass')
+        ->assertRedirect('/admin/compass/personas');
+
+    // A user with both figures and personas (but no stats) lands on figures first.
+    $both = capabilityUser(['compass.figures', 'compass.personas']);
+    $this->actingAs($both)
+        ->get('/admin/compass')
+        ->assertRedirect('/admin/compass/figures');
+
+    // A user with unrelated capabilities still receives 403.
+    $unrelated = capabilityUser('polls.create');
+    $this->actingAs($unrelated)
+        ->get('/admin/compass')
+        ->assertForbidden();
+});

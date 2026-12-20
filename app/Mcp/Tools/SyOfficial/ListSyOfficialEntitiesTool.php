@@ -33,6 +33,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListSyOfficialEntitiesTool extends SyOfficialTool
 {
+    protected ?int $defaultLimit = 100;
+
     protected array $anyPermissions = [
         PermissionCatalogue::SYOFFICIAL_CREATE,
         PermissionCatalogue::SYOFFICIAL_EDIT,
@@ -53,13 +55,17 @@ class ListSyOfficialEntitiesTool extends SyOfficialTool
             'only_active' => $schema->boolean()
                 ->description('When true, return only entries visible on the public site.')
                 ->default(false),
+            'limit' => $this->limitField($schema, 'entities'),
+            'offset' => $this->offsetField($schema, 'entities'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'entities' => $schema->array()
                 ->items($schema->object([
                     'id' => $schema->string(),
@@ -105,9 +111,14 @@ class ListSyOfficialEntitiesTool extends SyOfficialTool
             )
             ->values();
 
+        $presented = app(SyOfficialPresenter::class)->entities($entities);
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
-            'count' => $entities->count(),
-            'entities' => app(SyOfficialPresenter::class)->entities($entities),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'entities' => $sliced,
         ]);
     }
 }

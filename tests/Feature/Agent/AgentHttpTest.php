@@ -148,7 +148,7 @@ test('a banned owner is rejected even with a live token', function () {
     $admin = User::factory()->create(['role' => 'superadmin']);
     $token = app(TokenIssuer::class)->issue($admin, 'banned', ['places.review'])['token'];
 
-    $admin->update(['is_banned' => true]);
+    $admin->forceFill(['is_banned' => true])->save();
 
     // A banned owner's token no longer authenticates at all, so the request
     // is refused before it reaches the agent gate.

@@ -65,29 +65,18 @@ class TransitImportController extends Controller
             $this->ensureTransitCityAccess($request, $override, [PermissionCatalogue::TRANSIT_REVIEW_DRAFTS]);
         }
 
-        foreach ($candidates as &$c) {
-            $c['suggested_city_id'] = $override ?? $this->imports->suggestCity($c['bounds']);
-        }
-        unset($c);
-
-        // Scoped staff only see candidates that land in their governorates;
-        // candidates without a suggestion stay visible so they can be
-        // reviewed manually within scope.
-        $allowed = $this->allowedTransitCities($request);
-        $scopeFiltered = 0;
-        if ($allowed !== null) {
-            $before = count($candidates);
-            $candidates = array_values(array_filter(
-                $candidates,
-                fn ($c) => $c['suggested_city_id'] === null
-                    || in_array($c['suggested_city_id'], $allowed, true)
-            ));
-            $scopeFiltered = $before - count($candidates);
-        }
+        $prepared = $this->imports->preparePreviewCandidates(
+            $candidates,
+            $override,
+            $this->allowedTransitCities($request),
+        );
 
         // The candidates are `data`; where they came from and how many the
         // governorate scope hid are `meta`.
-        return Envelope::make($candidates, meta: ['mid' => $mid ?? null, 'scope_filtered' => $scopeFiltered]);
+        return Envelope::make(
+            $prepared['candidates'],
+            meta: ['mid' => $mid ?? null, 'scope_filtered' => $prepared['scope_filtered']],
+        );
     }
 
     /**

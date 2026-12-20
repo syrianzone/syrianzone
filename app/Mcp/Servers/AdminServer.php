@@ -62,6 +62,10 @@ use App\Mcp\Tools\House\CreateHouseMemberTool;
 use App\Mcp\Tools\House\DeleteHouseMemberTool;
 use App\Mcp\Tools\House\ListHouseMembersAdminTool;
 use App\Mcp\Tools\House\UpdateHouseMemberTool;
+use App\Mcp\Tools\Jobs\CreateJobTool;
+use App\Mcp\Tools\Jobs\ListJobsAdminTool;
+use App\Mcp\Tools\Jobs\ToggleJobTool;
+use App\Mcp\Tools\Jobs\UpdateJobTool;
 use App\Mcp\Tools\Ministries\DeleteMinistryBodyTool;
 use App\Mcp\Tools\Ministries\ListMinistryHierarchyTool;
 use App\Mcp\Tools\Ministries\SaveMinistryBodyTool;
@@ -74,15 +78,19 @@ use App\Mcp\Tools\Phonebook\ListPhonebookEntriesTool;
 use App\Mcp\Tools\Phonebook\TogglePhonebookCategoryTool;
 use App\Mcp\Tools\Phonebook\UpdatePhonebookCategoryTool;
 use App\Mcp\Tools\Phonebook\UpdatePhonebookEntryTool;
+use App\Mcp\Tools\Places\ApprovePlaceEditSuggestionTool;
 use App\Mcp\Tools\Places\ApprovePlaceTool;
 use App\Mcp\Tools\Places\AuditPlacesTool;
 use App\Mcp\Tools\Places\DeletePlacePhotoTool;
 use App\Mcp\Tools\Places\DeletePlaceTool;
 use App\Mcp\Tools\Places\GetPlaceTool;
+use App\Mcp\Tools\Places\ListPlaceEditSuggestionsTool;
 use App\Mcp\Tools\Places\ListPlaceReportsTool;
 use App\Mcp\Tools\Places\ListPlacesTool;
 use App\Mcp\Tools\Places\MergePlacesTool;
+use App\Mcp\Tools\Places\RejectPlaceEditSuggestionTool;
 use App\Mcp\Tools\Places\RejectPlaceTool;
+use App\Mcp\Tools\Places\ResolvePlaceReportTool;
 use App\Mcp\Tools\Places\RotatePlacePhotoTool;
 use App\Mcp\Tools\Places\UpdatePlaceTool;
 use App\Mcp\Tools\Polls\ArchivePollCandidateTool;
@@ -215,7 +223,15 @@ it to the map, or reject it with a reason. Only `pending` places can be
 moderated — approving an already-approved place is an error, not a no-op.
 Use `audit-places` to find approved duplicates, misplaced pins, Latin-only
 names, or thin pages; use `update-place` for edits/renames and `merge-places`
-(dry-run first) for true duplicates.
+(dry-run first) for true duplicates. Resolve visitor reports with
+`list-place-reports` / `resolve-place-report` (`dismiss` or `unpublish`), and
+moderate visitor edit suggestions with `list-place-edit-suggestions`,
+`approve-place-edit-suggestion`, and `reject-place-edit-suggestion`.
+
+Jobs directory (/jobs): `list-jobs-admin` inspects open, hidden, and recently
+closed job listings alongside sync source health; `create-job`, `update-job`,
+and `toggle-job` manage manual entries and visibility under `jobs.create`,
+`jobs.edit`, and `jobs.toggle`.
 
 Transit drafts work the same way: a submitted draft starts `pending`; approving
 it publishes a new route or applies the edit to the existing route it targets.
@@ -321,6 +337,7 @@ class AdminServer extends Server
         ListPlacesTool::class,
         GetPlaceTool::class,
         ListPlaceReportsTool::class,
+        ListPlaceEditSuggestionsTool::class,
         AuditPlacesTool::class,
         ListSyOfficialCategoriesTool::class,
         ListSyOfficialEntitiesTool::class,
@@ -329,6 +346,7 @@ class AdminServer extends Server
         ListPhonebookCategoriesTool::class,
         ListPhonebookEntriesTool::class,
         ListAbroadResourcesAdminTool::class,
+        ListJobsAdminTool::class,
         ListCrossingsAdminTool::class,
         ListSyrianSitesAdminTool::class,
         ListHouseMembersAdminTool::class,
@@ -371,6 +389,9 @@ class AdminServer extends Server
         ToolSearch::class => [
             ApprovePlaceTool::class,
             RejectPlaceTool::class,
+            ResolvePlaceReportTool::class,
+            ApprovePlaceEditSuggestionTool::class,
+            RejectPlaceEditSuggestionTool::class,
             UpdatePlaceTool::class,
             RotatePlacePhotoTool::class,
             DeletePlacePhotoTool::class,
@@ -479,6 +500,10 @@ class AdminServer extends Server
             CreateAbroadResourceTool::class,
             UpdateAbroadResourceTool::class,
             ToggleAbroadResourceTool::class,
+
+            CreateJobTool::class,
+            UpdateJobTool::class,
+            ToggleJobTool::class,
 
             CreateCrossingTool::class,
             UpdateCrossingTool::class,

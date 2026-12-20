@@ -16,7 +16,6 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
-use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[Name('reschedule-promise')]
 #[Title('Reschedule Promise')]
@@ -26,7 +25,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
     .'Preserves the original deadline on first revision, increments postponed_count, and reopens postponed promises.'
 )]
 #[IsDestructive]
-#[IsIdempotent]
 class ReschedulePromiseTool extends PromisesTool
 {
     protected array $permissions = [PermissionCatalogue::PROMISES_RULE];

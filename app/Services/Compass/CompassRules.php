@@ -91,6 +91,103 @@ final class CompassRules
     }
 
     /**
+     * Naming one persona.
+     *
+     * @return array<string, mixed>
+     */
+    public function personaRef(): array
+    {
+        return ['id' => ['required', 'integer', 'min:1']];
+    }
+
+    /**
+     * Showing or hiding one persona.
+     *
+     * @return array<string, mixed>
+     */
+    public function personaVisibility(): array
+    {
+        return [
+            ...$this->personaRef(),
+            'enabled' => ['required', 'boolean'],
+        ];
+    }
+
+    /**
+     * An agent's new persona.
+     *
+     * @return array<string, mixed>
+     */
+    public function agentPersona(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            'icon' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'short' => ['sometimes', 'nullable', 'string', 'max:600'],
+            'factoid' => ['sometimes', 'nullable', 'string', 'max:4000'],
+            'stances' => ['sometimes', 'nullable', 'array', 'max:12'],
+            'stances.*' => ['nullable', 'string', 'max:120'],
+            'enabled' => ['sometimes', 'boolean'],
+            'sort_order' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100000'],
+            'center' => ['required', 'array'],
+            'center.*' => ['nullable', 'numeric', 'min:-1', 'max:1'],
+            'ranges' => ['sometimes', 'nullable', 'array', $this->rangesMap()],
+        ];
+    }
+
+    /**
+     * An agent's edit of a persona: its id and only the fields to change.
+     *
+     * @return array<string, mixed>
+     */
+    public function agentPersonaChanges(): array
+    {
+        $fields = $this->agentPersona();
+        $fields['name'] = ['sometimes', 'required', 'string', 'max:255'];
+        $fields['center'] = ['sometimes', 'array'];
+
+        return [
+            ...$this->personaRef(),
+            ...$fields,
+        ];
+    }
+
+    /**
+     * Axis range map: `{axisId: {min: -1..1, max: -1..1}}`.
+     */
+    private function rangesMap(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            if (! is_array($value)) {
+                return;
+            }
+
+            foreach ($value as $axis => $bounds) {
+                if ($bounds === null) {
+                    continue;
+                }
+                if (! is_array($bounds)) {
+                    $fail("Range for axis '{$axis}' must be an object with min/max.");
+
+                    return;
+                }
+                foreach ($bounds as $boundKey => $num) {
+                    if (! in_array($boundKey, ['min', 'max'], true)) {
+                        $fail("Range for axis '{$axis}' only allows min and max keys.");
+
+                        return;
+                    }
+                    if ($num !== null && (! is_numeric($num) || (float) $num < -1.0 || (float) $num > 1.0)) {
+                        $fail("Range {$boundKey} for axis '{$axis}' must be between -1 and 1.");
+
+                        return;
+                    }
+                }
+            }
+        };
+    }
+
+    /**
      * @param  array<string, mixed>  $rules
      * @return array<string, mixed>
      */

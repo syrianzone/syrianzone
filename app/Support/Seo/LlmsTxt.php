@@ -2,6 +2,8 @@
 
 namespace App\Support\Seo;
 
+use App\Support\Facts;
+
 /**
  * Builds /llms.txt: a short Markdown index of the site for language-model
  * tools, in the format proposed at https://llmstxt.org (a title, a one-line
@@ -173,6 +175,61 @@ class LlmsTxt
 
                 $lines[] = '- ['.self::inline($page->shareTitle ?? $page->title).']('.$base.$path.'): '
                     .self::inline($page->description);
+            }
+        }
+
+        return implode("\n", $lines)."\n";
+    }
+
+    /**
+     * Builds /llms-full.txt: a comprehensive site-wide Markdown index combining
+     * every curated page, agent/API discovery endpoint, and core civic indexes.
+     */
+    public function renderFull(): string
+    {
+        $base = rtrim((string) config('seo.base_url'), '/');
+
+        $lines = [
+            rtrim($this->render()),
+            '',
+            '## اكتشاف الخادم والبيانات الآلية',
+            '',
+            '- [بيان MCP (/.well-known/mcp.json)]('.$base.'/.well-known/mcp.json): بيان تعريفي لنقطة اتصال MCP العامة للقراءة فقط (/mcp/public) والمورد syrianzone://catalog/modules وملفي llms.txt وllms-full.txt.',
+            '- [الفهرس المختصر (llms.txt)]('.$base.'/llms.txt): نسخة مختصرة موجّهة لنماذج اللغة وفق معيار llmstxt.org.',
+            '- [الفهرس الشامل (llms-full.txt)]('.$base.'/llms-full.txt): النسخة الشاملة من هذا الدليل متضمنة فهارس المحافظات والوزارات.',
+        ];
+
+        $governorates = Facts::governorates();
+        if ($governorates !== []) {
+            $lines[] = '';
+            $lines[] = '## المحافظات السورية';
+            $lines[] = '';
+
+            foreach ($governorates as $gov) {
+                $id = trim((string) ($gov['id'] ?? ''));
+                $name = trim((string) ($gov['name_ar'] ?? $id));
+                if ($id === '' || $name === '') {
+                    continue;
+                }
+                $lines[] = '- ['.self::inline($name).']('.$base.'/governorates/'.$id.'): '
+                    .'صفحة المحافظة مع مواقيت الصلاة ('.$base.'/muslim/prayer/'.$id.')، إمساكية رمضان ('.$base.'/muslim/ramadan/'.$id.')، والأماكن في مشوار ('.$base.'/mishwar/'.$id.').';
+            }
+        }
+
+        $ministries = Facts::ministries()['ministries'] ?? [];
+        if ($ministries !== []) {
+            $lines[] = '';
+            $lines[] = '## الوزارات والهيئات السيادية';
+            $lines[] = '';
+
+            foreach ($ministries as $ministry) {
+                $slug = trim((string) ($ministry['slug'] ?? ''));
+                $name = trim((string) ($ministry['name_ar'] ?? $slug));
+                if ($slug === '' || $name === '') {
+                    continue;
+                }
+                $status = ($ministry['status'] ?? 'current') === 'current' ? 'حالية' : 'سابقة';
+                $lines[] = '- ['.self::inline($name).']('.$base.'/ministries/'.$slug.'): ملف الوزارة/الهيئة ('.$status.').';
             }
         }
 

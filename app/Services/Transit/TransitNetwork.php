@@ -43,7 +43,7 @@ class TransitNetwork
      */
     public function mapData(string $id, array $cityIds): array
     {
-        return Cache::remember($this->cache->mapDataKey($id), 600, function () use ($cityIds) {
+        return Cache::flexible($this->cache->mapDataKey($id), [600, 1200], function () use ($cityIds) {
             $routeGeometries = DB::table('route_geometries')
                 ->join('routes', 'route_geometries.route_id', '=', 'routes.id')
                 ->whereIn('routes.city_id', $cityIds)

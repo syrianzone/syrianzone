@@ -112,7 +112,7 @@ final class RecipeReportService
      */
     public function adminList(Actor $actor, array $filters = []): LengthAwarePaginator
     {
-        $this->policy->authorize($actor, RecipePolicy::REVIEW);
+        $this->policy->authorizeAny($actor, RecipePolicy::REVIEW, RecipePolicy::APPROVE, RecipePolicy::DELETE);
 
         $query = RecipeReport::query()->with(['user', 'recipe', 'recipeList']);
 
@@ -197,6 +197,24 @@ final class RecipeReportService
         $this->policy->authorize($actor, RecipePolicy::DELETE);
 
         $report->delete();
+    }
+
+    /**
+     * Permanently delete a report by id.
+     *
+     * @throws ActionNotAllowed<403>
+     * @throws RecipeActionException<404>
+     */
+    public function adminDeleteById(Actor $actor, int $reportId): void
+    {
+        $this->policy->authorize($actor, RecipePolicy::DELETE);
+
+        $report = RecipeReport::query()->find($reportId);
+        if ($report === null) {
+            throw RecipeActionException::notFound('البلاغ المطلوب غير موجود.');
+        }
+
+        $this->adminDelete($actor, $report);
     }
 
     /**

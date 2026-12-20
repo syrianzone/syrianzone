@@ -6,6 +6,8 @@ use App\Models\PlaceReport;
 use App\Models\Promise;
 use App\Models\PromiseReport;
 use App\Models\PromiseSpeaker;
+use App\Models\Recipe;
+use App\Models\RecipeReport;
 use App\Models\RouteDraft;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia;
@@ -158,15 +160,39 @@ it('aggregates incoming pending suggestions, submissions, reports, and drafts fr
         'status' => 'approved',
     ]);
 
-    // Expected total pending = 7 directories + 3 promises (promise + speaker + report) + 2 places (place + report) + 1 transit = 13
+    // 5. Recipes: pending recipe + pending report (plus approved recipe excluded)
+    Recipe::create([
+        'name' => 'كبة لبنية قيد المراجعة',
+        'description' => 'وصفة تقليدية',
+        'user_id' => $contributor->id,
+        'status' => Recipe::STATUS_PENDING,
+        'steps' => [],
+    ]);
+    $approvedRecipe = Recipe::create([
+        'name' => 'شاكريه منشورة',
+        'description' => 'وصفة منشورة',
+        'user_id' => $contributor->id,
+        'status' => Recipe::STATUS_APPROVED,
+        'steps' => [],
+    ]);
+    RecipeReport::create([
+        'user_id' => $contributor->id,
+        'reportable_type' => RecipeReport::TARGET_RECIPE,
+        'reportable_id' => $approvedRecipe->id,
+        'type' => RecipeReport::TYPE_CONTENT_ISSUE,
+        'message' => 'المقادير تحتاج توضيحاً',
+        'status' => RecipeReport::STATUS_PENDING,
+    ]);
+
+    // Expected total pending = 7 directories + 3 promises + 2 places + 1 transit + 2 recipes = 15
     $this->actingAs($superadmin)
         ->get('/admin/suggestions')
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Admin/Suggestions/Index')
-            ->where('initialOverview.total_pending', 13)
-            ->has('initialOverview.sections', 10)
-            ->has('initialOverview.items', 13)
+            ->where('initialOverview.total_pending', 15)
+            ->has('initialOverview.sections', 11)
+            ->has('initialOverview.items', 15)
         );
 
     $response = $this->actingAs($superadmin)
@@ -181,8 +207,8 @@ it('aggregates incoming pending suggestions, submissions, reports, and drafts fr
         ->and($response->json())->not->toHaveKey('generated_at');
 
     $sections = collect($response->json('data.sections'))->keyBy('id');
-    expect($response->json('data.total_pending'))->toBe(13)
-        ->and($response->json('data.items'))->toHaveCount(13)
+    expect($response->json('data.total_pending'))->toBe(15)
+        ->and($response->json('data.items'))->toHaveCount(15)
         ->and($sections['govtcvs']['pending_count'])->toBe(1)
         ->and($sections['syofficial']['pending_count'])->toBe(1)
         ->and($sections['govapps']['pending_count'])->toBe(1)
@@ -192,7 +218,8 @@ it('aggregates incoming pending suggestions, submissions, reports, and drafts fr
         ->and($sections['jobs']['pending_count'])->toBe(1)
         ->and($sections['promises']['pending_count'])->toBe(3)
         ->and($sections['places']['pending_count'])->toBe(2)
-        ->and($sections['transit']['pending_count'])->toBe(1);
+        ->and($sections['transit']['pending_count'])->toBe(1)
+        ->and($sections['recipes']['pending_count'])->toBe(2);
 
     // Dashboard passes the live incomingSuggestionsCount to superadmins, and 0 to non-superadmins
     $this->actingAs($superadmin)
@@ -200,7 +227,7 @@ it('aggregates incoming pending suggestions, submissions, reports, and drafts fr
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Dashboard/Index')
-            ->where('incomingSuggestionsCount', 13)
+            ->where('incomingSuggestionsCount', 15)
         );
 
     $this->actingAs($contributor)

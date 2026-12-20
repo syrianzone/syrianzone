@@ -374,6 +374,29 @@ final class GovtCvRules
     }
 
     /**
+     * Reordering an official's CV entries via MCP: official key plus ordered entry UUIDs.
+     *
+     * @return array<string, mixed>
+     */
+    public function cvEntryOrderForOfficial(): array
+    {
+        return [
+            'official_id' => ['required', 'string', 'max:160'],
+            ...$this->cvEntryOrder(),
+        ];
+    }
+
+    /**
+     * Naming one office slot by UUID.
+     *
+     * @return array<string, mixed>
+     */
+    public function slotKey(): array
+    {
+        return ['slot_id' => ['required', 'string', 'max:64']];
+    }
+
+    /**
      * A new evidence link on the official named by UUID or slug.
      *
      * @return array<string, mixed>

@@ -1,19 +1,15 @@
 import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
+import type { paths } from '@/types/api.generated';
 
 /**
  * The hosted-file endpoints the asset manager calls: one page listing (paged by
  * cursor), an upload and a delete. The paths and the wire shapes live here so
- * the page never spells an API URL (`routes/web.php` owns the group).
+ * the page never spells an API URL.
  */
 
-export interface R2File {
-  path: string;
-  filename: string;
-  folder: string;
-  size: number;
-  last_modified: number | null;
-  url: string;
-}
+export type R2File = NonNullable<
+  paths['/v1/admin/assets/list']['get']['responses'][200]['content']['application/json']['data']
+>[number];
 
 /** One cursor page of files, with this page's byte total. */
 export interface AssetPage {
@@ -26,11 +22,9 @@ export interface AssetPage {
 /** The list answer on the wire: the files as `data`, the cursor and byte total in `meta`. */
 type AssetListWire = ApiEnvelope<R2File[], Record<string, never>, Omit<AssetPage, 'files'>>;
 
-export interface UploadResult {
-  url: string;
-  filename: string;
-  size: number;
-}
+export type UploadResult = NonNullable<
+  paths['/v1/admin/assets/upload']['post']['responses'][201]['content']['application/json']['data']
+>;
 
 const base = `${API_V1}/admin/assets`;
 

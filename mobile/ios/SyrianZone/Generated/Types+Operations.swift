@@ -53627,6 +53627,90 @@ internal enum Operations {
                     }
                 }
             }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_transit_studio_routes_show.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_transit_studio_routes_show.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_transit_studio_routes_show.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_transit_studio_routes_show.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_transit_studio_routes_show.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_transit_studio_routes_show.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/transit/studio/routes/{id}/get(v1.transit.studio.routes.show)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_transit_studio_routes_show.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_transit_studio_routes_show.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Not found
             ///
             /// - Remark: Generated from `#/paths//v1/transit/studio/routes/{id}/get(v1.transit.studio.routes.show)/responses/404`.
@@ -55423,6 +55507,90 @@ internal enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{routeId}/from-route/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{routeId}/from-route/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{routeId}/from-route/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{routeId}/from-route/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{routeId}/from-route/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_transit_studio_routes_fromRoute.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_transit_studio_routes_fromRoute.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{routeId}/from-route/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_transit_studio_routes_fromRoute.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_transit_studio_routes_fromRoute.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_transit_studio_routes_fromRoute.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_transit_studio_routes_fromRoute.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/transit/studio/routes/{routeId}/from-route/get(v1.transit.studio.routes.from-route)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_transit_studio_routes_fromRoute.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_transit_studio_routes_fromRoute.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
                             response: self
                         )
                     }

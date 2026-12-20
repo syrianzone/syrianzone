@@ -43,7 +43,7 @@ import {
 } from '@/Lib/siteLinks';
 import { confirmDialog } from '@/Lib/confirm';
 import { notify } from '@/Lib/notify';
-import { adminWrite } from '@/Lib/useJsonForm';
+import { siteSettingsApi } from '@/Domain/siteSettings/api';
 
 interface Props {
     navigation: SiteNavigationConfig;
@@ -302,20 +302,20 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
 
     const handleSaveAll = () => {
         setSaving(true);
-        void adminWrite(
-            'put',
-            '/api/v1/admin/navigation',
-            {
-                navbarTopCount: config.navbarTopCount,
-                useSeparateNavbarOrder: config.useSeparateNavbarOrder,
-                navbarOrder: config.navbarOrder,
-                items: config.items,
-            },
-            {
-                // A 422 names the item and field at fault; show it rather than a generic line.
-                onFieldErrors: (errors) => notify.error(Object.values(errors)[0] ?? 'تعذر حفظ التغييرات، يرجى التحقق من المدخلات'),
-            },
-        ).finally(() => setSaving(false));
+        void siteSettingsApi
+            .updateNavigation(
+                {
+                    navbarTopCount: config.navbarTopCount,
+                    useSeparateNavbarOrder: config.useSeparateNavbarOrder,
+                    navbarOrder: config.navbarOrder,
+                    items: config.items,
+                },
+                {
+                    // A 422 names the item and field at fault; show it rather than a generic line.
+                    onFieldErrors: (errors) => notify.error(Object.values(errors)[0] ?? 'تعذر حفظ التغييرات، يرجى التحقق من المدخلات'),
+                },
+            )
+            .finally(() => setSaving(false));
     };
 
     const handleResetDefaults = async () => {
@@ -330,7 +330,7 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
         if (!confirmed) return;
 
         setSaving(true);
-        void adminWrite('put', '/api/v1/admin/navigation', { reset: true }).finally(() => setSaving(false));
+        void siteSettingsApi.resetNavigation().finally(() => setSaving(false));
     };
 
     const addSubCategory = () => {

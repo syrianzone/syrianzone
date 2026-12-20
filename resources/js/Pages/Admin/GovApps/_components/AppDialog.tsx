@@ -8,7 +8,7 @@ import { Textarea } from '@/Components/ui/textarea';
 import { Switch } from '@/Components/ui/switch';
 import { Plus, Smartphone, Trash2, Upload } from 'lucide-react';
 import { notify } from '@/Lib/notify';
-import { adminWrite } from '@/Lib/useJsonForm';
+import { govAppsAdminApi } from '@/Domain/govapps/api';
 import type { GovApp, GovAppFaq, GovAppNoticeTone, OfficialEntityOption } from '@/Domain/govapps/types';
 
 interface AppDialogProps {
@@ -207,7 +207,7 @@ export default function AppDialog({ open, onOpenChange, app, officialEntities = 
             formData.append('_method', 'PUT');
         }
 
-        void adminWrite('post', isEdit ? `/api/v1/admin/govapps/${app.id}` : '/api/v1/admin/govapps', formData, {
+        void govAppsAdminApi.saveApp(isEdit ? app.id : null, formData, {
             onSuccess: () => onOpenChange(false),
             onFieldErrors: handleError,
         }).finally(() => setProcessing(false));

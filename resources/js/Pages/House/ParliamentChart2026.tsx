@@ -219,7 +219,7 @@ export default function ParliamentChart2026({ members, dim, onDimChange, selecte
                         ))}
                     </svg>
                     {hoverGroup && (
-                        <div className="absolute bottom-1 right-1 bg-card border border-border rounded-md px-3 py-1.5 text-sm shadow" dir="rtl">
+                        <div className="absolute bottom-1 start-1 bg-card border border-border rounded-md px-3 py-1.5 text-sm shadow" dir="rtl">
                             <span className="font-bold">{labelOf(hoverGroup)}</span>
                             <span className="text-muted-foreground text-xs"> — {hoverCount} عضواً{active.length ? ` (${((hoverCount / active.length) * 100).toFixed(1)}%)` : ''}</span>
                         </div>

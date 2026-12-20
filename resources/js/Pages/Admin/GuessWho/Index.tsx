@@ -13,7 +13,7 @@ import DirectoryResultCount from '@/Components/directory/DirectoryResultCount';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import { useDirectory } from '@/Components/directory/useDirectory';
 import { notify } from '@/Lib/notify';
-import { adminWrite } from '@/Lib/useJsonForm';
+import { guessWhoAdminApi } from '@/Domain/guesswho/api';
 import { confirmDialog } from '@/Lib/confirm';
 
 interface AdminGuessWhoProps {
@@ -48,14 +48,14 @@ export default function GuessWhoAdminIndex({ categories, characters }: AdminGues
     const handleDeleteCategory = async (id: number) => {
         const ok = await confirmDialog({ title: 'حذف هذه الفئة؟', description: 'سيتم حذف الفئة وجميع شخصياتها.', destructive: true, confirmText: 'حذف' });
         if (ok) {
-            await adminWrite('delete', `/api/v1/admin/guesswho/categories/${id}`);
+            await guessWhoAdminApi.deleteCategory(id);
         }
     };
 
     const handleDeleteCharacter = async (id: number) => {
         const ok = await confirmDialog({ title: 'حذف هذه الشخصية؟', destructive: true, confirmText: 'حذف' });
         if (ok) {
-            await adminWrite('delete', `/api/v1/admin/guesswho/characters/${id}`);
+            await guessWhoAdminApi.deleteCharacter(id);
         }
     };
 

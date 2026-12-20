@@ -123,11 +123,16 @@ class CardController extends Controller
         $page = (int) ($data['page'] ?? 1);
 
         $board = $this->tables->leaderboard($game, $page);
+        $perPage = CardTables::LEADERBOARD_PER_PAGE;
+        $total = $board['total'];
 
         return Envelope::make($board['players'], meta: [
-            'page' => $page,
-            'per_page' => CardTables::LEADERBOARD_PER_PAGE,
-            'total' => $board['total'],
+            'pagination' => [
+                'current_page' => $page,
+                'last_page' => (int) max(1, (int) ceil($total / $perPage)),
+                'per_page' => $perPage,
+                'total' => $total,
+            ],
         ]);
     }
 

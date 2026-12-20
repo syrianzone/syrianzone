@@ -27,6 +27,7 @@ export interface SeoData {
   robots: string;
   json_ld: string;
   twitter_site?: string | null;
+  markdown_alternate?: string | null;
 }
 
 export default function SeoHead() {
@@ -38,6 +39,9 @@ export default function SeoHead() {
       <title>{seo.title}</title>
       <meta name="description" content={seo.description} />
       <link rel="canonical" href={seo.canonical} />
+      {seo.markdown_alternate && (
+        <link rel="alternate" type="text/markdown" href={seo.markdown_alternate} />
+      )}
       <meta name="robots" content={seo.robots} />
       <meta property="og:site_name" content="Syrian Zone" />
       <meta property="og:locale" content="ar_SY" />

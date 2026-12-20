@@ -3,6 +3,7 @@
 namespace App\Support\Seo\Preview\Resolvers;
 
 use App\Models\GovWebSite;
+use App\Support\Seo\Og\StaticCards;
 use App\Support\Seo\Preview\Preview;
 use App\Support\Seo\Preview\PreviewResolver;
 use Illuminate\Http\Request;
@@ -61,7 +62,7 @@ final class GovWebSitePreview implements PreviewResolver
             shareTitle: $ratingTitle,
             description: $description,
             canonicalPath: $canonicalPath,
-            image: '/og/gov-web.png',
+            image: StaticCards::url('gov-web'),
             type: 'article',
             schema: 'WebPage',
             parent: ['/gov-web', 'مرصد المواقع الحكومية'],

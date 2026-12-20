@@ -21,7 +21,7 @@ export default function Index({ polls = [] }: PollsPageProps) {
 
     return (
         <MainLayout>
-            <div className="min-h-screen bg-background text-foreground" dir="rtl">
+            <div className="min-h-dvh bg-background text-foreground" dir="rtl">
                 <PageHeader
                     title="الاستبيانات واستطلاعات الرأي"
                     description="شارك برأيك في الاستطلاعات المفتوحة وتصفّح نتائج التصويت المجتمعي."

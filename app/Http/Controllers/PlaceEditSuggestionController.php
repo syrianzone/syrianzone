@@ -41,16 +41,9 @@ class PlaceEditSuggestionController extends Controller
     public function index(Request $request): JsonResponse
     {
         $status = (string) $request->query('status', 'pending');
-        $paginator = $this->service->queue($status);
 
-        return Envelope::make(
-            $paginator->getCollection()->map(fn ($s) => $this->presenter->editSuggestion($s))->values()->all(),
-            meta: [
-                'current_page' => $paginator->currentPage(),
-                'last_page' => $paginator->lastPage(),
-                'per_page' => $paginator->perPage(),
-                'total' => $paginator->total(),
-            ],
+        return Envelope::paginated(
+            $this->service->queue($status)->through(fn ($s) => $this->presenter->editSuggestion($s)),
         );
     }
 

@@ -460,7 +460,7 @@ export default function Dashboard({
 
   return (
     <MainLayout>
-      <div className="min-h-screen bg-background font-sans text-foreground antialiased" dir="rtl">
+      <div className="min-h-dvh bg-background font-sans text-foreground antialiased" dir="rtl">
         <PageHeader
           width="default"
           divider

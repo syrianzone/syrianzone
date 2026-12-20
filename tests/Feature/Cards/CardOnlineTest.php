@@ -299,7 +299,11 @@ describe('results', function () {
             ->and(CardPlayer::query()->where('user_id', $won->id)->first())->rating->toBe(1200 + abs($changes[0]))->wins->toBe(1)
             ->and(CardPlayer::query()->where('user_id', $lost->id)->first())->losses->toBe(1);
 
-        $this->getJson('/api/v1/cards/tarneeb/leaderboard')->assertOk()->assertJsonCount(2, 'data')->assertJsonPath('data.0.rank', 1);
+        $this->getJson('/api/v1/cards/tarneeb/leaderboard')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.rank', 1)
+            ->assertJsonPath('meta.pagination', ['current_page' => 1, 'last_page' => 1, 'per_page' => 50, 'total' => 2]);
         $this->getJson('/api/v1/cards/trix/leaderboard')->assertOk()->assertJsonCount(0, 'data');
         $this->getJson('/api/v1/cards/tarneeb/players/AA1')->assertOk()->assertJsonPath('data.player.handle', 'aa1')->assertJsonCount(1, 'data.recent');
         $this->get('/games/tarneeb/leaderboard')->assertOk()->assertInertia(fn ($page) => $page->component('Games/Cards/Leaderboard')->where('game', 'tarneeb')->has('players', 2));

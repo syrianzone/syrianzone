@@ -88,7 +88,9 @@ it('submits structured place edits, shows them in admin and inbox, and applies t
     $listRes = $this->actingAs($reviewerOnly)
         ->getJson('/api/v1/admin/place-edit-suggestions?status=pending')
         ->assertOk()
-        ->assertJsonCount(2, 'data');
+        ->assertJsonCount(2, 'data')
+        ->assertJsonPath('meta.pagination.current_page', 1)
+        ->assertJsonPath('meta.pagination.total', 2);
     assertMatchesContract($listRes, 'GET', '/v1/admin/place-edit-suggestions');
 
     // Review-only moderator cannot approve (requires places.edit), but can reject

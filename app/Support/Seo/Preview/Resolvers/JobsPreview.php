@@ -4,6 +4,7 @@ namespace App\Support\Seo\Preview\Resolvers;
 
 use App\Services\Jobs\JobDirectory;
 use App\Support\ArabicSearch;
+use App\Support\Facts;
 use App\Support\Seo\Preview\Preview;
 use App\Support\Seo\Preview\PreviewResolver;
 use App\Support\Seo\SeoMeta;
@@ -17,6 +18,15 @@ use Illuminate\Support\Carbon;
  */
 final class JobsPreview implements PreviewResolver
 {
+    private const EMPLOYMENT_TYPES = [
+        'full_time' => 'FULL_TIME',
+        'part_time' => 'PART_TIME',
+        'contract' => 'CONTRACTOR',
+        'freelance' => 'CONTRACTOR',
+        'internship' => 'INTERN',
+        'volunteer' => 'VOLUNTEER',
+    ];
+
     public function __construct(
         private readonly JobDirectory $directory,
     ) {}
@@ -61,6 +71,7 @@ final class JobsPreview implements PreviewResolver
                 'position' => count($items) + 1,
                 'name' => $job['title'].' — '.$job['organization'],
                 'url' => $job['url'],
+                'item' => $this->jobPosting($job),
             ];
         }
 
@@ -87,5 +98,67 @@ final class JobsPreview implements PreviewResolver
             breadcrumbLabel: $page->breadcrumbLabel,
             parents: $page->parents,
         );
+    }
+
+    /**
+     * Build a valid Schema.org `JobPosting` node, omitting empty optional fields.
+     *
+     * @param  array{slug: string, title: string, organization: string, org_type: string, unit: string|null, field: string, employment_type: string|null, governorate: string|null, place: string|null, country: string|null, is_remote: bool, url: string, official_url: string|null, via: string|null, posted_at: string|null, deadline: string|null}  $job
+     * @return array<string, mixed>
+     */
+    private function jobPosting(array $job): array
+    {
+        $hiringOrganization = array_filter([
+            '@type' => 'Organization',
+            'name' => trim($job['organization']),
+            'department' => $job['unit'] !== null && trim($job['unit']) !== '' ? trim($job['unit']) : null,
+        ], static fn (mixed $v): bool => $v !== null && $v !== '');
+
+        $address = $this->jobAddress($job);
+        $employmentType = $job['employment_type'] !== null
+            ? (self::EMPLOYMENT_TYPES[$job['employment_type']] ?? null)
+            : null;
+
+        return array_filter([
+            '@type' => 'JobPosting',
+            'title' => trim($job['title']),
+            'url' => $job['url'],
+            'hiringOrganization' => $hiringOrganization,
+            'jobLocation' => $address !== null ? [
+                '@type' => 'Place',
+                'address' => $address,
+            ] : null,
+            'jobLocationType' => $job['is_remote'] ? 'TELECOMMUTE' : null,
+            'employmentType' => $employmentType,
+            'datePosted' => $job['posted_at'],
+            'validThrough' => $job['deadline'],
+        ], static fn (mixed $v): bool => $v !== null && $v !== '' && $v !== []);
+    }
+
+    /**
+     * @param  array{governorate: string|null, place: string|null, country: string|null}  $job
+     * @return array<string, string>|null
+     */
+    private function jobAddress(array $job): ?array
+    {
+        $governorate = $job['governorate'] !== null ? Facts::governorate($job['governorate']) : null;
+        $region = $governorate['name_ar'] ?? null;
+        $locality = $job['place'] !== null && trim($job['place']) !== '' ? trim($job['place']) : null;
+        $country = $job['country'] !== null && trim($job['country']) !== '' ? trim($job['country']) : null;
+
+        if ($country === null && ($region !== null || $locality !== null)) {
+            $country = 'SY';
+        }
+
+        if ($country === null && $region === null && $locality === null) {
+            return null;
+        }
+
+        return array_filter([
+            '@type' => 'PostalAddress',
+            'addressLocality' => $locality,
+            'addressRegion' => $region,
+            'addressCountry' => $country,
+        ], static fn (mixed $v): bool => $v !== null && $v !== '');
     }
 }

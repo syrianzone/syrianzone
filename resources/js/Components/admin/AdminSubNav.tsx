@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import {
     CloudUpload,
+    GitCompareArrows,
     Inbox,
     KeyRound,
     LayoutDashboard,
@@ -15,10 +16,12 @@ import {
     CompassIcon,
     CrossingsIcon,
     GovAppsIcon,
+    GovWebIcon,
     GovtCvsIcon,
     GuessWhoIcon,
     HouseIcon,
     JobsIcon,
+    MinistriesIcon,
     MishwarIcon,
     PhonebookIcon,
     PromisesIcon,
@@ -27,6 +30,7 @@ import {
     SyOfficialIcon,
     TierlistIcon,
     TransitIcon,
+    WildIcon,
 } from '@/Components/Icons/ProjectIcons';
 import { Badge } from '@/Components/ui/badge';
 import {
@@ -68,6 +72,9 @@ export const ADMIN_SECTION_ICONS: Record<string, React.ComponentType<{ className
     crossings: CrossingsIcon,
     sites: SitesIcon,
     house: HouseIcon,
+    wildlife: WildIcon,
+    gov_web: GovWebIcon,
+    ministries: MinistriesIcon,
     polls: TierlistIcon,
     compass: CompassIcon,
     guesswho: GuessWhoIcon,
@@ -75,6 +82,7 @@ export const ADMIN_SECTION_ICONS: Record<string, React.ComponentType<{ className
     site_navigation: LayoutGrid,
     site_popup: Megaphone,
     assets: CloudUpload,
+    directories: GitCompareArrows,
     api_tokens: KeyRound,
 };
 
@@ -96,7 +104,9 @@ function navItemClass(active: boolean): string {
 export function AdminSubNav({ activeSection, pendingCounts, onNavigate }: AdminSubNavProps) {
     const can = useCan();
     const canModule = useCanModule();
-    const user = usePage<{ auth?: AuthProps }>().props.auth?.user;
+    const pageProps = usePage<{ auth?: AuthProps; adminPendingCounts?: Record<string, number> }>().props;
+    const user = pageProps.auth?.user;
+    const effectivePendingCounts = pendingCounts ?? pageProps.adminPendingCounts;
     const isSuperAdmin = user?.role === 'superadmin';
 
     const allowedSections = ADMIN_SECTIONS.filter((section) =>
@@ -144,7 +154,7 @@ export function AdminSubNav({ activeSection, pendingCounts, onNavigate }: AdminS
                                 key={section.id}
                                 section={section}
                                 active={activeSection === section.id}
-                                pendingCount={pendingCounts?.[section.id] ?? 0}
+                                pendingCount={effectivePendingCounts?.[section.id] ?? 0}
                                 onNavigate={onNavigate}
                             />
                         ))}
@@ -159,7 +169,7 @@ export function AdminSubNav({ activeSection, pendingCounts, onNavigate }: AdminS
                             key={section.id}
                             section={section}
                             active={activeSection === section.id}
-                            pendingCount={pendingCounts?.[section.id] ?? 0}
+                            pendingCount={effectivePendingCounts?.[section.id] ?? 0}
                             onNavigate={onNavigate}
                         />
                     ))}

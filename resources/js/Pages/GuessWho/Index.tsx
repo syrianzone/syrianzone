@@ -6,7 +6,7 @@ import { Play, Plus, Users, ShieldAlert, HelpCircle, Layers, Tv, X } from 'lucid
 import { Button } from '@/Components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
-import { guessWhoApi } from './_lib/api';
+import { guessWhoApi } from '@/Domain/guesswho/api';
 import { getGuessWhoSessionId } from '@/Lib/guessWhoSession';
 import { useTabList } from '@/Lib/useTabList';
 import { notify } from '@/Lib/notify';

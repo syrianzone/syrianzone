@@ -4,6 +4,7 @@ namespace App\Services\Phonebook;
 
 use App\Models\PhonebookCategory;
 use App\Models\PhonebookEntry;
+use App\Services\Edge\CloudflareEdgePurge;
 use App\Support\ArabicSearch;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -26,7 +27,7 @@ final class PhonebookCache
      */
     public static function categories(): Collection
     {
-        return Cache::remember(self::CATEGORIES_KEY, 600, function () {
+        return Cache::flexible(self::CATEGORIES_KEY, [600, 1200], function () {
             return PhonebookCategory::where('is_active', true)
                 ->orderBy('order_column')
                 ->get();
@@ -38,7 +39,7 @@ final class PhonebookCache
      */
     public static function entries(): array
     {
-        return Cache::remember(self::ENTRIES_KEY, 600, function () {
+        return Cache::flexible(self::ENTRIES_KEY, [600, 1200], function () {
             $entries = PhonebookEntry::with('category')
                 ->where('is_active', true)
                 ->whereHas('category', fn ($q) => $q->where('is_active', true))
@@ -120,5 +121,6 @@ final class PhonebookCache
     {
         Cache::forget(self::CATEGORIES_KEY);
         Cache::forget(self::ENTRIES_KEY);
+        CloudflareEdgePurge::purgePaths(['/phonebook', '/api/v1/phonebook']);
     }
 }

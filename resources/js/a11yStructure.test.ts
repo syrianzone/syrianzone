@@ -5,6 +5,8 @@
  *  - Every Radix DialogContent has both DialogTitle and DialogDescription.
  *  - Every Radix SheetContent has both SheetTitle and SheetDescription.
  *  - Zero physical RTL spacing utilities (ml/mr/pl/pr) outside deliberate dir="ltr" islands.
+ *  - Zero physical RTL directional utilities (left/right, text-left/right, border-l/r, rounded-l/r)
+ *    outside deliberate dir="ltr" islands or geometric allowlist.
  *  - Zero clickable <Badge onClick> controls (use <FilterChip> or <Button>).
  *  - Zero row-level opacity-* classes on <tr> or <TableRow> (use a surface tint like bg-muted/35).
  */
@@ -74,6 +76,37 @@ describe('a11y and RTL structural guardrails', () => {
         if (!physicalSpacing.test(line)) continue;
         // Allow deliberate dir="ltr" islands on the same line or immediate wrapper.
         const context = lines.slice(Math.max(0, i - 3), i + 1).join('\n');
+        if (/dir=["']ltr["']/.test(context)) continue;
+        offenders.push(`${relative}:${i + 1}: ${line.trim()}`);
+      }
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('uses logical RTL directional utilities instead of physical left/right/border-l/r/rounded-l/r/text-left/right', () => {
+    // Allow symmetric horizontal centering (`left-1/2`, `left-[50%]`) paired with `-translate-x-1/2`,
+    // plus an explicit minimal geometric allowlist.
+    const physicalDirectional =
+      /(?<![\w-])(?:(?:sm:|md:|lg:|xl:|2xl:|hover:|focus:|focus-visible:|group-hover:|rtl:|ltr:)?(?:-?(?:left|right)-(?!1\/2\b|\[50%\])(?:[0-9]|auto\b|full\b|px\b|\[)|text-(?:left|right)(?![\w-])|border-[lr](?:-[0-9a-z\[]|(?![\w-]))|rounded-[lr](?:-[0-9a-z\[]|(?![\w-]))))/;
+    const geometricAllowlist = new Set([
+      // Sheet primitive defines explicit physical `side="left"` and `side="right"` variants.
+      'Components/ui/sheet.tsx',
+      // Cartesian X/Y compass chart plots physical left/right axis labels against `left: %` coordinates.
+      'Pages/Compass/components/CompassCanvas.tsx',
+    ]);
+    const offenders: string[] = [];
+
+    for (const { relative, source } of TSX_FILES) {
+      if (geometricAllowlist.has(relative)) continue;
+      const lines = source.split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (!physicalDirectional.test(line)) continue;
+        // Allow deliberate dir="ltr" islands on the same element or immediate wrapper.
+        const context = lines
+          .slice(Math.max(0, i - 5), Math.min(lines.length, i + 4))
+          .join('\n');
         if (/dir=["']ltr["']/.test(context)) continue;
         offenders.push(`${relative}:${i + 1}: ${line.trim()}`);
       }

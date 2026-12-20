@@ -93,13 +93,15 @@ test('public html edge caching can be disabled via config without a deploy', fun
         ->and($response->getContent())->toContain('nonce="'.$m[1].'"');
 });
 
-test('html pages also send a permissions policy', function () {
+test('html pages also send a permissions policy and cross-origin-opener-policy', function () {
     $response = $this->get('/games')->assertOk();
 
     expect($response->headers->get('Permissions-Policy'))
         ->toBeString()
         ->toContain('geolocation=(self)')
-        ->toContain('camera=()');
+        ->toContain('camera=()')
+        ->and($response->headers->get('Cross-Origin-Opener-Policy'))
+        ->toBe('same-origin-allow-popups');
 });
 
 test('only the qibla document permits the orientation sensors', function () {

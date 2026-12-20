@@ -140,7 +140,7 @@ export function AdminLayout({
                             <div className="flex items-start gap-6 lg:gap-8">
                                 <aside
                                     aria-label="الشريط الجانبي للوحة الإدارة"
-                                    className="sticky top-20 hidden max-h-[calc(100vh-6rem)] w-60 shrink-0 overflow-y-auto rounded-[calc(var(--radius)+4px)] border border-border bg-card p-3 lg:block"
+                                    className="sticky top-20 hidden max-h-[calc(100dvh-6rem)] w-60 shrink-0 overflow-y-auto rounded-[calc(var(--radius)+4px)] border border-border bg-card p-3 lg:block"
                                 >
                                     <AdminSubNav
                                         activeSection={activeSection}

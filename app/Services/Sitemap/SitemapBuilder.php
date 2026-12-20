@@ -2,6 +2,7 @@
 
 namespace App\Services\Sitemap;
 
+use App\Models\Atlas\AtlasDataset;
 use App\Models\Candidate;
 use App\Models\City;
 use App\Models\GovApp;
@@ -24,6 +25,7 @@ use App\Models\User;
 use App\Services\Abroad\AbroadDirectory;
 use App\Services\ExternalData\ExternalSheetCache;
 use App\Services\Ghars\GharsData;
+use App\Services\Jobs\JobDirectory;
 use App\Services\Places\PlaceHubService;
 use App\Services\Places\PlaceIndexability;
 use App\Services\Wildlife\WildlifeData;
@@ -165,7 +167,30 @@ class SitemapBuilder
                 RecipeCity::max('updated_at'),
             ]),
             '/recipes/lists' => $this->latestOf([RecipeList::publicVisible()->max('updated_at')]),
+            '/jobs' => $this->latestOf([$this->jobsCheckedAt()]),
+            '/gov-web' => $this->latestOf([
+                GovWebSite::query()->where('is_active', true)->max('latest_checked_at'),
+            ]),
+            '/atlas' => $this->latestOf([$this->atlasAsOf()]),
         ]);
+    }
+
+    private function jobsCheckedAt(): ?string
+    {
+        try {
+            return app(JobDirectory::class)->checkedAt();
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    private function atlasAsOf(): ?string
+    {
+        try {
+            return AtlasDataset::query()->current()->max('retrieved_at');
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     private function sheetTime(string $sheet): ?Carbon

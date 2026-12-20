@@ -92,6 +92,12 @@ return [
         'token' => env('METRICS_TOKEN'),
     ],
 
+    'cloudflare' => [
+        'api_token' => env('CLOUDFLARE_API_TOKEN'),
+        'zone_id' => env('CLOUDFLARE_ZONE_ID'),
+        'purge_enabled' => filter_var(env('CLOUDFLARE_PURGE_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
     'x_tierlist' => [
         'enabled' => env('X_TIERLIST_ENABLED', false),
         'poll_slug' => env('X_TIERLIST_POLL_SLUG', Facts::polls()['core_slug']),

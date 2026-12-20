@@ -54,7 +54,7 @@ function RecentGame({ game, handle }: { game: ChessGame; handle: string }) {
 export default function Player({ player, recent }: { player: ChessPlayer; recent: ChessGame[] }) {
   return (
     <MainLayout>
-      <div className="chess-room min-h-screen bg-background text-foreground">
+      <div className="chess-room min-h-dvh bg-background text-foreground">
         <PageHeader
           width="narrow"
           title={<span dir="auto">{player.handle}</span>}

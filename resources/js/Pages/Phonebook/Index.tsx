@@ -226,7 +226,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
             
 
             <div
-                className="min-h-screen text-foreground transition-colors"
+                className="min-h-dvh text-foreground transition-colors"
                 dir="rtl"
                 style={{ fontFamily: "var(--site-font, inherit)" }}
             >

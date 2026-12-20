@@ -26,7 +26,7 @@ class PublishedRoutes
     {
         $cityIds = City::mapGroup($cityId);
 
-        return Cache::remember($this->cache->routesKey($cityIds), 600, function () use ($cityIds) {
+        return Cache::flexible($this->cache->routesKey($cityIds), [600, 1200], function () use ($cityIds) {
             // NOTE: select() must come before withStopsCount() — a later select()
             // replaces the column list and would drop the count subselect,
             // leaving stops_count null in the public payload.

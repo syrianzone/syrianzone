@@ -601,7 +601,7 @@ const GAMES_HUB_LINKS = [
   { href: '/games/tarneeb', label: 'طرنيب' },
   { href: '/games/trix', label: 'تركس' },
   { href: '/guesswho', label: 'من هو؟' },
-  { href: '/games/solitare', label: 'سوليتير' },
+  { href: '/games/solitaire', label: 'سوليتير' },
   { href: '/games/2048', label: '2048' },
 ] as const;
 

@@ -1,4 +1,5 @@
-import { api as client, API_V1, type ApiEnvelope, type ApiRequestConfig } from '@/Lib/api';
+import { api as client, API_V1, pageOf, type ApiEnvelope, type ApiRequestConfig, type PaginatedEnvelope } from '@/Lib/api';
+import type { paths } from '@/types/api.generated';
 import type {
   ArbaaGame,
   ArbaaLeaderboardPage,
@@ -13,6 +14,13 @@ import type {
  * of the envelope; failures reject with the axios error, for `apiErrorMessage`,
  * `apiErrorStatus` and `apiFieldErrors` at the call site.
  */
+
+export type ArbaaMeWire = NonNullable<
+  paths['/v1/arbaa/me']['get']['responses'][200]['content']['application/json']['data']
+>;
+export type ArbaaGameWire = NonNullable<
+  paths['/v1/arbaa/games/{code}']['get']['responses'][200]['content']['application/json']['data']
+>;
 
 const BASE = `${API_V1}/arbaa`;
 
@@ -75,16 +83,16 @@ export const arbaaApi = {
 
   leaderboard(page = 1): Promise<ArbaaLeaderboardPage> {
     return client
-      .get<ApiEnvelope<ArbaaPlayer[], Record<string, never>, { page?: number; per_page?: number; total?: number }>>(
-        `${BASE}/leaderboard`,
-        { params: { page } },
-      )
-      .then((res) => ({
-        players: res.data,
-        page: res.meta?.page ?? page,
-        perPage: res.meta?.per_page ?? 50,
-        total: res.meta?.total ?? res.data.length,
-      }));
+      .get<PaginatedEnvelope<ArbaaPlayer>>(`${BASE}/leaderboard`, { params: { page } })
+      .then((res) => {
+        const paged = pageOf(res);
+        return {
+          players: paged.data,
+          page: paged.current_page,
+          perPage: paged.per_page,
+          total: paged.total,
+        };
+      });
   },
 
   player(handle: string): Promise<ArbaaPlayerProfile> {

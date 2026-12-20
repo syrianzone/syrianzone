@@ -45,6 +45,7 @@ use App\Http\Controllers\SiteNavigationAdminController;
 use App\Http\Controllers\SitePopupAdminController;
 use App\Http\Controllers\SyOfficialAdminController;
 use App\Http\Controllers\SyOfficialController;
+use App\Http\Middleware\FirstPartyAdminTransport;
 use App\Models\City;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -76,6 +77,8 @@ Route::get('/sitemap-images.xml', [SitemapController::class, 'images'])
 
 // A Markdown index of the site for language-model tools (see Seo\LlmsTxt).
 Route::get('/llms.txt', [LlmsTxtController::class, 'show'])
+    ->withoutMiddleware('web');
+Route::get('/llms-full.txt', [LlmsTxtController::class, 'showFull'])
     ->withoutMiddleware('web');
 
 // Recipes Markdown exports for language-model tools (outside the web group so
@@ -225,10 +228,10 @@ Route::get('/games', function () {
 Route::get('/games/2048', function () {
     return Inertia::render('Games/2048/Index');
 });
-Route::get('/games/solitare', function () {
+Route::get('/games/solitaire', function () {
     return Inertia::render('Games/Solitare/Index');
 });
-Route::redirect('/games/solitaire', '/games/solitare', 301);
+Route::redirect('/games/solitare', '/games/solitaire', 301);
 Route::get('/games/tarneeb', function () {
     return Inertia::render('Games/Tarneeb/Index');
 });
@@ -496,7 +499,9 @@ Route::get('/dev/impersonate/{role}', [DevController::class, 'impersonate'])->na
 
 Route::middleware('auth:web,sanctum')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+});
 
+Route::middleware(['auth:web,sanctum', FirstPartyAdminTransport::class])->group(function () {
     // Cross-section incoming suggestions overview (superadmins + capability-scoped moderators).
     Route::get('/admin/suggestions', [IncomingSuggestionsAdminController::class, 'renderIndex'])
         ->name('admin.suggestions.index');
@@ -658,3 +663,4 @@ Route::redirect('/superadmin/{any}', '/admin/users', 301)->where('any', '.*');
 require __DIR__.'/admin-console.php';
 require __DIR__.'/admin-users.php';
 require __DIR__.'/admin-civic-pages.php';
+require __DIR__.'/admin-parity-pages.php';

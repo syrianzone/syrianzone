@@ -101,8 +101,9 @@ export interface AdminSpeaker {
     imageUrl: string | null;
     institutionId: string | null;
     institutionName: string | null;
+    govtOfficialId?: string | null;
     status: 'approved' | 'pending' | 'rejected';
-    link: 'candidate' | 'official' | 'house' | null;
+    link: 'govt_official' | 'candidate' | 'official' | 'house' | null;
     promisesCount: number;
     rejectionReason: string | null;
 }

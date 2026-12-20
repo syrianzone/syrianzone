@@ -97,3 +97,25 @@ test('robots.txt allows public MCP, blocks admin MCP and internal routes, and de
         expect($robots)->toContain('User-agent: '.$crawler);
     }
 });
+
+test('llms full index includes base content, discovery manifest, governorates, and ministries', function () {
+    $full = (new LlmsTxt)->renderFull();
+
+    expect($full)->toContain('# المساحة السورية (Syrian Zone)')
+        ->and($full)->toContain('https://syrian.zone/.well-known/mcp.json')
+        ->and($full)->toContain('https://syrian.zone/llms-full.txt')
+        ->and($full)->toContain('## المحافظات السورية')
+        ->and($full)->toContain('## الوزارات والهيئات السيادية');
+});
+
+test('well-known mcp.json manifest is valid JSON advertising public MCP and llms docs', function () {
+    $raw = file_get_contents(public_path('.well-known/mcp.json'));
+    $data = json_decode((string) $raw, true, flags: JSON_THROW_ON_ERROR);
+
+    expect($data['endpoint'])->toBe('https://syrian.zone/mcp/public')
+        ->and($data['authentication']['type'])->toBe('none')
+        ->and($data['authentication']['read_only'])->toBeTrue()
+        ->and($data['resources'][0]['uri'])->toBe('syrianzone://catalog/modules')
+        ->and($data['documentation']['llms_txt'])->toBe('https://syrian.zone/llms.txt')
+        ->and($data['documentation']['llms_full_txt'])->toBe('https://syrian.zone/llms-full.txt');
+});

@@ -238,7 +238,7 @@ export default function SuggestPromiseDialog({
                                     <Label htmlFor="modal-speaker">المسؤول</Label>
                                     <SpeakerPicker
                                         id="modal-speaker"
-                                        endpoint="/api/v1/promises/speakers"
+                                        scope="public"
                                         value={form.speaker}
                                         onChange={(s) => set('speaker', s)}
                                         required

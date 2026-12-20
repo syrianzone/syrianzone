@@ -25,7 +25,7 @@ export default function Leaderboard({ game, players }: { game: CardGameSlug; pla
   const title = GAME_TITLE[game];
   return (
     <MainLayout>
-      <div className="min-h-screen bg-background text-foreground">
+      <div className="min-h-dvh bg-background text-foreground">
         <PageHeader
           width="narrow"
           title="المتصدرون"

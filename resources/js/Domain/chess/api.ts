@@ -1,4 +1,5 @@
-import { api as client, API_V1, type ApiEnvelope, type ApiRequestConfig } from '@/Lib/api';
+import { api as client, API_V1, pageOf, type ApiEnvelope, type ApiRequestConfig, type PaginatedEnvelope } from '@/Lib/api';
+import type { paths } from '@/types/api.generated';
 import type {
   ChessGame,
   ChessLeaderboardPage,
@@ -15,6 +16,13 @@ import type {
  * envelope; failures reject with the axios error, for `apiErrorMessage`,
  * `apiErrorStatus` and `apiFieldErrors` at the call site.
  */
+
+export type ChessMeWire = NonNullable<
+  paths['/v1/chess/me']['get']['responses'][200]['content']['application/json']['data']
+>;
+export type ChessGameWire = NonNullable<
+  paths['/v1/chess/games/{code}']['get']['responses'][200]['content']['application/json']['data']
+>;
 
 const BASE = `${API_V1}/chess`;
 
@@ -91,16 +99,16 @@ export const chessApi = {
 
   leaderboard(page = 1): Promise<ChessLeaderboardPage> {
     return client
-      .get<ApiEnvelope<ChessPlayer[], Record<string, never>, { page?: number; per_page?: number; total?: number }>>(
-        `${BASE}/leaderboard`,
-        { params: { page } },
-      )
-      .then((res) => ({
-        players: res.data,
-        page: res.meta?.page ?? page,
-        perPage: res.meta?.per_page ?? 50,
-        total: res.meta?.total ?? res.data.length,
-      }));
+      .get<PaginatedEnvelope<ChessPlayer>>(`${BASE}/leaderboard`, { params: { page } })
+      .then((res) => {
+        const paged = pageOf(res);
+        return {
+          players: paged.data,
+          page: paged.current_page,
+          perPage: paged.per_page,
+          total: paged.total,
+        };
+      });
   },
 
   player(handle: string): Promise<ChessPlayerProfile> {

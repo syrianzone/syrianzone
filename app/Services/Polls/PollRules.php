@@ -279,6 +279,62 @@ final class PollRules
     }
 
     /**
+     * An agent's edit to a poll: the poll by UUID or slug, and any fields to change.
+     *
+     * @return array<string, mixed>
+     */
+    public function agentPollUpdate(?string $idOrSlug = null): array
+    {
+        $id = $idOrSlug !== null && $idOrSlug !== ''
+            ? \App\Models\Poll::idOrSlug($idOrSlug)->value('id')
+            : null;
+
+        return [
+            ...$this->pollRef(),
+            'title' => 'sometimes|string|max:200',
+            'slug' => ['sometimes', 'string', 'max:100', 'alpha_dash', Rule::unique('polls', 'slug')->ignore($id)],
+            'timezone' => 'nullable|string|max:64|timezone',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    /**
+     * Naming one candidate group.
+     *
+     * @return array<string, mixed>
+     */
+    public function groupRef(): array
+    {
+        return ['id' => 'required|string|max:64'];
+    }
+
+    /**
+     * An agent's new candidate group: the poll by UUID or slug and the group name.
+     *
+     * @return array<string, mixed>
+     */
+    public function agentGroup(): array
+    {
+        return [
+            ...$this->pollRef(),
+            'name' => 'required|string|max:255',
+        ];
+    }
+
+    /**
+     * An agent's edit to a candidate group.
+     *
+     * @return array<string, mixed>
+     */
+    public function agentGroupUpdate(): array
+    {
+        return [
+            ...$this->groupRef(),
+            ...$this->groupUpdate(),
+        ];
+    }
+
+    /**
      * Filtering one poll's candidates: by status, category (its id or its
      * key) and a name or title search.
      *

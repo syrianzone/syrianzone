@@ -620,7 +620,7 @@ describe('leaderboard and profiles', function () {
         chessUser('gone', ['rating' => 1900, 'games' => 9])->delete();
 
         $this->getJson('/api/v1/chess/leaderboard')->assertOk()
-            ->assertJsonPath('meta', ['page' => 1, 'per_page' => 50, 'total' => 4])
+            ->assertJsonPath('meta.pagination', ['current_page' => 1, 'last_page' => 1, 'per_page' => 50, 'total' => 4])
             ->assertJsonPath('data.*.handle', ['top', 'tie_a', 'tie_b', 'low'])
             ->assertJsonPath('data.*.rank', [1, 2, 2, 4]);
 

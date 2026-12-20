@@ -86,6 +86,6 @@ ENV SENTRY_RELEASE=${GIT_SHA}
 
 USER www-data
 
-EXPOSE 8080 6001
+EXPOSE 8080
 
 CMD ["supervisord", "-n", "-c", "/etc/supervisor/supervisord.conf"]

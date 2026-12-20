@@ -85,7 +85,7 @@ class SeoMeta
     }
 
     /**
-     * @return array{title:string,og_title:string,description:string,type:string,image:string,image_type:string,image_width:int,image_height:int,url:string,canonical:string,robots:string,json_ld:string,twitter_site:?string}
+     * @return array{title:string,og_title:string,description:string,type:string,image:string,image_type:string,image_width:int,image_height:int,url:string,canonical:string,robots:string,json_ld:string,twitter_site:?string,markdown_alternate:?string}
      */
     public static function resolve(Request $request): array
     {
@@ -127,6 +127,9 @@ class SeoMeta
             'canonical' => $canonical,
             'robots' => ($preview->noindex || self::isNoindex($path)) ? 'noindex, follow' : 'index, follow',
             'twitter_site' => is_string($twitterSite) && $twitterSite !== '' ? $twitterSite : null,
+            'markdown_alternate' => $preview->markdownAlternate !== null && $preview->markdownAlternate !== ''
+                ? self::absolute($preview->markdownAlternate, $base)
+                : null,
             'json_ld' => self::jsonLd($path, $about, $canonical, $base),
         ];
 

@@ -3,6 +3,7 @@
 namespace App\Services\Recipes;
 
 use App\Models\Recipe;
+use App\Services\Edge\CloudflareEdgePurge;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -114,7 +115,7 @@ final class RecipeMarkdownService
 
     public function renderFullCatalog(): string
     {
-        return Cache::remember(self::CACHE_KEY, self::CACHE_TTL_SECONDS, function (): string {
+        return Cache::flexible(self::CACHE_KEY, [self::CACHE_TTL_SECONDS, self::CACHE_TTL_SECONDS * 2], function (): string {
             $sections = ['# وصفاتنا — الدليل الكامل للوصفات السورية'];
 
             Recipe::approved()
@@ -133,5 +134,6 @@ final class RecipeMarkdownService
     public static function forgetCache(): void
     {
         Cache::forget(self::CACHE_KEY);
+        CloudflareEdgePurge::purgePaths(['/recipes', '/recipes/llms-full.txt']);
     }
 }

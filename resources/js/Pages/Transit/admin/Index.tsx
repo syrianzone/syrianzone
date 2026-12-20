@@ -97,7 +97,7 @@ function LogIcon({ action }: { action: string }) {
     case 'disapproved':
     case 'deleted': return <XCircle className="h-3.5 w-3.5 text-red-500" />
     case 'restored': return <CheckCircle2 className="h-3.5 w-3.5 text-blue-500" />
-    case 'hidden': return <EyeOff className="h-3.5 w-3.5 text-zinc-500" />
+    case 'hidden': return <EyeOff className="h-3.5 w-3.5 text-muted-foreground" />
     case 'combined': return <GitMerge className="h-3.5 w-3.5 text-purple-500" />
     case 'split': return <GitBranch className="h-3.5 w-3.5 text-pink-500" />
     case 'moved': return <MoveRight className="h-3.5 w-3.5 text-teal-500" />

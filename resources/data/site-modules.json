@@ -186,9 +186,9 @@
      "id": "game_solitaire",
      "title": "سوليتير",
      "subtitle": "لعبة الورق الكلاسيكية",
-     "href": "/games/solitare",
+     "href": "/games/solitaire",
      "type": "web",
-     "target": "/games/solitare",
+     "target": "/games/solitaire",
      "iconKey": "solitaire",
      "iconUrl": null
     },
@@ -1026,6 +1026,33 @@
    }
   },
   {
+   "id": "wildlife",
+   "label": "الحياة البرية",
+   "href": "/admin/wildlife",
+   "group": "directories",
+   "gate": {
+    "module": "wildlife"
+   }
+  },
+  {
+   "id": "gov_web",
+   "label": "مرصد المواقع الحكومية",
+   "href": "/admin/gov-web",
+   "group": "directories",
+   "gate": {
+    "module": "govweb"
+   }
+  },
+  {
+   "id": "ministries",
+   "label": "هيكلة الوزارات",
+   "href": "/admin/ministries",
+   "group": "directories",
+   "gate": {
+    "capability": "govtcvs.slots"
+   }
+  },
+  {
    "id": "polls",
    "label": "الاستبيانات والتقييم",
    "href": "/admin/polls",
@@ -1086,6 +1113,15 @@
    "group": "system",
    "gate": {
     "capability": "assets.manage"
+   }
+  },
+  {
+   "id": "directories",
+   "label": "تدقيق الأدلة والروابط",
+   "href": "/admin/directories",
+   "group": "system",
+   "gate": {
+    "superadmin": true
    }
   },
   {

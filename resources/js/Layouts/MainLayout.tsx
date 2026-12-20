@@ -4,19 +4,38 @@ import ConditionalLayout from '@/Components/ConditionalLayout';
 import RouteAnnouncer from '@/Components/RouteAnnouncer';
 import AnalyticsConsentBanner from '@/Components/AnalyticsConsentBanner';
 import SeoHead from '@/Components/SeoHead';
-import { Toaster } from '@/Components/ui/sonner';
 import { useUsageTracker } from '@/Domain/quran/usageStore';
 import { focusInlineSearch, useAppShell } from '@/Lib/appShell';
 import { onConfirmRequested } from '@/Lib/confirm';
+import { onToastRequested } from '@/Lib/notify';
 
 const loadCommandPalette = () => import('@/Components/GlobalCommandPalette');
 const GlobalCommandPalette = React.lazy(loadCommandPalette);
 const ConfirmHost = React.lazy(() => import('@/Components/ConfirmHost'));
+const ToasterHost = React.lazy(() => import('@/Components/ToasterHost'));
 const SettingsSync = React.lazy(() => import('@/Domain/settings/SettingsSyncView'));
 
 /** Warm the command palette chunk on hover/focus of a search trigger. */
 export function prefetchCommandPalette(): void {
     void loadCommandPalette();
+}
+
+/** Mounts ToasterHost only once notify.* is actually invoked. */
+function DeferredToasterHost() {
+    const [needed, setNeeded] = useState(false);
+
+    useEffect(() => {
+        if (needed) return;
+        return onToastRequested(() => setNeeded(true));
+    }, [needed]);
+
+    if (!needed) return null;
+
+    return (
+        <Suspense fallback={null}>
+            <ToasterHost />
+        </Suspense>
+    );
 }
 
 /** Mounts ConfirmHost only once confirmDialog() is actually invoked. */
@@ -113,7 +132,7 @@ function MainLayoutShell({ children }: { children: React.ReactNode }) {
                 <AuthOnlySettingsSync />
                 <DeferredCommandPalette />
                 {/* One feedback language for the whole app: toasts + confirmations. */}
-                <Toaster />
+                <DeferredToasterHost />
                 <DeferredConfirmHost />
                 {/* Mounted once here so every layout (incl. the full-screen transit
                     map and studio) gets the analytics consent card exactly once. */}

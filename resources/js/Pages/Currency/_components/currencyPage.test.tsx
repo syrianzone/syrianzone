@@ -19,7 +19,7 @@ describe('currency converter card', () => {
     it('names the units in correct Arabic', () => {
         const oldToNew = converter('old-to-new');
         expect(oldToNew).toContain('المبلغ بالليرة السورية القديمة');
-        expect(oldToNew).toContain('النتيجة بالليرة السورية الجديدة');
+        expect(oldToNew).toContain('>النتيجة</p>');
         expect(converter('new-to-old')).toContain('المبلغ بالليرة السورية الجديدة');
         expect(oldToNew).not.toContain('بالـ');
     });
@@ -94,7 +94,7 @@ describe('result box', () => {
         const html = result('10000', 'old-to-new');
         expect(html).toMatch(/^role="status"[^>]*class="[^"]*text-center/);
         expect(html).toMatch(/class="flex flex-col items-center[^"]*"/);
-        expect(html).toContain('النتيجة بالليرة السورية الجديدة');
+        expect(html).toContain('>النتيجة</p>');
         expect(html).toContain('100 <span');
         expect(html).toContain('نسخ النتيجة');
     });
@@ -105,9 +105,11 @@ describe('result box', () => {
         expect(html).not.toContain('ليرة سورية قديمة');
     });
 
-    it('names the old lira when converting new to old', () => {
+    it('labels the result in one word and names the old lira after the number', () => {
         const html = result('100', 'new-to-old');
-        expect(html).toContain('النتيجة بالليرة السورية القديمة');
+        expect(html).toContain('>النتيجة</p>');
+        expect(html).not.toContain('النتيجة ب');
+        expect(html).toMatch(/10,000 <span[^>]*>ليرة سورية قديمة<\/span>/);
         expect(html).toContain('10,000 <span');
     });
 

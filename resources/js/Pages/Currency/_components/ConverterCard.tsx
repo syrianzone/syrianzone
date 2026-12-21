@@ -48,7 +48,6 @@ export function ConverterCard({
 
     const targetUnit = direction === 'old-to-new' ? 'ليرة سورية جديدة' : 'ليرة سورية قديمة';
     const sourceCurrency = direction === 'old-to-new' ? 'الليرة السورية القديمة' : 'الليرة السورية الجديدة';
-    const targetCurrency = direction === 'old-to-new' ? 'الليرة السورية الجديدة' : 'الليرة السورية القديمة';
     const hasFractionInNew =
         direction === 'old-to-new' && parsedAmount !== null && !Number.isInteger(converted);
 
@@ -185,9 +184,7 @@ export function ConverterCard({
                             {/* Only the result, centred: the amount is already in the field above. */}
                             <div className="flex flex-col items-center gap-3">
                                 <div className="min-w-0 space-y-1">
-                                    <p className="text-xs font-medium text-foreground/80">
-                                        النتيجة ب{targetCurrency}
-                                    </p>
+                                    <p className="text-xs font-medium text-foreground/80">النتيجة</p>
                                     <p className="text-2xl font-bold text-primary tabular-nums sm:text-3xl">
                                         {parsedAmount === null ? '—' : formatCurrencyNumber(converted)}{' '}
                                         <span className="text-sm font-semibold text-foreground sm:text-base">

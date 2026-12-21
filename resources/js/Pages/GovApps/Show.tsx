@@ -24,7 +24,7 @@ import {
     ShieldCheck,
     Smartphone,
 } from 'lucide-react';
-import { DEFAULT_GOVAPP_ICON } from '@/Domain/govapps/media';
+import GovAppIcon from '@/Domain/govapps/GovAppIcon';
 import type {
     GovApp,
     GovAppAndroidSource,
@@ -163,13 +163,11 @@ export default function GovAppShow({ app, relatedApps, govWeb = null }: GovAppSh
                     ]}
                     leading={
                         <div className="h-20 w-20 overflow-hidden rounded-3xl border border-border bg-muted shadow-sm sm:h-24 sm:w-24">
-                            <img
-                                src={app.icon || DEFAULT_GOVAPP_ICON}
+                            <GovAppIcon
+                                icon={app.icon}
                                 alt={app.name}
                                 className="h-full w-full object-cover"
-                                onError={(e) => {
-                                    (e.target as HTMLImageElement).src = DEFAULT_GOVAPP_ICON;
-                                }}
+                                placeholderClassName="h-10 w-10 text-muted-foreground/40"
                             />
                         </div>
                     }
@@ -547,15 +545,12 @@ export default function GovAppShow({ app, relatedApps, govWeb = null }: GovAppSh
                                                     className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 rounded-lg hover:bg-muted/40 transition-colors"
                                                 >
                                                     <div className="w-10 h-10 rounded-xl overflow-hidden bg-muted shrink-0">
-                                                        <img
-                                                            src={rel.icon || DEFAULT_GOVAPP_ICON}
-                                                            alt=""
+                                                        <GovAppIcon
+                                                            icon={rel.icon}
                                                             loading="lazy"
                                                             decoding="async"
                                                             className="w-full h-full object-cover"
-                                                            onError={(e) => {
-                                                                (e.target as HTMLImageElement).src = DEFAULT_GOVAPP_ICON;
-                                                            }}
+                                                            placeholderClassName="w-5 h-5 text-muted-foreground/40"
                                                         />
                                                     </div>
                                                     <div className="min-w-0 flex-1">

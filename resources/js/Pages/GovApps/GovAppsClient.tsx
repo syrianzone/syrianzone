@@ -14,7 +14,7 @@ import { useCanAny, useCanModule } from '@/Lib/useCan';
 import { trackEvent } from '@/Lib/analyticsConsent';
 import type { GovApp, GovAppFaq } from '@/Domain/govapps/types';
 import type { SuggestionTargetOption } from '@/Domain/suggestions/types';
-import { DEFAULT_GOVAPP_ICON } from '@/Domain/govapps/media';
+import GovAppIcon from '@/Domain/govapps/GovAppIcon';
 import DirectoryEmptyState from '@/Components/directory/DirectoryEmptyState';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import { DirectoryUnderlineTabs } from '@/Components/directory/DirectoryUnderlineTabs';
@@ -62,28 +62,6 @@ function IosIcon({ className }: { className?: string }) {
 interface GovAppsClientProps {
     initialData: GovApp[];
     faqs?: (GovAppFaq & { id?: string })[];
-}
-
-function AppIcon({ app, className }: {
-    app: GovApp;
-    className?: string;
-    placeholderClassName?: string;
-}) {
-    const iconUrl = app.icon || DEFAULT_GOVAPP_ICON;
-
-    return (
-        <img
-            src={iconUrl}
-            // Decorative: the card title links to the same page and names it.
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className={className}
-            onError={(e) => {
-                (e.target as HTMLImageElement).src = DEFAULT_GOVAPP_ICON;
-            }}
-        />
-    );
 }
 
 function DescriptionText({ description }: { description: string }) {
@@ -243,8 +221,11 @@ export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientP
                                         <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
                                     </button>
                                     <Link href={`/govapps/${app.id}`} tabIndex={-1} aria-hidden="true" className="block w-full h-full">
-                                        <AppIcon
-                                            app={app}
+                                        {/* Decorative: the card title links to the same page and names it. */}
+                                        <GovAppIcon
+                                            icon={app.icon}
+                                            loading="lazy"
+                                            decoding="async"
                                             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                                             placeholderClassName="h-10 w-10 text-muted-foreground/30"
                                         />

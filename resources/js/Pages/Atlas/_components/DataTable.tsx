@@ -31,6 +31,12 @@ const COLUMNS = [
 const MOBILE_COLUMNS = ['population_total', 'idps', 'rainfall_pct_normal'];
 
 /**
+ * The table scrolls both ways inside a box no taller than the window, below the
+ * sticky site header: its headings stay pinned and its sideways scrollbar stays in view.
+ */
+const SCROLL_BOX = 'max-h-[calc(100dvh-6rem)]';
+
+/**
  * Every figure of every unit, server-rendered: the governorates in the official
  * order, each followed by its districts. It is the page's readable,
  * crawlable form of the map, and links each governorate to its own page.
@@ -67,11 +73,12 @@ export const DataTable = memo(function DataTable({ summary }: { summary: AtlasSu
       getKey={(unit) => unit.id}
       mobileLabel="أرقام المحافظات والمناطق"
       regionLabel="جدول بيانات المحافظات والمناطق"
+      scrollClassName={SCROLL_BOX}
       desktopHeader={
         <TableRow>
-          <TableHead scope="col" className="sticky start-0 bg-muted">الوحدة</TableHead>
+          <TableHead scope="col" className="sticky start-0 top-0 z-20 bg-muted">الوحدة</TableHead>
           {columns.map((indicator) => (
-            <TableHead key={indicator.key} scope="col" className="h-auto whitespace-nowrap py-2 text-end text-xs">
+            <TableHead key={indicator.key} scope="col" className="sticky top-0 z-10 h-auto whitespace-nowrap bg-muted py-2 text-end text-xs">
               {indicator.label_ar}
               {unitOf(indicator) && <span className="block font-normal">{unitOf(indicator)}</span>}
             </TableHead>

@@ -25,6 +25,8 @@ export interface ResponsiveTableProps<T> {
     mobileItemClassName?: string;
     /** Names the desktop table's scroll region, for a table that can be wider than its frame. */
     regionLabel?: string;
+    /** Optional classes on the desktop table's scroll box, for example a max height. */
+    scrollClassName?: string;
 }
 
 /**
@@ -44,6 +46,7 @@ export function ResponsiveTable<T>({
     headerClassName = 'bg-muted/60',
     mobileItemClassName,
     regionLabel,
+    scrollClassName,
 }: ResponsiveTableProps<T>) {
     return (
         <div className={cn('bg-card rounded-lg border border-border overflow-hidden', className)}>
@@ -56,7 +59,7 @@ export function ResponsiveTable<T>({
             </ul>
 
             <div className="hidden md:block">
-                <Table regionLabel={regionLabel}>
+                <Table regionLabel={regionLabel} scrollClassName={scrollClassName}>
                     <TableHeader className={headerClassName}>
                         {desktopHeader}
                     </TableHeader>

@@ -45,6 +45,15 @@ describe('note counts', () => {
         expect(html).toContain('(20 ورقة)');
     });
 
+    it('says one note without the digit, like Arabic says two', () => {
+        const table = renderToStaticMarkup(<CommonAmountsTable commonAmountsOld={[1000]} onSelectOldAmount={noop} />);
+        expect(table).toContain('(ورقة واحدة)');
+        expect(table).not.toContain('(1 ورقة)');
+        const pay = renderToStaticMarkup(<PaymentBreakdown newAmount={100} />);
+        expect(pay).toContain('ورقة نقدية واحدة');
+        expect(pay).toContain('إجمالي الأوراق المطلوبة: ورقة واحدة (1 × فئة 100 ليرة).');
+    });
+
     it('agree with the number in the payment breakdown', () => {
         const pay = (amount: number) => renderToStaticMarkup(<PaymentBreakdown newAmount={amount} />);
         expect(pay(250)).toContain('ورقتان نقديتان');
@@ -71,7 +80,8 @@ describe('banknote gallery', () => {
         expect(html).toContain('تعادل 10 ليرات جديدة');
         expect(html).toContain('تعادل ليرتين جديدتين');
         expect(html).toContain('تعادل 50 قرشاً');
-        expect(html).not.toMatch(/تعادل (2|5|10) ليرة/);
+        expect(html).toContain('تعادل ليرة جديدة واحدة');
+        expect(html).not.toMatch(/تعادل (1|2|5|10) ليرة/);
     });
 
     it('lines the cards of a row up on shared rows, with no empty strip under notes with one face', () => {

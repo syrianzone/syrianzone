@@ -11,6 +11,7 @@ import {
     TableRow,
 } from '@/Components/ui/table';
 import { breakdown, convert, formatCurrencyNumber } from '@/Domain/currency/converter';
+import { NOTE_FORMS, countPhrase } from '@/Domain/currency/wording';
 
 interface CommonAmountsTableProps {
     commonAmountsOld: readonly number[];
@@ -96,7 +97,7 @@ export function CommonAmountsTable({
                                     <TableCell className="px-2 py-2.5 text-xs text-muted-foreground tabular-nums sm:min-w-[160px] sm:px-4 sm:py-3 sm:text-sm">
                                         <bdi dir="ltr">{row.notesSummary}</bdi>{' '}
                                         <span className="text-xs">
-                                            ({formatCurrencyNumber(row.totalNotes, 0)} ورقة)
+                                            ({countPhrase(row.totalNotes, NOTE_FORMS)})
                                         </span>
                                     </TableCell>
                                     <TableCell className="px-2 py-2.5 text-end sm:px-4 sm:py-3">

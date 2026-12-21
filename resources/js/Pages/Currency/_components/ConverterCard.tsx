@@ -49,6 +49,8 @@ export function ConverterCard({
 
     const sourceUnit = direction === 'old-to-new' ? 'ليرة سورية قديمة' : 'ليرة سورية جديدة';
     const targetUnit = direction === 'old-to-new' ? 'ليرة سورية جديدة' : 'ليرة سورية قديمة';
+    const sourceCurrency = direction === 'old-to-new' ? 'الليرة السورية القديمة' : 'الليرة السورية الجديدة';
+    const targetCurrency = direction === 'old-to-new' ? 'الليرة السورية الجديدة' : 'الليرة السورية القديمة';
     const hasFractionInNew =
         direction === 'old-to-new' && parsedAmount !== null && !Number.isInteger(converted);
 
@@ -109,19 +111,23 @@ export function ConverterCard({
                         </Button>
                     </div>
 
+                    {/* The selected direction is tinted and outlined in the theme
+                        colour: the card colour it used to take is the colour of the
+                        card around it, so in dark themes nothing showed which side
+                        was on. */}
                     <TabsList
                         aria-label="اتجاه التحويل"
                         className="grid h-auto w-full grid-cols-2 gap-1.5 rounded-xl bg-muted/45 p-1"
                     >
                         <TabsTrigger
                             value="old-to-new"
-                            className="min-h-11 rounded-lg px-2.5 py-2 text-xs font-semibold data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs sm:min-h-10 sm:text-sm"
+                            className="min-h-11 rounded-lg border border-transparent px-2.5 py-2 text-xs font-semibold data-[state=active]:border-primary/50 data-[state=active]:bg-primary/15 data-[state=active]:text-foreground data-[state=active]:shadow-xs sm:min-h-10 sm:text-sm"
                         >
                             قديمة ← جديدة (÷ 100)
                         </TabsTrigger>
                         <TabsTrigger
                             value="new-to-old"
-                            className="min-h-11 rounded-lg px-2.5 py-2 text-xs font-semibold data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs sm:min-h-10 sm:text-sm"
+                            className="min-h-11 rounded-lg border border-transparent px-2.5 py-2 text-xs font-semibold data-[state=active]:border-primary/50 data-[state=active]:bg-primary/15 data-[state=active]:text-foreground data-[state=active]:shadow-xs sm:min-h-10 sm:text-sm"
                         >
                             جديدة ← قديمة (× 100)
                         </TabsTrigger>
@@ -133,7 +139,7 @@ export function ConverterCard({
                         <div className="space-y-2.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <Label htmlFor={inputId} className="text-sm font-semibold">
-                                    المبلغ بالـ{sourceUnit}
+                                    المبلغ ب{sourceCurrency}
                                 </Label>
                                 <span id={hintId} className="text-xs text-muted-foreground">
                                     يقبل الأرقام العربية والمشرقية والإنجليزية (0-9)
@@ -181,7 +187,7 @@ export function ConverterCard({
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div className="min-w-0 space-y-1">
                                     <p className="text-xs font-medium text-foreground/80">
-                                        النتيجة بالـ{targetUnit}
+                                        النتيجة ب{targetCurrency}
                                     </p>
                                     <p className="text-2xl font-bold text-primary tabular-nums sm:text-3xl">
                                         {parsedAmount === null ? '—' : formatCurrencyNumber(converted)}{' '}

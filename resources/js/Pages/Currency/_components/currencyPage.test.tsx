@@ -1,0 +1,83 @@
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { CURRENCY_FACTS } from '@/Domain/currency/facts';
+import { BanknoteGallery } from './BanknoteGallery';
+import { CommonAmountsTable } from './CommonAmountsTable';
+import { ConverterCard } from './ConverterCard';
+import { PaymentBreakdown } from './PaymentBreakdown';
+
+const noop = () => undefined;
+
+function converter(direction: 'old-to-new' | 'new-to-old'): string {
+    return renderToStaticMarkup(
+        <ConverterCard amountInput="10000" direction={direction} onAmountChange={noop} onDirectionChange={noop} />,
+    );
+}
+
+describe('currency converter card', () => {
+    it('names the units in correct Arabic', () => {
+        const oldToNew = converter('old-to-new');
+        expect(oldToNew).toContain('المبلغ بالليرة السورية القديمة');
+        expect(oldToNew).toContain('النتيجة بالليرة السورية الجديدة');
+        expect(converter('new-to-old')).toContain('المبلغ بالليرة السورية الجديدة');
+        expect(oldToNew).not.toContain('بالـ');
+    });
+
+    it('tints and outlines the selected direction in the theme colour, not the card colour it sits on', () => {
+        const triggers = converter('old-to-new').match(/<button[^>]*role="tab"[^>]*>/g) ?? [];
+        expect(triggers).toHaveLength(2);
+        for (const trigger of triggers) {
+            expect(trigger).toContain('data-[state=active]:bg-primary/15');
+            expect(trigger).toContain('data-[state=active]:border-primary/50');
+            expect(trigger).not.toContain('data-[state=active]:bg-card');
+        }
+    });
+});
+
+describe('note counts', () => {
+    it('agree with the number in the common-amounts table', () => {
+        const html = renderToStaticMarkup(
+            <CommonAmountsTable commonAmountsOld={[25000, 500000, 1000000]} onSelectOldAmount={noop} />,
+        );
+        expect(html).toContain('(ورقتان)');
+        expect(html).toContain('(10 أوراق)');
+        expect(html).toContain('(20 ورقة)');
+    });
+
+    it('agree with the number in the payment breakdown', () => {
+        const pay = (amount: number) => renderToStaticMarkup(<PaymentBreakdown newAmount={amount} />);
+        expect(pay(250)).toContain('ورقتان نقديتان');
+        expect(pay(30)).toContain('3 أوراق نقدية');
+        expect(pay(30)).toContain('إجمالي الأوراق المطلوبة: 3 أوراق (3 × فئة 10 ليرات).');
+        expect(pay(10000)).toContain('20 ورقة نقدية');
+    });
+});
+
+function gallery(): string {
+    return renderToStaticMarkup(
+        <BanknoteGallery
+            newDenominations={CURRENCY_FACTS.new_denominations}
+            oldDenominations={CURRENCY_FACTS.old_denominations}
+            denominationsNote=""
+            denominationsNoteSourceUrl="https://example.test"
+        />,
+    );
+}
+
+describe('banknote gallery', () => {
+    it('words each old note’s value in new money correctly', () => {
+        const html = gallery();
+        expect(html).toContain('تعادل 10 ليرات جديدة');
+        expect(html).toContain('تعادل ليرتين جديدتين');
+        expect(html).toContain('تعادل 50 قرشاً');
+        expect(html).not.toMatch(/تعادل (2|5|10) ليرة/);
+    });
+
+    it('lines the cards of a row up on shared rows, with no empty strip under notes with one face', () => {
+        const notes = [...CURRENCY_FACTS.new_denominations, ...CURRENCY_FACTS.old_denominations];
+        const html = gallery();
+        expect(html.match(/class="[^"]*row-span-3 grid[^"]*grid-rows-subgrid/g)).toHaveLength(notes.length);
+        expect(html.match(/class="mt-2\.5 /g)).toHaveLength(notes.filter((note) => note.back_image).length);
+    });
+});

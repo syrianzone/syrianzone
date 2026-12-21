@@ -6,6 +6,7 @@ import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 import { formatCurrencyNumber } from '@/Domain/currency/converter';
 import type { CurrencyImage, NewDenomination, OldDenomination } from '@/Domain/currency/facts';
+import { newLiraEquivalent } from '@/Domain/currency/wording';
 
 interface NoteCardProps {
     title: string;
@@ -33,8 +34,10 @@ function BanknoteCard({
     const [showBack, setShowBack] = useState(false);
     const activeImage = showBack && backImage ? backImage : frontImage;
 
+    // The picture, the title and the details sit on rows shared with the cards
+    // beside them, so the titles line up when only some notes have two faces.
     return (
-        <Card className="flex min-w-0 flex-col overflow-hidden border-border/80 shadow-xs">
+        <Card className="row-span-3 grid min-w-0 grid-rows-subgrid gap-0 overflow-hidden border-border/80 shadow-xs">
             <div className="relative border-b border-border/60 bg-muted/40 p-3">
                 <div className="flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-lg bg-muted/60">
                     <img
@@ -77,7 +80,7 @@ function BanknoteCard({
                 <p className="text-xs font-semibold text-primary tabular-nums">{equivalentLabel}</p>
             </CardHeader>
 
-            <CardContent className="flex flex-1 flex-col justify-between gap-3 px-4 pb-4 text-xs leading-relaxed text-muted-foreground sm:px-5 sm:pb-5">
+            <CardContent className="flex flex-col justify-between gap-3 px-4 pb-4 text-xs leading-relaxed text-muted-foreground sm:px-5 sm:pb-5">
                 <dl className="space-y-1.5">
                     <div>
                         <dt className="inline font-semibold text-foreground">اللون الأساسي: </dt>
@@ -184,7 +187,7 @@ export function BanknoteGallery({
                         <BanknoteCard
                             key={`old-${note.value}`}
                             title={`${formatCurrencyNumber(note.value, 0)} ليرة سورية قديمة`}
-                            equivalentLabel={`تعادل ${formatCurrencyNumber(note.new_equivalent)} ليرة جديدة`}
+                            equivalentLabel={`تعادل ${newLiraEquivalent(note.new_equivalent)}`}
                             typeLabel={note.type_ar}
                             colorLabel={note.color_ar}
                             motifsLabel={note.motifs_ar}

@@ -33,8 +33,9 @@ const MOBILE_COLUMNS = ['population_total', 'idps', 'rainfall_pct_normal'];
 /**
  * The table scrolls both ways inside a box no taller than the window, below the
  * sticky site header: its headings stay pinned and its sideways scrollbar stays in view.
+ * On paper the cap is lifted so every row prints.
  */
-const SCROLL_BOX = 'max-h-[calc(100dvh-6rem)]';
+const SCROLL_BOX = 'max-h-[calc(100dvh-6rem)] print:max-h-none';
 
 /**
  * Every figure of every unit, server-rendered: the governorates in the official

@@ -30,6 +30,11 @@ describe('DataTable', () => {
     expect(region![1].split(' ')).toEqual(expect.arrayContaining(['overflow-auto', 'max-h-[calc(100dvh-6rem)]']));
   });
 
+  it('prints every row: the height cap is lifted on paper', () => {
+    const region = html.match(/<div class="([^"]*)" role="region" aria-label="جدول بيانات المحافظات والمناطق"/);
+    expect(region![1].split(' ')).toContain('print:max-h-none');
+  });
+
   it('pins every column heading to the top of the box on a solid background', () => {
     const thead = html.slice(html.indexOf('<thead'), html.indexOf('</thead>'));
     const headings = classesOf('th', thead);

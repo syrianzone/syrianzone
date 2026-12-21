@@ -143,6 +143,20 @@ describe('pages render their content on the server', () => {
         expect(html).toContain('value="113"');
     });
 
+    it.each([
+        ['Arabic-Indic digits', '١١٠', 'الإسعاف'],
+        ['Persian digits', '۱۱۰', 'الإسعاف'],
+        ['a local number in Arabic-Indic digits', '٠١١-٢٢٢ ٣٣٣٤', 'مشفى المواساة'],
+        ['an international number in Arabic-Indic digits', '+٩٦٣ ١١ ٢٢٢٣٣٣٤', 'مشفى المواساة'],
+        ['an international number in Western digits', '+963 11 2223334', 'مشفى المواساة'],
+    ])('finds a stored number typed with %s', async (_label, query, expected) => {
+        const entries = [entry('1', 'الإسعاف', '110'), entry('2', 'الإطفاء', '113'), entry('3', 'مشفى المواساة', '011-222 3334')];
+        const html = await renderOnServer('Phonebook/Index', { initialData: entries }, `/phonebook?q=${encodeURIComponent(query)}`);
+
+        expect(html).toContain(expected);
+        for (const other of entries.filter((e) => e.name_ar !== expected)) expect(html).not.toContain(other.name_ar);
+    });
+
     it('renders the contributors leaderboard from the list sent with the page', async () => {
         const html = await renderOnServer(
             'SyrianContributors/Index',

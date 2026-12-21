@@ -754,6 +754,21 @@
    "groupOrder": 6
   },
   {
+   "id": "idea_scale",
+   "title": "مقياس تقييم الأفكار",
+   "subtitle": "قيّم فكرتك الريادية بخمسة معايير وانتهِ بقرار",
+   "href": "https://shahlaa.pro/idea-scale/",
+   "type": "external",
+   "target": "https://shahlaa.pro/idea-scale/",
+   "iconKey": null,
+   "iconUrl": "/assets/tools/idea-scale.svg",
+   "isInternal": false,
+   "subCategories": [],
+   "description": "مقياس تقييم عربي بمعايير محددة وينتهي بقرار: ننطلق بها الآن، أو ندرسها أعمق، أو نستبعدها",
+   "group": "interactive",
+   "groupOrder": 7
+  },
+  {
    "id": "currency",
    "title": "محوّل الليرة",
    "subtitle": "تحويل الليرة السورية الجديدة والقديمة وحاسبة الفئات",

@@ -81,3 +81,37 @@ describe('banknote gallery', () => {
         expect(html.match(/class="mt-2\.5 /g)).toHaveLength(notes.filter((note) => note.back_image).length);
     });
 });
+
+describe('result box', () => {
+    const result = (amountInput: string, direction: 'old-to-new' | 'new-to-old') => {
+        const html = renderToStaticMarkup(
+            <ConverterCard amountInput={amountInput} direction={direction} onAmountChange={noop} onDirectionChange={noop} />,
+        );
+        return html.slice(html.indexOf('role="status"'));
+    };
+
+    it('centres the result and its copy button in one column', () => {
+        const html = result('10000', 'old-to-new');
+        expect(html).toMatch(/^role="status"[^>]*class="[^"]*text-center/);
+        expect(html).toMatch(/class="flex flex-col items-center[^"]*"/);
+        expect(html).toContain('النتيجة بالليرة السورية الجديدة');
+        expect(html).toContain('100 <span');
+        expect(html).toContain('نسخ النتيجة');
+    });
+
+    it('shows only the result, not the amount that was typed', () => {
+        const html = result('10000', 'old-to-new');
+        expect(html).not.toContain('10,000');
+        expect(html).not.toContain('ليرة سورية قديمة');
+    });
+
+    it('names the old lira when converting new to old', () => {
+        const html = result('100', 'new-to-old');
+        expect(html).toContain('النتيجة بالليرة السورية القديمة');
+        expect(html).toContain('10,000 <span');
+    });
+
+    it('shows a dash for input it cannot read', () => {
+        expect(result('abc', 'old-to-new').match(/>— <span/g)).toHaveLength(1);
+    });
+});

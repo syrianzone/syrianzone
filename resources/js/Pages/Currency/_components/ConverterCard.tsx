@@ -41,13 +41,11 @@ export function ConverterCard({
     const trimmed = amountInput.trim();
     const parsedAmount = useMemo(() => parseAmount(amountInput), [amountInput]);
     const hasError = trimmed !== '' && parsedAmount === null;
-    const validAmount = parsedAmount ?? 0;
     const converted = useMemo(
         () => (parsedAmount === null ? 0 : convert(parsedAmount, direction)),
         [parsedAmount, direction],
     );
 
-    const sourceUnit = direction === 'old-to-new' ? 'ليرة سورية قديمة' : 'ليرة سورية جديدة';
     const targetUnit = direction === 'old-to-new' ? 'ليرة سورية جديدة' : 'ليرة سورية قديمة';
     const sourceCurrency = direction === 'old-to-new' ? 'الليرة السورية القديمة' : 'الليرة السورية الجديدة';
     const targetCurrency = direction === 'old-to-new' ? 'الليرة السورية الجديدة' : 'الليرة السورية القديمة';
@@ -182,9 +180,10 @@ export function ConverterCard({
                         <div
                             role="status"
                             aria-live="polite"
-                            className="rounded-xl bg-muted/35 p-4 sm:p-5"
+                            className="rounded-xl bg-muted/35 p-4 text-center sm:p-5"
                         >
-                            <div className="flex flex-wrap items-center justify-between gap-3">
+                            {/* Only the result, centred: the amount is already in the field above. */}
+                            <div className="flex flex-col items-center gap-3">
                                 <div className="min-w-0 space-y-1">
                                     <p className="text-xs font-medium text-foreground/80">
                                         النتيجة ب{targetCurrency}
@@ -195,12 +194,6 @@ export function ConverterCard({
                                             {targetUnit}
                                         </span>
                                     </p>
-                                    {parsedAmount !== null && (
-                                        <p className="text-xs text-foreground/80 tabular-nums">
-                                            {formatCurrencyNumber(validAmount)} {sourceUnit} ={' '}
-                                            {formatCurrencyNumber(converted)} {targetUnit}
-                                        </p>
-                                    )}
                                 </div>
 
                                 <Button
@@ -221,7 +214,7 @@ export function ConverterCard({
                             </div>
 
                             {hasFractionInNew && (
-                                <Alert className="mt-4 border-0 bg-background/75">
+                                <Alert className="mt-4 border-0 bg-background/75 text-start">
                                     <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                                     <AlertDescription className="text-xs leading-relaxed">
                                         النتيجة تحتوي على كسور عشرية؛ يحدد المرسوم رقم 293 لعام 2025 القرش وحدةً

@@ -54,6 +54,15 @@ describe('note counts', () => {
         expect(pay).toContain('إجمالي الأوراق المطلوبة: ورقة واحدة (1 × فئة 100 ليرة).');
     });
 
+    it('keeps each "count × note" and the bracketed total whole when a narrow cell wraps', () => {
+        const html = renderToStaticMarkup(
+            <CommonAmountsTable commonAmountsOld={[25000, 500000]} onSelectOldAmount={noop} />,
+        );
+        expect(html).toContain('<span class="whitespace-nowrap">1 × 200</span> + <span class="whitespace-nowrap">1 × 50</span>');
+        expect(html).toMatch(/<span class="whitespace-nowrap[^"]*">\(ورقتان\)<\/span>/);
+        expect(html).toMatch(/<span class="whitespace-nowrap[^"]*">\(10 أوراق\)<\/span>/);
+    });
+
     it('agree with the number in the payment breakdown', () => {
         const pay = (amount: number) => renderToStaticMarkup(<PaymentBreakdown newAmount={amount} />);
         expect(pay(250)).toContain('ورقتان نقديتان');

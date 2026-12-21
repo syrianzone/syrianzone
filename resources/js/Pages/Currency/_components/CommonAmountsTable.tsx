@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { Fragment, useMemo } from 'react';
 import { Coins } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader } from '@/Components/ui/card';
 import { Button } from '@/Components/ui/button';
@@ -27,18 +27,15 @@ export function CommonAmountsTable({
             commonAmountsOld.map((oldAmount) => {
                 const newAmount = convert(oldAmount, 'old-to-new');
                 const bd = breakdown(newAmount);
-                const notesSummary = bd.rows
-                    .map(
-                        (r) =>
-                            `${formatCurrencyNumber(r.count, 0)} × ${formatCurrencyNumber(r.denomination, 0)}`,
-                    )
-                    .join(' + ');
+                const noteTerms = bd.rows.map(
+                    (r) => `${formatCurrencyNumber(r.count, 0)} × ${formatCurrencyNumber(r.denomination, 0)}`,
+                );
 
                 return {
                     oldAmount,
                     newAmount,
                     totalNotes: bd.totalNotes,
-                    notesSummary: notesSummary || '—',
+                    noteTerms,
                 };
             }),
         [commonAmountsOld],
@@ -95,8 +92,19 @@ export function CommonAmountsTable({
                                         {formatCurrencyNumber(row.newAmount)} ل.س جديدة
                                     </TableCell>
                                     <TableCell className="px-2 py-2.5 text-xs text-muted-foreground tabular-nums sm:min-w-[160px] sm:px-4 sm:py-3 sm:text-sm">
-                                        <bdi dir="ltr">{row.notesSummary}</bdi>{' '}
-                                        <span className="text-xs">
+                                        {/* On phones the cell is narrow: it may wrap only between
+                                            terms, never inside "1 × 200" or the bracketed total. */}
+                                        <bdi dir="ltr">
+                                            {row.noteTerms.length === 0
+                                                ? '—'
+                                                : row.noteTerms.map((term, index) => (
+                                                      <Fragment key={term}>
+                                                          {index > 0 && ' + '}
+                                                          <span className="whitespace-nowrap">{term}</span>
+                                                      </Fragment>
+                                                  ))}
+                                        </bdi>{' '}
+                                        <span className="whitespace-nowrap text-xs">
                                             ({countPhrase(row.totalNotes, NOTE_FORMS)})
                                         </span>
                                     </TableCell>

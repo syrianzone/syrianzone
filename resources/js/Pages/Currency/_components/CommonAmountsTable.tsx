@@ -75,7 +75,7 @@ export function CommonAmountsTable({
                                     <span className="sm:hidden">أقل تقسيم</span>
                                     <span className="hidden sm:inline">أقل تقسيم بالأوراق الجديدة</span>
                                 </TableHead>
-                                <TableHead className="px-2 text-end sm:px-4">
+                                <TableHead className="px-2 text-center sm:px-4">
                                     <span className="sr-only sm:not-sr-only">إجراء</span>
                                 </TableHead>
                             </TableRow>
@@ -100,7 +100,7 @@ export function CommonAmountsTable({
                                             ({countPhrase(row.totalNotes, NOTE_FORMS)})
                                         </span>
                                     </TableCell>
-                                    <TableCell className="px-2 py-2.5 text-end sm:px-4 sm:py-3">
+                                    <TableCell className="px-2 py-2.5 text-center sm:px-4 sm:py-3">
                                         <Button
                                             type="button"
                                             variant="outline"

@@ -117,3 +117,20 @@ describe('result box', () => {
         expect(result('abc', 'old-to-new').match(/>— <span/g)).toHaveLength(1);
     });
 });
+
+describe('common amounts table', () => {
+    it('centres the action header and its buttons in the same column', () => {
+        const html = renderToStaticMarkup(
+            <CommonAmountsTable commonAmountsOld={[1000, 25000]} onSelectOldAmount={noop} />,
+        );
+        const header = html.match(/<th[^>]*>(?:(?!<\/th>).)*إجراء/)?.[0] ?? '';
+        const actionCells = (html.match(/<td[^>]*>(?:(?!<\/td>).)*تطبيق/g) ?? []).map((cell) => cell.slice(0, cell.indexOf('>')));
+        expect(header).toMatch(/class="[^"]*text-center/);
+        expect(header).not.toMatch(/text-end/);
+        expect(actionCells).toHaveLength(2);
+        for (const cell of actionCells) {
+            expect(cell).toMatch(/text-center/);
+            expect(cell).not.toMatch(/text-end/);
+        }
+    });
+});

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ExternalLink } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
@@ -15,6 +15,7 @@ import { CommonAmountsTable } from './_components/CommonAmountsTable';
 import { BanknoteGallery } from './_components/BanknoteGallery';
 import { TimelineAndExchange } from './_components/TimelineAndExchange';
 import { FaqSection } from './_components/FaqSection';
+import { scrollToConverter } from './_components/scrollToConverter';
 
 interface CurrencyPageProps {
     currency?: CurrencyFacts;
@@ -26,6 +27,7 @@ export default function CurrencyIndex({ currency }: CurrencyPageProps) {
     // Default to 10,000 old SYP -> 100 new SYP so SSR renders a complete example without JS.
     const [amountInput, setAmountInput] = useState('10000');
     const [direction, setDirection] = useState<ConvertDirection>('old-to-new');
+    const converterRef = useRef<HTMLDivElement>(null);
 
     const newEquivalentAmount = useMemo(() => {
         const parsed = parseAmount(amountInput);
@@ -36,6 +38,7 @@ export default function CurrencyIndex({ currency }: CurrencyPageProps) {
     const handleSelectOldAmount = (oldAmount: number) => {
         setDirection('old-to-new');
         setAmountInput(String(oldAmount));
+        scrollToConverter(converterRef.current);
     };
 
     return (
@@ -70,12 +73,15 @@ export default function CurrencyIndex({ currency }: CurrencyPageProps) {
                         </div>
                     </Alert>
 
-                    <ConverterCard
-                        amountInput={amountInput}
-                        direction={direction}
-                        onAmountChange={setAmountInput}
-                        onDirectionChange={setDirection}
-                    />
+                    {/* scroll-mt clears the sticky site header when a table row scrolls here. */}
+                    <div ref={converterRef} className="scroll-mt-24">
+                        <ConverterCard
+                            amountInput={amountInput}
+                            direction={direction}
+                            onAmountChange={setAmountInput}
+                            onDirectionChange={setDirection}
+                        />
+                    </div>
 
                     <PaymentBreakdown newAmount={newEquivalentAmount} />
 

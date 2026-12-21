@@ -38,8 +38,19 @@ final class ArabicSearch
         'ī' => 'i',
     ];
 
+    /** Arabic-Indic then Persian digits, each in 0-9 order. */
+    private const EASTERN_DIGITS = [
+        '٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩',
+        '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹',
+    ];
+
+    private const WESTERN_DIGITS = [
+        '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
+        '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
+    ];
+
     /**
-     * Fold `$text` to its comparison form: lowercase, no diacritics or tatweel,
+     * Fold `$text` to its comparison form: lowercase, Western digits, no diacritics or tatweel,
      * one spelling per letter, Latin transliteration without its diacritics,
      * and single spaces. An empty or whitespace-only string folds to ''.
      */
@@ -50,6 +61,9 @@ final class ArabicSearch
             return '';
         }
 
+        // Phones type Arabic-Indic (٠-٩) and Persian (۰-۹) digits; the site
+        // stores Western ones, so «١١٠» has to match «110».
+        $folded = str_replace(self::EASTERN_DIGITS, self::WESTERN_DIGITS, $folded);
         // Arabic diacritics and tatweel carry no identity here.
         $folded = (string) preg_replace('/[\x{064B}-\x{065F}\x{0670}\x{0640}]/u', '', $folded);
         // The same letter typed with a different hamza, ta marbuta or

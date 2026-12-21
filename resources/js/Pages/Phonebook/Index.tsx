@@ -19,6 +19,7 @@ import { useCanAny } from '@/Lib/useCan';
 import { trackEvent } from '@/Lib/analyticsConsent';
 import { copyText } from '@/Lib/copy';
 import { matchesFilterText } from '@/Lib/smartFilterSearch';
+import { toWesternDigits } from '@/Lib/arabic';
 import type { PhonebookCategory, PhonebookEntry } from '@/Domain/phonebook/types';
 import { GOVERNORATES } from '@/Domain/geography/governorates';
 import type { SuggestionCategoryOption, SuggestionTargetOption } from '@/Domain/suggestions/types';
@@ -41,8 +42,8 @@ interface PhonebookProps {
     categories?: PhonebookCategory[];
 }
 
-/** `011-222 3334`, `+963 …` and `0912…` are the same number to a reader. */
-const stripNumber = (value: string) => value.replace(/[\s\-()+]/g, '');
+/** `011-222 3334`, `+963 …`, `0912…` and `٠٩١٢…` are the same number to a reader. */
+const stripNumber = (value: string) => toWesternDigits(value).replace(/[\s\-()+]/g, '');
 
 const normalizeSyrianTrunk = (digits: string) => {
     if (digits.startsWith('00963') && digits.length >= 12) return digits.slice(5);

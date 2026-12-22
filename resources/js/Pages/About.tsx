@@ -76,11 +76,11 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                 تجمع المنصة أقساماً وأدوات متعددة في تجربة واحدة:
                             </p>
                             <ul className="list-disc list-inside space-y-1.5 ms-2">
-                                <li><strong>الدولة والمرصد:</strong> عداد الوعود، والسير الذاتية للمسؤولين، ووزارات سوريا، ومجلس الشعب 2026، والحسابات الرسمية، وبوصلة سوريا، والعدالة الانتقالية.</li>
-                                <li><strong>الخرائط والجغرافيا:</strong> مشوار للأماكن والفنادق، وترانزيت لخطوط النقل العام واستوديو الرسم التشاركي، ومحافظات سوريا، وأطلس السكان، والحياة البرية.</li>
-                                <li><strong>اليوم والخدمات:</strong> الروزنامة، والركن الإسلامي (مواقيت الصلاة والقرآن الكريم وإذاعة القرآن)، والمنافذ الحدودية، ومحوّل الليرة، ودليل الهاتف، والتطبيقات الحكومية، ولوح الأدوات اليومية.</li>
-                                <li><strong>التفاعل والهوية:</strong> الألعاب الجماعية والفردية ومنها «من هو؟» و«هل تميّزها؟»، وتقييم الحكومة، وأولويات سوريا، ودليل الهوية البصرية السورية، مع 14 مظهراً قابلاً للتخصيص.</li>
-                                <li><strong>البيانات المفتوحة:</strong> واجهات برمجية عامة للقراءة فقط (<span dir="ltr">/api/v1/*</span>) وخادم MCP عام (<span dir="ltr">/mcp/public</span>) للمطورين والباحثين.</li>
+                                <li><strong>الدولة والمرصد:</strong> عداد الوعود، والسير الذاتية للمسؤولين، ووزارات سوريا وهيئاتها التابعة، ومرصد المواقع الحكومية، ومجلس الشعب 2026، والحسابات الرسمية، وبوصلة سوريا، والعدالة الانتقالية ومتابعة الأحكام القضائية.</li>
+                                <li><strong>الخرائط والجغرافيا والبيئة:</strong> مشوار للأماكن والفنادق، وترانزيت لخطوط النقل العام واستوديو الرسم التشاركي، وأطلس سوريا (14 محافظة و70 منطقة رسمية)، وخريطة اتصالات سوريا، ومحافظات سوريا، وموسوعة «غرس» للنباتات والغطاء النباتي، ودليل الحياة البرية.</li>
+                                <li><strong>اليوم والخدمات:</strong> الروزنامة، والركن الإسلامي (مواقيت الصلاة والقرآن الكريم وإذاعة القرآن وبوصلة القبلة وأذكار الصباح والمساء)، وقسم «الوظائف»، وموسوعة «وصفاتنا» للمطبخ السوري، ومركز «أمان» للسلامة الرقمية، ودليل المغتربين، ودليل المواقع السورية، والمنافذ الحدودية، ومحوّل الليرة، ودليل الهاتف، والتطبيقات الحكومية، ولوح الأدوات اليومية.</li>
+                                <li><strong>التفاعل والهوية:</strong> ساحة الألعاب الفردية والجماعية المصنّفة عبر الإنترنت («شطرنج» و«الأربعة تربح» و«طرنيب» و«تركس» و«لودو» و«برسيس» و«من هو؟» و«وجوه الدولة» و«جسر» و2048 وسوليتير)، واختبار «هل تميّزها؟» ضمن مركز «أمان»، وتقييم الحكومة، وأولويات سوريا، ودليل الهوية البصرية السورية ونظام التصميم «معيار»، مع 14 مظهراً قابلاً للتخصيص.</li>
+                                <li><strong>البيانات المفتوحة وتطبيقات الجوال:</strong> تطبيقان أصليّان لأندرويد وiOS، وواجهات برمجية عامة للقراءة فقط (<span dir="ltr">/api/v1/*</span>)، وخادم MCP عام يضم 26 أداة (<span dir="ltr">/mcp/public</span> و<span dir="ltr">/.well-known/mcp.json</span>)، وفهارس نصية منظّمة (<span dir="ltr">/llms-full.txt</span> و<span dir="ltr">/recipes/llms-full.txt</span>) للمطورين والباحثين.</li>
                             </ul>
                             <p>
                                 نسعى من خلال هذا المشروع إلى بناء مساحة رقمية تتسم بالبساطة والقيمة العالية وسهولة الوصول، وإطلاق أدوات مفتوحة تخدم السوريين في الداخل وفي الاغتراب.
@@ -228,10 +228,10 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                 <div className="p-3.5 bg-card rounded-xl border border-border">
                                     <span className="font-bold text-foreground block mb-0.5">عمر البيك (@omaralbeik)</span>
                                     <span className="text-muted-foreground">
-                                        طوّر عداد الوعود، وحسّن أداء الموقع وأمانه وظهوره في محركات البحث (تابعه على{' '}
-                                        <a href="https://x.com/omaralbeik" target="_blank" rel="noreferrer" className="hover:text-primary underline">X</a>
+                                        طوّر عداد الوعود وتطبيقَي أندرويد وiOS الأصليَّين، وقاد توحيد واجهات البرمجة OpenAPI / API v1، وحسّن أداء الموقع وأمانه وظهوره في محركات البحث (تابعه على{' '}
+                                        <a href="https://x.com/omaralbeik" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">X</a>
                                         {' و'}
-                                        <a href="https://omaralbeik.com" target="_blank" rel="noreferrer" className="hover:text-primary underline">موقعه الشخصي</a>
+                                        <a href="https://omaralbeik.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">موقعه الشخصي</a>
                                         ).
                                     </span>
                                 </div>
@@ -242,9 +242,9 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                         أعدّت وبنت{' '}
                                         <Link href="/telecom-map" className="hover:text-primary underline">خريطة اتصالات سوريا</Link>
                                         {' '}ووثّقت بيانات التغطية والألياف الضوئية والكابلات البحرية ومصادرها (تابعها على{' '}
-                                        <a href="https://x.com/shahlaapro" target="_blank" rel="noreferrer" className="hover:text-primary underline">X</a>
+                                        <a href="https://x.com/shahlaapro" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">X</a>
                                         {' و'}
-                                        <a href="https://shahlaa.pro" target="_blank" rel="noreferrer" className="hover:text-primary underline">موقعها الشخصي</a>
+                                        <a href="https://shahlaa.pro" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">موقعها الشخصي</a>
                                         ).
                                     </span>
                                 </div>
@@ -252,14 +252,16 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                 <div className="p-3.5 bg-card rounded-xl border border-border">
                                     <span className="font-bold text-foreground block mb-0.5">صبحي عبد اللطيف (@Vortex955)</span>
                                     <span className="text-muted-foreground">
-                                        ساهم في تطوير{' '}
+                                        أسهم في تطوير{' '}
+                                        <Link href="/ghars" className="hover:text-primary underline">موسوعة «غرس»</Link>
+                                        {' '}و
                                         <Link href="/muslim/qibla" className="hover:text-primary underline">بوصلة القبلة</Link>
                                         {' و'}
                                         <Link href="/muslim/adhkar" className="hover:text-primary underline">أذكار الصباح والمساء</Link>
                                         {' '}في الركن الإسلامي، و
                                         <Link href="/games/jisr" className="hover:text-primary underline">لعبة «جسر» الجغرافية</Link>
                                         {' '}(تابعه على{' '}
-                                        <a href="https://x.com/Vortex955" target="_blank" rel="noreferrer" className="hover:text-primary underline">X</a>
+                                        <a href="https://x.com/Vortex955" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">X</a>
                                         ).
                                     </span>
                                 </div>
@@ -269,6 +271,30 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                         <a href="https://www.verify-sy.com/ar" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">منصة تأكد (Verify-Sy)</a>
                                     </span>
                                     <span className="text-muted-foreground">تستند غالبية مواد التحقّق في لعبة «هل تميّزها؟» إلى تقاريرها المنشورة.</span>
+                                </div>
+
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
+                                    <span className="font-bold text-foreground block mb-0.5">مرصد جَرد (jard.chat)</span>
+                                    <span className="text-muted-foreground">
+                                        يرفد{' '}
+                                        <Link href="/jobs" className="hover:text-primary underline">قسم «الوظائف»</Link>
+                                        {' '}يومياً بموجز إعلانات التوظيف الحكومية المنشورة على القنوات الرسمية في تلغرام عبر{' '}
+                                        <a href="https://jard.chat/jobs" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline" dir="ltr">jard.chat/jobs</a>
+                                        {' '}مع حفظ الروابط الأصلية.
+                                    </span>
+                                </div>
+
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
+                                    <span className="font-bold text-foreground block mb-0.5">فريق معيار التطوعي (Meayar)</span>
+                                    <span className="text-muted-foreground">
+                                        مبادرة مجتمعية مفتوحة المصدر لنظام التصميم الموحّد للخدمات الرقمية السورية (
+                                        <a href="https://meayar.sy" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline" dir="ltr">meayar.sy</a>
+                                        )، نعرضها ضمن{' '}
+                                        <Link href="/syid" className="hover:text-primary underline">صفحة الهوية البصرية</Link>
+                                        {' '}مع حفظ كامل حقوق{' '}
+                                        <a href="https://meayar.sy/volunteers" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">القائمين عليها ومساهميها</a>
+                                        .
+                                    </span>
                                 </div>
                             </div>
                     </section>
@@ -439,14 +465,17 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                             حقوق الموارد والأيقونات (Attributions)
                         </h2>
                         <div className="text-xs leading-relaxed text-muted-foreground space-y-2">
-                            <p>الأيقونات المستعملة في أدوات المنصة ومشاريعها مأخوذة من مجموعات Streamline Icons ومتاحة بموجب رخصة Creative Commons Attribution 4.0 International (CC BY 4.0).</p>
+                            <p>أيقونات معظم أقسام المنصة مرسومة خصيصاً ضمن طقم «المدار الكلاسيكي»، بينما تستند بعض أيقونات الأدوات (مثل أيقونة بوصلة القبلة) إلى مجموعات Streamline Icons بموجب رخصة Creative Commons Attribution 4.0 International (CC BY 4.0).</p>
                             <p>أيقونات واجهة المستخدم مأخوذة من Lucide عبر lucide-react بموجب رخصة ISC.</p>
                             <p>صور شخصيات «بوصلة سوريا» مصدرها Wikimedia Commons وWikipedia، أغلبها في الملكية العامة، وبعضها بموجب رخص CC BY وCC BY-SA. القائمة الكاملة بالمصادر والرخص محفوظة في ملف credits.json ضمن مجلد الصور.</p>
-                            <p>بيانات الخرائط التفاعلية في «ترانزيت» و«مشوار» مستندة إلى OpenStreetMap وMapLibre GL JS بموجب رخصة ODbL / Open Data Commons.</p>
+                            <p>بيانات الخرائط التفاعلية في «ترانزيت» و«مشوار» وخريطة بوصلة القبلة مستندة إلى OpenStreetMap وCARTO وMapLibre GL JS بموجب رخصة ODbL / Open Data Commons، وتعتمد خرائط «أطلس سوريا» و«المعابر الحدودية» على رسوم SVG مشتقة من حدود OCHA COD-AB الإدارية.</p>
+                            <p>بيانات «أطلس سوريا» المفتوحة مستمدة من IOM DTM (الجولات التاريخية 2 إلى 20) وWorldPop (R2025A) وWFP وCHIRPS للأمطار وOpen-Meteo (مناخ ERA5 والطقس وجودة الهواء الحية).</p>
+                            <p>توثيق النباتات والغطاء النباتي في موسوعة «غرس» يعتمد على POWO / WCVP (Royal Botanic Gardens, Kew) وGBIF وFAO EcoCrop وFAO GIEWS ASIS وPlants For A Future (PFAF) وWorld Flora Online (WFO)، مع صور مرخّصة من Wikimedia Commons (CC0 وPublic Domain وCC BY وCC BY-SA).</p>
+                            <p>بيانات الشبكة الرئيسية في «خريطة اتصالات سوريا» تستند إلى مصادر منشورة ومجموعة ITU BBmaps، بينما تتكامل بيانات «الوظائف» مع بوابات التوظيف الرسمية ومرصد جَرد (jard.chat/jobs) والمنظمات.</p>
                             <p>خريطة لعبة «جسر» مبنية على بيانات Natural Earth (في الملك العام، مع تعديلات لأغراض اللعبة) وتُعرض عبر MapLibre GL JS (رخصة BSD-3-Clause) وإضافة mapbox-gl-rtl-text وخطوط IBM Plex Sans Arabic (رخصة SIL OFL 1.1).</p>
                             <p>نص مصحف المدينة بخط حفص والرسم العثماني في الركن الإسلامي من مجمع الملك فهد لطباعة المصحف الشريف، وعلامة نهاية الآية من مشروع quranpedia/ayah-markers.</p>
                             <p>بيانات أذكار الصباح والمساء من مشروع Seen-Arabic/Morning-And-Evening-Adhkar-DB (رخصة MIT) المستندة إلى «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني، وحسابات الانحراف المغناطيسي في بوصلة القبلة تعتمد على مكتبة geomagnetism (رخصة Apache-2.0) ونموذج NOAA WMM2025.</p>
-                            <p>التلاوات الصوتية وتوقيتات الآيات والكلمات والحروف مقدَّمة عبر واجهة MP3Quran v4 (ملفات الصوت من cdn.mp3quran.net) مع EveryAyah مصدراً احتياطياً، ومواقيت الصلاة عبر AlAdhan API، وبيانات الطقس والمناخ من Open-Meteo وOpenWeatherMap وNASA POWER وWorld Bank Climate API، وتحديد الموقع التقريبي عبر ipwho.is.</p>
+                            <p>التلاوات الصوتية وتوقيتات الآيات والكلمات والحروف مقدَّمة عبر واجهة MP3Quran v4 (ملفات الصوت من cdn.mp3quran.net) مع EveryAyah مصدراً احتياطياً، ومواقيت الصلاة عبر AlAdhan API، وبيانات الطقس من Open-Meteo وOpenWeatherMap، وتحديد الموقع التقريبي عبر ipwho.is.</p>
                         </div>
                     </section>
                 </div>

@@ -1,12 +1,19 @@
 <?php
 
+use App\Models\ArbaaPlayer;
 use App\Models\Board;
+use App\Models\CardPlayer;
+use App\Models\ChessPlayer;
 use App\Models\Place;
+use App\Models\PlaceEditSuggestion;
+use App\Models\PlaceReport;
 use App\Models\PlaceSave;
 use App\Models\QuranBookmark;
 use App\Models\User;
+use App\Models\WasfatnaUserMap;
 use App\Services\Account\AccountDeletion;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -42,7 +49,7 @@ test('a purged account retries incomplete erasure from the retained public disk'
     $current->put($path, 'avatar');
     $legacy->put($path, 'avatar');
     $legacy->put($unrelated, 'keep');
-    $unavailable = Mockery::mock(\Illuminate\Contracts\Filesystem\Filesystem::class);
+    $unavailable = Mockery::mock(Filesystem::class);
     $unavailable->shouldReceive('files')->once()->with("avatars/{$user->id}/")
         ->andThrow(new RuntimeException('fixture outage'));
     Storage::set('r2-legacy', $unavailable);
@@ -333,6 +340,12 @@ describe('deleted by its owner', function () {
             'user_id' => $user->id, 'version' => 'short', 'answers' => '{}', 'scores' => '{}', 'align' => '{}',
             'created_at' => now(), 'updated_at' => now(),
         ]);
+        ArbaaPlayer::create(['user_id' => $user->id, 'handle' => 'PlayerOne', 'handle_key' => 'playerone']);
+        ChessPlayer::create(['user_id' => $user->id]);
+        CardPlayer::create(['user_id' => $user->id, 'game' => 'tarneeb']);
+        PlaceReport::create(['user_id' => $user->id, 'place_id' => $other->id, 'reason' => 'closed']);
+        PlaceEditSuggestion::create(['user_id' => $user->id, 'place_id' => $other->id, 'note' => 'Updated hours']);
+        WasfatnaUserMap::create(['legacy_user_id' => 777001, 'user_id' => $user->id, 'matched_by' => 'email']);
 
         $this->actingAs($user)->deleteJson('/api/v1/account')->assertNoContent();
         Storage::disk(config('filesystems.media_disk'))->put("avatars/{$user->id}/late.webp", 'x');
@@ -355,6 +368,12 @@ describe('deleted by its owner', function () {
             ->and(QuranBookmark::where('user_id', $user->id)->count())->toBe(0)
             ->and(Board::where('user_id', $user->id)->count())->toBe(0)
             ->and(DB::table('compass_results')->where('user_id', $user->id)->count())->toBe(0)
+            ->and(ArbaaPlayer::where('user_id', $user->id)->count())->toBe(0)
+            ->and(ChessPlayer::where('user_id', $user->id)->count())->toBe(0)
+            ->and(CardPlayer::where('user_id', $user->id)->count())->toBe(0)
+            ->and(PlaceReport::where('user_id', $user->id)->count())->toBe(0)
+            ->and(PlaceEditSuggestion::where('user_id', $user->id)->count())->toBe(0)
+            ->and(WasfatnaUserMap::where('user_id', $user->id)->count())->toBe(0)
             ->and(Storage::disk(config('filesystems.media_disk'))->exists("avatars/{$user->id}/late.webp"))->toBeFalse();
 
         // The public contribution stays, under no one's name.

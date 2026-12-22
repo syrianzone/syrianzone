@@ -6,13 +6,14 @@ import { cn } from "@/Lib/utils"
  * A table in a horizontally scrollable wrapper. Pass `regionLabel` when the
  * table can be wider than its container: the wrapper then becomes a named,
  * focusable region so keyboard users can scroll it with the arrow keys.
+ * `scrollClassName` styles that scroll wrapper, for example to cap its height.
  */
 const Table = React.forwardRef<
     HTMLTableElement,
-    React.HTMLAttributes<HTMLTableElement> & { regionLabel?: string }
->(({ className, regionLabel, ...props }, ref) => (
+    React.HTMLAttributes<HTMLTableElement> & { regionLabel?: string; scrollClassName?: string }
+>(({ className, regionLabel, scrollClassName, ...props }, ref) => (
     <div
-        className="relative w-full overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className={cn("relative w-full overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", scrollClassName)}
         {...(regionLabel ? { role: "region", "aria-label": regionLabel, tabIndex: 0 } : {})}
     >
         <table

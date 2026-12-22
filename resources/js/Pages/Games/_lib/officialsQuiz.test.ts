@@ -158,20 +158,21 @@ describe('scoring', () => {
     expect(summary.missed.every((r) => r.chosen !== null && r.chosen !== r.question.correct)).toBe(true);
   });
 
-  it('gives a perfect run the top rank and a better-than-the-post verdict where it can', () => {
+  it('gives a perfect run the top rank and 100% per round', () => {
     const summary = summarize(deck.map((q) => ({ question: q, chosen: q.correct })));
     expect(summary.percentage).toBe(100);
     expect(summary.bestStreak).toBe(deck.length);
     expect(summary.rank.title).toBe(rankFor(100).title);
     for (const r of summary.rounds) {
-      expect(r.verdict).toBe(r.round.benchmark >= 0.9 ? 'same' : 'better');
+      expect(r.percentage).toBe(100);
     }
   });
 
-  it('compares a share with the post within ten points', () => {
-    expect(verdictFor(0.8, 0.8)).toBe('same');
-    expect(verdictFor(0.95, 0.8)).toBe('better');
-    expect(verdictFor(0.6, 0.8)).toBe('worse');
+  it('compares a percentage with the community average within five points', () => {
+    expect(verdictFor(65, 65)).toBe('average');
+    expect(verdictFor(68, 65)).toBe('average');
+    expect(verdictFor(70, 65)).toBe('above');
+    expect(verdictFor(59, 65)).toBe('below');
   });
 
   it('lets a skipped face neither extend nor break a streak', () => {

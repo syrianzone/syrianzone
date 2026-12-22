@@ -3,9 +3,9 @@
 // Government CVs tracker); everything here is pure, so the deck a seed deals
 // is the same in a test and in the browser.
 //
-// The four rounds follow the post that inspired the game: match a minister's
-// face to the portfolio, a governor's face to the governorate, tell a minister
-// from a governor from an advisor, and name the face.
+// Four rounds: match a minister's face to the portfolio, a governor's face to
+// the governorate, tell a minister from a governor from an advisor, and name
+// the face.
 
 export type OfficialKind = 'minister' | 'governor' | 'advisor';
 
@@ -34,10 +34,6 @@ export interface RoundDef {
   prompt: string;
   /** Questions in the full challenge. */
   size: number;
-  /** The post's line this round tests, in Arabic. */
-  tweet: string;
-  /** Our reading of that line as a share of right answers, 0 to 1. */
-  benchmark: number;
 }
 
 export const ROUNDS: readonly RoundDef[] = [
@@ -46,32 +42,24 @@ export const ROUNDS: readonly RoundDef[] = [
     title: 'الوزراء ومناصبهم',
     prompt: 'لأيّ وزارة هذا الوجه؟',
     size: 8,
-    tweet: 'أطابق وجوه الوزراء مع مناصبهم، إلا قليلاً منهم',
-    benchmark: 0.8,
   },
   {
     key: 'governorates',
     title: 'المحافظون ومحافظاتهم',
     prompt: 'محافظ أيّ محافظة؟',
     size: 6,
-    tweet: 'أعرف أيّ الوجوه للمحافظين، لكن لا أتذكّر محافظاتهم كلها',
-    benchmark: 0.35,
   },
   {
     key: 'roles',
     title: 'وزير أم محافظ أم مستشار؟',
     prompt: 'ما منصب هذا الوجه؟',
     size: 5,
-    tweet: 'أعرف 4 من المستشارين الرئاسيين الخمسة',
-    benchmark: 0.8,
   },
   {
     key: 'names',
     title: 'الأسماء',
     prompt: 'لمن هذا الوجه؟',
     size: 6,
-    tweet: 'أتذكّر أقل من 10 أسماء، فالأسماء ليست نقطة قوّتي',
-    benchmark: 0.25,
   },
 ];
 
@@ -267,7 +255,7 @@ export function isCorrect(record: AnswerRecord): boolean {
   return record.chosen !== null && record.chosen === record.question.correct;
 }
 
-export type Verdict = 'better' | 'same' | 'worse';
+export type Verdict = 'above' | 'average' | 'below';
 
 export interface RoundResult {
   round: RoundDef;
@@ -275,7 +263,7 @@ export interface RoundResult {
   total: number;
   /** 0 to 1. */
   share: number;
-  verdict: Verdict;
+  percentage: number;
 }
 
 export interface Summary {
@@ -283,22 +271,24 @@ export interface Summary {
   total: number;
   percentage: number;
   bestStreak: number;
+  /** Per-answered-question correctness in order (skipped faces excluded). */
+  outcomes: boolean[];
   rounds: RoundResult[];
   missed: AnswerRecord[];
   rank: { title: string; subtitle: string };
 }
 
-/** Within ten points of the post counts as level with it. */
-export function verdictFor(share: number, benchmark: number): Verdict {
-  if (share >= benchmark + 0.1) return 'better';
-  if (share <= benchmark - 0.1) return 'worse';
-  return 'same';
+/** Within five percentage points of the community average counts as on par. */
+export function verdictFor(percentage: number, averagePercentage: number): Verdict {
+  if (percentage >= averagePercentage + 5) return 'above';
+  if (percentage <= averagePercentage - 5) return 'below';
+  return 'average';
 }
 
 export const VERDICT_LABELS: Record<Verdict, string> = {
-  better: 'أفضل من التغريدة',
-  same: 'مثل التغريدة تقريباً',
-  worse: 'دون التغريدة',
+  above: 'أعلى من المتوسط',
+  average: 'قريب من المتوسط',
+  below: 'دون المتوسط',
 };
 
 /** Longest run of right answers; a skipped face neither extends nor breaks it. */
@@ -346,7 +336,7 @@ export function summarize(records: readonly AnswerRecord[]): Summary {
       correct: right,
       total: inRound.length,
       share,
-      verdict: verdictFor(share, round.benchmark),
+      percentage: Math.round(share * 100),
     });
   }
 
@@ -355,6 +345,7 @@ export function summarize(records: readonly AnswerRecord[]): Summary {
     total,
     percentage,
     bestStreak: bestStreak(records),
+    outcomes: answered.map(isCorrect),
     rounds,
     missed: answered.filter((r) => !isCorrect(r)),
     rank: rankFor(percentage),

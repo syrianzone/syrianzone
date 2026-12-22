@@ -61,13 +61,17 @@ final class DailyDigest
     {
         $new = JobListing::query()->where('created_at', '>=', $since)->pluck('slug')->flip();
 
+        // Its cached copy can be older than the newest row, which would then be
+        // missed for good: the next digest starts after it.
+        JobDirectory::forgetCache();
+
         // The directory drops hidden, ended and duplicate rows. One opening in
         // several governorates has a row for each, so it counts once.
         return collect($this->jobs->jobs())
             ->filter(fn (array $job): bool => $new->has($job['slug']))
-            ->map(fn (array $job): array => ['line' => "{$job['organization']}: {$job['title']}", 'url' => null])
-            ->unique('line')
-            ->values();
+            ->unique(fn (array $job): string => "{$job['organization']}|{$job['title']}|{$job['unit']}")
+            ->values()
+            ->map(fn (array $job): array => ['line' => "{$job['organization']}: {$job['title']}", 'url' => null]);
     }
 
     /** @return Collection<int, array{line: string, url: string|null}> */
@@ -98,7 +102,7 @@ final class DailyDigest
             ->whereRelation('official', 'publish_status', 'published')
             // An official is often a draft for some days before the page is public.
             ->where(fn ($query) => $query->where('created_at', '>=', $since)->orWhereRelation('official', 'published_at', '>=', $since))
-            ->whereDate('started_at', '>=', $since->copy()->subDays(self::APPOINTMENT_DAYS))
+            ->whereDate('started_at', '>=', now()->subDays(self::APPOINTMENT_DAYS))
             ->orderByDesc('started_at')
             ->orderBy('id')
             ->get()

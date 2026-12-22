@@ -36,11 +36,12 @@ final class PushSender
      */
     public function send(string $topic, PushMessage $message, ?string $governorate = null, int $afterId = 0, ?int $upToId = null): int
     {
-        if (! self::isConfigured()) {
+        $ttl = $message->expiresAt - now()->getTimestamp();
+        if (! self::isConfigured() || $ttl <= 0) {
             return 0;
         }
 
-        $push = $this->webPush($message);
+        $push = $this->webPush($ttl, $message->urgent);
         $payload = json_encode([
             'title' => $message->title,
             'body' => $message->body,
@@ -81,7 +82,7 @@ final class PushSender
         return $sent;
     }
 
-    private function webPush(PushMessage $message): WebPush
+    private function webPush(int $ttl, bool $urgent): WebPush
     {
         $http = $this->http ?? new GuzzleAdapter(new Client([
             'connect_timeout' => 5,
@@ -96,7 +97,7 @@ final class PushSender
                 'publicKey' => config('services.web_push.public_key'),
                 'privateKey' => config('services.web_push.private_key'),
             ]],
-            ['TTL' => $message->ttl, 'urgency' => $message->urgent ? 'high' : 'normal', 'batchSize' => self::BATCH],
+            ['TTL' => $ttl, 'urgency' => $urgent ? 'high' : 'normal', 'batchSize' => self::BATCH],
             new GuzzleAdapter,
             $factory,
             $factory,

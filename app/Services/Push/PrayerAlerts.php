@@ -8,6 +8,7 @@ use App\Models\PushSubscription;
 use App\Support\Facts;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 /**
  * Announces each prayer in the governorates that have a follower, by the
@@ -47,17 +48,24 @@ final class PrayerAlerts
                     continue;
                 }
                 // Two releases overlap during a deploy: the first to add the key sends.
-                if (! Cache::add("push:prayer:{$governorate}:{$at->toDateString()}:{$key}", true, 3600)) {
+                $claim = "push:prayer:{$governorate}:{$at->toDateString()}:{$key}";
+                if (! Cache::add($claim, true, 3600)) {
                     continue;
                 }
 
-                SendPush::dispatch('prayer', new PushMessage(
-                    title: "حان وقت صلاة {$name}",
-                    body: Facts::governorate($governorate)['name_ar'].' '.$timings[$key],
-                    url: '/muslim/prayer',
-                    ttl: 600,
-                    urgent: true,
-                ), $governorate);
+                try {
+                    SendPush::dispatch('prayer', new PushMessage(
+                        title: "حان وقت صلاة {$name}",
+                        body: Facts::governorate($governorate)['name_ar'].' '.$timings[$key],
+                        url: '/muslim/prayer',
+                        ttl: 600,
+                        urgent: true,
+                    ), $governorate);
+                } catch (Throwable $e) {
+                    // Not queued, so the next minute may try again.
+                    Cache::forget($claim);
+                    throw $e;
+                }
                 $queued++;
             }
         }

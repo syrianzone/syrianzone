@@ -11,7 +11,7 @@ final class PushSubscriptions
      * Makes the browser's topics exactly the given list. An empty list ends
      * the subscription and deletes its row.
      *
-     * @param  array{endpoint: string, keys: array{p256dh: string, auth: string}, topics: list<string>, governorate?: string|null}  $data
+     * @param  array{endpoint: string, keys?: array{p256dh: string, auth: string}, topics: list<string>, governorate?: string|null}  $data
      * @return array{topics: list<string>, governorate: string|null}
      *
      * @throws ValidationException when prayer times have no governorate, or no
@@ -33,7 +33,7 @@ final class PushSubscriptions
             throw ValidationException::withMessages(['governorate' => ['اختر محافظة لتنبيهات الصلاة.']]);
         }
 
-        if (! PushRules::keysWork($data['keys']['p256dh'], $data['keys']['auth'])) {
+        if (! PushRules::keysWork($data['keys']['p256dh'] ?? '', $data['keys']['auth'] ?? '')) {
             throw ValidationException::withMessages(['keys' => ['مفاتيح الإشعارات في هذا المتصفح غير صالحة.']]);
         }
 

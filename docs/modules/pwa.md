@@ -88,7 +88,10 @@ Design decisions:
 - **A browser that is gone is deleted** when its push service answers 404 or 410.
 - **The browser keeps its own copy of the choice** in `localStorage['sz-push']`.
   Browsers drop subscriptions without notice. `repairPushSubscription()` makes a
-  new one on the next visit.
+  new one on the next visit and deletes the old one from the server. Changes in
+  two tabs wait for each other through `navigator.locks`.
+- **A message has an end time**, counted from when it is made. A prayer alert
+  that waits in the queue for 10 minutes is not sent.
 
 Limits:
 

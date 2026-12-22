@@ -31,9 +31,10 @@ final class PushRules
     {
         return [
             'endpoint' => ['required', 'string', 'max:2048', self::pushService(...)],
-            'keys' => ['required', 'array:p256dh,auth'],
-            'keys.p256dh' => ['required', 'string', 'max:128'],
-            'keys.auth' => ['required', 'string', 'max:64'],
+            // Not needed to end a subscription. PushSubscriptions refuses topics without them.
+            'keys' => ['sometimes', 'array:p256dh,auth'],
+            'keys.p256dh' => ['required_with:keys', 'string', 'max:128'],
+            'keys.auth' => ['required_with:keys', 'string', 'max:64'],
             'topics' => ['present', 'array', 'max:20'],
             'topics.*' => ['string', 'distinct', Rule::in(self::topicIds())],
             'governorate' => ['sometimes', 'nullable', 'string', Rule::in(array_column(Facts::governorates(), 'id'))],

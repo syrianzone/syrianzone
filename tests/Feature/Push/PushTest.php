@@ -6,6 +6,7 @@ use App\Models\GovtTenure;
 use App\Models\JobListing;
 use App\Models\Promise;
 use App\Models\PushSubscription;
+use App\Services\Jobs\JobDirectory;
 use App\Services\Push\DailyDigest;
 use App\Services\Push\PrayerAlerts;
 use App\Services\Push\PushMessage;
@@ -77,7 +78,18 @@ function fakePushServices(array $statuses = []): FakePushServices
     return $services;
 }
 
+// A developer's own .env can hold keys.
+beforeEach(fn () => config(['services.web_push' => ['public_key' => null, 'private_key' => null]]));
+
 describe('the subscription endpoint', function () {
+    it('ends a subscription by its address alone, and starts none without keys', function () {
+        $endpoint = pushFollower()->endpoint;
+
+        $this->putJson('/api/v1/push-subscription', ['endpoint' => $endpoint, 'topics' => ['jobs']])->assertUnprocessable();
+        $this->putJson('/api/v1/push-subscription', ['endpoint' => $endpoint, 'topics' => []])->assertOk();
+        expect(PushSubscription::query()->count())->toBe(0);
+    });
+
     it('replaces the topics of a browser it already knows', function () {
         $body = pushBody();
         $this->putJson('/api/v1/push-subscription', $body)->assertOk();
@@ -148,12 +160,28 @@ describe('sending', function () {
         $services = fakePushServices();
         pushFollower(['topics' => ['prayer'], 'governorate' => 'aleppo']);
         $homs = pushFollower(['topics' => ['prayer'], 'governorate' => 'homs']);
+        $this->freezeSecond();
 
         app(PushSender::class)->send('prayer', new PushMessage('عنوان', 'نص', '/muslim/prayer', 600, true), 'homs');
 
         expect($services->requests)->toHaveCount(1);
         expect((string) $services->requests[0]->getUri())->toBe($homs->endpoint);
         expect($services->requests[0])->getHeaderLine('TTL')->toBe('600')->getHeaderLine('Urgency')->toBe('high');
+    });
+
+    it('counts the time a message waited in the queue', function () {
+        $services = fakePushServices();
+        pushFollower();
+        $this->freezeSecond();
+        $message = new PushMessage('عنوان', 'نص', '/jobs', 600);
+
+        $this->travel(599)->seconds();
+        app(PushSender::class)->send('jobs', $message);
+        expect($services->requests[0]->getHeaderLine('TTL'))->toBe('1');
+
+        $this->travel(1)->seconds();
+        expect(app(PushSender::class)->send('jobs', $message))->toBe(0);
+        expect($services->requests)->toHaveCount(1);
     });
 
     it('forgets a browser that is gone and keeps one that failed for now', function () {
@@ -245,13 +273,21 @@ describe('the daily digest', function () {
     it('counts one opening in several governorates once', function () {
         digestJob('ممرض', ['governorate' => 'homs']);
         digestJob('ممرض', ['governorate' => 'hama']);
+        digestJob('ممرض', ['unit' => 'مشفى حلب']);
         digestJob('طبيب');
         digestJob('مخفية', ['is_active' => false]);
 
         $message = app(DailyDigest::class)->about('jobs', now()->subDay());
 
-        expect($message)->title->toBe('فرص عمل جديدة: 2')->url->toBe('/jobs');
+        expect($message)->title->toBe('فرص عمل جديدة: 3')->url->toBe('/jobs');
         expect($message->body)->toContain('وزارة الصحة: ممرض')->not->toContain('مخفية');
+    });
+
+    it('reads past a cached copy of the directory', function () {
+        app(JobDirectory::class)->jobs();
+        digestJob('طبيب');
+
+        expect(app(DailyDigest::class)->about('jobs', now()->subDay()))->not->toBeNull();
     });
 
     it('links a single promise to its own page', function () {
@@ -276,6 +312,12 @@ describe('the daily digest', function () {
 
         expect(app(DailyDigest::class)->about('appointments', now()->subDay()))
             ->title->toBe('تعيين حكومي جديد')->body->toBe('سامر الأحمد: وزير النقل')->url->toStartWith('/govtcvs/official-');
+    });
+
+    it('does not take a late digest as a reason to announce older appointments', function () {
+        digestTenure(['started_at' => now()->subDays(16)->toDateString()]);
+
+        expect(app(DailyDigest::class)->about('appointments', now()->subDays(5)))->toBeNull();
     });
 
     it('announces an appointment when the official stops being a draft', function () {
@@ -350,6 +392,15 @@ describe('prayer alerts', function () {
 
         Queue::assertPushed(SendPush::class, fn (SendPush $job) => $job->governorate === 'homs'
             && $job->message->title === 'حان وقت صلاة المغرب' && $job->message->body === 'حمص 16:31');
+    });
+
+    it('tries again when the queue refuses the alert', function () {
+        $queue = Queue::getFacadeRoot();
+        Queue::shouldReceive('connection')->once()->andThrow(new RuntimeException('down'));
+        expect(fn () => alertsAt('16:31:10'))->toThrow('down');
+
+        Queue::swap($queue);
+        expect(alertsAt('16:32:10'))->toBe(1);
     });
 
     it('drops an alert that is too late to help', function () {

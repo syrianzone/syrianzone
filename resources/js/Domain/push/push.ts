@@ -3,7 +3,7 @@
 // The server has no way to tell a browser what it follows (there is no account),
 // so the browser keeps its own copy of the choice.
 import { currentInstallGuide, type InstallGuide } from '@/Lib/installApp';
-import { putPushSubscription } from './api';
+import { endPushSubscription, putPushSubscription } from './api';
 import { PUSH_TOPICS } from './topics';
 
 const STORAGE_KEY = 'sz-push';
@@ -71,13 +71,9 @@ export async function savePushChoice(choice: PushChoice, publicKey: string): Pro
     return true;
 }
 
-let last: Promise<unknown> = Promise.resolve();
-
-/** A repair that is still running must not finish after the visitor's new choice and undo it. */
-function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
-    const next = last.then(work, work);
-    last = next.catch(() => undefined);
-    return next;
+/** A repair still running here or in another tab must not finish after the visitor's new choice and undo it. */
+function oneAtATime(work: () => Promise<void>): Promise<void> {
+    return navigator.locks.request('sz-push', work);
 }
 
 async function save({ topics, governorate }: PushChoice, publicKey: string): Promise<void> {
@@ -85,12 +81,14 @@ async function save({ topics, governorate }: PushChoice, publicKey: string): Pro
     await navigator.serviceWorker.register('/sw.js');
     const { pushManager } = await navigator.serviceWorker.ready;
     let current = await pushManager.getSubscription();
+    // Not always the current one: browsers drop and replace a subscription by themselves.
+    const known = parseChoice(localStorage.getItem(STORAGE_KEY))?.endpoint;
 
     if (topics.length === 0) {
-        if (current) {
-            await putPushSubscription(current, [], null);
-            await current.unsubscribe();
+        for (const endpoint of new Set([known, current?.endpoint])) {
+            if (endpoint) await endPushSubscription(endpoint);
         }
+        await current?.unsubscribe();
         localStorage.removeItem(STORAGE_KEY);
         return;
     }
@@ -103,6 +101,8 @@ async function save({ topics, governorate }: PushChoice, publicKey: string): Pro
 
     const subscription =
         current ?? (await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey }));
+    if (known && known !== subscription.endpoint) await endPushSubscription(known);
+
     const stored: StoredChoice = { topics, governorate, endpoint: subscription.endpoint, publicKey };
     // Stored before the server hears of it: with full storage nothing is turned
     // on, instead of topics that send while the page shows them off.
@@ -121,8 +121,10 @@ async function save({ topics, governorate }: PushChoice, publicKey: string): Pro
  * Browsers drop or replace a subscription without telling the site. On a visit
  * after that, this makes a new one with the same topics.
  */
-export function repairPushSubscription(): Promise<void> {
-    return oneAtATime(async () => {
+export async function repairPushSubscription(): Promise<void> {
+    if (!readPushChoice()) return;
+
+    await oneAtATime(async () => {
         const stored = readPushChoice();
         if (!stored || stored.topics.length === 0) return;
 

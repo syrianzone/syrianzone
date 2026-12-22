@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { putPushSubscription } from './api';
+import { endPushSubscription, putPushSubscription } from './api';
 import { parseChoice, readPushChoice, repairPushSubscription, savePushChoice } from './push';
 
-vi.mock('./api', () => ({ putPushSubscription: vi.fn(async () => undefined) }));
+vi.mock('./api', () => ({ putPushSubscription: vi.fn(), endPushSubscription: vi.fn() }));
 const put = vi.mocked(putPushSubscription);
+const end = vi.mocked(endPushSubscription);
 
 const stored = { topics: ['jobs', 'prayer'], governorate: 'homs', endpoint: 'https://push.test/1', publicKey: 'key' };
 
@@ -29,6 +30,7 @@ describe('saving a choice', () => {
         storage = new Map();
         full = false;
         put.mockReset().mockResolvedValue(undefined);
+        end.mockReset().mockResolvedValue(undefined);
 
         let subscription: object | null = null;
         let made = 0;
@@ -37,8 +39,17 @@ describe('saving a choice', () => {
             subscribe: async () => (subscription = { endpoint: `https://push.test/${++made}`, unsubscribe: async () => (subscription = null) }),
         };
         const registration = { pushManager };
+        let queue: Promise<unknown> = Promise.resolve();
+        const locks = {
+            request: (_name: string, work: () => Promise<void>) => {
+                const next = queue.then(work);
+                queue = next.catch(() => undefined);
+                return next;
+            },
+        };
         vi.stubGlobal('Notification', { permission: 'granted', requestPermission: async () => 'granted' });
         vi.stubGlobal('navigator', {
+            locks,
             serviceWorker: { register: async () => registration, ready: Promise.resolve(registration), getRegistration: async () => registration },
         });
         vi.stubGlobal('localStorage', {
@@ -65,6 +76,22 @@ describe('saving a choice', () => {
 
         await expect(savePushChoice({ topics: ['jobs', 'promises'], governorate: null }, 'key')).rejects.toThrow('offline');
         expect(readPushChoice()?.topics).toEqual(['jobs']);
+    });
+
+    it('ends at the server a subscription the browser dropped', async () => {
+        storage.set('sz-push', JSON.stringify({ ...stored, endpoint: 'https://push.test/dropped' }));
+
+        await savePushChoice({ topics: [], governorate: null }, 'key');
+        expect(end.mock.calls).toEqual([['https://push.test/dropped']]);
+        expect(storage.size).toBe(0);
+    });
+
+    it('ends the old subscription when a repair makes a new one', async () => {
+        storage.set('sz-push', JSON.stringify({ ...stored, endpoint: 'https://push.test/dropped' }));
+
+        await repairPushSubscription();
+        expect(end.mock.calls).toEqual([['https://push.test/dropped']]);
+        expect(readPushChoice()?.endpoint).toBe('https://push.test/1');
     });
 
     it('does not let a slow repair undo a newer choice', async () => {

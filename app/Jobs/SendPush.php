@@ -30,18 +30,21 @@ final class SendPush implements ShouldQueue
 
     public function handle(PushSender $sender): void
     {
-        $upToId = PushSubscription::query()
+        $share = PushSubscription::query()
             ->following($this->topic, $this->governorate)
             ->where('id', '>', $this->afterId)
             ->orderBy('id')
-            ->skip(self::SHARE - 1)
-            ->value('id');
+            ->limit(self::SHARE)
+            ->pluck('id');
+        if ($share->isEmpty()) {
+            return;
+        }
         // Queued before this share goes out: a job that dies loses only its own share.
-        if ($upToId !== null) {
-            self::dispatch($this->topic, $this->message, $this->governorate, $upToId);
+        if ($share->count() === self::SHARE) {
+            self::dispatch($this->topic, $this->message, $this->governorate, $share->last());
         }
 
-        $sent = $sender->send($this->topic, $this->message, $this->governorate, $this->afterId, $upToId);
+        $sent = $sender->send($this->topic, $this->message, $this->governorate, $this->afterId, $share->last());
         Log::info('push sent', ['topic' => $this->topic, 'governorate' => $this->governorate, 'browsers' => $sent]);
     }
 }

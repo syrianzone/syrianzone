@@ -66,6 +66,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | [modules/muslim-corner.md](modules/muslim-corner.md) | Muslim Corner: prayer times, Quran reader, followed-recitation radio, Ramadan imsakiya |
 | [modules/atlas.md](modules/atlas.md) | Atlas of Syria at `/atlas`: the drawn governorate and district map, its data (`atlas_*` tables, `AtlasData`, the live layer), colour tokens, API and tests (legacy `/population` redirects) |
 | [modules/promises.md](modules/promises.md) | Promises tracker (`عداد الوعود`) at `/promises` — data model, pages, admin, wiring |
+| [modules/pwa.md](modules/pwa.md) | Installable app: the home screen install card for iOS and Android, manifest and icons |
 | [modules/recipes.md](modules/recipes.md) | Wasfatna recipes ("وصفاتنا") at `/recipes` — data model, API v1, moderation, AI/import, SEO, `food.syrian.zone` cutover |
 | [modules/settings-sync.md](modules/settings-sync.md) | Device ↔ account preference sync: conflict modal, location key families, single account writer |
 | [modules/tierlist-x-automation.md](modules/tierlist-x-automation.md) | Requirements and acceptance criteria for `@SyrianZone` tierlist announcements on X |

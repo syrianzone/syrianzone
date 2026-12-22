@@ -5,12 +5,39 @@ import SiteFooter from './SiteFooter'
 import UnblockSyriaNotification from './UnblockSyriaNotification'
 import ErrorBoundary from './ErrorBoundary'
 import { FocusModeProvider } from '@/Contexts/FocusModeContext'
+import { useConsentBannerPending } from '@/Lib/analyticsConsent'
+import { dueInstallGuide, type InstallGuide } from '@/Lib/installApp'
 import { recordVisit } from '@/Lib/visit'
 import { isFullBleed, isNavbarSticky, pathnameOf, routeFamily } from '@/Lib/routes'
 
 const DevRoleSwitcher = import.meta.env.DEV
   ? React.lazy(() => import('./DevRoleSwitcher').then((m) => ({ default: m.DevRoleSwitcher })))
   : null
+
+const InstallCard = React.lazy(() => import('./InstallCard'))
+
+/** Loads the install card on phones only, once the consent card is answered. */
+function DeferredInstallCard() {
+  const consentBannerPending = useConsentBannerPending()
+  const [guide, setGuide] = useState<InstallGuide | null>(null)
+  const close = useCallback(() => setGuide(null), [])
+
+  useEffect(() => {
+    if (consentBannerPending) return
+    const due = dueInstallGuide()
+    if (due === null) return
+    const timer = setTimeout(() => setGuide(due), 3000)
+    return () => clearTimeout(timer)
+  }, [consentBannerPending])
+
+  if (guide === null) return null
+
+  return (
+    <Suspense fallback={null}>
+      <InstallCard guide={guide} onClose={close} />
+    </Suspense>
+  )
+}
 
 export default function ConditionalLayout({ children }: { children: React.ReactNode }) {
   const { url } = usePage()
@@ -55,8 +82,9 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
           </ErrorBoundary>
         </main>
         {!focus && !fullBleed && <SiteFooter variant={isHome ? 'slim' : 'full'} />}
-        {/* The popup is suppressed on transit and full-bleed interactive apps so it never blocks controls. */}
+        {/* The popup and the install card are suppressed on transit and full-bleed interactive apps so they never block controls. */}
         {routeFamily(path) !== 'transit' && !fullBleed && <UnblockSyriaNotification />}
+        {routeFamily(path) !== 'transit' && !fullBleed && !focus && <DeferredInstallCard />}
         {DevRoleSwitcher && (
           <Suspense fallback={null}>
             <DevRoleSwitcher />

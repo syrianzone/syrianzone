@@ -24,9 +24,8 @@ function DeferredInstallCard() {
 
   useEffect(() => {
     if (consentBannerPending) return
-    const due = dueInstallGuide()
-    if (due === null) return
-    const timer = setTimeout(() => setGuide(due), 3000)
+    // Asked when the timer ends: an install can finish during the wait.
+    const timer = setTimeout(() => setGuide(dueInstallGuide()), 3000)
     return () => clearTimeout(timer)
   }, [consentBannerPending])
 

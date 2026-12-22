@@ -94,7 +94,7 @@ export default function InstallCard({ guide, onClose }: { guide: InstallGuide; o
     return (
         <section
             aria-label="إضافة الموقع إلى الشاشة الرئيسية"
-            className="fixed z-20 start-3 end-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom)+var(--sz-mini-player-inset,0px))] rounded-xl border border-border bg-card p-4 text-card-foreground shadow-lg md:start-4 md:end-auto md:w-96"
+            className="fixed z-20 start-3 end-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom)+var(--sz-mini-player-inset,0px))] max-h-[calc(100dvh-1.5rem-env(safe-area-inset-bottom)-var(--sz-mini-player-inset,0px))] overflow-y-auto rounded-xl border border-border bg-card p-4 text-card-foreground shadow-lg md:start-4 md:end-auto md:w-96"
         >
             <div className="flex items-center gap-3">
                 <img src="/assets/icon-192-v2.png" alt="" width={44} height={44} className="size-11 shrink-0" />

@@ -6,6 +6,8 @@ interface ErrorBoundaryProps {
   children: React.ReactNode;
   /** Changing this value (e.g. current pathname) automatically clears a caught error. */
   resetKey?: string;
+  /** Shown instead of the recovery screen, e.g. null for an optional part of the shell. */
+  fallback?: React.ReactNode;
 }
 
 interface ErrorBoundaryState {
@@ -64,6 +66,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     if (!this.state.hasError) {
       return this.props.children;
     }
+    if (this.props.fallback !== undefined) return this.props.fallback;
 
     return (
       <div

@@ -119,7 +119,7 @@
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" type="image/svg+xml" href="/assets/favicon-v2.svg" />
     <link rel="icon" type="image/png" href="/assets/favicon-v2.png" />
-    <link rel="apple-touch-icon" href="/assets/apple-touch-icon-v2.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon-v3.png" />
 
     <!-- Dynamic boot configuration (non-executable JSON block, exempt from CSP
          script-src) plus static pre-paint script (InlineScripts::BOOT) that

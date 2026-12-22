@@ -32,8 +32,10 @@ The card does not open:
 
 - on a computer;
 - when the site already runs from the home screen;
-- in the native apps. The iOS app's web view has no `Safari/` token, and the
-  Android app's Custom Tab has an `android-app://zone.syrian.` referrer;
+- in the native apps. The iOS app's web view has no `Safari/` token. The Android
+  app puts its package name in the referrer (`ExternalActions.openWeb`). Two
+  cases remain: an Android app older than that line, and the few pages the iOS
+  app opens in Safari's own sheet, which sends Safari's user agent;
 - on transit and full-viewport pages, or in a game's focus mode;
 - on `/notifications`, which shows the same steps itself;
 - while the analytics consent card waits for an answer;
@@ -65,7 +67,7 @@ governorate. No account is linked.
 | Topic | When it sends | Source |
 |---|---|---|
 | `prayer` | At each prayer time in the visitor's governorate, by the site's default method | `push:prayer`, every minute |
-| `jobs` | Daily at 10:00 in Damascus, if jobs were added | `push:digest` |
+| `jobs` | Once a day from 10:00 in Damascus, if jobs were added | `push:digest` |
 | `promises` | The same, if a promise was published or changed status | `push:digest` |
 | `appointments` | The same, if an appointment of the last 14 days was added | `push:digest` |
 
@@ -77,9 +79,12 @@ Design decisions:
   A visitor supplies the address, so any other host is refused.
 - **Each message goes out once.** `SendPush` does not retry, because a retry
   would send it again to phones that already have it.
-- **A prayer is due for 5 minutes.** The production scheduler sleeps 60 seconds
-  after each run, so it skips a minute now and then. A cache key stops a second
-  alert.
+- **Nothing depends on one exact minute.** The production scheduler sleeps 60
+  seconds after each run, so it skips a minute now and then. A prayer is due for
+  5 minutes. The digest has two hours to go out, and remembers where the last
+  one stopped (`push:digest:cutoff` in the cache).
+- **An address must parse the way the sender parses it.** The library builds 100
+  requests at once, so one address that throws would lose the batch.
 - **A browser that is gone is deleted** when its push service answers 404 or 410.
 - **The browser keeps its own copy of the choice** in `localStorage['sz-push']`.
   Browsers drop subscriptions without notice. `repairPushSubscription()` makes a
@@ -89,6 +94,8 @@ Limits:
 
 - A visitor who changed the calculation method or uses custom coordinates on
   `/muslim/prayer` still gets alerts by governorate and default method.
+- A scheduled command that runs longer than 5 minutes at prayer time, such as a
+  backup, loses that alert, because the scheduler runs one command at a time.
 - One queue worker sends everything. `SendPush` can run for 280 seconds, and
   other queued jobs wait for it.
 
@@ -159,7 +166,7 @@ changes, the visitor cannot know when, and the site has the data at that time.
 - **Used alone, with nothing to wait for:** `/compass`, `/priorities`,
   `/alignment`, `/shawarma`, `/board`, `/aman/reels`, `/aman/simulator`,
   `/aman/fakenews`, `/aman/checklist`,
-  `/games/solitaire`, `/games/2048`, `/games/officials`, `/muslim/radio`,
+  `/games/solitaire`, `/games/2048`, `/games/officials`, `/games/jisr`, `/muslim/radio`,
   `/muslim/qibla`.
 - **`/guesswho`:** both players are already in the room.
 - **Outside this site:** answers, Codex, Joory, Jard, news, the president game

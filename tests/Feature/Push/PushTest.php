@@ -114,6 +114,10 @@ describe('the subscription endpoint', function () {
         'https://fcm.googleapis.com:8080/abc',
         'https://127.0.0.1/abc',
         'not a url',
+        // These parse, but the sender cannot build a request for them unchanged.
+        'https://a b.push.apple.com/abc',
+        "https://a\nb.push.apple.com/abc",
+        'https://web.push.apple.com/a bc',
     ]);
 
     it('refuses keys no message can be encrypted for', function () {
@@ -158,6 +162,17 @@ describe('sending', function () {
 
         expect(app(PushSender::class)->send('jobs', new PushMessage('عنوان', 'نص', '/jobs')))->toBe(0);
         expect(PushSubscription::query()->pluck('id')->all())->toBe([$busy->id]);
+    });
+
+    it('still reaches the next batch when one fails', function () {
+        $services = fakePushServices();
+        PushSubscription::query()->insert(array_map(fn (int $n): array => [
+            'endpoint_hash' => (string) $n, 'endpoint' => 'https://a b/', 'public_key' => 'x', 'auth_token' => 'x', 'topics' => '["jobs"]',
+        ], range(1, 100)));
+        $last = pushFollower();
+
+        expect(app(PushSender::class)->send('jobs', new PushMessage('عنوان', 'نص', '/jobs')))->toBe(1);
+        expect((string) $services->requests[0]->getUri())->toBe($last->endpoint);
     });
 
     it('sends nothing without keys', function () {
@@ -238,14 +253,36 @@ describe('the daily digest', function () {
             ->title->toBe('تعيين حكومي جديد')->body->toBe('سامر الأحمد: وزير النقل')->url->toStartWith('/govtcvs/official-');
     });
 
-    it('queues one message per topic with news', function () {
-        digestJob('طبيب');
+    it('announces an appointment when the official stops being a draft', function () {
+        digestTenure(official: ['published_at' => now()])->forceFill(['created_at' => now()->subDays(3)])->save();
+
+        expect(app(DailyDigest::class)->since(now()->subDay()))->toHaveKey('appointments');
+    });
+
+    it('sends one digest a day', function () {
         Queue::fake([SendPush::class]);
+        Carbon::setTestNow('2026-12-22 07:00');
+        digestJob('طبيب');
 
         $this->artisan('push:digest --dry-run')->assertSuccessful();
         Queue::assertNothingPushed();
 
         $this->artisan('push:digest')->assertSuccessful();
+        Carbon::setTestNow('2026-12-22 07:05');
+        $this->artisan('push:digest')->assertSuccessful();
+        Queue::assertPushed(SendPush::class, 1);
+    });
+
+    it('covers the time since the last digest after a missed day', function () {
+        Queue::fake([SendPush::class]);
+        Carbon::setTestNow('2026-12-20 07:00');
+        $this->artisan('push:digest')->assertSuccessful();
+
+        Carbon::setTestNow('2026-12-20 12:00');
+        digestJob('طبيب');
+        Carbon::setTestNow('2026-12-22 08:55');
+        $this->artisan('push:digest')->assertSuccessful();
+
         Queue::assertPushed(SendPush::class, 1);
     });
 });

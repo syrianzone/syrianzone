@@ -12,6 +12,7 @@ use Minishlink\WebPush\ContentEncoding;
 use Minishlink\WebPush\MessageSentReport;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
+use Throwable;
 
 /**
  * Sends one message to every browser that follows a topic, and deletes the
@@ -58,13 +59,18 @@ final class PushSender
                 }
 
                 $gone = [];
-                $push->flushPooled(function (MessageSentReport $report) use (&$sent, &$gone): void {
-                    if ($report->isSuccess()) {
-                        $sent++;
-                    } elseif ($report->isSubscriptionExpired()) {
-                        $gone[] = PushSubscription::hashOf($report->getEndpoint());
-                    }
-                });
+                try {
+                    $push->flushPooled(function (MessageSentReport $report) use (&$sent, &$gone): void {
+                        if ($report->isSuccess()) {
+                            $sent++;
+                        } elseif ($report->isSubscriptionExpired()) {
+                            $gone[] = PushSubscription::hashOf($report->getEndpoint());
+                        }
+                    });
+                } catch (Throwable $e) {
+                    // The library builds a batch whole, so one bad row loses it. The rest still go.
+                    report($e);
+                }
                 PushSubscription::query()->whereIn('endpoint_hash', $gone)->delete();
             });
 

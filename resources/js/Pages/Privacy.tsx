@@ -107,7 +107,7 @@ export default function Privacy() {
                                 </div>
                                 <div className="p-4 bg-card rounded-xl border border-border">
                                     <h3 className="font-bold text-foreground mb-1.5 text-sm">الإشعارات</h3>
-                                    <p className="text-xs">إذا فعّلت الإشعارات، نحفظ عنوان الاشتراك الذي يولّده متصفحك والمواضيع التي اخترتها ومحافظتك إن طلبت مواقيت الصلاة، دون ربطها بحسابك. تصل الإشعارات مشفّرة عبر خدمة متصفحك (Google أو Apple أو Mozilla أو Microsoft)، ويُحذف الاشتراك من خوادمنا عندما توقف كل المواضيع.</p>
+                                    <p className="text-xs">إذا فعّلت الإشعارات، نحفظ عنوان الاشتراك الذي يولّده متصفحك والمواضيع التي اخترتها ومحافظتك إن طلبت مواقيت الصلاة، دون ربطها بحسابك. تصل الإشعارات مشفّرة عبر خدمة متصفحك (Google أو Apple أو Mozilla أو Microsoft)، ويُحذف الاشتراك من خوادمنا عندما توقف كل المواضيع. وإن حظرت الإشعارات من المتصفح نفسه، نحذفه عند أول إرسال تخبرنا فيه خدمة المتصفح بانتهائه.</p>
                                 </div>
                                 <div className="p-4 bg-card rounded-xl border border-border">
                                     <h3 className="font-bold text-foreground mb-1.5 text-sm">الركن الإسلامي</h3>

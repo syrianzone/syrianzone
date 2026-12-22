@@ -4,6 +4,7 @@ namespace App\Services\Push;
 
 use App\Support\Facts;
 use Closure;
+use GuzzleHttp\Psr7\Uri;
 use Illuminate\Validation\Rule;
 use Minishlink\WebPush\ContentEncoding;
 use Minishlink\WebPush\Encryption;
@@ -64,13 +65,20 @@ final class PushRules
 
     private static function pushService(string $attribute, mixed $value, Closure $fail): void
     {
-        $url = is_string($value) ? parse_url($value) : false;
-        $host = is_array($url) ? strtolower($url['host'] ?? '') : '';
+        // Parsed as the sender parses it. An address that throws there would
+        // stop its whole batch, and one that comes out changed could not be
+        // matched to its row when the push service reports it gone.
+        try {
+            $uri = new Uri(is_string($value) ? $value : '');
+        } catch (Throwable) {
+            $uri = new Uri;
+        }
+        $host = $uri->getHost();
         $known = collect(self::PUSH_HOSTS)->contains(
             fn (string $allowed): bool => $host === $allowed || ($allowed[0] === '.' && str_ends_with($host, $allowed)),
         );
 
-        if (! $known || ($url['scheme'] ?? '') !== 'https' || isset($url['port']) || isset($url['user'])) {
+        if (! $known || (string) $uri !== $value || $uri->getScheme() !== 'https' || $uri->getPort() !== null || $uri->getUserInfo() !== '') {
             $fail('خدمة الإشعارات في هذا المتصفح غير مدعومة.');
         }
     }

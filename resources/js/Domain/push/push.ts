@@ -48,8 +48,10 @@ export function parseChoice(raw: string | null): StoredChoice | null {
     }
 }
 
+/** What this browser follows now. Without permission it follows nothing, whatever is stored. */
 export function readPushChoice(): StoredChoice | null {
     try {
+        if (Notification.permission !== 'granted') return null;
         return parseChoice(localStorage.getItem(STORAGE_KEY));
     } catch {
         return null;
@@ -68,7 +70,7 @@ export async function savePushChoice({ topics, governorate }: PushChoice, public
     // register() rejects when the worker cannot run; `ready` alone would wait forever.
     await navigator.serviceWorker.register('/sw.js');
     const { pushManager } = await navigator.serviceWorker.ready;
-    const current = await pushManager.getSubscription();
+    let current = await pushManager.getSubscription();
 
     if (topics.length === 0) {
         if (current) {
@@ -77,6 +79,12 @@ export async function savePushChoice({ topics, governorate }: PushChoice, public
         }
         localStorage.removeItem(STORAGE_KEY);
         return true;
+    }
+
+    // A subscription only accepts messages signed with the key it was made for.
+    if (current && readPushChoice()?.publicKey !== publicKey) {
+        await current.unsubscribe();
+        current = null;
     }
 
     const subscription =
@@ -93,7 +101,7 @@ export async function savePushChoice({ topics, governorate }: PushChoice, public
  */
 export async function repairPushSubscription(): Promise<void> {
     const stored = readPushChoice();
-    if (!stored || stored.topics.length === 0 || pushSupport().state !== 'ready') return;
+    if (!stored || stored.topics.length === 0) return;
 
     const registration = await navigator.serviceWorker.getRegistration();
     const current = await registration?.pushManager.getSubscription();

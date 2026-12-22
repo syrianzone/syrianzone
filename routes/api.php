@@ -583,7 +583,7 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::put('/push-subscription', [NotificationsController::class, 'update'])
-        ->middleware('throttle:30,1')
+        ->middleware('throttle:60,1,push-subscription')
         ->name('api.v1.push-subscription.update');
 
     Route::prefix('fakenews')->group(function () {

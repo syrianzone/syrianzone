@@ -370,7 +370,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
-| PUT | `/api/v1/push-subscription` | `api.v1.push-subscription.update` | NotificationsController@update | `throttle:30,1` |
+| PUT | `/api/v1/push-subscription` | `api.v1.push-subscription.update` | NotificationsController@update | `throttle:60,1,push-subscription` |
 
 ## API: /api/v1/quran-bookmarks
 

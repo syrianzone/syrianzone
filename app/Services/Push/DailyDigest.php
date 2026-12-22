@@ -92,7 +92,8 @@ final class DailyDigest
         return GovtTenure::query()
             ->with('official:id,slug,display_name_ar')
             ->whereRelation('official', 'publish_status', 'published')
-            ->where('created_at', '>=', $since)
+            // An official is often a draft for some days before the page is public.
+            ->where(fn ($query) => $query->where('created_at', '>=', $since)->orWhereRelation('official', 'published_at', '>=', $since))
             ->whereDate('started_at', '>=', $since->copy()->subDays(self::APPOINTMENT_DAYS))
             ->orderByDesc('started_at')
             ->orderBy('id')

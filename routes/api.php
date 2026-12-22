@@ -27,6 +27,7 @@ use App\Http\Controllers\GovtCvController;
 use App\Http\Controllers\GuessWhoController;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\MetricsController;
+use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\OfficialsGameController;
 use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\PlaceDiscoveryController;
@@ -581,6 +582,10 @@ Route::prefix('v1')->group(function () {
             ->where('unit', AtlasRules::UNIT_PATTERN)
             ->name('api.v1.atlas.units.show');
     });
+
+    Route::put('/push-subscription', [NotificationsController::class, 'update'])
+        ->middleware('throttle:60,1,push-subscription')
+        ->name('api.v1.push-subscription.update');
 
     Route::prefix('fakenews')->group(function () {
         Route::get('/stats', [FakeNewsTestController::class, 'stats'])->middleware('throttle:60,1,fakenews-stats')->name('api.v1.fakenews.stats');

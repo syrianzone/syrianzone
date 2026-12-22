@@ -1,5 +1,5 @@
 {
-  "recipe": "3590f32c2355a939",
+  "recipe": "8388974981cf25c2",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -74,6 +74,7 @@
     "stats": "90784444b0",
     "about": "344b5c8c41",
     "changelog": "b1d32aed4a",
+    "notifications": "e7be984104",
     "privacy": "630e55775c",
     "terms": "54f4f33707",
     "currency": "6c639d60b1",

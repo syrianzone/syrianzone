@@ -60,3 +60,9 @@ Schedule::command('chess:sweep')->everyMinute()->withoutOverlapping(5);
 // And for the online tables («طرنيب», «تركس», «لودو», «برسيس»): computer turns, timed-out
 // players and the next deal at tables nobody is looking at.
 Schedule::command('cards:sweep')->everyMinute()->withoutOverlapping(5);
+
+// Push notifications (docs/modules/pwa.md). Both send nothing without keys.
+Schedule::command('push:prayer')->everyMinute()->onOneServer();
+// Once a day from 10:00 in Damascus, after the morning's jobs:sync. The command
+// itself sends one digest a day; the window covers a minute the scheduler skips.
+Schedule::command('push:digest')->everyFiveMinutes()->between('7:00', '9:00')->onOneServer();

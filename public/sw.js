@@ -251,3 +251,33 @@ self.addEventListener('fetch', (event) => {
             }),
     );
 });
+
+// Push notifications. app/Services/Push/PushSender.php writes the payload.
+self.addEventListener('push', (event) => {
+    if (!event.data) return;
+    const { title, body, url, tag } = event.data.json();
+    event.waitUntil(
+        self.registration.showNotification(title, {
+            body,
+            tag,
+            // The new message replaces the topic's last one, and still alerts.
+            renotify: true,
+            dir: 'rtl',
+            lang: 'ar',
+            icon: '/assets/icon-192-v2.png',
+            badge: '/assets/badge-96-v1.png',
+            data: { url },
+        }),
+    );
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const url = new URL(event.notification.data.url, self.location.origin).href;
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window' }).then((windows) => {
+            const open = windows.find((client) => client.url === url);
+            return open ? open.focus() : self.clients.openWindow(url);
+        }),
+    );
+});

@@ -1,5 +1,6 @@
 import React from 'react';
 
+import NotifyLink from '@/Components/NotifyLink';
 import MainLayout from '@/Layouts/MainLayout';
 import { MuslimIcon } from '@/Components/Icons/ProjectIcons';
 import MuslimShell from '../_components/MuslimShell';
@@ -38,6 +39,7 @@ export default function Index({
         title={initialCityName ? `مواقيت الصلاة في ${initialCityName} اليوم` : 'مواقيت الصلاة في سوريا اليوم'}
         icon={MuslimIcon}
         width="default"
+        actions={<NotifyLink />}
       >
         <PrayerView
           prefs={prefs}

@@ -37,7 +37,7 @@ class LlmsTxt
             '/tierlist', '/tierlist/leaderboard', '/polls', '/compass',
             '/compass/stats', '/alignment', '/priorities',
         ],
-        'عن المنصة' => ['/about', '/changelog', '/stats', '/privacy', '/terms'],
+        'عن المنصة' => ['/about', '/notifications', '/changelog', '/stats', '/privacy', '/terms'],
         'Optional' => [
             '/syid', '/syid/logo', '/syid/flag', '/syrian-contributors', '/muslim/quran', '/muslim/radio',
             '/recipes/about', '/shawarma', '/board', '/games',

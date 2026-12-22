@@ -31,6 +31,10 @@ class ExternalActions(
                 .setShareState(CustomTabsIntent.SHARE_STATE_ON)
                 .setDefaultColorSchemeParams(CustomTabColorSchemeParams.Builder().setToolbarColor(toolbarColor).build())
                 .build()
+        // The website reads this and does not offer to install itself inside the app.
+        if (url.toUri().host == "syrian.zone") {
+            intent.intent.putExtra(Intent.EXTRA_REFERRER, "android-app://${context.packageName}".toUri())
+        }
         try {
             intent.launchUrl(context, url.toUri())
         } catch (_: ActivityNotFoundException) {

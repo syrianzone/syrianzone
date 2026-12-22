@@ -1,0 +1,26 @@
+[
+  {
+    "id": "prayer",
+    "title": "مواقيت الصلاة",
+    "description": "تنبيه عند دخول وقت كل صلاة في محافظتك.",
+    "href": "/muslim/prayer"
+  },
+  {
+    "id": "jobs",
+    "title": "فرص العمل",
+    "description": "ملخص يومي بالوظائف الجديدة من الصفحات الرسمية.",
+    "href": "/jobs"
+  },
+  {
+    "id": "promises",
+    "title": "عداد الوعود",
+    "description": "ملخص يومي بالوعود الجديدة والوعود التي تغيّرت حالتها.",
+    "href": "/promises"
+  },
+  {
+    "id": "appointments",
+    "title": "تعيينات المسؤولين",
+    "description": "ملخص يومي بالتعيينات الحكومية الجديدة.",
+    "href": "/govtcvs/movements"
+  }
+]

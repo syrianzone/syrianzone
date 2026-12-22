@@ -6,7 +6,7 @@ const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.1
 const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko)';
 
 function guide(userAgent: string, overrides: Partial<InstallEnvironment> = {}) {
-    return installGuideFor({ userAgent, maxTouchPoints: 5, standalone: false, referrer: '', ...overrides });
+    return installGuideFor({ userAgent, maxTouchPoints: 5, standalone: false, nativeApp: false, ...overrides });
 }
 
 describe('installGuideFor', () => {
@@ -38,9 +38,7 @@ describe('installGuideFor', () => {
 
     it('offers nothing inside the native apps', () => {
         expect(guide(`${IPHONE} Mobile/15E148`)).toBeNull();
-        expect(
-            guide(`${ANDROID} Chrome/143.0.0.0 Mobile Safari/537.36`, { referrer: 'android-app://zone.syrian.android/' }),
-        ).toBeNull();
+        expect(guide(`${ANDROID} Chrome/143.0.0.0 Mobile Safari/537.36`, { nativeApp: true })).toBeNull();
     });
 });
 

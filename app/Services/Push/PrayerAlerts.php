@@ -35,7 +35,7 @@ final class PrayerAlerts
         $now = Carbon::now(Facts::syria()['timezone']);
         $queued = 0;
 
-        $governorates = PushSubscription::query()->forTopic('prayer')->whereNotNull('governorate')->distinct()->pluck('governorate');
+        $governorates = PushSubscription::query()->following('prayer')->whereNotNull('governorate')->distinct()->pluck('governorate');
         foreach ($governorates as $governorate) {
             $timings = PrayerController::timingsForGovernorate($governorate)['timings'] ?? [];
             foreach (self::PRAYERS as $key => $name) {

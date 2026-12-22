@@ -7,11 +7,12 @@ use App\Services\Push\DailyDigest;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 class PushDigest extends Command
 {
-    /** Up to when the last digest looked, so a late or missed run loses no news. */
-    private const CUTOFF = 'push:digest:cutoff';
+    /** Then the topic: up to when its last digest looked, so a late or missed run loses no news. */
+    private const CUTOFF = 'push:digest:cutoff:';
 
     protected $signature = 'push:digest {--dry-run : Print the messages and send nothing}';
 
@@ -20,28 +21,33 @@ class PushDigest extends Command
     public function handle(DailyDigest $digest): int
     {
         $now = now();
-        $since = Carbon::parse(Cache::get(self::CUTOFF) ?? $now->copy()->subDay());
         $send = ! $this->option('dry-run');
+        $exit = self::SUCCESS;
 
-        if ($send && $since->isSameDay($now)) {
-            $this->info("Today's digest is out.");
+        foreach (DailyDigest::TOPICS as $topic) {
+            $since = Carbon::parse(Cache::get(self::CUTOFF.$topic) ?? $now->copy()->subDay());
+            if ($send && $since->isSameDay($now)) {
+                continue;
+            }
 
-            return self::SUCCESS;
-        }
-        // Read the news before the cutoff moves, so an error here is tried again in
-        // five minutes. Move it before sending, so nobody gets a message twice.
-        $messages = $digest->since($since);
-        if ($send) {
-            Cache::forever(self::CUTOFF, $now->toIso8601String());
-        }
-
-        foreach ($messages as $topic => $message) {
-            $this->line("{$topic}: {$message->title}\n{$message->body}\n{$message->url}");
-            if ($send) {
-                SendPush::dispatch($topic, $message);
+            try {
+                $message = $digest->about($topic, $since);
+                if ($message !== null) {
+                    $this->line("{$topic}: {$message->title}\n{$message->body}\n{$message->url}");
+                }
+                if ($send) {
+                    if ($message !== null) {
+                        SendPush::dispatch($topic, $message);
+                    }
+                    // Last: a topic that failed before this is tried again in five minutes.
+                    Cache::forever(self::CUTOFF.$topic, $now->toIso8601String());
+                }
+            } catch (Throwable $e) {
+                report($e);
+                $exit = self::FAILURE;
             }
         }
 
-        return self::SUCCESS;
+        return $exit;
     }
 }

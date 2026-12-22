@@ -29,8 +29,10 @@ class PushSubscription extends Model
     }
 
     /** @param  Builder<self>  $query */
-    public function scopeForTopic(Builder $query, string $topic): Builder
+    public function scopeFollowing(Builder $query, string $topic, ?string $governorate = null): Builder
     {
-        return $query->whereJsonContains('topics', $topic);
+        return $query
+            ->whereJsonContains('topics', $topic)
+            ->when($governorate !== null, fn (Builder $query) => $query->where('governorate', $governorate));
     }
 }

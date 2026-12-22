@@ -63,10 +63,24 @@ export function readPushChoice(): StoredChoice | null {
  * browser asks for permission on the first topic. Resolves with false when the
  * visitor does not give it.
  */
-export async function savePushChoice({ topics, governorate }: PushChoice, publicKey: string): Promise<boolean> {
+export async function savePushChoice(choice: PushChoice, publicKey: string): Promise<boolean> {
     // First, while the click still counts as one: Safari refuses to ask later.
-    if (topics.length > 0 && (await Notification.requestPermission()) !== 'granted') return false;
+    if (choice.topics.length > 0 && (await Notification.requestPermission()) !== 'granted') return false;
 
+    await oneAtATime(() => save(choice, publicKey));
+    return true;
+}
+
+let last: Promise<unknown> = Promise.resolve();
+
+/** A repair that is still running must not finish after the visitor's new choice and undo it. */
+function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
+    const next = last.then(work, work);
+    last = next.catch(() => undefined);
+    return next;
+}
+
+async function save({ topics, governorate }: PushChoice, publicKey: string): Promise<void> {
     // register() rejects when the worker cannot run; `ready` alone would wait forever.
     await navigator.serviceWorker.register('/sw.js');
     const { pushManager } = await navigator.serviceWorker.ready;
@@ -78,7 +92,7 @@ export async function savePushChoice({ topics, governorate }: PushChoice, public
             await current.unsubscribe();
         }
         localStorage.removeItem(STORAGE_KEY);
-        return true;
+        return;
     }
 
     // A subscription only accepts messages signed with the key it was made for.
@@ -89,23 +103,33 @@ export async function savePushChoice({ topics, governorate }: PushChoice, public
 
     const subscription =
         current ?? (await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey }));
-    await putPushSubscription(subscription, topics, governorate);
     const stored: StoredChoice = { topics, governorate, endpoint: subscription.endpoint, publicKey };
+    // Stored before the server hears of it: with full storage nothing is turned
+    // on, instead of topics that send while the page shows them off.
+    const before = localStorage.getItem(STORAGE_KEY);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
-    return true;
+    try {
+        await putPushSubscription(subscription, topics, governorate);
+    } catch (error) {
+        if (before === null) localStorage.removeItem(STORAGE_KEY);
+        else localStorage.setItem(STORAGE_KEY, before);
+        throw error;
+    }
 }
 
 /**
  * Browsers drop or replace a subscription without telling the site. On a visit
  * after that, this makes a new one with the same topics.
  */
-export async function repairPushSubscription(): Promise<void> {
-    const stored = readPushChoice();
-    if (!stored || stored.topics.length === 0) return;
+export function repairPushSubscription(): Promise<void> {
+    return oneAtATime(async () => {
+        const stored = readPushChoice();
+        if (!stored || stored.topics.length === 0) return;
 
-    const registration = await navigator.serviceWorker.getRegistration();
-    const current = await registration?.pushManager.getSubscription();
-    if (current?.endpoint === stored.endpoint) return;
+        const registration = await navigator.serviceWorker.getRegistration();
+        const current = await registration?.pushManager.getSubscription();
+        if (current?.endpoint === stored.endpoint) return;
 
-    await savePushChoice(stored, stored.publicKey);
+        await save(stored, stored.publicKey);
+    });
 }

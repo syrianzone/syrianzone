@@ -17,7 +17,6 @@ use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Response;
 use Http\Adapter\Guzzle7\Client as GuzzleAdapter;
 use Http\Client\HttpAsyncClient;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -166,6 +165,30 @@ describe('sending', function () {
         expect(PushSubscription::query()->pluck('id')->all())->toBe([$busy->id]);
     });
 
+    it('splits a large send into jobs that follow each other', function () {
+        PushSubscription::query()->insert(array_map(fn (int $n): array => [
+            'endpoint_hash' => (string) $n, 'endpoint' => 'x', 'public_key' => 'x', 'auth_token' => 'x', 'topics' => '["jobs"]',
+        ], range(1, SendPush::SHARE + 1)));
+        $lastOfFirst = PushSubscription::query()->orderBy('id')->skip(SendPush::SHARE - 1)->value('id');
+        $message = new PushMessage('عنوان', 'نص', '/jobs');
+        Queue::fake([SendPush::class]);
+
+        (new SendPush('jobs', $message))->handle(app(PushSender::class));
+        Queue::assertPushed(SendPush::class, fn (SendPush $job) => $job->afterId === $lastOfFirst);
+
+        (new SendPush('jobs', $message, afterId: $lastOfFirst))->handle(app(PushSender::class));
+        Queue::assertPushed(SendPush::class, 1);
+    });
+
+    it('sends a share to its own followers only', function () {
+        $services = fakePushServices();
+        [, $second] = [pushFollower(), pushFollower(), pushFollower()];
+
+        app(PushSender::class)->send('jobs', new PushMessage('عنوان', 'نص', '/jobs'), null, $second->id - 1, $second->id);
+
+        expect(array_map(fn ($request) => (string) $request->getUri(), $services->requests))->toBe([$second->endpoint]);
+    });
+
     it('still reaches the next batch when one fails', function () {
         $services = fakePushServices();
         PushSubscription::query()->insert(array_map(fn (int $n): array => [
@@ -216,7 +239,7 @@ describe('the daily digest', function () {
     it('says nothing when nothing is new', function () {
         digestJob('قديمة', ['created_at' => now()->subDays(3)]);
 
-        expect(app(DailyDigest::class)->since(now()->subDay()))->toBe([]);
+        expect(app(DailyDigest::class)->about('jobs', now()->subDay()))->toBeNull();
     });
 
     it('counts one opening in several governorates once', function () {
@@ -225,7 +248,7 @@ describe('the daily digest', function () {
         digestJob('طبيب');
         digestJob('مخفية', ['is_active' => false]);
 
-        $message = app(DailyDigest::class)->since(now()->subDay())['jobs'];
+        $message = app(DailyDigest::class)->about('jobs', now()->subDay());
 
         expect($message)->title->toBe('فرص عمل جديدة: 2')->url->toBe('/jobs');
         expect($message->body)->toContain('وزارة الصحة: ممرض')->not->toContain('مخفية');
@@ -235,7 +258,7 @@ describe('the daily digest', function () {
         $promise = Promise::factory()->create(['review_status' => 'published', 'number' => 7, 'title' => 'فتح الطريق', 'published_at' => now()]);
         Promise::factory()->create(['review_status' => 'pending', 'number' => null]);
 
-        expect(app(DailyDigest::class)->since(now()->subDay())['promises'])
+        expect(app(DailyDigest::class)->about('promises', now()->subDay()))
             ->url->toBe("/promises/{$promise->number}")->body->toBe('وعد جديد: فتح الطريق');
     });
 
@@ -243,7 +266,7 @@ describe('the daily digest', function () {
         $promise = Promise::factory()->create(['review_status' => 'published', 'number' => 8, 'title' => 'فتح الطريق', 'published_at' => now()->subMonth()]);
         $promise->updates()->create(['type' => 'status_change', 'happened_on' => now(), 'status_from' => 'pending', 'status_to' => 'fulfilled']);
 
-        expect(app(DailyDigest::class)->since(now()->subDay())['promises']->body)->toBe('تغيّرت الحالة: فتح الطريق');
+        expect(app(DailyDigest::class)->about('promises', now()->subDay())->body)->toBe('تغيّرت الحالة: فتح الطريق');
     });
 
     it('announces new appointments, not the history an editor fills in', function () {
@@ -251,14 +274,14 @@ describe('the daily digest', function () {
         digestTenure(['started_at' => '2025-03-29']);
         digestTenure(official: ['publish_status' => 'draft']);
 
-        expect(app(DailyDigest::class)->since(now()->subDay())['appointments'])
+        expect(app(DailyDigest::class)->about('appointments', now()->subDay()))
             ->title->toBe('تعيين حكومي جديد')->body->toBe('سامر الأحمد: وزير النقل')->url->toStartWith('/govtcvs/official-');
     });
 
     it('announces an appointment when the official stops being a draft', function () {
         digestTenure(official: ['published_at' => now()])->forceFill(['created_at' => now()->subDays(3)])->save();
 
-        expect(app(DailyDigest::class)->since(now()->subDay()))->toHaveKey('appointments');
+        expect(app(DailyDigest::class)->about('appointments', now()->subDay()))->not->toBeNull();
     });
 
     it('sends one digest a day', function () {
@@ -275,15 +298,18 @@ describe('the daily digest', function () {
         Queue::assertPushed(SendPush::class, 1);
     });
 
-    it('tries again when the news could not be read', function () {
+    it('tries only the topic that failed again', function () {
         Queue::fake([SendPush::class]);
         digestJob('طبيب');
+        digestTenure();
         Schema::rename('job_listings', 'unreadable');
-        expect(fn () => $this->artisan('push:digest')->run())->toThrow(QueryException::class);
+        $this->artisan('push:digest')->assertFailed();
+        Queue::assertPushed(SendPush::class, fn (SendPush $job) => $job->topic === 'appointments');
 
         Schema::rename('unreadable', 'job_listings');
         $this->artisan('push:digest')->assertSuccessful();
-        Queue::assertPushed(SendPush::class, 1);
+        Queue::assertPushed(SendPush::class, fn (SendPush $job) => $job->topic === 'jobs');
+        Queue::assertPushed(SendPush::class, 2);
     });
 
     it('covers the time since the last digest after a missed day', function () {

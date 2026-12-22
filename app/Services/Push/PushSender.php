@@ -30,8 +30,11 @@ final class PushSender
         return filled(config('services.web_push.public_key')) && filled(config('services.web_push.private_key'));
     }
 
-    /** Returns how many browsers the push services accepted the message for. */
-    public function send(string $topic, PushMessage $message, ?string $governorate = null): int
+    /**
+     * Returns how many browsers the push services accepted the message for. The
+     * ids limit the send to one share of the followers (SendPush).
+     */
+    public function send(string $topic, PushMessage $message, ?string $governorate = null, int $afterId = 0, ?int $upToId = null): int
     {
         if (! self::isConfigured()) {
             return 0;
@@ -48,8 +51,9 @@ final class PushSender
         $sent = 0;
 
         PushSubscription::query()
-            ->forTopic($topic)
-            ->when($governorate !== null, fn ($query) => $query->where('governorate', $governorate))
+            ->following($topic, $governorate)
+            ->where('id', '>', $afterId)
+            ->when($upToId !== null, fn ($query) => $query->where('id', '<=', $upToId))
             ->chunkById(self::BATCH, function (Collection $subscriptions) use ($push, $payload, &$sent): void {
                 foreach ($subscriptions as $row) {
                     $push->queueNotification(

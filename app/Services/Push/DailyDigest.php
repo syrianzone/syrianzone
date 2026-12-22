@@ -17,6 +17,8 @@ use Illuminate\Support\Str;
  */
 final class DailyDigest
 {
+    public const TOPICS = ['jobs', 'promises', 'appointments'];
+
     /** An appointment older than this is history an editor filled in, not news. */
     private const APPOINTMENT_DAYS = 14;
 
@@ -25,15 +27,17 @@ final class DailyDigest
     public function __construct(private readonly JobDirectory $jobs) {}
 
     /**
-     * @return array<string, PushMessage> by topic; a topic with no news is absent
+     * What is new in a topic, or null.
+     *
+     * @param  value-of<self::TOPICS>  $topic
      */
-    public function since(CarbonInterface $since): array
+    public function about(string $topic, CarbonInterface $since): ?PushMessage
     {
-        return array_filter([
+        return match ($topic) {
             'jobs' => $this->message($this->newJobs($since), 'فرصة عمل جديدة', 'فرص عمل جديدة', '/jobs'),
             'promises' => $this->message($this->promiseNews($since), 'عداد الوعود: جديد اليوم', 'عداد الوعود، عدد التحديثات', '/promises'),
             'appointments' => $this->message($this->appointments($since), 'تعيين حكومي جديد', 'تعيينات حكومية جديدة', '/govtcvs/movements'),
-        ]);
+        };
     }
 
     /**

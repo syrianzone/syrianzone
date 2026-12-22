@@ -82,7 +82,7 @@ Design decisions:
 - **Nothing depends on one exact minute.** The production scheduler sleeps 60
   seconds after each run, so it skips a minute now and then. A prayer is due for
   5 minutes. The digest has two hours to go out, and remembers where the last
-  one stopped (`push:digest:cutoff` in the cache).
+  one stopped, for each topic (`push:digest:cutoff:*` in the cache).
 - **An address must parse the way the sender parses it.** The library builds 100
   requests at once, so one address that throws would lose the batch.
 - **A browser that is gone is deleted** when its push service answers 404 or 410.
@@ -98,8 +98,8 @@ Limits:
   not announced, because `published_at` keeps its first value.
 - A scheduled command that runs longer than 5 minutes at prayer time, such as a
   backup, loses that alert, because the scheduler runs one command at a time.
-- One queue worker sends everything. `SendPush` can run for 280 seconds, and
-  other queued jobs wait for it.
+- One queue worker sends everything, 1000 followers per job. A job that dies
+  loses its own 1000, because a retry would repeat the message to the rest.
 
 ### Turn it on
 

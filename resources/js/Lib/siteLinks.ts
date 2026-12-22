@@ -113,6 +113,7 @@ export const SITE_ICON_MAP: Record<string, React.ComponentType<{ className?: str
     trix: projectIcon('trix'),
     ludo: projectIcon('ludo'),
     barsis: projectIcon('barsis'),
+    officials: projectIcon('officials'),
     arbaa: projectIcon('arbaa'),
     chess: projectIcon('chess'),
     jisr: projectIcon('jisr'),

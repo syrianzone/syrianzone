@@ -25,6 +25,7 @@ export const TarneebIcon = projectIcon('tarneeb');
 export const TrixIcon = projectIcon('trix');
 export const LudoIcon = projectIcon('ludo');
 export const BarsisIcon = projectIcon('barsis');
+export const OfficialsQuizIcon = projectIcon('officials');
 export const ArbaaIcon = projectIcon('arbaa');
 export const ChessIcon = projectIcon('chess');
 export const JisrIcon = projectIcon('jisr');

@@ -267,6 +267,9 @@ Route::get('/games/ludo', function () {
 Route::get('/games/barsis', function () {
     return Inertia::render('Games/Barsis/Index');
 });
+// «وجوه الدولة»: the pool of faces is read live from the Government CVs
+// tracker, so the page needs a controller rather than a closure.
+Route::get('/games/officials', [\App\Http\Controllers\OfficialsGameController::class, 'show']);
 // Online «طرنيب», «تركس», «لودو» and «برسيس»: the leaderboard (indexed) and a
 // table or a profile (noindex, SeoMeta::NOINDEX_PREFIXES). The JSON API is
 // /api/v1/cards.

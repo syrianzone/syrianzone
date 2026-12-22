@@ -103,6 +103,7 @@
     { "slug": "games-trix", "title": "تركس", "subtitle": "لعبة الورق الشهيرة بالذكاء والتخطيط", "icon": "trix" },
     { "slug": "games-tarneeb-leaderboard", "title": "ترتيب لاعبي الطرنيب", "subtitle": "أعلى التقييمات في الطاولات المصنّفة أونلاين", "icon": "tarneeb" },
     { "slug": "games-trix-leaderboard", "title": "ترتيب لاعبي التركس", "subtitle": "أعلى التقييمات في الطاولات المصنّفة أونلاين", "icon": "trix" },
+    { "slug": "games-officials", "title": "وجوه الدولة", "subtitle": "هل تعرف الوزراء والمحافظين والمستشارين؟", "icon": "officials" },
     { "slug": "games-ludo", "title": "لودو", "subtitle": "العب مع أصحابك أونلاين أو ضد الحاسوب", "icon": "ludo" },
     { "slug": "games-ludo-leaderboard", "title": "ترتيب لاعبي لودو", "subtitle": "أعلى التقييمات في الطاولات المصنّفة أونلاين", "icon": "ludo" },
     { "slug": "games-barsis", "title": "برسيس", "subtitle": "لعبة الودع الشامية على لوح الصليب", "icon": "barsis" },

@@ -17,6 +17,7 @@ const SAVE_PREFIX = 'sz-games-save-';
 export const GAMES_RECORD_KEYS = {
   '2048': `${RECORD_PREFIX}2048-best`,
   solitare: `${RECORD_PREFIX}solitaire-best-time`,
+  officials: `${RECORD_PREFIX}officials-best-percent`,
 } as const;
 
 /** Games whose record is a win/loss tally. */

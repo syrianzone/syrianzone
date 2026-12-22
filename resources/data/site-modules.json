@@ -163,6 +163,16 @@
      "iconUrl": null
     },
     {
+     "id": "game_officials",
+     "title": "وجوه الدولة",
+     "subtitle": "هل تعرف الوزراء والمحافظين والمستشارين؟",
+     "href": "/games/officials",
+     "type": "web",
+     "target": "/games/officials",
+     "iconKey": "officials",
+     "iconUrl": null
+    },
+    {
      "id": "game_ludo",
      "title": "لودو",
      "subtitle": "لودو أونلاين مع أصحابك أو ضد الحاسوب",

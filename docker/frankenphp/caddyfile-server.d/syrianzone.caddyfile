@@ -21,8 +21,25 @@ handle @build_assets {
 }
 
 # Long-lived immutable caching for self-hosted fonts, Quran shards, and static packs.
-@immutable_static path /fonts/* /quran-data/* /flag-replacer/* /syid-assets/* /icons/*
+# Only files that exist get it: a missing one is a bare 404 that nothing caches,
+# not the app's HTML 404 page (a map that asks for a missing glyph range got
+# ~227 KB of HTML per request).
+@immutable_static {
+	path /fonts/* /quran-data/* /flag-replacer/* /syid-assets/* /icons/*
+	file
+}
 header @immutable_static Cache-Control "public, max-age=31536000, immutable"
+
+@missing_static {
+	path /fonts/* /quran-data/* /flag-replacer/* /syid-assets/* /icons/*
+	not file
+}
+# deferred, so it replaces the base image's year-long header for *.svg and fonts
+header @missing_static {
+	defer
+	Cache-Control "no-cache"
+}
+respond @missing_static 404
 
 # Static brand assets and bundled JSON/GeoJSON datasets (1-day TTL + 7-day SWR).
 @bundled_data path /assets/* /data/*

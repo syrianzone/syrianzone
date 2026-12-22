@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * A first-time or anonymous visitor hitting a public page does not need a
  * session or `Set-Cookie` header on the initial `GET`. Stripping cookies and
- * sending `Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=3600`
+ * sending `Cache-Control: max-age=0, public, s-maxage=300, stale-while-revalidate=300`
  * lets Cloudflare serve public HTML from edge PoPs (~20–40ms TTFB) while
  * signed-in visitors (who carry the session cookie) and Inertia XHR visits
  * bypass edge caching completely.

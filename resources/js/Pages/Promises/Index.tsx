@@ -9,6 +9,7 @@ import SmartFilterSearch from '@/Components/SmartFilterSearch';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
 import { ChartColumn, LayoutGrid, List, Plus, SearchX } from 'lucide-react';
 import { PageBody, PageHeader } from '@/Components/layout';
+import NotifyLink from '@/Components/NotifyLink';
 import { ProgressiveListFooter } from '@/Components/directory/ProgressiveListFooter';
 import { useProgressiveList } from '@/Lib/useProgressiveList';
 import { consumeQueryParams } from '@/Lib/authRedirect';
@@ -131,10 +132,13 @@ export default function PromisesIndex({ promises, stats, filters, dueSoonDays, s
                 description="سجل علني لما وعد به المسؤولون السوريون منذ 8 كانون الأول 2024، بالمصدر والتاريخ والموعد، مع عدّاد لكل وعد يبيّن ما بقي من الوقت أو ما مضى على انقضائه."
                 divider
                 actions={
-                    <Button type="button" size="sm" className="h-9 gap-1.5" onClick={() => setSuggestOpen(true)}>
-                        <Plus className="h-4 w-4" aria-hidden="true" />
-                        <span>اقترح وعداً</span>
-                    </Button>
+                    <>
+                        <NotifyLink />
+                        <Button type="button" size="sm" className="h-9 gap-1.5" onClick={() => setSuggestOpen(true)}>
+                            <Plus className="h-4 w-4" aria-hidden="true" />
+                            <span>اقترح وعداً</span>
+                        </Button>
+                    </>
                 }
             />
 

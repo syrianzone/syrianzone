@@ -55,6 +55,7 @@ const FOOTER_COLUMNS = [
         title: 'عن المنصة',
         links: [
             { href: '/about', label: 'عن المساحة السورية' },
+            { href: '/notifications', label: 'الإشعارات' },
             { href: '/changelog', label: 'سجلّ التحديثات' },
             { href: '/stats', label: 'الإحصاءات' },
             { href: '/board', label: 'لوحتي' },
@@ -66,6 +67,7 @@ const FOOTER_COLUMNS = [
 
 const SLIM_FOOTER_LINKS = [
     { href: '/about', label: 'عن المنصة' },
+    { href: '/notifications', label: 'الإشعارات' },
     { href: '/changelog', label: 'سجلّ التحديثات' },
     { href: '/stats', label: 'الإحصاءات' },
     { href: '/privacy', label: 'الخصوصية' },

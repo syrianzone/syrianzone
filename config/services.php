@@ -75,6 +75,12 @@ return [
         'url' => env('PRAYER_API_URL', 'https://api.aladhan.com/v1/timings'),
     ],
 
+    // the key pair that signs push notifications. no keys = no notifications.
+    'web_push' => [
+        'public_key' => env('WEB_PUSH_PUBLIC_KEY'),
+        'private_key' => env('WEB_PUSH_PRIVATE_KEY'),
+    ],
+
     // read at runtime, not baked into the bundle, so staging turns analytics off
     // by leaving GA_MEASUREMENT_ID empty in its .env. production keeps the id it
     // has always used.

@@ -10,6 +10,7 @@ import DirectoryResultCount from '@/Components/directory/DirectoryResultCount';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import { useDirectory, type DirectoryFacet } from '@/Components/directory/useDirectory';
 import { CardGrid, PageBody, PageHeader, SplitLayout } from '@/Components/layout';
+import NotifyLink from '@/Components/NotifyLink';
 import { Button } from '@/Components/ui/button';
 import {
     deadlineLabel,
@@ -149,10 +150,13 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
                     title="فرص العمل"
                     description="وظائف مفتوحة في الوزارات والهيئات الحكومية والمنظمات السورية من صفحاتها الرسمية، مع روابط بوابات توظيف أخرى."
                     actions={
-                        <Button type="button" size="sm" onClick={() => suggest(null)} className="gap-1.5">
-                            <Plus className="size-4" aria-hidden="true" />
-                            <span>إضافة وظيفة أو اقتراح تعديل</span>
-                        </Button>
+                        <>
+                            <NotifyLink />
+                            <Button type="button" size="sm" onClick={() => suggest(null)} className="gap-1.5">
+                                <Plus className="size-4" aria-hidden="true" />
+                                <span>إضافة وظيفة أو اقتراح تعديل</span>
+                            </Button>
+                        </>
                     }
                     divider
                 />

@@ -3335,6 +3335,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/push-subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets the topics of the calling browser. An empty list ends its subscription */
+        put: operations["v1.push-subscription.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/phonebook/categories": {
         parameters: {
             query?: never;
@@ -33695,6 +33712,61 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.push-subscription.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    endpoint: string;
+                    keys: {
+                        p256dh: string;
+                        auth: string;
+                    };
+                    topics: ("prayer" | "jobs" | "promises" | "appointments")[];
+                    /** @enum {string|null} */
+                    governorate?: "damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "deir-ez-zor" | "idlib" | "daraa" | "quneitra" | "sweida" | "rural-damascus" | "hasakah" | "raqqa" | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            topics: string[];
+                            governorate: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {

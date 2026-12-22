@@ -366,6 +366,12 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | POST | `/api/v1/promises/{number}/vote` | `api.v1.promises.vote` | PromiseController@vote | `api_user`, `throttle:promise-voting` |
 | POST | `/api/v1/promises` | `api.v1.promises.store` | PromiseController@storeSuggestion | `auth:sanctum`, `throttle:10,60` |
 
+## API: /api/v1/push-subscription
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| PUT | `/api/v1/push-subscription` | `api.v1.push-subscription.update` | NotificationsController@update | `throttle:30,1` |
+
 ## API: /api/v1/quran-bookmarks
 
 | Method | Path | Name | Handler | Guards |
@@ -1026,6 +1032,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/muslim/ramadan/{city}` |  | closure |  |
 | GET | `/muslim/ramadan` |  | closure |  |
 | GET | `/muslim` |  | closure |  |
+| GET | `/notifications` |  | NotificationsController@index |  |
 | GET | `/og/r/{type}/{key}.{format}` |  | OgCardController@show | `throttle:300,1` |
 | GET | `/phonebook` |  | PhonebookController@index |  |
 | GET | `/places` |  | closure |  |

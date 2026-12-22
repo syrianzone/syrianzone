@@ -38,6 +38,11 @@ watchSystemTheme();
 watchFontStorage();
 watchInstallPrompt();
 
+// Only a visitor who allowed notifications can have a subscription to repair.
+if ('Notification' in window && Notification.permission === 'granted') {
+    void import('@/Domain/push/push').then((push) => push.repairPushSubscription()).catch(() => undefined);
+}
+
 // If a visitor's tab or cached HTML references a Vite chunk hash from an older
 // deploy, reload once so the browser picks up the new manifest cleanly instead
 // of failing with an uncaught dynamic-import 404.

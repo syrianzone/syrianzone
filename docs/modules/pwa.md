@@ -1,7 +1,8 @@
-# Installable app (PWA)
+# Installable app (PWA) and notifications
 
 A visitor can put the site on a phone's home screen. It then opens in its own
-window, from its own icon.
+window, from its own icon. A visitor can also ask for notifications, with no
+account. On an iPhone, notifications work only after the install.
 
 | Part | Where |
 |---|---|
@@ -9,6 +10,11 @@ window, from its own icon.
 | Offline cache | `public/sw.js` |
 | Which steps to show, and when | `resources/js/Lib/installApp.ts` |
 | The card | `resources/js/Components/InstallCard.tsx`, loaded by `Components/ConditionalLayout.tsx` |
+| Notification topics | `resources/data/push-topics.json`, read by PHP and TypeScript |
+| The page where a visitor picks topics | `/notifications`, `resources/js/Pages/Notifications/Index.tsx` |
+| The browser's subscription | `resources/js/Domain/push/push.ts` |
+| Rules, sending, digest, prayer alerts | `app/Services/Push/` |
+| What the phone shows, and the tap | the `push` and `notificationclick` handlers in `public/sw.js` |
 
 ## The install card
 
@@ -29,6 +35,7 @@ The card does not open:
 - in the native apps. The iOS app's web view has no `Safari/` token, and the
   Android app's Custom Tab has an `android-app://zone.syrian.` referrer;
 - on transit and full-viewport pages, or in a game's focus mode;
+- on `/notifications`, which shows the same steps itself;
 - while the analytics consent card waits for an answer;
 - for 14 days after «ليس الآن», and never again after an install or «أضفتها».
 
@@ -47,3 +54,113 @@ iOS paints transparency black, and Android crops the icon to its own shape.
 flattened on `#3442a3`.
 
 `/assets/*` is cached for a day, so give a changed icon a new file name.
+
+## Notifications
+
+`PUT /api/v1/push-subscription` sets the topics of one browser. An empty list
+deletes its row. `push_subscriptions` has one row per browser: the address its
+push service gave it, its two keys, its topics and, for prayer times, a
+governorate. No account is linked.
+
+| Topic | When it sends | Source |
+|---|---|---|
+| `prayer` | At each prayer time in the visitor's governorate, by the site's default method | `push:prayer`, every minute |
+| `jobs` | Daily at 10:00 in Damascus, if jobs were added | `push:digest` |
+| `promises` | The same, if a promise was published or changed status | `push:digest` |
+| `appointments` | The same, if an appointment of the last 14 days was added | `push:digest` |
+
+Design decisions:
+
+- **A digest, not a message per change.** Editors publish many rows at once.
+  50 appointments in the tracker have the same date.
+- **The server sends only to the browsers' own push services** (`PushRules`).
+  A visitor supplies the address, so any other host is refused.
+- **Each message goes out once.** `SendPush` does not retry, because a retry
+  would send it again to phones that already have it.
+- **A prayer is due for 5 minutes.** The production scheduler sleeps 60 seconds
+  after each run, so it skips a minute now and then. A cache key stops a second
+  alert.
+- **A browser that is gone is deleted** when its push service answers 404 or 410.
+- **The browser keeps its own copy of the choice** in `localStorage['sz-push']`.
+  Browsers drop subscriptions without notice. `repairPushSubscription()` makes a
+  new one on the next visit.
+
+Limits:
+
+- A visitor who changed the calculation method or uses custom coordinates on
+  `/muslim/prayer` still gets alerts by governorate and default method.
+- One queue worker sends everything. `SendPush` can run for 280 seconds, and
+  other queued jobs wait for it.
+
+### Turn it on
+
+Notifications are off until the server has a key pair. `/notifications` then
+says that they are not available.
+
+1. Make a pair: `php artisan tinker --execute='print_r(Minishlink\WebPush\VAPID::createVapidKeys());'`
+2. Set `WEB_PUSH_PUBLIC_KEY` and `WEB_PUSH_PRIVATE_KEY` in the server's `.env`,
+   and restart the container.
+3. Run `php artisan push:digest --dry-run` to read today's messages without
+   sending them.
+
+Keep the pair. A new pair ends every subscription. Give staging its own.
+
+### Add a topic
+
+1. Add it to `resources/data/push-topics.json`. The page and the validation
+   read that file.
+2. Queue `SendPush` with a `PushMessage` where the news happens. For news that
+   editors publish in groups, add it to `DailyDigest` instead.
+3. Regenerate the API spec, because the topic list is part of it.
+
+## Where the site can notify
+
+A review of every section on 2026-12-22. A section qualifies if something
+changes, the visitor cannot know when, and the site has the data at that time.
+
+### Built
+
+`/muslim/prayer`, `/jobs`, `/promises`, `/govtcvs/movements`.
+
+### Next, by value to the visitor
+
+| Section | Notification | What it needs |
+|---|---|---|
+| `/crossings` | A crossing closes or opens again | **A bug fix first.** The page draws the bundled `crossings.json` and ignores the rows the server sends (`initialCrossings`). A status an admin saves reaches the API but not the page, so an alert would contradict it |
+| Weather (home, `/roznama`, `/board`) | Heavy rain, snow, a storm or heat tomorrow, by governorate | A decision on the thresholds. `WeatherService::currentMany()` already returns tomorrow for many places in one call |
+| `/muslim/adhkar` | Morning and evening reminder | Little: the same clock as `PrayerAlerts` |
+| `/muslim/ramadan` | Suhoor and iftar | Little, before 2027-02-08. Fajr and Maghrib alerts cover part of it |
+| Submissions: `/mishwar`, `/recipes`, `/transit/studio`, `/promises/suggest`, directory suggestions | "Your place was approved", or the reason it was not | A link from a subscription to an account. [mishwar-places.md](mishwar-places.md) lists this as a non-goal, so that decision must change first |
+| `/games/arbaa`, daily pace | Your turn: a player has 24 hours per move | The same account link |
+| `/games/chess`, `/games/tarneeb`, `/games/trix`, `/games/ludo`, `/games/barsis` | A friend joined your table | The same account link |
+| `/admin` | A submission waits for review | The same account link. `AdminOverview::pendingCountsFor()` has the counts |
+
+### Possible, lower value
+
+| Section | Notification | Why it waits |
+|---|---|---|
+| `/tierlist` | A rank changed | `TierlistChangeDetector` finds it, but only when the X account is configured |
+| `/polls` | A new poll opened | Rare. An announcement would cover it |
+| `/changelog`, `/aman` | A new section, or an urgent fraud warning | Their content ships with the code. Needs an admin form that sends to everyone, with a confirmation step |
+| `/roznama` events | Today's events in your governorate | A daily message for most followers, from an outside service |
+| `/transit` | A route changed in your city | Needs a city choice. Changes are rare |
+| `/recipes` | Recipe of the day | A reason to visit, not news |
+| `/muslim/quran` | Daily reading reminder | A personal hour for each visitor |
+| News feed (`/board`) | Headlines | High volume, and the publishers have their own apps |
+
+### No reason to notify
+
+- **Reference pages that change rarely:** `/phonebook`, `/govapps`,
+  `/syofficial`, `/sites`, `/abroad`, `/ministries`, `/governorates`, `/house`,
+  `/justice`, `/syid`, `/atlas`, `/wild`, `/ghars` and its pages, `/telecom-map`,
+  `/syrian-contributors`.
+- **`/currency`:** it converts old lira to new lira and has no live rate.
+- **`/gov-web`:** the scan is monthly, so an outage alert would be weeks late.
+- **Used alone, with nothing to wait for:** `/compass`, `/priorities`,
+  `/alignment`, `/shawarma`, `/board`, `/aman/reels`, `/aman/simulator`,
+  `/aman/fakenews`, `/aman/checklist`,
+  `/games/solitaire`, `/games/2048`, `/games/officials`, `/muslim/radio`,
+  `/muslim/qibla`.
+- **`/guesswho`:** both players are already in the room.
+- **Outside this site:** answers, Codex, Joory, Jard, news, the president game
+  and the flag replacer. They need their own subscription.

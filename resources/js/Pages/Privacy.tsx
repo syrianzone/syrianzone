@@ -25,7 +25,7 @@ export default function Privacy() {
                 width="narrow"
                 divider
                 title="سياسة الخصوصية"
-                description="آخر تحديث: 26 تشرين الثاني 2026"
+                description="آخر تحديث: 22 كانون الأول 2026"
             />
 
             <ReaderLayout>
@@ -104,6 +104,10 @@ export default function Privacy() {
                                 <div className="p-4 bg-card rounded-xl border border-border">
                                     <h3 className="font-bold text-foreground mb-1.5 text-sm">تفضيلات المظهر والخط</h3>
                                     <p className="text-xs">تُحفظ اختياراتك من بين 14 مظهراً متاحاً ونوع الخط محلياً في <span dir="ltr">localStorage</span>، وتُزامَن مع إعدادات حسابك تلقائياً عند تسجيل الدخول.</p>
+                                </div>
+                                <div className="p-4 bg-card rounded-xl border border-border">
+                                    <h3 className="font-bold text-foreground mb-1.5 text-sm">الإشعارات</h3>
+                                    <p className="text-xs">إذا فعّلت الإشعارات، نحفظ عنوان الاشتراك الذي يولّده متصفحك والمواضيع التي اخترتها ومحافظتك إن طلبت مواقيت الصلاة، دون ربطها بحسابك. تصل الإشعارات مشفّرة عبر خدمة متصفحك (Google أو Apple أو Mozilla أو Microsoft)، ويُحذف الاشتراك من خوادمنا عندما توقف كل المواضيع.</p>
                                 </div>
                                 <div className="p-4 bg-card rounded-xl border border-border">
                                     <h3 className="font-bold text-foreground mb-1.5 text-sm">الركن الإسلامي</h3>

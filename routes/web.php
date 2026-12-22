@@ -341,6 +341,7 @@ Route::get('/about', [AboutController::class, 'index']);
 Route::get('/changelog', function () {
     return Inertia::render('Changelog');
 });
+Route::get('/notifications', [\App\Http\Controllers\NotificationsController::class, 'index']);
 Route::get('/telecom-map', function () {
     return Inertia::render('TelecomMap/Index');
 });

@@ -84,7 +84,8 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
         {!focus && !fullBleed && <SiteFooter variant={isHome ? 'slim' : 'full'} />}
         {/* The popup and the install card are suppressed on transit and full-bleed interactive apps so they never block controls. */}
         {routeFamily(path) !== 'transit' && !fullBleed && <UnblockSyriaNotification />}
-        {routeFamily(path) !== 'transit' && !fullBleed && !focus && <DeferredInstallCard />}
+        {/* /notifications shows the install steps itself. */}
+        {routeFamily(path) !== 'transit' && !fullBleed && !focus && path !== '/notifications' && <DeferredInstallCard />}
         {DevRoleSwitcher && (
           <Suspense fallback={null}>
             <DevRoleSwitcher />

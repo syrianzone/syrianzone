@@ -23,6 +23,13 @@ use Illuminate\Support\Collection;
  */
 class MinistryDirectoryService
 {
+    /** The `eras` id in ministries.json for each recorded government phase. */
+    private const ERA_BY_PHASE = [
+        'caretaker_2024' => 'al_bashir',
+        'transitional_2025' => 'transitional_2025',
+        'reshuffle_2026' => 'current_2026',
+    ];
+
     /**
      * All raw entries from `resources/data/government/ministries.json`.
      *
@@ -421,8 +428,9 @@ class MinistryDirectoryService
     }
 
     /**
-     * Load live current minister/presidency tenures for active ministries and
-     * sovereign bodies keyed by primary `official_entity_id`.
+     * Load live current minister tenures for active ministries keyed by primary
+     * `official_entity_id`. Sovereign bodies keep the head in ministries.json: the
+     * Presidency records several people in one institution, so the newest is not its head.
      *
      * @param  list<array<string, mixed>>  $entries
      * @return array<string, GovtTenure>
@@ -431,7 +439,7 @@ class MinistryDirectoryService
     {
         $primaryEntityIds = [];
         foreach ($entries as $entry) {
-            if (($entry['status'] ?? null) !== 'current') {
+            if (($entry['status'] ?? null) !== 'current' || ($entry['kind'] ?? null) !== 'ministry') {
                 continue;
             }
             if (! empty($entry['official_entity_id'])) {
@@ -448,7 +456,7 @@ class MinistryDirectoryService
             /** @var Collection<int, GovtTenure> $tenures */
             $tenures = GovtTenure::query()
                 ->where('status', 'current')
-                ->whereIn('tier', ['minister', 'presidency'])
+                ->where('tier', 'minister')
                 ->whereIn('institution_id', $primaryEntityIds)
                 ->whereHas('official', fn ($q) => $q->published())
                 ->with([
@@ -575,6 +583,7 @@ class MinistryDirectoryService
                 foreach ($holders as $idx => $h) {
                     if ($idx !== $matchedIndex && ! empty($h['is_current'])) {
                         $holders[$idx]['is_current'] = false;
+                        $holders[$idx]['end_date'] ??= $this->recordedEndDate($h, $primaryEntityId);
                     }
                 }
 
@@ -611,6 +620,34 @@ class MinistryDirectoryService
     }
 
     /**
+     * When a replaced minister left, or null unless their latest term here is
+     * recorded as ended on an exact day after this one began.
+     *
+     * @param  array<string, mixed>  $holder
+     */
+    private function recordedEndDate(array $holder, string $institutionId): ?string
+    {
+        if (empty($holder['govtcvs_slug'])) {
+            return null;
+        }
+
+        $lastTerm = GovtTenure::query()
+            ->where('tier', 'minister')
+            ->where('institution_id', $institutionId)
+            ->whereHas('official', fn ($q) => $q->where('slug', $holder['govtcvs_slug']))
+            ->orderByDesc('started_at')
+            ->first();
+
+        if ($lastTerm?->status !== 'ended' || $lastTerm->end_date_precision !== 'exact') {
+            return null;
+        }
+
+        $endDate = $lastTerm->ended_at?->format('Y-m-d');
+
+        return $endDate > $holder['start_date'] ? $endDate : null;
+    }
+
+    /**
      * Build a ministry holder item from a live current GovtTenure + GovtOfficial,
      * preserving the exact holder payload contract.
      *
@@ -642,7 +679,7 @@ class MinistryDirectoryService
         return [
             'name' => (string) ($official->display_name_ar ?: $official->full_name_ar),
             'title' => (string) ($tenure->role_title_ar ?: ($matchedStatic['title'] ?? '')),
-            'era' => (string) ($tenure->government_phase ?: ($matchedStatic['era'] ?? 'transitional_2025')),
+            'era' => self::ERA_BY_PHASE[(string) $tenure->government_phase] ?? (string) ($matchedStatic['era'] ?? ''),
             'start_date' => $tenure->started_at?->format('Y-m-d') ?? ($matchedStatic['start_date'] ?? null),
             'end_date' => null,
             'is_current' => true,

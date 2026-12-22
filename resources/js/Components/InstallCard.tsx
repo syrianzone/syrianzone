@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Ellipsis, EllipsisVertical, Share, SquarePlus } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import {
@@ -78,12 +78,6 @@ export function InstallSteps({ guide }: { guide: InstallGuide }) {
  */
 export default function InstallCard({ guide, onClose }: { guide: InstallGuide; onClose: () => void }) {
     const canPrompt = useCanPromptInstall();
-
-    // The visitor can also install from the browser's menu while the card is open.
-    useEffect(() => {
-        window.addEventListener('appinstalled', onClose);
-        return () => window.removeEventListener('appinstalled', onClose);
-    }, [onClose]);
 
     const close = (installed: boolean) => {
         if (installed) finishInstallCard();

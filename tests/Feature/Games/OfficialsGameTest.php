@@ -179,5 +179,129 @@ test('/games/officials renders with an empty tracker', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Games/Officials/Index')
-            ->has('officials', 0));
+            ->has('officials', 0)
+            ->where('initialStats.modes.full.runs', 0)
+            ->where('initialStats.modes.full.average_percentage', null)
+            ->where('initialStats.rounds.positions.answers', 0));
+});
+
+test('anonymous quiz stats record per-question answers and per-mode runs', function () {
+    quizOfficial('energy', 'محمد البشير', ['tier' => 'minister', 'role_title_ar' => 'وزير الطاقة']);
+    quizOfficial('aleppo', 'عزام الغريب', ['tier' => 'governor', 'role_title_ar' => 'محافظ حلب']);
+
+    $this->getJson('/api/v1/games/officials/stats')
+        ->assertOk()
+        ->assertJsonPath('data.modes.full.runs', 0)
+        ->assertJsonPath('data.modes.full.average_percentage', null)
+        ->assertJsonPath('data.rounds.positions.answers', 0)
+        ->assertJsonPath('data.rounds.positions.average_percentage', null);
+
+    // Record per-question answers in full mode and in single-round practice mode.
+    $this->postJson('/api/v1/games/officials/answer', [
+        'mode' => 'full',
+        'round' => 'positions',
+        'official_id' => 'energy',
+        'correct' => true,
+    ])->assertOk()
+        ->assertJsonPath('data.rounds.positions.answers', 1)
+        ->assertJsonPath('data.rounds.positions.average_percentage', 100);
+
+    $this->postJson('/api/v1/games/officials/answer', [
+        'mode' => 'positions',
+        'round' => 'positions',
+        'official_id' => 'energy',
+        'correct' => false,
+    ])->assertOk()
+        ->assertJsonPath('data.rounds.positions.answers', 2)
+        ->assertJsonPath('data.rounds.positions.average_percentage', 50);
+
+    $this->postJson('/api/v1/games/officials/answer', [
+        'mode' => 'full',
+        'round' => 'governorates',
+        'official_id' => 'aleppo',
+        'correct' => true,
+    ])->assertOk();
+
+    // Verify per-question rows are stored separately per mode and official.
+    $this->assertDatabaseHas('officials_quiz_question_stats', [
+        'mode' => 'full',
+        'round' => 'positions',
+        'official_slug' => 'energy',
+        'correct_count' => 1,
+        'wrong_count' => 0,
+    ]);
+    $this->assertDatabaseHas('officials_quiz_question_stats', [
+        'mode' => 'positions',
+        'round' => 'positions',
+        'official_slug' => 'energy',
+        'correct_count' => 0,
+        'wrong_count' => 1,
+    ]);
+    $this->assertDatabaseHas('officials_quiz_question_stats', [
+        'mode' => 'full',
+        'round' => 'governorates',
+        'official_slug' => 'aleppo',
+        'correct_count' => 1,
+        'wrong_count' => 0,
+    ]);
+
+    // Record completed runs across different modes.
+    $this->postJson('/api/v1/games/officials/result', [
+        'mode' => 'full',
+        'correct' => 20,
+        'total' => 25,
+    ])->assertOk()
+        ->assertJsonPath('data.modes.full.runs', 1)
+        ->assertJsonPath('data.modes.full.average_percentage', 80);
+
+    $this->postJson('/api/v1/games/officials/result', [
+        'mode' => 'full',
+        'correct' => 10,
+        'total' => 25,
+    ])->assertOk()
+        ->assertJsonPath('data.modes.full.runs', 2)
+        ->assertJsonPath('data.modes.full.average_percentage', 60);
+
+    $this->postJson('/api/v1/games/officials/result', [
+        'mode' => 'governorates',
+        'correct' => 7,
+        'total' => 10,
+    ])->assertOk()
+        ->assertJsonPath('data.modes.governorates.runs', 1)
+        ->assertJsonPath('data.modes.governorates.average_percentage', 70)
+        ->assertJsonPath('data.modes.full.runs', 2);
+});
+
+test('anonymous quiz stats reject invalid payloads', function () {
+    quizOfficial('energy', 'محمد البشير', ['tier' => 'minister', 'role_title_ar' => 'وزير الطاقة']);
+
+    // Unknown official slug
+    $this->postJson('/api/v1/games/officials/answer', [
+        'mode' => 'full',
+        'round' => 'positions',
+        'official_id' => 'does-not-exist',
+        'correct' => true,
+    ])->assertUnprocessable()->assertJsonValidationErrors(['official_id']);
+
+    // Mismatched round for single-round practice mode
+    $this->postJson('/api/v1/games/officials/answer', [
+        'mode' => 'positions',
+        'round' => 'names',
+        'official_id' => 'energy',
+        'correct' => true,
+    ])->assertUnprocessable()->assertJsonValidationErrors(['round']);
+
+    // Correct > total
+    $this->postJson('/api/v1/games/officials/result', [
+        'mode' => 'full',
+        'correct' => 12,
+        'total' => 10,
+    ])->assertUnprocessable()->assertJsonValidationErrors(['correct']);
+
+    // Zero total
+    $this->postJson('/api/v1/games/officials/result', [
+        'mode' => 'full',
+        'correct' => 0,
+        'total' => 0,
+    ])->assertUnprocessable()->assertJsonValidationErrors(['total']);
 });

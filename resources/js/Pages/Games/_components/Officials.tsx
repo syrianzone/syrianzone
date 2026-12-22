@@ -7,21 +7,29 @@ import {
   Flame,
   ImageOff,
   ListRestart,
-  Quote,
   RotateCcw,
   Share2,
   SkipForward,
   Trophy,
   UserRound,
+  Users,
   X,
 } from 'lucide-react';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent } from '@/Components/ui/card';
+import ShareImageDialog from '@/Components/share/ShareImageDialog';
+import {
+  fetchOfficialsQuizStats,
+  recordOfficialsQuizAnswer,
+  recordOfficialsQuizResult,
+  type OfficialsQuizMode,
+  type OfficialsQuizStats,
+} from '@/Domain/games/officialsApi';
 import { copyText } from '@/Lib/copy';
 import { MEDIA_BASE } from '@/Lib/media';
-import { notify } from '@/Lib/notify';
-import { shareOrCopy } from '@/Lib/webShare';
 import { cn } from '@/Lib/utils';
+import OfficialsShareCard from './OfficialsShareCard';
 import {
   ROUNDS,
   VERDICT_LABELS,
@@ -32,6 +40,7 @@ import {
   portraitSrc,
   roundCandidates,
   summarize,
+  verdictFor,
   type AnswerRecord,
   type OfficialKind,
   type Question,
@@ -43,9 +52,10 @@ import { readRecord, recordResult } from '../_lib/scores';
 
 export interface OfficialsProps extends QuizPool {
   counts: Record<OfficialKind, number>;
+  initialStats?: OfficialsQuizStats | null;
 }
 
-type Mode = 'full' | RoundKey;
+type Mode = OfficialsQuizMode;
 type Phase = 'menu' | 'play' | 'done';
 
 const SHARE_URL = 'https://syrian.zone/games/officials';
@@ -53,8 +63,9 @@ const SHARE_URL = 'https://syrian.zone/games/officials';
 /** Keys 1 to 4 pick an option; Arabic-Indic digits work too. */
 const DIGITS: Record<string, number> = { '1': 0, '2': 1, '3': 2, '4': 3, '١': 0, '٢': 1, '٣': 2, '٤': 3 };
 
-function roundTitle(key: RoundKey): string {
-  return ROUNDS.find((r) => r.key === key)?.title ?? '';
+function modeLabel(mode: Mode): string {
+  if (mode === 'full') return 'التحدي الكامل';
+  return ROUNDS.find((r) => r.key === mode)?.title ?? '';
 }
 
 // ---------------------------------------------------------------------------
@@ -102,10 +113,12 @@ function Portrait({ question, onFailed }: { question: Question; onFailed: () => 
 function Menu({
   pool,
   best,
+  stats,
   onStart,
 }: {
   pool: OfficialsProps;
   best: number;
+  stats: OfficialsQuizStats | null;
   onStart: (mode: Mode) => void;
 }) {
   const fullSize = useMemo(
@@ -113,6 +126,7 @@ function Menu({
     [pool],
   );
   const playable = fullSize > 0;
+  const fullStats = stats?.modes?.full;
 
   return (
     <div className="mx-auto max-w-xl space-y-5">
@@ -122,19 +136,6 @@ function Menu({
             هل تعرف وجوه الحكومة؟ أربع جولات: طابق الوزراء مع وزاراتهم، والمحافظين مع محافظاتهم، وميّز
             الوزير من المحافظ من المستشار الرئاسي، ثم سمِّ الوجوه بأسمائها.
           </p>
-
-          <figure className="rounded-2xl border border-border/60 bg-muted/40 p-4">
-            <Quote className="mb-2 h-4 w-4 text-primary" aria-hidden="true" />
-            <blockquote className="space-y-1 text-sm leading-relaxed text-foreground">
-              {ROUNDS.map((r) => (
-                <p key={r.key}>«{r.tweet}»</p>
-              ))}
-            </blockquote>
-            <figcaption className="mt-2 text-xs text-muted-foreground">
-              من تغريدة بعد صور اجتماع الحكومة مع المحافظين والمستشارين الرئاسيين: «هل هذا أفضل من السوري
-              العادي؟». في النهاية نقارن نتيجتك بها.
-            </figcaption>
-          </figure>
 
           <Button
             type="button"
@@ -146,10 +147,23 @@ function Menu({
             <Trophy className="h-4 w-4" aria-hidden="true" />
             <span>ابدأ التحدي الكامل ({fullSize} سؤالاً)</span>
           </Button>
-          {best > 0 && (
-            <p className="text-center text-sm text-muted-foreground">
-              أفضل نتيجة لك في التحدي الكامل: <bdi dir="ltr" className="font-bold text-foreground">{best}%</bdi>
-            </p>
+          {(best > 0 || (fullStats && fullStats.runs > 0 && fullStats.average_percentage !== null)) && (
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-sm text-muted-foreground">
+              {best > 0 && (
+                <span>
+                  أفضل نتيجة لك: <bdi dir="ltr" className="font-bold text-foreground">{best}%</bdi>
+                </span>
+              )}
+              {fullStats && fullStats.runs > 0 && fullStats.average_percentage !== null && (
+                <span>
+                  متوسط المشاركين:{' '}
+                  <bdi dir="ltr" className="font-bold text-foreground">
+                    {Math.round(fullStats.average_percentage)}%
+                  </bdi>{' '}
+                  (<bdi dir="ltr">{fullStats.runs.toLocaleString('en-US')}</bdi> محاولة)
+                </span>
+              )}
+            </div>
           )}
         </CardContent>
       </Card>
@@ -186,7 +200,8 @@ function Menu({
           السير الذاتية للمسؤولين
         </Link>{' '}
         وتُحدَّث معها: {pool.counts.minister} وزيراً، و{pool.counts.governor} محافظاً، و{pool.counts.advisor}{' '}
-        من مستشاري رئاسة الجمهورية ممن لهم صورة موثّقة. نتيجتك تبقى على جهازك.
+        من مستشاري رئاسة الجمهورية ممن لهم صورة موثّقة. تُسجَّل النتائج بشكل مجهول لحساب متوسط المشاركين،
+        ويُحفظ أفضل رقم لك على جهازك.
       </p>
     </div>
   );
@@ -197,12 +212,14 @@ function Menu({
 function Play({
   deck,
   mode,
+  onAnswer,
   onFinish,
   onQuit,
   onImageFailed,
 }: {
   deck: Question[];
   mode: Mode;
+  onAnswer: (question: Question, correct: boolean) => void;
   onFinish: (records: AnswerRecord[]) => void;
   onQuit: () => void;
   /** A face that would not load: the next deal leaves it out. */
@@ -260,8 +277,9 @@ function Play({
       if (answered) return;
       setChosen(option);
       setRecords((prev) => [...prev, { question, chosen: option }]);
+      onAnswer(question, option === question.correct);
     },
-    [answered, question],
+    [answered, onAnswer, question],
   );
 
   const skip = useCallback(() => {
@@ -434,6 +452,7 @@ function Results({
   mode,
   best,
   improved,
+  stats,
   onReplay,
   onMenu,
 }: {
@@ -441,18 +460,18 @@ function Results({
   mode: Mode;
   best: number;
   improved: boolean;
+  stats: OfficialsQuizStats | null;
   onReplay: () => void;
   onMenu: () => void;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const [shareOpen, setShareOpen] = useState(false);
   useEffect(() => headingRef.current?.focus(), []);
 
   const shareText = buildShareText(summary, SHARE_URL);
-
-  const share = async () => {
-    const outcome = await shareOrCopy({ title: 'وجوه الدولة', text: shareText });
-    if (outcome === 'copied') notify.copy('نُسخت النتيجة، الصقها حيث تريد');
-  };
+  const modeStats = stats?.modes?.[mode] ?? null;
+  const modeAvg = modeStats && modeStats.runs > 0 ? modeStats.average_percentage : null;
+  const modeVerdict = modeAvg !== null ? verdictFor(summary.percentage, modeAvg) : null;
 
   return (
     <div className="mx-auto max-w-xl space-y-4">
@@ -485,9 +504,9 @@ function Results({
           </p>
         </div>
         <CardContent className="space-y-2 p-5">
-          <Button type="button" size="lg" className="w-full gap-2 font-bold" onClick={share}>
+          <Button type="button" size="lg" className="w-full gap-2 font-bold" onClick={() => setShareOpen(true)}>
             <Share2 className="h-4 w-4" aria-hidden="true" />
-            <span>شارك نتيجتك</span>
+            <span>مشاركة بطاقة النتيجة</span>
           </Button>
           <div className="grid grid-cols-2 gap-2">
             <Button
@@ -511,42 +530,100 @@ function Results({
         </CardContent>
       </Card>
 
-      <section aria-labelledby="officials-vs-tweet" className="space-y-2">
-        <h2 id="officials-vs-tweet" className="text-sm font-bold text-foreground">
-          نتيجتك مقارنة بالتغريدة
-        </h2>
-        <ul className="space-y-2">
-          {summary.rounds.map((r) => {
-            const you = Math.round(r.share * 100);
-            const tweet = Math.round(r.round.benchmark * 100);
-            return (
-              <li key={r.round.key}>
-                <Card>
-                  <CardContent className="space-y-2 p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-foreground">{r.round.title}</span>
-                      <span
-                        className={cn(
-                          'rounded-full px-2 py-0.5 text-xs font-bold',
-                          r.verdict === 'better' && 'bg-success/15 text-success',
-                          r.verdict === 'same' && 'bg-muted text-muted-foreground',
-                          r.verdict === 'worse' && 'bg-destructive/15 text-destructive',
+      <section aria-labelledby="officials-vs-average" className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="officials-vs-average" className="flex items-center gap-1.5 text-sm font-bold text-foreground">
+            <Users className="h-4 w-4 text-primary" aria-hidden="true" />
+            <span>نتيجتك مقارنة بمتوسط المشاركين</span>
+          </h2>
+          {modeStats && modeStats.runs > 0 && (
+            <Badge variant="secondary" className="text-xs font-semibold">
+              <bdi dir="ltr">{modeStats.runs.toLocaleString('en-US')}</bdi>&nbsp;محاولة
+            </Badge>
+          )}
+        </div>
+
+        <Card>
+          <CardContent className="space-y-2.5 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-bold text-foreground">{modeLabel(mode)}</span>
+              {modeVerdict && (
+                <span
+                  className={cn(
+                    'rounded-full px-2 py-0.5 text-xs font-bold',
+                    modeVerdict === 'above' && 'bg-success/15 text-success',
+                    modeVerdict === 'average' && 'bg-muted text-muted-foreground',
+                    modeVerdict === 'below' && 'bg-destructive/15 text-destructive',
+                  )}
+                >
+                  {VERDICT_LABELS[modeVerdict]}
+                </span>
+              )}
+            </div>
+            <Bar
+              label="أنت"
+              value={summary.percentage}
+              detail={`${summary.percentage}%`}
+              tone="bg-primary"
+            />
+            {modeAvg !== null ? (
+              <Bar
+                label="المتوسط"
+                value={Math.round(modeAvg)}
+                detail={`${Math.round(modeAvg)}%`}
+                tone="bg-muted-foreground/50"
+              />
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                ستظهر المقارنة مع متوسط المشاركين فور تسجيل أولى النتائج.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        {summary.rounds.length > 1 && (
+          <ul className="space-y-2">
+            {summary.rounds.map((r) => {
+              const roundStat = stats?.rounds?.[r.round.key] ?? null;
+              const roundAvg = roundStat && roundStat.answers > 0 ? roundStat.average_percentage : null;
+              const verdict = roundAvg !== null ? verdictFor(r.percentage, roundAvg) : null;
+              return (
+                <li key={r.round.key}>
+                  <Card>
+                    <CardContent className="space-y-2 p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-foreground">{r.round.title}</span>
+                        {verdict && (
+                          <span
+                            className={cn(
+                              'rounded-full px-2 py-0.5 text-xs font-bold',
+                              verdict === 'above' && 'bg-success/15 text-success',
+                              verdict === 'average' && 'bg-muted text-muted-foreground',
+                              verdict === 'below' && 'bg-destructive/15 text-destructive',
+                            )}
+                          >
+                            {VERDICT_LABELS[verdict]}
+                          </span>
                         )}
-                      >
-                        {VERDICT_LABELS[r.verdict]}
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground">«{r.round.tweet}»</p>
-                    <Bar label="أنت" value={you} detail={`${r.correct}/${r.total}`} tone="bg-primary" />
-                    <Bar label="التغريدة" value={tweet} detail={`${tweet}%`} tone="bg-muted-foreground/50" />
-                  </CardContent>
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
+                      </div>
+                      <Bar label="أنت" value={r.percentage} detail={`${r.correct}/${r.total}`} tone="bg-primary" />
+                      {roundAvg !== null && (
+                        <Bar
+                          label="المتوسط"
+                          value={Math.round(roundAvg)}
+                          detail={`${Math.round(roundAvg)}%`}
+                          tone="bg-muted-foreground/50"
+                        />
+                      )}
+                    </CardContent>
+                  </Card>
+                </li>
+              );
+            })}
+          </ul>
+        )}
         <p className="text-xs leading-relaxed text-muted-foreground">
-          نسب التغريدة تقديرنا لما كتبته بالكلمات، وليست رقماً قالته.
+          تُحسب المتوسطات من نتائج المشاركين المسجّلة بشكل مجهول.
         </p>
       </section>
 
@@ -579,6 +656,28 @@ function Results({
           </ul>
         </section>
       )}
+      <ShareImageDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        title="مشاركة بطاقة النتيجة"
+        description="معاينة بطاقة نتيجتك في تحدّي وجوه الدولة."
+        filename={`syrianzone-officials-${mode}-${summary.correct}-of-${summary.total}.png`}
+        shareTitle="وجوه الدولة"
+        shareText={shareText}
+        allowFormatToggle
+        defaultFormat="story"
+        analyticsModule="officials-quiz"
+        renderCard={({ themeId, format, cardRef }) => (
+          <OfficialsShareCard
+            ref={cardRef}
+            summary={summary}
+            mode={mode}
+            stats={stats}
+            themeKey={themeId}
+            format={format}
+          />
+        )}
+      />
     </div>
   );
 }
@@ -616,6 +715,8 @@ export default function Officials(pool: OfficialsProps) {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [best, setBest] = useState(0);
   const [improved, setImproved] = useState(false);
+  const [stats, setStats] = useState<OfficialsQuizStats | null>(pool.initialStats ?? null);
+  const submittedRunRef = useRef<number | null>(null);
   // Faces whose portrait failed this visit; dealing them again would only ask
   // the player to skip them again.
   const failedIds = useRef<Set<string>>(new Set());
@@ -623,11 +724,24 @@ export default function Officials(pool: OfficialsProps) {
   // The record lives in localStorage, so read it after hydration.
   useEffect(() => setBest(readRecord('officials')), []);
 
+  // Fetch anonymous stats if the server did not hydrate them.
+  useEffect(() => {
+    if (pool.initialStats !== undefined && pool.initialStats !== null) return;
+    const controller = new AbortController();
+    fetchOfficialsQuizStats(controller.signal)
+      .then((fresh) => setStats(fresh))
+      .catch(() => {
+        /* non-blocking: game remains playable offline */
+      });
+    return () => controller.abort();
+  }, [pool.initialStats]);
+
   const start = useCallback(
     (next: Mode) => {
       const usable = { ...pool, officials: pool.officials.filter((o) => !failedIds.current.has(o.id)) };
       const dealt = buildDeck(usable, Math.random, next === 'full' ? undefined : next);
       if (dealt.length === 0) return;
+      submittedRunRef.current = null;
       setMode(next);
       setDeck(dealt);
       setRun((n) => n + 1);
@@ -635,6 +749,22 @@ export default function Officials(pool: OfficialsProps) {
       setPhase('play');
     },
     [pool],
+  );
+
+  const handleAnswer = useCallback(
+    (question: Question, correct: boolean) => {
+      recordOfficialsQuizAnswer({
+        mode,
+        round: question.round,
+        official_id: question.official.id,
+        correct,
+      })
+        .then((fresh) => setStats(fresh))
+        .catch(() => {
+          /* non-blocking: game remains playable offline */
+        });
+    },
+    [mode],
   );
 
   const finish = useCallback(
@@ -647,10 +777,22 @@ export default function Officials(pool: OfficialsProps) {
       } else {
         setImproved(false);
       }
+      if (result.total > 0 && submittedRunRef.current !== run) {
+        submittedRunRef.current = run;
+        recordOfficialsQuizResult({
+          mode,
+          correct: result.correct,
+          total: result.total,
+        })
+          .then((fresh) => setStats(fresh))
+          .catch(() => {
+            /* non-blocking: game remains playable offline */
+          });
+      }
       setSummary(result);
       setPhase('done');
     },
-    [mode],
+    [mode, run],
   );
 
   if (phase === 'play') {
@@ -659,6 +801,7 @@ export default function Officials(pool: OfficialsProps) {
         key={run}
         deck={deck}
         mode={mode}
+        onAnswer={handleAnswer}
         onFinish={finish}
         onQuit={() => setPhase('menu')}
         onImageFailed={(id) => failedIds.current.add(id)}
@@ -672,20 +815,20 @@ export default function Officials(pool: OfficialsProps) {
         mode={mode}
         best={best}
         improved={improved}
+        stats={stats}
         onReplay={() => start(mode)}
         onMenu={() => setPhase('menu')}
       />
     );
   }
-  return <Menu pool={pool} best={best} onStart={start} />;
+  return <Menu pool={pool} best={best} stats={stats} onStart={start} />;
 }
 
 export function OfficialsRules() {
   return (
     <>
       <p>
-        تظهر صورة مسؤول سوري حالي، وتختار الإجابة من الخيارات. التحدي الكامل أربع جولات مستوحاة من تغريدة عن
-        صور اجتماع الحكومة:
+        تظهر صورة مسؤول سوري حالي، وتختار الإجابة من الخيارات. التحدي الكامل أربع جولات:
       </p>
       <ul className="list-disc space-y-1 ps-5">
         <li>
@@ -706,8 +849,8 @@ export function OfficialsRules() {
         عليك. على الحاسوب اختر بالأرقام 1 إلى 4.
       </p>
       <p>
-        في النهاية تُقارن نتيجتك في كل جولة بما كتبته التغريدة، ويُحفظ أفضل رقم لك في التحدي الكامل على جهازك
-        فقط.
+        في النهاية تُقارن نتيجتك بمتوسط المشاركين (تُسجَّل النتائج بشكل مجهول)، ويُحفظ أفضل رقم لك في التحدي
+        الكامل على جهازك.
       </p>
       <p>
         الوجوه والمناصب من قسم السير الذاتية للمسؤولين، وتتحدّث تلقائياً مع كل تعيين جديد.

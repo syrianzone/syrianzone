@@ -174,6 +174,14 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 |---|---|---|---|---|
 | GET | `/api/v1/feed` | `api.v1.feed.show` | FeedController@show | `throttle:60,1` |
 
+## API: /api/v1/games
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/games/officials/stats` | `api.v1.games.officials.stats` | OfficialsGameController@stats | `throttle:60,1,officials-quiz-stats` |
+| POST | `/api/v1/games/officials/answer` | `api.v1.games.officials.answer` | OfficialsGameController@recordAnswer | `throttle:180,1` |
+| POST | `/api/v1/games/officials/result` | `api.v1.games.officials.result` | OfficialsGameController@recordResult | `throttle:30,1` |
+
 ## API: /api/v1/gov-web
 
 | Method | Path | Name | Handler | Guards |

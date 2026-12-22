@@ -3352,6 +3352,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/games/officials/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Anonymous community averages for each mode and round */
+        get: operations["v1.games.officials.stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/games/officials/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count one answered question (mode × round × official); answers with the refreshed counters */
+        post: operations["v1.games.officials.answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/games/officials/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count one finished run for a mode; answers with the refreshed counters */
+        post: operations["v1.games.officials.result"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/phonebook/categories": {
         parameters: {
             query?: never;
@@ -33742,9 +33793,10 @@ export interface operations {
             content: {
                 "application/json": {
                     endpoint: string;
-                    keys: {
-                        p256dh: string;
-                        auth: string;
+                    /** @description Not needed to end a subscription. PushSubscriptions refuses topics without them. */
+                    keys?: {
+                        p256dh?: string;
+                        auth?: string;
                     };
                     topics: ("prayer" | "jobs" | "promises" | "appointments")[];
                     /** @enum {string|null} */
@@ -33762,6 +33814,181 @@ export interface operations {
                         data: {
                             topics: string[];
                             governorate: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.games.officials.stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            modes: {
+                                [key: string]: {
+                                    runs: number;
+                                    average_percentage: number | null;
+                                };
+                            };
+                            rounds: {
+                                [key: string]: {
+                                    answers: number;
+                                    average_percentage: number | null;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.games.officials.answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    mode: "full" | "positions" | "governorates" | "roles" | "names";
+                    /** @enum {string} */
+                    round: "positions" | "governorates" | "roles" | "names";
+                    official_id: string;
+                    correct: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            modes: {
+                                [key: string]: {
+                                    runs: number;
+                                    average_percentage: number | null;
+                                };
+                            };
+                            rounds: {
+                                [key: string]: {
+                                    answers: number;
+                                    average_percentage: number | null;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.games.officials.result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    mode: "full" | "positions" | "governorates" | "roles" | "names";
+                    correct: number;
+                    total: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            modes: {
+                                [key: string]: {
+                                    runs: number;
+                                    average_percentage: number | null;
+                                };
+                            };
+                            rounds: {
+                                [key: string]: {
+                                    answers: number;
+                                    average_percentage: number | null;
+                                };
+                            };
                         };
                     };
                 };

@@ -14,7 +14,8 @@ export interface InstallEnvironment {
     maxTouchPoints: number;
     /** The page already runs from the home screen. */
     standalone: boolean;
-    referrer: string;
+    /** The native Android app opened this tab. */
+    nativeApp: boolean;
 }
 
 interface BeforeInstallPromptEvent extends Event {
@@ -33,10 +34,9 @@ export function installGuideFor({
     userAgent,
     maxTouchPoints,
     standalone,
-    referrer,
+    nativeApp,
 }: InstallEnvironment): InstallGuide | null {
-    // The native Android app opens site pages in a Chrome Custom Tab.
-    if (standalone || referrer.startsWith('android-app://zone.syrian.')) return null;
+    if (standalone || nativeApp) return null;
 
     if (/Android/i.test(userAgent)) {
         return IN_APP_BROWSER.test(userAgent) || userAgent.includes('; wv)') ? 'in-app' : 'android';
@@ -58,6 +58,20 @@ export function isInstallCardDue(stored: string | null, now: number): boolean {
     return !(now < Number(stored));
 }
 
+/**
+ * The native Android app opens site pages in a Chrome Custom Tab and names itself
+ * in the referrer of the first page only, so the tab remembers it.
+ */
+function openedByNativeApp(): boolean {
+    const named = document.referrer.startsWith('android-app://zone.syrian.');
+    try {
+        if (named) sessionStorage.setItem('sz-native-app', '1');
+        return sessionStorage.getItem('sz-native-app') === '1';
+    } catch {
+        return named;
+    }
+}
+
 export function currentInstallGuide(): InstallGuide | null {
     if (typeof window === 'undefined') return null;
     return installGuideFor({
@@ -66,7 +80,7 @@ export function currentInstallGuide(): InstallGuide | null {
         standalone:
             window.matchMedia('(display-mode: standalone)').matches ||
             (navigator as Navigator & { standalone?: boolean }).standalone === true,
-        referrer: document.referrer,
+        nativeApp: openedByNativeApp(),
     });
 }
 
@@ -106,6 +120,7 @@ function setPromptEvent(event: BeforeInstallPromptEvent | null): void {
 
 /** Called once from app.tsx: the browser sends these events before any card exists. */
 export function watchInstallPrompt(): void {
+    openedByNativeApp();
     window.addEventListener('beforeinstallprompt', (event) => {
         // Desktop browsers send it too, and keep their own install button.
         if (currentInstallGuide() !== 'android') return;

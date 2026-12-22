@@ -17,9 +17,11 @@ use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Response;
 use Http\Adapter\Guzzle7\Client as GuzzleAdapter;
 use Http\Client\HttpAsyncClient;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
 use Minishlink\WebPush\VAPID;
 use Psr\Http\Message\RequestInterface;
 
@@ -269,6 +271,17 @@ describe('the daily digest', function () {
 
         $this->artisan('push:digest')->assertSuccessful();
         Carbon::setTestNow('2026-12-22 07:05');
+        $this->artisan('push:digest')->assertSuccessful();
+        Queue::assertPushed(SendPush::class, 1);
+    });
+
+    it('tries again when the news could not be read', function () {
+        Queue::fake([SendPush::class]);
+        digestJob('طبيب');
+        Schema::rename('job_listings', 'unreadable');
+        expect(fn () => $this->artisan('push:digest')->run())->toThrow(QueryException::class);
+
+        Schema::rename('unreadable', 'job_listings');
         $this->artisan('push:digest')->assertSuccessful();
         Queue::assertPushed(SendPush::class, 1);
     });

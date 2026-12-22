@@ -33,8 +33,8 @@ The card does not open:
 - on a computer;
 - when the site already runs from the home screen;
 - in the native apps. The iOS app's web view has no `Safari/` token. The Android
-  app puts its package name in the referrer (`ExternalActions.openWeb`). Two
-  cases remain: an Android app older than that line, and the few pages the iOS
+  app puts its package name in the referrer (`ExternalActions.openWeb`), and the
+  tab remembers it. Two cases remain: an Android app older than that line, and the few pages the iOS
   app opens in Safari's own sheet, which sends Safari's user agent;
 - on transit and full-viewport pages, or in a game's focus mode;
 - on `/notifications`, which shows the same steps itself;
@@ -94,6 +94,8 @@ Limits:
 
 - A visitor who changed the calculation method or uses custom coordinates on
   `/muslim/prayer` still gets alerts by governorate and default method.
+- An official who is published, hidden, given a new post and published again is
+  not announced, because `published_at` keeps its first value.
 - A scheduled command that runs longer than 5 minutes at prayer time, such as a
   backup, loses that alert, because the scheduler runs one command at a time.
 - One queue worker sends everything. `SendPush` can run for 280 seconds, and
@@ -110,7 +112,8 @@ says that they are not available.
 3. Run `php artisan push:digest --dry-run` to read today's messages without
    sending them.
 
-Keep the pair. A new pair ends every subscription. Give staging its own.
+Keep the pair. A new pair ends every subscription until its visitor changes a
+topic on `/notifications`. Give staging its own.
 
 ### Add a topic
 

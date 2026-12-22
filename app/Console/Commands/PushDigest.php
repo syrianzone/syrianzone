@@ -28,12 +28,14 @@ class PushDigest extends Command
 
             return self::SUCCESS;
         }
+        // Read the news before the cutoff moves, so an error here is tried again in
+        // five minutes. Move it before sending, so nobody gets a message twice.
+        $messages = $digest->since($since);
         if ($send) {
-            // First: if the run fails halfway, nobody gets the same message twice.
             Cache::forever(self::CUTOFF, $now->toIso8601String());
         }
 
-        foreach ($digest->since($since) as $topic => $message) {
+        foreach ($messages as $topic => $message) {
             $this->line("{$topic}: {$message->title}\n{$message->body}\n{$message->url}");
             if ($send) {
                 SendPush::dispatch($topic, $message);

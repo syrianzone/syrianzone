@@ -27,6 +27,7 @@ use App\Http\Controllers\GovtCvController;
 use App\Http\Controllers\GuessWhoController;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\MetricsController;
+use App\Http\Controllers\OfficialsGameController;
 use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\PlaceDiscoveryController;
 use App\Http\Controllers\PlaceEditSuggestionController;
@@ -591,6 +592,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/stats', [AmanController::class, 'stats'])->middleware('throttle:60,1,aman-stats')->name('api.v1.aman.stats');
         Route::post('/answer', [AmanController::class, 'recordAnswer'])->middleware('throttle:120,1')->name('api.v1.aman.answer');
         Route::post('/result', [AmanController::class, 'recordResult'])->middleware('throttle:30,1')->name('api.v1.aman.result');
+    });
+
+    Route::prefix('games/officials')->group(function () {
+        Route::get('/stats', [OfficialsGameController::class, 'stats'])->middleware('throttle:60,1,officials-quiz-stats')->name('api.v1.games.officials.stats');
+        Route::post('/answer', [OfficialsGameController::class, 'recordAnswer'])->middleware('throttle:180,1')->name('api.v1.games.officials.answer');
+        Route::post('/result', [OfficialsGameController::class, 'recordResult'])->middleware('throttle:30,1')->name('api.v1.games.officials.result');
     });
 
     // Wasfatna (وصفاتنا): public reads + authenticated contributor writes.

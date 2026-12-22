@@ -92775,6 +92775,405 @@
                 ]
             }
         },
+        "/v1/games/officials/stats": {
+            "get": {
+                "operationId": "v1.games.officials.stats",
+                "summary": "Anonymous community averages for each mode and round",
+                "tags": [
+                    "OfficialsGame"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "modes": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "runs": {
+                                                                "type": "integer"
+                                                            },
+                                                            "average_percentage": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "runs",
+                                                            "average_percentage"
+                                                        ]
+                                                    }
+                                                },
+                                                "rounds": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "answers": {
+                                                                "type": "integer"
+                                                            },
+                                                            "average_percentage": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "answers",
+                                                            "average_percentage"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "modes",
+                                                "rounds"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/games/officials/answer": {
+            "post": {
+                "operationId": "v1.games.officials.answer",
+                "summary": "Count one answered question (mode \u00d7 round \u00d7 official); answers with the refreshed counters",
+                "tags": [
+                    "OfficialsGame"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                            "full",
+                                            "positions",
+                                            "governorates",
+                                            "roles",
+                                            "names"
+                                        ]
+                                    },
+                                    "round": {
+                                        "type": "string",
+                                        "enum": [
+                                            "positions",
+                                            "governorates",
+                                            "roles",
+                                            "names"
+                                        ]
+                                    },
+                                    "official_id": {
+                                        "type": "string",
+                                        "maxLength": 160
+                                    },
+                                    "correct": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "mode",
+                                    "round",
+                                    "official_id",
+                                    "correct"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "modes": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "runs": {
+                                                                "type": "integer"
+                                                            },
+                                                            "average_percentage": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "runs",
+                                                            "average_percentage"
+                                                        ]
+                                                    }
+                                                },
+                                                "rounds": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "answers": {
+                                                                "type": "integer"
+                                                            },
+                                                            "average_percentage": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "answers",
+                                                            "average_percentage"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "modes",
+                                                "rounds"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/games/officials/result": {
+            "post": {
+                "operationId": "v1.games.officials.result",
+                "summary": "Count one finished run for a mode; answers with the refreshed counters",
+                "tags": [
+                    "OfficialsGame"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                            "full",
+                                            "positions",
+                                            "governorates",
+                                            "roles",
+                                            "names"
+                                        ]
+                                    },
+                                    "correct": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 50
+                                    },
+                                    "total": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 50
+                                    }
+                                },
+                                "required": [
+                                    "mode",
+                                    "correct",
+                                    "total"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "modes": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "runs": {
+                                                                "type": "integer"
+                                                            },
+                                                            "average_percentage": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "runs",
+                                                            "average_percentage"
+                                                        ]
+                                                    }
+                                                },
+                                                "rounds": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "answers": {
+                                                                "type": "integer"
+                                                            },
+                                                            "average_percentage": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "answers",
+                                                            "average_percentage"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "modes",
+                                                "rounds"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/v1/admin/phonebook/categories": {
             "post": {
                 "operationId": "v1.admin.phonebook.categories.store",

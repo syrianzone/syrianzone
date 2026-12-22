@@ -817,16 +817,22 @@ each game). The sitemap lists `/games` and each routable game from its record in
 
 ## Officials quiz (وجوه الدولة)
 
-`/games/officials` was requested on X: a post said its author could match the
-faces of the ministers to their portfolios except a few, knew 4 of the 5
-presidential advisors, knew which faces were governors but not all their
-governorates, and remembered fewer than 10 names. The full challenge has one
-round for each claim (`ROUNDS` in `Pages/Games/_lib/officialsQuiz.ts`):
-portfolio (8 questions), governorate (6), role: minister, governor or
-presidential advisor (5), and name (6). Each round can also be played alone
-(up to 10 questions). The results screen compares each round with our reading
-of the post (`benchmark`, a share of right answers) and links every missed
-face to its `/govtcvs/{slug}` page.
+`/games/officials` is a face quiz on Syria's current ministers, governors and
+presidential advisors. The full challenge has four rounds (`ROUNDS` in
+`Pages/Games/_lib/officialsQuiz.ts`): portfolio (8 questions), governorate (6),
+role: minister, governor or presidential advisor (5), and name (6). Each round
+can also be played alone (up to 10 questions).
+
+Answers and completed runs are recorded anonymously via
+`/api/v1/games/officials/{stats,answer,result}` (`OfficialsQuizStats`):
+- `officials_quiz_question_stats` stores per-question `(mode, round, official_slug)` correct/wrong counters.
+- `officials_quiz_mode_stats` stores per-mode completed run counts and score sums.
+
+The results screen compares the player's score against the community average for
+the mode (and per round in the full challenge), opens a BrandShareFrame PNG
+share card via `ShareImageDialog` (`OfficialsShareCard`, 9:16 story or 1:1
+square in light/dark), and links every missed face to its `/govtcvs/{slug}`
+page.
 
 The pool is not a copy. `OfficialsQuizPool` reads every `current` tenure
 (no `ended_at`) of tier `minister`, `governor` or `advisory` whose official is

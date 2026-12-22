@@ -574,6 +574,12 @@ describe('pages render their content on the server', () => {
         expect(cleanHtml).toContain('كم باقي على رمضان 1448؟');
         expect(cleanHtml).toContain('متبقٍ 74 يوماً');
         expect(cleanHtml).toContain('href="/muslim/ramadan"');
+        // Lunar & daylight observatory renders deterministically on SSR
+        expect(cleanHtml).toContain('الطور القمري اليوم');
+        expect(cleanHtml).toContain('طول النهار');
+        expect(cleanHtml).toContain('طول الليل');
+        expect(cleanHtml).toContain('قوس الأفق والنهار');
+        expect(cleanHtml).toContain('مواقيت الصلاة في دمشق');
     });
 
     it('renders transit city H1, intro with route count/last update, and crawlable route links with fares', async () => {

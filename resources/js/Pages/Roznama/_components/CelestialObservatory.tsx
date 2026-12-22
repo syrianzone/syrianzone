@@ -1,0 +1,455 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from '@inertiajs/react';
+import { AlertCircle, MapPin } from 'lucide-react';
+import { Badge } from '@/Components/ui/badge';
+import { Node } from '@/Components/brand/Node';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
+import {
+  DEFAULT_PRAYER_METHOD,
+  PRAYER_KEYS,
+  PRAYER_LABELS,
+  type PrayerKey,
+  type PrayerMethod,
+} from '@/Domain/prayer/methods';
+import { formatHijriDate } from '@/Domain/prayer/hijri';
+import { prayerSchedule } from '@/Domain/prayer/nextPrayer';
+import { wallDateIn } from '@/Domain/prayer/zonedTime';
+import { PrayerIcon } from '@/Domain/prayer/PrayerIcon';
+import { WeatherIcon } from '@/Domain/weather/WeatherIcon';
+import type { WeatherCurrent } from '@/Domain/weather/weather';
+import { formatDuration } from '@/Lib/format';
+import { formatGregorianSyrian, formatGregorianSyrianShort } from '@/Lib/syrian-date';
+import {
+  formatDaysCountdownAr,
+  getLunarMilestones,
+  getMoonState,
+  getSolarDaylightState,
+  localWallHours,
+  resolveDaylightTimeline,
+} from '../_lib/astronomy';
+import { LunarPhaseDial } from './LunarPhaseDial';
+import { DaylightHorizonBar } from './DaylightHorizonBar';
+
+const PRAYER_EVENTS = PRAYER_KEYS.map((key) => ({ key, label: PRAYER_LABELS[key] }));
+
+export interface RoznamaServerToday {
+  iso: string;
+  gregorianAr: string;
+  hijriAr: string;
+}
+
+/** Leaf 1-second digital clock so ticking never re-renders the Moon canvas or horizon SVG. */
+function LiveClockDigits({
+  mounted,
+  prayerTimeZone,
+}: {
+  mounted: boolean;
+  prayerTimeZone?: string;
+}) {
+  const [now, setNow] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    if (!mounted) return;
+    setNow(new Date());
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, [mounted]);
+
+  const timeText = mounted
+    ? now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+        timeZone: prayerTimeZone,
+      })
+    : '--:--:--';
+
+  return (
+    <div
+      dir="ltr"
+      translate="no"
+      className="font-mono text-5xl font-bold leading-none tracking-tight text-foreground tabular-nums sm:text-[3.5rem]"
+    >
+      {timeText}
+    </div>
+  );
+}
+
+/** Leaf 1-second prayer countdown & open schedule list synced with the solar horizon ticks. */
+function LivePrayerList({
+  prayerTimes,
+  prayerTimeZone,
+  loading,
+  error,
+  hoveredPrayer,
+  onHoverPrayer,
+}: {
+  prayerTimes: Record<string, string> | null;
+  prayerTimeZone?: string;
+  loading: boolean;
+  error: string | null;
+  hoveredPrayer: PrayerKey | null;
+  onHoverPrayer: (key: PrayerKey | null) => void;
+}) {
+  const [now, setNow] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    if (!prayerTimes) return;
+    setNow(new Date());
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, [prayerTimes]);
+
+  const schedule = useMemo(
+    () => prayerSchedule(prayerTimes, now, { timeZone: prayerTimeZone }),
+    [prayerTimes, now, prayerTimeZone],
+  );
+
+  return (
+    <div className="min-w-0">
+      {/* Accent-hairline next-prayer countdown (no nested box) */}
+      {schedule?.next ? (
+        <div className="my-4 flex min-h-[52px] items-center justify-between gap-3 border-s-2 border-primary ps-3.5 py-0.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <PrayerIcon prayer={schedule.next.key} className="h-5 w-5 shrink-0 text-primary" />
+            <div className="min-w-0">
+              <span className="block text-[11px] font-medium text-muted-foreground">الموعد القادم</span>
+              <span className="block truncate text-base font-bold text-primary">
+                {schedule.next.isPrayer ? `صلاة ${schedule.next.label}` : schedule.next.label}
+              </span>
+            </div>
+          </div>
+          <div className="shrink-0 text-end font-mono tabular-nums">
+            <span className="block text-[10px] font-medium text-muted-foreground">المتبقي</span>
+            <span
+              dir="ltr"
+              translate="no"
+              className="inline-block text-xl font-bold tracking-wider text-primary"
+            >
+              {formatDuration(schedule.next.remainingMs)}
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div className="my-4 min-h-[52px] border-s-2 border-border/60 ps-3.5" aria-hidden="true" />
+      )}
+
+      {loading || !prayerTimes ? (
+        error ? (
+          <div className="flex min-h-[264px] flex-col items-center justify-center gap-2 py-8 text-center text-sm text-destructive">
+            <AlertCircle className="h-7 w-7 text-destructive" aria-hidden="true" />
+            <p role="alert">{error}</p>
+          </div>
+        ) : (
+          <div className="min-h-[264px] divide-y divide-border/40" aria-hidden="true">
+            {PRAYER_EVENTS.map((ev) => (
+              <div key={ev.key} className="h-11" />
+            ))}
+          </div>
+        )
+      ) : (
+        <ul className="min-h-[264px] divide-y divide-border/50">
+          {PRAYER_EVENTS.map((ev) => {
+            const isActive = schedule?.active?.key === ev.key;
+            const isNext = schedule?.next?.key === ev.key;
+            const isHovered = hoveredPrayer === ev.key;
+            return (
+              <li
+                key={ev.key}
+                onMouseEnter={() => onHoverPrayer(ev.key)}
+                onMouseLeave={() => onHoverPrayer(null)}
+                className={`flex items-center justify-between px-3 py-2.5 transition-colors ${
+                  isActive
+                    ? 'rounded-lg bg-primary text-primary-foreground'
+                    : isNext
+                      ? 'rounded-lg bg-primary/10 text-foreground'
+                      : isHovered
+                        ? 'rounded-lg bg-muted/50 text-foreground'
+                        : 'rounded-lg text-foreground hover:bg-muted/35'
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <PrayerIcon
+                    prayer={ev.key}
+                    className={`h-4 w-4 ${
+                      isActive
+                        ? 'text-primary-foreground'
+                        : ev.key === 'Sunrise'
+                          ? 'text-warning'
+                          : 'text-primary'
+                    }`}
+                  />
+                  <span className="text-sm font-semibold">{ev.label}</span>
+                  {isActive && (
+                    <Badge className="h-5 bg-primary-foreground px-1.5 text-[10px] font-bold text-primary hover:bg-primary-foreground/90">
+                      الآن
+                    </Badge>
+                  )}
+                  {!isActive && isNext && (
+                    <Badge variant="outline" className="h-5 border-primary/30 px-1.5 text-[10px] font-bold text-primary">
+                      التالي
+                    </Badge>
+                  )}
+                </div>
+                <span dir="ltr" translate="no" className="font-mono text-sm font-bold tabular-nums">
+                  {prayerTimes[ev.key]}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+interface CelestialObservatoryProps {
+  mounted: boolean;
+  /** Deterministic midday instant on SSR; live minute-refreshed Date on client. */
+  referenceDate: Date;
+  latitude: number;
+  longitude: number;
+  placeLabel: string;
+  isAutoGeo: boolean;
+  weather: WeatherCurrent | null;
+  prayerTimes: Record<string, string> | null;
+  prayerTimeZone?: string;
+  apiHijri: string | null;
+  serverToday?: RoznamaServerToday;
+  fallbackDate: Date;
+  loadingPrayer: boolean;
+  prayerError: string | null;
+  method: number;
+  chosenMethod?: PrayerMethod;
+}
+
+/**
+ * Open, frameless Al-Madar Celestial & Daylight Observatory for `/roznama`:
+ * Zero nested boxes — places the live clock, Syrian/Hijri dates, real NASA LRO
+ * 3D Moon, frameless Solar Horizon Arch, and Prayer Schedule directly on the
+ * page ground separated by calm architectural hairlines.
+ */
+export function CelestialObservatory({
+  mounted,
+  referenceDate,
+  latitude,
+  longitude,
+  placeLabel,
+  isAutoGeo,
+  weather,
+  prayerTimes,
+  prayerTimeZone,
+  apiHijri,
+  serverToday,
+  fallbackDate,
+  loadingPrayer,
+  prayerError,
+  method,
+  chosenMethod,
+}: CelestialObservatoryProps) {
+  const [hoveredPrayer, setHoveredPrayer] = useState<PrayerKey | null>(null);
+
+  // 30-second refresh for live sun marker along the horizon curve.
+  const [dialNow, setDialNow] = useState<Date>(() => referenceDate);
+  useEffect(() => {
+    if (!mounted) {
+      setDialNow(referenceDate);
+      return;
+    }
+    setDialNow(new Date());
+    const timer = setInterval(() => setDialNow(new Date()), 30_000);
+    return () => clearInterval(timer);
+  }, [mounted, referenceDate]);
+
+  const astroDate = mounted ? dialNow : referenceDate;
+
+  const moon = useMemo(() => getMoonState(astroDate), [astroDate]);
+  const milestones = useMemo(() => getLunarMilestones(astroDate), [astroDate]);
+
+  const effectiveTimeZone = prayerTimeZone ?? 'Asia/Damascus';
+  const solar = useMemo(
+    () => getSolarDaylightState(astroDate, latitude, longitude, effectiveTimeZone),
+    [astroDate, latitude, longitude, effectiveTimeZone],
+  );
+
+  const liveClockHours = mounted ? localWallHours(astroDate, prayerTimeZone) : solar.localClockHours;
+  const daylightTimeline = useMemo(
+    () => resolveDaylightTimeline(prayerTimes, solar, liveClockHours),
+    [prayerTimes, solar, liveClockHours],
+  );
+
+  const gregorianText = mounted
+    ? prayerTimeZone
+      ? (() => {
+          const wall = wallDateIn(astroDate, prayerTimeZone);
+          return formatGregorianSyrian(new Date(wall.year, wall.month - 1, wall.day), 'latn');
+        })()
+      : formatGregorianSyrian(astroDate, 'latn')
+    : serverToday?.gregorianAr || formatGregorianSyrian(fallbackDate, 'latn');
+
+  const hijriText = mounted
+    ? apiHijri
+      ? `${apiHijri} هـ`
+      : formatHijriDate(astroDate, prayerTimeZone, 'latn')
+    : serverToday?.hijriAr || '\u00A0';
+
+  const yearPct = Math.round(solar.yearProgress * 100);
+  const nextSyzygy =
+    milestones.daysToFullMoon <= milestones.daysToNewMoon
+      ? {
+          label: 'البدر القادم',
+          days: milestones.daysToFullMoon,
+          date: milestones.nextFullMoon,
+        }
+      : {
+          label: 'المحاق القادم',
+          days: milestones.daysToNewMoon,
+          date: milestones.nextNewMoon,
+        };
+
+  return (
+    <section
+      aria-label="المرصد اليومي للقمر والنهار ومواقيت الصلاة"
+      className="grid grid-cols-1 gap-8 border-b border-border pb-8 lg:grid-cols-12 lg:gap-10"
+    >
+      {/* Start Stage (7 cols): Today, Live Clock, Real NASA 3D Moon & Frameless Solar Horizon */}
+      <div className="flex flex-col justify-between lg:col-span-7">
+        <div>
+          <h2 className="sr-only">التاريخ اليوم والطور القمري ومسار النهار</h2>
+
+          {/* Quiet inline context row (no pills/boxes) */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+              <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span>{placeLabel}</span>
+              {isAutoGeo && (
+                <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">
+                  تلقائي
+                </Badge>
+              )}
+            </span>
+
+            {weather && (
+              <>
+                <Node size="xs" className="opacity-70" />
+                <span className="inline-flex items-center gap-1.5">
+                  <WeatherIcon code={weather.icon} className="h-3.5 w-3.5 shrink-0" />
+                  <span dir="ltr" translate="no" className="font-mono font-bold text-foreground tabular-nums">
+                    {weather.temp}°C
+                  </span>
+                  <span>{weather.description}</span>
+                </span>
+              </>
+            )}
+
+            <Node size="xs" className="opacity-70" />
+            <span>
+              فصل {solar.seasonNameAr} · اليوم {solar.dayOfYear} من {solar.daysInYear} ({yearPct}%)
+            </span>
+          </div>
+
+          {/* Focal Row: Live Clock + Dates + Lunar Telemetry alongside the NASA LRO 3D Moon */}
+          <div className="mt-5 flex flex-col-reverse items-center justify-between gap-6 sm:flex-row sm:items-center sm:gap-8">
+            <div className="w-full min-w-0 flex-1 text-center sm:text-start">
+              <LiveClockDigits mounted={mounted} prayerTimeZone={prayerTimeZone} />
+
+              <div className="mt-2.5 font-display text-xl font-extrabold leading-snug text-foreground sm:text-2xl">
+                {gregorianText}
+              </div>
+
+              <div className="mt-1 inline-flex min-h-[1.25rem] items-center justify-center gap-1.5 text-sm font-semibold text-primary sm:justify-start">
+                <Node size="xs" />
+                <span>{hijriText}</span>
+              </div>
+
+              {/* Clean hairline lunar readout directly beneath the date */}
+              <div className="mt-5 border-t border-border/60 pt-4">
+                <div className="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 sm:justify-start">
+                  <span className="text-xs font-medium text-muted-foreground">الطور القمري اليوم:</span>
+                  <span className="font-display text-lg font-extrabold [word-spacing:0.08em] text-foreground">
+                    {moon.phaseNameAr}
+                  </span>
+                </div>
+
+                <dl className="mt-3 flex flex-wrap items-baseline justify-center gap-x-6 gap-y-2 text-xs sm:justify-start">
+                  <div>
+                    <dt className="text-[11px] text-muted-foreground">الإضاءة</dt>
+                    <dd dir="ltr" translate="no" className="mt-0.5 font-mono text-sm font-bold text-foreground tabular-nums">
+                      {moon.illuminationPct}%
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-muted-foreground">عمر القمر</dt>
+                    <dd className="mt-0.5 font-mono text-sm font-bold text-foreground tabular-nums">
+                      {moon.ageDays.toFixed(1)}{' '}
+                      <span className="font-sans text-[11px] font-medium text-muted-foreground">يوم</span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-muted-foreground">{nextSyzygy.label}</dt>
+                    <dd className="mt-0.5 text-sm font-bold text-foreground">
+                      {formatDaysCountdownAr(nextSyzygy.days)}{' '}
+                      <span className="text-[11px] font-normal text-muted-foreground">
+                        ({formatGregorianSyrianShort(nextSyzygy.date, 'latn')})
+                      </span>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+
+            {/* Real NASA LRO 3D Moon floating cleanly in its 60-tick Al-Madar bezel */}
+            <div className="w-44 shrink-0 sm:w-52 lg:w-56">
+              <LunarPhaseDial moon={moon} />
+            </div>
+          </div>
+        </div>
+
+        {/* Frameless Solar Elevation Horizon Arch & Daylight Metrics */}
+        <DaylightHorizonBar
+          timeline={daylightTimeline}
+          showLiveMarker={mounted}
+          highlightedPrayerKey={hoveredPrayer}
+          className="mt-7 border-t border-border/60 pt-5"
+        />
+      </div>
+
+      {/* End Rail (5 cols): Clean Hairline-Separated Prayer Schedule */}
+      <div className="flex flex-col justify-between border-t border-border/70 pt-6 lg:col-span-5 lg:border-s lg:border-t-0 lg:ps-8 lg:pt-0">
+        <div>
+          <div className="flex items-center justify-between gap-2 pb-1">
+            <SectionHeading as="h2" className="min-w-0 flex-1 [word-spacing:0.06em]">
+              <span className="truncate">مواقيت الصلاة في {placeLabel}</span>
+            </SectionHeading>
+            {apiHijri && (
+              <span className="hidden shrink-0 text-xs font-medium text-muted-foreground sm:inline">
+                {apiHijri} هـ
+              </span>
+            )}
+          </div>
+
+          <LivePrayerList
+            prayerTimes={prayerTimes}
+            prayerTimeZone={prayerTimeZone}
+            loading={loadingPrayer}
+            error={prayerError}
+            hoveredPrayer={hoveredPrayer}
+            onHoverPrayer={setHoveredPrayer}
+          />
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3 text-[11px] text-muted-foreground">
+          <p className="leading-relaxed">
+            {method === DEFAULT_PRAYER_METHOD || !chosenMethod
+              ? 'طريقة رابطة العالم الإسلامي (فجر 18° وعشاء 17°)، معتمد من وزارة الأوقاف.'
+              : `طريقة ${chosenMethod.nameAr} (${chosenMethod.detail}) — اخترتها في الإعدادات.`}
+          </p>
+          <Link href="/muslim/ramadan" className="shrink-0 font-semibold text-primary hover:underline">
+            إمساكية رمضان 1448 هـ / 2027 م
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}

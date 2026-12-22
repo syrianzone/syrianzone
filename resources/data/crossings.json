@@ -164,7 +164,8 @@
       "opType": "مسافرين وتجاري",
       "windows": [
         {
-          "h24": true
+          "start": "06:00",
+          "end": "00:00"
         }
       ],
       "mapsUrl": "https://maps.google.com/?q=33.65850713,35.97769437",
@@ -184,7 +185,7 @@
       "opType": null,
       "windows": [],
       "mapsUrl": "https://maps.google.com/?q=34.64082113,36.11885228",
-      "openingSoon": true,
+      "openingSoon": false,
       "override": null,
       "slug": "dabbousieh"
     },

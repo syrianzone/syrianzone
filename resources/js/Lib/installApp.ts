@@ -89,6 +89,8 @@ function store(value: string): void {
 }
 
 export function snoozeInstallCard(): void {
+    // Another tab can have finished the install while this card was open.
+    if (dueInstallGuide() === null) return;
     store(String(Date.now() + QUIET_MS));
 }
 

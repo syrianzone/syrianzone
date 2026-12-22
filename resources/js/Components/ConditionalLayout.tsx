@@ -23,18 +23,28 @@ function DeferredInstallCard() {
   const close = useCallback(() => setGuide(null), [])
 
   useEffect(() => {
-    if (consentBannerPending) return
-    // Asked when the timer ends: an install can finish during the wait.
+    // Asked now, when the site popup asks too, so that only one of them opens.
+    if (consentBannerPending || dueInstallGuide() === null) return
+    // Asked again when the timer ends: an install can finish during the wait.
     const timer = setTimeout(() => setGuide(dueInstallGuide()), 3000)
     return () => clearTimeout(timer)
   }, [consentBannerPending])
 
+  // Here and not in the card, because an install can also finish while the card loads.
+  useEffect(() => {
+    window.addEventListener('appinstalled', close)
+    return () => window.removeEventListener('appinstalled', close)
+  }, [close])
+
   if (guide === null) return null
 
+  // A card that cannot load, on a lost connection, must not take the page with it.
   return (
-    <Suspense fallback={null}>
-      <InstallCard guide={guide} onClose={close} />
-    </Suspense>
+    <ErrorBoundary fallback={null}>
+      <Suspense fallback={null}>
+        <InstallCard guide={guide} onClose={close} />
+      </Suspense>
+    </ErrorBoundary>
   )
 }
 

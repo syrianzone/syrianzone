@@ -1,3 +1,4 @@
+import { toWesternDigits } from '@/Lib/arabic';
 import { NEW_NOTE_VALUES, OLD_PER_NEW_RATIO } from './facts';
 
 export type ConvertDirection = 'old-to-new' | 'new-to-old';
@@ -16,9 +17,6 @@ export interface BreakdownResult {
     exact: boolean;
     rows: BreakdownRow[];
 }
-
-const ARABIC_INDIC_ZERO = 0x0660;
-const EASTERN_ARABIC_INDIC_ZERO = 0x06f0;
 
 const WESTERN_FORMATTER = new Intl.NumberFormat('en-US', {
     maximumFractionDigits: 4,
@@ -51,13 +49,7 @@ function gcd(a: number, b: number): number {
  * digits while leaving all other characters intact.
  */
 export function normalizeDigits(input: string): string {
-    return input.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (ch) => {
-        const code = ch.charCodeAt(0);
-        if (code >= ARABIC_INDIC_ZERO && code <= ARABIC_INDIC_ZERO + 9) {
-            return String(code - ARABIC_INDIC_ZERO);
-        }
-        return String(code - EASTERN_ARABIC_INDIC_ZERO);
-    });
+    return toWesternDigits(input);
 }
 
 /**

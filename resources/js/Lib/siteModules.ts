@@ -49,6 +49,8 @@ export interface SiteModule {
     isInternal: boolean;
     /** Search copy: what the palette matches besides the title and subtitle. */
     description: string;
+    /** English search words (lowercase), so «dollar» finds the currency tool. */
+    keywords: string[];
     subCategories: SiteSubCategory[];
     /** Path prefixes whose pages take the whole viewport (no page scroll). */
     fullBleedPrefixes: string[];
@@ -127,6 +129,7 @@ function moduleOf(raw: Record<string, unknown>): SiteModule {
         groupOrder: typeof raw.groupOrder === 'number' ? raw.groupOrder : null,
         isInternal: raw.isInternal !== false,
         description: optionalText(raw.description) ?? optionalText(raw.subtitle) ?? '',
+        keywords: strings(raw.keywords),
         subCategories: subCategories(raw.subCategories),
         fullBleedPrefixes: strings(raw.fullBleedPrefixes),
         navbarSticky: raw.navbarSticky !== false,

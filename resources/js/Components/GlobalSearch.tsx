@@ -73,6 +73,23 @@ function matchesSearch(query: string, ...targets: Array<string | undefined | nul
     return tokens.every((tok) => haystack.includes(tok));
 }
 
+/** Whether a site tool answers the query: its Arabic copy, English keywords or path. */
+export function siteModuleMatches(
+    query: string,
+    item: Pick<SiteLink, 'id' | 'text' | 'subtitle' | 'href' | 'subCategories'>,
+): boolean {
+    const module = siteModule(item.id);
+    return matchesSearch(
+        query,
+        item.text,
+        item.subtitle,
+        module?.description,
+        ...(module?.keywords ?? []),
+        item.href,
+        ...(item.subCategories ?? []).flatMap((sub) => [sub.title, sub.subtitle, sub.href]),
+    );
+}
+
 export interface RemoteSearchResults {
     routes: Array<{ id: string; cityId: string; nameAr: string; nameEn?: string }>;
     places: Array<{ id: number; name: string; category?: string }>;
@@ -249,16 +266,7 @@ export function useGlobalSearchData(query: string, scope: FilterScope, enabled =
 
     const matchedSiteLinks = useMemo(() => {
         if (scope !== 'all' && scope !== 'tools') return [];
-        return allLinks.filter((item) =>
-            matchesSearch(
-                trimmedQuery,
-                item.text,
-                item.subtitle,
-                siteModule(item.id)?.description,
-                item.href,
-                ...(item.subCategories ?? []).flatMap((sub) => [sub.title, sub.subtitle, sub.href]),
-            ),
-        );
+        return allLinks.filter((item) => siteModuleMatches(trimmedQuery, item));
     }, [trimmedQuery, scope, allLinks]);
 
     const matchedCities = useMemo(() => {

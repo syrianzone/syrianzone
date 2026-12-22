@@ -2,6 +2,8 @@
 
 namespace App\Services\Recipes;
 
+use App\Support\ArabicSearch;
+
 /**
  * Normalises legacy and user-submitted recipe JSON structures into a single
  * canonical shape shared by the DB, API presenters, OpenAPI contract, SSR, and
@@ -159,11 +161,7 @@ final class RecipeNormalizer
      */
     public static function westernDigits(string $text): string
     {
-        return str_replace(
-            ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'],
-            ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
-            $text,
-        );
+        return ArabicSearch::westernDigits($text);
     }
 
     /**

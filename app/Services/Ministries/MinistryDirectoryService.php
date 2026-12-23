@@ -634,7 +634,7 @@ class MinistryDirectoryService
         $lastTerm = GovtTenure::query()
             ->where('tier', 'minister')
             ->where('institution_id', $institutionId)
-            ->whereHas('official', fn ($q) => $q->where('slug', $holder['govtcvs_slug']))
+            ->whereHas('official', fn ($q) => $q->published()->where('slug', $holder['govtcvs_slug']))
             ->orderByDesc('started_at')
             ->first();
 

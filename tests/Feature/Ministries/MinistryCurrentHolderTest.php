@@ -116,6 +116,22 @@ it('leaves a replaced minister\'s end date empty when the records do not say it 
     ]],
 ]);
 
+it('shows no end date for a minister unpublished while the page loads', function () {
+    $replaced = ministryHolderOfficial('hind-kabawat', 'هند قبوات');
+    ministryHolderTenure($replaced, 'min-social-affairs', 'وزيرة الشؤون الاجتماعية والعمل', [
+        'status' => 'ended', 'started_at' => '2025-03-29', 'ended_at' => '2026-12-10', 'end_date_precision' => 'exact',
+    ]);
+    ministryHolderTenure(ministryHolderOfficial('nada-aswad', 'ندى أسود'), 'min-social-affairs', 'وزيرة الشؤون الاجتماعية والعمل', [
+        'started_at' => '2026-12-12',
+    ]);
+    GovtOfficial::retrieved(fn () => GovtOfficial::query()->whereKey($replaced->id)->update(['publish_status' => 'draft']));
+
+    $holders = collect(app(MinistryDirectoryService::class)->showPayload('social-affairs')['ministry']['holders'])->keyBy('govtcvs_slug');
+
+    expect($holders['hind-kabawat']['is_current'])->toBeFalse()
+        ->and($holders['hind-kabawat']['end_date'])->toBeNull();
+});
+
 it('names a period the page knows for every recorded government phase', function (string $phase, string $era) {
     ministryHolderTenure(ministryHolderOfficial('nada-aswad', 'ندى أسود'), 'min-social-affairs', 'وزيرة الشؤون الاجتماعية والعمل', [
         'government_phase' => $phase, 'started_at' => '2026-12-10',

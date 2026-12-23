@@ -284,7 +284,7 @@ export function GovernmentTimeline({
                                                     <span
                                                         aria-hidden="true"
                                                         className={cn(
-                                                            'absolute -start-[19px] top-4 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary',
+                                                            'absolute -start-[18px] top-4 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary',
                                                             isFiltered && 'md:hidden',
                                                         )}
                                                     />

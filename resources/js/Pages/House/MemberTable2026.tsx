@@ -127,14 +127,14 @@ export default function MemberTable2026({ members, filters }: { members: Member2
                                             ) : (
                                                 <span className="text-sm font-bold text-foreground">{m.name_ar}</span>
                                             )}
-                                            <div className="text-xs text-muted-foreground mt-0.5">
-                                                {m.governorate_ar}{m.district ? ` · ${m.district}` : ''}{m.management_position ? ` — ${m.management_position}` : ''}
-                                            </div>
                                         </div>
                                         <Badge variant="outline" className="shrink-0 whitespace-nowrap">
                                             {m.selection_method || '—'}
                                         </Badge>
                                     </div>
+                                    <p className="text-xs text-muted-foreground">
+                                        {m.governorate_ar}{m.district ? ` · ${m.district}` : ''}{m.management_position ? ` — ${m.management_position}` : ''}
+                                    </p>
                                     <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                                         <span className="tabular-nums">
                                             {m.gender === 'F' ? 'أنثى' : 'ذكر'}{m.birth_year ? ` · ${m.birth_year}` : ''}

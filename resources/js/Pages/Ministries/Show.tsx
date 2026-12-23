@@ -563,9 +563,11 @@ export default function MinistriesShow({
                     >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <SectionHeading id="holders-timeline-heading">التسلسل الزمني لشاغلي المنصب</SectionHeading>
-                            <Badge variant="outline" className="tabular-nums">
-                                {formatArabicCount(ministry.holders.length, { one: 'سجل واحد', two: 'سجلان', few: 'سجلات', many: 'سجلاً', hundred: 'سجل' })}
-                            </Badge>
+                            {ministry.holders.length > 1 && (
+                                <Badge variant="outline" className="tabular-nums">
+                                    {formatArabicCount(ministry.holders.length, { one: 'سجل واحد', two: 'سجلان', few: 'سجلات', many: 'سجلاً', hundred: 'سجل' })}
+                                </Badge>
+                            )}
                         </div>
 
                         <ol className="space-y-4 border-s-2 border-border ps-5">
@@ -577,7 +579,7 @@ export default function MinistriesShow({
                                     <span
                                         aria-hidden="true"
                                         className={cn(
-                                            'absolute -start-[27px] top-5 h-3 w-3 rounded-full border-2 border-background',
+                                            'absolute -start-7 top-5 h-3 w-3 rounded-full border-2 border-background',
                                             holder.is_current ? 'bg-primary' : 'bg-muted-foreground/60',
                                         )}
                                     />
@@ -834,8 +836,8 @@ export default function MinistriesShow({
                                                 </Badge>
                                             )}
                                         </div>
-                                        <p className="text-xs text-muted-foreground" dir="ltr">
-                                            {gov_web.url}
+                                        <p className="break-all text-xs text-muted-foreground">
+                                            <span dir="ltr">{gov_web.url}</span>
                                         </p>
                                     </div>
                                 </div>

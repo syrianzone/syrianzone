@@ -5,6 +5,7 @@ import { PageShell } from '@/Components/layout';
 import { Alert } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import MainLayout from '@/Layouts/MainLayout';
 import { normalizeArabic } from '@/Lib/arabic';
 import { copyText } from '@/Lib/copy';
@@ -345,13 +346,18 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
                       {matchCount} نتيجة
                       {!query.trim() && shownLevel === 'district' && focusedUnit && ` في محافظة ${focusedUnit.name_ar}`}
                     </p>
-                    <label className="text-sm text-foreground">
-                      <span className="sr-only">ترتيب النتائج</span>
-                      <select value={sort} onChange={(event) => setSort(event.target.value === 'official' ? 'official' : 'value')} className="min-h-11 max-w-full rounded-md bg-card px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-9">
-                        <option value="value">الأعلى أولاً</option>
-                        <option value="official">الترتيب الرسمي</option>
-                      </select>
-                    </label>
+                    <div className="flex items-center">
+                      <label htmlFor="atlas-sort" className="sr-only">ترتيب النتائج</label>
+                      <Select value={sort} onValueChange={(value) => setSort(value === 'official' ? 'official' : 'value')}>
+                        <SelectTrigger id="atlas-sort" className="h-11 w-auto min-w-[8.5rem] bg-card sm:h-9">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="value">الأعلى أولاً</SelectItem>
+                          <SelectItem value="official">الترتيب الرسمي</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                 </div>
                 <UnitList

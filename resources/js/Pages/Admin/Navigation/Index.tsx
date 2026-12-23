@@ -4,6 +4,7 @@ import AdminLayout from '@/Components/admin/AdminLayout';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { Badge } from '@/Components/ui/badge';
 import { Switch } from '@/Components/ui/switch';
 import {
@@ -711,21 +712,24 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
 
                                 <div className="space-y-1.5">
                                     <Label htmlFor="item-type">نوع الوجهة (type)</Label>
-                                    <select
-                                        id="item-type"
+                                    <Select
                                         value={draftItem.type || 'web'}
-                                        onChange={(e) =>
+                                        onValueChange={(value) =>
                                             setDraftItem((d) => ({
                                                 ...d,
-                                                type: e.target.value as 'native' | 'web' | 'external',
+                                                type: value as 'native' | 'web' | 'external',
                                             }))
                                         }
-                                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-2xs"
                                     >
-                                        <option value="native">native (شاشة أصلية بالتطبيق)</option>
-                                        <option value="web">web (صفحة ويب داخلية)</option>
-                                        <option value="external">external (رابط خارجي)</option>
-                                    </select>
+                                        <SelectTrigger id="item-type" className="h-9 w-full bg-background">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="native">native (شاشة أصلية بالتطبيق)</SelectItem>
+                                            <SelectItem value="web">web (صفحة ويب داخلية)</SelectItem>
+                                            <SelectItem value="external">external (رابط خارجي)</SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                 </div>
 
                                 <div className="space-y-1.5">
@@ -743,24 +747,27 @@ export default function SiteNavigationAdminIndex({ navigation }: Props) {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
                                     <Label htmlFor="item-iconKey">الأيقونة المدمجة (iconKey)</Label>
-                                    <select
-                                        id="item-iconKey"
-                                        value={draftItem.iconKey || ''}
-                                        onChange={(e) =>
+                                    <Select
+                                        value={draftItem.iconKey || '__none__'}
+                                        onValueChange={(value) =>
                                             setDraftItem((d) => ({
                                                 ...d,
-                                                iconKey: e.target.value || null,
+                                                iconKey: value === '__none__' ? null : value,
                                             }))
                                         }
-                                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-2xs"
                                     >
-                                        <option value="">بدون (استخدام رابط صورة خارجي)</option>
-                                        {SITE_ICON_OPTIONS.map((opt) => (
-                                            <option key={opt.key} value={opt.key}>
-                                                {opt.label} ({opt.key})
-                                            </option>
-                                        ))}
-                                    </select>
+                                        <SelectTrigger id="item-iconKey" className="h-9 w-full bg-background">
+                                            <SelectValue placeholder="بدون (استخدام رابط صورة خارجي)" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="__none__">بدون (استخدام رابط صورة خارجي)</SelectItem>
+                                            {SITE_ICON_OPTIONS.map((opt) => (
+                                                <SelectItem key={opt.key} value={opt.key}>
+                                                    {opt.label} ({opt.key})
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                 </div>
 
                                 <div className="space-y-1.5">

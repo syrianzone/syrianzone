@@ -4,6 +4,7 @@ import { Button } from '@/Components/ui/button';
 import { Badge } from '@/Components/ui/badge';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { Textarea } from '@/Components/ui/textarea';
 import { Switch } from '@/Components/ui/switch';
 import { Plus, Smartphone, Trash2, Upload } from 'lucide-react';
@@ -332,19 +333,22 @@ export default function AppDialog({ open, onOpenChange, app, officialEntities = 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label htmlFor="officialEntityId" className="font-semibold text-xs">الجهة الرسمية الصادر عنها التطبيق</Label>
-                                <select
-                                    id="officialEntityId"
-                                    value={officialEntityId}
-                                    onChange={(e) => setOfficialEntityId(e.target.value)}
-                                    className="flex h-10 w-full rounded-md border border-input bg-card px-3 py-1 text-sm text-foreground shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                <Select
+                                    value={officialEntityId || '__none__'}
+                                    onValueChange={(value) => setOfficialEntityId(value === '__none__' ? '' : value)}
                                 >
-                                    <option value="">بدون جهة مرتبطة</option>
-                                    {officialEntities.map((entity) => (
-                                        <option key={entity.id} value={entity.id}>
-                                            {entity.name_ar || entity.name}
-                                        </option>
-                                    ))}
-                                </select>
+                                    <SelectTrigger id="officialEntityId" className="h-10 w-full bg-card">
+                                        <SelectValue placeholder="بدون جهة مرتبطة" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="__none__">بدون جهة مرتبطة</SelectItem>
+                                        {officialEntities.map((entity) => (
+                                            <SelectItem key={entity.id} value={entity.id}>
+                                                {entity.name_ar || entity.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
 
                             <div className="space-y-1.5">
@@ -462,16 +466,19 @@ export default function AppDialog({ open, onOpenChange, app, officialEntities = 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label htmlFor="noticeTone" className="font-semibold text-xs">نوع التنويه</Label>
-                                <select
-                                    id="noticeTone"
+                                <Select
                                     value={noticeTone}
-                                    onChange={(e) => setNoticeTone(e.target.value as GovAppNoticeTone)}
-                                    className="flex h-10 w-full rounded-md border border-input bg-card px-3 py-1 text-sm text-foreground shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    onValueChange={(value) => setNoticeTone(value as GovAppNoticeTone)}
                                 >
-                                    <option value="destructive">تحذير أمني عاجل</option>
-                                    <option value="warning">تنبيه مهم</option>
-                                    <option value="info">معلومة إرشادية</option>
-                                </select>
+                                    <SelectTrigger id="noticeTone" className="h-10 w-full bg-card">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="destructive">تحذير أمني عاجل</SelectItem>
+                                        <SelectItem value="warning">تنبيه مهم</SelectItem>
+                                        <SelectItem value="info">معلومة إرشادية</SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
                             <div className="space-y-1.5">
                                 <Label htmlFor="noticeExpiresAt" className="font-semibold text-xs">تاريخ انتهاء العرض (اختياري)</Label>

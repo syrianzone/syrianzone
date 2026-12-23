@@ -17,6 +17,7 @@ import {
   Clock,
   BookOpen,
   Radio,
+  ScrollText,
   Calendar,
   Compass,
   SunMoon,
@@ -593,6 +594,7 @@ const MUSLIM_HUB_LINKS = [
   { href: '/muslim/ramadan', label: 'رمضان', icon: Calendar },
   { href: '/muslim/qibla', label: 'القبلة', icon: Compass },
   { href: '/muslim/adhkar', label: 'الأذكار', icon: SunMoon },
+  { href: '/muslim/sham', label: 'أحاديث الشام', icon: ScrollText },
   { href: '/muslim/radio', label: 'الإذاعة', icon: Radio },
 ] as const;
 

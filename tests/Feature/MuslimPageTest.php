@@ -16,6 +16,7 @@ test('each muslim tool has its own public route', function (string $path, string
     ['/muslim/prayer', 'Muslim/Prayer/Index'],
     ['/muslim/qibla', 'Muslim/Qibla/Index'],
     ['/muslim/adhkar', 'Muslim/Adhkar/Index'],
+    ['/muslim/sham', 'Muslim/Sham/Index'],
     ['/muslim/quran', 'Muslim/Quran/Index'],
     ['/muslim/radio', 'Muslim/Radio/Index'],
 ]);

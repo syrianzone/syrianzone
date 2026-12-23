@@ -12,6 +12,7 @@ import {
     AMAN_FIRST_AID,
     AMAN_REELS,
 } from '@/Domain/aman/content';
+import { SHAM_HADITHS } from '@/Domain/shamHadiths/data';
 
 /**
  * Renders a page the way the SSR server does (resources/js/ssr.tsx) and returns
@@ -479,6 +480,20 @@ describe('pages render their content on the server', () => {
         expect(html).toContain('أذكار الصباح');
         expect(html).toContain('أذكار المساء');
         expect(html).toContain('الْحَمْدُ لِلَّهِ وَحْدَهُ');
+    });
+
+    it('renders the al-Sham hadiths on the server with their references', async () => {
+        const html = await renderOnServer('Muslim/Sham/Index', {}, '/muslim/sham');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<article[\s>]/g)).toHaveLength(SHAM_HADITHS.length);
+        for (const hadith of SHAM_HADITHS) {
+            expect(html, hadith.id).toContain(`id="${hadith.id}"`);
+            expect(html, hadith.id).toContain(`href="${hadith.url}"`);
+        }
+        expect(html).toContain('صحيح البخاري');
+        expect(html).toContain('اقرأ الحديث كاملاً');
     });
 
     it('renders only the first 30 govtcvs cards on SSR while keeping every official link in the index', async () => {

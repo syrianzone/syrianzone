@@ -272,8 +272,8 @@ export function GovernmentTimeline({
                                         {/* One era has the whole width: its entries sit side by side, without the rail. */}
                                         <ol
                                             className={cn(
-                                                'grid gap-2.5 border-s-2 border-border ps-3',
-                                                isFiltered && 'md:grid-cols-2 md:border-s-0 md:ps-0 xl:grid-cols-3',
+                                                'ms-1.5 grid gap-2.5 border-s-2 border-border ps-3',
+                                                isFiltered && 'md:grid-cols-2 md:ms-0 md:border-s-0 md:ps-0 xl:grid-cols-3',
                                             )}
                                         >
                                             {newItems.map((item) => (
@@ -284,7 +284,7 @@ export function GovernmentTimeline({
                                                     <span
                                                         aria-hidden="true"
                                                         className={cn(
-                                                            'absolute -start-[19px] top-4 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary',
+                                                            'absolute -start-[18px] top-4 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary',
                                                             isFiltered && 'md:hidden',
                                                         )}
                                                     />
@@ -296,7 +296,7 @@ export function GovernmentTimeline({
                                                             {item.ministryName}
                                                         </Link>
                                                         {item.holder.is_current && era.id === 'current_2026' && (
-                                                            <Badge variant="secondary" className="text-[11px]">
+                                                            <Badge variant="secondary">
                                                                 حالي
                                                             </Badge>
                                                         )}

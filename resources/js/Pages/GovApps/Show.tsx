@@ -496,7 +496,7 @@ export default function GovAppShow({ app, relatedApps, govWeb = null }: GovAppSh
                                         {ids.android_package && (
                                             <div className="py-1.5 border-b border-border/50 space-y-1">
                                                 <dt className="text-muted-foreground">معرّف حزمة أندرويد (Package ID)</dt>
-                                                <dd className="font-mono text-[11px] bg-muted/60 px-2 py-1 rounded-md text-foreground break-all" dir="ltr">
+                                                <dd className="font-mono text-xs bg-muted/60 px-2 py-1 rounded-md text-foreground break-all" dir="ltr">
                                                     {ids.android_package}
                                                 </dd>
                                             </div>
@@ -505,7 +505,7 @@ export default function GovAppShow({ app, relatedApps, govWeb = null }: GovAppSh
                                         {ids.apple_id && (
                                             <div className="flex items-center justify-between gap-2 py-1.5 border-b border-border/50">
                                                 <dt className="text-muted-foreground">معرّف App Store</dt>
-                                                <dd className="font-mono text-[11px] bg-muted/60 px-2 py-0.5 rounded-md text-foreground" dir="ltr">
+                                                <dd className="font-mono text-xs bg-muted/60 px-2 py-0.5 rounded-md text-foreground" dir="ltr">
                                                     {ids.apple_id}
                                                 </dd>
                                             </div>
@@ -514,7 +514,7 @@ export default function GovAppShow({ app, relatedApps, govWeb = null }: GovAppSh
                                         {ids.official_host && (
                                             <div className="flex items-center justify-between gap-2 py-1.5 border-b border-border/50">
                                                 <dt className="text-muted-foreground">النطاق الرسمي</dt>
-                                                <dd className="font-mono text-[11px] text-foreground" dir="ltr">
+                                                <dd className="font-mono text-xs text-foreground" dir="ltr">
                                                     {ids.official_host}
                                                 </dd>
                                             </div>

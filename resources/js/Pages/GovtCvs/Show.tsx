@@ -1,6 +1,7 @@
 import React, { Suspense, useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
 import { PageBody, PageHeader } from '@/Components/layout';
 
 const DirectorySuggestionDialog = React.lazy(() => import('@/Domain/suggestions/DirectorySuggestionDialog'));
@@ -15,7 +16,6 @@ import {
     ExternalLink,
     FileText,
     Globe,
-    History,
     Landmark,
     MapPin,
     MessageSquarePlus,
@@ -322,10 +322,7 @@ export default function GovtCvsShow({
                         {/* 1. Structured CV */}
                         <Card>
                             <CardHeader className="pb-3">
-                                <h2 className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground">
-                                    <FileText className="h-5 w-5 text-primary" aria-hidden="true" />
-                                    <span>السيرة الذاتية</span>
-                                </h2>
+                                <SectionHeading>السيرة الذاتية</SectionHeading>
                             </CardHeader>
                             <CardContent className="space-y-6">
                                 {official.bio_summary_ar && (
@@ -457,17 +454,11 @@ export default function GovtCvsShow({
                             className="space-y-4 border-t border-border pt-6"
                         >
                             <div className="flex items-center justify-between gap-2">
-                                <h2
-                                    id="career-timeline-heading"
-                                    className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
-                                >
-                                    <History className="h-5 w-5 text-primary" aria-hidden="true" />
-                                    <span>
-                                        المسيرة الحكومية منذ{' '}
-                                        <span dir="ltr" className="tabular-nums">8</span> كانون الأول{' '}
-                                        <span dir="ltr" className="tabular-nums">2024</span>
-                                    </span>
-                                </h2>
+                                <SectionHeading id="career-timeline-heading">
+                                    المسيرة الحكومية منذ{' '}
+                                    <span dir="ltr" className="tabular-nums">8</span> كانون الأول{' '}
+                                    <span dir="ltr" className="tabular-nums">2024</span>
+                                </SectionHeading>
                                 <Badge variant="outline" className="tabular-nums" dir="ltr">
                                     {official.tenures?.length ?? 0}
                                 </Badge>

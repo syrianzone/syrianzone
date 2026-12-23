@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from '@inertiajs/react';
 import { ChevronLeft, Globe, Landmark, MessageSquarePlus, Pencil, PencilLine, Send, Settings } from 'lucide-react';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
 import { Twitter } from '@/Components/ui/icons';
 import { Button } from "@/Components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/Components/ui/table";
@@ -394,9 +395,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                 {Object.entries(groupedData).map(([catKey, items]) => (
                                     <div key={catKey}>
                                         <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-                                            <h2 className="text-2xl font-bold text-foreground">
-                                                {getCategoryLabel(catKey)}
-                                            </h2>
+                                            <SectionHeading>{getCategoryLabel(catKey)}</SectionHeading>
                                             {catKey === 'ministries' && (
                                                 <Link
                                                     href="/ministries"
@@ -516,7 +515,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                                             {language === 'ar' ? item.name_ar : item.name}
                                                         </span>
                                                     )}
-                                                    <span className="block text-[11px] text-muted-foreground mt-0.5 truncate">
+                                                    <span className="block text-xs text-muted-foreground mt-0.5 truncate">
                                                         {getCategoryLabel(item.category)}
                                                     </span>
                                                 </div>
@@ -678,15 +677,10 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                         aria-labelledby="all-syofficial-index-heading"
                         className="mt-10 border-t border-border pt-8 [content-visibility:auto] [contain-intrinsic-size:auto_600px]"
                     >
-                        <div className="mb-4 flex items-center justify-between gap-2">
-                            <h2
-                                id="all-syofficial-index-heading"
-                                lang={ui.lang}
-                                dir={ui.dir}
-                                className="text-lg font-bold text-foreground"
-                            >
-                                {t.indexHeading}
-                            </h2>
+                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                            <SectionHeading id="all-syofficial-index-heading">
+                                <span lang={ui.lang} dir={ui.dir}>{t.indexHeading}</span>
+                            </SectionHeading>
                             <span className="text-xs tabular-nums text-muted-foreground">
                                 {language === 'ar' ? formatArabicCount(orderedFiltered.length, { one: 'جهة واحدة', two: 'جهتان', few: 'جهات', many: 'جهة' }) : `${orderedFiltered.length}`}
                             </span>

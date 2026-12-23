@@ -82,7 +82,7 @@ export default function Countdown({ state, counter, deadlineDate, statementDate,
             )}
             {size === 'sm' ? (
                 // Phones get the short day caption; the calendar wording needs the wider column.
-                <span aria-hidden="true" className="mt-1 text-[11px] font-medium leading-tight text-muted-foreground sm:text-xs">
+                <span aria-hidden="true" className="mt-1 text-xs font-medium leading-tight text-muted-foreground">
                     <span className="sm:hidden">{caption}</span>
                     <span className="max-sm:hidden">{calendarCaption ?? caption}</span>
                 </span>
@@ -147,7 +147,7 @@ function LiveClock({ deadlineDate }: { deadlineDate: string }) {
             {parts.map(([value, unit]) => (
                 <span key={unit} aria-hidden="true" className="flex min-w-14 flex-col items-center rounded-md border border-border bg-muted/60 px-2.5 py-1.5">
                     <span className="text-lg font-bold leading-tight tabular-nums text-foreground" dir="ltr" translate="no">{value}</span>
-                    <span className="text-[11px] text-muted-foreground">{unit}</span>
+                    <span className="text-xs text-muted-foreground">{unit}</span>
                 </span>
             ))}
         </div>

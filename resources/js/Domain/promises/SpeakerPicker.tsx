@@ -123,9 +123,9 @@ export default function SpeakerPicker({ scope = 'public', endpoint, value, onCha
                                             {o.title && <span className="block truncate text-xs text-muted-foreground">{o.title}</span>}
                                         </span>
                                         {o.pending ? (
-                                            <Badge variant="outline" className="text-[10px]">{PENDING_SPEAKER_LABEL}</Badge>
+                                            <Badge variant="outline">{PENDING_SPEAKER_LABEL}</Badge>
                                         ) : (
-                                            <span className="shrink-0 text-[10px] text-muted-foreground">{SPEAKER_SOURCE_LABEL[o.source]}</span>
+                                            <span className="shrink-0 text-xs text-muted-foreground">{SPEAKER_SOURCE_LABEL[o.source]}</span>
                                         )}
                                     </CommandItem>
                                 ))}

@@ -243,7 +243,7 @@ function TrendChart({ points }: { points: TrendPoint[] }) {
             </div>
 
             <div className="flex gap-2">
-                <div className="flex h-44 flex-col justify-between text-[11px] tabular-nums text-muted-foreground" aria-hidden="true">
+                <div className="flex h-44 flex-col justify-between text-xs tabular-nums text-muted-foreground" aria-hidden="true">
                     <span className="-translate-y-1/2">{max}</span>
                     <span className="translate-y-1/2">0</span>
                 </div>
@@ -267,7 +267,7 @@ function TrendChart({ points }: { points: TrendPoint[] }) {
                                 }} />
                         ))}
                     </div>
-                    <div className="relative mt-1.5 h-4 text-[11px] tabular-nums text-muted-foreground" aria-hidden="true">
+                    <div className="relative mt-1.5 h-4 text-xs tabular-nums text-muted-foreground" aria-hidden="true">
                         {/* A tick per January; a run too short to reach one names its first month. */}
                         {points.some((p) => p.month === 1)
                             ? points.map((p, i) => p.month === 1 && (
@@ -313,7 +313,7 @@ function Lifelines({ chart, returnUrl }: { chart: LifelineChart; returnUrl: stri
         <div>
             <div className={cn(ROW_GRID, 'mb-1')} aria-hidden="true">
                 <span />
-                <div className="relative h-4 text-[11px] tabular-nums text-muted-foreground">
+                <div className="relative h-4 text-xs tabular-nums text-muted-foreground">
                     {years.map((tick) => <span key={tick.year} className="absolute translate-x-1/2" style={{ insetInlineStart: `${tick.at}%` }}>{tick.year}</span>)}
                 </div>
             </div>
@@ -331,7 +331,7 @@ function Lifelines({ chart, returnUrl }: { chart: LifelineChart; returnUrl: stri
             {today !== null && (
                 <div className={ROW_GRID} aria-hidden="true">
                     <span />
-                    <div className="relative h-5 text-[11px] font-medium text-foreground">
+                    <div className="relative h-5 text-xs font-medium text-foreground">
                         <span className="absolute top-1 translate-x-1/2" style={{ insetInlineStart: `${at(today)}%` }}>اليوم</span>
                     </div>
                 </div>
@@ -391,7 +391,7 @@ function LifelineTrack({ row, at, to, today, years }: {
                 <span aria-hidden="true" className="absolute top-1/2 h-3.5 w-0.5 -translate-y-1/2 translate-x-1/2 bg-foreground/70" style={{ insetInlineStart: `${at(deadline)}%` }} />
             )}
             {beyond && (
-                <span aria-hidden="true" className="absolute end-0 top-1/2 -translate-y-1/2 bg-card ps-1.5 text-[11px] tabular-nums text-muted-foreground">
+                <span aria-hidden="true" className="absolute end-0 top-1/2 -translate-y-1/2 bg-card ps-1.5 text-xs tabular-nums text-muted-foreground">
                     {`حتى ${new Date(deadline * 86_400_000).getUTCFullYear()}`}
                 </span>
             )}

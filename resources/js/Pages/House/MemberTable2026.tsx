@@ -127,20 +127,20 @@ export default function MemberTable2026({ members, filters }: { members: Member2
                                             ) : (
                                                 <span className="text-sm font-bold text-foreground">{m.name_ar}</span>
                                             )}
-                                            <div className="text-[11px] text-muted-foreground mt-0.5 truncate">
-                                                {m.governorate_ar}{m.district ? ` · ${m.district}` : ''}{m.management_position ? ` — ${m.management_position}` : ''}
-                                            </div>
                                         </div>
-                                        <Badge variant="outline" className="shrink-0 text-[10px] whitespace-nowrap">
+                                        <Badge variant="outline" className="shrink-0 whitespace-nowrap">
                                             {m.selection_method || '—'}
                                         </Badge>
                                     </div>
+                                    <p className="text-xs text-muted-foreground">
+                                        {m.governorate_ar}{m.district ? ` · ${m.district}` : ''}{m.management_position ? ` — ${m.management_position}` : ''}
+                                    </p>
                                     <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                                         <span className="tabular-nums">
                                             {m.gender === 'F' ? 'أنثى' : 'ذكر'}{m.birth_year ? ` · ${m.birth_year}` : ''}
                                         </span>
                                         {((m.facebook_url && m.facebook_url.trim()) || (m.twitter_url && m.twitter_url.trim())) && (
-                                            <div className="flex items-center gap-1 shrink-0">
+                                            <div className="-my-2.5 -me-2.5 flex shrink-0 items-center gap-1">
                                                 {m.facebook_url && m.facebook_url.trim() && (
                                                     <a
                                                         href={m.facebook_url.trim()}
@@ -148,7 +148,7 @@ export default function MemberTable2026({ members, filters }: { members: Member2
                                                         rel="noopener noreferrer"
                                                         title={`فيسبوك — ${m.name_ar}`}
                                                         aria-label={`صفحة فيسبوك للعضو ${m.name_ar}`}
-                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-primary hover:bg-muted transition"
+                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:text-primary hover:bg-muted transition"
                                                     >
                                                         <Facebook className="h-4 w-4" aria-hidden="true" />
                                                     </a>
@@ -160,7 +160,7 @@ export default function MemberTable2026({ members, filters }: { members: Member2
                                                         rel="noopener noreferrer"
                                                         title={`إكس (تويتر) — ${m.name_ar}`}
                                                         aria-label={`حساب إكس (تويتر) للعضو ${m.name_ar}`}
-                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-primary hover:bg-muted transition"
+                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:text-primary hover:bg-muted transition"
                                                     >
                                                         <Twitter className="h-4 w-4" aria-hidden="true" />
                                                     </a>

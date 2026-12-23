@@ -26,11 +26,14 @@ export function SectionHeading({
                 <Tag
                     id={id}
                     className={cn(
-                        'flex items-center gap-2.5 font-display font-extrabold tracking-tight text-foreground',
+                        'flex items-start gap-2.5 font-display font-extrabold tracking-tight text-foreground',
                         Tag === 'h2' ? 'text-[22px] md:text-[24px]' : 'text-lg md:text-xl',
                     )}
                 >
-                    <Node size={Tag === 'h2' ? 'sm' : 'xs'} />
+                    {/* One line tall, so the node stays on the first line when the title wraps. */}
+                    <span className="flex h-[1lh] shrink-0 items-center">
+                        <Node size={Tag === 'h2' ? 'sm' : 'xs'} />
+                    </span>
                     <span>{children}</span>
                 </Tag>
                 {description && (

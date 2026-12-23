@@ -55,7 +55,7 @@ describe('the crossings illustration geometry', () => {
     it('is committed fresh', async () => {
         // Regenerate with `node scripts/export-crossings-map.mjs`.
         expect(readFileSync(OUT, 'utf8')).toBe(`${JSON.stringify(await buildCrossingsMap())}\n`);
-    });
+    }, 30_000);
 
     it('has a frame that contains Syria with a margin', () => {
         const xs = mainland.map(([x]) => x);

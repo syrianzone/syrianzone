@@ -656,7 +656,7 @@ export default function JusticePage() {
                                             onClick={() =>
                                                 setDeckSort((prev) => (prev === 'status' ? 'rank' : 'status'))
                                             }
-                                            className="font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                                            className="min-h-6 font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                                         >
                                             الترتيب: {deckSort === 'status' ? 'المحكومون والموقوفون أولاً' : 'حسب الفئة والرتبة'}
                                         </button>

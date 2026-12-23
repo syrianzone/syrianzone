@@ -431,6 +431,7 @@ final class GovtCvPresenter
             : ($tenure->started_at?->format('Y-m-d') ?? $tenure->first_operational_seen_at?->format('Y-m-d'));
         $eventPrecision = $kind === 'ended' ? $tenure->end_date_precision : $tenure->start_date_precision;
         $decreeRef = $kind === 'ended' ? $tenure->end_decree_ref : $tenure->start_decree_ref;
+        $endReason = $kind === 'ended' ? $tenure->end_reason : null;
 
         $predecessor = $lineage['predecessor'] ?? null;
         $successor = $lineage['successor'] ?? null;
@@ -460,7 +461,7 @@ final class GovtCvPresenter
                 'date' => $eventDate,
                 'date_precision' => $eventPrecision,
                 'decree_ref' => $decreeRef,
-                'end_reason' => $tenure->end_reason,
+                'end_reason' => $endReason,
                 'role_title_ar' => $tenure->role_title_ar,
                 'tier' => $tenure->tier,
                 'government_phase' => $tenure->government_phase,
@@ -493,8 +494,8 @@ final class GovtCvPresenter
             'event_precision' => $eventPrecision,
             'date_precision' => $eventPrecision,
             'decree_ref' => $decreeRef,
-            'end_reason' => $tenure->end_reason,
-            'end_reason_label' => GovtCvVocabulary::label('end_reasons', $tenure->end_reason),
+            'end_reason' => $endReason,
+            'end_reason_label' => GovtCvVocabulary::label('end_reasons', $endReason),
             'role_title_ar' => $tenure->role_title_ar,
             'tier' => $tenure->tier,
             'tier_label' => GovtCvVocabulary::label('tiers', $tenure->tier),

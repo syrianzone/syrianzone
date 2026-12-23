@@ -13,6 +13,7 @@ import { PhaseBadge, TierBadge } from './StatusBadges';
 import {
     DATE_PRECISION_LABELS,
     END_REASON_META,
+    estimatedDateNote,
     formatGovtDate,
     TENURE_STATUS_LABELS,
 } from './constants';
@@ -47,6 +48,7 @@ export default function CareerTimeline({ tenures }: Props) {
                     tenure.start_date_precision && tenure.start_date_precision !== 'exact'
                         ? DATE_PRECISION_LABELS[tenure.start_date_precision as GovtDatePrecision]
                         : null;
+                const endDateNote = estimatedDateNote(tenure.end_date_precision);
 
                 return (
                     <li key={tenure.id} className="relative">
@@ -120,6 +122,7 @@ export default function CareerTimeline({ tenures }: Props) {
                                         <strong className="font-semibold text-foreground tabular-nums">
                                             {formatGovtDate(tenure.ended_at, tenure.end_date_precision)}
                                         </strong>
+                                        {endDateNote && <span>({endDateNote})</span>}
                                     </span>
                                 ) : isCurrent ? (
                                     <span className="font-medium text-primary">حتى الآن</span>

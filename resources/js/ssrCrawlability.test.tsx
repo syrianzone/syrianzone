@@ -117,7 +117,7 @@ function makePhonebookEntries(count: number): PhonebookEntry[] {
             name_ar: `جهة خدمية رقم ${num}`,
             name_en: `Service Entity ${num}`,
             number: `011-900${String(num).padStart(4, '0')}`,
-            is_whatsapp: false,
+            is_whatsapp: true,
             source_url: null,
         };
     });
@@ -209,6 +209,8 @@ describe('SSR crawlability for progressive directory hubs', () => {
         expect(html).toContain('011-9000040');
         expect(html).toContain('جهة خدمية رقم 45');
         expect(html).toContain('011-9000045');
+        expect(html).toContain('href="tel:0119000045"');
+        expect(html).toContain('href="https://wa.me/0119000045"');
     });
 
     it('renders all /syofficial entities (#1 and #40+) in SSR HTML despite useProgressiveList', () => {

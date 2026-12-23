@@ -19,7 +19,7 @@ import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 import { cn } from '@/Lib/utils';
 import { StatusDot, StatusPill } from './_components/StatusPill';
-import { WhatsAppIcon } from './_components/WhatsAppIcon';
+import { WhatsAppIcon } from '@/Components/Icons/WhatsAppIcon';
 import {
     DIRECTION_LABELS,
     SOURCE_PAGE_URL,

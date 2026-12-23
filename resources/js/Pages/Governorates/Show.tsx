@@ -418,8 +418,8 @@ export default function GovernorateShow({
                                 <ShieldAlert className="h-5 w-5 text-primary" aria-hidden="true" />
                                 <span>أرقام الطوارئ والأمن والخدمات في محافظة {governorate.name_ar}</span>
                             </h2>
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                                <Button asChild variant="outline" size="sm" className="gap-1.5">
+                            <div className="flex w-full items-center gap-x-4 sm:w-auto">
+                                <Button asChild className="flex-1 font-semibold sm:flex-none">
                                     <a href={`/governorates/${governorate.id}/emergency.vcf`}>
                                         <UserPlus aria-hidden="true" />
                                         <span>احفظ أرقام الطوارئ</span>
@@ -427,7 +427,7 @@ export default function GovernorateShow({
                                 </Button>
                                 <Link
                                     href={`/phonebook?q=${encodeURIComponent(governorate.name_ar)}`}
-                                    className="text-xs font-semibold text-primary hover:underline"
+                                    className="shrink-0 text-xs font-semibold text-primary hover:underline"
                                 >
                                     عرض في دليل الهاتف
                                 </Link>

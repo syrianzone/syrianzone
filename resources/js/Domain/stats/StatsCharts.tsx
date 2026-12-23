@@ -543,7 +543,10 @@ export function ScoreRingGauge({
                 </div>
             </div>
             <div className="min-w-0">
-                <p className="text-sm font-bold text-foreground">{label}</p>
+                <p className="text-sm font-bold text-foreground">
+                    {label}
+                    <span className="sr-only"> — {centerText}</span>
+                </p>
                 {sublabel ? <p className="mt-0.5 text-xs text-muted-foreground">{sublabel}</p> : null}
             </div>
         </div>

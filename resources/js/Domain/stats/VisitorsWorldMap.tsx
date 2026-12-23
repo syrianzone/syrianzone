@@ -65,6 +65,7 @@ type FocusMode = 'world' | 'region';
 export function VisitorsWorldMap({ countries }: { countries: Ga4CountriesPayload }) {
     const [focus, setFocus] = useState<FocusMode>('world');
     const [activeIso, setActiveIso] = useState<string | null>(null);
+    const [showAllCountries, setShowAllCountries] = useState(false);
 
     const byIso = useMemo(() => {
         const map = new Map<string, Ga4CountryStat>();
@@ -76,8 +77,8 @@ export function VisitorsWorldMap({ countries }: { countries: Ga4CountriesPayload
 
     const breaks = countries.breaks.length === 4 ? countries.breaks : [25, 100, 500, 2500];
     const activeCountry = activeIso ? byIso.get(activeIso) ?? null : null;
-    const topCountries = countries.items.slice(0, 10);
-    const maxUsers = Math.max(1, ...topCountries.map((c) => c.users));
+    const visibleCountries = showAllCountries ? countries.items : countries.items.slice(0, 10);
+    const maxUsers = Math.max(1, ...countries.items.map((c) => c.users));
 
     const legendRanges = [
         `10–${formatNumber(breaks[0] - 1, 0)}`,
@@ -242,9 +243,20 @@ export function VisitorsWorldMap({ countries }: { countries: Ga4CountriesPayload
 
     const countriesAside = (
         <div className="space-y-3">
-            <h3 className="text-sm font-bold text-foreground">أبرز الدول زيارةً</h3>
-            <ul className="space-y-2.5">
-                {topCountries.map((country) => {
+            <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-foreground">أبرز الدول زيارةً</h3>
+                {countries.items.length > 10 ? (
+                    <button
+                        type="button"
+                        onClick={() => setShowAllCountries((prev) => !prev)}
+                        className="text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                    >
+                        {showAllCountries ? 'عرض أبرز 10' : `عرض الكل (${formatNumber(countries.items.length, 0)})`}
+                    </button>
+                ) : null}
+            </div>
+            <ul className={cn('space-y-2', showAllCountries && 'max-h-[420px] overflow-y-auto pe-1')}>
+                {visibleCountries.map((country) => {
                     const isActive = activeIso === country.id;
                     // Logarithmic fill width so Syria (69%) doesn't crush France/Germany/Saudi into 2px slivers.
                     const logRatio = Math.log10(country.users + 1) / Math.log10(maxUsers + 1);

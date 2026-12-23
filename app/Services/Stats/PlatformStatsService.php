@@ -327,7 +327,7 @@ final class PlatformStatsService
                 ? PromiseSpeaker::where('status', 'approved')->count()
                 : 0,
             'updates' => Schema::hasTable('promise_updates')
-                ? PromiseUpdate::count()
+                ? PromiseUpdate::whereHas('promise', fn ($q) => $q->published())->count()
                 : 0,
             'fulfillment_rate' => $fulfillmentRate,
             'votes' => [
@@ -390,7 +390,9 @@ final class PlatformStatsService
         $mostVotedOfficial = null;
         $coreCandidates = 0;
 
-        $corePoll = Poll::where('slug', Poll::coreSlug())->first();
+        $corePoll = Poll::where('slug', Poll::coreSlug())
+            ->where('is_active', true)
+            ->first();
         if ($corePoll !== null) {
             try {
                 $payload = $this->tierlistLeaderboard->publicPayload($corePoll, 'active');
@@ -794,8 +796,14 @@ final class PlatformStatsService
                 ->values();
 
             if ($officialRows->isNotEmpty() && Schema::hasTable('govt_officials')) {
-                $slugs = $officialRows->pluck('slug')->all();
-                $names = GovtOfficial::whereIn('slug', $slugs)->pluck('display_name_ar', 'slug')->all();
+                $publishedNames = GovtOfficial::published()
+                    ->whereIn('slug', $officialRows->pluck('slug')->all())
+                    ->pluck('display_name_ar', 'slug')
+                    ->all();
+
+                $officialRows = $officialRows
+                    ->filter(fn (array $row): bool => array_key_exists($row['slug'], $publishedNames))
+                    ->values();
 
                 $best = $officialRows->sortByDesc('accuracy')->first();
                 $worst = $officialRows->sortBy('accuracy')->first();
@@ -803,7 +811,7 @@ final class PlatformStatsService
                 if ($best !== null) {
                     $mostRecognized = [
                         'slug' => $best['slug'],
-                        'name' => (string) ($names[$best['slug']] ?? $best['slug']),
+                        'name' => (string) $publishedNames[$best['slug']],
                         'accuracy' => $best['accuracy'],
                         'answers' => $best['answers'],
                     ];
@@ -811,7 +819,7 @@ final class PlatformStatsService
                 if ($worst !== null && $worst['slug'] !== ($best['slug'] ?? null)) {
                     $hardestOfficial = [
                         'slug' => $worst['slug'],
-                        'name' => (string) ($names[$worst['slug']] ?? $worst['slug']),
+                        'name' => (string) $publishedNames[$worst['slug']],
                         'accuracy' => $worst['accuracy'],
                         'answers' => $worst['answers'],
                     ];
@@ -997,14 +1005,18 @@ final class PlatformStatsService
 
         $mishwar = [
             'places' => Schema::hasTable('places') ? Place::where('status', 'approved')->count() : 0,
-            'photos' => Schema::hasTable('place_photos') ? PlacePhoto::count() : 0,
-            'saves' => Schema::hasTable('place_saves') ? PlaceSave::count() : 0,
+            'photos' => Schema::hasTable('place_photos')
+                ? PlacePhoto::whereHas('place', fn ($q) => $q->where('status', 'approved'))->count()
+                : 0,
+            'saves' => Schema::hasTable('place_saves')
+                ? PlaceSave::whereHas('place', fn ($q) => $q->where('status', 'approved'))->count()
+                : 0,
             'top_places' => $topPlaces,
         ];
 
         $recipes = [
             'approved' => Schema::hasTable('recipes') ? Recipe::where('status', Recipe::STATUS_APPROVED)->count() : 0,
-            'meal_plans' => Schema::hasTable('meal_plans') ? MealPlan::count() : 0,
+            'meal_plans' => Schema::hasTable('meal_plans') ? MealPlan::where('is_public', true)->count() : 0,
         ];
 
         $directories = [
@@ -1048,7 +1060,7 @@ final class PlatformStatsService
                 'key' => 'jobs',
                 'label' => 'فرص العمل المفتوحة',
                 'href' => '/jobs',
-                'count' => Schema::hasTable('job_listings') ? JobListing::where('status', 'open')->where('is_active', true)->count() : 0,
+                'count' => Schema::hasTable('job_listings') ? JobListing::active()->open()->count() : 0,
             ],
             [
                 'key' => 'abroad',
@@ -1066,18 +1078,22 @@ final class PlatformStatsService
                 'key' => 'wild',
                 'label' => 'الحياة البرية',
                 'href' => '/wild',
-                'count' => Schema::hasTable('wildlife_species') ? WildlifeSpecies::where('is_hidden', false)->count() : 0,
+                'count' => Schema::hasTable('wildlife_species')
+                    ? WildlifeSpecies::where('is_hidden', false)->whereNotNull('record')->count()
+                    : 0,
             ],
             [
                 'key' => 'ghars',
                 'label' => 'دليل النباتات (غرس)',
                 'href' => '/ghars',
-                'count' => Schema::hasTable('ghars_plants') ? GharsPlant::where('is_hidden', false)->count() : 0,
+                'count' => Schema::hasTable('ghars_plants')
+                    ? GharsPlant::where('is_hidden', false)->whereNotNull('record')->count()
+                    : 0,
             ],
             [
                 'key' => 'hotels',
                 'label' => 'دليل الفنادق',
-                'href' => '/hotels',
+                'href' => '/mishwar',
                 'count' => Schema::hasTable('hotels') ? Hotel::count() : 0,
             ],
         ];

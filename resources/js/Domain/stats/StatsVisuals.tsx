@@ -67,7 +67,7 @@ export function StatsSection({
                     {icon ? <span className="mt-0.5 shrink-0">{icon}</span> : null}
                     <div className="space-y-0.5">
                         <CardTitle className="font-display text-base font-extrabold tracking-tight sm:text-lg">
-                            {title}
+                            <h2 className="text-inherit font-inherit leading-inherit">{title}</h2>
                         </CardTitle>
                         {description ? (
                             <CardDescription className="text-xs">{description}</CardDescription>

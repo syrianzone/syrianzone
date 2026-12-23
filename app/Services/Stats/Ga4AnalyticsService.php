@@ -14,7 +14,11 @@ use Illuminate\Support\Facades\Log;
  */
 final class Ga4AnalyticsService
 {
-    public const CACHE_KEY = 'platform_stats:ga4:v3';
+    public const CACHE_KEY = 'platform_stats:ga4:v4';
+
+    private const FAILURE_COOLDOWN_KEY = 'platform_stats:ga4:failed';
+
+    private const FAILURE_COOLDOWN_SECONDS = 300; // 5 minutes
 
     private const CACHE_TTL_SECONDS = 21600; // 6 hours
 
@@ -135,6 +139,11 @@ final class Ga4AnalyticsService
             return $cached;
         }
 
+        // Avoid blocking consecutive public requests during a GA4 outage.
+        if (Cache::has(self::FAILURE_COOLDOWN_KEY)) {
+            return null;
+        }
+
         return $this->refresh();
     }
 
@@ -154,11 +163,14 @@ final class Ga4AnalyticsService
         try {
             $token = $this->mintAccessToken($credentials);
             if ($token === null) {
+                Cache::put(self::FAILURE_COOLDOWN_KEY, true, self::FAILURE_COOLDOWN_SECONDS);
+
                 return null;
             }
 
             $response = Http::withToken($token)
-                ->timeout(15)
+                ->connectTimeout(3)
+                ->timeout(6)
                 ->post(self::DATA_API_BASE."/properties/{$propertyId}:batchRunReports", [
                     'requests' => [
                         // 0: 30-day totals
@@ -181,13 +193,13 @@ final class Ga4AnalyticsService
                             ],
                             'orderBys' => [['dimension' => ['dimensionName' => 'date']]],
                         ],
-                        // 2: Top pages (grouped by top-level module in PHP)
+                        // 2: Top pages (high limit so multi-detail modules aggregate accurately)
                         [
                             'dateRanges' => [['startDate' => '30daysAgo', 'endDate' => 'yesterday']],
                             'dimensions' => [['name' => 'pagePath']],
                             'metrics' => [['name' => 'screenPageViews']],
                             'orderBys' => [['metric' => ['metricName' => 'screenPageViews'], 'desc' => true]],
-                            'limit' => 100,
+                            'limit' => 1000,
                         ],
                         // 3: Device categories
                         [
@@ -219,37 +231,48 @@ final class Ga4AnalyticsService
                     'status' => $response->status(),
                     'body' => mb_substr($response->body(), 0, 500),
                 ]);
+                Cache::put(self::FAILURE_COOLDOWN_KEY, true, self::FAILURE_COOLDOWN_SECONDS);
 
                 return null;
             }
 
             $reports = $response->json('reports');
             if (! is_array($reports) || count($reports) < 5) {
+                Cache::put(self::FAILURE_COOLDOWN_KEY, true, self::FAILURE_COOLDOWN_SECONDS);
+
                 return null;
             }
 
             // GA4 batchRunReports caps at 5 requests per batch, so fetch countries
-            // in a second lightweight runReport call reusing the same OAuth token.
-            $countriesRows = [];
-            $countriesResponse = Http::withToken($token)
-                ->timeout(12)
-                ->post(self::DATA_API_BASE."/properties/{$propertyId}:runReport", [
-                    'dateRanges' => [['startDate' => '30daysAgo', 'endDate' => 'yesterday']],
-                    'dimensions' => [['name' => 'countryId']],
-                    'metrics' => [['name' => 'activeUsers']],
-                    'orderBys' => [['metric' => ['metricName' => 'activeUsers'], 'desc' => true]],
-                    'limit' => 250,
-                ]);
-            if ($countriesResponse->ok() && is_array($countriesResponse->json('rows'))) {
-                $countriesRows = $countriesResponse->json('rows');
+            // in a second isolated call reusing the same OAuth token. A failure here
+            // degrades gracefully to `countries: null` without discarding the main reports.
+            $countriesRows = null;
+            try {
+                $countriesResponse = Http::withToken($token)
+                    ->connectTimeout(3)
+                    ->timeout(5)
+                    ->post(self::DATA_API_BASE."/properties/{$propertyId}:runReport", [
+                        'dateRanges' => [['startDate' => '30daysAgo', 'endDate' => 'yesterday']],
+                        'dimensions' => [['name' => 'countryId']],
+                        'metrics' => [['name' => 'activeUsers']],
+                        'orderBys' => [['metric' => ['metricName' => 'activeUsers'], 'desc' => true]],
+                        'limit' => 250,
+                    ]);
+                if ($countriesResponse->ok() && is_array($countriesResponse->json('rows'))) {
+                    $countriesRows = $countriesResponse->json('rows');
+                }
+            } catch (\Throwable $e) {
+                Log::warning('GA4 countries runReport failed', ['error' => $e->getMessage()]);
             }
 
             $payload = $this->parseReports($reports, $countriesRows);
+            Cache::forget(self::FAILURE_COOLDOWN_KEY);
             Cache::put(self::CACHE_KEY, $payload, self::CACHE_TTL_SECONDS);
 
             return $payload;
         } catch (\Throwable $e) {
             Log::warning('GA4 analytics fetch exception', ['error' => $e->getMessage()]);
+            Cache::put(self::FAILURE_COOLDOWN_KEY, true, self::FAILURE_COOLDOWN_SECONDS);
 
             return null;
         }
@@ -258,14 +281,15 @@ final class Ga4AnalyticsService
     public function forgetCache(): void
     {
         Cache::forget(self::CACHE_KEY);
+        Cache::forget(self::FAILURE_COOLDOWN_KEY);
     }
 
     /**
      * @param  array<int, array<string, mixed>>  $reports
-     * @param  array<int, array<string, mixed>>  $countryRows
+     * @param  array<int, array<string, mixed>>|null  $countryRows
      * @return array<string, mixed>
      */
-    private function parseReports(array $reports, array $countryRows = []): array
+    private function parseReports(array $reports, ?array $countryRows = null): array
     {
         // 0: Summary
         $summaryRow = $reports[0]['rows'][0]['metricValues'] ?? [];
@@ -364,7 +388,7 @@ final class Ga4AnalyticsService
             ];
         }
 
-        $countriesPayload = $this->parseCountries($countryRows);
+        $countriesPayload = $countryRows !== null ? $this->parseCountries($countryRows) : null;
 
         return [
             'synced_at' => now()->toIso8601String(),
@@ -390,7 +414,6 @@ final class Ga4AnalyticsService
      *     breaks: list<int>,
      *     total_countries: int,
      *     other_countries_count: int,
-     *     other_users: int,
      *     domestic_share: float|null,
      *     diaspora_share: float|null
      * }
@@ -399,8 +422,8 @@ final class Ga4AnalyticsService
     {
         $valid = [];
         $otherCount = 0;
-        $otherUsers = 0;
         $knownTotal = 0;
+        $syriaSuppressed = false;
 
         foreach ($rows as $row) {
             $iso = strtoupper(trim((string) ($row['dimensionValues'][0]['value'] ?? '')));
@@ -413,7 +436,9 @@ final class Ga4AnalyticsService
 
             if ($count < self::MIN_COUNTRY_USERS) {
                 $otherCount++;
-                $otherUsers += $count;
+                if ($iso === 'SY') {
+                    $syriaSuppressed = true;
+                }
 
                 continue;
             }
@@ -436,7 +461,9 @@ final class Ga4AnalyticsService
         }
 
         $breaks = $this->computeLogBreaks(array_values($valid));
-        $domesticShare = $knownTotal > 0 ? round(($syriaUsers / $knownTotal) * 100, 1) : null;
+        $domesticShare = ($knownTotal > 0 && ! $syriaSuppressed)
+            ? round(($syriaUsers / $knownTotal) * 100, 1)
+            : null;
         $diasporaShare = $domesticShare !== null ? round(max(0.0, 100.0 - $domesticShare), 1) : null;
 
         return [
@@ -444,7 +471,6 @@ final class Ga4AnalyticsService
             'breaks' => $breaks,
             'total_countries' => count($items) + $otherCount,
             'other_countries_count' => $otherCount,
-            'other_users' => $otherUsers,
             'domestic_share' => $domesticShare,
             'diaspora_share' => $diasporaShare,
         ];
@@ -600,7 +626,8 @@ final class Ga4AnalyticsService
         $jwt = "{$header}.{$claims}.".$b64($signature);
 
         $response = Http::asForm()
-            ->timeout(10)
+            ->connectTimeout(3)
+            ->timeout(4)
             ->post($credentials['token_uri'], [
                 'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
                 'assertion' => $jwt,

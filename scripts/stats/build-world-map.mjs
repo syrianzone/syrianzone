@@ -27,14 +27,21 @@ const ISO_OVERRIDES = {
 };
 
 function resolveIso2(props) {
-    const candidates = [props.ISO_A2_EH, props.ISO_A2, props.WB_A2, props.POSTAL];
-    for (const raw of candidates) {
+    const isoCandidates = [props.ISO_A2_EH, props.ISO_A2, props.WB_A2];
+    for (const raw of isoCandidates) {
         if (typeof raw === 'string' && /^[A-Z]{2}$/.test(raw) && raw !== '-99') {
             return raw;
         }
     }
     const name = props.NAME || props.ADMIN || '';
-    return ISO_OVERRIDES[name] ?? null;
+    if (ISO_OVERRIDES[name]) {
+        return ISO_OVERRIDES[name];
+    }
+    const postal = props.POSTAL;
+    if (typeof postal === 'string' && /^[A-Z]{2}$/.test(postal) && postal !== '-99') {
+        return postal;
+    }
+    return null;
 }
 
 /** Project (lon, lat) in degrees to Equal Earth (x, y) in unit radians. */

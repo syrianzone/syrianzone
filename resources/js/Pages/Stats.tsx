@@ -154,6 +154,7 @@ function formatSnapshotDate(iso: string): string {
         return new Intl.DateTimeFormat('ar-SY-u-nu-latn', {
             dateStyle: 'medium',
             timeStyle: 'short',
+            timeZone: 'Asia/Damascus',
         }).format(new Date(iso));
     } catch {
         return iso;
@@ -185,7 +186,7 @@ export default function Stats({ stats }: Props) {
             } else {
                 url.searchParams.set('tab', id);
             }
-            window.history.replaceState({}, '', url.toString());
+            window.history.replaceState(window.history.state, '', url.toString());
         }
     }, []);
 
@@ -663,7 +664,11 @@ export default function Stats({ stats }: Props) {
                                             <Suspense fallback={<ChartFallback height={92} />}>
                                                 <ScoreRingGauge
                                                     percentage={games.quizzes.officials.average_percentage}
-                                                    centerText={`${formatNumber(games.quizzes.officials.average_percentage, 0)}%`}
+                                                    centerText={
+                                                        games.quizzes.officials.average_percentage !== null
+                                                            ? `${formatNumber(games.quizzes.officials.average_percentage, 0)}%`
+                                                            : '—'
+                                                    }
                                                     label="وجوه الدولة"
                                                     sublabel={`${formatArabicCount(games.quizzes.officials.total_runs, COUNT_FORMS.round)} · ${formatArabicCount(games.quizzes.officials.total_answers, COUNT_FORMS.answer)}`}
                                                     color="hsl(var(--primary))"
@@ -1607,13 +1612,27 @@ export default function Stats({ stats }: Props) {
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4 text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-1.5">
                             <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                            <span>أرقام مجمّعة ومجهولة الهوية · تُحدّث تلقائياً كل 5 دقائق</span>
+                            <span>
+                                أرقام مجمّعة ومجهولة الهوية · لقطة المنصة مخزّنة مؤقتاً (5 دقائق)
+                                {analytics ? ' وبيانات الزيارات (6 ساعات)' : ''}
+                            </span>
                         </span>
                         <span>
-                            آخر تحديث:{' '}
-                            <span className="font-medium text-foreground tabular-nums">
-                                {formatSnapshotDate(stats.generated_at)}
-                            </span>
+                            {activeTab === 'analytics' && analytics ? (
+                                <>
+                                    تحديث الزيارات:{' '}
+                                    <span className="font-medium text-foreground tabular-nums">
+                                        {formatSnapshotDate(analytics.synced_at)}
+                                    </span>
+                                </>
+                            ) : (
+                                <>
+                                    تاريخ اللقطة:{' '}
+                                    <span className="font-medium text-foreground tabular-nums">
+                                        {formatSnapshotDate(stats.generated_at)}
+                                    </span>
+                                </>
+                            )}
                         </span>
                     </div>
                 </div>

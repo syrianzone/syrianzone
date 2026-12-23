@@ -225,7 +225,6 @@ export interface Ga4CountriesPayload {
     breaks: number[];
     total_countries: number;
     other_countries_count: number;
-    other_users: number;
     domestic_share: number | null;
     diaspora_share: number | null;
 }
@@ -243,7 +242,7 @@ export interface Ga4PublicAnalytics {
     top_modules: { path: string; label: string; views: number }[];
     devices: { key: string; label: string; users: number }[];
     events: { key: string; label: string; count: number }[];
-    countries?: Ga4CountriesPayload;
+    countries?: Ga4CountriesPayload | null;
 }
 
 export interface PlatformStatsPayload {
@@ -326,7 +325,7 @@ export const PUBLIC_TELEMETRY_EVENTS: readonly {
     {
         category: 'تصفّح الصفحات والتنقل',
         examples: 'زيارات المسارات والأقسام، اختيار الروابط من القائمة والبحث العام (دون نص البحث)',
-        privacy: 'مسار الصفحة فقط — تُحذف كل الاستعلامات ورموز الغرف قبل الإرسال',
+        privacy: 'مسار الصفحة فقط — تُحذف كل معاملات الاستعلام (query strings) قبل الإرسال',
     },
     {
         category: 'مشاركة البطاقات والتصاميم',

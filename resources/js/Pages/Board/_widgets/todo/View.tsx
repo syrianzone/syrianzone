@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ListTodo, X } from 'lucide-react';
+import { ListTodo, Plus, X } from 'lucide-react';
 import { ScrollArea } from '@/Components/ui/scroll-area';
 import { WidgetShell } from '../../_components/WidgetShell';
 import type { WidgetProps } from '../../_lib/types';
@@ -97,7 +97,7 @@ export default function TodoView({ config, onConfigChange }: WidgetProps<TodoCon
             maxLength={MAX_LENGTH}
             disabled={full}
             aria-label="مهمة جديدة"
-            placeholder={full ? 'بلغت الحد الأقصى للمهام' : 'أضف مهمة ثم اضغط Enter'}
+            placeholder={full ? 'بلغت الحد الأقصى للمهام' : 'أضف مهمة'}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
@@ -107,11 +107,20 @@ export default function TodoView({ config, onConfigChange }: WidgetProps<TodoCon
                 add();
               }
             }}
-            className="min-w-0 flex-1 rounded-md border border-border bg-transparent px-2 py-1 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary disabled:opacity-50"
+            className="h-9 min-w-0 flex-1 rounded-md border border-border bg-transparent px-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary disabled:opacity-50"
           />
-          <span className="shrink-0 text-xs text-muted-foreground">
-            متبقّي <span dir="ltr">{remaining}</span>
-          </span>
+          <button
+            type="button"
+            aria-label="إضافة المهمة"
+            onClick={add}
+            disabled={full || !draft.trim()}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+          </button>
+          {items.length > 0 && (
+            <span className="shrink-0 text-xs text-muted-foreground">متبقّي {remaining}</span>
+          )}
         </div>
 
         <ScrollArea className="min-h-0 flex-1">
@@ -120,7 +129,7 @@ export default function TodoView({ config, onConfigChange }: WidgetProps<TodoCon
             <li className="p-2 text-center text-sm text-muted-foreground">لا توجد مهام</li>
           )}
           {visible.map((it) => (
-            <li key={it.id} className="group flex items-center gap-2 rounded px-1 py-1 hover:bg-accent/50">
+            <li key={it.id} className="group flex items-center gap-2 rounded px-1 hover:bg-accent/50">
               <input
                 type="checkbox"
                 id={`todo-${it.id}`}
@@ -138,7 +147,7 @@ export default function TodoView({ config, onConfigChange }: WidgetProps<TodoCon
                 type="button"
                 aria-label="حذف المهمة"
                 onClick={() => remove(it.id)}
-                className="shrink-0 rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

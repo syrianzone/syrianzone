@@ -1,6 +1,6 @@
 import React, { useMemo, useRef } from 'react';
 import { useQuranPlayer } from '@/Domain/quran/quranPlayer';
-import { useSurahWords } from '@/Domain/quran/quranText';
+import { focusWordIndex, useSurahWords } from '@/Domain/quran/quranText';
 import { toArabicDigits } from '@/Lib/syrian-date';
 import { SURAH_NAMES_AR, recitationByCode } from '@/Domain/quran/quran';
 
@@ -43,13 +43,9 @@ export default function QuranWordWindow({ className = '', compact = false, showS
   }, [words]);
 
   // Hold the last word so the window does not flicker in the gaps between words.
-  const last = useRef<{ ayah: number; position: number } | null>(null);
-  if (activeWord) last.current = { ayah: activeWord.ayah, position: activeWord.position };
-  const focus = last.current;
-
-  const idx = focus
-    ? flat.findIndex((w) => w.ayah === focus.ayah && w.position === focus.position)
-    : -1;
+  const last = useRef(activeWord);
+  if (activeWord) last.current = activeWord;
+  const idx = focusWordIndex(flat, current, activeWord, last.current);
 
   const slots: (FlatWord | null)[] = idx >= 0
     ? Array.from({ length: WINDOW }, (_, i) => flat[idx + i - HALF] ?? null)

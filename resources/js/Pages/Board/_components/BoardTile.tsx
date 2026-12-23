@@ -53,12 +53,12 @@ export function BoardTile(props: {
   }
 
   // Every tile has the same four controls, so each name says which widget it
-  // acts on. The targets are padded to 24px without growing the icons.
+  // acts on. The targets are 32px, like the size button beside them.
   const name = def?.name ?? 'الويدجت';
-  const target = 'inline-flex min-h-6 min-w-6 items-center justify-center rounded p-1 text-muted-foreground';
+  const target = 'inline-flex h-8 w-8 items-center justify-center rounded text-muted-foreground';
 
   const actions = props.editing ? (
-    <div className="flex shrink-0 items-center gap-0.5">
+    <div className="-my-1 flex shrink-0 items-center">
       {def && (
         <SizeMenu
           name={def.name}
@@ -172,6 +172,7 @@ function TileBody(props: {
         instanceId={props.widget.i}
         config={props.widget.c}
         span={spanAt(props.widget.w, props.breakpoint)}
+        rows={props.widget.h}
         breakpoint={props.breakpoint}
         editing={props.editing}
         onConfigChange={props.onConfigChange}

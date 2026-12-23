@@ -216,7 +216,7 @@ const DECK_CARDS: DeckCardItem[] = (() => {
     const extraConvicted: { individualName: string; suit: CardSuitId }[] = [
         { individualName: 'عاطف نجيب', suit: 'spades' },
         { individualName: 'وسيم الأسد', suit: 'hearts' },
-        { individualName: 'دعاس حسين علي', suit: 'spades' },
+        { individualName: 'دعاس حسن علي', suit: 'spades' },
     ];
 
     extraConvicted.forEach((entry, idx) => {

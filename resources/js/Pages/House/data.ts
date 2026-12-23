@@ -2,8 +2,8 @@ import type { DirectoryFacet } from '@/Components/directory/useDirectory';
 import { formatArabicCount } from '@/Lib/arabicCount';
 import { HouseRow, PROVINCES, CANDIDATES_SHEET, WINNERS_SHEET, PRESIDENTIAL_SHEET, Mode } from './types';
 
-function csvUrlFor(sheet: { sheetId: string, gid: string }) {
-    return `https://docs.google.com/spreadsheets/d/${sheet.sheetId}/export?format=csv&gid=${sheet.gid}`;
+function csvUrlFor(sheet: { file: string }) {
+    return sheet.file;
 }
 
 function parseNumeric(value: any): number {
@@ -33,20 +33,23 @@ function normalizeSex(value: string): string {
     return '';
 }
 
-function computeAge(row: any): number {
-    const ageRaw = row['Age'] || row['العمر'] || row['السن'];
-    let ageNum = parseNumeric(ageRaw);
-    if (!ageNum || ageNum < 0 || ageNum > 120) {
-        const by = parseNumeric(row['BirthYear'] || row['سنة الميلاد'] || row['سنة_الميلاد']);
-        if (by > 1900 && by < 2100) {
-            const nowYear = new Date().getFullYear();
-            ageNum = Math.max(0, Math.min(120, nowYear - Math.round(by)));
-        }
+function computeAge(row: Record<string, string>): number | null {
+    const by = parseNumeric(row['BirthYear'] || row['سنة الميلاد'] || row['سنة_الميلاد']);
+    if (by > 1900 && by < 2100) {
+        const nowYear = new Date().getFullYear();
+        const computed = Math.max(0, Math.min(120, nowYear - Math.round(by)));
+        return computed > 0 ? computed : null;
     }
-    return ageNum;
+    const ageRaw = row['Age'] || row['Age 2025'] || row['العمر'] || row['السن'];
+    const ageNum = parseNumeric(ageRaw);
+    if (ageNum > 0 && ageNum <= 120) {
+        return Math.round(ageNum);
+    }
+    return null;
 }
 
-function ageToGroup(age: number): string {
+function ageToGroup(age: number | null): string {
+    if (age === null) return '';
     if (age < 30) return 'lt30';
     if (age < 40) return '30s';
     if (age < 50) return '40s';
@@ -114,10 +117,10 @@ function parseCSVToObjects(csvText: string): HouseRow[] {
             __nameNorm: normalizeString(obj['Name'] || obj['الاسم']),
             __placeNorm: normalizeString(obj['Place'] || obj['المكان']),
             __sexNorm: sexNorm,
-            // computeAge gives 0 when the sheet has neither an age nor a birth year.
-            __ageGroup: ageNum ? ageToGroup(ageNum) : '',
+            // computeAge returns null when the sheet has neither a valid age nor a birth year.
+            __ageGroup: ageToGroup(ageNum),
             __appealStatus: String(obj[appealKey] || '').trim(),
-            'Age': ageNum ? String(ageNum) : ''
+            'Age': ageNum !== null ? String(ageNum) : ''
         };
 
         if (!row.__nameNorm && !row.__placeNorm) continue;

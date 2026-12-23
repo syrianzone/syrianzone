@@ -75,6 +75,12 @@ jobs:
           done
           exit "$failed"
 
+      - name: Atlas Nights synthetic source checks
+        run: |
+          python3 -m venv "$RUNNER_TEMP/atlas-nights-python"
+          "$RUNNER_TEMP/atlas-nights-python/bin/python" -m pip install numpy h5py httpx
+          "$RUNNER_TEMP/atlas-nights-python/bin/python" -m unittest discover -s scripts/atlas -p 'test_nightlights_*.py'
+
       - name: build (client + SSR)
         if: ${{ !inputs.skip_build }}
         run: npm run build

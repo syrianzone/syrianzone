@@ -71,6 +71,7 @@
     { "slug": "ghars-campaigns", "title": "الحملات الوطنية للتشجير", "subtitle": "رصد حملات الغرس والتشجير في سوريا مع أعداد الغراس وروابط المتابعة", "icon": "ghars" },
     { "slug": "ghars-vegetation", "title": "الغطاء النباتي في سوريا", "subtitle": "خريطة FAO 2024 ورصد الحالة الراهنة والتغير التاريخي 2001–2025", "icon": "ghars" },
     { "slug": "atlas", "title": "أطلس سوريا", "subtitle": "السكان والنزوح والمناخ في المحافظات والمناطق", "icon": "atlas" },
+    { "slug": "atlas-nights", "title": "سوريا في الليل", "subtitle": "كيف تغيّر ضوء سوريا من الفضاء، شهرًا بشهر منذ 2012", "icon": "atlas" },
 
     { "slug": "syofficial", "title": "الحسابات الرسمية", "subtitle": "دليل الحسابات الموثّقة للوزارات والمؤسسات السورية", "icon": "syofficial" },
     { "slug": "phonebook", "title": "دليل الهاتف", "subtitle": "أرقام الطوارئ والاستعلامات والخدمات العامة", "icon": "phonebook" },

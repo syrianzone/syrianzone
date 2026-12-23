@@ -1,0 +1,32 @@
+# 1 · Make time visible
+
+Start from [the shared state](README.md#shared-state-contract). This packet ships on the existing manifest and grid. The current slider has 178 stops, two end labels and no signal about which months are worth visiting. Turn it into a plot the reader can scrub.
+
+## Compose one reading surface
+
+Use [the layout conventions](../../guidelines/design-and-conventions.md). Move the single title into `PageHeader` with an Atlas breadcrumb and one line of Arabic. Put the dark stage in the sibling `PageShell`. Preserve the existing `--nights-*` tokens on the stage only. Let the rest of the page follow the selected theme.
+
+| Desktop at 1024 px and above | Phone and narrower layouts |
+|---|---|
+| A 17–19rem column at logical start holds the date, selected place, one large figure and a sentence. The map takes the remaining width. | Place and date share a wrapping row. Show the map next, then playback and the trend. Put the detailed figures below the controls. |
+| A single timeline spans both columns. Its leading edge aligns with the reading column. Put the comparison invitation directly below once packet 2 lands. | Keep play and month stepping in one 44px-high row. Reserve a full-width track for fine control. Keep the document vertically scrollable. |
+| Under the stage put the data table and methodology disclosures on the normal page surface. | Use the same DOM order for headings and controls. Allow the date to wrap at 320px and at high zoom. |
+
+- Keep the full country visible. Preserve the 1000 × 831 drawing coordinates and fit [the padded national crop](05-map-and-light.md) uniformly. Size it against available height. At 1366 × 768 and 390 × 844 check that the reader can see the whole map and scrubber together when the stage is in view. Reserve the frame before loading. Avoid fixed heights that hide controls at 200% zoom.
+- Give the measured light the strongest contrast. Use [the seven-stop ramp](05-map-and-light.md), fine governorate strokes, quiet sea and one warm accent for the active date, playhead and focus. Remove nested panel outlines and the four equal stat boxes. Keep one hairline between readings and controls. No artificial lights, bloom, star particles or animated brightness.
+- Use Beiruti for the selected date and IBM Plex Sans Arabic for controls. Keep the numerical column stable with tabular digits, LTR isolation for units and signs, and space for «تشرين الأول 2026». Move the repeated product identifiers into the source section. Preserve the DOI and licence.
+- Lead with «متوسط الإشعاع» in nW/cm²/sr. Follow with «نسبة الخلايا المضيئة» and the ≥ 0.5 rule. The current «المساحة المضيئة» suggests area weighting, while the generator counts valid cells equally. Keep maximum and coverage in a compact definition list. Explain that coverage counts cells with accepted samples, including poor and gap-filled inputs. Distinguish the ~500 m source from the ~0.04° displayed cells.
+
+## Implementation sequence
+
+1. **Extract the timeline.** Keep data loading and selection in `Nights.tsx`. Move the controls into `_components/NightsTimeline.tsx`. Derive an ordered month lookup and calendar positions in `_lib/`. Adapt the RTL SVG approach from `HistoryChart.tsx` without mounting its DTM query. Plot the national mean across the record with a zero baseline, labelled unit and stable upper bound. Give the graph 64–88px of height. Use one vertical hairline and a solid point for the active month. Draw sparse year ticks, oldest at logical start. Break the line across missing months.
+2. **Make the line operable.** Keep a labelled native RTL range with `aria-valuetext` from `monthName`. Align the line and thumb by insetting the plot by the thumb radius at both ends. Use calendar offsets, snap pointer input to the nearest available month and step across gaps with the keyboard. Test arrows, Home and End in RTL. Provide «الشهر السابق», «الشهر التالي» and a labelled year picker that retains the month where available. For an unavailable month in a chosen year use the nearest available month in that year, earlier on ties, and announce the actual date. Disable years with no data.
+3. **Make playback predictable.** Retain 360ms per month, explicit play, restart from the end and stop at the newest record. Pause on manual input, page hidden, grid failure, opening comparison or export, and unmount. Cancel stale timers. Disable play until the map is ready. Allow manual browsing of manifest figures during load or failure. Keep the current description readable throughout. Announce a summary on pause or completion without sending every tick to a live region.
+4. **Fix the raster key.** Read scale endpoints from `manifest.display` throughout and place a labelled 0.5 tick at its logarithmic position. Keep the key and numeric axis in a deliberate LTR island. The code table makes 255 transparent while the current legend promises hatching. Draw matching hatch beneath missing cells inside the Syria clip in ready state only. Keep zero at the lowest ramp colour. Show a distinct error if ramp reading, canvas context or decoding fails. Keep retry and the figures. Reuse an offscreen canvas and ImageData between frames, replacing them only on grid dimension change.
+5. **Provide a text path.** Put all months and the four measures in a semantic table behind «بيانات الأشهر». Use the existing Atlas table pattern or `Components/directory/ResponsiveTable` where suitable. Selecting a date there updates the same view. Keep the SSR latest-month summary outside the disclosure. For zero months show a visible Arabic empty state, skip fetching and disable the controls. For one month show a fixed reading. Keep loading, error and empty states mutually exclusive.
+
+## Acceptance
+
+- Extend `_lib/nights.test.ts` and `Pages/atlasNightsSsr.test.ts`. Check an irregular series, equal means, one and zero months, the latest national reading, keyboard stepping over a gap and no autoplay. Exercise timers with a fake clock and test a manual change just before a tick.
+- At the first, middle and last positions the date, slider, dot, description and map frame agree. Force a 404 and bad bytes, retry successfully and verify the chosen date survives. A missing cell, a zero cell and a bright cell have three distinguishable appearances.
+- Capture the two target sizes and run [the UI checks](04-share-and-release.md#release-checks) before continuing to [comparison](02-comparison.md).

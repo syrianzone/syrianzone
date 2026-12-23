@@ -703,9 +703,20 @@
    "iconKey": "atlas",
    "iconUrl": null,
    "isInternal": true,
-   "subCategories": [],
+   "subCategories": [
+    {
+     "id": "atlas_telecom",
+     "title": "خريطة الاتصالات",
+     "subtitle": "سرعة الإنترنت في كل محافظة ومنطقة والكابلات والمشغّلون",
+     "href": "/atlas/telecom",
+     "type": "web",
+     "target": "/atlas/telecom",
+     "iconKey": "telecom_map",
+     "iconUrl": null
+    }
+   ],
    "description": "أطلس السكان والخرائط الديمغرافية والتقسيمات الإدارية",
-   "keywords": ["atlas","population","demographics","displacement","climate","map","data"],
+   "keywords": ["atlas","population","demographics","displacement","climate","map","data","telecom","internet","speed","latency","fiber","submarine cable","starlink","4g","network"],
    "group": "maps",
    "groupOrder": 3
   },
@@ -895,22 +906,6 @@
    ],
    "description": "دليل توعوي موثّق المصادر لنباتات سوريا القابلة للزراعة المنزلية مع محرك اقتراحات حسب المحافظة والمناخ والمكان وأسلوب المعيشة",
    "keywords": ["plants","gardening","agriculture","trees","farming","herbs"],
-   "group": "maps",
-   "groupOrder": 6
-  },
-  {
-   "id": "telecom_map",
-   "title": "خريطة الاتصالات",
-   "subtitle": "سرعة الإنترنت في كل محافظة ومنطقة والكابلات والمشغّلون",
-   "href": "/atlas/telecom",
-   "type": "web",
-   "target": "/atlas/telecom",
-   "iconKey": "telecom_map",
-   "iconUrl": null,
-   "isInternal": true,
-   "subCategories": [],
-   "description": "سرعة الإنترنت الخلوي والثابت في محافظات سوريا ومناطقها، والكابلات البحرية والألياف الضوئية، والمشغّلون",
-   "keywords": ["telecom","internet","speed","latency","fiber","submarine cable","starlink","4g","network"],
    "group": "maps",
    "groupOrder": 5
   },

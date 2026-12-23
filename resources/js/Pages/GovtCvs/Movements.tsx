@@ -10,7 +10,6 @@ import { FilterChip } from '@/Components/ui/filter-chip';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import SmartFilterSearch from '@/Components/SmartFilterSearch';
 import {
-    ArrowLeft,
     Building2,
     CalendarDays,
     ExternalLink,
@@ -19,6 +18,7 @@ import {
 } from 'lucide-react';
 import { toggleFilterValue, type SmartFilterValue } from '@/Lib/smartFilterSearch';
 import { cn } from '@/Lib/utils';
+import HandoverStrip from '@/Domain/govtcvs/HandoverStrip';
 import OfficialAvatar from '@/Domain/govtcvs/OfficialAvatar';
 import { PhaseBadge, TierBadge } from '@/Domain/govtcvs/StatusBadges';
 import {
@@ -86,6 +86,10 @@ export default function GovtCvsMovements({
     const visible = useMemo(() => visibleMovements(base, value), [base, value]);
     const displayed = useMemo(() => visible.slice(0, visibleLimit), [visible, visibleLimit]);
     const remaining = Math.max(0, visible.length - displayed.length);
+    const portraits = useMemo(
+        () => new Map(movements.map((m) => [m.official_slug, m.official_portrait_url])),
+        [movements],
+    );
     const kindFacet = useMemo(() => facets.find((facet) => facet.key === 'kind'), [facets]);
     const searchFacets = useMemo(() => facets.filter((facet) => facet.key !== 'kind'), [facets]);
 
@@ -335,43 +339,7 @@ export default function GovtCvsMovements({
                                                     </div>
                                                 </div>
 
-                                                {/* Predecessor -> Successor transition bar */}
-                                                {(movement.predecessor || movement.successor) && (
-                                                    <div className="flex flex-wrap items-center gap-3 rounded-lg bg-muted/40 px-3 py-2 text-xs">
-                                                        {movement.predecessor && (
-                                                            <div className="flex items-center gap-1.5">
-                                                                <span className="text-muted-foreground">
-                                                                    السلف:
-                                                                </span>
-                                                                <Link
-                                                                    href={`/govtcvs/${movement.predecessor.official_slug}`}
-                                                                    className="font-semibold text-primary hover:underline"
-                                                                >
-                                                                    {movement.predecessor.official_name_ar}
-                                                                </Link>
-                                                            </div>
-                                                        )}
-                                                        {movement.predecessor && movement.successor && (
-                                                            <ArrowLeft
-                                                                className="hidden h-3.5 w-3.5 text-muted-foreground sm:block"
-                                                                aria-hidden="true"
-                                                            />
-                                                        )}
-                                                        {movement.successor && (
-                                                            <div className="flex items-center gap-1.5">
-                                                                <span className="text-muted-foreground">
-                                                                    الخلف:
-                                                                </span>
-                                                                <Link
-                                                                    href={`/govtcvs/${movement.successor.official_slug}`}
-                                                                    className="font-semibold text-primary hover:underline"
-                                                                >
-                                                                    {movement.successor.official_name_ar}
-                                                                </Link>
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                )}
+                                                <HandoverStrip movement={movement} portraits={portraits} />
 
                                                 {(movement.decree_ref || sourceHref) && (
                                                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-xs">

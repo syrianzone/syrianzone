@@ -106,13 +106,14 @@ export default function AtlasTelecomPage() {
     const url = new URL(window.location.href);
     const set = (key: string, value: string | null) => (value === null ? url.searchParams.delete(key) : url.searchParams.set(key, value));
     set('m', measure === DEFAULT_TELECOM_MEASURE ? null : measure);
-    set('v', view === 'dots' ? null : view);
+    // A link to a district opens the districts, so dots around one are said.
+    set('v', view === 'dots' && selected?.level !== 'district' ? null : view);
     set('u', selectedId);
     set('f', focusParam(focused, selectedId));
     set('cables', cables ? null : '0');
     const next = url.toString();
     if (next !== window.location.href) window.history.replaceState(window.history.state, '', next);
-  }, [urlRead, measure, view, selectedId, focused, cables]);
+  }, [urlRead, measure, view, selectedId, selected?.level, focused, cables]);
 
   const groups = useMemo<UnitGroup[]>(() => {
     const needle = level === 'district' ? normalizeArabic(query.trim()) : '';

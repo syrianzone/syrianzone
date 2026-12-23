@@ -136,13 +136,14 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
     const url = new URL(window.location.href);
     const set = (key: string, value: string | null) => (value === null ? url.searchParams.delete(key) : url.searchParams.set(key, value));
     set('m', measure === DEFAULT_MEASURE ? null : measure);
-    set('l', level === 'governorate' ? null : level);
+    // A link to a district opens the districts, so governorates around one are said.
+    set('l', level === 'governorate' && selected?.level !== 'district' ? null : level);
     set('u', selectedId);
     set('f', focusParam(focused, selectedId));
     set('c', compared.length === 0 ? null : compared.join(','));
     const next = url.toString();
     if (next !== window.location.href) window.history.replaceState(window.history.state, '', next);
-  }, [urlRead, measure, level, selectedId, focused, compared]);
+  }, [urlRead, measure, level, selectedId, selected?.level, focused, compared]);
 
   // The list: the level's units, searched, then ranked or in the official order.
   const listGroups = useMemo<UnitGroup[]>(() => {

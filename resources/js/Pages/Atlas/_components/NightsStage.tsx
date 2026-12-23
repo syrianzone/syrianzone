@@ -82,7 +82,7 @@ export function NightsStage({ mode, modes = NIGHTS_MODES, onMode, focusTab, gov,
 
       <div
         {...tabs.panelProps(mode)}
-        className="mt-4 focus-visible:outline-none"
+        className="mt-4 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(19rem,1fr)_minmax(0,2.4fr)] lg:gap-5">
           <div className="sz-nights-stage min-w-0 space-y-3 overflow-hidden rounded-xl border border-border bg-nights-bg p-3 text-nights-ink sm:p-4 lg:col-start-2 lg:row-start-1">

@@ -334,14 +334,14 @@ export default function AppDialog({ open, onOpenChange, app, officialEntities = 
                             <div className="space-y-1.5">
                                 <Label htmlFor="officialEntityId" className="font-semibold text-xs">الجهة الرسمية الصادر عنها التطبيق</Label>
                                 <Select
-                                    value={officialEntityId || '__none__'}
-                                    onValueChange={(value) => setOfficialEntityId(value === '__none__' ? '' : value)}
+                                    value={officialEntityId || '__sz:none__'}
+                                    onValueChange={(value) => setOfficialEntityId(value === '__sz:none__' ? '' : value)}
                                 >
                                     <SelectTrigger id="officialEntityId" className="h-10 w-full bg-card">
                                         <SelectValue placeholder="بدون جهة مرتبطة" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="__none__">بدون جهة مرتبطة</SelectItem>
+                                        <SelectItem value="__sz:none__">بدون جهة مرتبطة</SelectItem>
                                         {officialEntities.map((entity) => (
                                             <SelectItem key={entity.id} value={entity.id}>
                                                 {entity.name_ar || entity.name}

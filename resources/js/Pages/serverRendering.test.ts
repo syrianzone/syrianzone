@@ -557,6 +557,72 @@ describe('pages render their content on the server', () => {
         }
     });
 
+    it('says on each movement card whether the post was taken or left, and marks an estimated date', async () => {
+        const movement = {
+            id: 't1:appointed',
+            tenure_id: 't1',
+            movement_kind: 'transition',
+            date: '2025-03-29',
+            date_precision: 'exact',
+            official_slug: 'official-1',
+            official_name_ar: 'المسؤول الأول',
+            official_honorific_ar: null,
+            official_portrait_url: null,
+            official_office_status: 'in_office',
+            role_title_ar: 'معاون وزير',
+            institution_id: null,
+            institution_name_ar: null,
+            tier: 'deputy_minister',
+            government_phase: 'transitional_2025',
+            decree_ref: null,
+            end_reason: null,
+            predecessor: null,
+            successor: null,
+            source_url: null,
+        };
+        const html = await renderOnServer(
+            'GovtCvs/Movements',
+            {
+                movements: [
+                    { ...movement, id: 't1:ended', date: '2026-07-15', date_precision: 'inferred_successor', end_reason: 'promoted' },
+                    movement,
+                ],
+                institutions: [],
+            },
+            '/govtcvs/movements',
+        );
+        const [, left, taken] = html.replace(/<!-- -->/g, '').split(/<li class="relative">/);
+
+        expect(left).toContain('مغادرة المنصب');
+        expect(left).toContain('ترقية إلى منصب أعلى');
+        expect(left).toContain('مُستنتج من تعيين الخلف');
+        expect(taken).toContain('تولّي المنصب');
+        expect(taken).not.toContain('مغادرة المنصب');
+        expect(taken).not.toContain('مُستنتج');
+        expect(html).not.toContain('على رأس عمله');
+    });
+
+    it('marks an estimated end date on an official’s page and card', async () => {
+        const dates = {
+            started_at: '2025-03-29',
+            start_date_precision: 'exact',
+            ended_at: '2026-07-15',
+            end_date_precision: 'inferred_successor',
+        };
+        const post = { ...dates, id: 't1', role_title_ar: 'معاون وزير', tier: 'deputy_minister', government_phase: 'transitional_2025', status: 'ended', is_acting: false };
+        const { default: CareerTimeline } = await import('@/Domain/govtcvs/CareerTimeline');
+        const { default: OfficialCard } = await import('@/Domain/govtcvs/OfficialCard');
+        const timeline = ReactDOMServer.renderToStaticMarkup(createElement(CareerTimeline, { tenures: [post] as never }));
+        const card = ReactDOMServer.renderToStaticMarkup(
+            createElement(OfficialCard, {
+                official: { slug: 'official-1', full_name_ar: 'المسؤول', display_name_ar: 'المسؤول', office_status: 'out_of_office', cv_completeness: 'partial_bio', tenures_count: 1, active_tenure: post } as never,
+            }),
+        );
+
+        expect(timeline).toContain('مُستنتج من تعيين الخلف');
+        expect(card).toContain('مُستنتج من تعيين الخلف');
+    });
+
     it('renders roznama lead with Gregorian/Hijri dates, next holiday, Ramadan countdown, and calendar keywords', async () => {
         const html = await renderOnServer(
             'Roznama/Index',

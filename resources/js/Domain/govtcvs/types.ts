@@ -307,16 +307,17 @@ export interface GovtOfficialDetail extends GovtOfficialAdminSummary {
     evidence_links: GovtEvidenceItem[];
 }
 
+export type GovtMovementEvent = 'appointed' | 'ended';
+
 export interface GovtMovementItem {
+    id: `${string}:${GovtMovementEvent}`;
     tenure_id: string;
-    movement_kind: 'appointment' | 'transition' | 'exit';
     date: string | null;
     date_precision: string | null;
     official_slug: string;
     official_name_ar: string;
     official_honorific_ar: string | null;
     official_portrait_url: string | null;
-    official_office_status: string;
     role_title_ar: string;
     institution_id: string | null;
     institution_name_ar: string | null;

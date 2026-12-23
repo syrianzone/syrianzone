@@ -142,10 +142,16 @@ export function matchesStatus(official: GovtOfficialSummary, status: string): bo
     return official.office_status === status;
 }
 
+/** The statuses each tile counts: the server's out-of-office count includes the deceased. */
+const TILE_STATUSES = {
+    in_office: ['in_office'],
+    out_of_office: ['out_of_office', 'deceased'],
+} as const;
+
 /**
  * The scoreboard tile the list shows, if any:
  * - `null` when unfiltered
- * - `'in_office'` / `'out_of_office'` when filtering solely by that status
+ * - `'in_office'` / `'out_of_office'` when filtering solely by the statuses that tile counts
  * - `'full_cv'` when filtering solely by `cv_completeness = ['full_cv']`
  * - `undefined` for any other combination
  */
@@ -153,9 +159,12 @@ export function activeScoreboardTile(value: SmartFilterValue): GovtScoreboardTil
     if (value.search.trim()) return undefined;
     const keys = Object.keys(value.filters).filter((key) => value.filters[key].length > 0);
     if (keys.length === 0) return null;
-    if (keys.length === 1 && keys[0] === 'status' && value.filters.status.length === 1) {
-        const s = value.filters.status[0];
-        if (s === 'in_office' || s === 'out_of_office') return s;
+    if (keys.length === 1 && keys[0] === 'status') {
+        const chosen = value.filters.status;
+        for (const tile of ['in_office', 'out_of_office'] as const) {
+            const counted = TILE_STATUSES[tile];
+            if (chosen.length === counted.length && counted.every((status) => chosen.includes(status))) return tile;
+        }
     }
     if (
         keys.length === 1 &&
@@ -184,7 +193,7 @@ export function selectScoreboardTile(
         return { search: '', sort: value.sort, filters: { cv_completeness: ['full_cv'] } };
     }
     if (tile === 'in_office' || tile === 'out_of_office') {
-        return { search: '', sort: value.sort, filters: { status: [tile] } };
+        return { search: '', sort: value.sort, filters: { status: [...TILE_STATUSES[tile]] } };
     }
     return { search: '', sort: value.sort, filters: {} };
 }

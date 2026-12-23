@@ -5,7 +5,7 @@ import { Building2, CalendarDays, History } from 'lucide-react';
 import { cn } from '@/Lib/utils';
 import OfficialAvatar from './OfficialAvatar';
 import { CvCompletenessBadge, OfficeStatusBadge } from './StatusBadges';
-import { formatGovtDate, TIER_LABELS } from './constants';
+import { estimatedDateNote, formatGovtDate, TIER_LABELS } from './constants';
 import type { GovtOfficialSummary } from './types';
 
 export type OfficialCardLayout = 'grid' | 'list';
@@ -26,6 +26,8 @@ export default function OfficialCard({ official, layout = 'grid', className }: P
     const activeTenure = official.active_tenure;
     const roleTitle = activeTenure?.role_title_ar ?? TIER_LABELS[official.highest_tier] ?? 'مسؤول حكومي';
     const institutionName = activeTenure?.institution_name_ar;
+    const startDateNote = estimatedDateNote(activeTenure?.start_date_precision);
+    const endDateNote = estimatedDateNote(activeTenure?.end_date_precision);
     const fullTitle = [official.honorific_ar, official.display_name_ar || official.full_name_ar]
         .filter(Boolean)
         .join(' ');
@@ -101,12 +103,14 @@ export default function OfficialCard({ official, layout = 'grid', className }: P
                                     <span className="tabular-nums">
                                         {formatGovtDate(activeTenure.started_at, activeTenure.start_date_precision)}
                                     </span>
+                                    {startDateNote && ` (${startDateNote})`}
                                     {activeTenure.ended_at && (
                                         <>
                                             {' '}حتى{' '}
                                             <span className="tabular-nums">
                                                 {formatGovtDate(activeTenure.ended_at, activeTenure.end_date_precision)}
                                             </span>
+                                            {endDateNote && ` (${endDateNote})`}
                                         </>
                                     )}
                                 </span>

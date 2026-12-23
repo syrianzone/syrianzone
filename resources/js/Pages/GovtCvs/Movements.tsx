@@ -20,9 +20,10 @@ import {
 import { toggleFilterValue, type SmartFilterValue } from '@/Lib/smartFilterSearch';
 import { cn } from '@/Lib/utils';
 import OfficialAvatar from '@/Domain/govtcvs/OfficialAvatar';
-import { OfficeStatusBadge, PhaseBadge, TierBadge } from '@/Domain/govtcvs/StatusBadges';
+import { PhaseBadge, TierBadge } from '@/Domain/govtcvs/StatusBadges';
 import {
     END_REASON_META,
+    estimatedDateNote,
     formatGovtDate,
     MOVEMENT_KIND_META,
     safeHref,
@@ -37,6 +38,7 @@ import {
     filterMovements,
     matchesMovementKind,
     MOVEMENT_SORT_OPTIONS,
+    movementEvent,
     movementFilterFacets,
     movementsListUrl,
     readMovementFilters,
@@ -244,10 +246,9 @@ export default function GovtCvsMovements({
                 ) : (
                     <>
                         <ol className="relative space-y-4 border-s border-border ps-6">
-                            {displayed.map((movement, idx) => {
-                                const kindMeta =
-                                    MOVEMENT_KIND_META[movement.movement_kind] ??
-                                    MOVEMENT_KIND_META.appointment;
+                            {displayed.map((movement) => {
+                                const kindMeta = MOVEMENT_KIND_META[movementEvent(movement)];
+                                const dateNote = estimatedDateNote(movement.date_precision);
                                 const endMeta = movement.end_reason
                                     ? END_REASON_META[movement.end_reason as GovtEndReason]
                                     : null;
@@ -261,7 +262,7 @@ export default function GovtCvsMovements({
 
                                 return (
                                     <li
-                                        key={`${movement.tenure_id}-${movement.movement_kind}-${idx}`}
+                                        key={movement.id}
                                         className="relative"
                                     >
                                         <span
@@ -299,45 +300,40 @@ export default function GovtCvsMovements({
                                                                     movement.date_precision,
                                                                 )}
                                                             </span>
+                                                            {dateNote && <span>({dateNote})</span>}
                                                         </span>
                                                     )}
                                                 </div>
 
-                                                <div className="flex flex-wrap items-center justify-between gap-3">
-                                                    <div className="flex items-center gap-3">
-                                                        <OfficialAvatar
-                                                            name={movement.official_name_ar}
-                                                            portraitUrl={movement.official_portrait_url}
-                                                            size={44}
-                                                        />
-                                                        <div>
-                                                            <Link
-                                                                href={`/govtcvs/${movement.official_slug}`}
-                                                                className="text-base font-bold text-foreground hover:text-primary hover:underline"
-                                                            >
-                                                                {fullName}
-                                                            </Link>
-                                                            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                                                                <span className="font-medium text-foreground">
-                                                                    {movement.role_title_ar}
+                                                <div className="flex items-center gap-3">
+                                                    <OfficialAvatar
+                                                        name={movement.official_name_ar}
+                                                        portraitUrl={movement.official_portrait_url}
+                                                        size={44}
+                                                    />
+                                                    <div>
+                                                        <Link
+                                                            href={`/govtcvs/${movement.official_slug}`}
+                                                            className="text-base font-bold text-foreground hover:text-primary hover:underline"
+                                                        >
+                                                            {fullName}
+                                                        </Link>
+                                                        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                                                            <span className="font-medium text-foreground">
+                                                                {movement.role_title_ar}
+                                                            </span>
+                                                            {movement.institution_name_ar && (
+                                                                <span className="inline-flex items-center gap-1 text-xs">
+                                                                    <span>·</span>
+                                                                    <Building2
+                                                                        className="h-3.5 w-3.5"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                    {movement.institution_name_ar}
                                                                 </span>
-                                                                {movement.institution_name_ar && (
-                                                                    <span className="inline-flex items-center gap-1 text-xs">
-                                                                        <span>·</span>
-                                                                        <Building2
-                                                                            className="h-3.5 w-3.5"
-                                                                            aria-hidden="true"
-                                                                        />
-                                                                        {movement.institution_name_ar}
-                                                                    </span>
-                                                                )}
-                                                            </div>
+                                                            )}
                                                         </div>
                                                     </div>
-
-                                                    <OfficeStatusBadge
-                                                        status={movement.official_office_status}
-                                                    />
                                                 </div>
 
                                                 {/* Predecessor -> Successor transition bar */}

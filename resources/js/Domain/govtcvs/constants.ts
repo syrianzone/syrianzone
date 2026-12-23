@@ -36,6 +36,7 @@ import type {
     GovtDatePrecision,
     GovtEndReason,
     GovtEvidenceType,
+    GovtMovementEvent,
     GovtOfficeStatus,
     GovtPhase,
     GovtPublishStatus,
@@ -523,6 +524,11 @@ export const DATE_PRECISION_LABELS: Record<GovtDatePrecision, string> = {
     inferred_successor: 'مُستنتج من تعيين الخلف',
 };
 
+/** What to print beside a date nobody announced; null for a known date, a month or a year. */
+export function estimatedDateNote(precision: string | null | undefined): string | null {
+    return precision === 'first_seen' || precision === 'inferred_successor' ? DATE_PRECISION_LABELS[precision] : null;
+}
+
 export const SLOT_STATUS_META: Record<GovtSlotStatus, { key: GovtSlotStatus; label: string; variant: BadgeVariant; tone: string }> = {
     active: {
         key: 'active',
@@ -553,16 +559,12 @@ export const GENDER_LABELS: Record<string, string> = {
     female: 'أنثى',
 };
 
-export const MOVEMENT_KIND_META: Record<'appointment' | 'transition' | 'exit', { label: string; variant: BadgeVariant }> = {
-    appointment: {
-        label: 'تعيين',
+export const MOVEMENT_KIND_META: Record<GovtMovementEvent, { label: string; variant: BadgeVariant }> = {
+    appointed: {
+        label: 'تولّي المنصب',
         variant: 'default',
     },
-    transition: {
-        label: 'انتقال / تسليم واستلام',
-        variant: 'secondary',
-    },
-    exit: {
+    ended: {
         label: 'مغادرة المنصب',
         variant: 'outline',
     },

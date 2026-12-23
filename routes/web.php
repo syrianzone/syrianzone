@@ -345,9 +345,6 @@ Route::get('/changelog', function () {
     return Inertia::render('Changelog');
 });
 Route::get('/notifications', [\App\Http\Controllers\NotificationsController::class, 'index']);
-Route::get('/telecom-map', function () {
-    return Inertia::render('TelecomMap/Index');
-});
 Route::get('/stats', function () {
     return Inertia::render('Stats');
 });
@@ -384,6 +381,8 @@ Route::get('/govapps', [GovAppController::class, 'index']);
 Route::get('/govapps/{id}', [GovAppController::class, 'show'])->where('id', '[a-z0-9-]+');
 Route::get('/atlas', [AtlasController::class, 'index']);
 Route::redirect('/population', '/atlas', 301);
+Route::get('/atlas/telecom', [AtlasController::class, 'telecom']);
+Route::get('/telecom-map', [AtlasController::class, 'legacyTelecomMap']);
 
 // The music section (/syriafy, legacy /spotify) was removed. Soft-land any
 // externally shared links on the homepage instead of returning a hard 404.

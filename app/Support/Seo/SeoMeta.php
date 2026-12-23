@@ -321,6 +321,7 @@ class SeoMeta
                 name: $name,
                 description: $about->description,
                 organizationId: $organizationId,
+                license: Pages::license($path),
             );
         }
 
@@ -413,6 +414,7 @@ class SeoMeta
         string $name,
         string $description,
         string $organizationId,
+        string $license,
     ): ?array {
         return match ($schema) {
             'Dataset' => [
@@ -423,7 +425,7 @@ class SeoMeta
                 'url' => $canonical,
                 'inLanguage' => 'ar',
                 'isAccessibleForFree' => true,
-                'license' => 'https://creativecommons.org/licenses/by/4.0/',
+                'license' => $license,
                 'creator' => ['@id' => $organizationId],
             ],
             'VideoGame' => [

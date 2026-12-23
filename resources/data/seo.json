@@ -9,7 +9,8 @@
         "recipes/llms-full.txt",
         "broadcasting/auth",
         "sanctum/csrf-cookie",
-        "places"
+        "places",
+        "telecom-map"
     ],
     "pages": [
         {
@@ -693,10 +694,14 @@
             "changefreq": "monthly"
         },
         {
-            "path": "/telecom-map",
-            "title": "خريطة اتصالات سوريا",
-            "description": "خريطة تفاعلية موثّقة بالمصادر لحالة الاتصالات والإنترنت وشبكة الألياف الضوئية والكابلات البحرية ومشروع سيلك لينك وستارلينك في محافظات سوريا.",
-            "card": "telecom-map",
+            "path": "/atlas/telecom",
+            "title": "خريطة الاتصالات في سوريا: سرعة الإنترنت والكابلات",
+            "description": "سرعة الإنترنت الخلوي والثابت كما قاسها الناس في محافظات سوريا ومناطقها، والكابلات البحرية ومسارات الألياف الضوئية، والمشغّلون، مع مصدر كل رقم.",
+            "card": "atlas-telecom",
+            "parent": "/atlas",
+            "parentLabel": "أطلس سوريا",
+            "schema": "Dataset",
+            "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
             "priority": 0.7,
             "changefreq": "monthly"
         },

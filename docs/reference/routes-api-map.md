@@ -960,6 +960,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/aman/reels` |  | AmanController@reels |  |
 | GET | `/aman/simulator` |  | AmanController@simulator |  |
 | GET | `/aman` |  | AmanController@index |  |
+| GET | `/atlas/telecom` |  | AtlasController@telecom |  |
 | GET | `/atlas` |  | AtlasController@index |  |
 | GET | `/auth/google/callback` |  | AuthController@handleProviderCallback |  |
 | GET | `/auth/google` | `login` | AuthController@redirectToProvider |  |
@@ -1087,7 +1088,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/syofficial` |  | SyOfficialController@index |  |
 | GET | `/syriafy/{any}` |  | closure |  |
 | GET | `/syrian-contributors` |  | ExternalDataController@contributors |  |
-| GET | `/telecom-map` |  | closure |  |
+| GET | `/telecom-map` |  | AtlasController@legacyTelecomMap |  |
 | GET | `/terms` |  | closure |  |
 | GET | `/tierlist/leaderboard` |  | PollController@renderTierListLeaderboard |  |
 | GET | `/tierlist` |  | PollController@renderTierList |  |

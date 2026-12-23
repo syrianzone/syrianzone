@@ -147,7 +147,7 @@ Controllers issue raw spatial SQL (`ST_AsGeoJSON`, `ST_Distance_Sphere`) against
 | Currency (الليرة السورية) | `/currency` | Inertia closure | Currency/ | — |
 | Wildlife (الحياة البرية) | `/wild`, `/wild/{slug}` | WildlifeController | Wild/ | [modules/wildlife.md](../modules/wildlife.md) |
 | Wasfatna recipes (وصفاتنا) | `/recipes*`, `/admin/recipes*`, `/api/v1/recipes*`, `/api/v1/admin/recipes/*` | Recipe* controllers, `app/Services/Recipes/*` | Recipes/, Admin/Recipes/ | [modules/recipes.md](../modules/recipes.md) |
-| Syria telecom map (خريطة اتصالات سوريا) | `/telecom-map` | Inertia closure | TelecomMap/ | [modules/telecom-map.md](../modules/telecom-map.md) |
+| Telecom map (خريطة الاتصالات) | `/atlas/telecom` | AtlasController | Atlas/Telecom.tsx, Atlas/_components/telecom/ | [modules/atlas-telecom.md](../modules/atlas-telecom.md) |
 | Quizzes | `/compass`, `/compass/stats`, `/compass/s/{shareId}`, `/priorities` | CompassController; `/priorities` is a closure | Compass/, Priorities/ | — |
 | Legal & info | `/about`, `/stats`, `/privacy`, `/terms` | AboutController; the rest are closures | About.tsx, Stats.tsx, Privacy.tsx, Terms.tsx | — |
 | Standalone pages | `/roznama`, `/shawarma`, `/justice` | (Inertia closures) | Roznama/, Shawarma/, Justice/ | — |

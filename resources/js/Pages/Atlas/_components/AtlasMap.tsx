@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/Lib/utils';
 import { swatchFor, type AtlasIndicator } from '@/Domain/atlas/indicators';
 import { drawingId, type AtlasLevel } from '@/Domain/atlas/units';
@@ -28,6 +28,14 @@ const MAX_LABEL_UNITS = 22;
 
 /** Values keyed by unit id; `null` while the live layer is still loading. */
 type Values = Readonly<Record<string, number>> | null;
+
+/** What an overlay needs to draw at a steady size on any pane and zoom. */
+export interface OverlayScale {
+  /** The size, in map units, at which a name is legible at the national view. */
+  labelSize: number;
+  /** The focus zoom: 1 for the whole country. */
+  zoom: number;
+}
 
 interface Shape {
   unitId: string;
@@ -70,6 +78,9 @@ export const AtlasMap = memo(function AtlasMap({
   onSelect,
   onHover,
   onUnfocus,
+  overlay,
+  seaLabel = true,
+  labelPlaces,
 }: {
   level: AtlasLevel;
   indicator: AtlasIndicator;
@@ -85,6 +96,16 @@ export const AtlasMap = memo(function AtlasMap({
   /** Previews a unit; the page ignores it on devices that cannot hover. */
   onHover: (unitId: string | null) => void;
   onUnfocus: () => void;
+  /**
+   * More drawing, in the map's own units, over the fills and borders and under
+   * the names (/atlas/telecom's dots and cables). Pass a stable
+   * function.
+   */
+  overlay?: (scale: OverlayScale) => ReactNode;
+  /** Off when the overlay writes in the sea. */
+  seaLabel?: boolean;
+  /** Governorate id → where its name goes instead, clear of what the overlay draws. */
+  labelPlaces?: Readonly<Record<string, { x: number; y: number }>>;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [pane, setPane] = useState({ width: 0, height: 0 });
@@ -122,6 +143,9 @@ export const AtlasMap = memo(function AtlasMap({
   // phone pane they draw at `9 * fit.s` px (about 3.5 px). Grow each name
   // in units until the floor holds.
   // The scale is per label, since a governorate's names share its stored size.
+  // `non-scaling-stroke` undoes the viewBox's scale but not the wrapper's CSS
+  // zoom, so a line's width is divided by it to stay the same on screen.
+  const line = (px: number) => px / t.k;
   const districtLabelScale = (size: number) => (focus === null ? 1 : readableLabelScale(MIN_LABEL_PX, size, fit, t.k));
 
   const governorateShapes = useMemo<Shape[]>(
@@ -211,27 +235,30 @@ export const AtlasMap = memo(function AtlasMap({
 
             <g fill="none" strokeLinejoin="round" className="pointer-events-none">
               {lines.map(([id, d]) => (
-                <path key={id} d={d} strokeWidth={0.6} vectorEffect="non-scaling-stroke" className="stroke-card" />
+                <path key={id} d={d} strokeWidth={line(0.6)} vectorEffect="non-scaling-stroke" className="stroke-card" />
               ))}
-              <path d={governorateLines} strokeWidth={1} vectorEffect="non-scaling-stroke" className="stroke-foreground/35" />
-              <path d={outline} strokeWidth={1.8} vectorEffect="non-scaling-stroke" className="stroke-foreground/65" />
+              <path d={governorateLines} strokeWidth={line(1)} vectorEffect="non-scaling-stroke" className="stroke-foreground/35" />
+              <path d={outline} strokeWidth={line(1.8)} vectorEffect="non-scaling-stroke" className="stroke-foreground/65" />
 
               {hoveredPath && (
-                <path d={hoveredPath} strokeWidth={1.5} vectorEffect="non-scaling-stroke" className="stroke-foreground/70" />
+                <path d={hoveredPath} strokeWidth={line(1.5)} vectorEffect="non-scaling-stroke" className="stroke-foreground/70" />
               )}
               {selectedPath && (
                 <>
-                  <path d={selectedPath} strokeWidth={5} vectorEffect="non-scaling-stroke" className="stroke-card" />
-                  <path d={selectedPath} strokeWidth={2.5} vectorEffect="non-scaling-stroke" className="stroke-foreground" />
+                  <path d={selectedPath} strokeWidth={line(5)} vectorEffect="non-scaling-stroke" className="stroke-card" />
+                  <path d={selectedPath} strokeWidth={line(2.5)} vectorEffect="non-scaling-stroke" className="stroke-foreground" />
                 </>
               )}
             </g>
+
+            {overlay && <g className="pointer-events-none">{overlay({ labelSize, zoom: t.k })}</g>}
 
             <g
               className={cn('pointer-events-none fill-muted-foreground', focus && 'opacity-0')}
             >
               {neighbours.map((label) => {
                 const water = label.key === 'sea';
+                if (water && !seaLabel) return null;
                 return (
                   <text
                     key={label.key}
@@ -258,8 +285,8 @@ export const AtlasMap = memo(function AtlasMap({
                 {governorates.map((shape) => (
                   <text
                     key={shape.id}
-                    x={shape.label.x}
-                    y={shape.label.y}
+                    x={(labelPlaces?.[shape.id] ?? shape.label).x}
+                    y={(labelPlaces?.[shape.id] ?? shape.label).y}
                     textAnchor="middle"
                     dominantBaseline="middle"
                     fontSize={labelSize}

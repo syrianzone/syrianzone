@@ -21,6 +21,7 @@ in tests, in CI and on a fresh database.
 | WFP rainfall (CHIRPS) | `rainfall/<newest dekad>/` | Every 2 weeks from October to May; monthly otherwise | `node scripts/atlas/fetch-rainfall.mjs`, then `node scripts/atlas/fetch-chirps.mjs` (the changed districts; the first run takes an hour or more, see below) |
 | WorldPop (modelled population) | `worldpop/<year>/` | Once a year, in January (the grid is modelled to 2030; a new WorldPop release also calls for a re-run) | `node scripts/atlas/fetch-worldpop.mjs <year>` |
 | ERA5 climate (Open-Meteo) | `climate/<month>/` | Monthly | `node scripts/atlas/fetch-climate.mjs` (≈ 5 minutes: it waits for Open-Meteo's rate limit) |
+| Ookla speed tests (`/atlas/telecom`) | `telecom/ookla/<quarter>/` | Quarterly, if the new quarter covers Syria (see § Telecom) | `python3 scripts/atlas/fetch-ookla.py <year> <quarter>`, then `npm run map:telecom -- --snapshot <year>-q<n>` |
 | Official administrative divisions | `admin-divisions/<date>/`, `districts.json` | When `check-admin-divisions` reports a change | `node scripts/atlas/fetch-admin-divisions.mjs`, then a review of `districts.json` |
 
 ## Steps
@@ -192,3 +193,20 @@ the sum per district and governorate. 2026: 26.07 million people, 16 outside
 every district. It is a model (building footprints and census-based totals),
 not a count, and does not see recent displacement: the page shows it beside
 DTM's estimate, never instead of it.
+
+## Telecom
+
+`/atlas/telecom` reads committed JSON, so nothing is imported on production.
+
+1. `python3 scripts/atlas/fetch-ookla.py 2026 4` (needs `duckdb`) downloads the
+   tiles around Syria to the gitignored `storage/app/seed_data/atlas/sources/ookla/`.
+2. **Check the coverage first.** 2025 Q4 has about 8,000 mobile tiles in Syria;
+   the 2026 quarters have fewer than 100. Keep the old quarter if the new one is
+   that thin.
+3. `npm run map:telecom -- --snapshot 2026-q4` cuts them to Syria and commits the
+   snapshot; `npm run map:telecom` rebuilds the page's data from it.
+4. Update the period in `Domain/atlas/telecom/sources.ts` (`DATASETS`) and the
+   page's text, then `npx vitest run scripts/atlas/build-telecom.test.ts`.
+
+The cables and operators are reviewed by hand:
+[modules/atlas-telecom.md](../modules/atlas-telecom.md) § Cables.

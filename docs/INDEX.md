@@ -65,12 +65,12 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | [modules/mishwar-places.md](modules/mishwar-places.md) | Hidden Places ("مشوار") at `/mishwar` — data model, image pipeline, API, moderation |
 | [modules/muslim-corner.md](modules/muslim-corner.md) | Muslim Corner: prayer times, Quran reader, followed-recitation radio, Ramadan imsakiya |
 | [modules/atlas.md](modules/atlas.md) | Atlas of Syria at `/atlas`: the drawn governorate and district map, its data (`atlas_*` tables, `AtlasData`, the live layer), colour tokens, API and tests (legacy `/population` redirects) |
+| [modules/atlas-telecom.md](modules/atlas-telecom.md) | Telecom map at `/atlas/telecom`: speed-test dots and figures, the cable drawing, sources and how to update them (legacy `/telecom-map` redirects) |
 | [modules/promises.md](modules/promises.md) | Promises tracker (`عداد الوعود`) at `/promises` — data model, pages, admin, wiring |
 | [modules/pwa.md](modules/pwa.md) | Installable app and push notifications: the home screen install card, topics and sending, and the review of where each section can notify |
 | [modules/recipes.md](modules/recipes.md) | Wasfatna recipes ("وصفاتنا") at `/recipes` — data model, API v1, moderation, AI/import, SEO, `food.syrian.zone` cutover |
 | [modules/settings-sync.md](modules/settings-sync.md) | Device ↔ account preference sync: conflict modal, location key families, single account writer |
 | [modules/tierlist-x-automation.md](modules/tierlist-x-automation.md) | Requirements and acceptance criteria for `@SyrianZone` tierlist announcements on X |
-| [modules/telecom-map.md](modules/telecom-map.md) | Syria telecom map — Inertia page at `/telecom-map`: service status, fiber backbone, cables, SilkLink, ITU data, Starlink |
 | [modules/transit.md](modules/transit.md) | Transit maps, community Transit Studio, and moderation workflow |
 | [modules/wildlife.md](modules/wildlife.md) | Syrian wildlife guide (`/wild`) — data model, sourcing rules, verification |
 | [modules/ghars.md](modules/ghars.md) | Ghars Syrian plants guide & home-planting advisor (`/ghars`, `/ghars/advisor`) — open data sources, attribution, scoring engine |

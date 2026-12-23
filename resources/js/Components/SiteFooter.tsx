@@ -23,7 +23,7 @@ const FOOTER_COLUMNS = [
             { href: '/mishwar', label: 'مشوار' },
             { href: '/governorates', label: 'محافظات سوريا' },
             { href: '/atlas', label: 'أطلس سوريا' },
-            { href: '/telecom-map', label: 'خريطة الاتصالات' },
+            { href: '/atlas/telecom', label: 'خريطة الاتصالات' },
             { href: '/wild', label: 'الحياة البرية' },
             { href: '/ghars', label: 'غرس' },
         ],

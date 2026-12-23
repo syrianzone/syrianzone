@@ -239,9 +239,9 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                 <div className="p-3.5 bg-card rounded-xl border border-border">
                                     <span className="font-bold text-foreground block mb-0.5">Shahlaa (@shahlaapro)</span>
                                     <span className="text-muted-foreground">
-                                        أعدّت وبنت{' '}
-                                        <Link href="/telecom-map" className="hover:text-primary underline">خريطة اتصالات سوريا</Link>
-                                        {' '}ووثّقت بيانات التغطية والألياف الضوئية والكابلات البحرية ومصادرها (تابعها على{' '}
+                                        أعدّت النسخة الأولى من خريطة اتصالات سوريا، وقد حلّت محلها{' '}
+                                        <Link href="/atlas/telecom" className="hover:text-primary underline">خريطة الاتصالات في الأطلس</Link>
+                                        {' '}(تابعها على{' '}
                                         <a href="https://x.com/shahlaapro" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">X</a>
                                         {' و'}
                                         <a href="https://shahlaa.pro" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">موقعها الشخصي</a>

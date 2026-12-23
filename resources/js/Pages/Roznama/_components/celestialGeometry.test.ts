@@ -36,5 +36,15 @@ describe('DaylightHorizonBar solar elevation curve', () => {
     expect(solarElevationNorm(0.5, sunrise, sunset)).toBeCloseTo(-1, 6);
     expect(solarElevationNorm(10, sunrise, sunset)).toBeGreaterThan(0);
     expect(solarElevationNorm(21, sunrise, sunset)).toBeLessThan(0);
+
+    // Polar days stay strictly above zero; polar nights strictly below zero
+    expect(solarElevationNorm(0, 0, 0, 'midnight-sun', 12)).toBeGreaterThan(0);
+    expect(solarElevationNorm(12, 0, 0, 'polar-night', 12)).toBeLessThan(0);
+
+    // Cross-midnight daylight (21:00 -> 09:00) is positive at 00:00 and crosses zero at 21:00 and 09:00
+    expect(solarElevationNorm(21, 21, 9)).toBeCloseTo(0, 6);
+    expect(solarElevationNorm(9, 21, 9)).toBeCloseTo(0, 6);
+    expect(solarElevationNorm(3, 21, 9)).toBeCloseTo(1, 6);
+    expect(solarElevationNorm(15, 21, 9)).toBeCloseTo(-1, 6);
   });
 });

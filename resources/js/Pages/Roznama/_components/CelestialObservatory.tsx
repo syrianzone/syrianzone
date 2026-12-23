@@ -226,25 +226,36 @@ export function CelestialObservatory({
 
   const astroDate = mounted ? dialNow : referenceDate;
 
-  const moon = useMemo(() => getMoonState(astroDate), [astroDate]);
-  const milestones = useMemo(() => getLunarMilestones(astroDate), [astroDate]);
+  // Use one consistent time zone across solar ephemeris, live clock, and lunar dates:
+  // Damascus during SSR/pre-mount, and the resolved prayerTimeZone (or device zone) after mount.
+  const effectiveTimeZone = mounted ? prayerTimeZone : 'Asia/Damascus';
 
-  const effectiveTimeZone = prayerTimeZone ?? 'Asia/Damascus';
+  const moon = useMemo(() => getMoonState(astroDate), [astroDate]);
+  const milestones = useMemo(() => getLunarMilestones(astroDate, effectiveTimeZone), [astroDate, effectiveTimeZone]);
+
   const solar = useMemo(
     () => getSolarDaylightState(astroDate, latitude, longitude, effectiveTimeZone),
     [astroDate, latitude, longitude, effectiveTimeZone],
   );
 
-  const liveClockHours = mounted ? localWallHours(astroDate, prayerTimeZone) : solar.localClockHours;
+  const liveClockHours = mounted ? localWallHours(astroDate, effectiveTimeZone) : solar.localClockHours;
   const daylightTimeline = useMemo(
     () => resolveDaylightTimeline(prayerTimes, solar, liveClockHours),
     [prayerTimes, solar, liveClockHours],
   );
 
+  const formatShortDateInZone = (target: Date) => {
+    if (effectiveTimeZone) {
+      const wall = wallDateIn(target, effectiveTimeZone);
+      return formatGregorianSyrianShort(new Date(wall.year, wall.month - 1, wall.day), 'latn');
+    }
+    return formatGregorianSyrianShort(target, 'latn');
+  };
+
   const gregorianText = mounted
-    ? prayerTimeZone
+    ? effectiveTimeZone
       ? (() => {
-          const wall = wallDateIn(astroDate, prayerTimeZone);
+          const wall = wallDateIn(astroDate, effectiveTimeZone);
           return formatGregorianSyrian(new Date(wall.year, wall.month - 1, wall.day), 'latn');
         })()
       : formatGregorianSyrian(astroDate, 'latn')
@@ -253,7 +264,7 @@ export function CelestialObservatory({
   const hijriText = mounted
     ? apiHijri
       ? `${apiHijri} هـ`
-      : formatHijriDate(astroDate, prayerTimeZone, 'latn')
+      : formatHijriDate(astroDate, effectiveTimeZone, 'latn')
     : serverToday?.hijriAr || '\u00A0';
 
   const yearPct = Math.round(solar.yearProgress * 100);
@@ -357,7 +368,7 @@ export function CelestialObservatory({
                     <dd className="mt-0.5 text-sm font-bold text-foreground">
                       {formatDaysCountdownAr(nextSyzygy.days)}{' '}
                       <span className="text-[11px] font-normal text-muted-foreground">
-                        ({formatGregorianSyrianShort(nextSyzygy.date, 'latn')})
+                        ({formatShortDateInZone(nextSyzygy.date)})
                       </span>
                     </dd>
                   </div>

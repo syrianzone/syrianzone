@@ -6,6 +6,7 @@ import {
   formatDaylightDeltaAr,
   formatHoursMinutesAr,
   type DaylightTimeline,
+  type PolarDaylightState,
 } from '../_lib/astronomy';
 
 const W = 560;
@@ -16,13 +17,35 @@ const HORIZON_Y = 64;
 const DAY_AMP = 46;   // peak height above horizon (y = 18)
 const NIGHT_AMP = 21; // trough depth below horizon (y = 85)
 
+function norm24(h: number): number {
+  const r = h % 24;
+  return r < 0 ? r + 24 : r;
+}
+
 /**
- * Pure cosine solar-elevation wave calibrated so the curve crosses the horizon
- * (`y = HORIZON_Y`) at the exact minute of `sunriseHours` and `maghribHours`.
+ * Pure cosine solar-elevation wave calibrated so normal days cross the horizon
+ * (`0`) at the exact minute of `sunriseHours` and `maghribHours` (including
+ * spans that wrap past midnight), while polar days/nights stay cleanly above
+ * or below the horizon.
  */
-export function solarElevationNorm(hour: number, sunriseHours: number, maghribHours: number): number {
-  const noon = (sunriseHours + maghribHours) / 2;
-  const halfDay = Math.max(1, Math.min(11, (maghribHours - sunriseHours) / 2));
+export function solarElevationNorm(
+  hour: number,
+  sunriseHours: number,
+  maghribHours: number,
+  polarState: PolarDaylightState = 'normal',
+  solarNoonHours?: number,
+): number {
+  if (polarState === 'midnight-sun') {
+    const noon = solarNoonHours ?? 12;
+    return 0.625 + 0.375 * Math.cos(((hour - noon) / 12) * Math.PI);
+  }
+  if (polarState === 'polar-night') {
+    const noon = solarNoonHours ?? 12;
+    return -0.625 + 0.375 * Math.cos(((hour - noon) / 12) * Math.PI);
+  }
+  const daySpan = norm24(maghribHours - sunriseHours);
+  const noon = norm24(sunriseHours + daySpan / 2);
+  const halfDay = Math.max(0.05, Math.min(11.95, daySpan / 2));
   const cosH = Math.cos(((hour - noon) / 12) * Math.PI);
   const cosH0 = Math.cos((halfDay / 12) * Math.PI);
   if (cosH >= cosH0) {
@@ -31,9 +54,15 @@ export function solarElevationNorm(hour: number, sunriseHours: number, maghribHo
   return -((cosH0 - cosH) / Math.max(0.05, 1 + cosH0)); // [-1, 0) below horizon
 }
 
-function pointAtHour(hour: number, sunriseHours: number, maghribHours: number) {
+function pointAtHour(
+  hour: number,
+  sunriseHours: number,
+  maghribHours: number,
+  polarState: PolarDaylightState,
+  solarNoonHours: number,
+) {
   const x = PAD_X + (Math.max(0, Math.min(24, hour)) / 24) * SPAN_X;
-  const norm = solarElevationNorm(hour, sunriseHours, maghribHours);
+  const norm = solarElevationNorm(hour, sunriseHours, maghribHours, polarState, solarNoonHours);
   const y = norm >= 0 ? HORIZON_Y - norm * DAY_AMP : HORIZON_Y - norm * NIGHT_AMP;
   return { x, y, norm };
 }
@@ -43,15 +72,35 @@ function buildCurvePath(
   endHour: number,
   sunriseHours: number,
   maghribHours: number,
+  polarState: PolarDaylightState,
+  solarNoonHours: number,
   steps: number,
 ): string {
   const pts: string[] = [];
   for (let i = 0; i <= steps; i++) {
     const h = startHour + ((endHour - startHour) * i) / steps;
-    const { x, y } = pointAtHour(h, sunriseHours, maghribHours);
+    const { x, y } = pointAtHour(h, sunriseHours, maghribHours, polarState, solarNoonHours);
     pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
   }
   return pts.join(' ');
+}
+
+function buildHorizonFill(
+  startHour: number,
+  endHour: number,
+  sunriseHours: number,
+  maghribHours: number,
+  polarState: PolarDaylightState,
+  solarNoonHours: number,
+  steps: number,
+): { stroke: string; fill: string } {
+  const stroke = buildCurvePath(startHour, endHour, sunriseHours, maghribHours, polarState, solarNoonHours, steps);
+  const startPt = pointAtHour(startHour, sunriseHours, maghribHours, polarState, solarNoonHours);
+  const endPt = pointAtHour(endHour, sunriseHours, maghribHours, polarState, solarNoonHours);
+  return {
+    stroke,
+    fill: `${stroke} L ${endPt.x.toFixed(1)} ${HORIZON_Y} L ${startPt.x.toFixed(1)} ${HORIZON_Y} Z`,
+  };
 }
 
 interface DaylightHorizonBarProps {
@@ -64,7 +113,8 @@ interface DaylightHorizonBarProps {
 /**
  * Frameless editorial Solar Horizon Arch (قوس الأفق والنهار):
  * Draws the day's real solar elevation arc crossing the horizon at Sunrise and
- * Maghrib, with live sun/night position, twilight shoulders, and classic Syrian
+ * Maghrib (handling normal days, cross-midnight spans, midnight sun, and polar
+ * night), with live sun/night position, twilight shoulders, and classic Syrian
  * Roznama daylight/night metrics — with no container box around it.
  */
 export function DaylightHorizonBar({
@@ -76,39 +126,58 @@ export function DaylightHorizonBar({
   const uid = useId().replace(/:/g, '');
   const dayFillId = `sz-dayfill-${uid}`;
 
-  const { sunriseHours, maghribHours, localClockHours, isDaytime } = timeline;
+  const { sunriseHours, maghribHours, localClockHours, isDaytime, polarState, solarNoonHours } = timeline;
+  const wrapsMidnight = polarState === 'normal' && maghribHours < sunriseHours;
 
-  const nightLeftPath = buildCurvePath(0, sunriseHours, sunriseHours, maghribHours, 24);
-  const dayArchPath = buildCurvePath(sunriseHours, maghribHours, sunriseHours, maghribHours, 48);
-  const nightRightPath = buildCurvePath(maghribHours, 24, sunriseHours, maghribHours, 24);
+  const daySegments: Array<{ stroke: string; fill: string }> = [];
+  const nightSegments: string[] = [];
 
-  const sunrisePt = pointAtHour(sunriseHours, sunriseHours, maghribHours);
-  const sunsetPt = pointAtHour(maghribHours, sunriseHours, maghribHours);
-  const nowPt = pointAtHour(localClockHours, sunriseHours, maghribHours);
+  if (polarState === 'midnight-sun') {
+    daySegments.push(buildHorizonFill(0, 24, sunriseHours, maghribHours, polarState, solarNoonHours, 48));
+  } else if (polarState === 'polar-night') {
+    nightSegments.push(buildCurvePath(0, 24, sunriseHours, maghribHours, polarState, solarNoonHours, 48));
+  } else if (wrapsMidnight) {
+    daySegments.push(buildHorizonFill(0, maghribHours, sunriseHours, maghribHours, polarState, solarNoonHours, 24));
+    nightSegments.push(buildCurvePath(maghribHours, sunriseHours, sunriseHours, maghribHours, polarState, solarNoonHours, 32));
+    daySegments.push(buildHorizonFill(sunriseHours, 24, sunriseHours, maghribHours, polarState, solarNoonHours, 24));
+  } else {
+    nightSegments.push(buildCurvePath(0, sunriseHours, sunriseHours, maghribHours, polarState, solarNoonHours, 24));
+    daySegments.push(buildHorizonFill(sunriseHours, maghribHours, sunriseHours, maghribHours, polarState, solarNoonHours, 48));
+    nightSegments.push(buildCurvePath(maghribHours, 24, sunriseHours, maghribHours, polarState, solarNoonHours, 24));
+  }
 
-  const dayFillPath = `${dayArchPath} L ${sunsetPt.x.toFixed(1)} ${HORIZON_Y} L ${sunrisePt.x.toFixed(1)} ${HORIZON_Y} Z`;
+  const sunrisePt = pointAtHour(sunriseHours, sunriseHours, maghribHours, polarState, solarNoonHours);
+  const sunsetPt = pointAtHour(maghribHours, sunriseHours, maghribHours, polarState, solarNoonHours);
+  const nowPt = pointAtHour(localClockHours, sunriseHours, maghribHours, polarState, solarNoonHours);
 
-  const dawnX = pointAtHour(timeline.fajrHours ?? Math.max(0, sunriseHours - 1.1), sunriseHours, maghribHours).x;
-  const duskX = pointAtHour(timeline.ishaHours ?? Math.min(24, maghribHours + 1.1), sunriseHours, maghribHours).x;
+  const dawnHour = timeline.fajrHours ?? norm24(sunriseHours - 1.1);
+  const duskHour = timeline.ishaHours ?? norm24(maghribHours + 1.1);
+  const showTwilight = polarState === 'normal' && !wrapsMidnight && dawnHour < sunriseHours && duskHour > maghribHours;
+  const dawnX = pointAtHour(dawnHour, sunriseHours, maghribHours, polarState, solarNoonHours).x;
+  const duskX = pointAtHour(duskHour, sunriseHours, maghribHours, polarState, solarNoonHours).x;
 
   const prayerTicks: Array<{ key: PrayerKey; hours: number; label: string }> = [];
   if (timeline.fajrHours !== null) prayerTicks.push({ key: 'Fajr', hours: timeline.fajrHours, label: 'الفجر' });
-  prayerTicks.push({ key: 'Sunrise', hours: sunriseHours, label: 'الشروق' });
+  if (polarState === 'normal') prayerTicks.push({ key: 'Sunrise', hours: sunriseHours, label: 'الشروق' });
   if (timeline.dhuhrHours !== null) prayerTicks.push({ key: 'Dhuhr', hours: timeline.dhuhrHours, label: 'الظهر' });
   if (timeline.asrHours !== null) prayerTicks.push({ key: 'Asr', hours: timeline.asrHours, label: 'العصر' });
-  prayerTicks.push({ key: 'Maghrib', hours: maghribHours, label: 'المغرب' });
+  if (polarState === 'normal') prayerTicks.push({ key: 'Maghrib', hours: maghribHours, label: 'المغرب' });
   if (timeline.ishaHours !== null) prayerTicks.push({ key: 'Isha', hours: timeline.ishaHours, label: 'العشاء' });
 
   const deltaLabel = formatDaylightDeltaAr(timeline.daylightDeltaSeconds);
   const daylightPct = Math.round(timeline.daylightRatio * 100);
 
-  const liveHorizonCue = showLiveMarker
-    ? isDaytime && timeline.minutesUntilSunset !== null
-      ? `متبقٍ للغروب ${formatHoursMinutesAr(timeline.minutesUntilSunset)}`
-      : timeline.minutesUntilSunrise !== null
-        ? `متبقٍ للشروق ${formatHoursMinutesAr(timeline.minutesUntilSunrise)}`
-        : null
-    : null;
+  const liveHorizonCue = !showLiveMarker
+    ? null
+    : polarState === 'midnight-sun'
+      ? 'شمس منتصف الليل'
+      : polarState === 'polar-night'
+        ? 'ليل قطبي متواصل'
+        : isDaytime && timeline.minutesUntilSunset !== null
+          ? `متبقٍ للغروب ${formatHoursMinutesAr(timeline.minutesUntilSunset)}`
+          : timeline.minutesUntilSunrise !== null
+            ? `متبقٍ للشروق ${formatHoursMinutesAr(timeline.minutesUntilSunrise)}`
+            : null;
 
   return (
     <div className={cn(className)}>
@@ -147,26 +216,30 @@ export function DaylightHorizonBar({
         </defs>
 
         {/* Soft twilight glow bands along the horizon (Fajr -> Sunrise & Maghrib -> Isha) */}
-        <line
-          x1={dawnX}
-          y1={HORIZON_Y}
-          x2={sunrisePt.x}
-          y2={HORIZON_Y}
-          stroke="var(--sz-celestial-day)"
-          strokeWidth="3"
-          strokeLinecap="round"
-          opacity="0.32"
-        />
-        <line
-          x1={sunsetPt.x}
-          y1={HORIZON_Y}
-          x2={duskX}
-          y2={HORIZON_Y}
-          stroke="var(--sz-celestial-day)"
-          strokeWidth="3"
-          strokeLinecap="round"
-          opacity="0.32"
-        />
+        {showTwilight && (
+          <>
+            <line
+              x1={dawnX}
+              y1={HORIZON_Y}
+              x2={sunrisePt.x}
+              y2={HORIZON_Y}
+              stroke="var(--sz-celestial-day)"
+              strokeWidth="3"
+              strokeLinecap="round"
+              opacity="0.32"
+            />
+            <line
+              x1={sunsetPt.x}
+              y1={HORIZON_Y}
+              x2={duskX}
+              y2={HORIZON_Y}
+              stroke="var(--sz-celestial-day)"
+              strokeWidth="3"
+              strokeLinecap="round"
+              opacity="0.32"
+            />
+          </>
+        )}
 
         {/* Crisp horizontal horizon line */}
         <line
@@ -178,39 +251,39 @@ export function DaylightHorizonBar({
           strokeWidth="1.2"
         />
 
-        {/* Warm daylight dome fill */}
-        <path d={dayFillPath} fill={`url(#${dayFillId})`} />
+        {/* Warm daylight dome fill(s) */}
+        {daySegments.map((seg, i) => (
+          <path key={`fill-${i}`} d={seg.fill} fill={`url(#${dayFillId})`} />
+        ))}
 
         {/* Nocturnal curve segments (below horizon) */}
-        <path
-          d={nightLeftPath}
-          fill="none"
-          stroke="var(--sz-celestial-night)"
-          strokeWidth="1.5"
-          strokeDasharray="3 4"
-          opacity="0.52"
-        />
-        <path
-          d={nightRightPath}
-          fill="none"
-          stroke="var(--sz-celestial-night)"
-          strokeWidth="1.5"
-          strokeDasharray="3 4"
-          opacity="0.52"
-        />
+        {nightSegments.map((d, i) => (
+          <path
+            key={`night-${i}`}
+            d={d}
+            fill="none"
+            stroke="var(--sz-celestial-night)"
+            strokeWidth="1.5"
+            strokeDasharray="3 4"
+            opacity="0.52"
+          />
+        ))}
 
-        {/* Daylight solar arch (above horizon) */}
-        <path
-          d={dayArchPath}
-          fill="none"
-          stroke="var(--sz-celestial-day)"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
+        {/* Daylight solar arch(es) above horizon */}
+        {daySegments.map((seg, i) => (
+          <path
+            key={`day-${i}`}
+            d={seg.stroke}
+            fill="none"
+            stroke="var(--sz-celestial-day)"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+        ))}
 
         {/* Subtle horizon markers for prayer anchors (intensify on prayer row hover) */}
         {prayerTicks.map((tick) => {
-          const pt = pointAtHour(tick.hours, sunriseHours, maghribHours);
+          const pt = pointAtHour(tick.hours, sunriseHours, maghribHours, polarState, solarNoonHours);
           const isBoundary = tick.key === 'Sunrise' || tick.key === 'Maghrib';
           const isHovered = highlightedPrayerKey === tick.key;
           return (
@@ -244,20 +317,22 @@ export function DaylightHorizonBar({
           );
         })}
 
-        {/* Sunrise & Sunset subtle timestamps along the horizon */}
-        <g
-          fill="hsl(var(--muted-foreground))"
-          className="font-mono text-[10px] font-semibold tabular-nums"
-          textAnchor="middle"
-          style={{ direction: 'ltr', unicodeBidi: 'isolate' }}
-        >
-          <text x={sunrisePt.x.toFixed(1)} y={HORIZON_Y + 16}>
-            {formatClockHHMM(sunriseHours)}
-          </text>
-          <text x={sunsetPt.x.toFixed(1)} y={HORIZON_Y + 16}>
-            {formatClockHHMM(maghribHours)}
-          </text>
-        </g>
+        {/* Sunrise & Sunset subtle timestamps along the horizon (normal days only) */}
+        {polarState === 'normal' && (
+          <g
+            fill="hsl(var(--muted-foreground))"
+            className="font-mono text-[10px] font-semibold tabular-nums"
+            textAnchor="middle"
+            style={{ direction: 'ltr', unicodeBidi: 'isolate' }}
+          >
+            <text x={sunrisePt.x.toFixed(1)} y={HORIZON_Y + 16}>
+              {formatClockHHMM(sunriseHours)}
+            </text>
+            <text x={sunsetPt.x.toFixed(1)} y={HORIZON_Y + 16}>
+              {formatClockHHMM(maghribHours)}
+            </text>
+          </g>
+        )}
 
         {/* Live current Sun / Night position riding the astronomical elevation curve */}
         {showLiveMarker && (
@@ -312,7 +387,7 @@ export function DaylightHorizonBar({
           <div className="text-[11px] text-muted-foreground">الشروق</div>
           <div className="mt-0.5 font-mono font-bold text-foreground tabular-nums">
             <span dir="ltr" translate="no" className="inline-block">
-              {formatClockHHMM(sunriseHours)}
+              {polarState === 'normal' ? formatClockHHMM(sunriseHours) : '—'}
             </span>
           </div>
         </div>
@@ -320,7 +395,7 @@ export function DaylightHorizonBar({
           <div className="text-[11px] text-muted-foreground">الغروب</div>
           <div className="mt-0.5 font-mono font-bold text-foreground tabular-nums">
             <span dir="ltr" translate="no" className="inline-block">
-              {formatClockHHMM(maghribHours)}
+              {polarState === 'normal' ? formatClockHHMM(maghribHours) : '—'}
             </span>
           </div>
         </div>

@@ -223,6 +223,8 @@ export const SKY_PHASE_LABELS_AR: Record<SkyPhaseKey, string> = {
   dusk: 'شفق',
 };
 
+export type PolarDaylightState = 'normal' | 'midnight-sun' | 'polar-night';
+
 export interface SolarDaylightState {
   /** Apparent ecliptic longitude of the Sun in [0, 2π): 0=March equinox, π/2=June solstice. */
   solarLongitudeRad: number;
@@ -250,6 +252,8 @@ export interface SolarDaylightState {
   nightMinutes: number;
   /** Signed difference in daylight seconds compared to 24 hours earlier. */
   daylightDeltaSeconds: number;
+  /** Polar boundary status when the Sun never sets or never rises at this latitude/date. */
+  polarState: PolarDaylightState;
   /** Season for the observer's hemisphere. */
   seasonKey: SeasonKey;
   seasonNameAr: string;
@@ -263,6 +267,7 @@ export interface SolarDaylightState {
 
 export interface DaylightTimeline {
   localClockHours: number;
+  solarNoonHours: number;
   fajrHours: number | null;
   sunriseHours: number;
   dhuhrHours: number | null;
@@ -273,8 +278,9 @@ export interface DaylightTimeline {
   nightMinutes: number;
   daylightRatio: number;
   daylightDeltaSeconds: number;
+  polarState: PolarDaylightState;
   isDaytime: boolean;
-  /** 0..1 position of the Sun across the daylight span, or null at night. */
+  /** 0..1 position of the Sun across the daylight span, or null at night / polar extremes. */
   daylightProgress: number | null;
   minutesUntilSunset: number | null;
   minutesUntilSunrise: number | null;
@@ -513,7 +519,8 @@ function signedPhaseDelta(phase: number, target: number): number {
 function findNextPhaseInstant(fromMs: number, target: number): Date {
   const current = getMoonState(new Date(fromMs)).phase;
   let forward = target - current;
-  if (forward <= 0.002) forward += 1;
+  // Advance a full synodic cycle only when the target has already passed (within ~3s epsilon).
+  if (forward <= 1e-6) forward += 1;
 
   const estMs = fromMs + forward * SYNODIC_MONTH_DAYS * MS_PER_DAY;
   let lo = Math.max(fromMs, estMs - 2.5 * MS_PER_DAY);
@@ -544,18 +551,29 @@ function findNextPhaseInstant(fromMs: number, target: number): Date {
   return new Date((lo + hi) / 2);
 }
 
+/** Whole calendar-day difference between two instants in `timeZone` (or device zone). */
+function calendarDaysBetween(fromDate: Date, toDate: Date, timeZone?: string): number {
+  const a = readWallFields(fromDate, timeZone);
+  const b = readWallFields(toDate, timeZone);
+  const utcA = Date.UTC(a.year, a.month - 1, a.day);
+  const utcB = Date.UTC(b.year, b.month - 1, b.day);
+  return Math.max(0, Math.round((utcB - utcA) / MS_PER_DAY));
+}
+
 /**
- * Upcoming Full Moon and New Moon instants and whole-day countdowns.
+ * Upcoming Full Moon and New Moon instants and calendar-day countdowns in
+ * `timeZone` so "اليوم" / "غداً" always agrees with the displayed calendar date.
  */
-export function getLunarMilestones(date: Date): LunarMilestones {
+export function getLunarMilestones(date: Date, timeZone?: string): LunarMilestones {
   const fromMs = safeTimestamp(date);
+  const fromDate = new Date(fromMs);
   const nextFullMoon = findNextPhaseInstant(fromMs, 0.5);
   const nextNewMoon = findNextPhaseInstant(fromMs, 0.0);
   return {
     nextFullMoon,
     nextNewMoon,
-    daysToFullMoon: Math.max(0, Math.round((nextFullMoon.getTime() - fromMs) / MS_PER_DAY)),
-    daysToNewMoon: Math.max(0, Math.round((nextNewMoon.getTime() - fromMs) / MS_PER_DAY)),
+    daysToFullMoon: calendarDaysBetween(fromDate, nextFullMoon, timeZone),
+    daysToNewMoon: calendarDaysBetween(fromDate, nextNewMoon, timeZone),
   };
 }
 
@@ -712,6 +730,8 @@ export function getSolarDaylightState(
   const solarNoonHours = norm24(12 + tzOffset - lon / 15 - middayEotHours);
   const halfDayHours = halfSpanHoursForAltitude(latRad, middaySun.decRad, -0.833);
   const halfCivilHours = halfSpanHoursForAltitude(latRad, middaySun.decRad, -6.0);
+  const polarState: PolarDaylightState =
+    halfDayHours >= 11.99 ? 'midnight-sun' : halfDayHours <= 0.01 ? 'polar-night' : 'normal';
 
   const sunriseHours = norm24(solarNoonHours - halfDayHours);
   const sunsetHours = norm24(solarNoonHours + halfDayHours);
@@ -756,12 +776,22 @@ export function getSolarDaylightState(
     daylightMinutes,
     nightMinutes,
     daylightDeltaSeconds,
+    polarState,
     seasonKey,
     seasonNameAr: SEASON_LABELS_AR[seasonKey],
     dayOfYear,
     daysInYear,
     yearProgress,
   };
+}
+
+/** True when `hour` falls within the clockwise 24-hour arc `[start, end)` (handles midnight wrap). */
+function isHourInSpan(hour: number, start: number, end: number): boolean {
+  const h = norm24(hour);
+  const s = norm24(start);
+  const e = norm24(end);
+  if (Math.abs(e - s) < 1e-6) return false;
+  return s < e ? h >= s && h < e : h >= s || h < e;
 }
 
 /** Parse an `HH:MM` prayer time string into fractional hours `[0, 24)`. */
@@ -779,13 +809,15 @@ export function parseClockHours(hhmm: string | null | undefined): number | null 
 
 /**
  * Blend fetched prayer timings (when present) with the Meeus solar state so the
- * daylight arc and prayer astrolabe always agree with the displayed timings.
+ * daylight arc always agrees with the displayed timings, while cleanly handling
+ * polar days/nights and daylight spans that wrap across midnight.
  */
 export function resolveDaylightTimeline(
   timings: Record<string, string> | null | undefined,
   solar: SolarDaylightState,
   localClockHours = solar.localClockHours,
 ): DaylightTimeline {
+  const clock = norm24(localClockHours);
   const fajrHours = parseClockHours(timings?.Fajr);
   const apiSunrise = parseClockHours(timings?.Sunrise);
   const dhuhrHours = parseClockHours(timings?.Dhuhr);
@@ -793,53 +825,102 @@ export function resolveDaylightTimeline(
   const apiMaghrib = parseClockHours(timings?.Maghrib);
   const ishaHours = parseClockHours(timings?.Isha);
 
-  const usesPrayerTimings = apiSunrise !== null && apiMaghrib !== null;
-  const sunriseHours = apiSunrise ?? solar.sunriseHours;
-  const maghribHours = apiMaghrib ?? solar.sunsetHours;
+  const usesPrayerTimings = apiSunrise !== null && apiMaghrib !== null && Math.abs(apiMaghrib - apiSunrise) > 1e-3;
+  const polarState: PolarDaylightState = usesPrayerTimings ? 'normal' : solar.polarState;
+  const sunriseHours = usesPrayerTimings ? apiSunrise : solar.sunriseHours;
+  const maghribHours = usesPrayerTimings ? apiMaghrib : solar.sunsetHours;
   const noonPivot = dhuhrHours ?? solar.solarNoonHours;
   const dawnStart = fajrHours ?? solar.civilDawnHours;
   const duskEnd = ishaHours ?? solar.civilDuskHours;
 
-  const rawDaySpan = maghribHours > sunriseHours ? maghribHours - sunriseHours : solar.daylightMinutes / 60;
+  if (polarState === 'midnight-sun') {
+    const signedFromNoon = ((clock - noonPivot + 36) % 24) - 12;
+    const skyPhaseKey: SkyPhaseKey =
+      signedFromNoon < -1.5 ? 'morning' : signedFromNoon < 3.0 ? 'noon' : 'afternoon';
+    return {
+      localClockHours: clock,
+      solarNoonHours: noonPivot,
+      fajrHours,
+      sunriseHours,
+      dhuhrHours,
+      asrHours,
+      maghribHours,
+      ishaHours,
+      daylightMinutes: 1440,
+      nightMinutes: 0,
+      daylightRatio: 1,
+      daylightDeltaSeconds: solar.daylightDeltaSeconds,
+      polarState,
+      isDaytime: true,
+      daylightProgress: null,
+      minutesUntilSunset: null,
+      minutesUntilSunrise: null,
+      skyPhaseKey,
+      skyPhaseAr: SKY_PHASE_LABELS_AR[skyPhaseKey],
+      usesPrayerTimings: false,
+    };
+  }
+
+  if (polarState === 'polar-night') {
+    return {
+      localClockHours: clock,
+      solarNoonHours: noonPivot,
+      fajrHours,
+      sunriseHours,
+      dhuhrHours,
+      asrHours,
+      maghribHours,
+      ishaHours,
+      daylightMinutes: 0,
+      nightMinutes: 1440,
+      daylightRatio: 0,
+      daylightDeltaSeconds: solar.daylightDeltaSeconds,
+      polarState,
+      isDaytime: false,
+      daylightProgress: null,
+      minutesUntilSunset: null,
+      minutesUntilSunrise: null,
+      skyPhaseKey: 'night',
+      skyPhaseAr: SKY_PHASE_LABELS_AR.night,
+      usesPrayerTimings: false,
+    };
+  }
+
+  const rawDaySpan = norm24(maghribHours - sunriseHours);
   const daylightMinutes = Math.max(0, Math.min(1440, Math.round(rawDaySpan * 60)));
   const nightMinutes = Math.max(0, 1440 - daylightMinutes);
   const daylightRatio = daylightMinutes / 1440;
 
-  const isDaytime = localClockHours >= sunriseHours && localClockHours < maghribHours;
+  const isDaytime = isHourInSpan(clock, sunriseHours, maghribHours);
+  const elapsedDay = norm24(clock - sunriseHours);
   const daylightProgress =
-    isDaytime && rawDaySpan > 0
-      ? Math.max(0, Math.min(1, (localClockHours - sunriseHours) / rawDaySpan))
-      : null;
+    isDaytime && rawDaySpan > 0 ? Math.max(0, Math.min(1, elapsedDay / rawDaySpan)) : null;
 
-  const minutesUntilSunset = isDaytime ? Math.max(0, Math.round((maghribHours - localClockHours) * 60)) : null;
-  const minutesUntilSunrise = !isDaytime
-    ? Math.max(
-        0,
-        Math.round(
-          (localClockHours < sunriseHours ? sunriseHours - localClockHours : 24 - localClockHours + sunriseHours) * 60,
-        ),
-      )
-    : null;
+  const minutesUntilSunset = isDaytime ? Math.max(0, Math.round(norm24(maghribHours - clock) * 60)) : null;
+  const minutesUntilSunrise = !isDaytime ? Math.max(0, Math.round(norm24(sunriseHours - clock) * 60)) : null;
 
   let skyPhaseKey: SkyPhaseKey;
-  if (localClockHours >= dawnStart && localClockHours < sunriseHours) {
+  if (!isDaytime && isHourInSpan(clock, dawnStart, sunriseHours)) {
     skyPhaseKey = 'dawn';
   } else if (isDaytime) {
-    if (localClockHours < noonPivot - 0.75) {
+    const noonOffset = norm24(noonPivot - sunriseHours);
+    const asrOffset = asrHours !== null ? norm24(asrHours - sunriseHours) : Math.min(rawDaySpan, noonOffset + 2.5);
+    if (elapsedDay < Math.max(0, noonOffset - 0.75)) {
       skyPhaseKey = 'morning';
-    } else if (asrHours !== null ? localClockHours < asrHours : localClockHours < noonPivot + 2.5) {
+    } else if (elapsedDay < asrOffset) {
       skyPhaseKey = 'noon';
     } else {
       skyPhaseKey = 'afternoon';
     }
-  } else if (localClockHours >= maghribHours && localClockHours < duskEnd) {
+  } else if (!isDaytime && isHourInSpan(clock, maghribHours, duskEnd)) {
     skyPhaseKey = 'dusk';
   } else {
     skyPhaseKey = 'night';
   }
 
   return {
-    localClockHours,
+    localClockHours: clock,
+    solarNoonHours: noonPivot,
     fajrHours,
     sunriseHours,
     dhuhrHours,
@@ -850,6 +931,7 @@ export function resolveDaylightTimeline(
     nightMinutes,
     daylightRatio,
     daylightDeltaSeconds: solar.daylightDeltaSeconds,
+    polarState,
     isDaytime,
     daylightProgress,
     minutesUntilSunset,

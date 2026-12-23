@@ -62,7 +62,7 @@ describe('lunar ephemeris (Meeus Ch. 47/48/53)', () => {
 
   it('locates upcoming Full Moon and New Moon within an hour of published UTC instants', () => {
     const from = utc(2026, 1, 12, 12, 0);
-    const milestones = getLunarMilestones(from);
+    const milestones = getLunarMilestones(from, 'UTC');
     const expectedNew = utc(2026, 1, 18, 19, 52).getTime();
     const expectedFull = utc(2026, 2, 1, 22, 9).getTime();
 
@@ -70,6 +70,23 @@ describe('lunar ephemeris (Meeus Ch. 47/48/53)', () => {
     expect(Math.abs(milestones.nextFullMoon.getTime() - expectedFull)).toBeLessThan(3_600_000);
     expect(milestones.daysToNewMoon).toBe(6);
     expect(milestones.daysToFullMoon).toBe(20);
+  });
+
+  it('keeps an imminent Full Moon (<1h away) as today rather than skipping to next month', () => {
+    // Full Moon is 2026-02-01 22:09Z; 30 minutes before, target - current < 0.002.
+    const justBefore = utc(2026, 2, 1, 21, 39);
+    const milestones = getLunarMilestones(justBefore, 'UTC');
+    expect(milestones.nextFullMoon.getTime() - justBefore.getTime()).toBeLessThan(2 * 3_600_000);
+    expect(milestones.daysToFullMoon).toBe(0);
+  });
+
+  it('computes lunar countdowns by calendar day in the active time zone rather than rounding hours', () => {
+    // Full Moon is 2026-02-01 22:09 UTC = 2026-02-02 01:09 Asia/Damascus.
+    // At 2026-02-01 07:00 UTC (15h before, still Feb 1 in UTC): calendar-day diff in UTC is 0 ("اليوم"), not 1.
+    expect(getLunarMilestones(utc(2026, 2, 1, 7, 0), 'UTC').daysToFullMoon).toBe(0);
+    // At 2026-02-01 19:00 UTC = 2026-02-01 22:00 Damascus (3h before, crosses Damascus midnight to Feb 2):
+    // calendar-day diff in Damascus is 1 ("غداً"), not 0.
+    expect(getLunarMilestones(utc(2026, 2, 1, 19, 0), 'Asia/Damascus').daysToFullMoon).toBe(1);
   });
 
   it('handles invalid dates gracefully without throwing', () => {
@@ -150,6 +167,38 @@ describe('solar daylight and seasons (Damascus, 33.5138°N 36.2765°E)', () => {
     expect(fallback.fajrHours).toBeNull();
     expect(fallback.isDaytime).toBe(false);
     expect(fallback.skyPhaseKey).toBe('night');
+  });
+
+  it('handles midnight sun, polar night, and cross-midnight daylight spans explicitly', () => {
+    // Tromso, Norway (69.65°N, 18.96°E): midnight sun on June 21, polar night on Dec 21
+    const midnightSun = getSolarDaylightState(utc(2026, 6, 21, 12, 0), 69.65, 18.96, 'Europe/Oslo');
+    expect(midnightSun.polarState).toBe('midnight-sun');
+    const sunTimeline = resolveDaylightTimeline(null, midnightSun, 1.5);
+    expect(sunTimeline.polarState).toBe('midnight-sun');
+    expect(sunTimeline.isDaytime).toBe(true);
+    expect(sunTimeline.daylightMinutes).toBe(1440);
+    expect(sunTimeline.nightMinutes).toBe(0);
+    expect(sunTimeline.minutesUntilSunrise).toBeNull();
+
+    const polarNight = getSolarDaylightState(utc(2026, 12, 21, 12, 0), 69.65, 18.96, 'Europe/Oslo');
+    expect(polarNight.polarState).toBe('polar-night');
+    const nightTimeline = resolveDaylightTimeline(null, polarNight, 12.0);
+    expect(nightTimeline.polarState).toBe('polar-night');
+    expect(nightTimeline.isDaytime).toBe(false);
+    expect(nightTimeline.daylightMinutes).toBe(0);
+    expect(nightTimeline.nightMinutes).toBe(1440);
+
+    // Cross-midnight daylight span (e.g. sunrise 21:00, sunset 09:00 in an offset zone)
+    const crossMidnight = resolveDaylightTimeline(
+      { Sunrise: '21:00', Maghrib: '09:00', Dhuhr: '03:00' },
+      midnightSun,
+      23.0,
+    );
+    expect(crossMidnight.polarState).toBe('normal');
+    expect(crossMidnight.isDaytime).toBe(true);
+    expect(crossMidnight.daylightMinutes).toBe(720);
+    expect(crossMidnight.minutesUntilSunset).toBe(600);
+    expect(crossMidnight.minutesUntilSunrise).toBeNull();
   });
 });
 

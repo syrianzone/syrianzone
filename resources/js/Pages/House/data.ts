@@ -1,3 +1,4 @@
+import type { DirectoryFacet } from '@/Components/directory/useDirectory';
 import { HouseRow, PROVINCES, CANDIDATES_SHEET, WINNERS_SHEET, PRESIDENTIAL_SHEET, Mode } from './types';
 
 function csvUrlFor(sheet: { sheetId: string, gid: string }) {
@@ -27,7 +28,7 @@ function normalizeString(str: string): string {
 function normalizeSex(value: string): string {
     const v = normalizeString(value);
     if (v === 'ذكر') return 'ذكر';
-    if (v === 'انثى' || v === 'انثي') return 'أنثى';
+    if (v === 'انثى' || v === 'انثي' || v === 'مؤنث') return 'أنثى';
     return '';
 }
 
@@ -112,9 +113,10 @@ function parseCSVToObjects(csvText: string): HouseRow[] {
             __nameNorm: normalizeString(obj['Name'] || obj['الاسم']),
             __placeNorm: normalizeString(obj['Place'] || obj['المكان']),
             __sexNorm: sexNorm,
-            __ageGroup: ageToGroup(ageNum),
+            // computeAge gives 0 when the sheet has neither an age nor a birth year.
+            __ageGroup: ageNum ? ageToGroup(ageNum) : '',
             __appealStatus: String(obj[appealKey] || '').trim(),
-            'Age': String(ageNum)
+            'Age': ageNum ? String(ageNum) : ''
         };
 
         if (!row.__nameNorm && !row.__placeNorm) continue;
@@ -123,6 +125,28 @@ function parseCSVToObjects(csvText: string): HouseRow[] {
     }
 
     return data;
+}
+
+const AGE_GROUPS = [
+    { value: 'lt30', label: 'أقل من 30' },
+    { value: '30s', label: '30-39' },
+    { value: '40s', label: '40-49' },
+    { value: '50s', label: '50-59' },
+    { value: '60p', label: '+60' },
+];
+
+export const isWinnerRow = (row: HouseRow): boolean => (row['النتيجة'] || row['Result'] || '').trim() === 'فائز';
+
+/** One facet per select, and only the selects the tab shows: a filter left over from another tab must not hide rows. */
+export function archiveFacets(mode: Mode): DirectoryFacet<HouseRow>[] {
+    const facets: DirectoryFacet<HouseRow>[] = [
+        { key: 'sex', label: 'الجنس', options: [{ value: 'ذكر', label: 'ذكر' }, { value: 'أنثى', label: 'أنثى' }], valueOf: (row) => row.__sexNorm },
+        { key: 'age', label: 'العمر', options: AGE_GROUPS, valueOf: (row) => row.__ageGroup },
+    ];
+    if (mode === 'voters') facets.push({ key: 'appeal', label: 'حالة الطعن', options: [{ value: 'appealed', label: 'مطعون' }, { value: 'notAppealed', label: 'سليم' }], valueOf: (row) => row.__appealStatus === 'مطعون' ? 'appealed' : 'notAppealed' });
+    if (mode === 'candidates') facets.push({ key: 'result', label: 'النتيجة', options: [{ value: 'winner', label: 'فائز' }, { value: 'notWinner', label: 'غير فائز' }], valueOf: (row) => isWinnerRow(row) ? 'winner' : 'notWinner' });
+    if (mode === 'winners') facets.push({ key: 'district', label: 'الدائرة الانتخابية', options: [], valueOf: (row) => (row['Electoral District (الدائرة الانتخابية)'] || '').trim() });
+    return facets;
 }
 
 export async function fetchHouseData(mode: Mode, provinceKey: string = 'damascus', signal?: AbortSignal): Promise<{ rows: HouseRow[], headers: string[] }> {

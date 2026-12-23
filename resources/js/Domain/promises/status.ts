@@ -101,6 +101,11 @@ function labelMap<K extends string>(
 /** Where a statement was made; indexed by the server's key, so a key without a label fails loudly. */
 export const VENUE_LABEL: Record<string, string> = labelMap(raw.venues, PROMISE_VENUE_KEYS, 'venues');
 
+/** The venue as readers see it: empty for `other`, since «أخرى» names no place. */
+export function venueText(venue: string): string {
+    return venue === 'other' ? '' : (VENUE_LABEL[venue] ?? '');
+}
+
 /** The kind of source a promise cites. */
 export const SOURCE_TYPE_LABEL: Record<string, string> = labelMap(raw.source_types, PROMISE_SOURCE_TYPE_KEYS, 'source_types');
 

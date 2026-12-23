@@ -13,8 +13,8 @@ export interface HouseRow {
 
 export type Mode = 'voters' | 'candidates' | 'winners' | 'presidential';
 
-// One Google Sheet tab per governorate. The keys are the sheet's own vocabulary
-// (house_key in resources/data/governorates.json); the Arabic label is the
+// One Google Sheet tab per governorate. The keys are spellings that
+// resources/data/governorates.json knows; the Arabic label is the
 // governorate's name, never restated here.
 const SHEET_TABS = [
     { key: 'all', sheetId: '1bZKrmEUiFHdeID8pXHkT8XBaZ--oo6g2mGNcVvZMCgc', gid: '125118455' },
@@ -22,7 +22,7 @@ const SHEET_TABS = [
     { key: 'idlib', sheetId: '1bZKrmEUiFHdeID8pXHkT8XBaZ--oo6g2mGNcVvZMCgc', gid: '0' },
     { key: 'hama', sheetId: '1bZKrmEUiFHdeID8pXHkT8XBaZ--oo6g2mGNcVvZMCgc', gid: '694979899' },
     { key: 'damascus', sheetId: '1bZKrmEUiFHdeID8pXHkT8XBaZ--oo6g2mGNcVvZMCgc', gid: '1923715976' },
-    { key: 'rif-damascus', sheetId: '1bZKrmEUiFHdeID8pXHkT8XBaZ--oo6g2mGNcVvZMCgc', gid: '1677791143' },
+    { key: 'rural-damascus', sheetId: '1bZKrmEUiFHdeID8pXHkT8XBaZ--oo6g2mGNcVvZMCgc', gid: '1677791143' },
     { key: 'daraa', sheetId: '1bZKrmEUiFHdeID8pXHkT8XBaZ--oo6g2mGNcVvZMCgc', gid: '1028853845' },
     { key: 'latakia', sheetId: '1bZKrmEUiFHdeID8pXHkT8XBaZ--oo6g2mGNcVvZMCgc', gid: '638432279' },
     { key: 'tartus', sheetId: '1bZKrmEUiFHdeID8pXHkT8XBaZ--oo6g2mGNcVvZMCgc', gid: '1926010966' },

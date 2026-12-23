@@ -5,6 +5,7 @@ import { PageBody, PageHeader } from '@/Components/layout';
 import { Badge } from '@/Components/ui/badge';
 import { Card, CardContent } from '@/Components/ui/card';
 import { Facebook, Twitter } from '@/Components/ui/icons';
+import { getGovernorateNameAr } from '@/Domain/geography/governorates';
 import { OMran_SOURCE_URL, type Member2026 } from './members2026';
 
 interface HouseMemberRecord extends Member2026 {
@@ -46,6 +47,8 @@ export default function HouseMemberShow({
     sourceUrl = OMran_SOURCE_URL,
 }: HouseShowProps) {
     const govName = member.governorate_display_ar || member.governorate_ar;
+    // A district can carry a governorate's name, and then takes the same spelling.
+    const district = getGovernorateNameAr(member.district);
     const isFemale = member.gender === 'F';
     const roleLabel = isFemale ? 'عضوة مجلس الشعب السوري' : 'عضو مجلس الشعب السوري';
     const genderLabel = isFemale ? 'أنثى' : member.gender === 'M' ? 'ذكر' : '';
@@ -58,7 +61,7 @@ export default function HouseMemberShow({
 
     const facts: Array<{ label: string; value: string; href?: string | null }> = [
         { label: 'المحافظة', value: govName, href: governorateHref },
-        member.district ? { label: 'المنطقة / الدائرة', value: member.district } : null,
+        district ? { label: 'المنطقة / الدائرة', value: district } : null,
         member.town ? { label: 'البلدة / القرية', value: member.town } : null,
         member.selection_method ? { label: 'طريقة الاختيار', value: member.selection_method } : null,
         member.category ? { label: 'الفئة', value: member.category } : null,
@@ -107,7 +110,7 @@ export default function HouseMemberShow({
                             ) : (
                                 govName
                             )}
-                            {member.district ? ` (${member.district})` : ''}
+                            {district && district !== govName ? ` (${district})` : ''}
                         </>
                     }
                     actions={
@@ -221,7 +224,7 @@ export default function HouseMemberShow({
                                             <span className="font-medium text-foreground">{peer.name_ar}</span>
                                             {(peer.management_position || peer.district) && (
                                                 <span className="shrink-0 text-xs text-muted-foreground">
-                                                    {peer.management_position || peer.district}
+                                                    {peer.management_position || getGovernorateNameAr(peer.district)}
                                                 </span>
                                             )}
                                         </Link>

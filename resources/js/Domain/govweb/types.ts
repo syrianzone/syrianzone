@@ -163,9 +163,9 @@ export interface GovWebAuditDetail {
     response_time_ms: number | null;
     tls_valid: boolean | null;
     tls_expires_at: string | null;
-    overall_score: number;
-    automated_score: number;
-    axis_scores: GovWebAxisScores;
+    overall_score: number | null;
+    automated_score: number | null;
+    axis_scores: GovWebAxisScores | null;
     rule_results: GovWebRuleResult[];
     axe_violations_count: number | null;
     axe_summary: GovWebAxeSummary | null;
@@ -191,9 +191,9 @@ export interface GovWebHistoryEntry {
     health_status: GovWebHealthStatus;
     http_status: number | null;
     response_time_ms: number | null;
-    overall_score: number;
-    automated_score: number;
-    axis_scores: GovWebAxisScores;
+    overall_score: number | null;
+    automated_score: number | null;
+    axis_scores: GovWebAxisScores | null;
 }
 
 export interface GovWebRelatedLinks {

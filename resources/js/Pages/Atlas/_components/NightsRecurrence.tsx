@@ -5,7 +5,7 @@ import { LIT_THRESHOLD, type NightsManifest } from '../_lib/nights';
 import { fillNightsCopy, nightsCopy } from '../_lib/nightsCopy';
 import { recurrenceLegend, type NightsMonthGroup, type RecurrenceClass, type recurrenceCounts } from '../_lib/nightsRecurrence';
 import { NightsClassSwatch } from './NightsComparison';
-import { nightsControl } from './NightsTimeline';
+import { themedControl } from './NightsStage';
 
 export interface NightsRecurrenceReading {
   month: number;
@@ -27,7 +27,7 @@ export function NightsRecurrenceSummary({ reading, source }: {
   const { month, group, counts } = reading;
   const available = group.filter(({ entry }) => entry).length;
   return (
-    <div className="space-y-2 text-sm">
+    <div className="space-y-2 text-sm text-foreground">
       {counts && <p role="status" className="text-base font-semibold">
         {fillNightsCopy(nightsCopy.recurrenceHeadline, {
           count: formatNumber(counts.all, 0),
@@ -36,15 +36,15 @@ export function NightsRecurrenceSummary({ reading, source }: {
         })}
       </p>}
       <p>{fillNightsCopy(nightsCopy.thresholdLine, { threshold: LIT_THRESHOLD, units: source.units })}</p>
-      <p className="text-nights-muted">
+      <p className="text-muted-foreground">
         {fillNightsCopy(nightsCopy.recurrenceYearsAvailable, {
           available: formatNumber(available, 0), total: formatNumber(group.length, 0),
         })} · <bdi>{source.name_ar}</bdi>
       </p>
-      {counts && <p className="text-xs text-nights-muted">
+      {counts && <p className="text-xs text-muted-foreground">
         {reading.exact ? nightsCopy.recurrenceExactNote : nightsCopy.recurrenceApproxNote}
       </p>}
-      <p className="text-xs leading-relaxed text-nights-muted">{nightsCopy.recurrenceCaveat}</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">{nightsCopy.recurrenceCaveat}</p>
     </div>
   );
 }
@@ -54,22 +54,22 @@ export function NightsRecurrenceLegend({ reading, isolation, onIsolate }: {
   isolation?: RecurrenceClass;
   onIsolate: (isolation?: RecurrenceClass) => void;
 }) {
-  if (!reading.counts) return <p className="mt-2 text-sm text-nights-muted">{nightsCopy.recurrenceNoCounts}</p>;
+  if (!reading.counts) return <p className="mt-2 text-sm text-muted-foreground">{nightsCopy.recurrenceNoCounts}</p>;
   const counts = reading.counts;
   return (
     <div className="mt-2 space-y-2 text-sm">
       <Table regionLabel={nightsCopy.recurrenceTableLabel}>
         <TableHeader>
-          <TableRow className="border-nights-border hover:bg-transparent">
-            <TableHead scope="col" className="whitespace-normal px-1 text-nights-muted">{nightsCopy.recurrenceLegendHead}</TableHead>
-            <TableHead scope="col" className="whitespace-normal px-1 text-nights-muted">{nightsCopy.recurrenceLegendCells}</TableHead>
+          <TableRow className="border-border hover:bg-transparent">
+            <TableHead scope="col" className="whitespace-normal px-1 text-muted-foreground">{nightsCopy.recurrenceLegendHead}</TableHead>
+            <TableHead scope="col" className="whitespace-normal px-1 text-muted-foreground">{nightsCopy.recurrenceLegendCells}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {recurrenceLegend(reading.group.length).filter(({ category }) => !reading.exact || category !== 'uncertain').map(({ category, label, numeric }) => (
-            <TableRow key={category} className="border-nights-border hover:bg-transparent">
-              <TableHead scope="row" className="whitespace-normal p-1 text-nights-ink">
-                <button type="button" className={nightsControl + ' inline-flex items-center gap-2 text-start aria-pressed:border-nights-accent'}
+            <TableRow key={category} className="border-border hover:bg-transparent">
+              <TableHead scope="row" className="whitespace-normal p-1 text-foreground">
+                <button type="button" className={themedControl + ' inline-flex items-center gap-2 text-start aria-pressed:border-primary aria-pressed:bg-primary/10'}
                   aria-label={fillNightsCopy(nightsCopy.recurrenceIsolate, { label })}
                   aria-pressed={isolation === category}
                   onClick={() => onIsolate(isolation === category ? undefined : category)}>
@@ -77,12 +77,12 @@ export function NightsRecurrenceLegend({ reading, isolation, onIsolate }: {
                   <bdi dir={numeric ? 'ltr' : undefined}>{label}</bdi>
                 </button>
               </TableHead>
-              <TableCell className="p-1"><bdi dir="ltr" className="font-semibold tabular-nums">{formatNumber(counts[category], 0)}</bdi></TableCell>
+              <TableCell className="p-1"><bdi dir="ltr" className="font-semibold tabular-nums text-foreground">{formatNumber(counts[category], 0)}</bdi></TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
-      <p className="text-xs leading-relaxed text-nights-muted">
+      <p className="text-xs leading-relaxed text-muted-foreground">
         {reading.exact ? nightsCopy.recurrenceLegendNoteExact : nightsCopy.recurrenceLegendNote}
       </p>
     </div>

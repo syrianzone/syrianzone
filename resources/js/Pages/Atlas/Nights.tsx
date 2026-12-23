@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { Link } from '@inertiajs/react';
 import { PageHeader, PageShell } from '@/Components/layout';
+import { Button } from '@/Components/ui/button';
 import { GOVERNORATES_BY_ID } from '@/Domain/geography/governorates';
 import MainLayout from '@/Layouts/MainLayout';
 import NightsLights, { type NightsLightsProps } from './_components/NightsLights';
@@ -47,9 +49,27 @@ export default function AtlasNightsPage(props: Omit<NightsLightsProps, 'onSky' |
 
   return (
     <MainLayout>
-      <PageHeader title={nights.title_ar} description={nightsCopy.pageLead}
-        breadcrumbs={[{ label: 'أطلس سوريا', href: '/atlas' }, { label: nights.title_ar }]} />
-      <PageShell className="pb-12">
+      <PageHeader
+        title={nights.title_ar}
+        description={nightsCopy.pageLead}
+        breadcrumbs={[{ label: 'أطلس سوريا', href: '/atlas' }, { label: nights.title_ar }]}
+        actions={
+          <nav aria-label="أقسام الأطلس" className="flex flex-wrap gap-x-1">
+            <Button asChild variant="ghost" size="sm">
+              <Link href={stage.gov ? `/atlas?f=${stage.gov}&u=gov%3A${stage.gov}` : '/atlas'}>أطلس سوريا</Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link href={stage.gov ? `/atlas/telecom?f=${stage.gov}` : '/atlas/telecom'}>خريطة الاتصالات</Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
+              <a href={stage.sky ? '#nights-sky-method' : '#nights-more'}>
+                {stage.sky ? 'المنهجية' : 'البيانات والمصادر'}
+              </a>
+            </Button>
+          </nav>
+        }
+      />
+      <PageShell className="sz-nights-scope pb-14">
         {stage.sky ? (
           <NightsSky nights={nights} ready={Boolean(stage.read)} gov={stage.gov} focusTab={stage.pressed} onMode={openLights} onGov={(gov) => {
             replaceUrl(skyUrl(window.location.href, { gov }));

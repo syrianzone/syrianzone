@@ -1,5 +1,6 @@
 import { useMemo, useState, type CSSProperties, type PointerEvent } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { formatNumber } from '@/Lib/number';
 import { nightsCopy } from '../_lib/nightsCopy';
 import { monthName, nearestMonth, radianceTrend, timelineKeyIndex, type NightsTimelineEntry } from '../_lib/nights';
@@ -75,18 +76,29 @@ export function NightsTimeline({ entries, index, reference, means, units, playin
         </button>
         <div className="ms-auto flex items-center gap-1.5 text-sm text-nights-muted">
           <label htmlFor="nights-year">{nightsCopy.timelineYear}</label>
-          <select id="nights-year" className={nightsControl + ' tabular-nums'} value={current?.month.year ?? ''} disabled={years.size < 2}
-            onChange={(event) => {
-              const year = Number(event.target.value);
+          <Select
+            value={current ? String(current.month.year) : undefined}
+            disabled={years.size < 2}
+            onValueChange={(value) => {
+              if (!current) return;
+              const year = Number(value);
               const entry = nearestMonth(entries, year * 12 + current.month.month - 1 - entries[0].calendar, year);
               if (entry) onSelect(entry, true);
-            }}>
-            {!current && <option value="">—</option>}
-            {current && Array.from({ length: lastYear - firstYear + 1 }, (_, step) => {
-              const year = firstYear + step;
-              return <option key={year} value={year} disabled={!years.has(year)}>{year}</option>;
-            })}
-          </select>
+            }}
+          >
+            <SelectTrigger
+              id="nights-year"
+              className="h-11 w-auto min-w-[5.5rem] border-nights-border bg-nights-raised tabular-nums text-nights-ink focus:ring-nights-accent sm:h-9"
+            >
+              <SelectValue placeholder="—" />
+            </SelectTrigger>
+            <SelectContent>
+              {current && Array.from({ length: lastYear - firstYear + 1 }, (_, step) => {
+                const year = firstYear + step;
+                return <SelectItem key={year} value={String(year)} disabled={!years.has(year)}>{year}</SelectItem>;
+              })}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 

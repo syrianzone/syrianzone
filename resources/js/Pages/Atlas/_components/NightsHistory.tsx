@@ -1,10 +1,12 @@
 import { memo, useMemo, useRef, useState } from 'react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import { formatNumber } from '@/Lib/number';
 import { SYRIAN_MONTHS_AR } from '@/Lib/syrian-date';
 import { cellCalendar, cellIntensity, cellOffset, cellValue, nightsCellColor } from '../_lib/nightsHistory';
 import { monthName, type NightsManifest, type NightsTimelineEntry } from '../_lib/nights';
 import { fillNightsCopy, nightsCopy } from '../_lib/nightsCopy';
+import { themedControl } from './NightsStage';
 import { nightsControl } from './NightsTimeline';
 
 export function NightsCellReading({ label, code, manifest, current, offset, mask, anchors, onChoose }: {
@@ -30,34 +32,43 @@ export function NightsCellReading({ label, code, manifest, current, offset, mask
   ];
 
   return (
-    <section aria-labelledby="nights-cell-title" className="space-y-2 rounded-lg border border-nights-border bg-nights-surface p-3">
+    <section aria-labelledby="nights-cell-title" className="space-y-2 rounded-lg border border-border bg-muted/30 p-3 text-foreground">
       <h3 id="nights-cell-title" className="font-semibold">{label}</h3>
-      <p className="text-sm text-nights-muted">{monthName(current.month)} · {nightsCopy.cellNear}</p>
+      <p className="text-sm text-muted-foreground">{monthName(current.month)} · {nightsCopy.cellNear}</p>
       <p className="text-lg font-semibold">
         {cellValue(code, manifest)}{intensity !== null && <> <bdi dir="ltr" className="text-sm">{manifest.source.units}</bdi></>}
       </p>
       {intensity !== null && (
         <div className="relative my-2" dir="ltr" aria-hidden="true">
           <div className="sz-nights-ramp h-2 rounded-sm" />
-          <span className="absolute -top-0.5 h-3 w-1 -translate-x-1/2 rounded-sm border border-nights-bg bg-nights-ink"
+          <span className="absolute -top-0.5 h-3 w-1 -translate-x-1/2 rounded-sm border border-background bg-foreground"
             style={{ insetInlineStart: `${intensity * 100}%` }} />
         </div>
       )}
-      <p className="text-xs text-nights-muted">{nightsCopy.cellMeanNote}</p>
-      <div className="flex flex-wrap items-center gap-2 text-sm text-nights-muted">
+      <p className="text-xs text-muted-foreground">{nightsCopy.cellMeanNote}</p>
+      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <label htmlFor="nights-cell-anchor">{nightsCopy.cellPickAnchor}</label>
-        <select id="nights-cell-anchor" className={nightsControl} value={anchor?.id ?? ''} onChange={(event) => {
-          const next = anchors.find(({ id }) => id === event.target.value)?.offset;
-          if (next !== undefined) onChoose(next);
-        }}>
-          <option value="" disabled>{nightsCopy.cellSelected}</option>
-          {anchors.map(({ id, nameAr, offset: anchorOffset }) => <option key={id} value={id} disabled={anchorOffset === undefined}>{nameAr}</option>)}
-        </select>
+        <Select
+          value={anchor?.id}
+          onValueChange={(value) => {
+            const next = anchors.find(({ id }) => id === value)?.offset;
+            if (next !== undefined) onChoose(next);
+          }}
+        >
+          <SelectTrigger id="nights-cell-anchor" className="h-11 w-auto min-w-[9rem] bg-card sm:h-9">
+            <SelectValue placeholder={nightsCopy.cellSelected} />
+          </SelectTrigger>
+          <SelectContent>
+            {anchors.map(({ id, nameAr, offset: anchorOffset }) => (
+              <SelectItem key={id} value={id} disabled={anchorOffset === undefined}>{nameAr}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       <div role="group" aria-label={nightsCopy.cellMoveGroup} className="flex flex-wrap gap-1">
         {directions.map(({ name, aria, dx, dy }) => {
           const next = cellOffset(grid, col + dx, row + dy, mask);
-          return <button key={name} type="button" className={nightsControl} aria-label={aria}
+          return <button key={name} type="button" className={themedControl} aria-label={aria}
             disabled={next === undefined} onClick={() => { if (next !== undefined) onChoose(next); }}>{name}</button>;
         })}
       </div>
@@ -161,12 +172,20 @@ export const NightsHistory = memo(function NightsHistory({ manifest, entries, co
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <label htmlFor="nights-cell-reference">{nightsCopy.cellReferenceYear}</label>
-          <select id="nights-cell-reference" className={nightsControl} value={referenceEntry?.month.year ?? ''}
-            onChange={(event) => setReference({ date: current.calendar, year: Number(event.target.value) })}>
-            <option value="" disabled>{nightsCopy.cellChooseYear}</option>
-            {selectedRow.map(({ year, code }) => <option key={year} value={year}
-              disabled={year === current.month.year || code === undefined || code === manifest.lut.nodata}>{year}</option>)}
-          </select>
+          <Select
+            value={referenceEntry ? String(referenceEntry.month.year) : undefined}
+            onValueChange={(value) => setReference({ date: current.calendar, year: Number(value) })}
+          >
+            <SelectTrigger id="nights-cell-reference" className="h-11 w-auto min-w-[7rem] border-nights-border bg-nights-raised text-nights-ink focus:ring-nights-accent sm:h-9">
+              <SelectValue placeholder={nightsCopy.cellChooseYear} />
+            </SelectTrigger>
+            <SelectContent>
+              {selectedRow.map(({ year, code }) => (
+                <SelectItem key={year} value={String(year)}
+                  disabled={year === current.month.year || code === undefined || code === manifest.lut.nodata}>{year}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <button type="button" className={nightsControl} disabled={!referenceEntry} onClick={() => { if (referenceEntry) onCompare(referenceEntry); }}>
           {nightsCopy.cellCompare}

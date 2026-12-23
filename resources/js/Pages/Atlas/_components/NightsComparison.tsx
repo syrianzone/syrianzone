@@ -1,4 +1,5 @@
-import { Fragment, type ChangeEvent } from 'react';
+import { Fragment } from 'react';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { formatNumber } from '@/Lib/number';
 import { fillNightsCopy, nightsCopy } from '../_lib/nightsCopy';
 import { LIT_THRESHOLD, monthName, type NightsTimelineEntry } from '../_lib/nights';
@@ -17,24 +18,30 @@ export function NightsDateSelect({ id, label, entries, value, disabledMonth, onS
 }) {
   const years = [...new Set(entries.map(({ month }) => month.year))];
 
-  function select(event: ChangeEvent<HTMLSelectElement>) {
-    const entry = entries.find(({ month }) => month.ym === event.target.value);
+  function select(nextValue: string) {
+    const entry = entries.find(({ month }) => month.ym === nextValue);
     if (entry && entry.month.ym !== disabledMonth) onSelect(entry);
   }
 
   return (
-    <label htmlFor={id} className="flex flex-wrap items-center gap-2 text-sm text-nights-muted">
-      {label}
-      <select id={id} value={value} onChange={select} className={nightsControl + ' max-w-full tabular-nums'}>
-        {years.map((year) => (
-          <optgroup key={year} label={String(year)}>
-            {entries.filter(({ month }) => month.year === year).map(({ month }) => (
-              <option key={month.ym} value={month.ym} disabled={month.ym === disabledMonth}>{monthName(month)}</option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
-    </label>
+    <div className="flex flex-wrap items-center gap-2 text-sm text-nights-muted">
+      <label htmlFor={id}>{label}</label>
+      <Select value={value} onValueChange={select}>
+        <SelectTrigger id={id} className="h-11 w-auto min-w-[9.5rem] max-w-full border-nights-border bg-nights-raised tabular-nums text-nights-ink focus:ring-nights-accent sm:h-9">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {years.map((year) => (
+            <SelectGroup key={year}>
+              <SelectLabel>{String(year)}</SelectLabel>
+              {entries.filter(({ month }) => month.year === year).map(({ month }) => (
+                <SelectItem key={month.ym} value={month.ym} disabled={month.ym === disabledMonth}>{monthName(month)}</SelectItem>
+              ))}
+            </SelectGroup>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }
 
@@ -207,7 +214,7 @@ export function NightsPairReadings({ a, b, units, differentFootprints, regional,
       {regional && (a || b) && (
         <div>
           <dt className="sr-only">{nightsCopy.pairMethod}</dt>
-          <dd className="text-xs text-nights-muted">
+          <dd className="text-xs text-muted-foreground">
             {a && `${baseLabel} · ${a.method ? nightsCopy.placeMethodExact : nightsCopy.placeMethodApprox}`}
             {a && b && ' | '}
             {b && `${selectedLabel} · ${b.method ? nightsCopy.placeMethodExact : nightsCopy.placeMethodApprox}`}
@@ -216,15 +223,15 @@ export function NightsPairReadings({ a, b, units, differentFootprints, regional,
       )}
       {readings.map((row) => (
         <Fragment key={row.label}>
-          <dt className="font-semibold text-nights-ink">{row.label}</dt>
-          <dd className="space-y-0.5 border-s border-nights-border ps-2 text-nights-muted">
+          <dt className="font-semibold text-foreground">{row.label}</dt>
+          <dd className="space-y-0.5 border-s border-border ps-2 text-muted-foreground">
             <div className="flex flex-wrap items-baseline justify-between gap-x-2">
               <span>{baseLabel}</span>
-              <bdi dir="ltr" className="tabular-nums text-nights-ink">{row.a}</bdi>
+              <bdi dir="ltr" className="tabular-nums text-foreground">{row.a}</bdi>
             </div>
             <div className="flex flex-wrap items-baseline justify-between gap-x-2">
               <span>{selectedLabel}</span>
-              <bdi dir="ltr" className="tabular-nums text-nights-ink">{row.b}</bdi>
+              <bdi dir="ltr" className="tabular-nums text-foreground">{row.b}</bdi>
             </div>
             {row.delta && (
               <div className="text-xs">
@@ -237,7 +244,7 @@ export function NightsPairReadings({ a, b, units, differentFootprints, regional,
       {differentFootprints && (
         <div>
           <dt className="sr-only">{nightsCopy.coverageDifference}</dt>
-          <dd className="text-xs text-nights-muted">{nightsCopy.differentFootprintsNote}</dd>
+          <dd className="text-xs text-muted-foreground">{nightsCopy.differentFootprintsNote}</dd>
         </div>
       )}
     </dl>

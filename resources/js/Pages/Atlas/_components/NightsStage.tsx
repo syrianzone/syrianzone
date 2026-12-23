@@ -1,17 +1,21 @@
 import { useEffect, useRef, type ReactNode, type Ref } from 'react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { governorateOptions } from '@/Domain/geography/governorates';
 import { useTabList } from '@/Lib/useTabList';
 import { fillNightsCopy, nightsCopy } from '../_lib/nightsCopy';
 import { NIGHTS_MODES, type NightsMode } from '../_lib/nightsMode';
-import { nightsControl } from './NightsTimeline';
 
 const places = governorateOptions();
+const ALL_GOV = '__all__';
 const LABELS: Record<NightsMode, string> = {
   sky: nightsCopy.modeSky,
   light: nightsCopy.modeLight,
   change: nightsCopy.modeChange,
 };
-const TAB = 'min-h-11 shrink-0 border-b-2 border-transparent px-1 text-sm font-semibold text-nights-muted hover:text-nights-ink aria-selected:border-nights-accent aria-selected:text-nights-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nights-accent disabled:opacity-50 sm:text-base';
+const TAB =
+  'min-h-11 shrink-0 rounded-md px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-card aria-selected:text-foreground aria-selected:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:min-h-9';
+export const themedControl =
+  'min-h-11 rounded-lg border border-input bg-card px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:min-h-9';
 
 export interface NightsStageProps {
   mode: NightsMode;
@@ -22,47 +26,76 @@ export interface NightsStageProps {
   focusTab?: boolean;
   gov?: string;
   onGov: (gov?: string) => void;
-  govRef?: Ref<HTMLSelectElement>;
+  govRef?: Ref<HTMLButtonElement>;
   tools?: ReactNode;
   map: ReactNode;
   side: ReactNode;
+  /** Controls directly driving the dark map viewport (timeline, comparison, cell history). */
   children?: ReactNode;
+  /** Themed below-the-fold sections rendered outside the dark observatory viewport. */
+  below?: ReactNode;
 }
 
-/** The dark stage all three tabs share. It reads map, answer, then controls; from `lg` the answer sits beside both. */
-export function NightsStage({ mode, modes = NIGHTS_MODES, onMode, focusTab, gov, onGov, govRef, tools, map, side, children }: NightsStageProps) {
+/**
+ * Hybrid Observatory stage shared by all three tabs:
+ * - Themed Atlas toolbar above (mode tabs, governorate scope, satellite selector).
+ * - Split grid matching `/atlas` & `/atlas/telecom`: themed side readout card + calibrated dark map viewport.
+ * - Full-width themed `below` slot for secondary content (places, methodology, data tables).
+ */
+export function NightsStage({ mode, modes = NIGHTS_MODES, onMode, focusTab, gov, onGov, govRef, tools, map, side, children, below }: NightsStageProps) {
   const tabs = useTabList({ ids: modes, active: mode, onChange: onMode });
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (focusTab) list.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true });
   }, [focusTab]);
   return (
-    <article id="nights-stage" tabIndex={-1} className="sz-nights-stage scroll-mt-20 rounded-2xl bg-nights-bg p-3 text-nights-ink sm:p-5" dir="rtl">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <div ref={list} {...tabs.tabListProps} aria-label={nightsCopy.modeGroup} className="flex max-w-full flex-wrap gap-x-5">
+    <div id="nights-stage" tabIndex={-1} className="scroll-mt-20 focus-visible:outline-none" dir="rtl">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-y border-border py-3">
+        <div
+          ref={list}
+          {...tabs.tabListProps}
+          aria-label={nightsCopy.modeGroup}
+          className="inline-flex max-w-full flex-wrap gap-1 rounded-lg bg-muted p-1"
+        >
           {modes.map((id) => (
             <button key={id} type="button" {...tabs.tabProps(id)} className={TAB}>{LABELS[id]}</button>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {tools}
-          <label className="flex items-center gap-2 text-sm text-nights-muted">
-            <span className="sr-only">{nightsCopy.scopeLabel}</span>
-            <select ref={govRef} value={gov ?? ''} onChange={(event) => onGov(event.target.value || undefined)} className={nightsControl}>
-              <option value="">{nightsCopy.scopeAll}</option>
-              {places.map(({ value, label }) => (
-                <option key={value} value={value}>{fillNightsCopy(nightsCopy.scopeGovernorate, { place: label })}</option>
-              ))}
-            </select>
-          </label>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <label htmlFor="nights-scope" className="sr-only">{nightsCopy.scopeLabel}</label>
+            <Select value={gov ?? ALL_GOV} onValueChange={(value) => onGov(value === ALL_GOV ? undefined : value)}>
+              <SelectTrigger id="nights-scope" ref={govRef} className="h-11 min-w-[11rem] bg-card sm:h-9">
+                <SelectValue placeholder={nightsCopy.scopeAll} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL_GOV}>{nightsCopy.scopeAll}</SelectItem>
+                {places.map(({ value, label }) => (
+                  <SelectItem key={value} value={value}>{fillNightsCopy(nightsCopy.scopeGovernorate, { place: label })}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
       </div>
-      <div {...tabs.panelProps(mode)} className="mt-3 grid gap-x-8 gap-y-4 rounded-lg focus-visible:outline-2 focus-visible:outline-nights-accent lg:grid-cols-[19rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
-        <div className="min-w-0 lg:col-start-2 lg:row-start-1">{map}</div>
-        <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">{side}</div>
-        <div className="min-w-0 lg:col-start-2 lg:row-start-2">{children}</div>
+
+      <div
+        {...tabs.panelProps(mode)}
+        className="mt-4 focus-visible:outline-none"
+      >
+        <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(19rem,1fr)_minmax(0,2.4fr)] lg:gap-5">
+          <div className="sz-nights-stage min-w-0 space-y-3 overflow-hidden rounded-xl border border-border bg-nights-bg p-3 text-nights-ink sm:p-4 lg:col-start-2 lg:row-start-1">
+            {map}
+            {children}
+          </div>
+          <aside className="min-w-0 space-y-4 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-5 lg:col-start-1 lg:row-start-1">
+            {side}
+          </aside>
+        </div>
+        {below}
       </div>
       {modes.filter((id) => id !== mode).map((id) => <div key={id} {...tabs.panelProps(id)} hidden />)}
-    </article>
+    </div>
   );
 }

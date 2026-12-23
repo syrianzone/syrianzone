@@ -20,6 +20,7 @@ gone, and its shared links 301 to the matching sub-page.
 | GET | `/muslim/quran` | `Muslim/Quran/Index` | Quran reader / audio |
 | GET | `/muslim/qibla` | `Muslim/Qibla/Index` | Local bearing, live compass and on-demand map |
 | GET | `/muslim/adhkar` | `Muslim/Adhkar/Index` | Morning & Evening Adhkar with daily counters |
+| GET | `/muslim/sham` | `Muslim/Sham/Index` | Authentic hadiths that name al-Sham, with references |
 | GET | `/muslim/radio` | `Muslim/Radio/Index` | Followed recitation |
 
 All are public closures in `routes/web.php` on the standard web middleware stack.
@@ -36,6 +37,16 @@ Bundled offline dataset (`resources/data/adhkar.json`, 34 authentic entries from
 - **Sticky Progress & Dual Reading Modes**: A sticky header bar tracks progress as the visitor scrolls. Supports both a full scrollable list mode (with optional "hide completed" filter and "continue" jump) and a distraction-free single-dhikr focus mode with a circular progress ring. Auto-advance smoothly scrolls or advances to the next incomplete dhikr once a repetition target is reached.
 - **Daily Device Persistence**: Counts live in `localStorage` (`sz-muslim-adhkar-progress`) per period (`morning:<order>`, `evening:<order>`), sync across tabs, and automatically reset at Damascus midnight (`Asia/Damascus`).
 - **Completion State & Details**: Completing the last remaining dhikr in a period displays a serene completion message ("تقبّل الله منك") that does not replay on reload. Each entry's source, fadl, hadith text, and vocabulary notes open in `ResponsiveSettingsDialog`.
+
+### Hadiths on al-Sham (`/muslim/sham`)
+
+Bundled offline dataset (`resources/data/sham-hadiths.json`) read through `Domain/shamHadiths/data.ts`. Every entry names al-Sham, Damascus or its Ghouta, and its ruling on dorar.net is صحيح, إسناده صحيح or صحيح جدا.
+
+- **Text and reference**: text, scholar, source, number, ruling and takhrij are copied from the entry's `url`. Only the spacing around punctuation and three vowel or hamza slips are corrected (`بالشامٍ`, `فاذا`, `اذا`). The narrator of `fasad-ahl-al-sham` is قرة بن إياس المزني, as dorar.net's other entries for the same hadith name him; the linked entry says قرة بن أعين.
+- **One wording per hadith**: when several narrations carry the same meaning, the collection keeps one. Check for that before adding an entry.
+- **Long narrations** carry an `excerpt`, an exact passage of `text` that names al-Sham. The card opens on it and expands to the full text.
+- **Reading controls**: a sticky bar sets the text size (seven steps in rem) and shows or hides the tashkeel. Both live in `localStorage` (`sz-muslim-hadith-prefs`). Copying always gives the vowelled text with its reference.
+- **Links**: `/muslim/sham#<id>` opens one hadith, so an `id` must not change once published.
 
 ### Qibla compass
 
@@ -134,4 +145,5 @@ All functionality is heavily front-end and statically bundled; minimal dynamic b
 - **Prayer times**: Aladhan timings API via the server proxy (`GET /api/prayer-times`), cached per day.
 - **Weather**: Open-Meteo + OpenWeatherMap via the server proxy (`GET /api/weather`), cached 10 min server-side and 15 min in the browser; Home and Roznama read the user's point through `Domain/weather/weather.ts` (`useWeather`).
 - **Morning & Evening Adhkar**: [`Seen-Arabic/Morning-And-Evening-Adhkar-DB`](https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB) (MIT License), derived from *Hisn al-Muslim* (حصن المسلم) by Sheikh Sa'id ibn Ali ibn Wahf al-Qahtani, vendored at `resources/data/adhkar.json`.
+- **Hadiths on al-Sham**: the hadith encyclopedia of [dorar.net](https://dorar.net/hadith) (الموسوعة الحديثية, الدرر السنية), reviewed entry by entry on 2026-12-22; each entry links to its page there.
 - **Approximate geolocation**: `ipwho.is` (see `Domain/location/location.ts` for the GPS/IP requests and `Domain/location/preference.ts` for the GPS → IP → manual coordinates → city order).

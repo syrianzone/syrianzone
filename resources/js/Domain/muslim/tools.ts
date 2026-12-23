@@ -1,5 +1,5 @@
 import type React from 'react';
-import { AdhkarIcon, MuslimIcon, QiblaIcon, QuranIcon, QuranRadioIcon } from '@/Components/Icons/ProjectIcons';
+import { AdhkarIcon, MuslimIcon, QiblaIcon, QuranIcon, QuranRadioIcon, ShamHadithsIcon } from '@/Components/Icons/ProjectIcons';
 
 // Single registry for the hub. A tool becomes reachable by adding one entry
 // here and a matching route in routes/web.php — the tile grid and the docs read
@@ -34,6 +34,11 @@ export const TOOLS: ToolEntry[] = [
     slug: 'adhkar',
     title: 'أذكار الصباح والمساء',
     icon: AdhkarIcon,
+  },
+  {
+    slug: 'sham',
+    title: 'أحاديث الشام',
+    icon: ShamHadithsIcon,
   },
   {
     slug: 'quran',

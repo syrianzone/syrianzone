@@ -1039,6 +1039,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/muslim/radio` |  | closure |  |
 | GET | `/muslim/ramadan/{city}` |  | closure |  |
 | GET | `/muslim/ramadan` |  | closure |  |
+| GET | `/muslim/sham` | `muslim.sham` | closure |  |
 | GET | `/muslim` |  | closure |  |
 | GET | `/notifications` |  | NotificationsController@index |  |
 | GET | `/og/r/{type}/{key}.{format}` |  | OgCardController@show | `throttle:300,1` |

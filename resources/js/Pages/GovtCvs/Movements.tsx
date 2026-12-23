@@ -276,16 +276,16 @@ export default function GovtCvsMovements({
                                                         <Badge variant={kindMeta.variant}>
                                                             {kindMeta.label}
                                                         </Badge>
-                                                        <TierBadge tier={movement.tier} short />
-                                                        <PhaseBadge
-                                                            phase={movement.government_phase}
-                                                            short
-                                                        />
                                                         {endMeta && (
                                                             <Badge variant={endMeta.variant}>
                                                                 {endMeta.label}
                                                             </Badge>
                                                         )}
+                                                        <TierBadge tier={movement.tier} short />
+                                                        <PhaseBadge
+                                                            phase={movement.government_phase}
+                                                            short
+                                                        />
                                                     </div>
 
                                                     {movement.date && (
@@ -324,7 +324,6 @@ export default function GovtCvsMovements({
                                                             </span>
                                                             {movement.institution_name_ar && (
                                                                 <span className="inline-flex items-center gap-1 text-xs">
-                                                                    <span>·</span>
                                                                     <Building2
                                                                         className="h-3.5 w-3.5"
                                                                         aria-hidden="true"
@@ -354,7 +353,7 @@ export default function GovtCvsMovements({
                                                         )}
                                                         {movement.predecessor && movement.successor && (
                                                             <ArrowLeft
-                                                                className="h-3.5 w-3.5 text-muted-foreground"
+                                                                className="hidden h-3.5 w-3.5 text-muted-foreground sm:block"
                                                                 aria-hidden="true"
                                                             />
                                                         )}

@@ -757,7 +757,7 @@ export default function JusticePage() {
                                     desktopHeader={
                                         <TableRow>
                                             <TableHead className="w-32 text-start">التاريخ</TableHead>
-                                            <TableHead className="text-start">المدان والصفة السابقة</TableHead>
+                                            <TableHead className="text-start">الاسم والصفة السابقة</TableHead>
                                             <TableHead className="w-52 text-start">منطوق الحكم</TableHead>
                                             <TableHead className="w-52 text-start">المحكمة</TableHead>
                                             <TableHead className="w-36 text-end">التفاصيل</TableHead>
@@ -1084,7 +1084,7 @@ export default function JusticePage() {
                                     <div className="rounded-xl bg-muted/35 p-4 space-y-3">
                                         <div className="flex items-center justify-between gap-2">
                                             <span className="text-xs font-bold text-foreground">
-                                                الحكم القضائي الموثّق
+                                                {dossier.verdict.verdictCategory === 'trial' ? 'سجل المحاكمة' : 'الحكم القضائي الموثّق'}
                                             </span>
                                             <span className="text-xs text-muted-foreground tabular-nums">
                                                 {formatGregorianSyrianShort(dossier.verdict.date)}

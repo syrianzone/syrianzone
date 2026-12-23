@@ -651,6 +651,10 @@ describe('pages render their content on the server', () => {
         expect(cleanHouse).toContain('أسماء أعضاء مجلس الشعب السوري حسب المحافظة');
         expect(cleanHouse).toContain('href="/house/members/73"');
         expect(cleanHouse).toContain('مصطفى عبدالوهاب موسى');
+        // One spelling per governorate, whatever the roster's source wrote.
+        expect(cleanHouse).toContain('إدلب');
+        expect(cleanHouse).not.toContain('ادلب');
+        expect(cleanHouse).not.toContain('حماه');
 
         const memberHtml = await renderOnServer(
             'House/Show',
@@ -659,7 +663,7 @@ describe('pages render their content on the server', () => {
                     name_ar: 'فاطمة عبد اللطيف اليوسف',
                     governorate_ar: 'ادلب',
                     governorate_display_ar: 'إدلب',
-                    district: '',
+                    district: 'ادلب',
                     town: '',
                     gender: 'F',
                     birth_year: '1991',
@@ -686,6 +690,10 @@ describe('pages render their content on the server', () => {
         expect(cleanMember).toContain('عضوة مجلس الشعب السوري عن محافظة إدلب');
         expect(cleanMember).toContain('أنثى');
         expect(cleanMember).not.toContain('>F<');
+        // The district is the governorate's own name here: same spelling, and not repeated in brackets.
+        expect(cleanMember).toContain('المنطقة / الدائرة');
+        expect(cleanMember).not.toContain('ادلب');
+        expect(cleanMember).not.toContain('(إدلب)');
         expect(cleanMember).toContain('href="/house"');
         expect(cleanMember).toContain('href="/house/members/73"');
         expect(cleanMember).toContain('https://omrandirasat.org/test');

@@ -6,7 +6,7 @@ import Hero2026 from './Hero2026';
 import ParliamentChart2026, { type Dim } from './ParliamentChart2026';
 import MemberTable2026 from './MemberTable2026';
 import { MEMBERS_2026, type Member2026 } from './members2026';
-import { governorateByAnyName } from '@/Domain/geography/governorates';
+import { getGovernorateNameAr, governorateByAnyName } from '@/Domain/geography/governorates';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
 import { Badge } from '@/Components/ui/badge';
 
@@ -37,7 +37,7 @@ export default function HousePage({ members2026 }: Props) {
     const [age, setAge] = useState('all');
     const [social, setSocial] = useState('all');
 
-    const members = useMemo(() => {
+    const roster = useMemo(() => {
         if (!members2026 || members2026.length === 0) return MEMBERS_2026;
         const byName = new Map(MEMBERS_2026.map((m) => [m.name_ar.trim(), m]));
         return members2026.map((m) => {
@@ -51,6 +51,12 @@ export default function HousePage({ members2026 }: Props) {
             };
         });
     }, [members2026]);
+    // The source writes «ادلب» and «إدلب», «حماه» and «حماة»; the page uses one spelling.
+    const members = useMemo(() => roster.map((m) => ({
+        ...m,
+        governorate_ar: getGovernorateNameAr(m.governorate_ar),
+        district: getGovernorateNameAr(m.district),
+    })), [roster]);
     const counts = useMemo(() => {
         const active = members.filter((m) => (m.status || 'active') === 'active');
         return {

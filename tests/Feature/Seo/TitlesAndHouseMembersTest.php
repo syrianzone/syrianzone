@@ -85,6 +85,9 @@ test('house page is retitled and member pages return 200 or 404 with Person JSON
     $femaleMeta = seoMetaFor('/house/members/176');
     expect($femaleMeta['title'])->toContain('عضوة مجلس الشعب السوري عن محافظة إدلب');
 
+    // The source writes this district «ادلب»; readers see the governorate's own spelling.
+    expect(seoMetaFor('/house/members/78')['description'])->toContain('الدائرة: إدلب')->not->toContain('ادلب');
+
     $this->get('/house/members/999999')->assertNotFound();
     $this->get('/house/members/not-a-number')->assertNotFound();
     expect(Previews::cardSource('house-member')->card('999999'))->toBeNull();

@@ -2,6 +2,7 @@
 
 namespace App\Support\Seo\Preview\Resolvers;
 
+use App\Support\Facts;
 use App\Support\HouseMembers;
 use App\Support\Seo\Og\CardSource;
 use App\Support\Seo\Og\RecordCard;
@@ -43,7 +44,7 @@ final class HouseMemberPreview implements CardSource, PreviewResolver
 
         $details = array_filter([
             $member['management_position'] !== '' ? $member['management_position'] : null,
-            $member['district'] !== '' ? "الدائرة: {$member['district']}" : null,
+            $member['district'] !== '' ? "الدائرة: {$this->districtName($member['district'])}" : null,
             $member['selection_method'] !== '' ? "طريقة التعيين: {$member['selection_method']}" : null,
             $member['category'] !== '' ? "الفئة: {$member['category']}" : null,
         ]);
@@ -115,7 +116,7 @@ final class HouseMemberPreview implements CardSource, PreviewResolver
 
         $subtitleParts = array_filter([
             $member['management_position'] !== '' ? $member['management_position'] : "{$roleWord} مجلس الشعب السوري",
-            $member['district'] !== '' ? $member['district'] : null,
+            $member['district'] !== '' ? $this->districtName($member['district']) : null,
         ]);
 
         return new RecordCard(self::cardType(), (string) $member['member_number'], [
@@ -130,5 +131,11 @@ final class HouseMemberPreview implements CardSource, PreviewResolver
                 ? ['type' => 'map', 'highlight' => (string) $member['governorate_id']]
                 : ['type' => 'icon', 'icon' => 'house'],
         ]);
+    }
+
+    /** A district can carry a governorate's name, and then takes the same spelling. */
+    private function districtName(string $district): string
+    {
+        return Facts::governorateByAnyName($district)['name_ar'] ?? $district;
     }
 }

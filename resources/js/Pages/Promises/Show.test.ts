@@ -67,6 +67,13 @@ describe('PromiseShow component', () => {
         updatedAt: '2025-01-02',
     };
 
+    it('credits the quote without a place when the venue is unknown', () => {
+        const render = (statementVenue: string) => renderToStaticMarkup(createElement(PromiseShow, { promise: { ...baseDetail, statementVenue } }));
+
+        expect(render('official_statement')).toContain('وزير الإسكان · بيان رسمي · 1 كانون الثاني 2025');
+        expect(render('other')).toContain('وزير الإسكان · 1 كانون الثاني 2025');
+    });
+
     it('renders original deadline note when postponedCount > 0 and originalDeadlineDate is present', () => {
         const promiseWithPostponement: PromiseDetailData = {
             ...baseDetail,

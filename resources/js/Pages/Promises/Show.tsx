@@ -22,7 +22,7 @@ import TargetProgress from './_components/TargetProgress';
 import Timeline from '@/Domain/promises/Timeline';
 import VotePanel from './_components/VotePanel';
 import { formatDate } from '@/Domain/promises/format';
-import { STATE_META, VENUE_LABEL, sectorIcon } from '@/Domain/promises/status';
+import { STATE_META, sectorIcon, venueText } from '@/Domain/promises/status';
 import { canReturnToPromiseList, PROMISE_LIST_VISIT_KEY, promiseReturnUrl } from './_lib/filters';
 import type { PromiseDetailData } from '@/Domain/promises/types';
 
@@ -259,7 +259,7 @@ export default function PromiseShow({ promise }: Props) {
                                         «{promise.quote}»
                                     </blockquote>
                                     <figcaption className="text-sm text-muted-foreground">
-                                        {speakerNames} · {VENUE_LABEL[promise.statementVenue] ?? ''} · {formatDate(promise.statementDate)}
+                                        {[speakerNames, venueText(promise.statementVenue), formatDate(promise.statementDate)].filter(Boolean).join(' · ')}
                                         {!promise.quoteIsVerbatim && ' · (بتصرّف)'}
                                     </figcaption>
                                 </figure>

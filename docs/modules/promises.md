@@ -191,9 +191,11 @@ recorded). Arabic number agreement for «يوم» follows the last two digits
 ### `/promises/{number}`
 
 Speaker header, status, big countdown with a live clock (server renders whole
-days; the clock starts after hydration to avoid SSR mismatch), the quote with
-venue and date, deadline wording vs interpreted date with reasoning, target
-progress, change-log timeline (incl. official responses), sources with archive
+days; the clock starts after hydration to avoid SSR mismatch), a thin line from
+the statement to the deadline that marks today or the verdict date
+(`DeadlineTrack`; time, not progress, and only when there is a deadline), the
+quote with venue and date, deadline wording vs interpreted date with reasoning,
+target progress, change-log timeline (incl. official responses), sources with archive
 links, related promises (restates / restated by), the vote, and actions:
 suggest an update, report an error, share. Per-record OG card image and JSON-LD.
 

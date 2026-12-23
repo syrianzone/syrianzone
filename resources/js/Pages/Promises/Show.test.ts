@@ -145,4 +145,47 @@ describe('PromiseShow component', () => {
         expect(order).not.toContain(-1);
         expect(order).toEqual([...order].sort((a, b) => a - b));
     });
+
+    /** The countdown card as text; the sentence in it is for screen readers, the rest is the drawn line. */
+    const countdownCard = (promise: PromiseDetailData) => {
+        const html = renderToStaticMarkup(createElement(PromiseShow, { promise }));
+        const card = html.slice(html.indexOf('aria-label="العداد"'));
+        return card.slice(card.indexOf('>') + 1, card.indexOf('</section>')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    };
+
+    it('draws an open promise from its launch, through today, to its deadline', () => {
+        expect(countdownCard(baseDetail)).toMatch(/أُطلق في 1 كانون الثاني 2025 · الموعد 31 كانون الأول 2026 اليوم أُطلق 1 كانون الثاني 2025 الموعد 31 كانون الأول 2026$/);
+    });
+
+    it('puts the deadline before today once a promise is late', () => {
+        const late: PromiseDetailData = { ...baseDetail, state: 'overdue', counter: { mode: 'overdue', value: 20 } };
+        expect(countdownCard(late)).toMatch(/الموعد 31 كانون الأول 2026 أُطلق 1 كانون الثاني 2025 اليوم$/);
+    });
+
+    it.each<[string, Partial<PromiseDetailData>, RegExp]>([
+        ['early', { state: 'broken', counter: { mode: 'early', value: 30 }, resolvedAt: '2026-12-01' }, /لم يتحقق 1 كانون الأول 2026 أُطلق 1 كانون الثاني 2025 الموعد 31 كانون الأول 2026$/],
+        ['late', { state: 'fulfilled', counter: { mode: 'late', value: 5 }, resolvedAt: '2027-01-05' }, /الموعد 31 كانون الأول 2026 أُطلق 1 كانون الثاني 2025 تحقق 5 كانون الثاني 2027$/],
+        ['on the day', { state: 'broken', counter: { mode: 'ontime', value: null }, resolvedAt: '2026-12-31' }, /أُطلق 1 كانون الثاني 2025 لم يتحقق في يوم الموعد 31 كانون الأول 2026$/],
+    ])('shows the verdict and its date when it came %s', (_when, verdict, expected) => {
+        const text = countdownCard({ ...baseDetail, ...verdict });
+        expect(text).toMatch(expected);
+        expect(text).not.toContain('اليوم');
+    });
+
+    it('marks the end of the line as the deadline while time is left, and as today once late', () => {
+        const markAtTheEnd = (promise: PromiseDetailData) =>
+            /inset-inline-start:100%"><span[^>]*class="([^"]*)"/.exec(renderToStaticMarkup(createElement(PromiseShow, { promise })))?.[1];
+
+        expect(markAtTheEnd(baseDetail)).toContain('border-sz-orbit');
+        expect(markAtTheEnd({ ...baseDetail, state: 'overdue', counter: { mode: 'overdue', value: 20 } })).toContain('bg-sz-node');
+    });
+
+    it('says the deadline is today on the day itself', () => {
+        expect(countdownCard({ ...baseDetail, counter: { mode: 'today', value: 0 } })).toMatch(/الموعد اليوم 31 كانون الأول 2026$/);
+    });
+
+    it('keeps the plain sentence when there is no deadline to draw', () => {
+        const open: PromiseDetailData = { ...baseDetail, deadlineDate: null, counter: { mode: 'since', value: 100 } };
+        expect(countdownCard(open)).toMatch(/منذ إطلاق الوعد أُطلق في 1 كانون الثاني 2025$/);
+    });
 });

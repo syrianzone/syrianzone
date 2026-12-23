@@ -1,16 +1,56 @@
 # Border Crossings
 
-Canonical route: `/crossings` (one crossing: `/crossings/{slug}`, shared links `/crossings?c={n}`) · Page: `Pages/Crossings` · Data: `resources/data/crossings.json`
+Canonical route: `/crossings` (one crossing: `/crossings/{slug}`, shared links `/crossings?c={n}`) · Page: `Pages/Crossings` · Data: the `crossings` table, through `Crossing::publicDataset()`
 
 The public list of Syria's land border crossings and maritime ports: name,
 neighbouring country, working hours, contact number, and a live open/closed
 state computed from the Syrian wall clock.
 
+## Where the rows come from
+
+Everything the public sees reads the active rows of the table through
+`Crossing::publicDataset()` (cached five minutes, cleared by an admin's save):
+both pages (`initialCrossings`, `crossing`, `related`), the API, the MCP tools,
+the share preview, the sitemap and the governorate pages. An edit in
+`/admin/crossings` therefore reaches all of them.
+
+The form edits the hours and the traffic as text (`hours_ar`, `notes_ar`), while
+the status is worked out from `meta.windows` and `meta.opType`. Saving new text
+updates the two (`Crossing::booted()`): `08:00 - 18:00`, `يومياً 08:00 - 18:00`,
+`على مدار الساعة`, or `مسافرين: 08:00 - 17:00 | تجاري: 08:00 - 20:00`. Any other
+wording is shown as written and the status becomes `unknown`, unless the same
+save sends the windows (the admin API or the MCP tools). A row whose windows
+cannot be read is treated the same way.
+
+`resources/data/crossings.json` gives the first rows (`datasets:seed-once`), the
+source's name, and the whole answer only while the table cannot be read. Editing
+it does not change a site that is already seeded: correct a live row in the
+admin, or with a migration that checks the old value first. The site search
+finds crossings by name in the same file, so it shows no open or closed state.
+
+`asOf` dates each row: its last edit, or the file's date (the row's own `asOf`,
+else `meta.asOf`) while the row is still as it was seeded. The crossing's page prints it.
+
+## Status
+
+`statusOf()` in `Domain/crossings/crossings.ts`, first match wins:
+
+| Status | When |
+|---|---|
+| `opening` | The admin's status is `opening_soon` |
+| `closed` | The admin's status is `closed`, or an `override` says so |
+| `unknown` | The admin's status is `unknown`, or the row has no working windows |
+| `goods` | Every window open now carries trade alone (`مفتوح للشحن فقط`), by the window's label or else the row's traffic type |
+| `open` / `closed` | By the working windows, on the Damascus clock |
+
+`goods` exists because green means a traveller can cross: al-Tanf carries only
+trade, and Semalka's trade hours outlast its passenger hours.
+
 ## The page
 
 | Part | Where |
 |---|---|
-| Sidebar: search, status counts, grouped list, source note | `Pages/Crossings/Index.tsx`, `_components/CrossingsTable.tsx` |
+| Sidebar: search, status counts (also the drawing's colour key), grouped list, source note | `Pages/Crossings/Index.tsx`, `_components/CrossingsTable.tsx` |
 | The map pane | `_components/CrossingsIllustration.tsx` + `_lib/map.ts` |
 | The card over the map | `_components/CrossingDetail.tsx` |
 | Status vocabulary, clock, windows, sharing | `Domain/crossings/crossings.ts` |
@@ -38,7 +78,7 @@ with no network and no map engine**:
   (`scripts/lib/geo.mjs`, shared with `scripts/og/export-map.mjs`):
   `x = (lon − minLon) × kx × scale`, `y = (maxLat − lat) × scale`. It travels in
   the JSON, so `projectPoint()` in `Pages/Crossings/_lib/map.ts` puts any lat/lng on
-  the drawing — a crossing added to `crossings.json` lands correctly without
+  the drawing — a crossing added to the table lands correctly without
   regenerating anything.
 - The Mediterranean is derived, not hand-drawn: the traced coastline is one
   contiguous run of the boundary ring, closed across the frame's open edges by
@@ -117,7 +157,8 @@ page imports — to the data:
   themes work without extra state; the water reads as the page itself, so the
   drawing has no visible edge on the sea side.
 - Marker fills are the status hues the list's dots use (`MARKER_FILLS`:
-  emerald, red, amber, and `fill-muted-foreground` while the clock is pending),
+  emerald, sky for goods only, red, amber, and `fill-muted-foreground` while the
+  clock is pending or the status is unknown),
   one step deeper on light schemes.
 - Crossings are circles on the border line; ports are diamonds. Both carry a
   `stroke-card` ring, which separates them from the line they sit on.
@@ -147,9 +188,10 @@ its WhatsApp link cannot leave a card latched open.
 
 ## Adding a crossing
 
-Add the row to `resources/data/crossings.json` (the page, the MCP tools and the
-share preview all read it) and, when it is public, the admin console's database
-row. Usually nothing in the drawing needs regenerating: the marker is projected
+Add the row in the admin console: every public surface reads the table. A row
+saved without a border goes to a last group, and one without coordinates has no
+marker. Its `n`, which shared links carry, is 1000 plus its id. Add the row to `resources/data/crossings.json` too, so a new install and
+the site search have it. Usually nothing in the drawing needs regenerating: the marker is projected
 from `lat`/`lon` at render time. Two cases do: a row that changes which country a
 border's crossings name (it renames that label), and a marker that lands where a
 governorate name sat (the generator keeps names clear of markers, so the name

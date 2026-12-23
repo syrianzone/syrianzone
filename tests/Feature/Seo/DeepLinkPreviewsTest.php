@@ -8,6 +8,7 @@ use App\Support\Facts;
 use App\Support\Seo\Og\StaticCards;
 use App\Support\Seo\Preview\Previews;
 use App\Support\Seo\Preview\Resolvers\PlacePreview;
+use Database\Seeders\CrossingSeeder;
 
 /** The city row this file's deep links point at. */
 function seedDeepLinkCity(string $id, string $name): void
@@ -217,6 +218,8 @@ test('cities that share one map accept each other\'s routes', function () {
 });
 
 test('a crossing link previews as the crossing', function () {
+    $this->seed(CrossingSeeder::class);
+
     $meta = seoMetaFor('/crossings?c=1');
     $card = Previews::cardSource('crossing')->card('1');
 

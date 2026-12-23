@@ -31,6 +31,8 @@ test('crossing detail page renders with CivicStructure JSON-LD, self-canonical, 
 });
 
 test('crossings query link canonicalizes to the dedicated crossing slug page and unknown slugs 404', function () {
+    $this->seed(CrossingSeeder::class);
+
     $this->get('/crossings?c=1')
         ->assertOk()
         ->assertSee('rel="canonical" href="'.rtrim((string) config('seo.base_url'), '/').'/crossings/bab-al-hawa"', false);

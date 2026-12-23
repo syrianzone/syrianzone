@@ -1,26 +1,18 @@
 import { useEffect, useRef } from 'react';
 import { Link } from '@inertiajs/react';
+import { Button } from '@/Components/ui/button';
 import { cn } from '@/Lib/utils';
 import { StatusDot } from './StatusPill';
 import { WhatsAppIcon } from '@/Components/Icons/WhatsAppIcon';
 import {
     DIRECTION_LABELS,
     DIRECTION_ORDER,
-    formatIntl,
+    STATUS_TEXT,
+    crossingGroup,
+    hoursLines,
     statusOf,
-    windowLabel,
     type Crossing,
-    type Direction,
 } from '@/Domain/crossings/crossings';
-
-/** One line of hours for the row: the h24 case and the multi-window case both
- *  collapse, because the full breakdown lives in the detail card. */
-function hoursSummary(crossing: Crossing) {
-    if (crossing.openingSoon) return '—';
-    if (crossing.windows.length === 0) return '—';
-    if (crossing.windows.length === 1) return windowLabel(crossing.windows[0]);
-    return `${crossing.windows.length} فترات عمل`;
-}
 
 export function CrossingsTable({
     crossings,
@@ -38,8 +30,13 @@ export function CrossingsTable({
 }) {
     const groups = DIRECTION_ORDER.map((direction) => ({
         direction,
-        list: crossings.filter((c) => c.direction === direction),
-    })).filter((group) => group.list.length > 0);
+        list: crossings.filter((c) => crossingGroup(c) === direction),
+    }))
+        .filter((group) => group.list.length > 0)
+        .map((group) => ({
+            ...group,
+            countries: [...new Set(group.list.map((c) => c.country))].filter(Boolean).join('، '),
+        }));
 
     // A crossing picked on the illustration may be scrolled out of the list:
     // bring its row into view by scrolling the list alone. Below lg the list
@@ -69,7 +66,10 @@ export function CrossingsTable({
                     {groups.map((group) => (
                         <section key={group.direction}>
                             <h2 className="z-10 flex items-center justify-between gap-2 border-y border-border bg-muted/80 px-4 py-2 text-xs font-bold text-muted-foreground backdrop-blur lg:sticky lg:top-0">
-                                {DIRECTION_LABELS[group.direction as Direction]}
+                                <span>
+                                    {DIRECTION_LABELS[group.direction]}
+                                    {group.countries && <span className="font-medium"> · {group.countries}</span>}
+                                </span>
                                 <span className="tabular-nums">{group.list.length}</span>
                             </h2>
 
@@ -77,6 +77,7 @@ export function CrossingsTable({
                                 {group.list.map((crossing) => {
                                     const status = statusOf(crossing, nowMin);
                                     const selected = selectedId === crossing.n;
+                                    const hours = status === 'opening' ? [] : hoursLines(crossing);
 
                                     return (
                                         // the whatsapp link sits beside the row button, not inside it:
@@ -87,7 +88,10 @@ export function CrossingsTable({
                                                 if (el) rowRefs.current.set(crossing.n, el);
                                                 else rowRefs.current.delete(crossing.n);
                                             }}
-                                            className={cn('relative border-b border-border/60', selected && 'bg-accent')}
+                                            className={cn(
+                                                'flex items-center gap-3 border-b border-border/60 pe-4 transition-colors hover:bg-accent/60',
+                                                selected && 'bg-accent'
+                                            )}
                                             onMouseEnter={() => onHover(crossing.n)}
                                             onMouseLeave={() => onHover(null)}
                                         >
@@ -95,43 +99,45 @@ export function CrossingsTable({
                                                 type="button"
                                                 onClick={() => onSelect(crossing.n)}
                                                 aria-current={selected}
-                                                className="w-full px-4 py-3 pb-8 text-start transition-colors hover:bg-accent/60"
+                                                className="min-w-0 flex-1 py-3 ps-4 text-start"
                                             >
-                                                <div className="flex items-center gap-2">
-                                                    <StatusDot status={status} />
-                                                    <span className="min-w-0 flex-1 truncate text-sm font-bold text-foreground">
-                                                        {crossing.name}
-                                                    </span>
-                                                    {crossing.country && (
-                                                        <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
-                                                            {crossing.country}
+                                                <span className="flex items-start gap-2 text-sm font-bold leading-5 text-foreground">
+                                                    <StatusDot status={status} decorative className="mt-1.5" />
+                                                    {crossing.name}
+                                                </span>
+                                                <span className="mt-1 flex flex-wrap gap-x-2 ps-4 text-xs leading-5 text-muted-foreground">
+                                                    <span className="font-semibold text-foreground">{STATUS_TEXT[status]}</span>
+                                                    {hours.map((line) => (
+                                                        <span key={line} className={cn(hours.length > 1 && 'basis-full')}>
+                                                            {line}
                                                         </span>
-                                                    )}
-                                                </div>
-
-                                                <div className="mt-1.5 truncate pe-24 ps-4 text-xs text-muted-foreground">
-                                                    {hoursSummary(crossing)}
-                                                </div>
+                                                    ))}
+                                                </span>
                                             </button>
 
-                                            <div className="absolute bottom-2.5 end-4 flex items-center gap-1.5">
-                                                <Link
-                                                    href={`/crossings/${crossing.slug}`}
-                                                    className="inline-flex items-center rounded-md border border-border bg-background/80 px-2 py-1 text-[11px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                                            {crossing.intl && (
+                                                <Button
+                                                    asChild
+                                                    variant="outline"
+                                                    size="icon"
+                                                    className="h-9 w-9 shrink-0 border-success/30 bg-success/10 text-success hover:bg-success/20 hover:text-success"
                                                 >
+                                                    <a
+                                                        href={`https://wa.me/${crossing.intl}`}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        title="واتساب"
+                                                        aria-label={`واتساب ${crossing.name}`}
+                                                    >
+                                                        <WhatsAppIcon className="h-4 w-4" />
+                                                    </a>
+                                                </Button>
+                                            )}
+                                            <Button asChild variant="outline" size="sm" className="-ms-1.5 shrink-0 text-xs">
+                                                <Link href={`/crossings/${crossing.slug}`} aria-label={`التفاصيل: ${crossing.name}`}>
                                                     التفاصيل
                                                 </Link>
-                                                <a
-                                                    href={`https://wa.me/${crossing.intl}`}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    title={`واتساب ${formatIntl(crossing.intl)}`}
-                                                    className="inline-flex items-center gap-1 rounded-md border border-success/30 bg-success/10 px-2 py-1 text-[11px] font-bold text-success transition-colors hover:bg-success/20"
-                                                >
-                                                    <WhatsAppIcon className="h-3.5 w-3.5" />
-                                                    واتساب
-                                                </a>
-                                            </div>
+                                            </Button>
                                         </li>
                                     );
                                 })}

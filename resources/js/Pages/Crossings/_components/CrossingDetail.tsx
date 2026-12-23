@@ -1,11 +1,11 @@
 import type { Ref } from 'react';
 import { Link } from '@inertiajs/react';
-import { Clock, Globe2, MapPin, Share2, X } from 'lucide-react';
+import { Clock, MapPin, Share2, X } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { cn } from '@/Lib/utils';
 import { StatusPill } from './StatusPill';
 import { WhatsAppIcon } from '@/Components/Icons/WhatsAppIcon';
-import { formatIntl, isWindowOpen, shareCrossing, statusOf, windowLabel, type Crossing } from '@/Domain/crossings/crossings';
+import { formatIntl, shareCrossing, statusOf, windowLabel, windowOpen, type Crossing } from '@/Domain/crossings/crossings';
 
 /**
  * The card that opens over the map once a crossing is picked, from either view.
@@ -38,34 +38,26 @@ export function CrossingDetail({
                 interactive ? 'pointer-events-auto' : 'pointer-events-none'
             )}
         >
-            <div className="mb-3 flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                    <h2 ref={headingRef} tabIndex={-1} className="font-bold leading-snug text-foreground focus:outline-none">{crossing.name}</h2>
-                    {crossing.country && (
-                        <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <Globe2 className="h-3.5 w-3.5" />
-                            الدولة المقابلة: <span className="font-semibold text-foreground">{crossing.country}</span>
-                        </p>
-                    )}
-                </div>
-                <div className="flex items-center gap-1">
-                    <StatusPill status={status} />
-                    {interactive && (
-                        <Button variant="ghost" size="icon" className="h-9 w-9" onClick={onClose} title="إغلاق" aria-label="إغلاق">
-                            <X className="h-4 w-4" />
-                        </Button>
-                    )}
-                </div>
+            <div className="mb-1 flex items-start gap-2">
+                <h2 ref={headingRef} tabIndex={-1} className="min-w-0 flex-1 pt-1 font-bold leading-7 text-foreground focus:outline-none">
+                    {crossing.name}
+                </h2>
+                {interactive && (
+                    <Button variant="ghost" size="icon" className="-me-2 h-9 w-9 shrink-0" onClick={onClose} title="إغلاق" aria-label="إغلاق">
+                        <X className="h-4 w-4" />
+                    </Button>
+                )}
+            </div>
+
+            <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <StatusPill status={status} />
+                {crossing.country && <span className="font-semibold text-foreground">مع {crossing.country}</span>}
+                {/* Two windows already name the traffic each serves. */}
+                {!crossing.openingSoon && crossing.windows.length < 2 && crossing.opType && <span>{crossing.opType}</span>}
             </div>
 
             {!crossing.openingSoon && (
                 <>
-                    {crossing.opType && (
-                        <span className="mb-2 inline-block rounded-lg bg-muted px-2 py-1 text-xs text-muted-foreground">
-                            {crossing.opType}
-                        </span>
-                    )}
-
                     {crossing.override?.message && (
                         <p className="mb-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
                             {crossing.override.message}
@@ -73,8 +65,15 @@ export function CrossingDetail({
                     )}
 
                     <div className="mb-3 space-y-1.5 text-sm">
+                        {crossing.windows.length === 0 && (
+                            <p className="flex items-center gap-2 text-muted-foreground">
+                                <Clock className="h-3.5 w-3.5 shrink-0" />
+                                <span>ساعات العمل:</span>
+                                <span className="font-semibold text-foreground">{crossing.hours_ar ?? 'غير محددة'}</span>
+                            </p>
+                        )}
                         {crossing.windows.map((win, i) => {
-                            const open = nowMin === null ? null : isWindowOpen(win, nowMin);
+                            const open = windowOpen(crossing, win, nowMin);
                             return (
                                 <div key={i} className="flex items-center gap-2 text-muted-foreground">
                                     {crossing.windows.length > 1 ? (
@@ -100,31 +99,34 @@ export function CrossingDetail({
                 </>
             )}
 
-            <div className="mb-2 text-sm font-semibold tabular-nums text-muted-foreground" dir="ltr">
-                {formatIntl(crossing.intl)}
-            </div>
-
-            <Button asChild className="w-full bg-success text-success-foreground hover:bg-success/90">
-                <a href={`https://wa.me/${crossing.intl}`} target="_blank" rel="noopener noreferrer">
-                    <WhatsAppIcon className="h-4 w-4" />
-                    واتساب
-                </a>
-            </Button>
-
-            <div className="mt-2 grid grid-cols-2 gap-2">
-                <Button variant="outline" asChild>
-                    <a href={crossing.mapsUrl} target="_blank" rel="noopener noreferrer">
-                        <MapPin className="h-4 w-4" />
-                        الموقع
+            {crossing.intl && (
+                <Button asChild className="mb-2 w-full bg-success text-success-foreground hover:bg-success/90">
+                    <a href={`https://wa.me/${crossing.intl}`} target="_blank" rel="noopener noreferrer">
+                        <WhatsAppIcon className="h-4 w-4" />
+                        واتساب
+                        <bdi dir="ltr" className="tabular-nums">
+                            {formatIntl(crossing.intl)}
+                        </bdi>
                     </a>
                 </Button>
-                <Button variant="outline" onClick={() => void shareCrossing(crossing)}>
+            )}
+
+            <div className="flex gap-2">
+                {crossing.mapsUrl && (
+                    <Button variant="outline" asChild className="flex-1">
+                        <a href={crossing.mapsUrl} target="_blank" rel="noopener noreferrer">
+                            <MapPin className="h-4 w-4" />
+                            الموقع
+                        </a>
+                    </Button>
+                )}
+                <Button variant="outline" className="flex-1" onClick={() => void shareCrossing(crossing)}>
                     <Share2 className="h-4 w-4" />
                     مشاركة
                 </Button>
             </div>
 
-            <Button variant="ghost" size="sm" asChild className="mt-2 w-full text-xs text-muted-foreground hover:text-primary">
+            <Button variant="ghost" size="sm" asChild className="-mb-2 mt-1 w-full text-xs text-muted-foreground hover:text-primary">
                 <Link href={`/crossings/${crossing.slug}`}>
                     صفحة المنفذ والتفاصيل الكاملة
                 </Link>

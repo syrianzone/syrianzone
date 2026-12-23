@@ -2,7 +2,7 @@
 
 namespace App\Support\Seo\Preview\Resolvers;
 
-use App\Support\Facts;
+use App\Models\Crossing;
 use App\Support\Seo\Og\CardSource;
 use App\Support\Seo\Og\RecordCard;
 use App\Support\Seo\Preview\DescribesCards;
@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 
 /**
  * /crossings?c={n}: one border crossing or port, the link its share message
- * carries. The data ships with the page as JSON, so it is read from the same file.
+ * carries. Read from the same rows the page shows (`Crossing::publicDataset()`).
  */
 final class CrossingPreview implements CardSource, PreviewResolver
 {
@@ -82,7 +82,7 @@ final class CrossingPreview implements CardSource, PreviewResolver
     /** @return array<string, mixed>|null */
     private function find(int $number): ?array
     {
-        foreach (Facts::json('crossings')['crossings'] ?? [] as $crossing) {
+        foreach (Crossing::publicDataset()['crossings'] as $crossing) {
             if (($crossing['n'] ?? null) === $number) {
                 return $crossing;
             }
@@ -94,7 +94,7 @@ final class CrossingPreview implements CardSource, PreviewResolver
     /** @return array<string, mixed>|null */
     private function findBySlug(string $slug): ?array
     {
-        foreach (Facts::json('crossings')['crossings'] ?? [] as $crossing) {
+        foreach (Crossing::publicDataset()['crossings'] as $crossing) {
             if (($crossing['slug'] ?? null) === $slug) {
                 return $crossing;
             }
@@ -103,11 +103,24 @@ final class CrossingPreview implements CardSource, PreviewResolver
         return null;
     }
 
+    /**
+     * Closed whatever the hour, as `statusOf()` on the page reads it.
+     *
+     * @param  array<string, mixed>  $crossing
+     */
+    private function isClosed(array $crossing): bool
+    {
+        return in_array('closed', [$crossing['status'] ?? null, $crossing['override']['status'] ?? null], true);
+    }
+
     /** @param  array<string, mixed>  $crossing */
     private function hoursSentence(array $crossing): string
     {
         if (! empty($crossing['openingSoon'])) {
             return 'المنفذ حالياً قيد الافتتاح.';
+        }
+        if ($this->isClosed($crossing)) {
+            return 'المنفذ مغلق حالياً.';
         }
 
         $windows = is_array($crossing['windows'] ?? null) ? $crossing['windows'] : [];
@@ -140,7 +153,8 @@ final class CrossingPreview implements CardSource, PreviewResolver
     private function civicEntity(array $crossing, string $kind): array
     {
         $intl = ! empty($crossing['intl']) ? '+'.$crossing['intl'] : null;
-        $windows = is_array($crossing['windows'] ?? null) ? $crossing['windows'] : [];
+        $working = ($crossing['status'] ?? null) === 'open' && ! $this->isClosed($crossing) && is_array($crossing['windows'] ?? null);
+        $windows = $working ? $crossing['windows'] : [];
         $openingHours = [];
         foreach ($windows as $win) {
             if (! is_array($win)) {

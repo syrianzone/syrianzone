@@ -161,7 +161,6 @@ const LIB_TO_COMPONENTS_ALLOWED: string[] = [];
  */
 const SHARED_TO_DOMAIN_ALLOWED = [
   // Facts modules: data, lookups and route registries, no page code.
-  'Components/GlobalSearch.tsx -> Domain/crossings/crossings.ts',
   'Components/GlobalSearch.tsx -> Domain/games/games.ts',
   'Components/GlobalSearch.tsx -> Domain/muslim/tools.ts',
   'Components/GlobalSearch.tsx -> Domain/quran/quran.ts',

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from '@inertiajs/react';
 import { ArrowRight, ChevronDown, Search, X } from 'lucide-react';
 import { PageShell } from '@/Components/layout';
 import { Alert } from '@/Components/ui/alert';
@@ -23,6 +24,7 @@ import { SourcesSection } from './_components/SourcesSection';
 import { UnitDetail } from './_components/UnitDetail';
 import { UnitList, type UnitGroup, type UnitRow } from './_components/UnitList';
 import { GOVERNORATE_SHAPES, useDistricts } from './_lib/geometry';
+import { useUnitSelection } from './_lib/useUnitSelection';
 
 type Sort = 'value' | 'official';
 
@@ -81,9 +83,8 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
   const drawable = (key: string) => groups.some((group) => group.indicators.some((indicator) => indicator.key === key));
   const [measure, setMeasure] = useState(() => (drawable(DEFAULT_MEASURE) ? DEFAULT_MEASURE : groups[0].indicators[0].key));
   const [level, setLevel] = useState<AtlasLevel>('governorate');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [focused, setFocused] = useState<string | null>(null);
+  const { selectedId, setSelectedId, hoveredId, focused, setFocused, mapHeadingRef, detailHeadingRef, searchRef, preview, select, closeDetail, unfocus } =
+    useUnitSelection(byId);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<Sort>('value');
   const [compared, setCompared] = useState<string[]>([]);
@@ -143,72 +144,6 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
     const next = url.toString();
     if (next !== window.location.href) window.history.replaceState(window.history.state, '', next);
   }, [urlRead, measure, level, selectedId, focused, compared]);
-
-  const mapHeadingRef = useRef<HTMLHeadingElement>(null);
-  const detailHeadingRef = useRef<HTMLHeadingElement>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
-  const returnFocusRef = useRef<HTMLElement | null>(null);
-  const focusDetailRef = useRef(false);
-  const restoreFocusRef = useRef(false);
-
-  useEffect(() => {
-    if (selectedId !== null && focusDetailRef.current) {
-      focusDetailRef.current = false;
-      detailHeadingRef.current?.focus();
-    }
-    if (selectedId === null && restoreFocusRef.current) {
-      restoreFocusRef.current = false;
-      const origin = returnFocusRef.current;
-      if (origin?.isConnected && origin.getClientRects().length > 0) origin.focus();
-      else searchRef.current?.focus();
-      returnFocusRef.current = null;
-    }
-  }, [selectedId]);
-
-  // A tap fires mouseenter with no mouseleave, which would latch a preview on a
-  // phone: only devices that can hover preview. The list and the map share it.
-  const preview = useCallback((unitId: string | null) => {
-    if (unitId !== null && !window.matchMedia('(hover: hover)').matches) return;
-    setHoveredId(unitId);
-  }, []);
-
-  // Picking a unit, from the list or the map, focuses its governorate.
-  const select = useCallback(
-    (unitId: string, origin?: HTMLButtonElement) => {
-      const unit = byId.get(unitId);
-      if (!unit) return;
-      if (unitId === selectedId) {
-        detailHeadingRef.current?.focus();
-      } else {
-        returnFocusRef.current = origin ?? mapHeadingRef.current;
-        focusDetailRef.current = true;
-      }
-      setSelectedId(unitId);
-      setHoveredId(null);
-      setFocused(unit.governorate_id);
-    },
-    [byId, selectedId],
-  );
-
-  const closeDetail = useCallback(() => {
-    restoreFocusRef.current = true;
-    setSelectedId(null);
-    setHoveredId(null);
-  }, []);
-  const unfocus = useCallback(() => setFocused(null), []);
-
-  // Escape closes the card, then leaves the focused governorate.
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest('input, textarea, select, [role="dialog"]')) return;
-      if (selectedId !== null) closeDetail();
-      else if (focused !== null) unfocus();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedId, focused, closeDetail, unfocus]);
 
   // The list: the level's units, searched, then ranked or in the official order.
   const listGroups = useMemo<UnitGroup[]>(() => {
@@ -278,6 +213,7 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
           <Title asOf={atlas.as_of} />
           <nav aria-label="أقسام الأطلس" className="flex flex-wrap gap-x-1">
+            <Button asChild variant="ghost" size="sm"><Link href="/atlas/telecom">خريطة الاتصالات</Link></Button>
             <Button asChild variant="ghost" size="sm"><a href="#atlas-data">جدول البيانات</a></Button>
             <Button asChild variant="ghost" size="sm"><a href="#sources">المصادر</a></Button>
             {comparedUnits.length > 0 && (

@@ -57,7 +57,7 @@ test('llms.txt documents machine-readable endpoints and active civic pages', fun
         'https://syrian.zone/api/v1/atlas',
         'https://syrian.zone/gov-web',
         'https://syrian.zone/gov-web/{slug}',
-        'https://syrian.zone/telecom-map',
+        'https://syrian.zone/atlas/telecom',
         'https://syrian.zone/muslim',
         'https://syrian.zone/muslim/qibla',
         'https://syrian.zone/muslim/adhkar',

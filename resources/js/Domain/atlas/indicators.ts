@@ -96,6 +96,15 @@ const AQI: readonly Swatch[] = [
   { fill: 'fill-atlas-aqi-6', bg: 'bg-atlas-aqi-6' },
 ];
 
+/** Slow to fast (/atlas/telecom): warm to the maps hue, so the dots read on the card at both ends. */
+const SPEED: readonly Swatch[] = [
+  { fill: 'fill-atlas-speed-1', bg: 'bg-atlas-speed-1' },
+  { fill: 'fill-atlas-speed-2', bg: 'bg-atlas-speed-2' },
+  { fill: 'fill-atlas-speed-3', bg: 'bg-atlas-speed-3' },
+  { fill: 'fill-atlas-speed-4', bg: 'bg-atlas-speed-4' },
+  { fill: 'fill-atlas-speed-5', bg: 'bg-atlas-speed-5' },
+];
+
 export const NO_DATA: Swatch = { fill: 'fill-atlas-none', bg: 'bg-atlas-none' };
 
 /** The ramp a measure is drawn in, from its lowest class to its highest. */
@@ -104,6 +113,9 @@ function rampOf(indicator: AtlasIndicator): readonly Swatch[] {
   // Cold is the wet end and hot the dry end: the same tokens, read the other way.
   if (indicator.kind === 'celsius_now') return [...DIVERGING].reverse();
   if (indicator.scale === 'diverging') return DIVERGING;
+  if (indicator.scale === 'speed') return SPEED;
+  // A long wait is the slow end.
+  if (indicator.scale === 'latency') return [...SPEED].reverse();
   return SEQUENTIAL;
 }
 

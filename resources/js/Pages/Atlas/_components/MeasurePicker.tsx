@@ -1,7 +1,9 @@
 import { ChevronDown } from 'lucide-react';
-import { Button } from '@/Components/ui/button';
 import type { AtlasIndicator, MeasureGroup } from '@/Domain/atlas/indicators';
 import { LEVEL_LABELS, LEVELS, type AtlasLevel } from '@/Domain/atlas/units';
+import { Segmented } from './Segmented';
+
+const LEVEL_OPTIONS = LEVELS.map((id) => ({ id, label: LEVEL_LABELS[id] }));
 
 type Group = { id: MeasureGroup; label: string; indicators: AtlasIndicator[] };
 
@@ -38,23 +40,5 @@ export function MeasurePicker({
 }
 
 export function LevelSwitch({ level, onChange }: { level: AtlasLevel; onChange: (level: AtlasLevel) => void }) {
-  return (
-    <div role="group" aria-labelledby="atlas-level-label">
-      <p id="atlas-level-label" className="mb-1.5 text-sm font-medium text-foreground">المستوى الإداري</p>
-      <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
-        {LEVELS.map((id) => (
-          <Button
-            key={id}
-            type="button"
-            variant={level === id ? 'outline' : 'ghost'}
-            aria-pressed={level === id}
-            onClick={() => onChange(id)}
-            className="h-11 px-4 sm:h-9"
-          >
-            {LEVEL_LABELS[id]}
-          </Button>
-        ))}
-      </div>
-    </div>
-  );
+  return <Segmented label="المستوى الإداري" options={LEVEL_OPTIONS} value={level} onChange={onChange} />;
 }

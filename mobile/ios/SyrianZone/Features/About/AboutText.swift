@@ -57,7 +57,7 @@ extension SiteDocument {
           ),
           .entry(
             "Shahlaa (\(ltr("@shahlaapro")))",
-            "أعدّت وبنت [خريطة اتصالات سوريا](https://syrian.zone/telecom-map) ووثّقت بيانات التغطية والألياف الضوئية والكابلات البحرية ومصادرها (تابعها على [X](https://x.com/shahlaapro) و[موقعها الشخصي](https://shahlaa.pro))."
+            "أعدّت النسخة الأولى من خريطة اتصالات سوريا، وقد حلّت محلها [خريطة الاتصالات في الأطلس](https://syrian.zone/atlas/telecom) (تابعها على [X](https://x.com/shahlaapro) و[موقعها الشخصي](https://shahlaa.pro))."
           ),
           .entry(
             "صبحي عبد اللطيف (\(ltr("@Vortex955")))",

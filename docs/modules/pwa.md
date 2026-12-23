@@ -165,7 +165,7 @@ changes, the visitor cannot know when, and the site has the data at that time.
 
 - **Reference pages that change rarely:** `/phonebook`, `/govapps`,
   `/syofficial`, `/sites`, `/abroad`, `/ministries`, `/governorates`, `/house`,
-  `/justice`, `/syid`, `/atlas`, `/wild`, `/ghars` and its pages, `/telecom-map`,
+  `/justice`, `/syid`, `/atlas`, `/wild`, `/ghars` and its pages, `/atlas/telecom`,
   `/syrian-contributors`.
 - **`/currency`:** it converts old lira to new lira and has no live rate.
 - **`/gov-web`:** the scan is monthly, so an outage alert would be weeks late.

@@ -25,6 +25,7 @@ import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import DirectoryFilterChips from '@/Components/directory/DirectoryFilterChips';
 import { ResponsiveTable } from '@/Components/directory/ResponsiveTable';
 import { ProgressiveListFooter } from '@/Components/directory/ProgressiveListFooter';
+import { formatArabicCount } from '@/Lib/arabicCount';
 import { useProgressiveList } from '@/Lib/useProgressiveList';
 import { useTabList } from '@/Lib/useTabList';
 import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
@@ -494,13 +495,13 @@ export default function JusticePage() {
                                 </div>
                                 <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] tabular-nums">
                                     <span className="rounded-md bg-destructive/10 px-1.5 py-0.5 font-semibold text-destructive">
-                                        {fmt(summary.deathCount)} إعدام
+                                        إعدام {fmt(summary.deathCount)}
                                     </span>
                                     <span className="rounded-md bg-primary/10 px-1.5 py-0.5 font-semibold text-primary">
-                                        {fmt(summary.lifeCount)} مؤبد
+                                        مؤبد {fmt(summary.lifeCount)}
                                     </span>
                                     <span className="rounded-md bg-muted px-1.5 py-0.5 font-medium text-muted-foreground">
-                                        {fmt(summary.prisonCount)} سجن
+                                        سجن {fmt(summary.prisonCount)}
                                     </span>
                                 </div>
                             </CardContent>
@@ -534,7 +535,7 @@ export default function JusticePage() {
                                     <span className="text-xs text-muted-foreground">بطاقة في 4 فئات</span>
                                 </div>
                                 <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
-                                    {fmt(summary.stampedDeckCount)} بطاقة عليها حكم أو توقيف
+                                    {formatArabicCount(summary.stampedDeckCount, { one: 'بطاقة واحدة عليها', two: 'بطاقتان عليهما', few: 'بطاقات عليها', many: 'بطاقة عليها' })} حكم أو توقيف
                                 </p>
                             </CardContent>
                         </Card>
@@ -648,7 +649,7 @@ export default function JusticePage() {
 
                                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                         <span className="tabular-nums">
-                                            عرض {fmt(filteredDeck.length)} بطاقة
+                                            عرض {formatArabicCount(filteredDeck.length, { one: 'بطاقة واحدة', two: 'بطاقتين', few: 'بطاقات', many: 'بطاقة' })}
                                         </span>
                                         <span aria-hidden="true">·</span>
                                         <button
@@ -730,7 +731,7 @@ export default function JusticePage() {
                                         ]}
                                     />
                                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground tabular-nums">
-                                        <span>{fmt(filteredVerdicts.length)} سجل قضائي موثّق</span>
+                                        <span>{formatArabicCount(filteredVerdicts.length, { one: 'سجل قضائي موثّق', two: 'سجلان قضائيان موثّقان', few: 'سجلات قضائية موثّقة', many: 'سجلاً قضائياً موثّقاً', hundred: 'سجل قضائي موثّق' })}</span>
                                         <span aria-hidden="true">·</span>
                                         <a
                                             href={verdictsMeta.researchUrl}

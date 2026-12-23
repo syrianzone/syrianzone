@@ -20,6 +20,7 @@ import {
     type MinistryRestructuring,
     type MinistrySummary,
 } from '@/Domain/ministries/types';
+import { formatArabicCount } from '@/Lib/arabicCount';
 import { cn } from '@/Lib/utils';
 
 interface GovernmentTimelineProps {
@@ -222,7 +223,7 @@ export function GovernmentTimeline({
                                             )}
                                         </span>
                                         <Badge variant="secondary" className="text-xs tabular-nums">
-                                            {newCount} تعيين
+                                            {formatArabicCount(newCount, { one: 'تعيين واحد', two: 'تعيينان', few: 'تعيينات', many: 'تعييناً', hundred: 'تعيين' })}
                                         </Badge>
                                     </div>
                                 </CardHeader>

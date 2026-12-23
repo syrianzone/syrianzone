@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { Card, CardContent } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Building2, CalendarDays, History } from 'lucide-react';
+import { formatArabicCount } from '@/Lib/arabicCount';
 import { cn } from '@/Lib/utils';
 import OfficialAvatar from './OfficialAvatar';
 import { CvCompletenessBadge, OfficeStatusBadge } from './StatusBadges';
@@ -134,9 +135,9 @@ export default function OfficialCard({ official, layout = 'grid', className }: P
                     <CvCompletenessBadge completeness={official.cv_completeness} short />
                     <div className="flex items-center gap-1.5">
                         {official.tenures_count > 1 && (
-                            <Badge variant="outline" className="gap-1 text-[11px] font-medium">
+                            <Badge variant="outline" className="gap-1 text-[11px] font-medium tabular-nums">
                                 <History className="h-3 w-3" aria-hidden="true" />
-                                <span dir="ltr" className="tabular-nums">{official.tenures_count}</span> مناصب
+                                {formatArabicCount(official.tenures_count, { one: 'منصب واحد', two: 'منصبان', few: 'مناصب', many: 'منصباً', hundred: 'منصب' })}
                             </Badge>
                         )}
                     </div>

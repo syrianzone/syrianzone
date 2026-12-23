@@ -20,6 +20,7 @@ import {
     SearchX,
     Settings,
 } from 'lucide-react';
+import { formatArabicCount } from '@/Lib/arabicCount';
 import { toggleFilterValue, type SmartFilterValue } from '@/Lib/smartFilterSearch';
 import { useCanModule } from '@/Lib/useCan';
 import { cn } from '@/Lib/utils';
@@ -422,7 +423,7 @@ export default function GovtCvsIndex({
                                 جميع المسؤولين
                             </h2>
                             <span className="text-xs tabular-nums text-muted-foreground">
-                                {allOfficialsIndex.length} مسؤولاً
+                                {formatArabicCount(allOfficialsIndex.length, { one: 'مسؤول واحد', two: 'مسؤولان', few: 'مسؤولين', many: 'مسؤولاً', hundred: 'مسؤول' })}
                             </span>
                         </div>
                         <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 [&_a]:inline-block [&_a]:max-w-full [&_a]:truncate [&_a]:py-0.5 [&_a]:font-medium [&_a]:text-foreground [&_a]:underline-offset-4 [&_a:hover]:text-primary [&_a:hover]:underline [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring">

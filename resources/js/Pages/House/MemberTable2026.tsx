@@ -14,6 +14,7 @@ import { ProgressiveListFooter } from '@/Components/directory/ProgressiveListFoo
 import { useDirectory } from '@/Components/directory/useDirectory';
 import { useProgressiveList } from '@/Lib/useProgressiveList';
 import type { Member2026 } from './members2026';
+import { memberCount } from './data';
 import { AGE_LABEL, ageGroupOf, SOCIAL_LABEL, socialGroupOf } from './ParliamentChart2026';
 
 const STATUS_LABEL: Record<string, string> = { active: 'نشط', resigned: 'مستقيل', dead: 'متوفى', inactive: 'غير نشط' };
@@ -249,7 +250,7 @@ export default function MemberTable2026({ members, filters }: { members: Member2
                                 فهرس جميع أعضاء مجلس الشعب 2026
                             </h2>
                             <span className="shrink-0 text-xs font-normal tabular-nums text-muted-foreground">
-                                {members.length} عضواً
+                                {memberCount(members.length)}
                             </span>
                         </AccordionTrigger>
                         <AccordionContent>

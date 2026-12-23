@@ -35,6 +35,7 @@ import {
 import { GOVWEB_HEALTH_META } from '@/Domain/govweb/constants';
 import type { GovWebHealthStatus } from '@/Domain/govweb/types';
 import { socialPlatformLabel, socialVisual } from '@/Domain/syofficial/social';
+import { formatArabicCount } from '@/Lib/arabicCount';
 import { cn } from '@/Lib/utils';
 
 export default function MinistriesShow({
@@ -232,12 +233,12 @@ export default function MinistriesShow({
                                 <div className="flex flex-wrap items-center gap-1.5">
                                     {leadershipCount > 0 && (
                                         <Badge variant="outline" className="tabular-nums text-xs">
-                                            {leadershipCount} قيادي
+                                            {formatArabicCount(leadershipCount, { one: 'قيادي واحد', two: 'قياديان', few: 'قياديين', many: 'قيادياً', hundred: 'قيادي' })}
                                         </Badge>
                                     )}
                                     {subordinateBodies.length > 0 && (
                                         <Badge variant="secondary" className="tabular-nums text-xs">
-                                            {subordinateBodies.length} جهة تابعة
+                                            {formatArabicCount(subordinateBodies.length, { one: 'جهة تابعة واحدة', two: 'جهتان تابعتان', few: 'جهات تابعة', many: 'جهة تابعة' })}
                                         </Badge>
                                     )}
                                 </div>
@@ -351,7 +352,7 @@ export default function MinistriesShow({
                                                                                 variant="outline"
                                                                                 className="tabular-nums text-xs"
                                                                             >
-                                                                                {member.mentions_count} رصد
+                                                                                مرات الرصد: {member.mentions_count}
                                                                             </Badge>
                                                                         )}
 
@@ -580,7 +581,7 @@ export default function MinistriesShow({
                                 <span>التسلسل الزمني لشاغلي المنصب</span>
                             </h2>
                             <Badge variant="outline" className="tabular-nums">
-                                {ministry.holders.length} سجل
+                                {formatArabicCount(ministry.holders.length, { one: 'سجل واحد', two: 'سجلان', few: 'سجلات', many: 'سجلاً', hundred: 'سجل' })}
                             </Badge>
                         </div>
 

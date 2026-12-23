@@ -93,7 +93,7 @@ export default function HouseMemberShow({
                                 <Badge variant="outline">{member.selection_method}</Badge>
                             )}
                             {member.management_position && (
-                                <Badge>{member.management_position}</Badge>
+                                <Badge variant="node">{member.management_position}</Badge>
                             )}
                         </>
                     }

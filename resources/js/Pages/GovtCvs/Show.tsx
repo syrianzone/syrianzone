@@ -186,7 +186,7 @@ export default function GovtCvsShow({
                                     <span dir="ltr" className="inline-block">{official.full_name_en}</span>
                                 </p>
                             )}
-                            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold text-primary">
+                            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold text-foreground">
                                 <span>{roleTitle}</span>
                                 {activeTenure?.is_acting && (
                                     <Badge variant="outline" className="text-xs">

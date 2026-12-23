@@ -5,9 +5,9 @@ import { Building2, CalendarDays, History } from 'lucide-react';
 import { formatArabicCount } from '@/Lib/arabicCount';
 import { cn } from '@/Lib/utils';
 import OfficialAvatar from './OfficialAvatar';
-import { CvCompletenessBadge, OfficeStatusBadge } from './StatusBadges';
-import { estimatedDateNote, formatGovtDate, TIER_LABELS } from './constants';
-import type { GovtOfficialSummary } from './types';
+import { OfficeStatusBadge } from './StatusBadges';
+import { CV_COMPLETENESS_META, estimatedDateNote, formatGovtDate, TIER_LABELS } from './constants';
+import type { GovtCvCompleteness, GovtOfficialSummary } from './types';
 
 export type OfficialCardLayout = 'grid' | 'list';
 
@@ -29,6 +29,9 @@ export default function OfficialCard({ official, layout = 'grid', className }: P
     const institutionName = activeTenure?.institution_name_ar;
     const startDateNote = estimatedDateNote(activeTenure?.start_date_precision, 'appointed');
     const endDateNote = estimatedDateNote(activeTenure?.end_date_precision, 'ended');
+    const completeness =
+        CV_COMPLETENESS_META[official.cv_completeness as GovtCvCompleteness] ?? CV_COMPLETENESS_META.positions_only;
+    const CompletenessIcon = completeness.icon;
     const fullTitle = [official.honorific_ar, official.display_name_ar || official.full_name_ar]
         .filter(Boolean)
         .join(' ');
@@ -47,30 +50,27 @@ export default function OfficialCard({ official, layout = 'grid', className }: P
                     list ? 'min-w-0 gap-2 p-3.5 sm:gap-3 sm:p-5' : 'gap-4 p-5',
                 )}
             >
-                <div className={cn('flex justify-between gap-3', list ? 'items-center' : 'items-start')}>
-                    <div className="flex min-w-0 items-center gap-3">
-                        <OfficialAvatar
-                            name={official.display_name_ar || official.full_name_ar}
-                            portraitUrl={official.portrait_url}
-                            size={list ? 44 : 52}
-                        />
-                        <div className="min-w-0">
-                            <h2 className="text-base font-bold leading-snug text-foreground">
-                                <Link
-                                    href={`/govtcvs/${official.slug}`}
-                                    className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none group-hover:text-primary"
-                                >
-                                    {fullTitle}
-                                </Link>
-                            </h2>
-                            {official.full_name_en && (
-                                <p className="truncate text-xs text-muted-foreground">
-                                    <span dir="ltr">{official.full_name_en}</span>
-                                </p>
-                            )}
-                        </div>
+                <div className="flex items-center gap-3">
+                    <OfficialAvatar
+                        name={official.display_name_ar || official.full_name_ar}
+                        portraitUrl={official.portrait_url}
+                        size={list ? 44 : 52}
+                    />
+                    <div className="min-w-0">
+                        <h2 className="text-base font-bold leading-snug text-foreground">
+                            <Link
+                                href={`/govtcvs/${official.slug}`}
+                                className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none group-hover:text-primary"
+                            >
+                                {fullTitle}
+                            </Link>
+                        </h2>
+                        {official.full_name_en && (
+                            <p className="text-xs text-muted-foreground">
+                                <span dir="ltr">{official.full_name_en}</span>
+                            </p>
+                        )}
                     </div>
-                    <OfficeStatusBadge status={official.office_status} className="shrink-0" />
                 </div>
 
                 <div
@@ -84,7 +84,7 @@ export default function OfficialCard({ official, layout = 'grid', className }: P
                     <div className="flex flex-wrap items-center gap-1.5">
                         <p className="text-sm font-semibold text-foreground">{roleTitle}</p>
                         {activeTenure?.is_acting && (
-                            <Badge variant="outline" className="text-[11px]">
+                            <Badge variant="outline">
                                 بالتكليف
                             </Badge>
                         )}
@@ -131,14 +131,18 @@ export default function OfficialCard({ official, layout = 'grid', className }: P
                     </p>
                 )}
 
-                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
-                    <CvCompletenessBadge completeness={official.cv_completeness} short />
-                    <div className="flex items-center gap-1.5">
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border pt-3 text-xs text-muted-foreground">
+                    <OfficeStatusBadge status={official.office_status} />
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="inline-flex items-center gap-1.5">
+                            <CompletenessIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            {completeness.shortLabel}
+                        </span>
                         {official.tenures_count > 1 && (
-                            <Badge variant="outline" className="gap-1 text-[11px] font-medium tabular-nums">
-                                <History className="h-3 w-3" aria-hidden="true" />
+                            <span className="inline-flex items-center gap-1.5 tabular-nums">
+                                <History className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                                 {formatArabicCount(official.tenures_count, { one: 'منصب واحد', two: 'منصبان', few: 'مناصب', many: 'منصباً', hundred: 'منصب' })}
-                            </Badge>
+                            </span>
                         )}
                     </div>
                 </div>

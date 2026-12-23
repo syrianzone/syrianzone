@@ -679,7 +679,7 @@ class MinistryDirectoryService
         return [
             'name' => (string) ($official->display_name_ar ?: $official->full_name_ar),
             'title' => (string) ($tenure->role_title_ar ?: ($matchedStatic['title'] ?? '')),
-            'era' => self::ERA_BY_PHASE[(string) $tenure->government_phase] ?? (string) ($matchedStatic['era'] ?? ''),
+            'era' => self::ERA_BY_PHASE[(string) $tenure->government_phase] ?? '',
             'start_date' => $tenure->started_at?->format('Y-m-d') ?? ($matchedStatic['start_date'] ?? null),
             'end_date' => null,
             'is_current' => true,

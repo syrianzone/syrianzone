@@ -131,10 +131,13 @@ it('names a period the page knows for every recorded government phase', function
     ['reshuffle_2026', 'current_2026'],
 ]);
 
-it('names no period when the record does not say which', function () {
-    ministryHolderTenure(ministryHolderOfficial('nada-aswad', 'ندى أسود'), 'min-social-affairs', 'وزيرة الشؤون الاجتماعية والعمل', [
+it('names no period when the record does not say which', function (string $slug, string $name) {
+    ministryHolderTenure(ministryHolderOfficial($slug, $name), 'min-social-affairs', 'وزيرة الشؤون الاجتماعية والعمل', [
         'government_phase' => 'other', 'started_at' => '2026-12-10',
     ]);
 
     expect(app(MinistryDirectoryService::class)->showPayload('social-affairs')['ministry']['current_holder']['era'])->toBe('');
-});
+})->with([
+    'a minister ministries.json does not list' => ['nada-aswad', 'ندى أسود'],
+    'a minister it lists in an earlier period' => ['hind-kabawat', 'هند قبوات'],
+]);

@@ -1,8 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { figureText } from '../../resources/js/Domain/atlas/indicators';
 // @ts-expect-error plain ES module, shared with `node scripts/atlas/build-telecom.mjs`
-import { buildTelecom, MIN_TESTS, NETWORKS, PATHS, serialise, weightedMedian } from './build-telecom.mjs';
+import { buildTelecom, MIN_TESTS, NETWORKS, PATHS, serialise, snapshot, weightedMedian } from './build-telecom.mjs';
 
 /** The figures of /atlas/telecom are generated: the committed files must match the committed snapshot. */
 type Unit = { id: string; level: string; governorate_id: string; name_ar: string };
@@ -64,5 +66,34 @@ describe('the telecom data', () => {
     it('weights the median by tests', () => {
         expect(weightedMedian([{ download: 1, tests: 1 }, { download: 5, tests: 10 }, { download: 90, tests: 2 }], 'download')).toBe(5);
         expect(figureText(built.values.values.mobile_download['gov:damascus'], { kind: 'speed', decimals: 1 })).toMatch(/^\d+\.\d$/);
+    });
+});
+
+describe('cutting a downloaded quarter', () => {
+    const committed = (network: string) => readFileSync(`storage/app/seed_data/atlas/telecom/ookla/2025-q4/${network}.csv`, 'utf8');
+    let dir: string;
+    const download = (files: Record<string, string>) => {
+        mkdirSync(join(dir, 'sources', '2027-q1'), { recursive: true });
+        for (const [network, text] of Object.entries(files)) writeFileSync(join(dir, 'sources', '2027-q1', `${network}.csv`), text);
+    };
+    const cut = () => snapshot('2027-q1', { sources: join(dir, 'sources'), snapshots: join(dir, 'snapshots') });
+
+    beforeEach(() => {
+        dir = mkdtempSync(join(tmpdir(), 'ookla-'));
+    });
+    afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+    it('leaves no folder behind when one network is too thin', () => {
+        download({ mobile: committed('mobile'), fixed: committed('fixed').split('\n').slice(0, 20).join('\n') });
+        expect(cut).toThrow('2027-q1 fixed: only 19 tiles');
+        expect(existsSync(join(dir, 'snapshots', '2027-q1'))).toBe(false);
+    });
+
+    it('drops a tile that rounding moves out of every district', () => {
+        // Inside Latakia as downloaded, in the sea at four decimals: the build would throw on it.
+        const border = '1221103332130312,35.74127197265625,35.59255224089233,10000,5000,40,1,1';
+        download({ mobile: `${committed('mobile')}${border}\n`, fixed: committed('mobile') });
+        cut();
+        expect(readFileSync(join(dir, 'snapshots', '2027-q1', 'mobile.csv'), 'utf8')).toBe(committed('mobile'));
     });
 });

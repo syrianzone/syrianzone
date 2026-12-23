@@ -23,7 +23,8 @@ import { LevelSwitch, MeasurePicker } from './_components/MeasurePicker';
 import { SourcesSection } from './_components/SourcesSection';
 import { UnitDetail } from './_components/UnitDetail';
 import { UnitList, type UnitGroup, type UnitRow } from './_components/UnitList';
-import { GOVERNORATE_SHAPES, useDistricts } from './_lib/geometry';
+import { focusFromParam, focusParam } from './_lib/focusParam';
+import { useDistricts } from './_lib/geometry';
 import { useUnitSelection } from './_lib/useUnitSelection';
 
 type Sort = 'value' | 'official';
@@ -123,10 +124,8 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
       // A unit-only link restores its level so its row exists in the list,
       // while an explicit `l=` (e.g. `l=district&u=gov:aleppo`) is preserved.
       if (!explicitLevel && isLevel(unit.level)) setLevel(unit.level);
-      setFocused(unit.governorate_id);
     }
-    const f = params.get('f');
-    if (f && GOVERNORATE_SHAPES.has(f)) setFocused(f);
+    setFocused(focusFromParam(params.get('f'), unit));
     setCompared(parseCompared(params.get('c'), (id) => byId.has(id)));
     setUrlRead(true);
     // Read once, on mount.
@@ -139,7 +138,7 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
     set('m', measure === DEFAULT_MEASURE ? null : measure);
     set('l', level === 'governorate' ? null : level);
     set('u', selectedId);
-    set('f', focused);
+    set('f', focusParam(focused, selectedId));
     set('c', compared.length === 0 ? null : compared.join(','));
     const next = url.toString();
     if (next !== window.location.href) window.history.replaceState(window.history.state, '', next);

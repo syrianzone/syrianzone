@@ -18,6 +18,13 @@ test('its structured data carries the licence of the speed tests it is derived f
         ->and($page['mainEntity']['license'])->toBe('https://creativecommons.org/licenses/by-nc-sa/4.0/');
 });
 
+test('its breadcrumb goes through the atlas', function () {
+    $meta = SeoMeta::resolve(Request::create('/atlas/telecom', 'GET'));
+    $crumbs = collect(json_decode($meta['json_ld'], true)['@graph'])->firstWhere('@type', 'BreadcrumbList');
+
+    expect(collect($crumbs['itemListElement'])->pluck('item')->filter()->contains(fn (string $url) => str_ends_with($url, '/atlas')))->toBeTrue();
+});
+
 test('the old telecom map address redirects for good', function () {
     $this->get('/telecom-map')->assertStatus(301)->assertRedirect('/atlas/telecom');
     $this->get('/telecom-map?gov=sweida')->assertStatus(301)->assertRedirect('/atlas/telecom?u=gov:sweida');

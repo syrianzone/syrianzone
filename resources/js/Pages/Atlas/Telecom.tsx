@@ -42,7 +42,8 @@ import { TelecomLegend } from './_components/telecom/TelecomLegend';
 import { TelecomTable } from './_components/telecom/TelecomTable';
 import { TelecomUnitCard } from './_components/telecom/TelecomUnitCard';
 import { useDots } from './_components/telecom/useDots';
-import { GOVERNORATE_SHAPES, useDistricts } from './_lib/geometry';
+import { focusFromParam, focusParam } from './_lib/focusParam';
+import { useDistricts } from './_lib/geometry';
 import { useUnitSelection } from './_lib/useUnitSelection';
 
 type Metric = 'download' | 'latency';
@@ -93,11 +94,9 @@ export default function AtlasTelecomPage() {
     const unit = BY_ID.get(params.get('u') ?? '');
     if (unit) {
       setSelectedId(unit.id);
-      setFocused(unit.governorate_id);
       if (!isView(v) && unit.level === 'district') setView('district');
     }
-    const f = params.get('f');
-    if (f && GOVERNORATE_SHAPES.has(f)) setFocused(f);
+    setFocused(focusFromParam(params.get('f'), unit));
     setUrlRead(true);
     // Read once, on mount.
   }, []);
@@ -109,7 +108,7 @@ export default function AtlasTelecomPage() {
     set('m', measure === DEFAULT_TELECOM_MEASURE ? null : measure);
     set('v', view === 'dots' ? null : view);
     set('u', selectedId);
-    set('f', focused);
+    set('f', focusParam(focused, selectedId));
     set('cables', cables ? null : '0');
     const next = url.toString();
     if (next !== window.location.href) window.history.replaceState(window.history.state, '', next);

@@ -1,9 +1,11 @@
 import { memo } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { ResponsiveTable } from '@/Components/directory/ResponsiveTable';
 import { TableCell, TableHead, TableRow } from '@/Components/ui/table';
 import { formatNumber } from '@/Lib/number';
 import { cn } from '@/Lib/utils';
 import { UNITS, VALUES, type TelecomUnit } from '@/Domain/atlas/telecom/measures';
+import { NetworkFigures } from './NetworkFigures';
 
 const COLUMNS = [
   { key: 'mobile_download', label: 'تنزيل الخلوي', unit: 'ميغابت/ث', decimals: 1 },
@@ -15,6 +17,7 @@ const COLUMNS = [
   { key: 'fixed_latency', label: 'استجابة الثابت', unit: 'ملّي ثانية', decimals: 0 },
   { key: 'fixed_tests', label: 'اختبارات الثابت', unit: '', decimals: 0 },
 ];
+// A phone row shows these three and opens to all eight.
 const MOBILE_COLUMNS = COLUMNS.filter((column) => column.key.endsWith('download') || column.key === 'mobile_latency');
 
 // Damascus's one district repeats the governorate.
@@ -59,14 +62,20 @@ export const TelecomTable = memo(function TelecomTable() {
         </TableRow>
       )}
       renderMobileItem={(unit) => (
-        <>
-          <p className={nameClass(unit)}>{unit.name_ar}</p>
-          <p className={cn('flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground', unit.level === 'district' && 'ps-3')}>
-            {MOBILE_COLUMNS.map((column) => (
-              <span key={column.key}>{column.label}: <span dir="ltr" className="font-semibold tabular-nums text-foreground">{cell(unit, column)}</span></span>
-            ))}
-          </p>
-        </>
+        <details className="group">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 space-y-2">
+              <span className={cn('block', nameClass(unit))}>{unit.name_ar}</span>
+              <span className={cn('flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground', unit.level === 'district' && 'ps-3')}>
+                {MOBILE_COLUMNS.map((column) => (
+                  <span key={column.key}>{column.label}: <span dir="ltr" className="font-semibold tabular-nums text-foreground">{cell(unit, column)}</span></span>
+                ))}
+              </span>
+            </span>
+            <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+          </summary>
+          <NetworkFigures unit={unit} className="mt-2 border-t border-border text-sm" />
+        </details>
       )}
     />
   );

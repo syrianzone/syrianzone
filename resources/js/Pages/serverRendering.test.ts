@@ -13,6 +13,7 @@ import {
     AMAN_REELS,
 } from '@/Domain/aman/content';
 import { SHAM_HADITHS } from '@/Domain/shamHadiths/data';
+import telecom from '../../data/atlas-telecom.json';
 
 /**
  * Renders a page the way the SSR server does (resources/js/ssr.tsx) and returns
@@ -1797,9 +1798,20 @@ describe('/atlas/telecom on the server', () => {
         const html = await renderOnServer('Atlas/Telecom', {}, '/atlas/telecom');
         expect(html.match(/<h1/g)).toHaveLength(1);
         expect(html).toContain('خريطة الاتصالات في سوريا');
-        // The list, best first, and the table with a district in it.
-        expect(html.indexOf('>دمشق')).toBeGreaterThan(-1);
-        expect(html).toContain('القامشلي');
+        // The list: every governorate, fastest first.
+        const list = html.slice(html.indexOf('aria-label="المحافظات والمناطق"'), html.indexOf('البلد في ستة أرقام'));
+        const { units, values } = telecom as { units: { id: string; level: string; name_ar: string }[]; values: Record<string, Record<string, number>> };
+        const governorates = units.filter((unit) => unit.level === 'governorate');
+        const listed = governorates
+            .map((unit) => ({ at: list.indexOf(`>${unit.name_ar}<`), speed: values.mobile_download[unit.id] }))
+            .sort((a, b) => a.at - b.at);
+        expect(listed[0].at).toBeGreaterThan(-1);
+        expect(listed.map((row) => row.speed)).toEqual(listed.map((row) => row.speed).sort((a, b) => b - a));
+        // The table: every unit, and every figure on a phone too.
+        const table = html.slice(html.indexOf('id="data"'), html.indexOf('id="sources"'));
+        for (const unit of units) expect(table, unit.id).toContain(`>${unit.name_ar}<`);
+        const phoneRow = table.match(/<li[^>]*>(?:(?!<\/li>).)*>القامشلي<.*?<\/li>/s)?.[0] ?? '';
+        for (const label of ['التنزيل', 'الرفع', 'زمن الاستجابة', 'عدد الاختبارات']) expect(phoneRow).toContain(label);
         for (const text of ['أليتار: طرطوس – الإسكندرية', 'زين سوريا', 'CC BY-NC-SA 4.0']) expect(html).toContain(text);
         // Every citation has its entry on the page.
         const cited = new Set([...html.matchAll(/href="#(source-[\w-]+)"/g)].map((match) => match[1]));

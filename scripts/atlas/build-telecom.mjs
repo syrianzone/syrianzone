@@ -168,23 +168,34 @@ export function buildTelecom() {
 
 export const serialise = (value) => `${JSON.stringify(value)}\n`
 
-/** Cuts a downloaded quarter to the tiles inside Syria's districts. */
-function snapshot(quarter) {
+/**
+ * Cuts a downloaded quarter to the tiles inside Syria's districts. Nothing is
+ * written until both networks pass: `currentQuarter()` picks the newest folder,
+ * so a rejected quarter must not leave one behind.
+ */
+export function snapshot(quarter, { sources = join(ATLAS, 'sources', 'ookla'), snapshots = SNAPSHOTS } = {}) {
   const districtsAt = polygonIndex(readJson(PATHS.districts).features)
-  mkdirSync(join(SNAPSHOTS, quarter), { recursive: true })
-  for (const network of NETWORKS) {
-    const [header, ...lines] = readFileSync(join(ATLAS, 'sources', 'ookla', quarter, `${network}.csv`), 'utf8').trim().split('\n').map((line) => line.trim())
+  const files = NETWORKS.map((network) => {
+    const [header, ...lines] = readFileSync(join(sources, quarter, `${network}.csv`), 'utf8').trim().split('\n').map((line) => line.trim())
     const kept = lines
-      .filter((line) => districtsAt.lookup(line.split(',').slice(1, 3).map(Number)).length > 0)
       .map((line) => {
         const [quadkey, lon, lat, ...rest] = line.split(',')
 
-        return [quadkey, Number(lon).toFixed(4), Number(lat).toFixed(4), ...rest].join(',')
+        return [quadkey, Number(lon).toFixed(4), Number(lat).toFixed(4), ...rest]
       })
+      // Tested as stored: rounding (about 5 m) can move a border tile out of every district.
+      .filter(([, lon, lat]) => districtsAt.lookup([Number(lon), Number(lat)]).length > 0)
+      .map((fields) => fields.join(','))
       .sort()
     // A quarter this thin is a gap in the source, not a picture of the country (2026 Q1–Q3 hold under 100 mobile tiles).
     if (kept.length < 1000) throw new Error(`${quarter} ${network}: only ${kept.length} tiles in Syria; keep the older snapshot`)
-    writeFileSync(join(SNAPSHOTS, quarter, `${network}.csv`), `${[header, ...kept].join('\n')}\n`)
+
+    return { network, kept, text: `${[header, ...kept].join('\n')}\n` }
+  })
+
+  mkdirSync(join(snapshots, quarter), { recursive: true })
+  for (const { network, kept, text } of files) {
+    writeFileSync(join(snapshots, quarter, `${network}.csv`), text)
     console.log(`${quarter} ${network}: ${kept.length} tiles in Syria`)
   }
 }

@@ -56,7 +56,9 @@ function buildCrossingFaqs(crossing: Crossing): Array<{ q: string; a: string }> 
         ? `${crossing.name} حالياً قيد الافتتاح، وسيتم تحديث ساعات العمل فور بدء التشغيل الرسمي.`
         : hours.length > 0
             ? `${hours.join(' — ')} (بتوقيت دمشق).`
-            : 'يُرجى التواصل عبر رقم الواتساب الرسمي للتحقق من ساعات الدوام المحدّثة.';
+            : crossing.intl
+                ? 'يُرجى التواصل عبر رقم الواتساب الرسمي للتحقق من ساعات الدوام المحدّثة.'
+                : 'لم تُنشر ساعات العمل لهذا المنفذ بعد.';
 
     const faqs: Array<{ q: string; a: string }> = [
         {

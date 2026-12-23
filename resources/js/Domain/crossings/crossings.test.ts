@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildShareMessage, crossingGroup, formatIntl, hoursLines, statusOf, windowLabel, windowOpen, type Crossing } from './crossings';
+import { buildShareMessage, crossingGroup, formatIntl, hoursLines, statusOf, trafficNote, windowLabel, windowOpen, type Crossing } from './crossings';
 
 const crossing = (over: Partial<Crossing> = {}): Crossing => ({
     n: 1,
@@ -70,9 +70,23 @@ describe('statusOf', () => {
     });
 
     it('keeps mixed and passenger traffic open', () => {
-        for (const opType of ['مسافرين وتجاري', 'مسافرين، وشحن إغاثي إنساني فقط', 'عودة السوريين من لبنان فقط', 'ركاب وشحن', null]) {
+        for (const opType of ['مسافرين وتجاري', 'مسافرين، وشحن إغاثي إنساني فقط', 'عودة السوريين من لبنان فقط', 'ركاب وشحن', 'حركة الأشخاص والبضائع', null]) {
             expect(statusOf(crossing({ opType }), at('12:00')), String(opType)).toBe('open');
         }
+    });
+});
+
+describe('trafficNote', () => {
+    const windows = [
+        { label: 'مسافرين', start: '08:30', end: '17:00' },
+        { label: 'تجاري', start: '08:30', end: '20:30' },
+    ];
+
+    it('leaves out only what the window labels already say', () => {
+        expect(trafficNote(crossing({ windows }))).toBeNull();
+        expect(trafficNote(crossing())).toBe('مسافرين وتجاري');
+        expect(trafficNote(crossing({ windows, opType: 'مسافرين وتجاري للسوريين فقط' }))).toBe('مسافرين وتجاري للسوريين فقط');
+        expect(trafficNote(crossing({ windows, opType: null }))).toBeNull();
     });
 });
 

@@ -192,8 +192,10 @@ its WhatsApp link cannot leave a card latched open.
 
 Add the row in the admin console: every public surface reads the table. A row
 saved without a border goes to a last group, and one without coordinates has no
-marker. Its `n`, which shared links carry, is 1000 plus its id. Add the row to `resources/data/crossings.json` too, so a new install and
-the site search have it. Usually nothing in the drawing needs regenerating: the marker is projected
+marker. Its `n`, which shared links carry, is 1000 plus its id. Once it has coordinates, add the row
+to `resources/data/crossings.json` too, with the same `n`, so a new install and
+the site search have it: the search links by `n`, and the map tests place every
+row of the file. Usually nothing in the drawing needs regenerating: the marker is projected
 from `lat`/`lon` at render time. Two cases do: a row that changes which country a
 border's crossings name (it renames that label), and a marker that lands where a
 governorate name sat (the generator keeps names clear of markers, so the name

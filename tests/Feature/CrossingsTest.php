@@ -166,10 +166,12 @@ test('a row saved with unusable details never breaks the public list', function 
     $this->seed(CrossingSeeder::class);
     editCrossing('nassib', ['meta' => ['windows' => [['h24' => true], ['start' => '08:00']], 'direction' => 'North', 'override' => ['status' => 'مغلق']]]);
     editCrossing('al-rai', ['meta' => ['windows' => '08:00-17:00', 'override' => 'closed']]);
+    editCrossing('kasab', ['notes_ar' => 'مسافرين', 'meta' => ['opType' => ['ar' => 'تجاري'], 'windows' => [['h24' => 'false', 'start' => '08:00', 'end' => '17:00']]]]);
 
     // One bad window drops them all: half the hours could claim a wrong status.
     expect(publicCrossing('nassib'))->toMatchArray(['windows' => [], 'direction' => null, 'override' => null])
-        ->and(publicCrossing('al-rai'))->toMatchArray(['windows' => [], 'override' => null]);
+        ->and(publicCrossing('al-rai'))->toMatchArray(['windows' => [], 'override' => null])
+        ->and(publicCrossing('kasab'))->toMatchArray(['windows' => [], 'opType' => 'مسافرين']);
 });
 
 test('a crossing added in the admin gets its own number and a dialable phone', function () {

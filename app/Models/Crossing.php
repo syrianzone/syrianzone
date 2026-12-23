@@ -183,7 +183,7 @@ class Crossing extends Model
             'category' => $this->type,
             'direction' => in_array($direction, self::DIRECTIONS, true) ? $direction : null,
             'lon' => $this->lng,
-            'opType' => $meta['opType'] ?? $this->notes_ar,
+            'opType' => is_string($meta['opType'] ?? null) ? $meta['opType'] : $this->notes_ar,
             'windows' => self::usableWindows($meta['windows'] ?? null),
             'mapsUrl' => $meta['mapsUrl'] ?? ($this->lat !== null && $this->lng !== null
                 ? sprintf('https://maps.google.com/?q=%s,%s', $this->lat, $this->lng)
@@ -205,6 +205,7 @@ class Crossing extends Model
         $clock = fn (mixed $time): bool => is_string($time) && preg_match('/^'.self::CLOCK.'$/', $time) === 1;
         $usable = fn (mixed $win): bool => is_array($win)
             && (! isset($win['label']) || is_string($win['label']))
+            && (! isset($win['h24']) || is_bool($win['h24']))
             && (($win['h24'] ?? false) === true || ($clock($win['start'] ?? null) && $clock($win['end'] ?? null)));
 
         return is_array($windows) && array_is_list($windows) && collect($windows)->every($usable) ? $windows : [];

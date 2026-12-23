@@ -145,9 +145,14 @@ export function hoursLines(c: Crossing): string[] {
     return c.windows.map((win) => (win.label ? `${win.label}: ${windowLabel(win)}` : windowLabel(win)));
 }
 
+/** The traffic in words, or null when the window labels already say all of it. */
+export function trafficNote(c: Crossing): string | null {
+    return c.windows.map((win) => win.label).join(' و') === c.opType ? null : c.opType;
+}
+
 /** Traffic described as trade alone. Anything that names travellers, or names nothing, is not. */
 function isGoodsOnly(traffic: string | null) {
-    return traffic !== null && /تجاري|شحن|بضائع/.test(traffic) && !/مساف|عودة|ركاب|أفراد/.test(traffic);
+    return traffic !== null && /تجاري|شحن|بضائع/.test(traffic) && !/مساف|عودة|ركاب|أفراد|أشخاص|مشاة/.test(traffic);
 }
 
 /**

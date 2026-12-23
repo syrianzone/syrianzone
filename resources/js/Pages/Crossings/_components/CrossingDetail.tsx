@@ -5,7 +5,7 @@ import { Button } from '@/Components/ui/button';
 import { cn } from '@/Lib/utils';
 import { StatusPill } from './StatusPill';
 import { WhatsAppIcon } from '@/Components/Icons/WhatsAppIcon';
-import { formatIntl, shareCrossing, statusOf, windowLabel, windowOpen, type Crossing } from '@/Domain/crossings/crossings';
+import { formatIntl, shareCrossing, statusOf, trafficNote, windowLabel, windowOpen, type Crossing } from '@/Domain/crossings/crossings';
 
 /**
  * The card that opens over the map once a crossing is picked, from either view.
@@ -30,6 +30,7 @@ export function CrossingDetail({
     headingRef?: Ref<HTMLHeadingElement>;
 }) {
     const status = statusOf(crossing, nowMin);
+    const traffic = trafficNote(crossing);
 
     return (
         <div
@@ -52,8 +53,7 @@ export function CrossingDetail({
             <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <StatusPill status={status} />
                 {crossing.country && <span className="font-semibold text-foreground">مع {crossing.country}</span>}
-                {/* Two windows already name the traffic each serves. */}
-                {!crossing.openingSoon && crossing.windows.length < 2 && crossing.opType && <span>{crossing.opType}</span>}
+                {!crossing.openingSoon && traffic && <span>{traffic}</span>}
             </div>
 
             {!crossing.openingSoon && (

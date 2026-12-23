@@ -2,7 +2,6 @@ import { Check, CloudOff, Pencil, Plus } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 
 export function BoardToolbar(props: {
-  title: string;
   editing: boolean;
   unsaved: boolean;
   onRetry: () => void;
@@ -11,7 +10,7 @@ export function BoardToolbar(props: {
 }) {
   return (
     <div dir="rtl" className="mb-4 flex items-center gap-2 border-b border-border pb-3">
-      <h1 className="min-w-0 flex-1 truncate font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">{props.title}</h1>
+      <h1 className="min-w-0 flex-1 font-display text-[28px] font-extrabold leading-[1.15] tracking-tight text-foreground md:text-[34px]">لوحتي</h1>
 
       {/* a failed save is non-fatal: localStorage already has the document, so
           this is a quiet badge rather than a modal */}

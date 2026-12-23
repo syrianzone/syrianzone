@@ -12,6 +12,7 @@ import { Twitter } from '@/Components/ui/icons';
 import { copyText } from '@/Lib/copy';
 import { shareOrCopy, useCanShare } from '@/Lib/webShare';
 import Countdown from './_components/Countdown';
+import DeadlineTrack from './_components/DeadlineTrack';
 import ReportDialog, { type ReportKind } from './_components/ReportDialog';
 import ShareCardDialog from './_components/ShareCardDialog';
 import SourceList from './_components/SourceList';
@@ -237,10 +238,13 @@ export default function PromiseShow({ promise }: Props) {
                                     size="lg"
                                     live
                                 />
-                                <p className="text-center text-xs text-muted-foreground">
-                                    أُطلق في {formatDate(promise.statementDate)}
-                                    {promise.deadlineDate && <> · الموعد {formatDate(promise.deadlineDate)}</>}
-                                </p>
+                                <DeadlineTrack
+                                    state={promise.state}
+                                    counter={promise.counter}
+                                    statementDate={promise.statementDate}
+                                    deadlineDate={promise.deadlineDate}
+                                    resolvedAt={promise.resolvedAt}
+                                />
                             </CardContent>
                         </Card>
                     </section>

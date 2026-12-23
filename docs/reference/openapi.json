@@ -32885,7 +32885,6 @@
                             "type": "string",
                             "enum": [
                                 "jard",
-                                "sana",
                                 "halab-today",
                                 "syrian-observer"
                             ]

@@ -63,7 +63,7 @@ test('parses an rss 2.0 feed', function () {
 test('parses an atom feed', function () {
   Http::fake(['*' => Http::response(atomFeed(), 200)]);
 
-  $this->getJson('/api/v1/feed?source=sana')
+  $this->getJson('/api/v1/feed?source=halab-today')
     ->assertOk()
     ->assertJsonPath('data.title', 'وكالة')
     ->assertJsonCount(1, 'data.items')
@@ -105,7 +105,7 @@ test('caches per source, not globally', function () {
   Http::fake(['*' => Http::response(rssFeed(), 200)]);
 
   $this->getJson('/api/v1/feed?source=jard')->assertOk();
-  $this->getJson('/api/v1/feed?source=sana')->assertOk();
+  $this->getJson('/api/v1/feed?source=halab-today')->assertOk();
 
   Http::assertSentCount(2);
 });

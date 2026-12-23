@@ -92,7 +92,7 @@
     "vitest": "^5.0.3"
   },
   "overrides": {
-    "axios": "1.20.0",
+    "axios": "$axios",
     "form-data": "4.0.6"
   },
   "trustedDependencies": [

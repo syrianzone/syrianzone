@@ -18731,7 +18731,7 @@ export interface operations {
     "v1.feed.show": {
         parameters: {
             query: {
-                source: "jard" | "sana" | "halab-today" | "syrian-observer";
+                source: "jard" | "halab-today" | "syrian-observer";
             };
             header?: never;
             path?: never;

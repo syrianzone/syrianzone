@@ -38,44 +38,6 @@ export interface RoznamaServerToday {
   hijriAr: string;
 }
 
-/** Leaf 1-second digital clock so ticking never re-renders the Moon canvas or horizon SVG. */
-function LiveClockDigits({
-  mounted,
-  prayerTimeZone,
-}: {
-  mounted: boolean;
-  prayerTimeZone?: string;
-}) {
-  const [now, setNow] = useState<Date>(() => new Date());
-
-  useEffect(() => {
-    if (!mounted) return;
-    setNow(new Date());
-    const timer = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, [mounted]);
-
-  const timeText = mounted
-    ? now.toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false,
-        timeZone: prayerTimeZone,
-      })
-    : '--:--:--';
-
-  return (
-    <div
-      dir="ltr"
-      translate="no"
-      className="font-mono text-5xl font-bold leading-none tracking-tight text-foreground tabular-nums sm:text-[3.5rem]"
-    >
-      {timeText}
-    </div>
-  );
-}
-
 /** Leaf 1-second prayer countdown & open schedule list synced with the solar horizon ticks. */
 function LivePrayerList({
   prayerTimes,
@@ -349,22 +311,26 @@ export function CelestialObservatory({
             </span>
           </div>
 
-          {/* Focal Row: Live Clock + Dates + Lunar Telemetry alongside the NASA LRO 3D Moon */}
-          <div className="mt-5 flex flex-col-reverse items-center justify-between gap-6 sm:flex-row sm:items-center sm:gap-8">
-            <div className="w-full min-w-0 flex-1 text-center sm:text-start">
-              <LiveClockDigits mounted={mounted} prayerTimeZone={prayerTimeZone} />
+          {/* Focal Row: Equatorial grid locks the hairline between Dates (top) and Lunar Telemetry (bottom) to the Moon's exact 50% horizon axis */}
+          <div className="mt-6 flex flex-col-reverse items-center justify-between gap-6 sm:flex-row sm:items-center sm:gap-7">
+            <div className="w-full min-w-0 flex-1 text-center sm:grid sm:min-h-52 sm:grid-rows-[1fr_1px_1fr] sm:text-start lg:min-h-56">
+              {/* Upper hemisphere: Gregorian & Hijri dates resting cleanly above the equatorial hairline */}
+              <div className="flex flex-col justify-end pb-4 sm:pb-4">
+                <div className="font-display text-2xl font-extrabold leading-tight [word-spacing:0.06em] text-foreground sm:text-[1.85rem] lg:text-[2rem]">
+                  {gregorianText}
+                </div>
 
-              <div className="mt-2.5 font-display text-xl font-extrabold leading-snug text-foreground sm:text-2xl">
-                {gregorianText}
+                <div className="mt-2 inline-flex min-h-[1.35rem] items-center justify-center gap-2 text-base font-bold text-primary sm:justify-start sm:text-lg">
+                  <Node size="xs" />
+                  <span>{hijriText}</span>
+                </div>
               </div>
 
-              <div className="mt-1 inline-flex min-h-[1.25rem] items-center justify-center gap-1.5 text-sm font-semibold text-primary sm:justify-start">
-                <Node size="xs" />
-                <span>{hijriText}</span>
-              </div>
+              {/* Exact equatorial hairline aligned with the Moon bezel's 3-o'clock / 9-o'clock axis */}
+              <div aria-hidden="true" className="h-px w-full bg-border/75" />
 
-              {/* Clean hairline lunar readout directly beneath the date */}
-              <div className="mt-5 border-t border-border/60 pt-4">
+              {/* Lower hemisphere: Lunar phase & synodic telemetry resting cleanly below the equatorial hairline */}
+              <div className="flex flex-col justify-start pt-4 sm:pt-4">
                 <div className="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 sm:justify-start">
                   <span className="text-xs font-medium text-muted-foreground">الطور القمري اليوم:</span>
                   <span className="font-display text-lg font-extrabold [word-spacing:0.08em] text-foreground">
@@ -372,7 +338,7 @@ export function CelestialObservatory({
                   </span>
                 </div>
 
-                <dl className="mt-3 flex flex-wrap items-baseline justify-center gap-x-6 gap-y-2 text-xs sm:justify-start">
+                <dl className="mt-2.5 flex flex-wrap items-baseline justify-center gap-x-6 gap-y-2 text-xs sm:justify-start">
                   <div>
                     <dt className="text-[11px] text-muted-foreground">الإضاءة</dt>
                     <dd dir="ltr" translate="no" className="mt-0.5 font-mono text-sm font-bold text-foreground tabular-nums">

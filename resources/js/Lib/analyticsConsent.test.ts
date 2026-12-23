@@ -222,6 +222,19 @@ describe('custom events', () => {
         expect(sender.gtag).toHaveBeenCalledWith('event', 'abroad_resource_click', params);
     });
 
+    it('sends PWA install card and install completion events', () => {
+        const sender = eventContext();
+        const shown = { action: 'card_shown', guide: 'android', can_prompt: true } as const;
+        const installed = { action: 'installed', guide: 'desktop' } as const;
+
+        expect(sendEvent('pwa_install_action', shown, sender)).toBe(true);
+        expect(sender.gtag).toHaveBeenCalledWith('event', 'pwa_install_action', shown);
+
+        sender.gtag.mockClear();
+        expect(sendEvent('pwa_install_action', installed, sender)).toBe(true);
+        expect(sender.gtag).toHaveBeenCalledWith('event', 'pwa_install_action', installed);
+    });
+
     it('strips null, undefined, non-finite numbers, and strings longer than 80 chars', () => {
         const sender = eventContext();
         const exact80 = 'a'.repeat(80);

@@ -5,6 +5,7 @@
 // browsers built on Chromium send `beforeinstallprompt`, sometimes only after
 // the visitor has spent time on the site, so the written steps are the fallback.
 import { useSyncExternalStore } from 'react';
+import { trackEvent } from './analyticsConsent';
 
 /** The set of steps that fits the browser. */
 export type InstallGuide = 'ios' | 'android' | 'in-app';
@@ -130,6 +131,10 @@ export function watchInstallPrompt(): void {
         setPromptEvent(event as BeforeInstallPromptEvent);
     });
     window.addEventListener('appinstalled', () => {
+        trackEvent('pwa_install_action', {
+            action: 'installed',
+            guide: currentInstallGuide() ?? 'desktop',
+        });
         finishInstallCard();
         setPromptEvent(null);
     });
@@ -153,5 +158,11 @@ export async function promptInstall(): Promise<boolean> {
     if (!event) return false;
     setPromptEvent(null);
     await event.prompt();
-    return (await event.userChoice).outcome === 'accepted';
+    const accepted = (await event.userChoice).outcome === 'accepted';
+    trackEvent('pwa_install_action', {
+        action: accepted ? 'prompt_accepted' : 'prompt_dismissed',
+        guide: currentInstallGuide() ?? 'android',
+        can_prompt: true,
+    });
+    return accepted;
 }

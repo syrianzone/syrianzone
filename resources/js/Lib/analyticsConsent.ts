@@ -103,6 +103,19 @@ export interface AnalyticsEventMap {
         format?: string;
         slug?: string;
     };
+    /** PWA install card impressions, user choices, and completed installs. Zero PII. */
+    pwa_install_action: {
+        action:
+            | 'card_shown'
+            | 'prompt_clicked'
+            | 'prompt_accepted'
+            | 'prompt_dismissed'
+            | 'manual_confirmed'
+            | 'snoozed'
+            | 'installed';
+        guide?: 'ios' | 'android' | 'in-app' | 'desktop';
+        can_prompt?: boolean;
+    };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventMap;

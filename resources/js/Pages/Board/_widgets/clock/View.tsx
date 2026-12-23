@@ -7,7 +7,7 @@ import type { ClockConfig } from './index';
 
 // No query: the clock is pure local state and its config rides in the layout
 // document, so it syncs to the server for free.
-export default function ClockView({ config }: WidgetProps<ClockConfig>) {
+export default function ClockView({ config, rows }: WidgetProps<ClockConfig>) {
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -27,11 +27,11 @@ export default function ClockView({ config }: WidgetProps<ClockConfig>) {
 
   return (
     <WidgetShell title="الساعة" icon={Clock}>
-      <div className="flex h-full flex-col items-center justify-center gap-1 p-3">
-        <p dir="ltr" translate="no" className="text-3xl font-semibold tabular-nums tracking-tight text-foreground">
+      <div className="flex h-full flex-col items-center justify-center gap-1 px-3 text-center">
+        <p dir="ltr" translate="no" className={`${rows > 1 ? 'text-3xl' : 'text-xl'} font-semibold tabular-nums tracking-tight text-foreground`}>
           {time}
         </p>
-        {config.showDate && <p className="text-xs text-muted-foreground">{date}</p>}
+        {config.showDate && rows > 1 && <p className="text-xs text-muted-foreground">{date}</p>}
       </div>
     </WidgetShell>
   );

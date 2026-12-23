@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw, Timer } from 'lucide-react';
-import { Button } from '@/Components/ui/button';
 import { notify } from '@/Lib/notify';
 import { WidgetShell } from '../../_components/WidgetShell';
 import type { WidgetProps } from '../../_lib/types';
 import type { PomodoroConfig } from './index';
 
 type Phase = 'work' | 'rest';
+
+const PHASES: { id: Phase; label: string }[] = [
+  { id: 'work', label: 'عمل' },
+  { id: 'rest', label: 'راحة' },
+];
 
 function clamp(value: unknown, min: number, max: number, fallback: number): number {
   const n = typeof value === 'number' ? value : Number(value);
@@ -27,7 +31,7 @@ function mmss(ms: number): string {
 // it would sync a half finished timer to every other device and push a document
 // write every second through the sync layer. It is React state only and resets
 // on reload. Do not "fix" this by moving it into `c`.
-export default function PomodoroView({ config }: WidgetProps<PomodoroConfig>) {
+export default function PomodoroView({ config, rows }: WidgetProps<PomodoroConfig>) {
   const workMin = clamp(config.work, 5, 90, 25);
   const restMin = clamp(config.rest, 1, 30, 5);
 
@@ -83,45 +87,76 @@ export default function PomodoroView({ config }: WidgetProps<PomodoroConfig>) {
 
   const elapsed = total > 0 ? Math.min(1, (total - remaining) / total) : 0;
 
+  const stacked = rows > 2;
+
+  const readout = (
+    <p dir="ltr" className={`${rows > 3 ? 'text-6xl' : stacked ? 'text-5xl' : 'text-4xl'} font-semibold leading-none tabular-nums tracking-tight text-foreground`}>
+      {mmss(remaining)}
+    </p>
+  );
+
+  const phases = (
+    <div className="flex gap-0.5 rounded-lg border border-border p-0.5">
+      {PHASES.map((p) => (
+        <button
+          key={p.id}
+          type="button"
+          onClick={() => setPhase(p.id)}
+          aria-pressed={phase === p.id}
+          className={`h-9 min-w-11 rounded-md px-2 text-xs transition-colors ${phase === p.id ? 'bg-primary/10 font-semibold text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+        >
+          {p.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  const playLabel = running ? 'إيقاف مؤقت' : 'ابدأ';
+  const controls = (
+    <div className="flex shrink-0 items-center gap-1">
+      <button
+        type="button"
+        onClick={reset}
+        title="إعادة ضبط"
+        aria-label="إعادة ضبط"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+      >
+        <RotateCcw className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        onClick={running ? pause : start}
+        disabled={!running && remaining <= 0}
+        title={playLabel}
+        aria-label={playLabel}
+        className={`flex items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60 ${stacked ? 'h-12 w-12' : 'h-10 w-10'}`}
+      >
+        {running ? <Pause className="h-5 w-5 fill-current" /> : <Play className="ms-0.5 h-5 w-5 fill-current" />}
+      </button>
+      {/* as wide as the reset button, so the play button sits on the card's centre line */}
+      {stacked && <span className="w-9" />}
+    </div>
+  );
+
   return (
     <WidgetShell title="مؤقّت بومودورو" icon={Timer}>
-      <div dir="rtl" className="flex h-full flex-col items-center justify-center gap-2 p-3">
-        <div className="flex shrink-0 items-center gap-1 rounded-md border border-border p-0.5">
-          <button
-            type="button"
-            onClick={() => setPhase('work')}
-            aria-pressed={phase === 'work'}
-            className={`rounded px-2 py-0.5 text-xs ${phase === 'work' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-          >
-            عمل
-          </button>
-          <button
-            type="button"
-            onClick={() => setPhase('rest')}
-            aria-pressed={phase === 'rest'}
-            className={`rounded px-2 py-0.5 text-xs ${phase === 'rest' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-          >
-            راحة
-          </button>
-        </div>
-
-        <p dir="ltr" className="text-3xl font-semibold tabular-nums tracking-tight text-foreground">
-          {mmss(remaining)}
-        </p>
-
-        <div className="h-1 w-full max-w-40 shrink-0 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-          <div className="h-full bg-primary transition-[width] duration-300" style={{ width: `${elapsed * 100}%` }} />
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1">
-          <Button type="button" variant="outline" size="sm" onClick={running ? pause : start} disabled={!running && remaining <= 0}>
-            {running ? <Pause className="ms-1 h-3.5 w-3.5" /> : <Play className="me-1 h-3.5 w-3.5" />}
-            {running ? 'إيقاف مؤقت' : 'ابدأ'}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" aria-label="إعادة ضبط" onClick={reset}>
-            <RotateCcw className="h-3.5 w-3.5" />
-          </Button>
-        </div>
+      <div dir="rtl" className="relative flex h-full items-center justify-center p-3">
+        {stacked ? (
+          <div className={`flex flex-col items-center ${rows > 3 ? 'gap-6' : 'gap-3'}`}>
+            {phases}
+            {readout}
+            {controls}
+          </div>
+        ) : (
+          <div className="flex w-full max-w-sm items-center justify-between gap-2">
+            <div className="flex flex-col items-center gap-2.5">
+              {readout}
+              {phases}
+            </div>
+            {controls}
+          </div>
+        )}
+        <div className="absolute bottom-0 start-0 h-1 bg-primary transition-[width] duration-300" style={{ width: `${elapsed * 100}%` }} aria-hidden="true" />
       </div>
     </WidgetShell>
   );

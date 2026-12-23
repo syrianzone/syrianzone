@@ -37,6 +37,7 @@ import type { SuggestionTargetOption } from '@/Domain/suggestions/types';
 import { useAutoOpenSuggestion } from '@/Domain/suggestions/useAutoOpenSuggestion';
 import { formatSyrianDateTime } from '@/Lib/syrian-date';
 import { useProgressiveList } from '@/Lib/useProgressiveList';
+import { cn } from '@/Lib/utils';
 import { JobCard } from './_components/JobCard';
 import { JobsMap } from './_components/JobsMap';
 
@@ -78,6 +79,8 @@ const noteLink = 'underline underline-offset-2 hover:text-foreground';
 export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndexProps) {
     const [suggestionOpen, setSuggestionOpen] = useState(false);
     const [suggestionTarget, setSuggestionTarget] = useState<SuggestionTargetOption | null>(null);
+    /** Phones only: the map starts folded there, so the search and the jobs come first. */
+    const [mapOpen, setMapOpen] = useState(false);
 
     const regions = useMemo(() => tally(jobs, jobRegion), [jobs]);
     const organizations = useMemo(() => tally(jobs, (job) => job.organization), [jobs]);
@@ -128,6 +131,7 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
     const progressive = useProgressiveList(grouped, { initial: PAGE_SIZE, step: PAGE_SIZE, resetKey });
     const choose = (facet: string, values: string[]) => directory.setFilters({ ...directory.filters, [facet]: values });
     const chosen = (facet: string) => directory.filters[facet]?.[0] ?? null;
+    const region = chosen(REGION);
 
     const suggest = (target: SuggestionTargetOption | null) => {
         setSuggestionTarget(target);
@@ -172,14 +176,32 @@ export default function JobsIndex({ jobs, portals, today, checkedAt }: JobsIndex
                                     aria-labelledby="jobs-map"
                                     className="grid gap-3 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4"
                                 >
-                                    <SectionHeading id="jobs-map" className="[&_h2]:text-lg">
+                                    <SectionHeading
+                                        id="jobs-map"
+                                        className="[&_h2]:text-lg"
+                                        action={
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                className="lg:hidden"
+                                                aria-expanded={mapOpen}
+                                                aria-controls="jobs-map-panel"
+                                                onClick={() => setMapOpen(!mapOpen)}
+                                            >
+                                                {mapOpen ? 'إخفاء الخريطة' : region ? `الخريطة: ${regionLabel(region)}` : 'عرض الخريطة'}
+                                            </Button>
+                                        }
+                                    >
                                         أماكن العمل
                                     </SectionHeading>
-                                    <JobsMap
-                                        regions={regions}
-                                        selected={chosen(REGION)}
-                                        onSelect={(region) => choose(REGION, region ? [region] : [])}
-                                    />
+                                    <div id="jobs-map-panel" className={cn(!mapOpen && 'max-lg:hidden')}>
+                                        <JobsMap
+                                            regions={regions}
+                                            selected={region}
+                                            onSelect={(next) => choose(REGION, next ? [next] : [])}
+                                        />
+                                    </div>
                                 </section>
                             )
                         }

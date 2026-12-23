@@ -3,7 +3,6 @@ import { Link } from '@inertiajs/react';
 import { ChevronLeft, Globe, Landmark, MessageSquarePlus, Pencil, PencilLine, Send, Settings } from 'lucide-react';
 import { Twitter } from '@/Components/ui/icons';
 import { Button } from "@/Components/ui/button";
-import { Card, CardContent } from "@/Components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/Components/ui/table";
 import { Badge } from "@/Components/ui/badge";
 import MainLayout from '@/Layouts/MainLayout';
@@ -12,6 +11,7 @@ import { formatEntityImage } from '@/Lib/entityImage';
 import { socialPlatformLabel, socialVisual } from '@/Domain/syofficial/social';
 import type { OfficialCategory, OfficialEntity } from '@/Domain/syofficial/types';
 import type { SuggestionCategoryOption, SuggestionTargetOption } from '@/Domain/suggestions/types';
+import { DirectoryCard, DirectoryCardGrid } from '@/Components/directory/DirectoryCard';
 import DirectoryEmptyState from '@/Components/directory/DirectoryEmptyState';
 import { DirectoryFacetFilter } from '@/Components/directory/DirectoryFacetFilter';
 import { ResponsiveTable } from '@/Components/directory/ResponsiveTable';
@@ -406,102 +406,76 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                                 </Link>
                                             )}
                                         </div>
-                                        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3.5 sm:gap-4">
+                                        <DirectoryCardGrid>
                                             {items.map(item => (
-                                                <Card
+                                                <DirectoryCard
                                                     key={item.id}
-                                                    className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/90 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200 flex flex-col justify-between"
-                                                >
-                                                    <div className="relative aspect-square w-full overflow-hidden bg-muted/40">
-                                                        {canEditEntries && (
-                                                            <a
-                                                                href={`/admin/syofficial?edit=${item.id}`}
-                                                                className="absolute top-2 start-2 z-10 p-1.5 rounded-lg bg-background/90 hover:bg-primary hover:text-primary-foreground text-foreground backdrop-blur-md border border-border/70 shadow-md transition-all duration-200 opacity-90 hover:opacity-100 hover:scale-110 flex items-center gap-1 text-xs font-bold"
-                                                                title="تعديل هذا الكرت في لوحة التحكم"
-                                                                aria-label={`تعديل ${item.name_ar || item.name} في لوحة التحكم`}
-                                                            >
-                                                                <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                                                                <span className="hidden sm:inline">تعديل</span>
-                                                            </a>
-                                                        )}
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => openEditSuggestion(item)}
-                                                            aria-label={`اقتراح تعديل — ${item.name_ar || item.name}`}
-                                                            title="اقتراح تعديل"
-                                                            className="absolute top-2 end-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-background/85 text-muted-foreground backdrop-blur-md border border-border/60 shadow-xs transition-all duration-200 opacity-80 hover:opacity-100 hover:bg-background hover:text-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                                        >
-                                                            <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
-                                                        </button>
+                                                    as="h3"
+                                                    lang={contentLang}
+                                                    dir={contentDir}
+                                                    media={
                                                         <img
                                                             src={formatEntityImage(item.image)}
                                                             alt=""
                                                             loading="lazy"
                                                             decoding="async"
-                                                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                                            className="h-full w-full object-cover"
                                                             onError={(e) => {
                                                                 (e.target as HTMLImageElement).src = '/placeholder-user.jpg';
                                                             }}
                                                         />
-                                                    </div>
-
-                                                    <CardContent className="p-3.5 text-center flex-1 flex flex-col justify-between">
-                                                        <div>
-                                                            <h3 lang={contentLang} dir={contentDir} className="font-bold text-sm sm:text-base text-foreground mb-1.5 leading-snug line-clamp-2 group-hover:text-primary transition-colors">
-                                                                {item.ministry_slug ? (
-                                                                    <Link
-                                                                        href={`/ministries/${item.ministry_slug}`}
-                                                                        className="rounded-xs underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                                                    >
-                                                                        {language === 'ar' ? item.name_ar : item.name}
-                                                                    </Link>
-                                                                ) : (
-                                                                    language === 'ar' ? item.name_ar : item.name
-                                                                )}
-                                                            </h3>
-                                                            {(item.description || item.description_ar) && (
-                                                                <p lang={contentLang} dir={contentDir} className="text-xs text-muted-foreground leading-relaxed line-clamp-2 mb-3">
-                                                                    {language === 'ar' ? (item.description_ar || item.description) : item.description}
-                                                                </p>
-                                                            )}
-                                                        </div>
-
-                                                        <div className="space-y-2 pt-1">
-                                                            {nonEmptySocials(item).length > 0 && (
-                                                                <div className="flex flex-wrap justify-center gap-1.5">
-                                                                    {nonEmptySocials(item).map(([plat, url]) => {
-                                                                        const visual = socialVisual(plat);
-                                                                        return (
-                                                                            <a
-                                                                                key={plat}
-                                                                                href={url}
-                                                                                target="_blank"
-                                                                                rel="noopener noreferrer"
-                                                                                className={`p-1.5 rounded-lg bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 hover:bg-muted ${visual.hoverClass}`}
-                                                                                title={socialPlatformLabel(plat, language === 'ar' ? 'ar' : 'en')}
-                                                                                aria-label={socialLinkLabel(plat, item)}
-                                                                            >
-                                                                                <visual.Icon className={`w-4 h-4 ${visual.iconClass}`} aria-hidden="true" />
-                                                                            </a>
-                                                                        );
-                                                                    })}
-                                                                </div>
-                                                            )}
-                                                            {item.ministry_slug && (
-                                                                <Link
-                                                                    href={`/ministries/${item.ministry_slug}`}
-                                                                    aria-label={language === 'ar' ? `ملف ${item.name_ar || item.name}` : `Profile — ${item.name}`}
-                                                                    className="inline-flex items-center justify-center gap-0.5 rounded-xs text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                    }
+                                                    title={
+                                                        item.ministry_slug ? (
+                                                            <Link
+                                                                href={`/ministries/${item.ministry_slug}`}
+                                                                className="rounded-xs underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                            >
+                                                                {language === 'ar' ? item.name_ar : item.name}
+                                                            </Link>
+                                                        ) : (
+                                                            language === 'ar' ? item.name_ar : item.name
+                                                        )
+                                                    }
+                                                    description={language === 'ar' ? (item.description_ar || item.description) : item.description}
+                                                    profileLink={
+                                                        item.ministry_slug && (
+                                                            <Link
+                                                                href={`/ministries/${item.ministry_slug}`}
+                                                                aria-label={language === 'ar' ? `ملف ${item.name_ar || item.name}` : `Profile — ${item.name}`}
+                                                                className="inline-flex items-center justify-center gap-0.5 rounded-xs text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                            >
+                                                                <span>{language === 'ar' ? 'ملف الجهة' : 'Ministry profile'}</span>
+                                                                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                                                            </Link>
+                                                        )
+                                                    }
+                                                    onSuggestEdit={() => openEditSuggestion(item)}
+                                                    suggestLabel={`اقتراح تعديل — ${item.name_ar || item.name}`}
+                                                    editHref={canEditEntries ? `/admin/syofficial?edit=${item.id}` : undefined}
+                                                    editLabel={`تعديل ${item.name_ar || item.name} في لوحة التحكم`}
+                                                    footer={
+                                                        nonEmptySocials(item).length > 0 &&
+                                                        nonEmptySocials(item).map(([plat, url]) => {
+                                                            const visual = socialVisual(plat);
+                                                            return (
+                                                                <a
+                                                                    key={plat}
+                                                                    href={url}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className={`p-1.5 rounded-lg bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 hover:bg-muted ${visual.hoverClass}`}
+                                                                    title={socialPlatformLabel(plat, language === 'ar' ? 'ar' : 'en')}
+                                                                    aria-label={socialLinkLabel(plat, item)}
                                                                 >
-                                                                    <span>{language === 'ar' ? 'ملف الجهة' : 'Ministry profile'}</span>
-                                                                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                                                                </Link>
-                                                            )}
-                                                        </div>
-                                                    </CardContent>
-                                                </Card>
+                                                                    <visual.Icon className={`w-4 h-4 ${visual.iconClass}`} aria-hidden="true" />
+                                                                </a>
+                                                            );
+                                                        })
+                                                    }
+                                                />
                                             ))}
-                                        </div>
+                                        </DirectoryCardGrid>
                                     </div>
                                 ))}
                             </div>

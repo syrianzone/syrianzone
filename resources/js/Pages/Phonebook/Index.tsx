@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import {
-    Phone, MessageSquare, MessageSquarePlus, Copy, Check, ExternalLink, Search, Info, Settings, PencilLine, MapPin
+    Phone, MessageSquarePlus, Copy, Check, ExternalLink, Search, Info, Settings, PencilLine, MapPin
 } from 'lucide-react';
 import { Card, CardContent } from "@/Components/ui/card";
 import { Button } from "@/Components/ui/button";
 import { Badge } from "@/Components/ui/badge";
+import { WhatsAppIcon } from "@/Components/Icons/WhatsAppIcon";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/Components/ui/accordion";
 import {
     Table,
     TableBody,
@@ -33,8 +35,9 @@ import { useAutoOpenSuggestion } from '@/Domain/suggestions/useAutoOpenSuggestio
 import DirectoryViewToggle from '@/Components/directory/DirectoryViewToggle';
 import { ProgressiveListFooter } from '@/Components/directory/ProgressiveListFooter';
 import { useDirectory, type DirectoryFacet } from '@/Components/directory/useDirectory';
+import { cn } from '@/Lib/utils';
 import { useProgressiveList } from '@/Lib/useProgressiveList';
-import { PageBody, PageHeader } from '@/Components/layout';
+import { CardGrid, PageBody, PageHeader } from '@/Components/layout';
 
 interface PhonebookProps {
     initialData: PhonebookEntry[];
@@ -152,6 +155,21 @@ export default function Index({ initialData, categories: serverCategories = [] }
         resetKey: `${directory.query}|${JSON.stringify(directory.value.filters)}|${viewMode}`,
     });
 
+    // The full index, one group per category in the filter's order.
+    const indexGroups = useMemo(() => {
+        const [facet] = facets;
+        const groups = new Map(
+            facet.options.map((option) => [option.value, { label: option.label, items: [] as PhonebookEntry[] }]),
+        );
+        directory.results.forEach((item) => {
+            const key = String(facet.valueOf(item) ?? '');
+            const group = groups.get(key) ?? { label: item.category_ar ?? '', items: [] };
+            group.items.push(item);
+            groups.set(key, group);
+        });
+        return Array.from(groups, ([key, group]) => ({ key, ...group })).filter((group) => group.items.length > 0);
+    }, [facets, directory.results]);
+
     const trackContact = (action: 'call' | 'whatsapp' | 'copy', item: PhonebookEntry) => {
         trackEvent('phonebook_contact_action', {
             action,
@@ -184,6 +202,79 @@ export default function Index({ initialData, categories: serverCategories = [] }
         }
         return `https://wa.me/${cleaned}`;
     };
+
+    const renderWhatsApp = (item: PhonebookEntry, className: string) => item.is_whatsapp ? (
+        <Button asChild variant="ghost" size="icon" className={cn("shrink-0 text-success hover:bg-success/10 hover:text-success", className)}>
+            <a
+                href={getWhatsAppUrl(item.number)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackContact('whatsapp', item)}
+                aria-label={`مراسلة ${item.name_ar} عبر واتساب (تفتح في نافذة جديدة)`}
+                title="مراسلة عبر واتساب"
+            >
+                <WhatsAppIcon className="h-4 w-4" />
+            </a>
+        </Button>
+    ) : null;
+
+    /** Calling is the main action; WhatsApp and copy sit beside it. */
+    const renderContact = (item: PhonebookEntry) => (
+        <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline" className="h-11 flex-auto gap-2 px-3">
+                <a
+                    href={getTelUrl(item.number)}
+                    onClick={() => trackContact('call', item)}
+                    aria-label={`اتصال هاتفي بـ ${item.name_ar} ${item.number}`}
+                >
+                    <Phone className="h-4 w-4 text-primary" aria-hidden="true" />
+                    <bdi dir="ltr" className="font-mono text-base font-extrabold tabular-nums">{item.number}</bdi>
+                </a>
+            </Button>
+            {renderWhatsApp(item, "h-11 w-11 border border-success/30")}
+            <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => handleCopy(item)}
+                className="h-11 w-11 shrink-0 text-muted-foreground hover:text-foreground"
+                aria-label={`نسخ رقم ${item.name_ar} ${item.number}`}
+                title="نسخ الرقم"
+            >
+                {copiedId === item.id ? (
+                    <Check className="h-4 w-4 text-success" aria-hidden="true" />
+                ) : (
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                )}
+            </Button>
+        </div>
+    );
+
+    const renderSource = (item: PhonebookEntry) => item.source_url?.trim() ? (
+        <a
+            href={item.source_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-primary hover:underline"
+        >
+            <span>المصدر<span className="sr-only">: {item.name_ar} (يفتح في نافذة جديدة)</span></span>
+            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+        </a>
+    ) : null;
+
+    const renderEdit = (item: PhonebookEntry) => (
+        <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => openEditSuggestion(item)}
+            aria-label={`اقتراح تعديل — ${item.name_ar}`}
+            title="اقتراح تعديل"
+            className="-me-2 -mt-1.5 h-9 w-9 shrink-0 text-muted-foreground hover:text-primary"
+        >
+            <PencilLine className="h-4 w-4" aria-hidden="true" />
+        </Button>
+    );
 
     const [suggestionOpen, setSuggestionOpen] = useState(false);
     const [suggestionTarget, setSuggestionTarget] = useState<SuggestionTargetOption | null>(null);
@@ -296,104 +387,35 @@ export default function Index({ initialData, categories: serverCategories = [] }
                     ) : viewMode === 'grid' ? (
                         
                         <>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                        <CardGrid>
                             {progressive.visibleItems.map(item => (
-                                <Card key={item.id} className="sz-cv-auto overflow-hidden hover:shadow-md transition-all border border-border bg-card flex flex-col justify-between">
-                                    <CardContent className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                                <Card key={item.id} className="sz-cv-auto border border-border bg-card transition-all hover:shadow-md">
+                                    <CardContent className="flex h-full flex-col gap-3 p-4">
                                         <div className="flex items-start justify-between gap-2">
                                             <div className="min-w-0">
-                                                <h2 className="font-bold text-foreground text-sm leading-snug line-clamp-2 mb-1">
+                                                <h2 className="text-sm font-bold leading-snug text-foreground">
                                                     {item.name_ar}
                                                 </h2>
                                                 {item.name_en && (
-                                                    <p className="text-[11px] text-muted-foreground font-normal truncate">
-                                                        {item.name_en}
+                                                    <p className="mt-1 text-xs text-muted-foreground">
+                                                        <bdi dir="ltr">{item.name_en}</bdi>
                                                     </p>
                                                 )}
                                             </div>
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="icon"
-                                                onClick={() => openEditSuggestion(item)}
-                                                aria-label={`اقتراح تعديل — ${item.name_ar}`}
-                                                title="اقتراح تعديل"
-                                                className="h-8 w-8 shrink-0 text-muted-foreground hover:text-primary"
-                                            >
-                                                <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
-                                            </Button>
+                                            {renderEdit(item)}
                                         </div>
 
-                                        <div className="space-y-2">
-                                            <button
-                                                type="button"
-                                                onClick={() => handleCopy(item)}
-                                                className="w-full text-center py-2 bg-muted/45 hover:bg-muted/75 rounded-xl font-mono text-base font-extrabold text-foreground tracking-wide transition-colors cursor-pointer group flex items-center justify-center gap-2"
-                                                title="انقر لنسخ الرقم"
-                                            >
-                                                <bdi dir="ltr">{item.number}</bdi>
-                                                <span className="sr-only">— نسخ رقم {item.name_ar}</span>
-                                                {copiedId === item.id ? (
-                                                    <Check className="h-4 w-4 text-success animate-in zoom-in-50" aria-hidden="true" />
-                                                ) : (
-                                                    <Copy className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" aria-hidden="true" />
-                                                )}
-                                            </button>
-
-                                            <div className="flex items-center gap-2 pt-1">
-                                                <Button aria-label={`اتصال هاتفي بـ ${item.name_ar}`}
-                                                    variant="outline"
-                                                    size="sm"
-                                                    asChild
-                                                    className="flex-1 flex items-center justify-center gap-1.5 text-xs h-8 px-2"
-                                                    title="اتصال هاتفي"
-                                                >
-                                                    <a href={getTelUrl(item.number)} onClick={() => trackContact('call', item)}>
-                                                        <Phone className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                                                        <span>اتصال</span>
-                                                    </a>
-                                                </Button>
-
-                                                {item.is_whatsapp && (
-                                                    <Button aria-label={`مراسلة ${item.name_ar} عبر واتساب (تفتح في نافذة جديدة)`}
-                                                        variant="outline"
-                                                        size="sm"
-                                                        asChild
-                                                        className="flex-1 flex items-center justify-center gap-1.5 text-xs h-8 px-2 border-success/30 hover:bg-success/10 text-success"
-                                                        title="مراسلة عبر واتساب"
-                                                    >
-                                                        <a href={getWhatsAppUrl(item.number)} target="_blank" rel="noopener noreferrer" onClick={() => trackContact('whatsapp', item)}>
-                                                            <MessageSquare className="h-3.5 w-3.5 text-success" aria-hidden="true" />
-                                                            <span>واتساب</span>
-                                                        </a>
-                                                    </Button>
-                                                )}
-                                            </div>
-
-                                            <div className="pt-1 flex items-center justify-between text-[11px]">
-                                                <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[10px] font-semibold py-0.5 px-2 shrink-0">
-                                                    {item.category_ar}
-                                                </Badge>
-
-                                                {item.source_url && item.source_url.trim() ? (
-                                                    <a
-                                                        href={item.source_url}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-1 font-normal"
-                                                    >
-                                                        <span>المصدر<span className="sr-only">: {item.name_ar} (يفتح في نافذة جديدة)</span></span>
-                                                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                                                    </a>
-                                                ) : (
-                                                    <span className="text-muted-foreground/40 text-[10px]">بدون مصدر</span>
-                                                )}
+                                        <div className="mt-auto space-y-2">
+                                            {renderContact(item)}
+                                            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                                                <span className="min-w-0 text-xs text-muted-foreground">{item.category_ar}</span>
+                                                {renderSource(item)}
                                             </div>
                                         </div>
                                     </CardContent>
                                 </Card>
                             ))}
-                        </div>
+                        </CardGrid>
                         <ProgressiveListFooter
                             hasMore={progressive.hasMore}
                             remaining={progressive.remaining}
@@ -412,102 +434,23 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                 <>
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0 flex-1">
-                                            <span className="block text-sm font-bold text-foreground leading-snug">
+                                            <span className="block text-sm font-bold leading-snug text-foreground">
                                                 {item.name_ar}
                                             </span>
-                                            <span className="block text-[11px] text-muted-foreground mt-0.5 truncate">
-                                                {item.category_ar}
-                                            </span>
+                                            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                                                <span className="text-xs text-muted-foreground">{item.category_ar}</span>
+                                                {renderSource(item)}
+                                            </div>
                                         </div>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleCopy(item)}
-                                            className="shrink-0 inline-flex items-center gap-1.5 rounded-md bg-muted/60 hover:bg-muted px-2 py-1 font-mono text-sm font-extrabold tabular-nums text-foreground transition-colors"
-                                            aria-label={`نسخ رقم ${item.name_ar} ${item.number}`}
-                                            title="نسخ الرقم"
-                                        >
-                                            <bdi dir="ltr">{item.number}</bdi>
-                                            {copiedId === item.id ? (
-                                                <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
-                                            ) : (
-                                                <Copy className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
-                                            )}
-                                        </button>
+                                        {renderEdit(item)}
                                     </div>
-
-                                    <div className="flex items-center justify-between gap-2">
-                                        <div className="flex items-center gap-2 min-w-0">
-                                            {item.is_whatsapp ? (
-                                                <Badge className="bg-success/10 text-success border border-success/20 text-[10px] font-semibold whitespace-nowrap">
-                                                    اتصال + واتساب
-                                                </Badge>
-                                            ) : (
-                                                <Badge variant="secondary" className="font-normal text-[10px] bg-muted/80 whitespace-nowrap">
-                                                    اتصال فقط
-                                                </Badge>
-                                            )}
-                                            {item.source_url && item.source_url.trim() && (
-                                                <a
-                                                    href={item.source_url}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="text-xs text-primary hover:underline inline-flex items-center gap-1 font-semibold whitespace-nowrap"
-                                                >
-                                                    <span>المصدر<span className="sr-only">: {item.name_ar} (يفتح في نافذة جديدة)</span></span>
-                                                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                                                </a>
-                                            )}
-                                        </div>
-
-                                        <div className="flex items-center gap-0.5 shrink-0">
-                                            <Button
-                                                aria-label={`اتصال هاتفي بـ ${item.name_ar}`}
-                                                variant="ghost"
-                                                size="icon"
-                                                asChild
-                                                className="h-8 w-8 text-primary hover:text-primary/80"
-                                                title="اتصال هاتفي"
-                                            >
-                                                <a href={getTelUrl(item.number)} onClick={() => trackContact('call', item)}>
-                                                    <Phone className="h-4 w-4" aria-hidden="true" />
-                                                </a>
-                                            </Button>
-
-                                            {item.is_whatsapp && (
-                                                <Button
-                                                    aria-label={`مراسلة ${item.name_ar} عبر واتساب (تفتح في نافذة جديدة)`}
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    asChild
-                                                    className="h-8 w-8 text-success hover:text-success/80"
-                                                    title="مراسلة عبر واتساب"
-                                                >
-                                                    <a href={getWhatsAppUrl(item.number)} target="_blank" rel="noopener noreferrer" onClick={() => trackContact('whatsapp', item)}>
-                                                        <MessageSquare className="h-4 w-4" aria-hidden="true" />
-                                                    </a>
-                                                </Button>
-                                            )}
-
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="icon"
-                                                onClick={() => openEditSuggestion(item)}
-                                                aria-label={`اقتراح تعديل — ${item.name_ar}`}
-                                                title="اقتراح تعديل"
-                                                className="h-8 w-8 text-muted-foreground hover:text-primary"
-                                            >
-                                                <PencilLine className="h-4 w-4" aria-hidden="true" />
-                                            </Button>
-                                        </div>
-                                    </div>
+                                    {renderContact(item)}
                                 </>
                             )}
                             desktopHeader={
                                 <TableRow>
                                     <TableHead className="text-start font-bold text-foreground">الجهة أو القسم</TableHead>
                                     <TableHead className="text-start font-bold text-foreground">الرقم</TableHead>
-                                    <TableHead className="text-start font-bold text-foreground">النوع</TableHead>
                                     <TableHead className="text-start font-bold text-foreground">المصدر</TableHead>
                                     <TableHead className="text-start font-bold text-foreground">الإجراءات</TableHead>
                                 </TableRow>
@@ -517,20 +460,18 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                     <TableCell className="font-medium">
                                         <div>
                                             <span className="text-foreground font-bold text-sm block">{item.name_ar}</span>
-                                            <span className="text-[10px] text-muted-foreground font-normal">{item.category_ar}</span>
+                                            <span className="text-xs text-muted-foreground font-normal">{item.category_ar}</span>
                                         </div>
                                     </TableCell>
-                                    <TableCell className="font-mono text-sm font-extrabold tabular-nums text-foreground"><bdi dir="ltr">{item.number}</bdi></TableCell>
                                     <TableCell>
-                                        {item.is_whatsapp ? (
-                                            <Badge className="bg-success/10 text-success border border-success/20 text-[10px] font-semibold whitespace-nowrap">
-                                                اتصال + واتساب
-                                            </Badge>
-                                        ) : (
-                                            <Badge variant="secondary" className="font-normal text-[10px] bg-muted/80 whitespace-nowrap">
-                                                اتصال فقط
-                                            </Badge>
-                                        )}
+                                        <span className="flex items-center gap-2">
+                                            <bdi dir="ltr" className="font-mono text-sm font-extrabold tabular-nums text-foreground">{item.number}</bdi>
+                                            {item.is_whatsapp && (
+                                                <Badge className="border border-success/20 bg-success/10 text-xs font-semibold text-success">
+                                                    واتساب
+                                                </Badge>
+                                            )}
+                                        </span>
                                     </TableCell>
                                     <TableCell>
                                         {item.source_url && item.source_url.trim() ? (
@@ -575,19 +516,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                                 </a>
                                             </Button>
 
-                                            {item.is_whatsapp && (
-                                                <Button aria-label={`مراسلة ${item.name_ar} عبر واتساب (تفتح في نافذة جديدة)`}
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    asChild
-                                                    className="h-8 w-8 text-success hover:text-success/80"
-                                                    title="مراسلة عبر واتساب"
-                                                >
-                                                    <a href={getWhatsAppUrl(item.number)} target="_blank" rel="noopener noreferrer" onClick={() => trackContact('whatsapp', item)}>
-                                                        <MessageSquare className="h-4 w-4" aria-hidden="true" />
-                                                    </a>
-                                                </Button>
-                                            )}
+                                            {renderWhatsApp(item, "h-8 w-8")}
 
                                             <Button
                                                 type="button"
@@ -670,19 +599,39 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                     {directory.results.length} رقماً
                                 </span>
                             </div>
-                            <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                                {directory.results.map((item) => (
-                                    <li key={item.id} className="flex min-w-0 items-baseline justify-between gap-2 py-0.5">
-                                        <span className="min-w-0 truncate font-medium text-foreground">
-                                            {item.name_ar}
-                                            {item.category_ar ? ` · ${item.category_ar}` : ''}
-                                        </span>
-                                        <bdi dir="ltr" className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
-                                            {item.number}
-                                        </bdi>
-                                    </li>
+                            <Accordion type="multiple" className="grid items-start gap-2 space-y-0 sm:grid-cols-2 lg:grid-cols-3">
+                                {indexGroups.map((group) => (
+                                    <AccordionItem key={group.key} value={group.key}>
+                                        <AccordionTrigger>
+                                            <h3 className="min-w-0 flex-1 text-sm font-bold leading-snug">{group.label}</h3>
+                                            <span className="shrink-0 text-xs font-normal tabular-nums text-muted-foreground">
+                                                {formatPhoneCount(group.items.length)}
+                                            </span>
+                                        </AccordionTrigger>
+                                        <AccordionContent className="py-1">
+                                            <ul className="divide-y divide-border/60 text-sm">
+                                                {group.items.map((item) => (
+                                                    <li key={item.id} className="flex items-center justify-between gap-3">
+                                                        <span className="min-w-0 py-2 text-foreground">{item.name_ar}</span>
+                                                        <span className="flex shrink-0 items-center gap-1">
+                                                            {renderWhatsApp(item, "h-11 w-11")}
+                                                            <a
+                                                                href={getTelUrl(item.number)}
+                                                                onClick={() => trackContact('call', item)}
+                                                                aria-label={`اتصال هاتفي بـ ${item.name_ar} ${item.number}`}
+                                                                className="inline-flex min-h-11 items-center gap-1.5 font-mono font-semibold tabular-nums text-primary hover:underline"
+                                                            >
+                                                                <Phone className="h-4 w-4" aria-hidden="true" />
+                                                                <bdi dir="ltr">{item.number}</bdi>
+                                                            </a>
+                                                        </span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </AccordionContent>
+                                    </AccordionItem>
                                 ))}
-                            </ul>
+                            </Accordion>
                         </section>
                     )}
 

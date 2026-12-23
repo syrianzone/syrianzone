@@ -7,6 +7,7 @@ import { GOVERNORATES_BY_ID } from '@/Domain/geography/governorates';
 import type { WidgetProps } from '../../_lib/types';
 import { configCity, prayerWidget, type PrayerConfig } from './index';
 import { useLocationPreference, resolvePrayerParams } from '@/Domain/location/preference';
+import { PRAYER_KEYS, PRAYER_LABELS } from '@/Domain/prayer/methods';
 import { nextPrayer } from '@/Domain/prayer/nextPrayer';
 import { prayerTimeZone } from '@/Domain/prayer/times';
 import { readStoredMethod } from '@/Domain/settings/prefs';
@@ -18,7 +19,7 @@ function countdown(to: Date, now: Date): string {
   return h > 0 ? `${h} س ${m} د` : `${m} د`;
 }
 
-export default function PrayerView({ config }: WidgetProps<PrayerConfig>) {
+export default function PrayerView({ config, rows }: WidgetProps<PrayerConfig>) {
   // A city the tile pins wins; a new or seeded tile follows the site's one
   // location preference (set in /muslim, Home or Roznama), including a resolved
   // GPS/IP point and manual coordinates.
@@ -41,9 +42,10 @@ export default function PrayerView({ config }: WidgetProps<PrayerConfig>) {
   const timings: Record<string, string> | undefined = query.data?.timings;
   // A tile this small says "today's prayers are over" instead of showing
   // tomorrow's Fajr: rollover off, the one named difference from the pages.
+  // Sunrise is an event, not a prayer, so it is never "next" here.
   // Timings are wall-clock times at the location, so place them in its zone.
   const timeZone = prayerTimeZone({ ...location, city: governorate }, query.data?.timezone);
-  const next = timings ? nextPrayer(timings, now, { rollover: false, timeZone }) : null;
+  const next = timings ? nextPrayer(timings, now, { includeSunrise: false, rollover: false, timeZone }) : null;
   const hijri = query.data?.hijri;
 
   return (
@@ -54,23 +56,35 @@ export default function PrayerView({ config }: WidgetProps<PrayerConfig>) {
       refreshing={query.isFetching && !query.isPending}
       error={query.isError ? 'تعذر تحميل المواقيت' : null}
       onRetry={() => query.refetch()}
-      empty={!!query.data && !next}
-      emptyText="انتهت صلوات اليوم"
     >
-      {next && (
-        <div className="flex h-full flex-col items-center justify-center gap-0.5 p-3">
-          <p className="text-xs text-muted-foreground">الصلاة القادمة</p>
-          <p className="text-lg font-semibold text-foreground">{next.label}</p>
-          <p dir="ltr" className="text-sm tabular-nums text-muted-foreground">{next.time}</p>
-          <p className="text-xs text-muted-foreground">بعد {countdown(next.at, now)}</p>
-          {hijri && (
-            <p className="mt-1 border-t border-border pt-1 text-xs text-muted-foreground">
-              <span dir="ltr" className="tabular-nums">{hijri.day}</span> {hijri.month}{' '}
-              <span dir="ltr" className="tabular-nums">{hijri.year}</span> هـ
+      <div className="flex h-full flex-col items-center justify-center gap-1 px-3">
+        <p className="flex items-baseline gap-2 text-xl font-semibold leading-tight text-foreground">
+          {next ? (
+            <>
+              {next.label} <span dir="ltr" className="tabular-nums">{next.time}</span>
+            </>
+          ) : 'انتهت صلوات اليوم'}
+        </p>
+        {rows > 1 && (
+          <>
+            <p className="flex flex-wrap justify-center gap-x-3 text-xs text-muted-foreground">
+              {next && <span>بعد {countdown(next.at, now)}</span>}
+              {hijri && <span>{hijri.day} {hijri.month} {hijri.year} هـ</span>}
             </p>
-          )}
-        </div>
-      )}
+            <ul className="mt-1 grid w-full grid-cols-5 gap-1 border-t border-border pt-1.5">
+              {PRAYER_KEYS.filter((key) => key !== 'Sunrise' && timings?.[key]).map((key) => (
+                <li
+                  key={key}
+                  className={`flex flex-col items-center gap-0.5 text-xs leading-tight ${next?.key === key ? 'font-semibold text-primary' : 'text-muted-foreground'}`}
+                >
+                  <span>{PRAYER_LABELS[key]}</span>
+                  <span dir="ltr" className="tabular-nums">{timings?.[key].slice(0, 5)}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
     </WidgetShell>
   );
 }

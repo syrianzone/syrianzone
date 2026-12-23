@@ -17,7 +17,7 @@ function dayLabel(date: string, index: number): string {
   return DAYS_AR[new Date(y, m - 1, d).getDay()] ?? '';
 }
 
-export default function WeatherView({ config }: WidgetProps<WeatherConfig>) {
+export default function WeatherView({ config, rows }: WidgetProps<WeatherConfig>) {
   const governorate = config.governorate ?? 'damascus';
   const query = useWidgetQuery(weatherWidget, governorate, () => sources.weather(governorate));
   const description = query.data ? weatherDescriptionAr(query.data.description) : '';
@@ -34,24 +34,26 @@ export default function WeatherView({ config }: WidgetProps<WeatherConfig>) {
       error={query.isError ? 'تعذر تحميل الطقس' : null}
       onRetry={() => query.refetch()}
     >
-      <div className="flex h-full flex-col items-center justify-center gap-1 p-3">
-        <p dir="ltr" className="text-3xl font-semibold tabular-nums text-foreground">
-          {query.data?.temp}°
-        </p>
-        <p className="text-xs text-muted-foreground">{description}</p>
+      <div className="flex h-full flex-col items-center justify-center gap-1 px-3">
+        <div className={`flex items-center ${rows > 1 ? 'flex-col gap-0.5' : 'gap-2'}`}>
+          <p dir="ltr" className={`${rows > 1 ? 'text-3xl' : 'text-xl'} font-semibold tabular-nums text-foreground`}>
+            {query.data?.temp}°
+          </p>
+          <p className="text-xs text-muted-foreground">{description}</p>
+        </div>
 
         {/* absent when the forecast upstream is down: the tile keeps its
             current-conditions layout rather than reserving an empty strip */}
-        {forecast.length > 0 && (
+        {rows > 1 && forecast.length > 0 && (
           <ul className="mt-1 grid w-full shrink-0 grid-cols-4 gap-1 border-t border-border pt-1.5">
             {forecast.map((day, i) => (
               <li key={day.date} className="flex min-w-0 flex-col items-center gap-0.5">
-                <span className="truncate text-[10px] leading-tight text-muted-foreground">
+                <span className="text-xs leading-tight text-muted-foreground">
                   {dayLabel(day.date, i)}
                 </span>
                 <span
                   dir="ltr"
-                  className="text-[11px] leading-tight tabular-nums text-foreground"
+                  className="text-xs leading-tight tabular-nums text-foreground"
                   title={weatherCodeAr(day.code) ?? ''}
                 >
                   {day.max}° / {day.min}°

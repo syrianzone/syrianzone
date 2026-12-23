@@ -107,7 +107,7 @@ job. Nothing is published by itself.
 The map reuses the atlas drawing (`resources/data/atlas-map.json`). It is
 hidden from assistive technology: the place chips under it do the same work
 from the keyboard, and also hold the jobs that are remote, abroad or without a
-stated place.
+stated place. On phones both start folded, so the search and the jobs come first.
 
 ## Tests
 

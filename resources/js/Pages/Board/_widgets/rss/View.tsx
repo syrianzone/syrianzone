@@ -1,4 +1,5 @@
 import { Rss } from 'lucide-react';
+import { WidgetList } from '../../_components/WidgetList';
 import { WidgetShell } from '../../_components/WidgetShell';
 import { useWidgetQuery } from '../../_lib/query';
 import { sources } from '../../_lib/sources';
@@ -32,7 +33,7 @@ export default function RssView({ config }: WidgetProps<RssConfig>) {
       empty={!query.isPending && !query.isError && items.length === 0}
       emptyText="لا توجد أخبار"
     >
-      <ul className="divide-y divide-border">
+      <WidgetList>
         {items.map((item, i) => (
           <li key={`${item.link ?? item.title}-${i}`}>
             <a
@@ -50,7 +51,7 @@ export default function RssView({ config }: WidgetProps<RssConfig>) {
             </a>
           </li>
         ))}
-      </ul>
+      </WidgetList>
     </WidgetShell>
   );
 }

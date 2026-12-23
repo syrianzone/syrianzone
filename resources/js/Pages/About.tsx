@@ -267,6 +267,25 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                 </div>
 
                                 <div className="p-3.5 bg-card rounded-xl border border-border">
+                                    <span className="font-bold text-foreground block mb-0.5">Ibrahim Kani (@ibra315-alt)</span>
+                                    <span className="text-muted-foreground">
+                                        أسهم في تحسين{' '}
+                                        <Link href="/board" className="hover:text-primary underline">لوح الأدوات اليومية</Link>
+                                        {' و'}
+                                        <Link href="/phonebook" className="hover:text-primary underline">دليل الهاتف</Link>
+                                        {' '}وبطاقات الأدلة الرسمية والتطبيقات والمواقع، ودقّة بيانات{' '}
+                                        <Link href="/ministries" className="hover:text-primary underline">الوزارات</Link>
+                                        {' و'}
+                                        <Link href="/gov-web" className="hover:text-primary underline">مرصد المواقع الحكومية</Link>
+                                        ، والبحث وإتاحة الوصول والأداء (تابعه على{' '}
+                                        <a href="https://github.com/ibra315-alt" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">GitHub</a>
+                                        {' و'}
+                                        <a href="https://x.com/Ibrahim__kk_" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">X</a>
+                                        ).
+                                    </span>
+                                </div>
+
+                                <div className="p-3.5 bg-card rounded-xl border border-border">
                                     <span className="font-bold text-foreground block mb-0.5">
                                         <a href="https://www.verify-sy.com/ar" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">منصة تأكد (Verify-Sy)</a>
                                     </span>

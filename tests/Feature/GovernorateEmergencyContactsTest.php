@@ -2,6 +2,7 @@
 
 use App\Models\PhonebookEntry;
 use App\Support\Facts;
+use App\Support\VCard;
 use Database\Seeders\PhonebookSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Cache;
@@ -39,8 +40,13 @@ function readContact(string $file): array
 {
     $properties = [];
     foreach (explode("\r\n", rtrim(str_replace("\r\n ", '', $file))) as $line) {
-        [$name, $value] = explode(':', $line, 2);
+        // The first colon outside a quoted parameter ends the name.
+        expect(preg_match('/^([^:";]+)((?:;\w+="[^"]*")*):(.*)$/su', $line, $parts))->toBe(1, $line);
+        [, $name, $parameters, $value] = $parts;
         expect($properties)->not->toHaveKey($name);
+        if ($parameters !== '') {
+            $properties[$name.' type'] = (string) preg_replace('/^;TYPE="X-(.*)"$/su', '$1', $parameters);
+        }
         $properties[$name] = (string) preg_replace_callback(
             '/\\\\(.)/u',
             fn (array $m) => $m[1] === 'n' ? "\n" : $m[1],
@@ -162,13 +168,46 @@ test('the file is vCard 3.0 with escaped values and lines folded between letters
         ->and(str_replace("\r\n ", '', $file))->toContain('الدفاع المدني\\, الرقة\\; غرفة \\\\ العمليات');
 
     foreach (explode("\r\n", $file) as $line) {
-        expect(strlen($line))->toBeLessThanOrEqual(75)
-            ->and(mb_check_encoding($line, 'UTF-8'))->toBeTrue();
+        expect(mb_check_encoding($line, 'UTF-8'))->toBeTrue();
+        if (! str_contains($line, '.TEL;')) {
+            expect(strlen($line))->toBeLessThanOrEqual(75);
+        }
     }
 
     expect(savedNumbers('raqqa'))->toContain(
         'الدفاع المدني, الرقة; غرفة \\ العمليات المركزية في مدينة الرقة وريفها الشمالي والشرقي والغربي | +963940497878'
     );
+});
+
+test('each number carries its label twice: as a type for Android and as X-ABLabel for iPhone', function () {
+    foreach (Facts::governorates() as $gov) {
+        ['properties' => $properties, 'numbers' => $numbers] = readContact(emergencyFile((string) $gov['id']));
+
+        foreach (array_keys($numbers) as $i) {
+            $item = 'item'.($i + 1);
+            expect($properties[$item.'.TEL type'] ?? null)->toBe($properties[$item.'.X-ABLabel']);
+        }
+    }
+});
+
+test('a number line is never folded, however long its label, because Android then loses the number', function () {
+    $label = 'قيادة شرطة محافظة الرقة وريفها الشمالي والشرقي والغربي (البلاغات والطوارئ، هاتف أرضي وواتساب)';
+
+    $file = VCard::contact('طوارئ', [['label' => $label, 'number' => '110']], '');
+
+    expect($file)->toContain("\r\nitem1.TEL;TYPE=\"X-{$label}\":110\r\n");
+});
+
+test('a label with quotes, separators or a line break cannot break out of its number line', function () {
+    $label = "إسعاف \"أ\", ب; ج: د\r\nTEL:999";
+
+    $file = VCard::contact('طوارئ', [['label' => $label, 'number' => '110']], '');
+    $properties = readContact($file)['properties'];
+
+    expect($properties['item1.TEL'])->toBe('110')
+        ->and($properties['item1.TEL type'])->toBe('إسعاف أ, ب; ج: د TEL:999')
+        ->and($properties['item1.X-ABLabel'])->toBe("إسعاف \"أ\", ب; ج: د\nTEL:999")
+        ->and($properties)->not->toHaveKey('TEL');
 });
 
 test('the response is a vCard a phone can open, under an ASCII file name', function () {

@@ -11,21 +11,31 @@ final class VCard
     private const LINE_OCTETS = 75;
 
     /**
-     * One contact with a label of its own on each number. `itemN.X-ABLabel` is Apple's
-     * extension; a phone that ignores it still has the note.
+     * One contact with a label of its own on each number, written twice: Android reads
+     * the number's type, an iPhone reads `X-ABLabel`.
      *
      * @param  list<array{label: string, number: string}>  $numbers
      */
     public static function contact(string $name, array $numbers, string $note): string
     {
-        $lines = ['BEGIN:VCARD', 'VERSION:3.0', 'N:'.self::escape($name).';;;;', 'FN:'.self::escape($name)];
+        $file = "BEGIN:VCARD\r\nVERSION:3.0\r\n"
+            .self::fold('N:'.self::escape($name).';;;;')
+            .self::fold('FN:'.self::escape($name));
+
         foreach ($numbers as $i => $entry) {
             $item = 'item'.($i + 1);
-            $lines[] = $item.'.TEL:'.self::escape($entry['number']);
-            $lines[] = $item.'.X-ABLabel:'.self::escape($entry['label']);
+            // Never folded: Android loses a number whose line is folded before its colon.
+            $file .= $item.'.TEL;TYPE="X-'.self::quotable($entry['label']).'":'.self::escape($entry['number'])."\r\n"
+                .self::fold($item.'.X-ABLabel:'.self::escape($entry['label']));
         }
 
-        return implode('', array_map(self::fold(...), [...$lines, 'NOTE:'.self::escape($note), 'END:VCARD']));
+        return $file.self::fold('NOTE:'.self::escape($note))."END:VCARD\r\n";
+    }
+
+    /** A quoted parameter has no escapes, so what would end it is taken out. */
+    private static function quotable(string $text): string
+    {
+        return (string) preg_replace(['/"/', '/[\r\n]+/'], ['', ' '], $text);
     }
 
     private static function escape(string $text): string

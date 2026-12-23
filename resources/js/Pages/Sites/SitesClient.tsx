@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { ArrowUpLeft, ChevronLeft, Search, Globe, ExternalLink, PencilLine, Plus } from 'lucide-react';
 import { Button } from "@/Components/ui/button";
-import { Card, CardContent } from "@/Components/ui/card";
 import { TableCell, TableHead, TableRow } from "@/Components/ui/table";
 import { Badge } from "@/Components/ui/badge";
 import type { Website } from './types';
+import { DirectoryCard, DirectoryCardGrid } from '@/Components/directory/DirectoryCard';
 import DirectoryEmptyState from '@/Components/directory/DirectoryEmptyState';
 import { DirectoryFacetFilter } from '@/Components/directory/DirectoryFacetFilter';
 import { ResponsiveTable } from '@/Components/directory/ResponsiveTable';
@@ -15,6 +15,7 @@ import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import DirectoryViewToggle from '@/Components/directory/DirectoryViewToggle';
 import { useDirectory, type DirectoryFacet } from '@/Components/directory/useDirectory';
 import { PageBody, PageHeader } from '@/Components/layout';
+import { cn } from '@/Lib/utils';
 import DirectorySuggestionDialog from '@/Domain/suggestions/DirectorySuggestionDialog';
 import type { SuggestionCategoryOption, SuggestionTargetOption } from '@/Domain/suggestions/types';
 import { useAutoOpenSuggestion } from '@/Domain/suggestions/useAutoOpenSuggestion';
@@ -252,116 +253,88 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                 ) : (
                     <>
                         {viewMode === 'grid' ? (
-                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 gap-3.5 sm:gap-4">
+                            <DirectoryCardGrid>
                                 {directory.visible.map(site => {
                                     const href = safeSiteUrl(site.url);
                                     const iconSrc = getSiteIconUrl(site);
-                                    const tags = site.tags ?? [];
+                                    const tags = (site.tags ?? []).slice(0, 3);
                                     const projectedLink = getProjectedSourceLink(site);
                                     return (
-                                    <Card
-                                        key={site.id}
-                                        className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/90 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200 flex flex-col justify-between h-full text-center"
-                                    >
-                                        <CardContent className="p-4 flex flex-col items-center h-full w-full justify-between">
-                                            <div className="flex flex-col items-center w-full">
-                                                {href ? (
+                                        <DirectoryCard
+                                            key={site.id}
+                                            // Light surface from semantic tokens so dark favicons stay legible on dark themes
+                                            mediaClassName="flex size-14 items-center justify-center rounded-xl bg-background dark:bg-foreground/95 sm:size-14"
+                                            media={
+                                                <>
+                                                    {href && (
+                                                        <img
+                                                            src={iconSrc}
+                                                            alt=""
+                                                            width={36}
+                                                            height={36}
+                                                            loading="lazy"
+                                                            decoding="async"
+                                                            referrerPolicy="no-referrer"
+                                                            className="w-9 h-9 object-contain"
+                                                            onError={(e) => {
+                                                                e.currentTarget.style.display = 'none';
+                                                                e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                                                            }}
+                                                        />
+                                                    )}
+                                                    <Globe className={cn('w-8 h-8 text-muted-foreground dark:text-background', href && 'hidden')} aria-hidden="true" />
+                                                </>
+                                            }
+                                            title={
+                                                href ? (
                                                     <a
                                                         href={href}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="flex flex-col items-center w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+                                                        className="rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                     >
-                                                        {/* Light-surface chip using semantic tokens so dark favicons stay legible on dark themes */}
-                                                        <div className="w-14 h-14 mb-3.5 bg-background dark:bg-foreground/95 rounded-xl p-2.5 flex items-center justify-center relative overflow-hidden shadow-xs ring-1 ring-border/80 group-hover:scale-105 transition-transform shrink-0">
-                                                            <img
-                                                                src={iconSrc}
-                                                                alt=""
-                                                                width={36}
-                                                                height={36}
-                                                                loading="lazy"
-                                                                decoding="async"
-                                                                referrerPolicy="no-referrer"
-                                                                className="w-9 h-9 object-contain"
-                                                                onError={(e) => {
-                                                                    e.currentTarget.style.display = 'none';
-                                                                    e.currentTarget.nextElementSibling?.classList.remove('hidden');
-                                                                }}
-                                                            />
-                                                            <Globe className="w-8 h-8 text-muted-foreground dark:text-background hidden" aria-hidden="true" />
-                                                        </div>
-
-                                                        <h2 className="font-bold text-sm text-foreground mb-1.5 group-hover:text-primary transition-colors line-clamp-2 leading-snug">
-                                                            {site.name}
-                                                            <span className="sr-only"> (يفتح في نافذة جديدة)</span>
-                                                        </h2>
+                                                        {site.name}
+                                                        <span className="sr-only"> (يفتح في نافذة جديدة)</span>
                                                     </a>
                                                 ) : (
-                                                    <div className="flex flex-col items-center w-full">
-                                                        <div className="w-14 h-14 mb-3.5 bg-background dark:bg-foreground/95 rounded-xl p-2.5 flex items-center justify-center relative overflow-hidden shadow-xs ring-1 ring-border/80 shrink-0">
-                                                            <Globe className="w-8 h-8 text-muted-foreground dark:text-background" aria-hidden="true" />
-                                                        </div>
-                                                        <h2 className="font-bold text-sm text-foreground mb-1.5 line-clamp-2 leading-snug">
-                                                            {site.name}
-                                                        </h2>
-                                                    </div>
-                                                )}
-
-                                                {site.type && (
-                                                    <Badge variant="outline" className="text-[10px] font-semibold px-2 py-0.5 bg-primary/5 text-primary border-primary/20 shrink-0">
-                                                        {getTypeDisplayName(site.type)}
-                                                    </Badge>
-                                                )}
-
-                                                {tags.length > 0 && (
-                                                    <div className="mt-2 flex flex-wrap justify-center gap-1">
-                                                        {tags.slice(0, 3).map((tag) => (
-                                                            <Badge
-                                                                key={tag}
-                                                                variant="secondary"
-                                                                className="text-[10px] font-normal px-1.5 py-0"
-                                                            >
+                                                    site.name
+                                                )
+                                            }
+                                            badges={
+                                                (site.type || tags.length > 0) && (
+                                                    <div className="mt-1.5 flex flex-wrap justify-center gap-1">
+                                                        {site.type && (
+                                                            <Badge variant="outline" className="text-[10px] font-semibold px-2 py-0.5 bg-primary/5 text-primary border-primary/20">
+                                                                {getTypeDisplayName(site.type)}
+                                                            </Badge>
+                                                        )}
+                                                        {tags.map((tag) => (
+                                                            <Badge key={tag} variant="secondary" className="text-[10px] font-normal px-1.5 py-0">
                                                                 {tag}
                                                             </Badge>
                                                         ))}
                                                     </div>
-                                                )}
-                                            </div>
-
-                                            <div className="w-full mt-3 pt-2.5 border-t border-border/50 space-y-2">
-                                                {site.description && (
-                                                    <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
-                                                        {site.description}
-                                                    </p>
-                                                )}
-                                                <div className="flex items-center justify-center">
-                                                    {projectedLink ? (
-                                                        <Link
-                                                            href={projectedLink.href}
-                                                            className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                                            aria-label={projectedLink.ariaLabel}
-                                                        >
-                                                            <span>{projectedLink.label}</span>
-                                                            <ChevronLeft className="size-3 shrink-0" aria-hidden="true" />
-                                                        </Link>
-                                                    ) : (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => openEditSuggestion(site)}
-                                                            className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                                            aria-label={`اقتراح تعديل على ${site.name}`}
-                                                        >
-                                                            <PencilLine className="size-3" aria-hidden="true" />
-                                                            <span>اقتراح تعديل</span>
-                                                        </button>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </CardContent>
-                                    </Card>
+                                                )
+                                            }
+                                            description={site.description}
+                                            onSuggestEdit={projectedLink ? undefined : () => openEditSuggestion(site)}
+                                            suggestLabel={`اقتراح تعديل على ${site.name}`}
+                                            footer={
+                                                projectedLink && (
+                                                    <Link
+                                                        href={projectedLink.href}
+                                                        className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                        aria-label={projectedLink.ariaLabel}
+                                                    >
+                                                        <span>{projectedLink.label}</span>
+                                                        <ChevronLeft className="size-3 shrink-0" aria-hidden="true" />
+                                                    </Link>
+                                                )
+                                            }
+                                        />
                                     );
                                 })}
-                            </div>
+                            </DirectoryCardGrid>
                         ) : (
                             <ResponsiveTable
                                 items={directory.visible}

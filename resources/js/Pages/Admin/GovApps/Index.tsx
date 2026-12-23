@@ -18,7 +18,7 @@ import SuggestionsReviewPanel from '@/Domain/suggestions/SuggestionsReviewPanel'
 import { useDirectory } from '@/Components/directory/useDirectory';
 import { useCan } from '@/Lib/useCan';
 import { govAppsAdminApi } from '@/Domain/govapps/api';
-import { DEFAULT_GOVAPP_ICON } from '@/Domain/govapps/media';
+import GovAppIcon from '@/Domain/govapps/GovAppIcon';
 import type { GovApp, OfficialEntityOption } from '@/Domain/govapps/types';
 
 interface AdminGovAppsProps {
@@ -191,17 +191,14 @@ export default function GovAppsAdminIndex({
                                                 <TableCell className="font-medium">
                                                     <div className="flex items-center gap-3">
                                                         <div className="w-10 h-10 rounded-xl overflow-hidden bg-muted flex-shrink-0 border flex items-center justify-center">
-                                                            <img
-                                                                src={item.icon || DEFAULT_GOVAPP_ICON}
-                                                                alt=""
+                                                            <GovAppIcon
+                                                                icon={item.icon}
                                                                 width={40}
                                                                 height={40}
                                                                 loading="lazy"
                                                                 decoding="async"
                                                                 className="w-full h-full object-cover"
-                                                                onError={(e) => {
-                                                                    (e.target as HTMLImageElement).src = DEFAULT_GOVAPP_ICON;
-                                                                }}
+                                                                placeholderClassName="w-5 h-5 text-muted-foreground/40"
                                                             />
                                                         </div>
                                                         <div>

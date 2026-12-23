@@ -15,7 +15,6 @@ import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import DirectoryViewToggle from '@/Components/directory/DirectoryViewToggle';
 import { useDirectory, type DirectoryFacet } from '@/Components/directory/useDirectory';
 import { PageBody, PageHeader } from '@/Components/layout';
-import { cn } from '@/Lib/utils';
 import DirectorySuggestionDialog from '@/Domain/suggestions/DirectorySuggestionDialog';
 import type { SuggestionCategoryOption, SuggestionTargetOption } from '@/Domain/suggestions/types';
 import { useAutoOpenSuggestion } from '@/Domain/suggestions/useAutoOpenSuggestion';
@@ -265,8 +264,16 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                             // Light surface from semantic tokens so dark favicons stay legible on dark themes
                                             mediaClassName="flex size-14 items-center justify-center rounded-xl bg-background dark:bg-foreground/95 sm:size-14"
                                             media={
-                                                <>
-                                                    {href && (
+                                                href ? (
+                                                    <a
+                                                        href={href}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        tabIndex={-1}
+                                                        aria-hidden="true"
+                                                        className="flex h-full w-full items-center justify-center"
+                                                    >
+                                                        {/* Decorative: the card title links to the same site and names it. */}
                                                         <img
                                                             src={iconSrc}
                                                             alt=""
@@ -281,9 +288,11 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                                                 e.currentTarget.nextElementSibling?.classList.remove('hidden');
                                                             }}
                                                         />
-                                                    )}
-                                                    <Globe className={cn('w-8 h-8 text-muted-foreground dark:text-background', href && 'hidden')} aria-hidden="true" />
-                                                </>
+                                                        <Globe className="hidden w-8 h-8 text-muted-foreground dark:text-background" aria-hidden="true" />
+                                                    </a>
+                                                ) : (
+                                                    <Globe className="w-8 h-8 text-muted-foreground dark:text-background" aria-hidden="true" />
+                                                )
                                             }
                                             title={
                                                 href ? (

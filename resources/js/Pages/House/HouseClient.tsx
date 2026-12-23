@@ -7,6 +7,7 @@ import { RotateCcw, ChartBar, Users, Sparkles } from 'lucide-react';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import DirectoryLoadMore from '@/Components/directory/DirectoryLoadMore';
 import { useDirectory } from '@/Components/directory/useDirectory';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 interface HouseClientProps {
@@ -295,24 +296,27 @@ export default function HouseClient({ initialData, initialHeaders, initialMode }
                                 {mode === 'winners' ? 'الدائرة الانتخابية' : 'المحافظة'}
                             </label>
                             {mode === 'winners' ? (
-                                <select
-                                    id={`${fieldId}-place`}
-                                    className="w-full h-10 px-3 bg-muted border border-border rounded-md outline-none focus:ring-2 focus:ring-primary text-sm text-foreground"
-                                    value={districtFilter}
-                                    onChange={e => setFacet('district', e.target.value === 'all' ? '' : e.target.value)}
+                                <Select
+                                    value={districtFilter || 'all'}
+                                    onValueChange={(value) => setFacet('district', value === 'all' ? '' : value)}
                                 >
-                                    <option value="all" className="bg-card">الكل</option>
-                                    {districts.map(d => <option key={d} value={d} className="bg-card">{d}</option>)}
-                                </select>
+                                    <SelectTrigger id={`${fieldId}-place`} className="h-10 w-full bg-muted/50">
+                                        <SelectValue placeholder="الكل" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">الكل</SelectItem>
+                                        {districts.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
                             ) : (
-                                <select
-                                    id={`${fieldId}-place`}
-                                    className="w-full h-10 px-3 bg-muted border border-border rounded-md outline-none focus:ring-2 focus:ring-primary text-sm text-foreground"
-                                    value={province}
-                                    onChange={e => setProvince(e.target.value)}
-                                >
-                                    {PROVINCES.map(p => <option key={p.key} value={p.key} className="bg-card">{p.label}</option>)}
-                                </select>
+                                <Select value={province} onValueChange={setProvince}>
+                                    <SelectTrigger id={`${fieldId}-place`} className="h-10 w-full bg-muted/50">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {PROVINCES.map((p) => <SelectItem key={p.key} value={p.key}>{p.label}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
                             )}
                         </div>
                     )}
@@ -330,63 +334,63 @@ export default function HouseClient({ initialData, initialHeaders, initialMode }
                     <div className="md:col-span-2 grid grid-cols-2 md:grid-cols-4 gap-3">
                         <div>
                             <label htmlFor={`${fieldId}-sex`} className="block text-xs font-medium text-muted-foreground mb-1">الجنس</label>
-                            <select
-                                id={`${fieldId}-sex`}
-                                className="w-full h-10 px-2 bg-muted border border-border rounded-md outline-none focus:ring-2 focus:ring-primary text-sm text-foreground"
-                                value={sexFilter}
-                                onChange={e => setFacet('sex', e.target.value)}
-                            >
-                                <option value="" className="bg-card">الكل</option>
-                                <option value="ذكر" className="bg-card">ذكر</option>
-                                <option value="أنثى" className="bg-card">أنثى</option>
-                            </select>
+                            <Select value={sexFilter || '__all__'} onValueChange={(value) => setFacet('sex', value === '__all__' ? '' : value)}>
+                                <SelectTrigger id={`${fieldId}-sex`} className="h-10 w-full bg-muted/50">
+                                    <SelectValue placeholder="الكل" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="__all__">الكل</SelectItem>
+                                    <SelectItem value="ذكر">ذكر</SelectItem>
+                                    <SelectItem value="أنثى">أنثى</SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
                         <div>
                             <label htmlFor={`${fieldId}-age`} className="block text-xs font-medium text-muted-foreground mb-1">العمر</label>
-                            <select
-                                id={`${fieldId}-age`}
-                                className="w-full h-10 px-2 bg-muted border border-border rounded-md outline-none focus:ring-2 focus:ring-primary text-sm text-foreground"
-                                value={ageFilter}
-                                onChange={e => setFacet('age', e.target.value)}
-                            >
-                                <option value="" className="bg-card">الكل</option>
-                                <option value="lt30" className="bg-card">أقل من 30</option>
-                                <option value="30s" className="bg-card">30-39</option>
-                                <option value="40s" className="bg-card">40-49</option>
-                                <option value="50s" className="bg-card">50-59</option>
-                                <option value="60p" className="bg-card">+60</option>
-                            </select>
+                            <Select value={ageFilter || '__all__'} onValueChange={(value) => setFacet('age', value === '__all__' ? '' : value)}>
+                                <SelectTrigger id={`${fieldId}-age`} className="h-10 w-full bg-muted/50">
+                                    <SelectValue placeholder="الكل" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="__all__">الكل</SelectItem>
+                                    <SelectItem value="lt30">أقل من 30</SelectItem>
+                                    <SelectItem value="30s">30-39</SelectItem>
+                                    <SelectItem value="40s">40-49</SelectItem>
+                                    <SelectItem value="50s">50-59</SelectItem>
+                                    <SelectItem value="60p">+60</SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
 
                         {mode === 'voters' && (
                             <div>
                                 <label htmlFor={`${fieldId}-appeal`} className="block text-xs font-medium text-muted-foreground mb-1">حالة الطعن</label>
-                                <select
-                                    id={`${fieldId}-appeal`}
-                                    className="w-full h-10 px-2 bg-muted border border-border rounded-md outline-none focus:ring-2 focus:ring-primary text-sm text-foreground"
-                                    value={appealFilter}
-                                    onChange={e => setFacet('appeal', e.target.value)}
-                                >
-                                    <option value="" className="bg-card">الكل</option>
-                                    <option value="appealed" className="bg-card">مطعون</option>
-                                    <option value="notAppealed" className="bg-card">سليم</option>
-                                </select>
+                                <Select value={appealFilter || '__all__'} onValueChange={(value) => setFacet('appeal', value === '__all__' ? '' : value)}>
+                                    <SelectTrigger id={`${fieldId}-appeal`} className="h-10 w-full bg-muted/50">
+                                        <SelectValue placeholder="الكل" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="__all__">الكل</SelectItem>
+                                        <SelectItem value="appealed">مطعون</SelectItem>
+                                        <SelectItem value="notAppealed">سليم</SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
                         )}
 
                         {mode === 'candidates' && (
                             <div>
                                 <label htmlFor={`${fieldId}-result`} className="block text-xs font-medium text-muted-foreground mb-1">النتيجة</label>
-                                <select
-                                    id={`${fieldId}-result`}
-                                    className="w-full h-10 px-2 bg-muted border border-border rounded-md outline-none focus:ring-2 focus:ring-primary text-sm text-foreground"
-                                    value={resultFilter}
-                                    onChange={e => setFacet('result', e.target.value)}
-                                >
-                                    <option value="" className="bg-card">الكل</option>
-                                    <option value="winner" className="bg-card">فائز</option>
-                                    <option value="notWinner" className="bg-card">غير فائز</option>
-                                </select>
+                                <Select value={resultFilter || '__all__'} onValueChange={(value) => setFacet('result', value === '__all__' ? '' : value)}>
+                                    <SelectTrigger id={`${fieldId}-result`} className="h-10 w-full bg-muted/50">
+                                        <SelectValue placeholder="الكل" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="__all__">الكل</SelectItem>
+                                        <SelectItem value="winner">فائز</SelectItem>
+                                        <SelectItem value="notWinner">غير فائز</SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
                         )}
 

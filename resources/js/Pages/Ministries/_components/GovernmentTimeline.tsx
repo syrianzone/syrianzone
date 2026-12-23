@@ -290,7 +290,7 @@ export function GovernmentTimeline({
                                                     <div className="flex flex-wrap items-start justify-between gap-1.5">
                                                         <Link
                                                             href={`/ministries/${item.ministrySlug}`}
-                                                            className="font-bold text-foreground hover:text-primary hover:underline"
+                                                            className="inline-flex min-h-6 items-center font-bold text-foreground hover:text-primary hover:underline"
                                                         >
                                                             {item.ministryName}
                                                         </Link>
@@ -301,11 +301,11 @@ export function GovernmentTimeline({
                                                         )}
                                                     </div>
 
-                                                    <p className="mt-1 font-semibold text-primary">
+                                                    <p className="font-semibold text-primary">
                                                         {item.holder.govtcvs_url ? (
                                                             <Link
                                                                 href={item.holder.govtcvs_url}
-                                                                className="hover:underline"
+                                                                className="inline-flex min-h-6 items-center hover:underline"
                                                             >
                                                                 {item.holder.name}
                                                             </Link>

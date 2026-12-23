@@ -397,7 +397,7 @@ export default function MinistriesIndex({
                                                         <Link
                                                             key={succ.slug}
                                                             href={`/ministries/${succ.slug}`}
-                                                            className="font-semibold text-primary hover:underline"
+                                                            className="inline-flex min-h-6 items-center font-semibold text-primary hover:underline"
                                                         >
                                                             {succ.name_ar}
                                                         </Link>

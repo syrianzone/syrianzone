@@ -20,7 +20,7 @@ final class PhonebookCache
 {
     public const CATEGORIES_KEY = 'phonebook:db_categories_v1';
 
-    public const ENTRIES_KEY = 'phonebook:db_entries_v3';
+    public const ENTRIES_KEY = 'phonebook:db_entries_v4';
 
     /**
      * @return Collection<int, PhonebookCategory>
@@ -43,6 +43,9 @@ final class PhonebookCache
             $entries = PhonebookEntry::with('category')
                 ->where('is_active', true)
                 ->whereHas('category', fn ($q) => $q->where('is_active', true))
+                // An entry's order counts from 1 inside its category, so the category's order comes first.
+                ->orderBy(PhonebookCategory::select('order_column')->whereColumn('phonebook_categories.id', 'phonebook_entries.category_id'))
+                ->orderBy('category_id')
                 ->orderBy('order_column')
                 ->get();
 

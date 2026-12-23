@@ -156,7 +156,7 @@ export default function HouseMemberShow({
                 <PageBody className="space-y-8 pt-6">
                     <Card className="border-border bg-card">
                         <CardContent className="space-y-5 p-6 sm:p-8">
-                            <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+                            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-3">
                                 {facts.map((fact) => (
                                     <div key={fact.label} className="border-b border-border/50 pb-3">
                                         <dt className="text-xs text-muted-foreground">{fact.label}</dt>

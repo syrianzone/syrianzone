@@ -1686,6 +1686,9 @@ describe('pages render their content on the server', () => {
         expect(page.match(/<main[\s>]/g)).toHaveLength(1);
         for (const job of jobs.slice(0, 24)) expect(page).toContain(`href="${job.url.replace(/&/g, '&amp;')}"`);
         expect(page).toContain('href="https://example.gov.sy/jobs"');
+        // On phones the map starts folded, so the search and the jobs come first.
+        expect(page).toMatch(/aria-expanded="false" aria-controls="jobs-map-panel"/);
+        expect(page).toMatch(/id="jobs-map-panel" class="max-lg:hidden"/);
         expect(page).toContain('href="/sites"');
     });
 

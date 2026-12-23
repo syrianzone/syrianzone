@@ -561,13 +561,13 @@ export default function JusticePage() {
                     <div
                         {...tabs.tabListProps}
                         aria-label="أقسام العدالة الانتقالية"
-                        className="flex items-center gap-6 overflow-x-auto border-b border-border no-scrollbar"
+                        className="grid grid-cols-3 border-b border-border sm:flex sm:items-center sm:gap-6"
                     >
                         {(
                             [
-                                { id: 'deck', label: 'مجموعة الأوراق', count: DECK_CARDS.length },
-                                { id: 'verdicts', label: 'سجل الأحكام والمحاكمات', count: verdicts.length },
-                                { id: 'detainees', label: 'الموقوفون والرتب', count: individuals.length },
+                                { id: 'deck', label: 'مجموعة الأوراق', shortLabel: 'الأوراق', count: DECK_CARDS.length },
+                                { id: 'verdicts', label: 'سجل الأحكام والمحاكمات', shortLabel: 'الأحكام', count: verdicts.length },
+                                { id: 'detainees', label: 'الموقوفون والرتب', shortLabel: 'الموقوفون', count: individuals.length },
                             ] as const
                         ).map((item) => {
                             const selected = activeTab === item.id;
@@ -577,13 +577,14 @@ export default function JusticePage() {
                                     type="button"
                                     {...tabs.tabProps(item.id)}
                                     className={cn(
-                                        'relative inline-flex shrink-0 items-center gap-2 pb-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                        'relative inline-flex items-center justify-center gap-1.5 pb-3 sm:gap-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                         selected
                                             ? 'text-foreground'
                                             : 'text-muted-foreground hover:text-foreground',
                                     )}
                                 >
-                                    <span>{item.label}</span>
+                                    <span className="sm:hidden">{item.shortLabel}</span>
+                                    <span className="max-sm:hidden">{item.label}</span>
                                     <span
                                         className={cn(
                                             'rounded-full px-2 py-0.5 text-xs tabular-nums',

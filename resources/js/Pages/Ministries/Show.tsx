@@ -122,7 +122,7 @@ export default function MinistriesShow({
                             <Badge variant="secondary">
                                 {MINISTRY_KIND_LABELS[ministry.kind]}
                             </Badge>
-                            <Badge variant={ministry.status === 'current' ? 'default' : 'outline'}>
+                            <Badge variant="outline">
                                 {MINISTRY_STATUS_LABELS[ministry.status]}
                             </Badge>
                         </>
@@ -160,7 +160,7 @@ export default function MinistriesShow({
                                         <p className="text-xl font-black text-foreground">
                                             {current.name}
                                         </p>
-                                        <p className="text-sm font-semibold text-primary">
+                                        <p className="text-sm font-semibold text-foreground">
                                             {current.title}
                                         </p>
                                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">

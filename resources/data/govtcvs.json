@@ -5,7 +5,7 @@
       "key": "in_office",
       "label": "على رأس عمله",
       "glyph": "BadgeCheck",
-      "badge_variant": "default",
+      "badge_variant": "outline",
       "card_tone": "primary",
       "tone": "text-primary"
     },
@@ -39,7 +39,7 @@
       "key": "presidency",
       "label": "رئاسة الجمهورية",
       "rank": 1,
-      "badge_variant": "default",
+      "badge_variant": "outline",
       "card_tone": "primary",
       "tone": "text-primary"
     },
@@ -47,7 +47,7 @@
       "key": "minister",
       "label": "وزير",
       "rank": 2,
-      "badge_variant": "default",
+      "badge_variant": "outline",
       "card_tone": "primary",
       "tone": "text-primary"
     },
@@ -55,7 +55,7 @@
       "key": "governor",
       "label": "محافظ",
       "rank": 3,
-      "badge_variant": "secondary",
+      "badge_variant": "outline",
       "card_tone": "soft",
       "tone": "text-foreground"
     },
@@ -63,7 +63,7 @@
       "key": "agency_head",
       "label": "رئيس هيئة أو مؤسسة",
       "rank": 4,
-      "badge_variant": "secondary",
+      "badge_variant": "outline",
       "card_tone": "soft",
       "tone": "text-foreground"
     },
@@ -79,7 +79,7 @@
       "key": "judicial",
       "label": "سلطة قضائية أو دستورية",
       "rank": 6,
-      "badge_variant": "secondary",
+      "badge_variant": "outline",
       "card_tone": "soft",
       "tone": "text-foreground"
     },
@@ -120,21 +120,21 @@
     {
       "key": "caretaker_2024",
       "label": "حكومة تسيير الأعمال (2024)",
-      "badge_variant": "secondary",
+      "badge_variant": "outline",
       "card_tone": "soft",
       "tone": "text-muted-foreground"
     },
     {
       "key": "transitional_2025",
       "label": "الحكومة الانتقالية (2025)",
-      "badge_variant": "default",
+      "badge_variant": "outline",
       "card_tone": "primary",
       "tone": "text-primary"
     },
     {
       "key": "reshuffle_2026",
       "label": "تعديلات وتعيينات (2026)",
-      "badge_variant": "default",
+      "badge_variant": "outline",
       "card_tone": "primary",
       "tone": "text-primary"
     },
@@ -190,7 +190,7 @@
     {
       "key": "promoted",
       "label": "ترقية إلى منصب أعلى",
-      "badge_variant": "default",
+      "badge_variant": "secondary",
       "card_tone": "primary",
       "tone": "text-primary"
     },

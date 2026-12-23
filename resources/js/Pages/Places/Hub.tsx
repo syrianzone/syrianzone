@@ -75,7 +75,7 @@ function PlaceHubCard({ place, index }: { place: PlaceHubItem; index: number }) 
 
         <CardContent className="flex min-w-0 flex-1 flex-col justify-between gap-1.5 p-0 sm:gap-3 sm:p-4">
           <div className="space-y-1 sm:space-y-2">
-            <h3 className="text-sm font-bold text-foreground transition-colors group-hover:text-primary sm:text-base">
+            <h3 className="break-words text-sm font-bold text-foreground transition-colors group-hover:text-primary sm:text-base">
               {place.name}
             </h3>
 

@@ -270,7 +270,7 @@ export default function MinistriesIndex({
                                             </p>
 
                                             {item.decree && (
-                                                <p className="text-xs font-semibold text-primary">
+                                                <p className="text-xs font-semibold text-foreground">
                                                     {item.decree}
                                                 </p>
                                             )}

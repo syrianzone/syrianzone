@@ -232,8 +232,8 @@ export function GovernmentTimeline({
                                     {/* Structural changes (mergers/splits/reshuffles) in this era */}
                                     {eraChanges.length > 0 && (
                                         <div className="space-y-2">
-                                            <p className="flex items-center gap-1.5 text-xs font-bold text-primary">
-                                                <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
+                                            <p className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                                                <GitBranch className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                                                 <span>أبرز التحوّلات الهيكلية</span>
                                             </p>
                                             <ol className={cn('grid gap-2', isFiltered && 'md:grid-cols-2')}>
@@ -302,7 +302,7 @@ export function GovernmentTimeline({
                                                         )}
                                                     </div>
 
-                                                    <p className="font-semibold text-primary">
+                                                    <p className="font-semibold text-foreground">
                                                         {item.holder.govtcvs_url ? (
                                                             <Link
                                                                 href={item.holder.govtcvs_url}

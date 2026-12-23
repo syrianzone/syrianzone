@@ -48,7 +48,7 @@ export default function CareerTimeline({ tenures }: Props) {
                     tenure.start_date_precision && tenure.start_date_precision !== 'exact'
                         ? DATE_PRECISION_LABELS[tenure.start_date_precision as GovtDatePrecision]
                         : null;
-                const endDateNote = estimatedDateNote(tenure.end_date_precision);
+                const endDateNote = estimatedDateNote(tenure.end_date_precision, 'ended');
 
                 return (
                     <li key={tenure.id} className="relative">

@@ -691,7 +691,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                 {language === 'ar' ? formatArabicCount(orderedFiltered.length, { one: 'جهة واحدة', two: 'جهتان', few: 'جهات', many: 'جهة' }) : `${orderedFiltered.length}`}
                             </span>
                         </div>
-                        <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 [&_a]:inline-block [&_a]:max-w-full [&_a]:truncate [&_a]:py-0.5 [&_a]:font-medium [&_a]:text-foreground [&_a]:underline-offset-4 [&_a:hover]:text-primary [&_a:hover]:underline [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring">
+                        <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 [&_a]:inline-block [&_a]:py-0.5 [&_a]:font-medium [&_a]:text-foreground [&_a]:underline-offset-4 [&_a:hover]:text-primary [&_a:hover]:underline [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring">
                             {orderedFiltered.map((item) => {
                                 const displayName = (language === 'ar' ? item.name_ar || item.name : item.name || item.name_ar).trim() || item.id;
                                 const rawWebsite = item.socials?.website?.trim();
@@ -720,7 +720,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                             <span
                                                 lang={contentLang}
                                                 dir={contentDir}
-                                                className="inline-block max-w-full truncate py-0.5 font-medium text-foreground"
+                                                className="inline-block py-0.5 font-medium text-foreground"
                                             >
                                                 {displayName}
                                             </span>

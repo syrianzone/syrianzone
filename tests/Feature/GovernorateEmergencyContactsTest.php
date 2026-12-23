@@ -3,8 +3,11 @@
 use App\Models\PhonebookEntry;
 use App\Support\Facts;
 use Database\Seeders\PhonebookSeeder;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 
 const NATIONAL_EMERGENCY_CONTACTS = [
     'طوارئ سوريا: الإسعاف السريع والطوارئ الصحية | 110',
@@ -159,4 +162,23 @@ test('the response is a vCard a phone can open, under an ASCII file name', funct
 
 test('an unknown governorate has no file', function () {
     $this->get('/governorates/atlantis/emergency.vcf')->assertNotFound();
+});
+
+test('a phonebook that cannot be read gives an error, never a file without the local numbers', function () {
+    Exceptions::fake();
+    Schema::rename('phonebook_entries', 'phonebook_entries_unreadable');
+
+    $response = $this->get('/governorates/aleppo/emergency.vcf')->assertStatus(503);
+
+    expect($response->headers->get('Content-Type'))->not->toContain('text/vcard')
+        ->and($response->getContent())->not->toContain('BEGIN:VCARD');
+    Exceptions::assertReported(QueryException::class);
+});
+
+test('the governorate page still opens with the national numbers when the phonebook cannot be read', function () {
+    Schema::rename('phonebook_entries', 'phonebook_entries_unreadable');
+
+    $this->get('/governorates/aleppo')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->has('nationalEmergency', 8)->has('phonebook', 0));
 });

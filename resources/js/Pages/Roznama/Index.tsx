@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from '@inertiajs/react';
 import {
     Calendar, Sparkles, AlertCircle, Info, CalendarDays,
@@ -193,6 +193,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
         loading,
         error: prayerError,
         timeZone: prayerTimeZone,
+        reload: reloadPrayerTimes,
     } = usePrayerTimes(location, method, { enabled: mounted });
     const error = prayerError
         ? prayerError.timedOut
@@ -232,6 +233,23 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
         return () => clearInterval(timer);
     }, []);
 
+    // The national calendar day, not this browser's: the same boundary the
+    // prayer log and the timings API use. One value for the holiday filter, the
+    // "days left" badge and the events filter, recomputed once per day.
+    const syriaDayKey = mounted ? todayKey(todayDate) : (serverToday?.iso ?? todayKey(todayDate));
+    const lastPrayerDayKeyRef = useRef<string | null>(null);
+    useEffect(() => {
+        if (!mounted) return;
+        if (lastPrayerDayKeyRef.current === null) {
+            lastPrayerDayKeyRef.current = syriaDayKey;
+            return;
+        }
+        if (lastPrayerDayKeyRef.current !== syriaDayKey) {
+            lastPrayerDayKeyRef.current = syriaDayKey;
+            reloadPrayerTimes();
+        }
+    }, [mounted, syriaDayKey, reloadPrayerTimes]);
+
     useEffect(() => {
         if (!mounted) return;
 
@@ -269,9 +287,8 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                     eventTime: e.event_time ?? '',
                     category: e.category ? { nameAr: e.category, nameEn: '' } : null,
                 })) as F3aliaEvent[];
-                const todayStr = todayKey();
                 const upcoming = fetchedEvents
-                    .filter((e) => e.eventDate >= todayStr)
+                    .filter((e) => e.eventDate >= syriaDayKey)
                     .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
                 setEvents(upcoming);
             } catch (err) {
@@ -295,7 +312,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
             clearTimeout(timer);
             ctrl.abort();
         };
-    }, [location.city, showOtherGovEvents, mounted]);
+    }, [location.city, showOtherGovEvents, mounted, syriaDayKey]);
 
     /** Device storage belongs to Domain/location; the account mirror is ours. */
     const handleLocationChange = (patch: LocationPatch) => {
@@ -317,10 +334,6 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
     const currentYear = mounted ? todayInSyria(todayDate).getFullYear() : (serverYear ?? todayDate.getUTCFullYear());
     const holidays = useMemo(() => holidaysForYear(currentYear), [currentYear]);
 
-    // The national calendar day, not this browser's: the same boundary the
-    // prayer log and the timings API use. One value for the holiday filter, the
-    // "days left" badge and the events filter, recomputed once per day.
-    const syriaDayKey = mounted ? todayKey(todayDate) : (serverToday?.iso ?? todayKey(todayDate));
     const startOfToday = useMemo(
         () => (mounted ? todayInSyria(todayDate) : (parseIsoCalendarDate(serverToday?.iso) ?? new Date(currentYear, 0, 1))),
         [mounted, syriaDayKey, serverToday?.iso, currentYear],

@@ -226,6 +226,10 @@ export const SKY_PHASE_LABELS_AR: Record<SkyPhaseKey, string> = {
 export type PolarDaylightState = 'normal' | 'midnight-sun' | 'polar-night';
 
 export interface SolarDaylightState {
+  /** Exact UTC epoch milliseconds this state was computed for. */
+  instantMs: number;
+  /** Optional IANA time zone used for wall-clock fields (undefined = device zone). */
+  timeZone?: string;
   /** Apparent ecliptic longitude of the Sun in [0, 2π): 0=March equinox, π/2=June solstice. */
   solarLongitudeRad: number;
   /** Solar declination in radians. */
@@ -766,6 +770,8 @@ export function getSolarDaylightState(
   const seasonKey = seasonFromSolarLongitude(sun.lambdaRad, lat);
 
   return {
+    instantMs: ms,
+    timeZone,
     solarLongitudeRad: sun.lambdaRad,
     declinationRad: sun.decRad,
     equationOfTimeMin: eotHours * 60,
@@ -786,6 +792,39 @@ export function getSolarDaylightState(
     daysInYear,
     yearProgress,
   };
+}
+
+/** Convert a wall-clock hour on `wall + dayOffset` in `timeZone` (or device zone) to UTC ms. */
+function wallHourToUtcMs(
+  wall: { year: number; month: number; day: number },
+  hour: number,
+  dayOffset: number,
+  timeZone?: string,
+): number {
+  const totalSeconds = Math.round(norm24(hour) * 3600);
+  const wholeHours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  if (!timeZone) {
+    return new Date(wall.year, wall.month - 1, wall.day + dayOffset, wholeHours, minutes, seconds).getTime();
+  }
+  const wallUtc = Date.UTC(wall.year, wall.month - 1, wall.day + dayOffset, wholeHours, minutes, seconds);
+  let guess = wallUtc - timeZoneOffsetHours(new Date(wallUtc), timeZone) * 3_600_000;
+  guess = wallUtc - timeZoneOffsetHours(new Date(guess), timeZone) * 3_600_000;
+  return guess;
+}
+
+/** Elapsed minutes from `solar`'s instant to the next wall-clock `targetHour` (DST-aware). */
+function minutesUntilTargetHour(solar: SolarDaylightState, clock: number, targetHour: number): number {
+  if (Math.abs(clock - solar.localClockHours) < 1e-4) {
+    const wall = readWallFields(new Date(solar.instantMs), solar.timeZone);
+    const dayOffset = norm24(targetHour) >= clock ? 0 : 1;
+    const targetMs = wallHourToUtcMs(wall, targetHour, dayOffset, solar.timeZone);
+    if (targetMs >= solar.instantMs) {
+      return Math.max(0, Math.round((targetMs - solar.instantMs) / 60_000));
+    }
+  }
+  return Math.max(0, Math.round(norm24(targetHour - clock) * 60));
 }
 
 /** True when `hour` falls within the clockwise 24-hour arc `[start, end)` (handles midnight wrap). */
@@ -899,8 +938,8 @@ export function resolveDaylightTimeline(
   const daylightProgress =
     isDaytime && rawDaySpan > 0 ? Math.max(0, Math.min(1, elapsedDay / rawDaySpan)) : null;
 
-  const minutesUntilSunset = isDaytime ? Math.max(0, Math.round(norm24(maghribHours - clock) * 60)) : null;
-  const minutesUntilSunrise = !isDaytime ? Math.max(0, Math.round(norm24(sunriseHours - clock) * 60)) : null;
+  const minutesUntilSunset = isDaytime ? minutesUntilTargetHour(solar, clock, maghribHours) : null;
+  const minutesUntilSunrise = !isDaytime ? minutesUntilTargetHour(solar, clock, sunriseHours) : null;
 
   let skyPhaseKey: SkyPhaseKey;
   if (!isDaytime && isHourInSpan(clock, dawnStart, sunriseHours)) {

@@ -255,8 +255,9 @@ export function CelestialObservatory({
   );
 
   const liveClockHours = mounted ? localWallHours(astroDate, effectiveTimeZone) : solar.localClockHours;
-  // Ignore retained timings from a previous location while replacement timings are loading or failed.
+  // Ignore retained timings/hijri from a previous location while replacement timings are loading or failed.
   const activePrayerTimes = loadingPrayer || prayerError ? null : prayerTimes;
+  const activeApiHijri = loadingPrayer || prayerError ? null : apiHijri;
   const daylightTimeline = useMemo(
     () => resolveDaylightTimeline(activePrayerTimes, solar, liveClockHours),
     [activePrayerTimes, solar, liveClockHours],
@@ -280,8 +281,8 @@ export function CelestialObservatory({
     : serverToday?.gregorianAr || formatGregorianSyrian(fallbackDate, 'latn');
 
   const hijriText = mounted
-    ? apiHijri
-      ? `${apiHijri} هـ`
+    ? activeApiHijri
+      ? `${activeApiHijri} هـ`
       : formatHijriDate(astroDate, effectiveTimeZone, 'latn')
     : serverToday?.hijriAr || '\u00A0';
 
@@ -417,15 +418,15 @@ export function CelestialObservatory({
             <SectionHeading as="h2" className="min-w-0 flex-1 [word-spacing:0.06em]">
               <span className="truncate">مواقيت الصلاة في {placeLabel}</span>
             </SectionHeading>
-            {apiHijri && (
+            {activeApiHijri && (
               <span className="hidden shrink-0 text-xs font-medium text-muted-foreground sm:inline">
-                {apiHijri} هـ
+                {activeApiHijri} هـ
               </span>
             )}
           </div>
 
           <LivePrayerList
-            prayerTimes={prayerTimes}
+            prayerTimes={activePrayerTimes}
             prayerTimeZone={prayerTimeZone}
             loading={loadingPrayer}
             error={prayerError}
@@ -441,7 +442,7 @@ export function CelestialObservatory({
               : `طريقة ${chosenMethod.nameAr} (${chosenMethod.detail}) — اخترتها في الإعدادات.`}
           </p>
           <Link href="/muslim/ramadan" className="shrink-0 font-semibold text-primary hover:underline">
-            إمساكية رمضان 1448 هـ / 2027 م
+            إمساكية رمضان
           </Link>
         </div>
       </div>

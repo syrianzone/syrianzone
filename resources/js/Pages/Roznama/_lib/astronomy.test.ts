@@ -211,6 +211,22 @@ describe('solar daylight and seasons (Damascus, 33.5138°N 36.2765°E)', () => {
     // Solar noon in NYC on 2026-03-08 EDT is ~13:06
     expect(beforeSwitch.solarNoonHours).toBeGreaterThan(12.9);
     expect(beforeSwitch.solarNoonHours).toBeLessThan(13.3);
+
+    // Sunrise countdown across the spring-forward DST transition must subtract real instants, not wall hours:
+    // 01:00 EST (06:00Z) to ~07:17 EDT (~11:17Z) is ~317 elapsed minutes, not ~377.
+    const oneAmEst = getSolarDaylightState(utc(2026, 3, 8, 6, 0), 40.7128, -74.006, 'America/New_York');
+    const springTimeline = resolveDaylightTimeline(null, oneAmEst);
+    expect(springTimeline.isDaytime).toBe(false);
+    expect(springTimeline.minutesUntilSunrise).toBeGreaterThan(300);
+    expect(springTimeline.minutesUntilSunrise).toBeLessThan(335);
+
+    // Fall-back DST transition (Nov 1, 2026 02:00 EDT -> 01:00 EST):
+    // 00:30 EDT (04:30Z) to ~06:26 EST (~11:26Z) is ~416 elapsed minutes (includes the extra hour), not ~356.
+    const fallBack = getSolarDaylightState(utc(2026, 11, 1, 4, 30), 40.7128, -74.006, 'America/New_York');
+    const fallTimeline = resolveDaylightTimeline(null, fallBack);
+    expect(fallTimeline.isDaytime).toBe(false);
+    expect(fallTimeline.minutesUntilSunrise).toBeGreaterThan(400);
+    expect(fallTimeline.minutesUntilSunrise).toBeLessThan(435);
   });
 });
 

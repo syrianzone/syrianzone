@@ -694,5 +694,7 @@ describe('aman domain datasets and helpers', () => {
     expect(formatArabicCount(103, ARABIC_COUNTS.round)).toBe('103 جولات');
     expect(formatArabicCount(110, ARABIC_COUNTS.round)).toBe('110 جولات');
     expect(formatArabicCount(111, ARABIC_COUNTS.round)).toBe('111 جولة');
+    expect(formatArabicCount(0, ARABIC_COUNTS.safeSituation)).toBe('0 موقف آمن');
+    expect(formatArabicCount(100, ARABIC_COUNTS.safeSituation)).toBe('100 موقف آمن');
   });
 });

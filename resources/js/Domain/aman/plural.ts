@@ -32,6 +32,7 @@ export const ARABIC_COUNTS = {
     two: 'موقفان آمنان',
     few: 'مواقف آمنة',
     many: 'موقفاً آمناً',
+    hundred: 'موقف آمن',
   },
   trapSpotted: {
     one: 'حيلة مكشوفة واحدة',

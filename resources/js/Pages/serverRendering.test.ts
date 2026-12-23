@@ -602,7 +602,7 @@ describe('pages render their content on the server', () => {
         expect(html).not.toContain('على رأس عمله');
     });
 
-    it('marks an estimated end date on an official’s page and card', async () => {
+    it('marks an estimated end date on an official’s page and card, and counts the posts in words', async () => {
         const dates = {
             started_at: '2025-03-29',
             start_date_precision: 'exact',
@@ -615,12 +615,13 @@ describe('pages render their content on the server', () => {
         const timeline = ReactDOMServer.renderToStaticMarkup(createElement(CareerTimeline, { tenures: [post] as never }));
         const card = ReactDOMServer.renderToStaticMarkup(
             createElement(OfficialCard, {
-                official: { slug: 'official-1', full_name_ar: 'المسؤول', display_name_ar: 'المسؤول', office_status: 'out_of_office', cv_completeness: 'partial_bio', tenures_count: 1, active_tenure: post } as never,
+                official: { slug: 'official-1', full_name_ar: 'المسؤول', display_name_ar: 'المسؤول', office_status: 'out_of_office', cv_completeness: 'partial_bio', tenures_count: 2, active_tenure: post } as never,
             }),
         );
 
         expect(timeline).toContain('مُستنتج من تعيين الخلف');
         expect(card).toContain('مُستنتج من تعيين الخلف');
+        expect(card).toContain('منصبان');
     });
 
     it('renders roznama lead with Gregorian/Hijri dates, next holiday, Ramadan countdown, and calendar keywords', async () => {

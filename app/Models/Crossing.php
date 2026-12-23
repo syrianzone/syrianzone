@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -129,18 +130,25 @@ class Crossing extends Model
 
     /**
      * The day this row's facts date from: its last edit, or the snapshot's own
-     * date while the row is still as it was seeded.
+     * date while the row is still as it was seeded. A newer file does not
+     * change a seeded row, so its newer date is only for a row that agrees.
      *
      * @param  array{meta: array<string, mixed>, crossings: list<array<string, mixed>>}  $snapshot
      */
     private function asOf(array $snapshot): ?string
     {
         $edited = $this->updated_at?->gt($this->created_at) ?? false;
-        $seeded = array_column($snapshot['crossings'], 'asOf', 'slug');
+        $seeded = collect($snapshot['crossings'])->firstWhere('slug', $this->slug);
 
-        return array_key_exists($this->slug, $seeded) && ! $edited
-            ? $seeded[$this->slug]
-            : $this->updated_at?->timezone('Asia/Damascus')->toDateString();
+        if ($seeded === null || $edited) {
+            return $this->updated_at?->timezone('Asia/Damascus')->toDateString();
+        }
+
+        $facts = ['status', 'hours_ar', 'notes_ar'];
+
+        return $this->only($facts) == Arr::only($seeded, $facts)
+            ? $seeded['asOf']
+            : ($snapshot['meta']['asOf'] ?? null);
     }
 
     /**

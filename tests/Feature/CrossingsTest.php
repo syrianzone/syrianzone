@@ -59,6 +59,15 @@ test('a row is dated by its last edit, and by the snapshot until then', function
         ->and(publicCrossing('new-gate')['asOf'])->toBe('2027-01-06');
 });
 
+test('a row still holding older facts does not take the date of newer ones', function () {
+    $this->seed(CrossingSeeder::class);
+    Crossing::where('slug', 'jdaydet-yabous')->toBase()->update(['hours_ar' => 'على مدار الساعة']);
+    Crossing::forgetPublicCache();
+
+    expect(publicCrossing('jdaydet-yabous')['asOf'])->toBe('2026-08-29')
+        ->and(publicCrossing('dabbousieh')['asOf'])->toBe('2026-12-24');
+});
+
 test('a crossing page carries its own row and its neighbours on the same border', function () {
     $this->seed(CrossingSeeder::class);
     editCrossing('nassib', ['name_ar' => 'منفذ نصيب المعدّل']);

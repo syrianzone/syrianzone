@@ -29,7 +29,9 @@ admin, or with a migration that checks the old value first. The site search
 finds crossings by name in the same file, so it shows no open or closed state.
 
 `asOf` dates each row: its last edit, or the file's date (the row's own `asOf`,
-else `meta.asOf`) while the row is still as it was seeded. The crossing's page prints it.
+else `meta.asOf`) while the row is still as it was seeded. A seeded row whose
+facts differ from the file is older than it, so it gets `meta.asOf`. The
+crossing's page prints the date.
 
 ## Status
 
@@ -40,7 +42,7 @@ else `meta.asOf`) while the row is still as it was seeded. The crossing's page p
 | `opening` | The admin's status is `opening_soon` |
 | `closed` | The admin's status is `closed`, or an `override` says so |
 | `unknown` | The admin's status is `unknown`, or the row has no working windows |
-| `goods` | Every window open now carries trade alone (`مفتوح للشحن فقط`), by the window's label or else the row's traffic type |
+| `goods` | Working, for trade alone (`مفتوح للشحن فقط`): the row's traffic type says so, or the label of every window open now does |
 | `open` / `closed` | By the working windows, on the Damascus clock |
 
 `goods` exists because green means a traveller can cross: al-Tanf carries only

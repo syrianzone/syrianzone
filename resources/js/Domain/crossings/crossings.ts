@@ -163,7 +163,9 @@ export function statusOf(c: Crossing, nowMin: number | null): Status {
 
     const working = c.windows.filter((win) => isWindowOpen(win, nowMin));
     if (working.length === 0) return 'closed';
-    return working.every((win) => isGoodsOnly(win.label ?? c.opType)) ? 'goods' : 'open';
+    // Trade-only traffic wins: an admin can type it while the windows keep their labels.
+    const goods = isGoodsOnly(c.opType) || working.every((win) => isGoodsOnly(win.label ?? null));
+    return goods ? 'goods' : 'open';
 }
 
 /**
@@ -173,6 +175,7 @@ export function statusOf(c: Crossing, nowMin: number | null): Status {
 export function windowOpen(c: Crossing, win: WorkWindow, nowMin: number | null): boolean | null {
     const status = statusOf(c, nowMin);
     if (nowMin === null || status === 'unknown' || c.override?.status === 'open') return null;
+    if (status === 'goods' && win.label && !isGoodsOnly(win.label)) return false;
     return status !== 'closed' && isWindowOpen(win, nowMin);
 }
 

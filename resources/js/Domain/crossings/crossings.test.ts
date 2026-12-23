@@ -59,6 +59,16 @@ describe('statusOf', () => {
         expect(statusOf(semalka, at('21:00'))).toBe('closed');
     });
 
+    it('believes trade-only traffic over the labels left on the windows', () => {
+        const passengers = { label: 'مسافرين', start: '08:30', end: '17:00' };
+        const trade = { label: 'تجاري', start: '08:30', end: '20:30' };
+        const semalka = crossing({ opType: 'تجاري فقط', windows: [passengers, trade] });
+
+        expect(statusOf(semalka, at('12:00'))).toBe('goods');
+        expect(windowOpen(semalka, passengers, at('12:00'))).toBe(false);
+        expect(windowOpen(semalka, trade, at('12:00'))).toBe(true);
+    });
+
     it('keeps mixed and passenger traffic open', () => {
         for (const opType of ['مسافرين وتجاري', 'مسافرين، وشحن إغاثي إنساني فقط', 'عودة السوريين من لبنان فقط', 'ركاب وشحن', null]) {
             expect(statusOf(crossing({ opType }), at('12:00')), String(opType)).toBe('open');

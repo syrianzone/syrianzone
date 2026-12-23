@@ -2,7 +2,7 @@ import { createElement, Suspense } from 'react';
 import ReactDOMServer from 'react-dom/server';
 import { createInertiaApp } from '@inertiajs/react';
 import { DirectionProvider } from '@radix-ui/react-direction';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { QueryProvider } from '@/Providers/QueryProvider';
 
 async function renderOnServer(component: string, props: Record<string, unknown>, url: string): Promise<string> {
@@ -111,100 +111,74 @@ function nightsFixture() {
     };
 }
 
+const clean = (html: string) => html.replace(/<!-- -->/g, '');
+/** The bare address renders the dark-sky view, so the lights record is rendered on its own. */
+const renderLights = async (props: Record<string, unknown>) =>
+    clean(await renderOnServer('Atlas/_components/NightsLights', { onSky: () => undefined, ...props }, '/atlas/nights'));
+
 describe('/atlas/nights SSR content & accessibility', () => {
-    it('uses the active satellite and its own latest summary on first paint', async () => {
+    // The first import compiles the whole layout, which can outlast one test's timeout in a full run.
+    beforeAll(() => renderOnServer('Atlas/Nights', { nights: nightsFixture() }, '/atlas/nights'), 30_000);
+
+    it('answers the dark-sky question before any JavaScript runs', async () => {
+        const html = clean(await renderOnServer('Atlas/Nights', { nights: nightsFixture() }, '/atlas/nights'));
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html).toContain('سوريا في الليل');
+        expect(html).toContain('href="/atlas"');
+        expect(html).toMatch(/aria-selected="true"[^>]*>السماء المظلمة/);
+        expect(html).toMatch(/\d+% من مساحة سوريا سماؤها مظلمة/);
+        for (const name of ['مظلمة جدًا', 'متوسطة', 'مضاءة', 'سماء مدينة']) expect(html).toContain(name);
+        expect(html).toContain('الألغام');
+        expect(html).toContain('10.1016/j.jqsrt.2018.04.028');
+        expect(html).toContain('تشرين الثاني 2025');
+        expect(html).not.toContain('مشاركة صورة');
+    });
+
+    it('renders the same page for a shared comparison before it restores the link', async () => {
+        const nights = nightsFixture();
+        const bare = await renderOnServer('Atlas/Nights', { nights }, '/atlas/nights');
+        expect(await renderOnServer('Atlas/Nights', { nights }, '/atlas/nights?month=2012-01&base=2026-10&view=change&gov=aleppo')).toBe(bare);
+    });
+
+    it('uses the active satellite and its own latest summary', async () => {
         const fixture = nightsFixture();
         const latest = { ...fixture.months[1], ym: '2026-11', month: 11 };
-        const nights = {
-            ...fixture, series: 'vj146a3', months: [latest],
-            source: { ...fixture.source, satellite: 'NOAA-20', doi: '10.5067/VIIRS/VJ146A3.002' },
-        };
-        const html = await renderOnServer('Atlas/Nights', {
-            nights, seriesOptions: [{ id: 'vnp46a3', satellite: 'Suomi NPP' }, { id: 'vj146a3', satellite: 'NOAA-20' }],
-        }, '/atlas/nights?series=vj146a3');
+        const html = await renderLights({
+            nights: {
+                ...fixture, series: 'vj146a3', months: [latest],
+                source: { ...fixture.source, satellite: 'NOAA-20', doi: '10.5067/VIIRS/VJ146A3.002' },
+            },
+            seriesOptions: [{ id: 'vnp46a3', satellite: 'Suomi NPP' }, { id: 'vj146a3', satellite: 'NOAA-20' }],
+        });
         expect(html).toContain('تشرين الثاني 2026');
-        expect(html.replace(/<!-- -->/g, '')).toContain('NOAA-20 · VIIRS');
+        expect(html).toContain('القمر الصناعي <bdi dir="ltr">NOAA-20</bdi>');
         expect(html).toContain('series=vnp46a3&amp;month=2026-11');
     });
 
-    it('renders one main and one h1 with the latest month readable before the grid arrives', async () => {
-        const html = await renderOnServer('Atlas/Nights', { nights: nightsFixture() }, '/atlas/nights');
-        const clean = html.replace(/<!-- -->/g, '');
-
-        expect(clean.match(/<h1[\s>]/g)).toHaveLength(1);
-        expect(clean.match(/<main[\s>]/g)).toHaveLength(1);
-        expect(clean).toContain('سوريا في الليل');
-        expect(clean).toContain('كيف تغيّر ضوء سوريا من الفضاء، شهرًا بشهر.');
-
-        // The latest month's readout, statistics and legend are server-rendered.
-        expect(clean).toContain('تشرين الأول 2026');
-        expect(clean).toContain('0.62');
-        expect(clean).toContain('21.5%');
-        expect(clean).toContain('شدة الضوء');
-        expect(clean).toContain('المقياس ثابت لكل الأشهر');
-        expect(clean).toContain('0.05');
-        expect(clean).toContain('150');
-
-        // Honest source and quality labelling, including the DOI and the fixed scale note.
-        expect(clean).toContain('10.5067/VIIRS/VNP46A3.002');
-        expect(clean).toContain('VNP46A3');
-        expect(clean).toContain('DMSP');
-        expect(clean).toContain('VIIRS/DNB');
-
-        // The slider names its month for assistive technology; the drawing is hidden.
-        expect(clean).toContain('type="range"');
-        expect(clean).toContain('بيانات الأشهر');
-        expect(clean).toContain('تنزيل بيانات الأشهر');
-        expect(clean).toContain('مشاركة صورة الخريطة');
-        expect(clean).toContain('نطاق الخريطة');
-        expect(clean).toContain('تشرين الأول عبر السنوات');
-        expect(clean).not.toContain('العودة إلى الخريطة');
-        expect(clean).toContain('المربّعات المضيئة');
-        expect(clean).toContain('ضعيفة الجودة');
-        expect(clean).toMatch(/<button[^>]*disabled[^>]*>[^<]*<svg[^>]*>/);
-        expect(clean).not.toContain('إيقاف مؤقت');
-        expect(clean).toContain('aria-valuetext="تشرين الأول 2026"');
-        expect(clean).toContain('aria-hidden="true"');
-        expect(clean).toContain('جارٍ تحميل بيانات الأشهر');
-        expect(clean).toContain('href="/atlas"');
+    it('has the latest month readable before the grid arrives', async () => {
+        const html = await renderLights({ nights: nightsFixture() });
+        for (const text of [
+            'تشرين الأول 2026', '0.62', '21.5%', 'شدة الضوء', 'المقياس ثابت لكل الأشهر', '0.05', '150',
+            '10.5067/VIIRS/VNP46A3.002', 'VNP46A3', 'DMSP', 'VIIRS/DNB', 'type="range"', 'بيانات أكثر', 'بيانات الأشهر',
+            'تنزيل بيانات الأشهر', 'نطاق الخريطة', 'تشرين الأول عبر السنوات', 'المربّعات المضيئة', 'ضعيفة الجودة',
+            'aria-valuetext="تشرين الأول 2026"', 'جارٍ تحميل بيانات الأشهر',
+        ]) expect(html, text).toContain(text);
+        for (const text of ['العودة إلى الخريطة', 'إيقاف مؤقت', 'مشاركة صورة']) expect(html, text).not.toContain(text);
+        expect(html).toMatch(/<button[^>]*disabled[^>]*>[^<]*<svg[^>]*>/);
     });
 
-    it('renders the same newest month before restoring a shared comparison', async () => {
-        const fixture = nightsFixture();
-        const bare = await renderOnServer('Atlas/Nights', { nights: fixture }, '/atlas/nights');
-        const shared = await renderOnServer(
-            'Atlas/Nights',
-            { nights: fixture },
-            '/atlas/nights?month=2012-01&base=2026-10&view=change&gov=aleppo',
-        );
-        expect(shared).toBe(bare);
-        expect(shared).toContain('aria-valuetext="تشرين الأول 2026"');
-        expect(shared).toContain('role="tablist"');
-        expect(shared).toContain('طريقة العرض');
-    });
-
-    it('shows a visible empty state with disabled controls and no loading indicator', async () => {
-        const fixture = nightsFixture();
-        const html = await renderOnServer(
-            'Atlas/Nights',
-            { nights: { ...fixture, months: [], count: 0 } },
-            '/atlas/nights',
-        );
-        const clean = html.replace(/<!-- -->/g, '');
-        expect(clean.match(/<h1[\s>]/g)).toHaveLength(1);
-        expect(clean).toContain('سوريا في الليل');
-        expect(clean).toContain('لا توجد أشهر متاحة');
-        expect(clean).toMatch(/type="range"[^>]*disabled/);
-        expect(clean).not.toContain('جارٍ تحميل بيانات الأشهر');
+    it('shows an empty state with disabled controls and no loading indicator', async () => {
+        const html = await renderLights({ nights: { ...nightsFixture(), months: [], count: 0 } });
+        expect(html).toContain('لا توجد أشهر متاحة');
+        expect(html).toMatch(/type="range"[^>]*disabled/);
+        expect(html).not.toContain('جارٍ تحميل بيانات الأشهر');
+        expect(html).not.toContain('مقارنة شهرين');
     });
 
     it('renders a fixed month with playback and stepping disabled', async () => {
         const fixture = nightsFixture();
-        const html = await renderOnServer(
-            'Atlas/Nights',
-            { nights: { ...fixture, months: fixture.months.slice(0, 1), count: 1 } },
-            '/atlas/nights',
-        );
+        const html = await renderLights({ nights: { ...fixture, months: fixture.months.slice(0, 1), count: 1 } });
         expect(html).toContain('aria-valuetext="كانون الثاني 2012"');
         expect(html).toMatch(/type="range"[^>]*disabled/);
     });

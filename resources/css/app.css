@@ -1238,6 +1238,11 @@ html body[data-scroll-locked] {
     --nights-occasional: 205 68% 52%;
     --nights-frequent: 186 66% 64%;
     --nights-all: 42 92% 70%;
+    --nights-sky-pristine: 228 46% 17%;
+    --nights-sky-dark: 214 50% 32%;
+    --nights-sky-fair: 184 36% 45%;
+    --nights-sky-bright: 40 74% 62%;
+    --nights-sky-city: 48 95% 88%;
     font-family: 'IBM Plex Sans Arabic', sans-serif;
 }
 
@@ -1248,7 +1253,7 @@ html body[data-scroll-locked] {
 
 .sz-nights-map {
     width: 100%;
-    height: min(45svh, 34rem);
+    height: min(64svh, 40rem);
     min-height: 10rem;
     background: hsl(var(--nights-surface));
 }
@@ -1256,7 +1261,7 @@ html body[data-scroll-locked] {
 @media (width < 1024px) {
     .sz-nights-map {
         height: auto;
-        max-height: 42svh;
+        max-height: 56svh;
         aspect-ratio: 675 / 620;
     }
 }

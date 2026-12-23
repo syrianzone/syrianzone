@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { MoveHorizontal } from 'lucide-react';
 import { GOVERNORATES_BY_ID } from '@/Domain/geography/governorates';
 import { ATLAS_MAP, GOVERNORATE_SHAPES, type Box } from '../_lib/geometry';
@@ -51,20 +51,18 @@ const ARROWS: Record<string, readonly [number, number]> = {
 };
 
 /** All layers share a single SVG viewBox while the raster keeps Atlas coordinates. */
-export function NightsCanvas({ manifest, codes, reveal, mode, isolation, showNames, gov, offsets, crop, probe, detail, onDetailError, paneRef, overlay, qualityOffsets, hover, playback, onPlace, onStatus }: {
+export function NightsCanvas({ manifest, codes, reveal, mode, isolation, gov, offsets, crop, probe, detail, onDetailError, overlay, qualityOffsets, hover, playback, onPlace, onStatus }: {
   manifest: NightsManifest;
   codes?: Uint8Array;
   reveal?: Reveal;
   mode: NightsRasterMode;
   isolation?: NightsRasterIsolation;
-  showNames: boolean;
   gov?: string;
   offsets?: readonly number[];
   crop: Box;
   probe?: NightsProbe;
   detail?: NightsDetailPlane;
   onDetailError: () => void;
-  paneRef: Ref<HTMLDivElement>;
   overlay?: ReactNode;
   qualityOffsets?: ReadonlySet<number>;
   hover?: NightsHoverConfig;
@@ -216,13 +214,13 @@ export function NightsCanvas({ manifest, codes, reveal, mode, isolation, showNam
       return `M${x},${y}h${w}v${h}h-${w}z`;
     }).join(''), [manifest.grid, offsets, qualityOffsets]);
   const gripDivider = reveal ? divider : undefined;
-  const names = useMemo(() => showNames && pane && fit?.scale
+  const names = useMemo(() => pane && fit?.scale
     ? nightsLocators(fit, pane.fontSize, pane.measure, { divider: gripDivider, gov }).map(({ id, nameAr, anchor, label, leader }) => ({
       id, nameAr,
       anchor: fit.toDrawing(anchor.x, anchor.y),
       label: fit.toDrawing(label.x, label.y),
       leader: fit.toDrawing(leader.x, leader.y),
-    })) : [], [showNames, pane, fit, gripDivider, gov]);
+    })) : [], [pane, fit, gripDivider, gov]);
 
   function stopDrag(event: PointerEvent<HTMLDivElement>) {
     if (drag.current?.pointer !== event.pointerId) return;
@@ -309,7 +307,7 @@ export function NightsCanvas({ manifest, codes, reveal, mode, isolation, showNam
 
   return (
     <div>
-      <div ref={paneRef} className="sz-nights-map relative overflow-hidden rounded-lg">
+      <div className="sz-nights-map relative overflow-hidden rounded-lg">
         <div className="relative size-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-nights-accent"
           dir="ltr" tabIndex={detail || hoverEnabled ? 0 : undefined} role={detail || hoverEnabled ? 'group' : undefined}
           aria-label={detail ? nightsCopy.mapDetailLabel : hoverEnabled ? nightsCopy.mapLabel : undefined}

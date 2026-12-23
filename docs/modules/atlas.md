@@ -155,14 +155,23 @@ reach 3:1 against the card, and that the selection outline shows on every class.
 
 ## Nights (`/atlas/nights`)
 
-A map of Syria's measured night lights with national and governorate readings,
-a monthly timeline, a comparison view, a same-month gallery and a recurrence map.
+Three tabs on one dark stage. «السماء المظلمة» (the bare address) estimates where
+the sky is dark enough to photograph and when the Moon is down. «الضوء عبر الزمن»
+shows the measured monthly lights. «مقارنة شهرين» compares two months. A link
+that names a month, base, view, split or series opens the lights tabs.
 
 | Part | Where |
 |---|---|
-| Page, selection, playback and readout | `Pages/Atlas/Nights.tsx` |
+| Page and tab routing | `Pages/Atlas/Nights.tsx`, `_lib/nightsMode.ts` |
+| Shared stage: tabs, governorate picker, map/answer/controls order | `Pages/Atlas/_components/NightsStage.tsx` |
+| Dark-sky view, its map and the chosen night | `Pages/Atlas/_components/NightsSky.tsx`, `NightsSkyMap.tsx`, `NightsMoon.tsx` |
+| Dark-sky data, links and contour bands; dark hours without the Moon | `Pages/Atlas/_lib/nightsSky.ts`, `_lib/nightsTonight.ts` (ephemeris in `Lib/astronomy.ts`, shared with Roznama) |
+| Dark-sky estimate, class limits and named cities | `resources/data/atlas-nights-sky.json`, `atlas-nights-sky-settings.json`, `public/assets/atlas/nights/sky-<sha256>.bin` |
+| Dark-sky generator | `scripts/atlas/build-nights-sky.py`, `nightlights_sky.py` |
+| Lights and comparison tabs: selection, playback and readout | `Pages/Atlas/_components/NightsLights.tsx` |
+| «بيانات أكثر»: recurrence entry, gallery, quality, monthly table, source | `Pages/Atlas/_components/NightsMore.tsx` |
 | Reader-facing copy (single source) and methodology disclosure | `Pages/Atlas/_lib/nightsCopy.ts`, `_lib/nightsMethodology.ts` |
-| Mode tabs, hover/tap readout helpers, top places | `Pages/Atlas/_components/NightsModeTabs.tsx`, `_components/NightsReadout.tsx`, `_lib/nightsHover.ts`, `_lib/nightsTop.ts`, `_lib/nightsMode.ts` |
+| Hover/tap readout helpers, top governorates | `Pages/Atlas/_components/NightsReadout.tsx`, `_lib/nightsHover.ts`, `_lib/nightsTop.ts` |
 | National trend, month range, stepping and year picker | `Pages/Atlas/_components/NightsTimeline.tsx` |
 | Comparison controls and text summary | `Pages/Atlas/_components/NightsComparison.tsx` |
 | Threshold classifier and share URLs | `Pages/Atlas/_lib/nightsComparison.ts` |
@@ -173,11 +182,59 @@ a monthly timeline, a comparison view, a same-month gallery and a recurrence map
 | Governorate cells and regional statistics | `resources/data/atlas-nights-places.json`, `Pages/Atlas/_lib/nightsPlaces.ts` |
 | Offline governorate lookup builder | `scripts/atlas/build-nights-places.mjs` |
 | Manifest types, grid decode, LUT, colour ramp | `Pages/Atlas/_lib/nights.ts` |
-| Square PNG and monthly CSV exports | `Pages/Atlas/_components/NightsShare.tsx`, `Pages/Atlas/_lib/nightsShareMap.ts`, `Pages/Atlas/_lib/nightsCsv.ts` |
+| Monthly CSV export | `Pages/Atlas/_lib/nightsCsv.ts` |
 | Dataset generator | `scripts/atlas/build-nightlights.py` |
 | Manifest + monthly statistics (SSR) | `resources/data/atlas-nights.json` |
 | Packed uint8 grids and release reports | `public/assets/atlas/nights/grid-<series>-<sha256>.bin` and `report-<sha256>.json` |
 | Optional native grid catalog and content-addressed planes | `resources/data/atlas-nights-detail.json`, `public/assets/atlas/nights/detail/` |
+
+**Dark sky.** The estimate is the all-sky light pollution ratio (ALR) of
+[Duriscoe et al. 2018](https://doi.org/10.1016/j.jqsrt.2018.04.028): the
+artificial brightness averaged over the whole sky, over the natural 250 µcd/m².
+Every 15 arcsecond source within 300 km adds `radiance × d^-α`, with
+`α = 2.3 (d/350)^0.28`, divided by the paper's calibration constant 562.72. As in
+the paper, radiance below 0.5 nW/cm²/sr counts as noise, and samples are
+weighted by area. We scale to its 450 m cell, an inference: the paper states that
+size for its maps, not for the regression behind the constant. The input is the per-sample median of the latest 12 published months, read for
+32.25–45.75°E and 30–40°N so that neighbouring countries' lights count. The
+ratio is averaged over the overview's 0.04° cells.
+
+The class limits 0.33, 2 and 10 come from the paper's table 3; at 10 the Milky
+Way is no longer visible. The 0.1 limit is ours: it splits the best class so the
+map can separate the deep Badiya. The page gives no Bortle number and calls the
+result an estimate, because nothing here is checked against ground readings in
+Syria. Known limits: a clear, low-dust sky is assumed; terrain, and lamps beside
+the observer, are ignored; the paper calibrated on another VIIRS composite than
+Black Marble; and lights south of 30°N are missing, which only the far south
+could notice.
+
+The 17 KB asset is one zlib stream of four row-major uint8 planes: log ratio,
+class, the strongest source, and its share in percent. Sources are the listed
+cities, which own the light within 25 km, then `unnamed_sources`: the remaining
+light gathered around its brightest spots, mostly oil fields and small towns. The
+page points at a source from a 15% share, and says so when it has no name. The map interpolates the log ratio between cell
+centres and then classes it, so classes read as contours. A point just outside
+the border takes the nearest inside cell within two. The view does not download
+the monthly grid.
+
+`?at=<lat>,<lng>` and `?gov=` restore the view. A position found by the device is
+never written to the address, which reaches the server; only «نسخ الرابط» puts
+it in a link. The places are the approved
+Mishwar ones (historical, natural, viewpoint) from `GET /api/v1/places/map`,
+sorted from darkest. The page never proposes a bare coordinate. It always shows
+the landmine and access warning, and every answer links to it. The night panel samples Sun and Moon
+altitude every five minutes from noon to noon (before 07:00 it opens on the night
+that began the evening before): dark means the Sun below −18°,
+and moonless means the Moon's upper limb below the horizon.
+
+```bash
+python scripts/atlas/build-nights-sky.py --output /tmp/nights-sky
+python scripts/atlas/build-nights-sky.py --publish /tmp/nights-sky
+python -m unittest discover -s scripts/atlas -p 'test_nightlights_sky.py'
+```
+
+Rebuild it with every overview refresh: `nightsSky.test.ts` fails when the two
+releases differ.
 
 **Data.** NASA Black Marble VNP46A3 Collection 2.0 (DOI
 `10.5067/VIIRS/VNP46A3.002`), monthly `AllAngle_Composite_Snow_Free`
@@ -210,8 +267,7 @@ review in `docs/plans/atlas-nights/09-quality-and-precision.md`.
 [NOAA delivery notice](https://www.nesdis.noaa.gov/news/update-3-cessation-of-suomi-national-polar-orbiting-partnership-s-npp-data-users-november-02-2026-1540-utc-and-decommissioning-issued-october-30-2026-1400-utc) ·
 [NASA NOAA-20 product](https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VJ146A3)
 
-The page shows the active satellite and instrument beside the date and in the
-source disclosure. Old date links continue to open the Suomi NPP archive.
+The source disclosure names the active satellite and instrument. Old date links continue to open the Suomi NPP archive.
 New links carry an explicit `series` and CSV rows include product, collection,
 satellite, instrument, DOI and the full grid digest. When two releases are
 available, the switch keeps the selected month where available and reports
@@ -219,34 +275,27 @@ when it falls back to the latest month. Comparisons and recurrence use the
 active record. The browser requests one active grid and aborts its request
 when leaving the record.
 
-**Render.** The stage is map-first. Its header spans both columns with the
-place picker, series links, three mode tabs («الضوء», «التغيّر», «التكرار») and
-the selected date. The map fills the larger column, with the brightness legend
-as a map overlay, hover/tap cell readout and governorate preview inside the map
-box, and playback progress over the raster. The reading column at logical start
-holds the month readout, year-over-year note, threshold rule, top-places rail
-and the October story card in single view; comparison pair readings and change
-legend in change view; and the recurrence legend in recurrence view. The
-timeline, date controls and actions span both columns below them, so on phones
-the document reads date → map → controls → detailed figures. Quality, the
-same-month gallery, monthly table, methodology and share dialog follow the
-stage on the normal page surface. The page ships the manifest (monthly
-statistics, LUT, source and method copy) on the server, so the latest month's
-readout, stats and legend are in the SSR HTML. The browser fetches the packed
+**Render.** Every tab uses `NightsStage`: tabs and governorate picker, then map,
+answer and controls. On phones they read in that order; from `lg` the answer sits
+at logical start beside the other two. The brightness legend is under the map,
+where its labels have room. The comparison puts its two dates above the map.
+Recurring light has no tab: it opens from «بيانات أكثر», with the gallery,
+quality, monthly table and methodology. The server renders the dark-sky view,
+with its class shares, warning and method; the lights record mounts, and fetches
+its grid, only when opened. The browser fetches the packed
 grid once, decompresses it with `fflate.unzlibSync`, and paints the selected
 month's 52,542 codes into an reusable ImageData at grid resolution. Generated
 outline bounds set the padded national crop in the original 1000 × 831 Atlas
 frame. The sea, raster and outlines fit uniformly, with letterboxing in short
-panes. The divider clips the aligned frames after fitting. Place names can be
-hidden. Up to six city locators on wide panes and three on phones use short
+panes. The divider clips the aligned frames after fitting. Up to six city locators on wide panes and three on phones use short
 leaders and keep their positions through playback. The full governorate picker
 remains available. Pointer and touch picks resolve the cell under the pointer
 or tap and show its place, value and comparison delta without blocking the map.
 
 The renderer uses nearest-neighbour sampling and the source cell mask. Only
 missing cells in the active scope show a hatch. Zero and values up to the
-display floor use the first colour of the seven-stop ramp. The map, exported
-images, thumbnails and legend share the same scoped colours and fixed
+display floor use the first colour of the seven-stop ramp. The map,
+thumbnails and legend share the same scoped colours and fixed
 logarithmic endpoints (currently ≤ 0.05 and ≥ 150 nW/cm²/sr). The legend marks
 0.5 and adds 5 and 50 as space permits. `nightsPalette.test.ts` checks the ramp
 monotonicity, neighbouring-class separation and class contrast; the change
@@ -267,7 +316,7 @@ the newest reading. Manual selection, a hidden tab or a map failure pauses it.
 The summary and all four measures remain available when the grid fails, and
 retry keeps the selected dates. The monthly table can select a date directly.
 
-**Cell history.** In the single national view, «اقرأ ضوء مكان» pauses playback
+**Cell history.** In the single national view, «سجل مكان محدد» pauses playback
 and opens a local cell selection near Aleppo. Readers can choose any of the six
 named anchors, tap inside the national grid, drag the marked handle with a
 magnified view, or nudge the cell in four directions. The readout shows the
@@ -278,7 +327,7 @@ outside the record have distinct readings or markers. The timeline and calendar
 move the same date. A reference year can open a national comparison for the same
 calendar month. Escape returns focus to the inspection button and keeps the
 selected date. Governorate selection, comparisons and recurring light close inspection.
-Shared links and images contain the map selection.
+Shared links contain the map selection.
 
 **Compare two months.** Start against the same month a year earlier when available
 or use the October 2012 and October 2026 invitation. The reference stays on the
@@ -325,7 +374,7 @@ years. Years share a crop and a fixed radiance legend. The gallery paints
 thumbnails on demand from the existing grid and leaves a labelled gap for a
 missing date. Choosing a year sets the selected month and pauses playback.
 
-**Recurring light.** Choose the «التكرار» mode to map
+**Recurring light.** Choose «أين يتكرّر الضوء؟» under «بيانات أكثر» to map
 how often each cell reached 0.5 nW/cm²/sr for the same calendar month. The map
 keeps the selected territory. Change the calendar month with the native selector,
 highlight a class from the count table, or open a year thumbnail to resume the
@@ -438,15 +487,7 @@ is linked to the published overview digest. Rebuild and review it alongside any
 overview change. Both detail commands leave the national grid and statistics
 files untouched.
 
-**Exports.** Copy the selection link or open the square share card below the
-timeline. Opening the preview pauses playback and captures the dates,
-governorate, split and locator visibility. The card paints from the same
-decoded data and fixed map palette. Changing the card theme affects its
-surrounding frame. Change cards include all categories, crossing counts and
-uncertainty even when a category is isolated on the page. Recurrence cards show
-all frequency classes and counts for the selected calendar month and territory.
-The dialog offers link
-copy during an image error and sends the selection URL with a native share.
+**Exports.** Copy the selection link under the map. The page has no share card.
 
 The monthly table downloads a UTF-8 CSV with a BOM. It includes all available
 months for the chosen scope in chronological order, with radiance in nW/cm²/sr
@@ -462,8 +503,7 @@ to publish the manifest and its matching packed grid. Run
 Atlas boundaries. Review any gap or overlap reported by coordinate, then run
 `npm run test:js -- scripts/atlas/build-nights-places.test.ts resources/js/Pages/Atlas`
 before shipping. Check the packed asset length and digest, revisit the reviewed
-last month and exclusion, and open the exported PNG and CSV against the
-matching map and table. The latest available date and trend scale follow the manifest.
+last month and exclusion, and open the exported CSV against the matching table. The latest available date and trend scale follow the manifest.
 
 
 ### Stage and review a continuity refresh

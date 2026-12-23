@@ -1,5 +1,7 @@
 # Syria at night · implementation plan
 
+**December 23, 2026** — The page now opens on a dark-sky view for photographers, and the share cards in packet 4 were removed. [The Atlas module](../../modules/atlas.md) describes what ships; these packets are the history.
+
 **Status** — Proposed changes to the working-tree prototype at `/atlas/nights`. Start with [AGENTS.md](../../../AGENTS.md) and [the Atlas module](../../modules/atlas.md). Keep the existing prototype files, including untracked files. A clean checkout of HEAD alone may lack the page, generator, tests and data. Check those inputs before coding.
 
 **Start with [the complete reader experience](00-experience.md).** It sets the order for the visual, interaction and data work. The numbers identify documents. Build 1 and 5 together. Run the data experiments separately from the first UI release.

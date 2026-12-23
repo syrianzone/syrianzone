@@ -43,8 +43,6 @@ export function NightsSplitControls({ split, onSplit, onDragging }: {
   onSplit: (split: number) => void;
   onDragging: (dragging: boolean) => void;
 }) {
-  const presets = [[100, nightsCopy.splitReferenceOnly], [50, nightsCopy.splitEqual], [0, nightsCopy.splitSelectedOnly]] as const;
-
   return (
     <div className="mt-2">
       <label htmlFor="nights-split" className="text-sm text-nights-muted">{nightsCopy.splitLabel}</label>
@@ -58,11 +56,6 @@ export function NightsSplitControls({ split, onSplit, onDragging }: {
           onDragging(true);
         }}
         onPointerUp={() => onDragging(false)} onPointerCancel={() => onDragging(false)} onLostPointerCapture={() => onDragging(false)} />
-      <div className="flex flex-wrap gap-2">
-        {presets.map(([value, label]) => (
-          <button type="button" className={nightsControl} key={value} onClick={() => onSplit(value)}>{label}</button>
-        ))}
-      </div>
     </div>
   );
 }

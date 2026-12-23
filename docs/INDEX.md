@@ -64,7 +64,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | [modules/guess-who.md](modules/guess-who.md) | Multiplayer Guess Who game relayed over Laravel Reverb |
 | [modules/mishwar-places.md](modules/mishwar-places.md) | Hidden Places ("مشوار") at `/mishwar` — data model, image pipeline, API, moderation |
 | [modules/muslim-corner.md](modules/muslim-corner.md) | Muslim Corner: prayer times, Quran reader, followed-recitation radio, Ramadan imsakiya |
-| [modules/atlas.md](modules/atlas.md) | Atlas of Syria at `/atlas` and the night-lights prototype at `/atlas/nights`: the drawn governorate and district map, its data (`atlas_*` tables, `AtlasData`, the live layer), the Black Marble monthly grid, colour tokens, API and tests (legacy `/population` redirects) |
+| [modules/atlas.md](modules/atlas.md) | Atlas of Syria at `/atlas` and the dark-sky and night-lights views at `/atlas/nights`: the drawn governorate and district map, its data (`atlas_*` tables, `AtlasData`, the live layer), the Black Marble monthly grid, colour tokens, API and tests (legacy `/population` redirects) |
 | [modules/atlas-telecom.md](modules/atlas-telecom.md) | Telecom map at `/atlas/telecom`: speed-test dots and figures, the cable drawing, sources and how to update them (legacy `/telecom-map` redirects) |
 | [modules/promises.md](modules/promises.md) | Promises tracker (`عداد الوعود`) at `/promises` — data model, pages, admin, wiring |
 | [modules/pwa.md](modules/pwa.md) | Installable app and push notifications: the home screen install card, topics and sending, and the review of where each section can notify |
@@ -84,7 +84,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | [1 · Stage and timeline](plans/atlas-nights/01-stage-and-time.md) | Responsive map, playback, trend and accessible readings |
 | [2 · Compare two months](plans/atlas-nights/02-comparison.md) | Reveal slider, threshold crossings, uncertainty and shareable links |
 | [3 · Places and years](plans/atlas-nights/03-places-and-years.md) | Governorate calculations and same-month maps across years |
-| [4 · Share and release](plans/atlas-nights/04-share-and-release.md) | Image and CSV exports, regression tests and browser checks |
+| [4 · Share and release](plans/atlas-nights/04-share-and-release.md) | CSV export, regression tests and browser checks (share card since removed) |
 | [5 · Map and light](plans/atlas-nights/05-map-and-light.md) | Map fitting, orientation labels and colour scale |
 | [6 · Place history](plans/atlas-nights/06-place-history.md) | Cell inspection and a calendar of monthly observations |
 | [7 · Recurring light](plans/atlas-nights/07-recurring-light.md) | Same-month frequency map and uncertainty rules |

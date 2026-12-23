@@ -1,41 +1,27 @@
 import { formatNumber } from '@/Lib/number';
 import { fillNightsCopy, nightsCopy } from '../_lib/nightsCopy';
-import { LIT_THRESHOLD, type NightsManifest } from '../_lib/nights';
+import { LIT_THRESHOLD } from '../_lib/nights';
 import type { NightsReading } from '../_lib/nightsPlaces';
 import type { TopRegion } from '../_lib/nightsTop';
 import { formatLitShare } from './NightsComparison';
-import { nightsControl } from './NightsTimeline';
-import type { NightClass } from '../_lib/nightsComparison';
 
 export interface NightsYearlyChange {
   percent: number;
   month: string;
 }
 
-export interface NightsStory {
-  from: string;
-  to: string;
-  counts: Record<NightClass, number>;
-  exact: boolean;
-}
-
 const percentText = (percent: number) => formatNumber(Math.abs(percent), Math.abs(percent) >= 10 ? 0 : 1);
 
 export function NightsReadout({
-  reading, scopeLabel, units, gov, yearly, story, storyLoading, storyReady, onOpenComparison,
-  top, topHint, onPickRegion, loading,
+  reading, scopeLabel, units, gov, yearly,
+  top, onPickRegion, loading,
 }: {
   reading?: NightsReading;
   scopeLabel: string;
   units: string;
   gov: boolean;
   yearly?: NightsYearlyChange;
-  story?: NightsStory;
-  storyLoading: boolean;
-  storyReady: boolean;
-  onOpenComparison: () => void;
   top: TopRegion[];
-  topHint: boolean;
   onPickRegion: (slug: string) => void;
   loading: boolean;
 }) {
@@ -81,58 +67,21 @@ export function NightsReadout({
         </p>
       </div>
 
-      {story && (
-        <div className="rounded-xl border border-nights-border bg-nights-raised/70 p-3">
-          <h3 className="text-sm font-semibold text-nights-ink">
-            {fillNightsCopy(nightsCopy.storyTitle, { from: story.from })}
-          </h3>
-          <p className="mt-0.5 text-xs leading-relaxed text-nights-muted">{nightsCopy.storyLead}</p>
-          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-nights-muted">
-            <li>
-              <bdi dir="ltr" className="font-semibold text-nights-accent">{formatNumber(story.counts.bOnly, 0)}</bdi>{' '}
-              {nightsCopy.storyLit}
-            </li>
-            <li>
-              <bdi dir="ltr" className="font-semibold text-nights-accent">{formatNumber(story.counts.aOnly, 0)}</bdi>{' '}
-              {nightsCopy.storyExtinguished}
-            </li>
-            <li>
-              <bdi dir="ltr" className="font-semibold text-nights-accent">{formatNumber(story.counts.both, 0)}</bdi>{' '}
-              {nightsCopy.storyStayedLit}
-            </li>
-          </ul>
-          <p className="mt-1 text-[0.65rem] text-nights-muted">
-            {fillNightsCopy(nightsCopy.storyWindow, { from: story.from, to: story.to })}
-            {' · '}
-            {story.exact ? nightsCopy.changeExactNote : nightsCopy.changeApproxNote}
-          </p>
-          <button type="button" className={nightsControl + ' mt-2 w-full'} onClick={onOpenComparison}>
-            {nightsCopy.storyCta}
-          </button>
-        </div>
-      )}
-      {!story && storyReady && (
-        <div className="rounded-xl border border-dashed border-nights-border p-3 text-xs text-nights-muted">
-          <p>{storyLoading ? nightsCopy.storyLoading : nightsCopy.storyUnavailable}</p>
-        </div>
-      )}
-
       {top.length > 0 && (
-        <div>
-          <h3 className="text-sm font-semibold text-nights-ink">{nightsCopy.topTitle}</h3>
-          {topHint && <p className="text-xs text-nights-muted">{nightsCopy.topHint}</p>}
+        <div className="border-t border-nights-border pt-3">
+          <h3 className="font-semibold text-nights-ink">{nightsCopy.topTitle}</h3>
+          <p className="text-xs text-nights-muted">{nightsCopy.topHint} <bdi dir="ltr">{units}</bdi></p>
           <ol className="mt-1 space-y-0.5">
             {top.map((row) => (
               <li key={row.slug}>
                 <button
                   type="button"
-                  className="flex min-h-9 w-full items-center justify-between gap-2 rounded-lg px-2 text-start text-sm text-nights-ink hover:bg-nights-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nights-accent"
+                  className="flex min-h-9 w-full items-center justify-between gap-2 text-start text-sm text-nights-ink hover:bg-nights-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nights-accent"
                   onClick={() => onPickRegion(row.slug)}
                 >
                   <span>{row.nameAr}</span>
                   <bdi dir="ltr" className="shrink-0 tabular-nums text-nights-accent">
                     {formatNumber(row.mean, 2)}
-                    <span className="ms-1 text-[0.65rem] text-nights-muted">{units}</span>
                   </bdi>
                 </button>
               </li>

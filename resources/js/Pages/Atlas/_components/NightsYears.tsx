@@ -156,8 +156,8 @@ export function NightsYears({ className, entries, month, recurrenceGroup, onRecu
   const [open, setOpen] = useState(false);
   const years = useMemo(() => open ? recurrenceGroup ?? sameMonthAcrossYears(entries, month) : [], [entries, month, open, recurrenceGroup]);
   return (
-    <div className="mt-4 border-b border-border pb-2">
-      {onRecurrence && <Button id="nights-start-recurrence" type="button" variant="outline" onClick={onRecurrence}>{nightsCopy.recurrenceTitle}</Button>}
+    <div className="border-b border-border">
+      {onRecurrence && <Button id="nights-start-recurrence" type="button" variant="outline" className="mt-3" onClick={onRecurrence}>{nightsCopy.recurrenceTitle}</Button>}
       <details onToggle={(event) => setOpen(event.currentTarget.open)}>
         <summary className={className}>{fillNightsCopy(nightsCopy.yearsToggle, { month: SYRIAN_MONTHS_AR[month - 1] })}</summary>
         {open && <NightsYearSheet {...sheet} recurring={Boolean(recurrenceGroup)} years={years} />}

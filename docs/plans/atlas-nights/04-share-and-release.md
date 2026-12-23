@@ -1,5 +1,7 @@
 # 4 · Share the evidence and verify the release
 
+> The share card was built and then removed on December 23, 2026. Copying the link and the CSV download remain.
+
 The copy link in [packet 2](02-comparison.md#restore-and-share-the-selection) is the default sharing action. Add the image for social sharing and the monthly series for readers who want to check the figures. Apply the release checks to each delivered packet.
 
 ## An image that makes sense away from the site

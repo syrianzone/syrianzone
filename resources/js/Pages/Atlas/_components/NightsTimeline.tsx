@@ -59,10 +59,12 @@ export function NightsTimeline({ entries, index, reference, means, units, playin
   return (
     <div className="min-w-0 border-t border-nights-border pt-3" dir="rtl">
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={`${nightsControl} inline-flex items-center gap-1.5`} onClick={onPlay} disabled={!canPlay}>
-          {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-          {playing ? nightsCopy.timelinePause : nightsCopy.timelinePlay}
-        </button>
+        {!reference && (
+          <button type="button" className={`${nightsControl} inline-flex items-center gap-1.5 px-3`} onClick={onPlay} disabled={!canPlay}>
+            {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+            {playing ? nightsCopy.timelinePause : nightsCopy.timelinePlay}
+          </button>
+        )}
         <button type="button" className={nightsControl + ' min-w-11'} aria-label={nightsCopy.timelinePrev} title={nightsCopy.timelinePrev}
           disabled={index <= 0} onClick={() => onSelect(entries[index - 1], true)}>
           <ChevronRight className="mx-auto size-4" aria-hidden="true" />
@@ -94,7 +96,7 @@ export function NightsTimeline({ entries, index, reference, means, units, playin
           {hovered
             ? <>{monthName(hovered.month)} · <bdi dir="ltr">{formatNumber(hover === undefined ? null : measure(hover), 2)} {units}</bdi></>
             : activeValue != null
-              ? <bdi dir="ltr">{monthName(current.month)} · {formatNumber(activeValue, 2)} {units}</bdi>
+              ? <>{monthName(current.month)} · <bdi dir="ltr">{formatNumber(activeValue, 2)} {units}</bdi></>
               : <bdi dir="ltr">{trend.points.some(Boolean) && `${formatNumber(trend.ceiling)} ${units}`}</bdi>}
         </span>
       </div>

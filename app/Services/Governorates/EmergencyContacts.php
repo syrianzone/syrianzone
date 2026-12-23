@@ -3,6 +3,7 @@
 namespace App\Services\Governorates;
 
 use App\Support\ArabicSearch;
+use App\Support\VCard;
 
 /**
  * The numbers of a governorate worth saving to a phone before an emergency:
@@ -36,11 +37,10 @@ final class EmergencyContacts
     ) {}
 
     /**
-     * One contact per number, or null for an unknown governorate.
-     *
-     * @return list<array{name: string, number: string, is_mobile: bool, note: string}>|null
+     * The numbers as one vCard contact, because an iPhone offers only the first contact
+     * of a file. Null for an unknown governorate.
      */
-    public function forGovernorate(string $id): ?array
+    public function vCard(string $id): ?string
     {
         $numbers = $this->data->phoneNumbersFor($id, self::isEmergency(...));
         if ($numbers === null) {
@@ -53,10 +53,13 @@ final class EmergencyContacts
             fn (array $entry) => self::isEmergency(self::NATIONAL, $entry['name_ar']),
         );
 
-        return [
-            ...array_map(fn (array $entry) => self::contact('سوريا', $entry), array_values($national)),
-            ...array_map(fn (array $entry) => self::contact($numbers['name_ar'], $entry), $numbers['local']),
-        ];
+        $entries = [...array_values($national), ...$numbers['local']];
+        $labelled = array_map(fn (array $entry) => [
+            'label' => self::label($numbers['name_ar'], $entry['name_ar']),
+            'number' => self::dialable($entry['number']),
+        ], $entries);
+
+        return VCard::contact('طوارئ '.$numbers['name_ar'], $labelled, self::note($labelled, $entries));
     }
 
     private static function isEmergency(string $categoryId, string $nameAr): bool
@@ -77,23 +80,24 @@ final class EmergencyContacts
     }
 
     /**
-     * @param  array{name_ar: string, number: string, source_url: ?string}  $entry
-     * @return array{name: string, number: string, is_mobile: bool, note: string}
+     * Every number with its name, for phones that drop the labels, then the sources.
+     *
+     * @param  list<array{label: string, number: string}>  $labelled
+     * @param  list<array{source_url: ?string}>  $entries
      */
-    private static function contact(string $placeAr, array $entry): array
+    private static function note(array $labelled, array $entries): string
     {
-        $mobile = self::mobile($entry['number']);
+        $sources = array_unique(array_filter(array_column($entries, 'source_url')));
 
-        return [
-            'name' => 'طوارئ '.$placeAr.': '.self::officeName($placeAr, $entry['name_ar']),
-            'number' => $mobile ?? $entry['number'],
-            'is_mobile' => $mobile !== null,
-            'note' => $entry['name_ar'].($entry['source_url'] === null ? '' : "\nالمصدر: ".$entry['source_url']),
-        ];
+        return implode("\n", [
+            // U+200E keeps the «+» in front of the number, U+200F before it keeps the line right to left.
+            ...array_map(fn (array $entry) => "\u{200F}\u{200E}{$entry['number']} : {$entry['label']}", $labelled),
+            ...($sources === [] ? [] : ['', 'المصادر:', ...$sources]),
+        ]);
     }
 
-    /** Drop only what the «طوارئ حلب:» in front already says; the note keeps the name as published. */
-    private static function officeName(string $placeAr, string $nameAr): string
+    /** The published name without what the contact's own name, «طوارئ حلب», already says. */
+    private static function label(string $placeAr, string $nameAr): string
     {
         $place = preg_quote($placeAr, '/');
 
@@ -104,9 +108,9 @@ final class EmergencyContacts
         );
     }
 
-    /** A Syrian mobile as +963…, which WhatsApp recognises; null for landlines and short codes. */
-    private static function mobile(string $number): ?string
+    /** A Syrian mobile as +963…, which WhatsApp recognises; landlines and short codes as published. */
+    private static function dialable(string $number): string
     {
-        return preg_match('/^(?:(?:\+|00)963|0)(9\d{8})$/', $number, $match) === 1 ? '+963'.$match[1] : null;
+        return (string) preg_replace('/^(?:(?:\+|00)963|0)(9\d{8})$/', '+963$1', $number);
     }
 }

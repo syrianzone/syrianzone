@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Services\Governorates\EmergencyContacts;
 use App\Services\Governorates\GovernorateDataService;
-use App\Support\VCard;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
@@ -29,18 +28,18 @@ class GovernorateController extends Controller
         return Inertia::render('Governorates/Show', $payload);
     }
 
-    /** The governorate's emergency numbers as phone contacts; `inline` lets an iPhone preview them. */
+    /** The governorate's emergency numbers as one phone contact; `inline` lets an iPhone preview them. */
     public function emergencyContacts(string $id, EmergencyContacts $emergency): HttpResponse
     {
         try {
-            $contacts = $emergency->forGovernorate($id);
+            $vCard = $emergency->vCard($id);
         } catch (QueryException $e) {
             report($e);
             abort(503);
         }
-        abort_if($contacts === null, 404);
+        abort_if($vCard === null, 404);
 
-        return response(VCard::file($contacts), 200, [
+        return response($vCard, 200, [
             'Content-Type' => 'text/vcard; charset=utf-8',
             'Content-Disposition' => "inline; filename=emergency-{$id}.vcf",
         ]);

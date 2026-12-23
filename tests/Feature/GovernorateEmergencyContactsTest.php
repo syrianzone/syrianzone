@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 
-const NATIONAL_EMERGENCY_CONTACTS = [
-    'طوارئ سوريا: الإسعاف السريع والطوارئ الصحية | 110',
-    'طوارئ سوريا: شرطة النجدة | 112',
-    'طوارئ سوريا: الإطفاء والدفاع المدني | 113',
-    'طوارئ سوريا: شرطة المرور وحوادث السير | 115',
-    'طوارئ سوريا: عمليات الأمن الداخلي للبلاغات الأمنية | 130',
-    'طوارئ سوريا: الهلال الأحمر العربي السوري (الإسعاف والطوارئ) | 133',
-    'طوارئ سوريا: الإبلاغ عن حرائق الغابات والأحراج (مجاني) | 188',
+const NATIONAL_EMERGENCY_NUMBERS = [
+    'الإسعاف السريع والطوارئ الصحية | 110',
+    'شرطة النجدة | 112',
+    'الإطفاء والدفاع المدني | 113',
+    'شرطة المرور وحوادث السير | 115',
+    'عمليات الأمن الداخلي للبلاغات الأمنية | 130',
+    'الهلال الأحمر العربي السوري (الإسعاف والطوارئ) | 133',
+    'الإبلاغ عن حرائق الغابات والأحراج (مجاني) | 188',
 ];
 
 beforeEach(function () {
@@ -31,104 +31,122 @@ function emergencyFile(string $governorateId): string
 }
 
 /**
- * Read the file back the way RFC 2426 says a phone does.
+ * Read the one contact back the way RFC 2426 says a phone does.
  *
- * @return list<array<string, string>>
+ * @return array{properties: array<string, string>, numbers: list<string>}
  */
-function readVCards(string $file): array
+function readContact(string $file): array
 {
-    $cards = [];
-    foreach (explode("\r\n", str_replace("\r\n ", '', $file)) as $line) {
-        if ($line === '') {
-            continue;
-        }
+    $properties = [];
+    foreach (explode("\r\n", rtrim(str_replace("\r\n ", '', $file))) as $line) {
         [$name, $value] = explode(':', $line, 2);
-        if ($name === 'BEGIN') {
-            $cards[] = [];
-        }
-        $cards[array_key_last($cards)][explode(';', $name)[0]] = (string) preg_replace_callback(
+        expect($properties)->not->toHaveKey($name);
+        $properties[$name] = (string) preg_replace_callback(
             '/\\\\(.)/u',
             fn (array $m) => $m[1] === 'n' ? "\n" : $m[1],
             $value,
         );
     }
 
-    return $cards;
+    $numbers = [];
+    for ($i = 1; isset($properties["item{$i}.TEL"]); $i++) {
+        $numbers[] = $properties["item{$i}.X-ABLabel"].' | '.$properties["item{$i}.TEL"];
+    }
+
+    return ['properties' => $properties, 'numbers' => $numbers];
 }
 
 /** @return list<string> */
-function contactLines(string $governorateId): array
+function savedNumbers(string $governorateId): array
 {
-    return array_map(
-        fn (array $card) => $card['FN'].' | '.$card['TEL'],
-        readVCards(emergencyFile($governorateId)),
-    );
+    return readContact(emergencyFile($governorateId))['numbers'];
 }
 
 test('the Aleppo file holds its emergency numbers and nothing else', function () {
-    expect(contactLines('aleppo'))->toEqualCanonicalizing([
-        ...NATIONAL_EMERGENCY_CONTACTS,
-        'طوارئ حلب: الدفاع المدني السوري (واتساب) | +963969909062',
-        'طوارئ حلب: قيادة الأمن الداخلي (فرع العمليات والبلاغات، واتساب) | +963949990555',
-        'طوارئ حلب: عمليات الأمن الداخلي في مدينة حلب (خط الطوارئ) | +963945555201',
-        'طوارئ حلب: عمليات الأمن الداخلي في مدينة حلب (الرقم الأرضي المختصر) | 159',
-        'طوارئ حلب: إدارة الأمن العام (غرفة العمليات، الخط 1) | +963989550571',
-        'طوارئ حلب: إدارة الأمن العام (غرفة العمليات، الخط 2) | +963989550570',
-        'طوارئ حلب: إدارة الأمن العام (غرفة العمليات، هاتف أرضي) | 0212241300',
-        'طوارئ حلب: إدارة الأمن العام في منطقة أعزاز بحلب (العمليات، واتساب) | +963954480070',
-        'طوارئ حلب: إدارة الأمن العام في ريف حلب الجنوبي (العمليات، واتساب) | +963989550617',
-        'طوارئ حلب: كهرباء حلب في الجميلية (الرقم المختصر) | 0215042',
-        'طوارئ حلب: الشركة العامة لكهرباء حلب (طوارئ الجميلية) | 0212252525',
-        'طوارئ حلب: كهرباء الأتارب في ريف حلب الغربي (غرين إنرجي) | +963943033726',
-        'طوارئ حلب: الخط الساخن للطوارئ | 021110',
-        'طوارئ حلب: غرفة طوارئ محافظة حلب (هاتف أرضي) | 0212238173',
+    expect(savedNumbers('aleppo'))->toEqualCanonicalizing([
+        ...NATIONAL_EMERGENCY_NUMBERS,
+        'الدفاع المدني السوري (واتساب) | +963969909062',
+        'قيادة الأمن الداخلي (فرع العمليات والبلاغات، واتساب) | +963949990555',
+        'عمليات الأمن الداخلي في مدينة حلب (خط الطوارئ) | +963945555201',
+        'عمليات الأمن الداخلي في مدينة حلب (الرقم الأرضي المختصر) | 159',
+        'إدارة الأمن العام (غرفة العمليات، الخط 1) | +963989550571',
+        'إدارة الأمن العام (غرفة العمليات، الخط 2) | +963989550570',
+        'إدارة الأمن العام (غرفة العمليات، هاتف أرضي) | 0212241300',
+        'إدارة الأمن العام في منطقة أعزاز بحلب (العمليات، واتساب) | +963954480070',
+        'إدارة الأمن العام في ريف حلب الجنوبي (العمليات، واتساب) | +963989550617',
+        'كهرباء حلب في الجميلية (الرقم المختصر) | 0215042',
+        'الشركة العامة لكهرباء حلب (طوارئ الجميلية) | 0212252525',
+        'كهرباء الأتارب في ريف حلب الغربي (غرين إنرجي) | +963943033726',
+        'الخط الساخن للطوارئ | 021110',
+        'غرفة طوارئ محافظة حلب (هاتف أرضي) | 0212238173',
     ]);
 });
 
 test('the Raqqa file adds its one local emergency number to the national ones', function () {
-    expect(contactLines('raqqa'))->toBe([
-        ...NATIONAL_EMERGENCY_CONTACTS,
-        'طوارئ الرقة: الدفاع المدني السوري (واتساب) | +963940497878',
+    expect(savedNumbers('raqqa'))->toBe([
+        ...NATIONAL_EMERGENCY_NUMBERS,
+        'الدفاع المدني السوري (واتساب) | +963940497878',
     ]);
 });
 
 test('a governorate without a local emergency number still gets the national ones', function () {
     PhonebookEntry::query()->where('category_id', '!=', 'three_digit_emergency')->update(['is_active' => false]);
 
-    expect(contactLines('raqqa'))->toBe(NATIONAL_EMERGENCY_CONTACTS);
+    expect(savedNumbers('raqqa'))->toBe(NATIONAL_EMERGENCY_NUMBERS);
 });
 
 test('consumer complaints stay out when the phonebook table is empty too', function () {
     PhonebookEntry::query()->delete();
 
-    $lines = contactLines('raqqa');
+    $lines = savedNumbers('raqqa');
 
     expect($lines)->toHaveCount(7)
         ->and(implode("\n", $lines))->not->toContain('119');
 });
 
-test('every governorate file names each contact once, each on its own number', function () {
+test('every governorate is one contact, with a different label on each number', function () {
     foreach (Facts::governorates() as $gov) {
-        $cards = readVCards(emergencyFile((string) $gov['id']));
-        $names = array_column($cards, 'FN');
-        $numbers = array_column($cards, 'TEL');
+        $file = emergencyFile((string) $gov['id']);
+        ['properties' => $properties, 'numbers' => $numbers] = readContact($file);
+        $labels = array_map(fn (string $line) => explode(' | ', $line)[0], $numbers);
+        $phones = array_map(fn (string $line) => explode(' | ', $line)[1], $numbers);
 
-        expect(count($names))->toBeGreaterThan(7, (string) $gov['id'])
-            ->and(array_unique($names))->toHaveCount(count($cards), (string) $gov['id'])
-            ->and(array_unique($numbers))->toHaveCount(count($cards), (string) $gov['id']);
+        expect(substr_count($file, 'BEGIN:VCARD'))->toBe(1)
+            ->and($properties['FN'])->toBe('طوارئ '.$gov['name_ar'])
+            ->and($properties['N'])->toBe('طوارئ '.$gov['name_ar'].';;;;')
+            ->and($properties)->not->toHaveKeys(['ORG'])
+            ->and($properties)->not->toHaveKeys(['X-ABShowAs'])
+            ->and(count($numbers))->toBeGreaterThan(7, (string) $gov['id'])
+            ->and(array_unique($labels))->toHaveCount(count($numbers), (string) $gov['id'])
+            ->and(array_unique($phones))->toHaveCount(count($numbers), (string) $gov['id']);
 
-        foreach ($names as $name) {
-            expect($name)->toMatch('/^طوارئ (سوريا|'.$gov['name_ar'].'): /u');
+        foreach ($phones as $phone) {
+            expect($phone)->toMatch('/^\+?\d+$/D');
         }
     }
 });
 
-test('the note keeps the published name and its source, without a date', function () {
-    $card = collect(readVCards(emergencyFile('aleppo')))->firstWhere('TEL', '+963969909062');
+test('the note lists every number with its name, then the sources once each, without a date', function () {
+    $rlmLrm = "\u{200F}\u{200E}";
 
-    expect($card['NOTE'])->toBe(
-        "الدفاع المدني السوري في حلب وريفها (طوارئ وواتساب)\nالمصدر: https://t.me/SyMOEADM/5872"
-    );
+    expect(readContact(emergencyFile('raqqa'))['properties']['NOTE'])->toBe(implode("\n", [
+        $rlmLrm.'110 : الإسعاف السريع والطوارئ الصحية',
+        $rlmLrm.'112 : شرطة النجدة',
+        $rlmLrm.'113 : الإطفاء والدفاع المدني',
+        $rlmLrm.'115 : شرطة المرور وحوادث السير',
+        $rlmLrm.'130 : عمليات الأمن الداخلي للبلاغات الأمنية',
+        $rlmLrm.'133 : الهلال الأحمر العربي السوري (الإسعاف والطوارئ)',
+        $rlmLrm.'188 : الإبلاغ عن حرائق الغابات والأحراج (مجاني)',
+        $rlmLrm.'+963940497878 : الدفاع المدني السوري (واتساب)',
+        '',
+        'المصادر:',
+        'https://t.me/SyrMOfH/15042',
+        'https://t.me/DamascusGov1/13843',
+        'https://t.me/TartusGov1/24702',
+        'https://t.me/HomsGov1/5459',
+        'https://t.me/SyrMOfA/4966',
+        PhonebookEntry::query()->where('number', '0940497878')->value('source_url'),
+    ]));
 });
 
 test('the file is vCard 3.0 with escaped values and lines folded between letters', function () {
@@ -141,15 +159,15 @@ test('the file is vCard 3.0 with escaped values and lines folded between letters
     expect($file)->toStartWith("BEGIN:VCARD\r\nVERSION:3.0\r\n")
         ->and($file)->toEndWith("END:VCARD\r\n")
         ->and(preg_match('/(?<!\r)\n|\r(?!\n)/', $file))->toBe(0)
-        ->and($file)->toContain('الدفاع المدني\\, الرقة\\; غرفة');
+        ->and(str_replace("\r\n ", '', $file))->toContain('الدفاع المدني\\, الرقة\\; غرفة \\\\ العمليات');
 
     foreach (explode("\r\n", $file) as $line) {
         expect(strlen($line))->toBeLessThanOrEqual(75)
             ->and(mb_check_encoding($line, 'UTF-8'))->toBeTrue();
     }
 
-    expect(array_column(readVCards($file), 'FN'))->toContain(
-        'طوارئ الرقة: الدفاع المدني, الرقة; غرفة \\ العمليات المركزية في مدينة الرقة وريفها الشمالي والشرقي والغربي'
+    expect(savedNumbers('raqqa'))->toContain(
+        'الدفاع المدني, الرقة; غرفة \\ العمليات المركزية في مدينة الرقة وريفها الشمالي والشرقي والغربي | +963940497878'
     );
 });
 

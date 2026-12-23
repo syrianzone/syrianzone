@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     Phone, MessageSquarePlus, Copy, Check, ExternalLink, Search, Info, Settings, PencilLine, MapPin
 } from 'lucide-react';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
 import { Card, CardContent } from "@/Components/ui/card";
 import { Button } from "@/Components/ui/button";
 import { Badge } from "@/Components/ui/badge";
@@ -588,13 +589,8 @@ export default function Index({ initialData, categories: serverCategories = [] }
                             aria-labelledby="all-phonebook-index-heading"
                             className="mt-8 border-t border-border pt-8 [content-visibility:auto] [contain-intrinsic-size:auto_600px]"
                         >
-                            <div className="mb-4 flex items-center justify-between gap-2">
-                                <h2
-                                    id="all-phonebook-index-heading"
-                                    className="text-lg font-bold text-foreground"
-                                >
-                                    فهرس أرقام الطوارئ والجهات الرسمية
-                                </h2>
+                            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                                <SectionHeading id="all-phonebook-index-heading">فهرس أرقام الطوارئ والجهات الرسمية</SectionHeading>
                                 <span className="text-xs tabular-nums text-muted-foreground">
                                     {formatPhoneCount(directory.results.length)}
                                 </span>

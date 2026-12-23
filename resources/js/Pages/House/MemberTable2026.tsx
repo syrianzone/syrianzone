@@ -127,11 +127,11 @@ export default function MemberTable2026({ members, filters }: { members: Member2
                                             ) : (
                                                 <span className="text-sm font-bold text-foreground">{m.name_ar}</span>
                                             )}
-                                            <div className="text-[11px] text-muted-foreground mt-0.5 truncate">
+                                            <div className="text-xs text-muted-foreground mt-0.5">
                                                 {m.governorate_ar}{m.district ? ` · ${m.district}` : ''}{m.management_position ? ` — ${m.management_position}` : ''}
                                             </div>
                                         </div>
-                                        <Badge variant="outline" className="shrink-0 text-[10px] whitespace-nowrap">
+                                        <Badge variant="outline" className="shrink-0 whitespace-nowrap">
                                             {m.selection_method || '—'}
                                         </Badge>
                                     </div>

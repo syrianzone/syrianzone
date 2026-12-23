@@ -1,22 +1,17 @@
 import { Link } from '@inertiajs/react';
 import {
     ArrowLeft,
-    BookOpen,
     Building2,
     Calendar,
     ChevronLeft,
     ExternalLink,
     FileText,
-    GitBranch,
     Globe,
     History,
-    Hourglass,
-    Landmark,
     ShieldCheck,
-    Smartphone,
-    Users,
 } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
 import { PageBody, PageHeader } from '@/Components/layout';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -223,13 +218,7 @@ export default function MinistriesShow({
                             className={cn('space-y-6', current && 'border-t border-border pt-6')}
                         >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <h2
-                                    id="hierarchy-heading"
-                                    className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
-                                >
-                                    <Users className="h-5 w-5 text-primary" aria-hidden="true" />
-                                    <span>الهيكل القيادي والمديريات التابعة</span>
-                                </h2>
+                                <SectionHeading id="hierarchy-heading">الهيكل القيادي والمديريات التابعة</SectionHeading>
                                 <div className="flex flex-wrap items-center gap-1.5">
                                     {leadershipCount > 0 && (
                                         <Badge variant="outline" className="tabular-nums text-xs">
@@ -572,14 +561,8 @@ export default function MinistriesShow({
                             (current || hasHierarchy) && 'border-t border-border pt-6',
                         )}
                     >
-                        <div className="flex items-center justify-between gap-2">
-                            <h2
-                                id="holders-timeline-heading"
-                                className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
-                            >
-                                <History className="h-5 w-5 text-primary" aria-hidden="true" />
-                                <span>التسلسل الزمني لشاغلي المنصب</span>
-                            </h2>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <SectionHeading id="holders-timeline-heading">التسلسل الزمني لشاغلي المنصب</SectionHeading>
                             <Badge variant="outline" className="tabular-nums">
                                 {formatArabicCount(ministry.holders.length, { one: 'سجل واحد', two: 'سجلان', few: 'سجلات', many: 'سجلاً', hundred: 'سجل' })}
                             </Badge>
@@ -713,13 +696,7 @@ export default function MinistriesShow({
                             aria-labelledby="lineage-heading"
                             className="space-y-4 border-t border-border pt-6"
                         >
-                            <h2
-                                id="lineage-heading"
-                                className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
-                            >
-                                <GitBranch className="h-5 w-5 text-primary" aria-hidden="true" />
-                                <span>تاريخ الدمج والفصل الهيكلي</span>
-                            </h2>
+                            <SectionHeading id="lineage-heading">تاريخ الدمج والفصل الهيكلي</SectionHeading>
 
                             {ministry.lineage_summary_ar && (
                                 <p className="rounded-xl bg-muted/40 p-4 text-sm leading-relaxed text-foreground">
@@ -829,13 +806,7 @@ export default function MinistriesShow({
                         className="space-y-5 border-t border-border pt-6"
                     >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h2
-                                id="official-accounts-heading"
-                                className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
-                            >
-                                <Globe className="h-5 w-5 text-primary" aria-hidden="true" />
-                                <span>الحسابات الرسمية والموقع الإلكتروني</span>
-                            </h2>
+                            <SectionHeading id="official-accounts-heading">الحسابات الرسمية والموقع الإلكتروني</SectionHeading>
                             <Link
                                 href={primaryAccount?.syofficial_url ?? '/syofficial'}
                                 className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
@@ -978,14 +949,8 @@ export default function MinistriesShow({
                             aria-labelledby="gov-apps-heading"
                             className="space-y-4 border-t border-border pt-6"
                         >
-                            <div className="flex items-center justify-between gap-2">
-                                <h2
-                                    id="gov-apps-heading"
-                                    className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
-                                >
-                                    <Smartphone className="h-5 w-5 text-primary" aria-hidden="true" />
-                                    <span>التطبيقات والخدمات الإلكترونية التابعة</span>
-                                </h2>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <SectionHeading id="gov-apps-heading">التطبيقات والخدمات الإلكترونية التابعة</SectionHeading>
                                 <Link
                                     href="/govapps"
                                     className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
@@ -1038,14 +1003,8 @@ export default function MinistriesShow({
                             aria-labelledby="promises-heading"
                             className="space-y-4 border-t border-border pt-6"
                         >
-                            <div className="flex items-center justify-between gap-2">
-                                <h2
-                                    id="promises-heading"
-                                    className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
-                                >
-                                    <Hourglass className="h-5 w-5 text-primary" aria-hidden="true" />
-                                    <span>وعود مسجّلة في عداد الوعود</span>
-                                </h2>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <SectionHeading id="promises-heading">وعود مسجّلة في عداد الوعود</SectionHeading>
                                 <Link
                                     href="/promises"
                                     className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
@@ -1101,13 +1060,7 @@ export default function MinistriesShow({
                         aria-labelledby="sources-heading"
                         className="space-y-3 border-t border-border pt-6"
                     >
-                        <h2
-                            id="sources-heading"
-                            className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
-                        >
-                            <BookOpen className="h-5 w-5 text-primary" aria-hidden="true" />
-                            <span>المصادر والتوثيق</span>
-                        </h2>
+                        <SectionHeading id="sources-heading">المصادر والتوثيق</SectionHeading>
 
                         <ul className="space-y-2 text-sm" role="list">
                             {sources.map((src) => (
@@ -1140,18 +1093,12 @@ export default function MinistriesShow({
                             aria-labelledby="other-ministries-heading"
                             className="space-y-3 border-t border-border pt-6"
                         >
-                            <div className="flex items-center justify-between gap-2">
-                                <h2
-                                    id="other-ministries-heading"
-                                    className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
-                                >
-                                    <Landmark className="h-5 w-5 text-primary" aria-hidden="true" />
-                                    <span>
-                                        {ministry.kind === 'sovereign'
-                                            ? 'هيئات سيادية أخرى'
-                                            : 'وزارات سورية أخرى'}
-                                    </span>
-                                </h2>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <SectionHeading id="other-ministries-heading">
+                                    {ministry.kind === 'sovereign'
+                                        ? 'هيئات سيادية أخرى'
+                                        : 'وزارات سورية أخرى'}
+                                </SectionHeading>
                                 <Link
                                     href="/ministries"
                                     className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"

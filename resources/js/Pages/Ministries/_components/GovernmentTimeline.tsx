@@ -296,7 +296,7 @@ export function GovernmentTimeline({
                                                             {item.ministryName}
                                                         </Link>
                                                         {item.holder.is_current && era.id === 'current_2026' && (
-                                                            <Badge variant="secondary" className="text-[11px]">
+                                                            <Badge variant="secondary">
                                                                 حالي
                                                             </Badge>
                                                         )}

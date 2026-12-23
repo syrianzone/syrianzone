@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight, ExternalLink, FileText, MapPin, Users } from 'lucide-react';
+import { ArrowRight, ExternalLink, FileText, MapPin } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
 import { PageBody, PageHeader } from '@/Components/layout';
 import { Badge } from '@/Components/ui/badge';
 import { Card, CardContent } from '@/Components/ui/card';
@@ -207,13 +208,7 @@ export default function HouseMemberShow({
                             aria-labelledby="same-governorate-heading"
                             className="space-y-4 border-t border-border pt-6"
                         >
-                            <h2
-                                id="same-governorate-heading"
-                                className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-foreground"
-                            >
-                                <Users className="h-5 w-5 text-primary" aria-hidden="true" />
-                                <span>أعضاء آخرون عن محافظة {govName} ({sameGovernorateMembers.length})</span>
-                            </h2>
+                            <SectionHeading id="same-governorate-heading">أعضاء آخرون عن محافظة {govName} ({sameGovernorateMembers.length})</SectionHeading>
                             <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                                 {sameGovernorateMembers.map((peer) => (
                                     <li key={peer.member_number}>

@@ -63,7 +63,7 @@ export default function PromiseCard({ promise, returnUrl = '/promises', layout =
                             )}
                         </div>
                     </div>
-                    <StateBadge state={promise.state} keptLate={promise.keptLate} className={cn(list && 'max-sm:px-2 max-sm:py-0 max-sm:text-[11px]')} />
+                    <StateBadge state={promise.state} keptLate={promise.keptLate} className={cn(list && 'max-sm:px-2 max-sm:py-0')} />
                 </div>
 
                 <h2 className={cn('font-bold leading-snug text-foreground', list ? 'line-clamp-2 text-sm sm:text-base' : 'text-base')}>

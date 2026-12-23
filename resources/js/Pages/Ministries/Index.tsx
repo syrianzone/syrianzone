@@ -1,17 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import {
-    Archive,
     ArrowLeft,
     ExternalLink,
-    GitBranch,
     History,
     IdCard,
     Landmark,
     Search,
-    Shield,
 } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
 import { PageBody, PageHeader } from '@/Components/layout';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -145,13 +143,7 @@ export default function MinistriesIndex({
                 <section aria-labelledby="current-cabinet-heading" className="space-y-5">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                         <div className="space-y-1">
-                            <h2
-                                id="current-cabinet-heading"
-                                className="flex items-center gap-2 text-xl font-bold text-foreground sm:text-2xl"
-                            >
-                                <Landmark className="h-5 w-5 text-primary" aria-hidden="true" />
-                                <span>التشكيل الوزاري الحالي</span>
-                            </h2>
+                            <SectionHeading id="current-cabinet-heading">التشكيل الوزاري الحالي</SectionHeading>
                             <p className="text-sm text-muted-foreground">
                                 الوزراء الـ{' '}
                                 <span className="tabular-nums font-medium text-foreground">
@@ -208,13 +200,7 @@ export default function MinistriesIndex({
                     className="scroll-mt-20 space-y-5 [content-visibility:auto] [contain-intrinsic-size:auto_1200px]"
                 >
                     <div className="space-y-1">
-                        <h2
-                            id="timeline-heading"
-                            className="flex items-center gap-2 text-xl font-bold text-foreground sm:text-2xl"
-                        >
-                            <History className="h-5 w-5 text-primary" aria-hidden="true" />
-                            <span>الخط الزمني للحكومة السورية عبر المراحل الأربع</span>
-                        </h2>
+                        <SectionHeading id="timeline-heading">الخط الزمني للحكومة السورية عبر المراحل الأربع</SectionHeading>
                         <p className="text-sm text-muted-foreground">
                             تتبّع التعيينات والتعديلات الحكومية والدمج والفصل منذ أيلول{' '}
                             <span dir="ltr" className="tabular-nums">2024</span> حتى التشكيل الحالي.
@@ -231,13 +217,7 @@ export default function MinistriesIndex({
                 {/* 3. Mergers, Splits & Structural Changes */}
                 <section aria-labelledby="restructurings-heading" className="space-y-5 [content-visibility:auto] [contain-intrinsic-size:auto_900px]">
                     <div className="space-y-1">
-                        <h2
-                            id="restructurings-heading"
-                            className="flex items-center gap-2 text-xl font-bold text-foreground sm:text-2xl"
-                        >
-                            <GitBranch className="h-5 w-5 text-primary" aria-hidden="true" />
-                            <span>مسارات الدمج والفصل والتعديلات الهيكلية</span>
-                        </h2>
+                        <SectionHeading id="restructurings-heading">مسارات الدمج والفصل والتعديلات الهيكلية</SectionHeading>
                         <p className="text-sm text-muted-foreground">
                             أبرز التحوّلات في هيكلية الوزارات والسلطة التنفيذية وفق المراسيم الرسمية.
                         </p>
@@ -326,13 +306,7 @@ export default function MinistriesIndex({
                 {/* 4. Sovereign Bodies */}
                 <section aria-labelledby="sovereign-heading" className="space-y-5">
                     <div className="space-y-1">
-                        <h2
-                            id="sovereign-heading"
-                            className="flex items-center gap-2 text-xl font-bold text-foreground sm:text-2xl"
-                        >
-                            <Shield className="h-5 w-5 text-primary" aria-hidden="true" />
-                            <span>الرئاسة والهيئات السيادية والمصرف المركزي</span>
-                        </h2>
+                        <SectionHeading id="sovereign-heading">الرئاسة والهيئات السيادية والمصرف المركزي</SectionHeading>
                         <p className="text-sm text-muted-foreground">
                             رئاسة الجمهورية والأمانة العامة ومصرف سورية المركزي والهيئات السيادية المرتبطة بالإدارة المركزية.
                         </p>
@@ -350,13 +324,7 @@ export default function MinistriesIndex({
                 {/* 5. Historical / Merged / Split / Abolished Portfolios */}
                 <section aria-labelledby="historical-heading" className="space-y-5">
                     <div className="space-y-1">
-                        <h2
-                            id="historical-heading"
-                            className="flex items-center gap-2 text-xl font-bold text-foreground sm:text-2xl"
-                        >
-                            <Archive className="h-5 w-5 text-primary" aria-hidden="true" />
-                            <span>الوزارات والمناصب التاريخية (مُدمجة أو مُقسّمة أو مُلغاة)</span>
-                        </h2>
+                        <SectionHeading id="historical-heading">الوزارات والمناصب التاريخية (مُدمجة أو مُقسّمة أو مُلغاة)</SectionHeading>
                         <p className="text-sm text-muted-foreground">
                             حافظات وزارية ومناصب تنفيذية أُعيد هيكلتها خلال عامي{' '}
                             <span dir="ltr" className="tabular-nums">2025–2026</span> مع توثيق شاغليها والوزارات التي خلفتها.

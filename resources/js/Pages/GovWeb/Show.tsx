@@ -226,7 +226,7 @@ export default function GovWebShow({
                                         />
                                     </div>
                                     <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                                        <Badge variant={meta.badgeVariant} className="text-[11px]">
+                                        <Badge variant={meta.badgeVariant}>
                                             {meta.labelAr}
                                         </Badge>
                                         <span className="tabular-nums">
@@ -629,7 +629,7 @@ export default function GovWebShow({
                                                             <article key={rule.id} className="grid gap-2 px-6 py-4">
                                                                 <div className="flex flex-wrap items-start justify-between gap-2">
                                                                     <div className="flex flex-wrap items-center gap-2">
-                                                                        <Badge variant="outline" className="font-mono text-[11px]">
+                                                                        <Badge variant="outline" className="font-mono">
                                                                             بند {rule.clause}
                                                                         </Badge>
                                                                         <h3 className="font-semibold text-foreground">
@@ -637,7 +637,7 @@ export default function GovWebShow({
                                                                         </h3>
                                                                     </div>
                                                                     <div className="flex flex-wrap items-center gap-1.5">
-                                                                        <Badge variant="secondary" className="text-[11px]">
+                                                                        <Badge variant="secondary">
                                                                             {rule.source === 'manual'
                                                                                 ? 'تحقق يدوي موثّق'
                                                                                 : rule.check_mode === 'manual'

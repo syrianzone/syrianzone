@@ -285,7 +285,7 @@ function VerdictBadge({
             <Badge variant="outline" className={cn('font-bold', tone)}>
                 {label}
             </Badge>
-            <Badge variant="secondary" className="text-[11px] font-medium">
+            <Badge variant="secondary" className="font-medium">
                 {PRESENCE_LABEL[presence]}
             </Badge>
         </div>
@@ -493,7 +493,7 @@ export default function JusticePage() {
                                         + {fmt(summary.trialCount)} قيد المحاكمة
                                     </span>
                                 </div>
-                                <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] tabular-nums">
+                                <div className="mt-2 flex flex-wrap gap-1.5 text-xs tabular-nums">
                                     <span className="rounded-md bg-destructive/10 px-1.5 py-0.5 font-semibold text-destructive">
                                         إعدام {fmt(summary.deathCount)}
                                     </span>
@@ -794,7 +794,7 @@ export default function JusticePage() {
                                                                     <span
                                                                         dir="ltr"
                                                                         className={cn(
-                                                                            'rounded border border-border bg-muted/60 px-1.5 py-0.5 text-[11px] font-bold',
+                                                                            'rounded border border-border bg-muted/60 px-1.5 py-0.5 text-xs font-bold',
                                                                             SUITS[matchedCard.suit].isRed
                                                                                 ? 'text-destructive'
                                                                                 : 'text-foreground',
@@ -824,7 +824,7 @@ export default function JusticePage() {
                                                 </TableCell>
                                                 <TableCell className="align-top text-xs text-muted-foreground">
                                                     <div>{v.court}</div>
-                                                    <div className="mt-1 text-[11px] text-muted-foreground/80">
+                                                    <div className="mt-1 text-xs text-muted-foreground/80">
                                                         {v.channel}
                                                     </div>
                                                 </TableCell>
@@ -863,7 +863,7 @@ export default function JusticePage() {
                                                 {v.summary}
                                             </p>
                                             <div className="flex items-center justify-between pt-1">
-                                                <span className="text-[11px] text-muted-foreground">
+                                                <span className="text-xs text-muted-foreground">
                                                     {v.channel}
                                                 </span>
                                                 <Button

@@ -650,7 +650,7 @@ export default function GovWebIndex({
                                                                     {site.name_ar}
                                                                 </Link>
                                                                 {defunct && (
-                                                                    <Badge variant="warning" className="text-[11px]">
+                                                                    <Badge variant="warning">
                                                                         {GOVWEB_DEFUNCT_MINISTRY_LABELS[defunct.status] ?? 'جهة سابقة'}
                                                                     </Badge>
                                                                 )}
@@ -660,12 +660,12 @@ export default function GovWebIndex({
                                                                     {site.canonical_host}
                                                                 </span>
                                                                 {site.is_gov_sy && (
-                                                                    <Badge variant="saffron" className="text-[11px]">
+                                                                    <Badge variant="saffron">
                                                                         .gov.sy
                                                                     </Badge>
                                                                 )}
                                                                 {defunct && defunct.successors.length > 0 && (
-                                                                    <span className="text-[11px] text-muted-foreground">
+                                                                    <span className="text-xs text-muted-foreground">
                                                                         ← {defunct.successors.map((s) => s.name_ar).join('، ')}
                                                                     </span>
                                                                 )}
@@ -895,10 +895,10 @@ export default function GovWebIndex({
                                                         >
                                                             <div className="grid gap-1">
                                                                 <div className="flex flex-wrap items-center gap-2">
-                                                                    <Badge variant="outline" className="font-mono text-[11px]">
+                                                                    <Badge variant="outline" className="font-mono">
                                                                         بند {rule.clause}
                                                                     </Badge>
-                                                                    <Badge variant="secondary" className="text-[11px]">
+                                                                    <Badge variant="secondary">
                                                                         {rule.check_mode === 'automated' ? 'فحص آلي' : 'تحقق يدوي'}
                                                                     </Badge>
                                                                     <span className="font-semibold text-foreground">

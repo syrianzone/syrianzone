@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, router, usePage, useRemember } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
 import { PageBody, PageHeader } from '@/Components/layout';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent } from '@/Components/ui/card';
@@ -415,13 +416,8 @@ export default function GovtCvsIndex({
                         aria-labelledby="all-officials-index-heading"
                         className="border-t border-border pt-8 [content-visibility:auto] [contain-intrinsic-size:auto_600px]"
                     >
-                        <div className="mb-4 flex items-center justify-between gap-2">
-                            <h2
-                                id="all-officials-index-heading"
-                                className="text-lg font-bold text-foreground"
-                            >
-                                جميع المسؤولين
-                            </h2>
+                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                            <SectionHeading id="all-officials-index-heading">جميع المسؤولين</SectionHeading>
                             <span className="text-xs tabular-nums text-muted-foreground">
                                 {formatArabicCount(allOfficialsIndex.length, { one: 'مسؤول واحد', two: 'مسؤولان', few: 'مسؤولين', many: 'مسؤولاً', hundred: 'مسؤول' })}
                             </span>

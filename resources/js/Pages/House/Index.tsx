@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
 import { PageBody } from '@/Components/layout';
 import Hero2026 from './Hero2026';
 import ParliamentChart2026, { type Dim } from './ParliamentChart2026';
@@ -117,9 +118,7 @@ export default function HousePage({ members2026 }: Props) {
 
                     <section aria-labelledby="house-by-governorate" className="space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h2 id="house-by-governorate" className="text-2xl font-bold text-foreground">
-                                أسماء أعضاء مجلس الشعب السوري حسب المحافظة
-                            </h2>
+                            <SectionHeading id="house-by-governorate">أسماء أعضاء مجلس الشعب السوري حسب المحافظة</SectionHeading>
                             <span className="text-sm text-muted-foreground">{formatArabicCount(groupedByGovernorate.length, { one: 'محافظة واحدة', two: 'محافظتان', few: 'محافظات', many: 'محافظة' })}</span>
                         </div>
                         <Accordion type="multiple" className="grid items-start gap-2 space-y-0 sm:grid-cols-2 lg:grid-cols-3">

@@ -131,12 +131,12 @@ export function watchInstallPrompt(): void {
         setPromptEvent(event as BeforeInstallPromptEvent);
     });
     window.addEventListener('appinstalled', () => {
+        finishInstallCard();
+        setPromptEvent(null);
         trackEvent('pwa_install_action', {
             action: 'installed',
             guide: currentInstallGuide() ?? 'desktop',
         });
-        finishInstallCard();
-        setPromptEvent(null);
     });
 }
 

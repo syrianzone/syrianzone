@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { ChevronLeft, Globe2, PencilLine } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
+import ErrorBoundary from '@/Components/ErrorBoundary';
 import { PageBody, PageHeader } from '@/Components/layout';
 import { Button } from '@/Components/ui/button';
 import type { SuggestionCategoryOption, SuggestionTargetOption } from '@/Domain/suggestions/types';
@@ -9,6 +10,7 @@ import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
 import { cn } from '@/Lib/utils';
 import { EditorialNote } from './_components/EditorialNote';
 import { ResourceSections } from './_components/ResourceSections';
+import type { UncoveredCountrySelection } from './_components/AbroadWorldMap';
 import { resourceCountLabel } from './_lib/plural';
 import type { AbroadCountry, AbroadResource } from './_lib/types';
 
@@ -32,6 +34,7 @@ function missionLabel(count: number): string {
 export default function AbroadIndex({ countries, globalResources, verifiedAt, missionsSourceUrl }: AbroadIndexProps) {
     const [suggestionOpen, setSuggestionOpen] = useState(false);
     const [suggestionTarget, setSuggestionTarget] = useState<SuggestionTargetOption | null>(null);
+    const [suggestionPrefill, setSuggestionPrefill] = useState<{ title: string; details: string } | null>(null);
     const [activeIso, setActiveIso] = useState<string | null>(null);
     const [mounted, setMounted] = useState(false);
 
@@ -59,10 +62,21 @@ export default function AbroadIndex({ countries, globalResources, verifiedAt, mi
 
     const openSuggestGeneral = () => {
         setSuggestionTarget(null);
+        setSuggestionPrefill(null);
+        setSuggestionOpen(true);
+    };
+
+    const openSuggestCountry = (country: UncoveredCountrySelection) => {
+        setSuggestionTarget(null);
+        setSuggestionPrefill({
+            title: `دليل السوريين في ${country.name}`,
+            details: `اقتراح إضافة دليل لبلد جديد: ${country.name} (${country.iso})`,
+        });
         setSuggestionOpen(true);
     };
 
     const openSuggestEdit = (resource: AbroadResource) => {
+        setSuggestionPrefill(null);
         setSuggestionTarget({
             id: resource.slug,
             label: resource.name_ar,
@@ -144,21 +158,23 @@ export default function AbroadIndex({ countries, globalResources, verifiedAt, mi
                             </div>
 
                             {mounted && countries.length > 0 ? (
-                                <Suspense
-                                    fallback={
-                                        <div
-                                            className="h-[440px] w-full animate-pulse rounded-[calc(var(--radius)+4px)] bg-muted/40"
-                                            aria-hidden="true"
+                                <ErrorBoundary fallback={null}>
+                                    <Suspense
+                                        fallback={
+                                            <div
+                                                className="h-[440px] w-full animate-pulse rounded-[calc(var(--radius)+4px)] bg-muted/40"
+                                                aria-hidden="true"
+                                            />
+                                        }
+                                    >
+                                        <AbroadWorldMap
+                                            countries={countries}
+                                            activeIso={activeIso}
+                                            onHoverIso={setActiveIso}
+                                            onSuggestCountry={openSuggestCountry}
                                         />
-                                    }
-                                >
-                                    <AbroadWorldMap
-                                        countries={countries}
-                                        activeIso={activeIso}
-                                        onHoverIso={setActiveIso}
-                                        onSuggestCountry={openSuggestGeneral}
-                                    />
-                                </Suspense>
+                                    </Suspense>
+                                </ErrorBoundary>
                             ) : null}
                         </div>
                         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -199,6 +215,8 @@ export default function AbroadIndex({ countries, globalResources, verifiedAt, mi
                         targets={suggestionTargets}
                         categories={suggestionCategories}
                         defaultCategoryId="global"
+                        initialTitle={suggestionPrefill?.title ?? ''}
+                        initialDetails={suggestionPrefill?.details ?? ''}
                     />
                 </Suspense>
             )}

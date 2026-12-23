@@ -14,6 +14,20 @@ function missionLabel(count: number): string {
     return `${count} بعثات سورية`;
 }
 
+function regionNameAr(iso: string): string {
+    try {
+        const display = new Intl.DisplayNames(['ar'], { type: 'region' });
+        return display.of(iso.toUpperCase()) ?? iso.toUpperCase();
+    } catch {
+        return iso.toUpperCase();
+    }
+}
+
+export interface UncoveredCountrySelection {
+    iso: string;
+    name: string;
+}
+
 /**
  * Interactive world map for `/abroad`: defaults to the MENA + Europe corridor
  * where covered host countries sit, navigates directly to `/abroad/{slug}` on
@@ -29,10 +43,10 @@ export default function AbroadWorldMap({
     countries: AbroadCountry[];
     activeIso: string | null;
     onHoverIso: (iso: string | null) => void;
-    onSuggestCountry: () => void;
+    onSuggestCountry: (country: UncoveredCountrySelection) => void;
 }) {
     const [focus, setFocus] = useState<WorldMapFocus>('region');
-    const [uncoveredClicked, setUncoveredClicked] = useState(false);
+    const [uncoveredCountry, setUncoveredCountry] = useState<UncoveredCountrySelection | null>(null);
 
     const byIso = useMemo(() => {
         const map = new Map<string, AbroadCountry>();
@@ -58,14 +72,14 @@ export default function AbroadWorldMap({
                                     {missionLabel(activeCountry.mission_count)}
                                 </span>
                             </span>
-                        ) : uncoveredClicked ? (
+                        ) : uncoveredCountry ? (
                             <span className="inline-flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                                <span>لا يوجد دليل لهذا البلد بعد.</span>
+                                <span>لا يوجد دليل لـ {uncoveredCountry.name} بعد.</span>
                                 <Button
                                     type="button"
                                     variant="link"
                                     size="sm"
-                                    onClick={onSuggestCountry}
+                                    onClick={() => onSuggestCountry(uncoveredCountry)}
                                     className="h-auto gap-1 p-0 text-xs font-semibold text-primary"
                                 >
                                     <PencilLine className="size-3.5" aria-hidden="true" />
@@ -97,7 +111,6 @@ export default function AbroadWorldMap({
                     isInteractive={(iso) => iso !== 'SY'}
                     onHover={(iso) => {
                         if (iso && byIso.has(iso)) {
-                            setUncoveredClicked(false);
                             onHoverIso(iso);
                         } else {
                             onHoverIso(null);
@@ -106,12 +119,13 @@ export default function AbroadWorldMap({
                     onSelect={(iso) => {
                         const match = byIso.get(iso);
                         if (match) {
-                            setUncoveredClicked(false);
+                            setUncoveredCountry(null);
                             router.visit(`/abroad/${match.slug}`);
                             return;
                         }
                         if (iso !== 'SY') {
-                            setUncoveredClicked(true);
+                            const upper = iso.toUpperCase();
+                            setUncoveredCountry({ iso: upper, name: regionNameAr(upper) });
                         }
                     }}
                 />

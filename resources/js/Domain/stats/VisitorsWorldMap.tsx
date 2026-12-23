@@ -51,6 +51,7 @@ function classify(users: number, breaks: readonly number[]): number {
 export function VisitorsWorldMap({ countries }: { countries: Ga4CountriesPayload }) {
     const [focus, setFocus] = useState<WorldMapFocus>('world');
     const [activeIso, setActiveIso] = useState<string | null>(null);
+    const [pinnedIso, setPinnedIso] = useState<string | null>(null);
     const [showAllCountries, setShowAllCountries] = useState(false);
 
     const byIso = useMemo(() => {
@@ -62,7 +63,8 @@ export function VisitorsWorldMap({ countries }: { countries: Ga4CountriesPayload
     }, [countries.items]);
 
     const breaks = countries.breaks.length === 4 ? countries.breaks : [25, 100, 500, 2500];
-    const activeCountry = activeIso ? byIso.get(activeIso) ?? null : null;
+    const displayedIso = activeIso ?? pinnedIso;
+    const activeCountry = displayedIso ? byIso.get(displayedIso) ?? null : null;
     const visibleCountries = showAllCountries ? countries.items : countries.items.slice(0, 10);
     const maxUsers = Math.max(1, ...countries.items.map((c) => c.users));
 
@@ -121,14 +123,14 @@ export function VisitorsWorldMap({ countries }: { countries: Ga4CountriesPayload
             {/* Interactive SVG Choropleth */}
             <WorldMapSvg
                 focus={focus}
-                activeIso={activeIso}
+                activeIso={displayedIso}
                 getCountryClass={(iso) => {
                     const stat = byIso.get(iso);
                     return stat ? SEQ_FILL_CLASSES[classify(stat.users, breaks)] : 'fill-atlas-none';
                 }}
                 isInteractive={(iso) => byIso.has(iso)}
                 onHover={setActiveIso}
-                onSelect={(iso) => setActiveIso((prev) => (prev === iso ? null : iso))}
+                onSelect={(iso) => setPinnedIso((prev) => (prev === iso ? null : iso))}
             />
 
             {/* Legend + VPN transparency note */}
@@ -180,7 +182,7 @@ export function VisitorsWorldMap({ countries }: { countries: Ga4CountriesPayload
             </div>
             <ul className={cn('space-y-2', showAllCountries && 'max-h-[420px] overflow-y-auto pe-1')}>
                 {visibleCountries.map((country) => {
-                    const isActive = activeIso === country.id;
+                    const isActive = displayedIso === country.id;
                     const logRatio = Math.log10(country.users + 1) / Math.log10(maxUsers + 1);
                     const widthPct = Math.max(8, Math.round(logRatio * 100));
 
@@ -192,7 +194,7 @@ export function VisitorsWorldMap({ countries }: { countries: Ga4CountriesPayload
                                 onMouseLeave={() => setActiveIso(null)}
                                 onFocus={() => setActiveIso(country.id)}
                                 onBlur={() => setActiveIso(null)}
-                                onClick={() => setActiveIso(isActive ? null : country.id)}
+                                onClick={() => setPinnedIso((prev) => (prev === country.id ? null : country.id))}
                                 className={cn(
                                     'w-full rounded-lg px-2 py-1.5 text-start transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                     isActive ? 'bg-muted/70' : 'hover:bg-muted/40',

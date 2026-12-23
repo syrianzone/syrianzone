@@ -67,7 +67,7 @@ export function WorldMapSvg({
                             <path
                                 key={feature.id}
                                 d={feature.d}
-                                onMouseEnter={() => interactive && onHover?.(feature.id)}
+                                onMouseEnter={() => onHover?.(interactive ? feature.id : null)}
                                 onClick={() => interactive && onSelect?.(feature.id)}
                                 vectorEffect="non-scaling-stroke"
                                 className={cn(

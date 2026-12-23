@@ -186,6 +186,8 @@ export interface DirectorySuggestionDialogProps {
     targets?: readonly SuggestionTargetOption[];
     categories?: readonly SuggestionCategoryOption[];
     defaultCategoryId?: string;
+    initialTitle?: string;
+    initialDetails?: string;
 }
 
 export default function DirectorySuggestionDialog({
@@ -197,6 +199,8 @@ export default function DirectorySuggestionDialog({
     targets = [],
     categories = [],
     defaultCategoryId = '',
+    initialTitle = '',
+    initialDetails = '',
 }: DirectorySuggestionDialogProps) {
     const page = usePage<{ auth?: { user?: { id: number; name?: string } | null } }>();
     const user = page.props.auth?.user ?? null;
@@ -245,8 +249,8 @@ export default function DirectorySuggestionDialog({
         setKind(nextKind);
         setSelectedTargetId(nextTargetId);
         setTargetQuery('');
-        setTitle('');
-        setDetails('');
+        setTitle(initialTitle);
+        setDetails(initialDetails);
         setSourceUrl('');
         setRoleTitleAr('');
         setInstitutionNameAr('');
@@ -273,7 +277,7 @@ export default function DirectorySuggestionDialog({
     useEffect(() => {
         if (!open) return;
         resetFields(fixedTarget ? 'edit' : defaultKind, fixedTarget?.id ?? '');
-    }, [open, fixedTarget, defaultKind, defaultCategoryId]);
+    }, [open, fixedTarget, defaultKind, defaultCategoryId, initialTitle, initialDetails]);
 
     useEffect(() => {
         if (submittedMessage) {

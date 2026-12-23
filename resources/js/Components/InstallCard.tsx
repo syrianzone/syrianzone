@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Ellipsis, EllipsisVertical, Share, SquarePlus } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
-import { trackEvent } from '@/Lib/analyticsConsent';
+import { subscribeAnalyticsLoad, trackEvent } from '@/Lib/analyticsConsent';
 import {
     finishInstallCard,
     promptInstall,
@@ -81,12 +81,20 @@ export default function InstallCard({ guide, onClose }: { guide: InstallGuide; o
     const canPrompt = useCanPromptInstall();
 
     useEffect(() => {
-        trackEvent('pwa_install_action', {
+        const payload = {
             action: 'card_shown',
             guide,
             can_prompt: canPrompt,
+        } as const;
+        if (trackEvent('pwa_install_action', payload)) return;
+        const unsubscribe = subscribeAnalyticsLoad(() => {
+            if (trackEvent('pwa_install_action', payload)) {
+                unsubscribe();
+            }
         });
-        // Track the initial impression once; `canPrompt` may flip later if beforeinstallprompt arrives.
+        return unsubscribe;
+        // Track the initial impression once; if gtag finishes loading while the card
+        // is still visible, send it then and discard if the card closes first.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 

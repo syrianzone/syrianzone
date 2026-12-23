@@ -251,35 +251,28 @@ export default function PromisesIndex({ promises, stats, filters, dueSoonDays, s
                             </ul>
                         </AccordionContent>
                     </AccordionItem>
+                    {promises.length > 0 && (
+                        <AccordionItem value="index">
+                            <AccordionTrigger>
+                                <h2 id="all-promises-index-heading" className="min-w-0 flex-1 text-base font-bold">فهرس جميع الوعود الحكومية</h2>
+                                <span className="shrink-0 text-xs font-normal tabular-nums text-muted-foreground">
+                                    {promises.length} وعداً
+                                </span>
+                            </AccordionTrigger>
+                            <AccordionContent>
+                                <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 [&_a]:inline-block [&_a]:py-0.5 [&_a]:font-medium [&_a]:text-foreground [&_a]:underline-offset-4 [&_a:hover]:text-primary [&_a:hover]:underline [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring">
+                                    {promises.map((p) => (
+                                        <li key={p.id}>
+                                            <Link href={`/promises/${p.number}`}>
+                                                {p.title}
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </AccordionContent>
+                        </AccordionItem>
+                    )}
                 </Accordion>
-
-                {promises.length > 0 && (
-                    <section
-                        aria-labelledby="all-promises-index-heading"
-                        className="border-t border-border pt-8 [content-visibility:auto] [contain-intrinsic-size:auto_500px]"
-                    >
-                        <div className="mb-4 flex items-center justify-between gap-2">
-                            <h2
-                                id="all-promises-index-heading"
-                                className="text-lg font-bold text-foreground"
-                            >
-                                فهرس جميع الوعود الحكومية
-                            </h2>
-                            <span className="text-xs tabular-nums text-muted-foreground">
-                                {promises.length} وعداً
-                            </span>
-                        </div>
-                        <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 [&_a]:inline-block [&_a]:max-w-full [&_a]:truncate [&_a]:py-0.5 [&_a]:font-medium [&_a]:text-foreground [&_a]:underline-offset-4 [&_a:hover]:text-primary [&_a:hover]:underline [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring">
-                            {promises.map((p) => (
-                                <li key={p.id} className="min-w-0">
-                                    <Link href={`/promises/${p.number}`}>
-                                        {p.title}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </section>
-                )}
             </PageBody>
 
             {suggestOpen && (

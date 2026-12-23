@@ -41,4 +41,15 @@ describe('GovernmentTimeline', () => {
         expect(replaced).not.toContain('الآن');
         expect(replaced).toContain('غير محدد');
     });
+
+    it('opens on the government in office and keeps the earlier ones in the page', () => {
+        const current = { ...era, id: 'current_2026', label_ar: 'التشكيل الحالي', start_date: '2026-05-09', end_date: null } as GovernmentEra;
+        const html = renderToStaticMarkup(<GovernmentTimeline eras={[era, current]} ministries={[]} restructurings={[]} />);
+        const [earlier, inOffice] = html.split('<li ').slice(1);
+
+        expect(earlier).toContain('الحكومة الانتقالية');
+        expect(earlier).toMatch(/^class="[^"]*\bhidden\b/);
+        expect(inOffice).toContain('التشكيل الحالي');
+        expect(inOffice).not.toMatch(/^class="[^"]*\bhidden\b/);
+    });
 });

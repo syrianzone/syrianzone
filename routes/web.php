@@ -345,9 +345,7 @@ Route::get('/changelog', function () {
     return Inertia::render('Changelog');
 });
 Route::get('/notifications', [\App\Http\Controllers\NotificationsController::class, 'index']);
-Route::get('/stats', function () {
-    return Inertia::render('Stats');
-});
+Route::get('/stats', [\App\Http\Controllers\StatsController::class, 'index']);
 Route::get('/privacy', function () {
     return Inertia::render('Privacy');
 });

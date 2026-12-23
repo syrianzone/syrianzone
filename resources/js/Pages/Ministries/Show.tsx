@@ -570,19 +570,21 @@ export default function MinistriesShow({
                             )}
                         </div>
 
-                        <ol className="space-y-4 border-s-2 border-border ps-5">
+                        <ol className={cn('space-y-4', ministry.holders.length > 1 && 'ms-[3px] border-s-2 border-border ps-5')}>
                             {ministry.holders.map((holder) => (
                                 <li
                                     key={`${holder.name}-${holder.start_date ?? ''}-${holder.title}`}
                                     className="relative rounded-xl border border-border bg-card p-4"
                                 >
-                                    <span
-                                        aria-hidden="true"
-                                        className={cn(
-                                            'absolute -start-7 top-5 h-3 w-3 rounded-full border-2 border-background',
-                                            holder.is_current ? 'bg-primary' : 'bg-muted-foreground/60',
-                                        )}
-                                    />
+                                    {ministry.holders.length > 1 && (
+                                        <span
+                                            aria-hidden="true"
+                                            className={cn(
+                                                'absolute -start-7 top-5 h-3 w-3 rounded-full border-2 border-background',
+                                                holder.is_current ? 'bg-primary' : 'bg-muted-foreground/60',
+                                            )}
+                                        />
+                                    )}
 
                                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                         <div className="flex items-start gap-3">

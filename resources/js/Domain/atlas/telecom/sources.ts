@@ -51,7 +51,6 @@ export const SOURCES = {
     url: 'https://www.enabbaladi.net/832564/',
     date: '2026-11-08',
   },
-  'sana-deir-cut': sana('2621651', '2026-10-30', 'السيول تتسبب بأضرار في اتصالات دير الزور واستنفار فني لإصلاح الكابلات المتضررة'),
   'sana-deir-back': sana('2621942', '2026-10-30', 'عودة خدمة الاتصالات إلى محافظة دير الزور بعد إصلاح الكبل الضوئي في منطقة المنصورة'),
   'aliqtisadiya-idlib': {
     publisher: 'الاقتصادية',
@@ -59,7 +58,6 @@ export const SOURCES = {
     url: 'https://aliqtisadiya.com/reconstruction-investment/infrastructure/ftth-agreement-tamanaa-idlib/',
     date: '2026-10-12',
   },
-  'sana-latakia': sana('2595591', '2026-10-02', 'عودة تدريجية لخدمة الإنترنت في اللاذقية'),
   'sana-ebla': sana('2342519', '2026-09-13', 'Syria, Cyprus sign agreement to establish Ebla submarine cable', 'en/economic'),
   'sana-raqqa-mobile': sana('2562352', '2026-08-25', 'سيريتل تعود إلى الرقة بعد 14 عاماً وتفعّل 27 موقعاً للاتصالات'),
   'noonpost-cables': {
@@ -68,7 +66,6 @@ export const SOURCES = {
     url: 'https://www.noonpost.com/en/386223/',
     date: '2026-10-17',
   },
-  'sana-aletar': sana('2503853', '2026-06-17', 'إصلاح الكبل البحري بين طرطوس والإسكندرية وتشغيله بجهود الكوادر الوطنية'),
   'sana-raqqa-fibre': sana('2491800', '2026-06-03', 'إعادة ربط الرقة بالشبكة الوطنية للاتصالات'),
   'furat-raqqa': {
     publisher: 'صحيفة الفرات',
@@ -78,14 +75,12 @@ export const SOURCES = {
   },
   'sana-homs': sana('2489298', '2026-05-31', 'الاتصالات تعلن عودة الخدمات إلى طبيعتها بعد إصلاح أضرار الكابلات الضوئية بين دمشق وحمص'),
   'sana-kiswah': sana('2474612', '2026-05-13', 'حفريات تتسبب بقطع كبل ضوئي وانقطاع الخدمة عن درعا والسويداء'),
-  'sana-aleppo': sana('2449843', '2026-04-13', 'عودة الإنترنت إلى مدينة حلب بعد إصلاح الكبل الضوئي'),
   'qamishly-mobile': {
     publisher: 'القامشلي',
     title: 'بعد توقف طويل لأكثر من سنة.. عودة خدمات الجوال إلى الحسكة والقامشلي',
     url: 'https://qamishly.com/2026/03/09/%D8%A8%D8%B9%D8%AF-%D8%AA%D9%88%D9%82%D9%81-%D8%B7%D9%88%D9%8A%D9%84-%D9%84%D8%A3%D9%83%D8%AB%D8%B1-%D9%85%D9%86-%D8%B3%D9%86%D8%A9-%D8%B9%D9%88%D8%AF%D8%A9-%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%A7/',
     date: '2026-03-09',
   },
-  'sana-daraa': sana('2416006', '2026-03-02', 'عودة الاتصالات والإنترنت إلى درعا والسويداء بعد إصلاح الكبل الضوئي'),
   'subnet-silklink': {
     publisher: 'Submarine Networks',
     title: 'stc Group Signs Agreement to Implement SilkLink Project in Syria',
@@ -173,7 +168,7 @@ export const DATASETS = [
     licence: null,
     period: 'غير مؤرّخة',
     method: 'وصلات الألياف المسجّلة «عاملة» في سوريا، وهي خطوط مستقيمة بين المدن.',
-    caveat: 'لا يذكر السجل تاريخ آخر تحديث، فاستُخدم مع تقرير حديث كلما وُجد.',
+    caveat: 'لا يذكر السجل تاريخ آخر تحديث، فلا يدل على وضع الوصلة اليوم.',
   },
   {
     id: 'telegeography',

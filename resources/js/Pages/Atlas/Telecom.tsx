@@ -278,7 +278,7 @@ export default function AtlasTelecomPage() {
       <PageShell as="section" className="pt-12">
         <h2 id="cables" className="scroll-mt-24 font-display text-xl font-bold text-foreground">الكابلات</h2>
         <p className="mb-5 mt-1 max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
-          ما تذكره المصادر المنشورة عن وصلات سوريا بالخارج وبين محافظاتها. الوضع هو ما ورد في آخر تقرير وجدناه، لا مراقبة مباشرة.
+          ما تذكره المصادر المنشورة عن وصلات سوريا بالخارج وبين محافظاتها. لا نتابع أعطالها ولا وضعها اليومي.
         </p>
         <CableList />
       </PageShell>

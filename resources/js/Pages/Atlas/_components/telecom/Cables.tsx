@@ -1,13 +1,11 @@
 import { memo } from 'react';
-import { LINKS, PLACES, type LinkStatus, type PlaceId } from '@/Domain/atlas/telecom/network';
+import { LINKS, PLACES, type PlaceId } from '@/Domain/atlas/telecom/network';
 import { project } from '../../_lib/geometry';
 import type { OverlayScale } from '../AtlasMap';
 
-/** The status is the line's pattern, so it does not lean on colour. */
-export const LINE_STYLE: Record<LinkStatus, { dash?: string; className: string }> = {
-  operating: { className: 'stroke-foreground/80' },
-  repair: { dash: '9 3 2 3', className: 'stroke-foreground/80' },
-  unconfirmed: { dash: '2 4', className: 'stroke-foreground/80' },
+/** A planned cable is told apart by the line's pattern, so it does not lean on colour. */
+export const LINE_STYLE: Record<'built' | 'planned', { dash?: string; className: string }> = {
+  built: { className: 'stroke-foreground/80' },
   planned: { dash: '7 5', className: 'stroke-foreground/55' },
 };
 
@@ -35,7 +33,8 @@ export const NAME_PLACES: Readonly<Record<string, { x: number; y: number }>> = {
 /** The published links between the named cities and out of the country: straight or gently bent, never a surveyed route. */
 export const Cables = memo(function Cables({ labelSize, zoom, highlight }: OverlayScale & { highlight: string | null }) {
   const px = (width: number) => width / zoom;
-  const dash = (status: LinkStatus) => LINE_STYLE[status].dash?.split(' ').map((part) => px(Number(part))).join(' ');
+  const styleOf = (planned?: boolean) => LINE_STYLE[planned ? 'planned' : 'built'];
+  const dash = (planned?: boolean) => styleOf(planned).dash?.split(' ').map((part) => px(Number(part))).join(' ');
   const size = Math.min(labelSize, 18);
 
   return (
@@ -48,9 +47,9 @@ export const Cables = memo(function Cables({ labelSize, zoom, highlight }: Overl
           key={link.id}
           d={d}
           strokeWidth={px(highlight !== null && link.governorates.includes(highlight) ? 2.4 : 1.5)}
-          strokeDasharray={dash(link.status)}
+          strokeDasharray={dash(link.planned)}
           vectorEffect="non-scaling-stroke"
-          className={LINE_STYLE[link.status].className}
+          className={styleOf(link.planned).className}
         />
       ))}
       {NODES.map((node) => (

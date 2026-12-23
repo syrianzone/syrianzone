@@ -6,7 +6,7 @@ import { Button } from '@/Components/ui/button';
 import { formatNumber } from '@/Lib/number';
 import { figureText, swatchFor, unitOf } from '@/Domain/atlas/indicators';
 import { MEASURES, MIN_TESTS, NETWORK_LABELS, VALUES, isLatency, placeOf, type Network, type TelecomMeasure, type TelecomUnit } from '@/Domain/atlas/telecom/measures';
-import { STATUS, linksOf } from '@/Domain/atlas/telecom/network';
+import { linksOf } from '@/Domain/atlas/telecom/network';
 import { cn } from '@/Lib/utils';
 import { Cite } from './Cite';
 
@@ -103,7 +103,7 @@ export function TelecomUnitCard({
             {links.map((link) => (
               <li key={link.id} className="flex items-center justify-between gap-2 py-1.5 text-xs">
                 <span className="text-foreground">{link.name}<Cite sources={link.sources} datasets={link.datasets} /></span>
-                <StatusBadge tone={STATUS[link.status].tone} className="shrink-0">{STATUS[link.status].label}</StatusBadge>
+                {link.planned && <StatusBadge tone="progress" className="shrink-0">مخطط</StatusBadge>}
               </li>
             ))}
           </ul>

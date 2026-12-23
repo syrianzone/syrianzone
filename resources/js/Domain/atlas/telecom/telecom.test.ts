@@ -26,13 +26,6 @@ describe('the telecom facts', () => {
         expect(dates[0] <= CHECKED_ON).toBe(true);
     });
 
-    it('date a link no later than its newest report', () => {
-        for (const link of LINKS) {
-            if (link.asOf === null) continue;
-            expect(link.sources.map((id) => reportOf(id).date).sort().at(-1), link.id).toBe(link.asOf);
-        }
-    });
-
     it('place every link on the map', () => {
         const governorates = new Set(geometry.governorates.map((shape) => shape.id));
         for (const link of LINKS) {

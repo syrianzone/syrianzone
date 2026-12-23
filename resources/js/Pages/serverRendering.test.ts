@@ -1769,14 +1769,14 @@ describe('pages render their content on the server', () => {
 });
 
 describe('/atlas/telecom on the server', () => {
-    it('carries the ranked list, every figure, the cables with their status, and the sources', async () => {
+    it('carries the ranked list, every figure, the cables, and the sources', async () => {
         const html = await renderOnServer('Atlas/Telecom', {}, '/atlas/telecom');
         expect(html.match(/<h1/g)).toHaveLength(1);
         expect(html).toContain('خريطة الاتصالات في سوريا');
         // The list, best first, and the table with a district in it.
         expect(html.indexOf('>دمشق')).toBeGreaterThan(-1);
         expect(html).toContain('القامشلي');
-        for (const text of ['أليتار: طرطوس – الإسكندرية', 'وضعه غير محسوم', 'زين سوريا', 'CC BY-NC-SA 4.0']) expect(html).toContain(text);
+        for (const text of ['أليتار: طرطوس – الإسكندرية', 'زين سوريا', 'CC BY-NC-SA 4.0']) expect(html).toContain(text);
         // Every citation has its entry on the page.
         const cited = new Set([...html.matchAll(/href="#(source-[\w-]+)"/g)].map((match) => match[1]));
         expect(cited.size).toBeGreaterThan(20);

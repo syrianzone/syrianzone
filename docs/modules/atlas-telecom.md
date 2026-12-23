@@ -14,7 +14,7 @@ committed file.
 | Part | Data | Where |
 |---|---|---|
 | Dots, governorate and district medians | Ookla open data, one quarter | `resources/data/atlas-telecom.json`, `atlas-telecom-dots.json` (a lazy chunk) |
-| Cables, their status and last report | Hand-kept, each with its sources | `Domain/atlas/telecom/network.ts` |
+| Cables | Hand-kept, each with its sources | `Domain/atlas/telecom/network.ts` |
 | National figures, operators, 2026 timeline | Hand-kept, each with its sources | `Domain/atlas/telecom/facts.ts` |
 | Reports, datasets, citation numbers | | `Domain/atlas/telecom/sources.ts` |
 | Measures, order, places | | `Domain/atlas/telecom/measures.ts` |
@@ -47,21 +47,21 @@ Refresh: [runbooks/atlas-data-refresh.md](../runbooks/atlas-data-refresh.md) § 
 - A link is listed only when a report or a register names both its ends.
 - Lines are schematic: straight between cities, bent at sea. No route is
   published, and the legend says so.
-- `status` is what the newest report says, `asOf` its date: `operating`,
-  `repair`, `unconfirmed` (sources conflict or are old), `planned`.
+- A cable is either built or `planned`. Its cuts, repairs and day-to-day state
+  are left out on purpose: they go stale faster than a page kept by hand.
 - A governorate with no line has no published report. The card says that this
   is not the same as having no fibre.
 - SilkLink is described, not drawn: its route is unpublished.
 
-To update: open the new report, add it to `SOURCES`, change the fact, its
-`asOf` and `sources`, and set `CHECKED_ON` once every entry was reviewed.
+To update: open the new report, add it to `SOURCES`, change the fact and its
+`sources`, and set `CHECKED_ON` once every entry was reviewed.
 
 ## Colour
 
 `--atlas-speed-1…5` in `app.css`, slow to fast, mixed from each theme's
 `--warning` and maps hue. Latency reads the ramp backwards. The class breaks
 are the same at every level, so a colour is one speed in all three views.
-Cable status is a line pattern, not a colour.
+A planned cable is a dashed line, not a colour.
 
 ## Tests
 

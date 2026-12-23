@@ -2,10 +2,12 @@ import { memo } from 'react';
 import { cn } from '@/Lib/utils';
 import { legendOf, unitOf } from '@/Domain/atlas/indicators';
 import { MEASURES, MIN_TESTS, isLatency, type TelecomMeasure, type View } from '@/Domain/atlas/telecom/measures';
-import { STATUS, type LinkStatus } from '@/Domain/atlas/telecom/network';
 import { LINE_STYLE } from './Cables';
 
-const STATUSES: readonly LinkStatus[] = ['operating', 'repair', 'unconfirmed', 'planned'];
+const LINES = [
+  { style: LINE_STYLE.built, label: 'قائم' },
+  { style: LINE_STYLE.planned, label: 'مخطط' },
+];
 
 /** The key to the map: the speed classes, best first, what a dot's size says, and the cables' line patterns. */
 export const TelecomLegend = memo(function TelecomLegend({ measure, view, cables }: { measure: TelecomMeasure; view: View; cables: boolean }) {
@@ -44,12 +46,12 @@ export const TelecomLegend = memo(function TelecomLegend({ measure, view, cables
         <div>
           <p className="mb-2 text-sm font-semibold text-foreground">الكابلات <span className="font-normal text-muted-foreground">(رسم تخطيطي)</span></p>
           <ul className="flex flex-wrap gap-x-4 gap-y-2">
-            {STATUSES.map((status) => (
-              <li key={status} className="flex items-center gap-1.5 text-foreground">
+            {LINES.map((line) => (
+              <li key={line.label} className="flex items-center gap-1.5 text-foreground">
                 <svg aria-hidden="true" focusable="false" width="28" height="4" viewBox="0 0 28 4" className="shrink-0">
-                  <line x1="0" y1="2" x2="28" y2="2" strokeWidth="1.8" strokeDasharray={LINE_STYLE[status].dash} className={LINE_STYLE[status].className} />
+                  <line x1="0" y1="2" x2="28" y2="2" strokeWidth="1.8" strokeDasharray={line.style.dash} className={line.style.className} />
                 </svg>
-                {STATUS[status].label}
+                {line.label}
               </li>
             ))}
           </ul>

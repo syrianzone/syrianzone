@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { StatusBadge } from '@/Components/brand/StatusBadge';
 import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
 import { MILESTONES, NOT_DRAWN, OPERATORS, STATS } from '@/Domain/atlas/telecom/facts';
-import { KINDS, KIND_LABELS, LINKS, STATUS } from '@/Domain/atlas/telecom/network';
+import { KINDS, KIND_LABELS, LINKS } from '@/Domain/atlas/telecom/network';
 import { DATASETS, REPORT_ORDER, citationAnchor, citationNumber, reportOf } from '@/Domain/atlas/telecom/sources';
 import { Cite } from './Cite';
 
@@ -27,7 +27,7 @@ export const NationalFigures = memo(function NationalFigures() {
   );
 });
 
-/** Every cable on the map: what is known, how sure, and when it was last reported. */
+/** Every cable on the map: what it joins, and whether it is only planned. */
 export const CableList = memo(function CableList() {
   return (
     <div className="space-y-8">
@@ -36,7 +36,7 @@ export const CableList = memo(function CableList() {
           <h3 id={`cables-${kind}`} className="font-display text-base font-bold text-foreground lg:pt-3">{KIND_LABELS[kind]}</h3>
           <ul className="divide-y divide-border border-y border-border">
             {LINKS.filter((link) => link.kind === kind).map((link) => (
-              <li key={link.id} className="grid gap-x-6 gap-y-1 py-3 text-sm md:grid-cols-[minmax(0,1fr)_11rem]">
+              <li key={link.id} className="flex items-start justify-between gap-x-6 py-3 text-sm">
                 <div>
                   <h4 className="font-bold text-foreground">{link.name}</h4>
                   <p className="mt-0.5 max-w-[70ch] leading-relaxed text-muted-foreground">
@@ -44,10 +44,7 @@ export const CableList = memo(function CableList() {
                     <Cite sources={link.sources} datasets={link.datasets} />
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-col md:items-end md:pt-0.5">
-                  <StatusBadge tone={STATUS[link.status].tone}>{STATUS[link.status].label}</StatusBadge>
-                  <span className="text-xs text-muted-foreground">{link.asOf ? `آخر تقرير: ${formatGregorianSyrianShort(link.asOf)}` : 'بلا تقرير حديث'}</span>
-                </div>
+                {link.planned && <StatusBadge tone="progress" className="shrink-0">مخطط</StatusBadge>}
               </li>
             ))}
           </ul>

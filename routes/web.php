@@ -340,6 +340,7 @@ Route::get('/ghars/vegetation', [\App\Http\Controllers\GharsController::class, '
 Route::get('/ghars/{slug}', [\App\Http\Controllers\GharsController::class, 'show'])->where('slug', '[a-z0-9-]+');
 Route::get('/governorates', [\App\Http\Controllers\GovernorateController::class, 'index']);
 Route::get('/governorates/{id}', [\App\Http\Controllers\GovernorateController::class, 'show'])->where('id', '[a-z0-9-]+');
+Route::get('/governorates/{id}/emergency.vcf', [\App\Http\Controllers\GovernorateController::class, 'emergencyContacts'])->where('id', '[a-z0-9-]+');
 Route::get('/about', [AboutController::class, 'index']);
 Route::get('/changelog', function () {
     return Inertia::render('Changelog');

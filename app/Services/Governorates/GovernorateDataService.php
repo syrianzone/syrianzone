@@ -438,6 +438,31 @@ final class GovernorateDataService
     }
 
     /**
+     * The page's national and local phone numbers, only for the entries `$keep` accepts,
+     * or null if the governorate is unknown.
+     *
+     * @param  callable(string $categoryId, string $nameAr): bool  $keep
+     * @return array{name_ar: string, national: list<array<string, mixed>>, local: list<array<string, mixed>>}|null
+     */
+    public function phoneNumbersFor(string $id, callable $keep): ?array
+    {
+        $gov = Facts::governorate($id);
+        if ($gov === null) {
+            return null;
+        }
+
+        $nameAr = (string) $gov['name_ar'];
+        $entries = $this->activePhonebookEntries()
+            ->filter(fn (PhonebookEntry $entry) => $keep((string) $entry->category_id, (string) $entry->name_ar));
+
+        return [
+            'name_ar' => $nameAr,
+            'national' => $this->nationalEmergencyFor($entries),
+            'local' => $this->phonebookFor((string) $gov['id'], $nameAr, $entries),
+        ];
+    }
+
+    /**
      * Resolve the governorate's official website compliance summary from `/gov-web`, if tracked.
      *
      * @return array{slug: string, url: string, score: int|null, health_status: string, gov_web_url: string}|null

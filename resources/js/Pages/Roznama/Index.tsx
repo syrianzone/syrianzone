@@ -236,7 +236,12 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
         if (!mounted) return;
 
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 10000);
+        let superseded = false;
+        let timedOut = false;
+        const timer = setTimeout(() => {
+            timedOut = true;
+            ctrl.abort();
+        }, 10000);
 
         const fetchF3aliaEvents = async () => {
             setLoadingEvents(true);
@@ -248,6 +253,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                     },
                     signal: ctrl.signal,
                 })).data;
+                if (superseded) return;
                 const fetchedEvents = (payload.events ?? []).map((e) => ({
                     id: e.id,
                     name: e.name,
@@ -269,15 +275,23 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                     .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
                 setEvents(upcoming);
             } catch (err) {
-                if (ctrl.signal.aborted) return;
-                setEventsError(apiErrorMessage(err, 'فشل تحميل الفعاليات'));
+                if (superseded) return;
+                setEventsError(
+                    timedOut
+                        ? 'انتهت مهلة جلب الفعاليات. حاول مجدداً.'
+                        : apiErrorMessage(err, 'فشل تحميل الفعاليات'),
+                );
             } finally {
-                setLoadingEvents(false);
+                clearTimeout(timer);
+                if (!superseded) {
+                    setLoadingEvents(false);
+                }
             }
         };
 
         fetchF3aliaEvents();
         return () => {
+            superseded = true;
             clearTimeout(timer);
             ctrl.abort();
         };
@@ -299,8 +313,8 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
 
     const apiHijri = hijriDateLabel(hijri);
 
-    // Once per year, not once per clock tick.
-    const currentYear = mounted ? todayDate.getFullYear() : (serverYear ?? todayDate.getUTCFullYear());
+    // Once per year, aligned with the Syria calendar day used by startOfToday.
+    const currentYear = mounted ? todayInSyria(todayDate).getFullYear() : (serverYear ?? todayDate.getUTCFullYear());
     const holidays = useMemo(() => holidaysForYear(currentYear), [currentYear]);
 
     // The national calendar day, not this browser's: the same boundary the
@@ -333,6 +347,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
 
     const ramadanStart = ramadan?.expectedStartDate ?? '2027-02-08';
     const ramadanHijriYear = ramadan?.hijriYear ?? 1448;
+    const ramadanGregorianYear = Number(/^(\d{4})/.exec(ramadanStart)?.[1]) || currentYear;
     const ramadanDaysLeft = ramadan
         ? ramadan.daysLeft
         : Math.max(0, daysBetweenIso(serverToday?.iso ?? syriaDayKey, ramadanStart));
@@ -484,7 +499,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                     {ramadanStatus === 'during'
                                         ? 'شهر رمضان جارٍ حالياً'
                                         : ramadanStatus === 'after'
-                                            ? 'إمساكية رمضان 1448 هـ / 2027 م'
+                                            ? `إمساكية رمضان ${ramadanHijriYear} هـ / ${ramadanGregorianYear} م`
                                             : `متبقٍ ${ramadanDaysLeft} يوماً`}
                                 </p>
                                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">

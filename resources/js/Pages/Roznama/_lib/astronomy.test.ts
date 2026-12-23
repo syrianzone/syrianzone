@@ -200,6 +200,18 @@ describe('solar daylight and seasons (Damascus, 33.5138°N 36.2765°E)', () => {
     expect(crossMidnight.minutesUntilSunset).toBe(600);
     expect(crossMidnight.minutesUntilSunrise).toBeNull();
   });
+
+  it('uses the local-noon UTC offset on DST transition days so fallback solar noon does not jump by 1 hour', () => {
+    // America/New_York springs forward at 2026-03-08 02:00 EST -> 03:00 EDT (UTC-5 -> UTC-4).
+    const beforeSwitch = getSolarDaylightState(utc(2026, 3, 8, 5, 30), 40.7128, -74.006, 'America/New_York');
+    const afterSwitch = getSolarDaylightState(utc(2026, 3, 8, 18, 0), 40.7128, -74.006, 'America/New_York');
+    expect(beforeSwitch.solarNoonHours).toBeCloseTo(afterSwitch.solarNoonHours, 4);
+    expect(beforeSwitch.sunriseHours).toBeCloseTo(afterSwitch.sunriseHours, 4);
+    expect(beforeSwitch.sunsetHours).toBeCloseTo(afterSwitch.sunsetHours, 4);
+    // Solar noon in NYC on 2026-03-08 EDT is ~13:06
+    expect(beforeSwitch.solarNoonHours).toBeGreaterThan(12.9);
+    expect(beforeSwitch.solarNoonHours).toBeLessThan(13.3);
+  });
 });
 
 describe('formatters', () => {

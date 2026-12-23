@@ -312,14 +312,15 @@ export function drawMoonToCanvas(
   moon: Pick<MoonState, 'sunDirection' | 'librationLonRad' | 'librationLatRad'>,
   size = 384,
   options: MoonRenderOptions = {},
-): void {
+): boolean {
   if (canvas.width !== size || canvas.height !== size) {
     canvas.width = size;
     canvas.height = size;
   }
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) return false;
   const img = ctx.createImageData(size, size);
   renderMoonPixels(img.data, size, texture, moon, options);
   ctx.putImageData(img, 0, 0);
+  return true;
 }

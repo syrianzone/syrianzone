@@ -72,14 +72,14 @@ describe('celestial observatory palette across all 14 themes', () => {
       const tokens = themeTokens(id, isDark);
       const celestial = { ...LIGHT_CELESTIAL, ...(isDark ? DARK_CELESTIAL : {}) };
 
-      const sky = resolveExpr(celestial['--sz-celestial-sky'], tokens);
+      const skyDeep = resolveExpr(celestial['--sz-celestial-sky-deep'], tokens);
       const lunarLit = resolveExpr(celestial['--sz-celestial-lunar-lit'], tokens);
       const dayRing = resolveExpr(celestial['--sz-celestial-day'], tokens);
       const nightRing = resolveExpr(celestial['--sz-celestial-night'], tokens);
       const card = hslToRgb(tokens['--card']);
 
-      // Sunlit Moon vs. aperture sky must be crisp (>= 7:1)
-      expect(contrastRatio(lunarLit, sky), `${id} lunarLit vs sky`).toBeGreaterThanOrEqual(7);
+      // Sunlit Moon vs. rendered LunarPhaseDial backing sky must be crisp (>= 7:1)
+      expect(contrastRatio(lunarLit, skyDeep), `${id} lunarLit vs sky-deep`).toBeGreaterThanOrEqual(7);
       // Day and night rings vs. card must meet WCAG 1.4.11 graphical contrast (>= 3:1)
       expect(contrastRatio(dayRing, card), `${id} day ring vs card`).toBeGreaterThanOrEqual(3);
       expect(contrastRatio(nightRing, card), `${id} night ring vs card`).toBeGreaterThanOrEqual(3);

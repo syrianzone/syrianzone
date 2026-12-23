@@ -721,13 +721,16 @@ export function getSolarDaylightState(
   const wall = readWallFields(safeDate, timeZone);
   const localClockHours = norm24(wall.hour + wall.minute / 60 + wall.second / 3600);
 
-  // Evaluate sunrise/sunset around local midday for maximum accuracy across the day.
-  const localNoonUtcMs = Date.UTC(wall.year, wall.month - 1, wall.day, 12, 0, 0) - tzOffset * 3_600_000;
+  // Evaluate sunrise/sunset around local midday using the offset active at local noon
+  // so DST transition days don't shift fallback solar noon/sunrise/sunset by 1 hour.
+  const noonUtcGuessMs = Date.UTC(wall.year, wall.month - 1, wall.day, 12, 0, 0) - tzOffset * 3_600_000;
+  const noonTzOffset = timeZoneOffsetHours(new Date(noonUtcGuessMs), timeZone);
+  const localNoonUtcMs = Date.UTC(wall.year, wall.month - 1, wall.day, 12, 0, 0) - noonTzOffset * 3_600_000;
   const middayJd = julianDayFromMs(localNoonUtcMs);
   const middaySun = sunEquatorial(middayJd);
   const middayEotHours = equationOfTimeHours(middayJd, middaySun.raRad);
 
-  const solarNoonHours = norm24(12 + tzOffset - lon / 15 - middayEotHours);
+  const solarNoonHours = norm24(12 + noonTzOffset - lon / 15 - middayEotHours);
   const halfDayHours = halfSpanHoursForAltitude(latRad, middaySun.decRad, -0.833);
   const halfCivilHours = halfSpanHoursForAltitude(latRad, middaySun.decRad, -6.0);
   const polarState: PolarDaylightState =

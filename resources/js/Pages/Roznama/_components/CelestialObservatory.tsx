@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { AlertCircle, MapPin } from 'lucide-react';
-import { Badge } from '@/Components/ui/badge';
+import { Badge, badgeVariants } from '@/Components/ui/badge';
+import { cn } from '@/Lib/utils';
 import { Node } from '@/Components/brand/Node';
 import { SectionHeading } from '@/Components/brand/SectionHeading';
 import {
@@ -117,46 +118,61 @@ function LivePrayerList({
             const isNext = schedule?.next?.key === ev.key;
             const isHovered = hoveredPrayer === ev.key;
             return (
-              <li
-                key={ev.key}
-                onMouseEnter={() => onHoverPrayer(ev.key)}
-                onMouseLeave={() => onHoverPrayer(null)}
-                className={`flex items-center justify-between px-3 py-2.5 transition-colors ${
-                  isActive
-                    ? 'rounded-lg bg-primary text-primary-foreground'
-                    : isNext
-                      ? 'rounded-lg bg-primary/10 text-foreground'
-                      : isHovered
-                        ? 'rounded-lg bg-muted/50 text-foreground'
-                        : 'rounded-lg text-foreground hover:bg-muted/35'
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <PrayerIcon
-                    prayer={ev.key}
-                    className={`h-4 w-4 ${
-                      isActive
-                        ? 'text-primary-foreground'
-                        : ev.key === 'Sunrise'
-                          ? 'text-warning'
-                          : 'text-primary'
-                    }`}
-                  />
-                  <span className="text-sm font-semibold">{ev.label}</span>
-                  {isActive && (
-                    <Badge className="h-5 bg-primary-foreground px-1.5 text-[10px] font-bold text-primary hover:bg-primary-foreground/90">
-                      الآن
-                    </Badge>
-                  )}
-                  {!isActive && isNext && (
-                    <Badge variant="outline" className="h-5 border-primary/30 px-1.5 text-[10px] font-bold text-primary">
-                      التالي
-                    </Badge>
-                  )}
-                </div>
-                <span dir="ltr" translate="no" className="font-mono text-sm font-bold tabular-nums">
-                  {prayerTimes[ev.key]}
-                </span>
+              <li key={ev.key}>
+                <button
+                  type="button"
+                  onClick={() => onHoverPrayer(ev.key)}
+                  onMouseEnter={() => onHoverPrayer(ev.key)}
+                  onMouseLeave={() => onHoverPrayer(null)}
+                  onFocus={() => onHoverPrayer(ev.key)}
+                  onBlur={() => onHoverPrayer(null)}
+                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    isActive
+                      ? 'bg-primary text-primary-foreground'
+                      : isNext
+                        ? 'bg-primary/10 text-foreground'
+                        : isHovered
+                          ? 'bg-muted/50 text-foreground'
+                          : 'text-foreground hover:bg-muted/35'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <PrayerIcon
+                      prayer={ev.key}
+                      className={`h-4 w-4 ${
+                        isActive
+                          ? 'text-primary-foreground'
+                          : ev.key === 'Sunrise'
+                            ? 'text-warning'
+                            : 'text-primary'
+                      }`}
+                    />
+                    <span className="text-sm font-semibold">{ev.label}</span>
+                    {isActive && (
+                      <span
+                        className={cn(
+                          badgeVariants({ variant: 'default' }),
+                          'h-5 bg-primary-foreground px-1.5 text-[10px] font-bold text-primary hover:bg-primary-foreground/90',
+                        )}
+                      >
+                        الآن
+                      </span>
+                    )}
+                    {!isActive && isNext && (
+                      <span
+                        className={cn(
+                          badgeVariants({ variant: 'outline' }),
+                          'h-5 border-primary/30 px-1.5 text-[10px] font-bold text-primary',
+                        )}
+                      >
+                        التالي
+                      </span>
+                    )}
+                  </span>
+                  <span dir="ltr" translate="no" className="font-mono text-sm font-bold tabular-nums">
+                    {prayerTimes[ev.key]}
+                  </span>
+                </button>
               </li>
             );
           })}
@@ -239,9 +255,11 @@ export function CelestialObservatory({
   );
 
   const liveClockHours = mounted ? localWallHours(astroDate, effectiveTimeZone) : solar.localClockHours;
+  // Ignore retained timings from a previous location while replacement timings are loading or failed.
+  const activePrayerTimes = loadingPrayer || prayerError ? null : prayerTimes;
   const daylightTimeline = useMemo(
-    () => resolveDaylightTimeline(prayerTimes, solar, liveClockHours),
-    [prayerTimes, solar, liveClockHours],
+    () => resolveDaylightTimeline(activePrayerTimes, solar, liveClockHours),
+    [activePrayerTimes, solar, liveClockHours],
   );
 
   const formatShortDateInZone = (target: Date) => {

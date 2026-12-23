@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderMoonPixels, type MoonTextureData } from './moonRenderer';
+import { drawMoonToCanvas, renderMoonPixels, type MoonTextureData } from './moonRenderer';
 
 function syntheticFlatTexture(width = 32, height = 16): MoonTextureData {
   const data = new Uint8ClampedArray(width * height * 4);
@@ -65,5 +65,29 @@ describe('NASA LRO moonRenderer', () => {
     const center = lumaAt(nm, size, 32, 32);
     expect(center).toBeGreaterThan(15);
     expect(center).toBeLessThan(95);
+  });
+
+  it('returns false from drawMoonToCanvas when no 2D context is available and true after painting', () => {
+    const moon = {
+      sunDirection: { x: 0, y: 0, z: 1 },
+      librationLonRad: 0,
+      librationLatRad: 0,
+    };
+    const noCtxCanvas = { width: 0, height: 0, getContext: () => null } as unknown as HTMLCanvasElement;
+    expect(drawMoonToCanvas(noCtxCanvas, tex, moon, 16)).toBe(false);
+
+    let painted = false;
+    const okCanvas = {
+      width: 0,
+      height: 0,
+      getContext: () => ({
+        createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+        putImageData: () => {
+          painted = true;
+        },
+      }),
+    } as unknown as HTMLCanvasElement;
+    expect(drawMoonToCanvas(okCanvas, tex, moon, 16)).toBe(true);
+    expect(painted).toBe(true);
   });
 });

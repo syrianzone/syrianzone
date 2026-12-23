@@ -93,12 +93,12 @@ export function LunarPhaseDial({ moon, className }: LunarPhaseDialProps) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !texture) return;
-    drawMoonToCanvas(canvas, texture, moon, 384, {
+    const ok = drawMoonToCanvas(canvas, texture, moon, 384, {
       normalStrength: 1.85,
       earthshine: scheme === 'dark' ? 0.062 : 0.078,
       shadowTint: scheme === 'dark' ? [0.06, 0.08, 0.16] : [0.08, 0.1, 0.18],
     });
-    setPainted(true);
+    setPainted(ok);
   }, [
     texture,
     scheme,

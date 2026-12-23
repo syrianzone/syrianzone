@@ -1079,7 +1079,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/sitemap.xml` |  | SitemapController@index |  |
 | GET | `/sites` |  | ExternalDataController@sites |  |
 | GET | `/spotify/{any}` |  | closure |  |
-| GET | `/stats` |  | closure |  |
+| GET | `/stats` |  | StatsController@index |  |
 | GET | `/syid/flag` |  | ExternalDataController@syidFlag |  |
 | GET | `/syid/logo` |  | ExternalDataController@syidLogo |  |
 | GET | `/syid/materials/{file}` |  | LegacyRedirectController@syidMaterial |  |

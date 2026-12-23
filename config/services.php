@@ -86,6 +86,9 @@ return [
     // has always used.
     'google_analytics' => [
         'id' => env('GA_MEASUREMENT_ID'),
+        'property_id' => env('GA4_PROPERTY_ID'),
+        'credentials_path' => env('GA4_CREDENTIALS_PATH'),
+        'credentials_json' => env('GA4_CREDENTIALS_JSON'),
     ],
 
     'halasyria' => [

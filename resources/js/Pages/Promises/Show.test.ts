@@ -67,14 +67,6 @@ describe('PromiseShow component', () => {
         updatedAt: '2025-01-02',
     };
 
-    it('puts the countdown before the text of the promise, and the vote after its sources', () => {
-        const html = renderToStaticMarkup(createElement(PromiseShow, { promise: baseDetail }));
-        const order = ['aria-label="العداد"', 'نص الوعد', 'المصادر (1)', 'aria-label="التفاعل"'].map((part) => html.indexOf(part));
-
-        expect(order).not.toContain(-1);
-        expect(order).toEqual([...order].sort((a, b) => a - b));
-    });
-
     it('renders original deadline note when postponedCount > 0 and originalDeadlineDate is present', () => {
         const promiseWithPostponement: PromiseDetailData = {
             ...baseDetail,
@@ -144,5 +136,13 @@ describe('PromiseShow component', () => {
     it('does not render related promises card when relatedPromises is empty or missing', () => {
         const html = renderToStaticMarkup(createElement(PromiseShow, { promise: baseDetail }));
         expect(html).not.toContain('وعود مرتبطة بهذا الملف');
+    });
+
+    it('puts the countdown before the text of the promise, and the vote after its sources', () => {
+        const html = renderToStaticMarkup(createElement(PromiseShow, { promise: baseDetail }));
+        const order = ['aria-label="العداد"', 'نص الوعد', 'المصادر (1)', 'aria-label="التفاعل"'].map((part) => html.indexOf(part));
+
+        expect(order).not.toContain(-1);
+        expect(order).toEqual([...order].sort((a, b) => a - b));
     });
 });

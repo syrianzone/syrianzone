@@ -87,6 +87,16 @@
      "iconUrl": null
     },
     {
+     "id": "muslim_sham",
+     "title": "أحاديث الشام",
+     "subtitle": "أحاديث صحيحة في فضل الشام ودمشق مع المصدر والتخريج",
+     "href": "/muslim/sham",
+     "type": "web",
+     "target": "/muslim/sham",
+     "iconKey": "sham",
+     "iconUrl": null
+    },
+    {
      "id": "muslim_quran",
      "title": "القرآن الكريم",
      "subtitle": "قارئ القرآن بالرسم العثماني والتلاوة",

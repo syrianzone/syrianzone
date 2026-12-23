@@ -1162,6 +1162,31 @@ html body[data-scroll-locked] {
     --atlas-none: hsl(var(--muted));
 }
 
+/* Celestial observatory tokens (/roznama — Al-Madar lunar & daylight dials).
+   Derived from each theme's tokens so the Moon aperture, sunlit regolith,
+   solar daylight arcs, and nocturnal orbit rings stay legible in all 14 themes. */
+:root {
+    --sz-celestial-sky: color-mix(in oklab, hsl(var(--foreground)) 88%, hsl(var(--sz-orbit)) 12%);
+    --sz-celestial-sky-deep: color-mix(in oklab, hsl(var(--foreground)) 95%, hsl(var(--background)) 5%);
+    --sz-celestial-lunar-lit: color-mix(in oklab, hsl(var(--background)) 90%, hsl(var(--warning)) 10%);
+    --sz-celestial-lunar-maria: color-mix(in oklab, hsl(var(--foreground)) 30%, hsl(var(--background)) 70%);
+    --sz-celestial-lunar-dark: color-mix(in oklab, hsl(var(--foreground)) 78%, hsl(var(--sz-orbit)) 22%);
+    --sz-celestial-day: hsl(var(--warning));
+    --sz-celestial-day-soft: color-mix(in oklab, hsl(var(--warning)) 16%, hsl(var(--card)));
+    --sz-celestial-night: color-mix(in oklab, hsl(var(--sz-orbit)) 78%, hsl(var(--info)) 22%);
+    --sz-celestial-night-soft: color-mix(in oklab, hsl(var(--sz-orbit)) 14%, hsl(var(--card)));
+}
+
+[data-scheme="dark"] {
+    --sz-celestial-sky: color-mix(in oklab, hsl(var(--background)) 84%, hsl(var(--card)) 16%);
+    --sz-celestial-sky-deep: hsl(var(--background));
+    --sz-celestial-lunar-lit: color-mix(in oklab, hsl(var(--foreground)) 90%, hsl(var(--warning)) 10%);
+    --sz-celestial-lunar-maria: color-mix(in oklab, hsl(var(--background)) 36%, hsl(var(--foreground)) 64%);
+    --sz-celestial-lunar-dark: color-mix(in oklab, hsl(var(--card)) 76%, hsl(var(--foreground)) 24%);
+    --sz-celestial-day-soft: color-mix(in oklab, hsl(var(--warning)) 20%, hsl(var(--card)));
+    --sz-celestial-night-soft: color-mix(in oklab, hsl(var(--sz-orbit)) 18%, hsl(var(--card)));
+}
+
 /* The no-data hatch outside the drawing (the legend's swatch, the list's bar),
    matching the SVG pattern in Pages/Atlas/_components/AtlasMap.tsx. */
 .sz-atlas-hatch {

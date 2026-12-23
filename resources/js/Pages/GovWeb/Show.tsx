@@ -26,6 +26,8 @@ import {
     GOVWEB_DEFUNCT_MINISTRY_LABELS,
     GOVWEB_HEALTH_META,
     GOVWEB_RULE_STATUS_META,
+    GOVWEB_UNRATED_LABEL,
+    govWebFlagLabel,
     scoreBadgeVariant,
     scoreBarClass,
     scoreToneClass,
@@ -214,13 +216,13 @@ export default function GovWebShow({
                                                 scoreToneClass(entry.overall_score),
                                             )}
                                         >
-                                            {entry.overall_score}%
+                                            {entry.overall_score !== null ? `${entry.overall_score}%` : GOVWEB_UNRATED_LABEL}
                                         </span>
                                     </div>
                                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                                         <div
                                             className={cn('h-full rounded-full', scoreBarClass(entry.overall_score))}
-                                            style={{ width: `${entry.overall_score}%` }}
+                                            style={{ width: `${entry.overall_score ?? 0}%` }}
                                         />
                                     </div>
                                     <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -380,11 +382,12 @@ export default function GovWebShow({
                                         </span>
                                         <div
                                             className={cn(
-                                                'mt-1.5 font-display text-5xl font-extrabold leading-none tabular-nums',
+                                                'mt-1.5 font-display font-extrabold leading-none tabular-nums',
+                                                site.latest_score !== null ? 'text-5xl' : 'text-3xl',
                                                 scoreToneClass(site.latest_score),
                                             )}
                                         >
-                                            {site.latest_score !== null ? `${site.latest_score}` : '—'}
+                                            {site.latest_score ?? GOVWEB_UNRATED_LABEL}
                                             {site.latest_score !== null && (
                                                 <span className="ms-1 text-lg font-normal text-muted-foreground">
                                                     /100
@@ -413,7 +416,7 @@ export default function GovWebShow({
                                         </Badge>
                                         {statusCounts.unverified > 0 && (
                                             <Badge variant="outline" className="tabular-nums">
-                                                {statusCounts.unverified} تحقق يدوي
+                                                {statusCounts.unverified} {GOVWEB_RULE_STATUS_META.unverified.labelAr}
                                             </Badge>
                                         )}
                                     </div>
@@ -435,8 +438,8 @@ export default function GovWebShow({
                                         <AlertTitle className="text-xs">ملاحظات المحتوى والاتصال</AlertTitle>
                                         <AlertDescription className="flex flex-wrap items-center gap-1.5">
                                             {latest_audit.soft_404_flags.map((flag) => (
-                                                <Badge key={flag} variant="warning" dir="ltr" className="font-mono">
-                                                    {flag}
+                                                <Badge key={flag} variant="warning">
+                                                    {govWebFlagLabel(flag)}
                                                 </Badge>
                                             ))}
                                         </AlertDescription>
@@ -446,49 +449,51 @@ export default function GovWebShow({
                         </section>
 
                         {/* 4-Axis Breakdown (2x2 grid in main column) */}
-                        <section aria-labelledby="axis-breakdown-heading" className="grid gap-3.5 pt-2">
-                            <SectionHeading id="axis-breakdown-heading">
-                                درجات المحاور الأربعة
-                            </SectionHeading>
-                            <CardGrid columns={2}>
-                                {axes.map((axis) => {
-                                    const score = latest_audit?.axis_scores[axis.key] ?? null;
-                                    return (
-                                        <Card key={axis.key}>
-                                            <CardHeader className="pb-2">
-                                                <CardDescription>{axis.label_ar}</CardDescription>
-                                                <CardTitle
-                                                    className={cn(
-                                                        'font-display text-3xl tabular-nums',
-                                                        scoreToneClass(score),
-                                                    )}
-                                                >
-                                                    {score !== null ? `${score}%` : '—'}
-                                                </CardTitle>
-                                            </CardHeader>
-                                            <CardContent className="grid gap-2">
-                                                <div
-                                                    role="progressbar"
-                                                    aria-label={axis.label_ar}
-                                                    aria-valuenow={score ?? 0}
-                                                    aria-valuemin={0}
-                                                    aria-valuemax={100}
-                                                    className="h-2 w-full overflow-hidden rounded-full bg-muted"
-                                                >
+                        {latest_audit?.axis_scores && (
+                            <section aria-labelledby="axis-breakdown-heading" className="grid gap-3.5 pt-2">
+                                <SectionHeading id="axis-breakdown-heading">
+                                    درجات المحاور الأربعة
+                                </SectionHeading>
+                                <CardGrid columns={2}>
+                                    {axes.map((axis) => {
+                                        const score = latest_audit?.axis_scores?.[axis.key] ?? null;
+                                        return (
+                                            <Card key={axis.key}>
+                                                <CardHeader className="pb-2">
+                                                    <CardDescription>{axis.label_ar}</CardDescription>
+                                                    <CardTitle
+                                                        className={cn(
+                                                            'font-display text-3xl tabular-nums',
+                                                            scoreToneClass(score),
+                                                        )}
+                                                    >
+                                                        {score !== null ? `${score}%` : '—'}
+                                                    </CardTitle>
+                                                </CardHeader>
+                                                <CardContent className="grid gap-2">
                                                     <div
-                                                        className={cn('h-full rounded-full', scoreBarClass(score))}
-                                                        style={{ width: `${score ?? 0}%` }}
-                                                    />
-                                                </div>
-                                                <p className="text-xs text-muted-foreground">
-                                                    {GOVWEB_AXIS_META[axis.key].descriptionAr}
-                                                </p>
-                                            </CardContent>
-                                        </Card>
-                                    );
-                                })}
-                            </CardGrid>
-                        </section>
+                                                        role="progressbar"
+                                                        aria-label={axis.label_ar}
+                                                        aria-valuenow={score ?? 0}
+                                                        aria-valuemin={0}
+                                                        aria-valuemax={100}
+                                                        className="h-2 w-full overflow-hidden rounded-full bg-muted"
+                                                    >
+                                                        <div
+                                                            className={cn('h-full rounded-full', scoreBarClass(score))}
+                                                            style={{ width: `${score ?? 0}%` }}
+                                                        />
+                                                    </div>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        {GOVWEB_AXIS_META[axis.key].descriptionAr}
+                                                    </p>
+                                                </CardContent>
+                                            </Card>
+                                        );
+                                    })}
+                                </CardGrid>
+                            </section>
+                        )}
 
                         {/* Actionable Developer Compliance & Remediation Report */}
                         <section aria-labelledby="remediation-heading" className="grid gap-4 pt-2">
@@ -569,7 +574,7 @@ export default function GovWebShow({
                                             active={ruleFilter === 'unverified'}
                                             onClick={() => setRuleFilter('unverified')}
                                         >
-                                            تحقق يدوي ({statusCounts.unverified})
+                                            {GOVWEB_RULE_STATUS_META.unverified.labelAr} ({statusCounts.unverified})
                                         </FilterChip>
                                     )}
                                 </div>
@@ -600,7 +605,7 @@ export default function GovWebShow({
                             ) : (
                                 <div className="grid gap-5">
                                     {groupedRules.map(({ axis, items }) => {
-                                        const axisScore = latest_audit?.axis_scores[axis.key] ?? null;
+                                        const axisScore = latest_audit?.axis_scores?.[axis.key] ?? null;
                                         return (
                                             <Card key={axis.key}>
                                                 <CardHeader className="pb-3">
@@ -612,7 +617,7 @@ export default function GovWebShow({
                                                             </CardDescription>
                                                         </div>
                                                         <Badge variant={scoreBadgeVariant(axisScore)} className="tabular-nums">
-                                                            {axisScore !== null ? `${axisScore}/100` : 'غير مقيّم'}
+                                                            {axisScore !== null ? `${axisScore}/100` : GOVWEB_UNRATED_LABEL}
                                                         </Badge>
                                                     </div>
                                                 </CardHeader>

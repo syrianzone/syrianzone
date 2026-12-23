@@ -287,6 +287,7 @@ export function useGlobalSearchData(query: string, scope: FilterScope, enabled =
             ramadan: 'رمضان إمساكية سحور إفطار',
             qibla: 'قبلة بوصلة كعبة',
             adhkar: 'أذكار صباح مساء تسبيح',
+            sham: 'حديث أحاديث الشام دمشق الغوطة فضل فضائل نبوي',
             quran: 'قرآن مصحف سورة تلاوة',
             radio: 'إذاعة اذاعة راديو تلاوة',
         };

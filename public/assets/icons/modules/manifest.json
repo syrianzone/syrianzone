@@ -1,5 +1,5 @@
 {
-  "version": "5933c872",
+  "version": "0465fa22",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -192,6 +192,10 @@
     "roznama": {
       "light": "942c6ffe",
       "dark": "6da7e870"
+    },
+    "sham": {
+      "light": "e46f92b4",
+      "dark": "f0b6ad38"
     },
     "site": {
       "light": "f2b3c144",

@@ -326,7 +326,7 @@ export function GovernmentTimeline({
                                                                         {formatGovtDate(item.holder.end_date)}
                                                                     </time>
                                                                 ) : (
-                                                                    <span>الآن</span>
+                                                                    <span>{item.holder.is_current ? 'الآن' : 'غير محدد'}</span>
                                                                 )}
                                                             </span>
                                                         )}

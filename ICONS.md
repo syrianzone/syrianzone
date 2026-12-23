@@ -37,6 +37,7 @@ The group comes from `resources/data/site-modules.json`. Colours are the nili (l
 | `roznama` | الروزنامة | daily | Wall calendar |
 | `currency` | محوّل الليرة | daily | Banknote between two exchange arrows |
 | `muslim` | الركن الإسلامي | daily | Crescent |
+| `sham` | أحاديث الشام | daily | Dome and minaret of the Umayyad Mosque |
 | `quran` | قارئ القرآن | daily | Open mushaf under the saffron circle |
 | `quran_radio` | إذاعة القرآن | daily | Tabletop radio with antenna and tuning dial |
 | `board` | لوح | daily | Tiled board |

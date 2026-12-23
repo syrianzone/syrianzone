@@ -61,6 +61,7 @@ test('llms.txt documents machine-readable endpoints and active civic pages', fun
         'https://syrian.zone/muslim',
         'https://syrian.zone/muslim/qibla',
         'https://syrian.zone/muslim/adhkar',
+        'https://syrian.zone/muslim/sham',
         'https://syrian.zone/govtcvs/movements',
         'https://syrian.zone/promises/suggest',
         'https://syrian.zone/transit/studio',

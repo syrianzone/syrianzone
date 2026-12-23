@@ -628,9 +628,11 @@ export default function MinistriesShow({
                                                             سابق
                                                         </Badge>
                                                     )}
-                                                    <Badge variant="outline" className="text-xs">
-                                                        {eraLabelById(eras, holder.era)}
-                                                    </Badge>
+                                                    {holder.era && (
+                                                        <Badge variant="outline" className="text-xs">
+                                                            {eraLabelById(eras, holder.era)}
+                                                        </Badge>
+                                                    )}
                                                 </div>
 
                                                 <p className="text-sm font-medium text-muted-foreground">
@@ -655,10 +657,12 @@ export default function MinistriesShow({
                                                                 >
                                                                     {formatGovtDate(holder.end_date)}
                                                                 </time>
-                                                            ) : (
+                                                            ) : holder.is_current ? (
                                                                 <span className="font-medium text-primary">
                                                                     حتى الآن
                                                                 </span>
+                                                            ) : (
+                                                                <span>غير محدد</span>
                                                             )}
                                                         </span>
                                                     )}

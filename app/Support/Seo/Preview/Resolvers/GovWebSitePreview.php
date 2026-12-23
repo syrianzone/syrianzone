@@ -41,7 +41,11 @@ final class GovWebSitePreview implements PreviewResolver
         $ratingTitle = str_starts_with($nameAr, 'موقع ') ? 'تقييم '.$nameAr : 'تقييم موقع '.$nameAr;
         $host = trim((string) $site->canonical_host);
         $health = self::HEALTH_LABELS[(string) $site->latest_health_status] ?? 'بانتظار الفحص';
-        $scoreText = $site->latest_score !== null ? 'درجة الامتثال '.$site->latest_score.'/100' : 'بانتظار الفحص الدوري';
+        $scoreText = match (true) {
+            $site->latest_score !== null => 'درجة الامتثال '.$site->latest_score.'/100',
+            $site->latest_checked_at !== null => 'غير مقيّم',
+            default => 'بانتظار الفحص الدوري',
+        };
         $canonicalPath = '/gov-web/'.$site->slug;
         $base = rtrim((string) config('seo.base_url'), '/');
 

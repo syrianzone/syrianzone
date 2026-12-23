@@ -215,6 +215,9 @@ Route::get('/muslim/qibla', function () {
 Route::get('/muslim/adhkar', function () {
     return Inertia::render('Muslim/Adhkar/Index');
 })->name('muslim.adhkar');
+Route::get('/muslim/sham', function () {
+    return Inertia::render('Muslim/Sham/Index');
+})->name('muslim.sham');
 Route::get('/muslim/radio', function () {
     return Inertia::render('Muslim/Radio/Index');
 });

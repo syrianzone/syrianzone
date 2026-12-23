@@ -1,4 +1,5 @@
 import { formatNumber } from '@/Lib/number';
+import { fillNightsCopy, nightsCopy } from './nightsCopy';
 import { intensityForCode, NIGHTS_RAMP_TOKENS, type NightsManifest, type NightsTimelineEntry } from './nights';
 import { type fitNightsMap } from './nightsMap';
 
@@ -46,11 +47,13 @@ export function cellCalendar(entries: readonly NightsTimelineEntry[], codes: rea
 }
 
 export function cellValue(code: number, manifest: NightsManifest) {
-  if (code === manifest.lut.nodata) return 'لا بيانات في الخلية';
+  if (code === manifest.lut.nodata) return nightsCopy.cellValueMissing;
   const value = manifest.lut.values[code];
-  if (code === 0) return '0';
-  if (value < manifest.display.min) return `نحو ${formatNumber(value, 4)} (أقل من ${manifest.display.min}، حدّ المقياس)`;
-  return `نحو ${formatNumber(value, 1)}`;
+  if (code === 0) return nightsCopy.cellValueZero;
+  if (value < manifest.display.min) return fillNightsCopy(nightsCopy.cellValueBelowFloor, {
+    value: formatNumber(value, 4), min: manifest.display.min,
+  });
+  return fillNightsCopy(nightsCopy.cellValueNear, { value: formatNumber(value, 1) });
 }
 
 export function cellIntensity(code: number, manifest: NightsManifest) {

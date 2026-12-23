@@ -7,9 +7,10 @@ import { SYRIAN_MONTHS_AR } from '@/Lib/syrian-date';
 import { formatNumber } from '@/Lib/number';
 import type { Box } from '../_lib/geometry';
 import { LIT_THRESHOLD, monthName, type NightsManifest, type NightsMonth } from '../_lib/nights';
+import { fillNightsCopy, nightsCopy } from '../_lib/nightsCopy';
 import { nightsShareUrl, shareNightsParams, type compareNights, type NightsSelection } from '../_lib/nightsComparison';
 import type { NightsReading } from '../_lib/nightsPlaces';
-import { NIGHT_CLASS_LABELS, NIGHT_LEGEND_ORDER, NightsClassSwatch } from './NightsComparison';
+import { NIGHT_LEGEND_ORDER, NightsClassSwatch, nightClassLabel } from './NightsComparison';
 import { recurrenceLegend } from '../_lib/nightsRecurrence';
 import { nightsYearSpan, type NightsRecurrenceReading } from './NightsRecurrence';
 import { NightsRadianceLegend } from './NightsRadianceLegend';
@@ -59,6 +60,9 @@ export function NightsShare({ snapshot, manifest, codes, reference, offsets, com
   const url = nightsShareUrl(snapshot.origin, selection);
   const title = manifest.title_ar;
   const units = manifest.source.units;
+  const baseLabel = base ? monthName(base) : '';
+  const selectedLabel = monthName(month);
+  const scope = place ? fillNightsCopy(nightsCopy.shareGovernorate, { place }) : nightsCopy.shareScopeAll;
 
   useEffect(() => {
     if (!readyToPaint || !frame || !offsets || !styleNode || dataError) return;
@@ -88,7 +92,7 @@ export function NightsShare({ snapshot, manifest, codes, reference, offsets, com
   }, [crop, dataError, frame, key, manifest, nameLimit, offsets, readyToPaint, reference, selection, styleNode, swipe]);
 
   function mean(reading?: NightsReading) {
-    return reading?.mean == null ? 'لا تتوفر قراءة' : <bdi dir="ltr">{formatNumber(reading.mean, base || place ? 4 : 2)} {units}</bdi>;
+    return reading?.mean == null ? nightsCopy.noReading : <bdi dir="ltr">{formatNumber(reading.mean, base || place ? 4 : 2)} {units}</bdi>;
   }
 
   return (
@@ -98,8 +102,8 @@ export function NightsShare({ snapshot, manifest, codes, reference, offsets, com
         event.preventDefault();
         trigger.current?.focus();
       }}
-      title="مشاركة صورة الخريطة"
-      description={snapshot.isolated ? 'تظهر جميع الفئات في الصورة.' : 'صورة للخريطة والقراءات المحددة.'}
+      title={nightsCopy.shareImage}
+      description={snapshot.isolated ? nightsCopy.shareDescriptionIsolated : nightsCopy.shareDescription}
       filename={`atlas-nights-${selection.gov ?? 'syria'}-${base ? base.ym + '-' : ''}${month.ym}-${selection.view}.png`}
       defaultFormat="square"
       analyticsModule="atlas-nights"
@@ -108,59 +112,65 @@ export function NightsShare({ snapshot, manifest, codes, reference, offsets, com
       onRetryCard={dataError ? onRetryData : () => setAttempt((value) => value + 1)}
       shareTitle={title}
       shareText={url}
-      extraActions={<Button type="button" variant="outline" onClick={() => void copyText(url)}>نسخ الرابط</Button>}
+      extraActions={<Button type="button" variant="outline" onClick={() => void copyText(url)}>{nightsCopy.copyLink}</Button>}
       renderCard={({ themeId, cardRef }) => (
-        <BrandShareFrame ref={cardRef} themeId={themeId} moduleLabel={`${title} · ${place ? `محافظة ${place}` : 'كل سوريا'}`}
+        <BrandShareFrame ref={cardRef} themeId={themeId} moduleLabel={`${title} · ${scope}`}
           shareUrl="syrian.zone/atlas/nights" format="square" fixedSquare width={560}>
           <div className="flex h-full flex-col gap-1.5 text-sm leading-tight">
             {grouped && recurrence ? (
               <div>
-                <p className="font-semibold">تكرار الضوء · {SYRIAN_MONTHS_AR[recurrence.month - 1]} {nightsYearSpan(recurrence.group)}</p>
-                {recurrence.counts && <p>{formatNumber(recurrence.counts.all, 0)} خلية بلغت العتبة في كل السنوات</p>}
+                <p className="font-semibold">{fillNightsCopy(nightsCopy.shareRecurrenceTitle, {
+                  month: SYRIAN_MONTHS_AR[recurrence.month - 1], span: nightsYearSpan(recurrence.group),
+                })}</p>
+                {recurrence.counts && <p>{fillNightsCopy(nightsCopy.shareRecurrenceCount, { count: formatNumber(recurrence.counts.all, 0) })}</p>}
               </div>
             ) : (
               <div className="flex justify-between gap-3">
                 {base && <div>
-                  <p className="font-semibold">{swipe ? `المرجعي · ${selection.split}%` : 'المرجعي'} · {monthName(base)}</p>
-                  {!change && <p>متوسط الإشعاع {mean(baseReading)}</p>}
+                  <p className="font-semibold">{swipe ? `${nightsCopy.referenceDate} · ${selection.split}%` : nightsCopy.referenceDate} · {baseLabel}</p>
+                  {!change && <p>{nightsCopy.readoutLabel} {mean(baseReading)}</p>}
                 </div>}
                 <div>
-                  <p className="font-semibold">{base && (swipe ? `المختار · ${100 - selection.split}% · ` : 'المختار · ')}{monthName(month)}</p>
-                  {!change && <p>متوسط الإشعاع {mean(selectedReading)}</p>}
+                  <p className="font-semibold">{base && swipe ? `${nightsCopy.selectedDate} · ${100 - selection.split}% · ` : base ? `${nightsCopy.selectedDate} · ` : ''}{selectedLabel}</p>
+                  {!change && <p>{nightsCopy.readoutLabel} {mean(selectedReading)}</p>}
                 </div>
               </div>
             )}
             <div ref={setStyleNode} className="sz-nights-stage flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-md bg-nights-surface">
-              {src && <img src={src} alt={`خريطة الإضاءة الليلية · ${place ?? 'كل سوريا'}`}
+              {src && <img src={src} alt={fillNightsCopy(nightsCopy.shareMapAlt, { scope })}
                 style={{ height: '100%', width: 'auto', maxWidth: '100%', objectFit: 'contain' }} />}
             </div>
             <div className="sz-nights-stage rounded-md bg-nights-surface px-2 py-1 text-nights-ink">
               {grouped && recurrence ? (
                 <>
-                  <p className="text-xs">عتبة الإضاءة <bdi dir="ltr">≥ {LIT_THRESHOLD} {units}</bdi> · عدد السنوات التي بلغت فيها الخلية العتبة</p>
+                  <p className="text-xs">{fillNightsCopy(nightsCopy.thresholdLine, { threshold: LIT_THRESHOLD, units })} · {nightsCopy.recurrenceLegendHead}</p>
                   {recurrence.counts && <ul className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs">
                     {recurrenceLegend(recurrence.group.length).filter(({ category }) => !recurrence.exact || category !== 'uncertain').map(({ category, label, numeric }) => <li key={category} className="flex items-center gap-1.5">
                       <NightsClassSwatch category={category} />
-                      <bdi dir={numeric ? "ltr" : undefined}>{label}</bdi> <bdi dir="ltr" className="font-semibold">{formatNumber(recurrence.counts?.[category], 0)}</bdi>
+                      <bdi dir={numeric ? 'ltr' : undefined}>{label}</bdi> <bdi dir="ltr" className="font-semibold">{formatNumber(recurrence.counts?.[category], 0)}</bdi>
                     </li>)}
                   </ul>}
                 </>
               ) : change ? (
                 <>
-                  <p className="text-xs">عتبة الإضاءة <bdi dir="ltr">≥ {LIT_THRESHOLD} {units}</bdi></p>
+                  <p className="text-xs">{fillNightsCopy(nightsCopy.thresholdLine, { threshold: LIT_THRESHOLD, units })}</p>
                   {comparison && <ul className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs">
                     {NIGHT_LEGEND_ORDER.filter((category) => !comparison.exact || category !== 'uncertain').map((category) => <li key={category} className="flex items-center gap-1.5">
                       <NightsClassSwatch category={category} />
-                      {NIGHT_CLASS_LABELS[category]} <bdi dir="ltr" className="font-semibold">{formatNumber(comparison.counts[category], 0)}</bdi>
+                      {nightClassLabel(category, baseLabel, selectedLabel)} <bdi dir="ltr" className="font-semibold">{formatNumber(comparison.counts[category], 0)}</bdi>
                     </li>)}
                   </ul>}
                 </>
               ) : <div className="flex gap-4"><NightsRadianceLegend manifest={manifest} /></div>}
             </div>
-            {place && <p className="text-xs">{selectedReading?.method === 'prequantized_grid' ? 'متوسطات الخلايا قبل الترميز' : 'تقدير من الشبكة'}{selection.gov === 'damascus' && offsets && ` · تمثّل دمشق ${formatNumber(offsets.length, 0)} خلايا فقط`}</p>}
+            {place && <p className="text-xs">
+              {selectedReading?.method === 'prequantized_grid' ? nightsCopy.placeMethodExact : nightsCopy.placeMethodApprox}
+              {selection.gov === 'damascus' && offsets && ` · ${fillNightsCopy(nightsCopy.placeDamascus, { count: formatNumber(offsets.length, 0) })}`}
+            </p>}
             {(change || grouped) && <p className="text-xs">
-              {(change ? comparison?.exact : recurrence?.exact)
-                ? 'حُدّد بلوغ العتبة من متوسط كل خلية قبل ترميزها.' : 'أعداد تقريبية من الشبكة المخزّنة.'}
+              {grouped
+                ? (recurrence?.exact ? nightsCopy.recurrenceExactNote : nightsCopy.recurrenceApproxNote)
+                : (comparison?.exact ? nightsCopy.changeExactNote : nightsCopy.changeApproxNote)}
             </p>}
             <p className="text-xs" dir="ltr">{manifest.source.satellite ?? 'Suomi NPP'} · {manifest.source.name_ar} · DOI {manifest.source.doi}</p>
           </div>

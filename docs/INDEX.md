@@ -73,6 +73,23 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | [modules/wildlife.md](modules/wildlife.md) | Syrian wildlife guide (`/wild`) — data model, sourcing rules, verification |
 | [modules/ghars.md](modules/ghars.md) | Ghars Syrian plants guide & home-planting advisor (`/ghars`, `/ghars/advisor`) — open data sources, attribution, scoring engine |
 
+### Implementation plans
+
+| Document | Scope |
+|---|---|
+| [Syria at night](plans/atlas-nights/README.md) | Proposed work for `/atlas/nights`, delivery order and shared state |
+| [0 · Reader experience](plans/atlas-nights/00-experience.md) | Core journey, controls, state transitions and usability checks |
+| [1 · Stage and timeline](plans/atlas-nights/01-stage-and-time.md) | Responsive map, playback, trend and accessible readings |
+| [2 · Compare two months](plans/atlas-nights/02-comparison.md) | Reveal slider, threshold crossings, uncertainty and shareable links |
+| [3 · Places and years](plans/atlas-nights/03-places-and-years.md) | Governorate calculations and same-month maps across years |
+| [4 · Share and release](plans/atlas-nights/04-share-and-release.md) | Image and CSV exports, regression tests and browser checks |
+| [5 · Map and light](plans/atlas-nights/05-map-and-light.md) | Map fitting, orientation labels and colour scale |
+| [6 · Place history](plans/atlas-nights/06-place-history.md) | Cell inspection and a calendar of monthly observations |
+| [7 · Recurring light](plans/atlas-nights/07-recurring-light.md) | Same-month frequency map and uncertainty rules |
+| [8 · Source resolution](plans/atlas-nights/08-source-resolution.md) | Real-data studies and on-demand detail |
+| [9 · Quality and precision](plans/atlas-nights/09-quality-and-precision.md) | Observation quality, threshold decisions and regional measurements |
+| [10 · Source continuity](plans/atlas-nights/10-source-continuity.md) | Data refresh safety and the NOAA-20 transition |
+
 ### Reference
 | Document | Description |
 |---|---|

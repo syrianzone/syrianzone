@@ -1,5 +1,6 @@
 import { Fragment, type ChangeEvent } from 'react';
 import { formatNumber } from '@/Lib/number';
+import { fillNightsCopy, nightsCopy } from '../_lib/nightsCopy';
 import { LIT_THRESHOLD, monthName, type NightsTimelineEntry } from '../_lib/nights';
 import { formatNightsDelta, type compareNights, type NightClass, type NightIsolation } from '../_lib/nightsComparison';
 import type { RecurrenceClass } from '../_lib/nightsRecurrence';
@@ -42,13 +43,13 @@ export function NightsSplitControls({ split, onSplit, onDragging }: {
   onSplit: (split: number) => void;
   onDragging: (dragging: boolean) => void;
 }) {
-  const presets = [[100, 'المرجعي فقط'], [50, 'بالتساوي'], [0, 'المختار فقط']] as const;
+  const presets = [[100, nightsCopy.splitReferenceOnly], [50, nightsCopy.splitEqual], [0, nightsCopy.splitSelectedOnly]] as const;
 
   return (
     <div className="mt-2">
-      <label htmlFor="nights-split" className="text-sm text-nights-muted">موضع الفاصل بين الشهرين</label>
+      <label htmlFor="nights-split" className="text-sm text-nights-muted">{nightsCopy.splitLabel}</label>
       <input id="nights-split" type="range" dir="rtl" min={0} max={100} step={1} value={split}
-        aria-valuetext={`الشهر المرجعي ${split}%، الشهر المختار ${100 - split}%`}
+        aria-valuetext={fillNightsCopy(nightsCopy.splitValueText, { split, rest: 100 - split })}
         className="sz-nights-range block touch-pan-y"
         onChange={(event) => onSplit(Number(event.target.value))}
         onPointerDown={(event) => {
@@ -66,14 +67,17 @@ export function NightsSplitControls({ split, onSplit, onDragging }: {
   );
 }
 
-export const NIGHT_CLASS_LABELS: Record<NightClass, string> = {
-  aOnly: 'انخفض دون العتبة',
-  bOnly: 'تجاوز عتبة الإضاءة',
-  both: 'بلغ العتبة في الشهرين',
-  neither: 'دون العتبة في الشهرين',
-  uncertain: 'قريب من العتبة',
-  missing: 'بيانات ناقصة',
-};
+/** Change classes name the dates instead of "reference/selected" so swapping stays truthful. */
+export function nightClassLabel(category: NightClass, baseLabel: string, selectedLabel: string) {
+  switch (category) {
+    case 'aOnly': return fillNightsCopy(nightsCopy.classAOnly, { date: baseLabel });
+    case 'bOnly': return fillNightsCopy(nightsCopy.classBOnly, { date: selectedLabel });
+    case 'both': return nightsCopy.classBoth;
+    case 'neither': return nightsCopy.classNeither;
+    case 'uncertain': return nightsCopy.classUncertain;
+    case 'missing': return nightsCopy.classMissing;
+  }
+}
 export const NIGHT_LEGEND_ORDER: NightClass[] = ['aOnly', 'bOnly', 'both', 'neither', 'uncertain', 'missing'];
 
 export function NightsClassSwatch({ category }: { category: NightClass | RecurrenceClass }) {
@@ -84,18 +88,20 @@ export function NightsClassSwatch({ category }: { category: NightClass | Recurre
   );
 }
 
-export function NightsChangeLegend({ result, units, isolation, onIsolate, place }: {
+export function NightsChangeLegend({ result, units, isolation, onIsolate, place, baseLabel, selectedLabel }: {
   result?: ReturnType<typeof compareNights>;
   units: string;
   isolation?: NightIsolation;
-  place?: string;
   onIsolate: (isolation?: NightIsolation) => void;
+  place?: string;
+  baseLabel: string;
+  selectedLabel: string;
 }) {
   function entry(category: NightClass) {
     return (
       <>
         <NightsClassSwatch category={category} />
-        <span>{NIGHT_CLASS_LABELS[category]}</span>
+        <span>{nightClassLabel(category, baseLabel, selectedLabel)}</span>
         <bdi dir="ltr" className="font-semibold tabular-nums">{formatNumber(result?.counts[category], 0)}</bdi>
       </>
     );
@@ -103,20 +109,32 @@ export function NightsChangeLegend({ result, units, isolation, onIsolate, place 
 
   return (
     <div className="mt-2 space-y-2 text-sm">
-      <p>عتبة الإضاءة <bdi dir="ltr" className="tabular-nums">≥ {LIT_THRESHOLD} {units}</bdi></p>
-      {!result && <p>لا تتوفر أعداد الخلايا من دون شبكة صالحة للمقارنة.</p>}
+      <p className="text-nights-muted">
+        {fillNightsCopy(nightsCopy.thresholdLine, { threshold: LIT_THRESHOLD, units })}
+      </p>
+      {!result && <p>{nightsCopy.changeNoData}</p>}
       {result && (
         <>
           {place && result.common > 0 && (
             <>
-              <p>{result.counts.bOnly || result.counts.aOnly
-                ? `في محافظة ${place}، ارتفعت الإضاءة فوق العتبة في ${formatNumber(result.counts.bOnly, 0)} خلية وانخفضت دونها في ${formatNumber(result.counts.aOnly, 0)} خلية.`
-                : `في محافظة ${place}، لم تعبر أيّ خلية عتبة الإضاءة بين الشهرين.`}</p>
-              {!result.exact && <p>خلايا تعذّر تصنيفها لقربها من العتبة: {formatNumber(result.counts.uncertain, 0)}</p>}
+              <p>
+                {result.counts.bOnly || result.counts.aOnly
+                  ? fillNightsCopy(nightsCopy.changePlaceSummary, {
+                      place,
+                      lit: formatNumber(result.counts.bOnly, 0),
+                      dark: formatNumber(result.counts.aOnly, 0),
+                    })
+                  : fillNightsCopy(nightsCopy.changePlaceNone, { place })}
+              </p>
+              {!result.exact && (
+                <p className="text-xs text-nights-muted">
+                  {fillNightsCopy(nightsCopy.changeUncertain, { count: formatNumber(result.counts.uncertain, 0) })}
+                </p>
+              )}
             </>
           )}
-          <p>خلايا لها بيانات في الشهرين: {formatNumber(result.common, 0)} من {formatNumber(result.total, 0)}</p>
-          {result.common === 0 ? <p>تعذّرت المقارنة لعدم وجود خلايا لها بيانات في الشهرين.</p> : (
+          <p>{fillNightsCopy(nightsCopy.changeCommon, { common: formatNumber(result.common, 0), total: formatNumber(result.total, 0) })}</p>
+          {result.common === 0 ? <p>{nightsCopy.changeNoneCommon}</p> : (
             <>
               <ul className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
                 {NIGHT_LEGEND_ORDER.filter((category) => !result.exact || category !== 'uncertain').map((category) => (
@@ -130,8 +148,10 @@ export function NightsChangeLegend({ result, units, isolation, onIsolate, place 
                   </li>
                 ))}
               </ul>
-              <p className="text-xs leading-relaxed text-nights-muted">{result.exact ? 'حُدّد بلوغ العتبة من متوسط كل خلية قبل ترميزها.' : 'مقارنة تقريبية من الشبكة المخزّنة. قد يتعذّر تصنيف الخلايا القريبة من العتبة.'}</p>
-              <p className="text-xs leading-relaxed text-nights-muted">تصف الأعداد تغيّر التصنيف بين الشهرين وفق العتبة.</p>
+              <p className="text-xs leading-relaxed text-nights-muted">
+                {result.exact ? nightsCopy.changeExactNote : nightsCopy.changeApproxNote}
+              </p>
+              <p className="text-xs leading-relaxed text-nights-muted">{nightsCopy.changeMeaning}</p>
             </>
           )}
         </>
@@ -154,51 +174,68 @@ export function formatCoverage(reading: NightsReading | undefined, regional: boo
     : `${formatNumber(reading.coverage * 100, digits)}%`;
 }
 
-export function NightsPairReadings({ a, b, units, differentFootprints, regional }: {
+export function NightsPairReadings({ a, b, units, differentFootprints, regional, baseLabel, selectedLabel }: {
   a?: NightsReading;
   b?: NightsReading;
   units: string;
   differentFootprints: boolean;
   regional: boolean;
+  baseLabel: string;
+  selectedLabel: string;
 }) {
   const numeric = (a: number | null | undefined, b: number | null | undefined, digits: number, unit: string) => ({
-    a: a == null ? '' : `${formatNumber(a, digits)} ${unit}`,
-    b: b == null ? '' : `${formatNumber(b, digits)} ${unit}`,
+    a: a == null ? '' : `${formatNumber(a, digits)} ${unit}`.trim(),
+    b: b == null ? '' : `${formatNumber(b, digits)} ${unit}`.trim(),
     delta: a == null || b == null ? '' : formatNightsDelta(b - a, digits),
   });
   const shares = a?.lit && b?.lit ? shareDelta(a.lit, b.lit) : undefined;
-  const litDelta = shares?.map((value) => formatNightsDelta(value, 2));
+  const litDelta = shares?.map((value) => formatNightsDelta(value, 1));
   const coverageA = a && a.coverage * 100;
   const coverageB = b && b.coverage * 100;
   const readings = [
-    { label: 'متوسط الإشعاع', ...numeric(a?.mean, b?.mean, 4, units), deltaUnit: units },
-    { label: 'نسبة الخلايا المضيئة', a: formatLitShare(a?.lit ?? null), b: formatLitShare(b?.lit ?? null),
-      delta: litDelta ? (litDelta[0] === litDelta[1] ? litDelta[0] : `${litDelta[0]} … ${litDelta[1]}`) : '', deltaUnit: 'نقطة مئوية' },
-    { label: 'أعلى قيمة', ...numeric(a?.max, b?.max, 3, units), deltaUnit: units },
-    { label: regional ? 'الخلايا ذات البيانات / الإجمالي' : 'التغطية',
-      a: formatCoverage(a, regional, 2), b: formatCoverage(b, regional, 2),
-      delta: regional ? '' : numeric(coverageA, coverageB, 2, '%').delta, deltaUnit: 'نقطة مئوية' },
+    { label: nightsCopy.readoutLabel, ...numeric(a?.mean, b?.mean, regional ? 3 : 2, units), deltaUnit: units },
+    {
+      label: nightsCopy.litShare,
+      a: formatLitShare(a?.lit ?? null), b: formatLitShare(b?.lit ?? null),
+      delta: litDelta ? (litDelta[0] === litDelta[1] ? litDelta[0] : `${litDelta[0]} … ${litDelta[1]}`) : '',
+      deltaUnit: nightsCopy.percentagePoint,
+    },
+    { label: nightsCopy.maxLabel, ...numeric(a?.max, b?.max, regional ? 2 : 0, units), deltaUnit: units },
+    {
+      label: nightsCopy.coverageLabel,
+      a: formatCoverage(a, regional, 0), b: formatCoverage(b, regional, 0),
+      delta: regional ? '' : numeric(coverageA, coverageB, 1, '').delta,
+      deltaUnit: nightsCopy.percentagePoint,
+    },
   ];
 
   return (
     <dl className="space-y-2 text-sm">
-      {regional && (a || b) && <div>
-        <dt className="sr-only">طريقة الحساب</dt>
-        <dd className="text-xs text-nights-muted">
-          {a && `المرجعي · ${a.method ? 'قبل الترميز' : 'تقريبي'}`}
-          {a && b && ' | '}
-          {b && `المختار · ${b.method ? 'قبل الترميز' : 'تقريبي'}`}
-        </dd>
-      </div>}
+      {regional && (a || b) && (
+        <div>
+          <dt className="sr-only">{nightsCopy.pairMethod}</dt>
+          <dd className="text-xs text-nights-muted">
+            {a && `${baseLabel} · ${a.method ? nightsCopy.placeMethodExact : nightsCopy.placeMethodApprox}`}
+            {a && b && ' | '}
+            {b && `${selectedLabel} · ${b.method ? nightsCopy.placeMethodExact : nightsCopy.placeMethodApprox}`}
+          </dd>
+        </div>
+      )}
       {readings.map((row) => (
         <Fragment key={row.label}>
-          <dt className="font-semibold">{row.label}</dt>
+          <dt className="font-semibold text-nights-ink">{row.label}</dt>
           <dd className="space-y-0.5 border-s border-nights-border ps-2 text-nights-muted">
-            <div>المرجعي <bdi dir="ltr" className="tabular-nums">{row.a}</bdi></div>
-            <div>المختار <bdi dir="ltr" className="tabular-nums">{row.b}</bdi></div>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+              <span>{baseLabel}</span>
+              <bdi dir="ltr" className="tabular-nums text-nights-ink">{row.a}</bdi>
+            </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+              <span>{selectedLabel}</span>
+              <bdi dir="ltr" className="tabular-nums text-nights-ink">{row.b}</bdi>
+            </div>
             {row.delta && (
-              <div>الفرق <span className="text-xs">(المختار − المرجعي)</span>{' '}
-                <bdi dir="ltr" className="tabular-nums">{row.delta}</bdi> {row.deltaUnit}
+              <div className="text-xs">
+                {nightsCopy.diffLabel} <bdi dir="ltr" className="tabular-nums">{row.delta}</bdi> {row.deltaUnit}
               </div>
             )}
           </dd>
@@ -206,8 +243,8 @@ export function NightsPairReadings({ a, b, units, differentFootprints, regional 
       ))}
       {differentFootprints && (
         <div>
-          <dt className="sr-only">اختلاف التغطية</dt>
-          <dd className="text-xs text-nights-muted">قد تختلف الخلايا ذات البيانات بين الشهرين. تغطي أرقام كل شهر الخلايا التي تتوفر فيها بياناته.</dd>
+          <dt className="sr-only">{nightsCopy.coverageDifference}</dt>
+          <dd className="text-xs text-nights-muted">{nightsCopy.differentFootprintsNote}</dd>
         </div>
       )}
     </dl>

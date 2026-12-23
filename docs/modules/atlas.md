@@ -160,6 +160,8 @@ a monthly timeline, a comparison view, a same-month gallery and a recurrence map
 | Part | Where |
 |---|---|
 | Page, selection, playback and readout | `Pages/Atlas/Nights.tsx` |
+| Reader-facing copy (single source) and methodology disclosure | `Pages/Atlas/_lib/nightsCopy.ts`, `_lib/nightsMethodology.ts` |
+| Mode tabs, hover/tap readout helpers, top places | `Pages/Atlas/_components/NightsModeTabs.tsx`, `_components/NightsReadout.tsx`, `_lib/nightsHover.ts`, `_lib/nightsTop.ts`, `_lib/nightsMode.ts` |
 | National trend, month range, stepping and year picker | `Pages/Atlas/_components/NightsTimeline.tsx` |
 | Comparison controls and text summary | `Pages/Atlas/_components/NightsComparison.tsx` |
 | Threshold classifier and share URLs | `Pages/Atlas/_lib/nightsComparison.ts` |
@@ -194,6 +196,16 @@ pixels in its whole-tile quality field. The release report records an
 incomplete observation period. The January 2012 acquisition edge is flagged
 for review on rebuild. NOAA-20 VJ146A3.002 is a candidate continuation with
 a separate instrument record, a January 2018 start and a separate DOI.
+
+**Known data review points.** The published record keeps every delivered month
+unchanged. Three national summaries stand far above their neighbours and are
+documented for review rather than clipped: June 2025 has a 0.8162 lit share and
+1.1096 nW/cm²/sr mean (May 2025: 0.2605 / 0.5073; July 2025: 0.3351 /
+0.5813), November 2023 has a 0.3661 lit share (October 2023: 0.1863), and
+January 2012 has a 0.3664 lit share (February 2012: 0.1603). Both source tiles
+and adjacent months reproduce the June 2025 figures; the figures alone do not
+establish the cause, so the page shows them as published. See the quality
+review in `docs/plans/atlas-nights/09-quality-and-precision.md`.
 [NOAA delivery notice](https://www.nesdis.noaa.gov/news/update-3-cessation-of-suomi-national-polar-orbiting-partnership-s-npp-data-users-november-02-2026-1540-utc-and-decommissioning-issued-october-30-2026-1400-utc) ·
 [NASA NOAA-20 product](https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VJ146A3)
 
@@ -206,23 +218,44 @@ when it falls back to the latest month. Comparisons and recurrence use the
 active record. The browser requests one active grid and aborts its request
 when leaving the record.
 
-**Render.** The page ships the manifest (monthly statistics, LUT, source and
-method copy) on the server, so the latest month's readout, stats and legend are
-in the SSR HTML. The browser fetches the packed grid once, decompresses it with
-`fflate.unzlibSync`, and paints the selected month's 52,542 codes into an
-reusable ImageData at grid resolution. Generated outline bounds set the padded
-national crop in the original 1000 × 831 Atlas frame. The sea, raster and
-outlines fit uniformly, with letterboxing in short panes. The divider clips
-the aligned frames after fitting. Place names can be hidden. Up to six city
-locators on wide panes and three on phones use short leaders and keep their
-positions through playback. The full governorate picker remains available.
+**Render.** The stage is map-first. Its header spans both columns with the
+place picker, series links, three mode tabs («الضوء», «التغيّر», «التكرار») and
+the selected date. The map fills the larger column, with the brightness legend
+as a map overlay, hover/tap cell readout and governorate preview inside the map
+box, and playback progress over the raster. The reading column at logical start
+holds the month readout, year-over-year note, threshold rule, top-places rail
+and the October story card in single view; comparison pair readings and change
+legend in change view; and the recurrence legend in recurrence view. The
+timeline, date controls and actions span both columns below them, so on phones
+the document reads date → map → controls → detailed figures. Quality, the
+same-month gallery, monthly table, methodology and share dialog follow the
+stage on the normal page surface. The page ships the manifest (monthly
+statistics, LUT, source and method copy) on the server, so the latest month's
+readout, stats and legend are in the SSR HTML. The browser fetches the packed
+grid once, decompresses it with `fflate.unzlibSync`, and paints the selected
+month's 52,542 codes into an reusable ImageData at grid resolution. Generated
+outline bounds set the padded national crop in the original 1000 × 831 Atlas
+frame. The sea, raster and outlines fit uniformly, with letterboxing in short
+panes. The divider clips the aligned frames after fitting. Place names can be
+hidden. Up to six city locators on wide panes and three on phones use short
+leaders and keep their positions through playback. The full governorate picker
+remains available. Pointer and touch picks resolve the cell under the pointer
+or tap and show its place, value and comparison delta without blocking the map.
 
 The renderer uses nearest-neighbour sampling and the source cell mask. Only
 missing cells in the active scope show a hatch. Zero and values up to the
 display floor use the first colour of the seven-stop ramp. The map, exported
 images, thumbnails and legend share the same scoped colours and fixed
 logarithmic endpoints (currently ≤ 0.05 and ≥ 150 nW/cm²/sr). The legend marks
-0.5 and adds 5 and 50 as space permits.
+0.5 and adds 5 and 50 as space permits. `nightsPalette.test.ts` checks the ramp
+monotonicity, neighbouring-class separation and class contrast; the change
+classes use distinct `--nights-aonly`, `--nights-bonly`, `--nights-both`,
+`--nights-neither` and `--nights-uncertain` tokens.
+
+All reader-facing wording lives in `_lib/nightsCopy.ts`; `nightsCopy.test.ts`
+scans it for misleading electricity/data terms. The methodology disclosure is
+the only reader-facing text that names the source grid and radiance fields
+directly.
 
 **Controls and a11y.** The RTL range scrubs the national mean on a zero-based
 trend. Gaps keep their calendar width and break the line. Arrow keys and the
@@ -233,7 +266,7 @@ the newest reading. Manual selection, a hidden tab or a map failure pauses it.
 The summary and all four measures remain available when the grid fails, and
 retry keeps the selected dates. The monthly table can select a date directly.
 
-**Cell history.** In the single national view, «استكشف خلية» pauses playback
+**Cell history.** In the single national view, «اقرأ ضوء مكان» pauses playback
 and opens a local cell selection near Aleppo. Readers can choose any of the six
 named anchors, tap inside the national grid, drag the marked handle with a
 magnified view, or nudge the cell in four directions. The readout shows the
@@ -286,12 +319,12 @@ from the definitely lit cells through the cells with uncertain bins. Comparison
 deltas subtract those intervals in percentage points. True zeros count as
 valid observations. National readings come from the manifest.
 
-Open the disclosure under the map to see the selected calendar month across
+Open the gallery below the stage to see the selected calendar month across
 years. Years share a crop and a fixed radiance legend. The gallery paints
 thumbnails on demand from the existing grid and leaves a labelled gap for a
 missing date. Choosing a year sets the selected month and pauses playback.
 
-**Recurring light.** Choose «أين تكرّر الضوء؟» beside the year gallery to map
+**Recurring light.** Choose the «التكرار» mode to map
 how often each cell reached 0.5 nW/cm²/sr for the same calendar month. The map
 keeps the selected territory. Change the calendar month with the native selector,
 highlight a class from the count table, or open a year thumbnail to resume the
@@ -319,7 +352,7 @@ each bit against the radiance bin when that bin lies entirely above or below
 the threshold. The threshold is an editorial definition of light. The raster
 colour keeps using the radiance codes.
 
-Open «ما جودة الرصد؟» in a single-month view to load the selected month’s
+Open «ما جودة الصورة؟» in a single-month view to load the selected month’s
 quality asset. It holds source-pixel counts by parent cell and quality class,
 the observation-count distribution, and the median temporal radiance standard
 deviation. Each companion median gives its own eligible denominator. Valid
@@ -348,7 +381,7 @@ python3 scripts/atlas/build-nights-precision.py \
 python3 -m unittest discover -s scripts/atlas -p 'test_nightlights_precision.py'
 ```
 
-**Source resolution.** On five pilot dates, «تفاصيل أدق» shows the download
+**Source resolution.** On five pilot dates, «عرض أدق» shows the download
 size and opens the paused month on the original 15 arcsecond NASA Black Marble
 VNP46A3.002 grid. The overview stays visible while the detail downloads and
 after a failed load. Readers can retry, zoom toward the selected governorate,

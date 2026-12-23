@@ -140,7 +140,8 @@ describe('/atlas/nights SSR content & accessibility', () => {
         expect(clean).toContain('تشرين الأول 2026');
         expect(clean).toContain('0.62');
         expect(clean).toContain('21.5%');
-        expect(clean).toContain('المفتاح اللوني');
+        expect(clean).toContain('شدة الضوء');
+        expect(clean).toContain('المقياس ثابت لكل الأشهر');
         expect(clean).toContain('0.05');
         expect(clean).toContain('150');
 
@@ -158,7 +159,7 @@ describe('/atlas/nights SSR content & accessibility', () => {
         expect(clean).toContain('نطاق الخريطة');
         expect(clean).toContain('تشرين الأول عبر السنوات');
         expect(clean).not.toContain('العودة إلى الخريطة');
-        expect(clean).toContain('الخلايا المضيئة');
+        expect(clean).toContain('المربّعات المضيئة');
         expect(clean).toContain('ضعيفة الجودة');
         expect(clean).toMatch(/<button[^>]*disabled[^>]*>[^<]*<svg[^>]*>/);
         expect(clean).not.toContain('إيقاف مؤقت');
@@ -178,7 +179,8 @@ describe('/atlas/nights SSR content & accessibility', () => {
         );
         expect(shared).toBe(bare);
         expect(shared).toContain('aria-valuetext="تشرين الأول 2026"');
-        expect(shared).not.toContain('role="tablist"');
+        expect(shared).toContain('role="tablist"');
+        expect(shared).toContain('طريقة العرض');
     });
 
     it('shows a visible empty state with disabled controls and no loading indicator', async () => {

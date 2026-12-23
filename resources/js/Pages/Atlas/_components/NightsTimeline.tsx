@@ -1,9 +1,14 @@
-import { useMemo, type CSSProperties, type PointerEvent } from 'react';
+import { useMemo, useState, type CSSProperties, type PointerEvent } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { formatNumber } from '@/Lib/number';
+import { nightsCopy } from '../_lib/nightsCopy';
 import { monthName, nearestMonth, radianceTrend, timelineKeyIndex, type NightsTimelineEntry } from '../_lib/nights';
 
 export const nightsControl = 'min-h-11 rounded-lg border border-nights-border bg-nights-raised px-2 text-sm text-nights-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nights-accent disabled:opacity-50';
+
+const CHART_HEIGHT = 110;
+const CHART_TOP = 14;
+const CHART_PLOT = CHART_HEIGHT - CHART_TOP - 14;
 
 export function NightsTimeline({ entries, index, reference, means, units, playing, canPlay, onSelect, onPlay, onScrub }: {
   entries: NightsTimelineEntry[];
@@ -17,27 +22,37 @@ export function NightsTimeline({ entries, index, reference, means, units, playin
   onPlay: () => void;
   onScrub: () => void;
 }) {
+  const [hover, setHover] = useState<number>();
   const trend = useMemo(() => radianceTrend(entries, means), [entries, means]);
   const current = entries[index];
   const last = entries.length - 1;
   const span = entries[last]?.offset ?? 0;
   const active = trend.points[index];
+  const hovered = hover !== undefined ? entries[hover] : undefined;
+  const hoverPoint = hover !== undefined ? trend.points[hover] : undefined;
+  const measure = (position: number) => (means ? means[position] ?? entries[position]?.month.mean_radiance : entries[position]?.month.mean_radiance);
+  const activeValue = measure(index);
   const basePoint = reference && trend.points[entries.indexOf(reference)];
   const firstYear = entries[0]?.month.year ?? 0;
   const lastYear = entries[last]?.month.year ?? firstYear;
   const years = useMemo(() => new Set(entries.map(({ month }) => month.year)), [entries]);
   const tickStep = Math.max(1, Math.ceil((lastYear - firstYear) / 4));
+  const y = (point: number | undefined) => point === undefined ? 0 : CHART_TOP + point * CHART_PLOT;
   const path = trend.points.map((point, position) => {
     if (!point) return '';
-    const { x, y, beginsSegment } = point;
+    const { x, y: vertical, beginsSegment } = point;
     const command = beginsSegment ? 'M' : 'L';
     const solitary = beginsSegment && (trend.points[position + 1]?.beginsSegment ?? true);
-    return `${command}${x * 1000},${5 + y * 60}${solitary ? 'h0.01' : ''}`;
+    return `${command}${x * 1000},${y(vertical)}${solitary ? 'h0.01' : ''}`;
   }).join(' ');
 
+  function entryAt(clientX: number, element: HTMLDivElement) {
+    const rect = element.getBoundingClientRect();
+    return nearestMonth(entries, span * (rect.right - clientX) / rect.width);
+  }
+
   function scrubPlot(event: PointerEvent<HTMLDivElement>) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const entry = nearestMonth(entries, span * (rect.right - event.clientX) / rect.width);
+    const entry = entryAt(event.clientX, event.currentTarget);
     if (entry) onSelect(entry);
   }
 
@@ -46,18 +61,18 @@ export function NightsTimeline({ entries, index, reference, means, units, playin
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className={`${nightsControl} inline-flex items-center gap-1.5`} onClick={onPlay} disabled={!canPlay}>
           {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-          {playing ? 'إيقاف مؤقت' : 'تشغيل'}
+          {playing ? nightsCopy.timelinePause : nightsCopy.timelinePlay}
         </button>
-        <button type="button" className={nightsControl + ' min-w-11'} aria-label="الشهر السابق" title="الشهر السابق"
+        <button type="button" className={nightsControl + ' min-w-11'} aria-label={nightsCopy.timelinePrev} title={nightsCopy.timelinePrev}
           disabled={index <= 0} onClick={() => onSelect(entries[index - 1], true)}>
           <ChevronRight className="mx-auto size-4" aria-hidden="true" />
         </button>
-        <button type="button" className={nightsControl + ' min-w-11'} aria-label="الشهر التالي" title="الشهر التالي"
+        <button type="button" className={nightsControl + ' min-w-11'} aria-label={nightsCopy.timelineNext} title={nightsCopy.timelineNext}
           disabled={index >= last} onClick={() => onSelect(entries[index + 1], true)}>
           <ChevronLeft className="mx-auto size-4" aria-hidden="true" />
         </button>
         <div className="ms-auto flex items-center gap-1.5 text-sm text-nights-muted">
-          <label htmlFor="nights-year">السنة</label>
+          <label htmlFor="nights-year">{nightsCopy.timelineYear}</label>
           <select id="nights-year" className={nightsControl + ' tabular-nums'} value={current?.month.year ?? ''} disabled={years.size < 2}
             onChange={(event) => {
               const year = Number(event.target.value);
@@ -72,12 +87,18 @@ export function NightsTimeline({ entries, index, reference, means, units, playin
           </select>
         </div>
       </div>
-      {current && (
-        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-nights-muted">
-          <span>متوسط الإشعاع عبر الزمن</span>
-          <bdi dir="ltr" className="tabular-nums">{trend.points.some(Boolean) && `${formatNumber(trend.ceiling)} ${units}`}</bdi>
-        </div>
-      )}
+
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 text-xs text-nights-muted">
+        <span>{nightsCopy.timelineChartTitle}</span>
+        <span className="tabular-nums">
+          {hovered
+            ? <>{monthName(hovered.month)} · <bdi dir="ltr">{formatNumber(hover === undefined ? null : measure(hover), 2)} {units}</bdi></>
+            : activeValue != null
+              ? <bdi dir="ltr">{monthName(current.month)} · {formatNumber(activeValue, 2)} {units}</bdi>
+              : <bdi dir="ltr">{trend.points.some(Boolean) && `${formatNumber(trend.ceiling)} ${units}`}</bdi>}
+        </span>
+      </div>
+
       <div className="sz-nights-plot relative min-w-0 touch-pan-y" aria-hidden="true" hidden={!current}
         onPointerDown={(event) => {
           if (entries.length < 2 || event.button !== 0 || !event.isPrimary) return;
@@ -85,21 +106,42 @@ export function NightsTimeline({ entries, index, reference, means, units, playin
           scrubPlot(event);
         }}
         onPointerMove={(event) => {
-          if (event.currentTarget.hasPointerCapture(event.pointerId)) scrubPlot(event);
-        }}>
-        <span className="absolute bottom-1 end-1 text-xs text-nights-muted">0</span>
-        <svg viewBox="0 0 1000 65" preserveAspectRatio="none" className="block h-[65px] w-full overflow-visible">
-          <path d="M0,65H1000" className="stroke-nights-muted" vectorEffect="non-scaling-stroke" />
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+            scrubPlot(event);
+            return;
+          }
+          if (event.pointerType === 'touch' || entries.length < 2) return;
+          const entry = entryAt(event.clientX, event.currentTarget);
+          setHover(entry ? entries.indexOf(entry) : undefined);
+        }}
+        onPointerLeave={() => setHover(undefined)}>
+        <span className="absolute bottom-0 end-1 text-xs text-nights-muted">0</span>
+        <svg viewBox={`0 0 1000 ${CHART_HEIGHT}`} preserveAspectRatio="none" className="block w-full overflow-visible" style={{ height: CHART_HEIGHT }}>
+          <path d={`M0,${CHART_TOP + CHART_PLOT}H1000`} className="stroke-nights-muted" vectorEffect="non-scaling-stroke" />
           <path d={path} fill="none" strokeLinecap="round" className="stroke-nights-muted" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
         </svg>
-        {basePoint && <div className="absolute inset-y-0 w-px bg-nights-muted" style={{ insetInlineStart: `${(1 - basePoint.x) * 100}%` }}>
-          <span className="absolute start-1/2 size-2.5 rounded-full border-2 border-nights-ink bg-nights-bg" style={{ top: 5 + basePoint.y * 60, transform: 'translate(50%, -50%)' }} />
-        </div>}
-        {active && <div className="absolute inset-y-0 w-px bg-nights-accent" style={{ insetInlineStart: `${(1 - active.x) * 100}%` }}>
-          <span className="absolute start-1/2 size-2.5 rounded-full bg-nights-accent" style={{ top: 5 + active.y * 60, transform: 'translate(50%, -50%)' }} />
-        </div>}
+        {basePoint && (
+          <div className="absolute inset-y-0 w-px bg-nights-muted" style={{ insetInlineStart: `${(1 - basePoint.x) * 100}%` }}>
+            <span className="absolute start-1/2 size-2.5 rounded-full border-2 border-nights-ink bg-nights-bg"
+              style={{ top: y(basePoint.y), transform: 'translate(50%, -50%)' }} />
+          </div>
+        )}
+        {hovered && hoverPoint && hover !== index && (
+          <div className="absolute inset-y-0 w-px bg-nights-muted/70" style={{ insetInlineStart: `${(1 - hoverPoint.x) * 100}%` }}>
+            <span className="absolute start-1/2 size-2 rounded-full bg-nights-muted"
+              style={{ top: y(hoverPoint.y), transform: 'translate(50%, -50%)' }} />
+          </div>
+        )}
+        {active && (
+          <div className="absolute inset-y-0 w-px bg-nights-accent" style={{ insetInlineStart: `${(1 - active.x) * 100}%` }}>
+            <span className="absolute start-1/2 size-2.5 rounded-full bg-nights-accent"
+              style={{ top: y(active.y), transform: 'translate(50%, -50%)' }} />
+          </div>
+        )}
       </div>
-      <label htmlFor="nights-month-slider" className="sr-only">{reference ? 'الشهر المختار على المخطط' : 'الشهر'}</label>
+      <label htmlFor="nights-month-slider" className="sr-only">
+        {reference ? nightsCopy.timelineSliderLabelCompare : nightsCopy.timelineSliderLabel}
+      </label>
       <input id="nights-month-slider" type="range" dir="rtl" min={0} max={span || 1} step={1}
         disabled={entries.length < 2} value={current?.offset ?? 0} aria-valuetext={current && monthName(current.month)}
         className="sz-nights-range block" style={{ '--sz-range-progress': `${span > 0 ? current.offset / span * 100 : 0}%` } as CSSProperties}

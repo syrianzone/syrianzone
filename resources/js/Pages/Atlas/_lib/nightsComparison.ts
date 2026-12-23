@@ -71,7 +71,7 @@ export function compareNights(a: NightFrame, b: NightFrame, bins: ReturnType<typ
 export function formatNightsDelta(delta: number, digits = 4) {
   if (delta === 0) return '0';
   const magnitude = Math.abs(delta);
-  const precision = Math.min(20, Math.max(digits, Math.ceil(-Math.log10(magnitude))));
+  const precision = Math.min(20, Math.max(digits, Math.ceil(-Math.log10(magnitude)) + 1));
   return (delta < 0 ? '−' : '+') + formatNumber(magnitude, precision);
 }
 

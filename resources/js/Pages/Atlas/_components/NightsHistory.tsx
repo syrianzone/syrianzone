@@ -4,6 +4,7 @@ import { formatNumber } from '@/Lib/number';
 import { SYRIAN_MONTHS_AR } from '@/Lib/syrian-date';
 import { cellCalendar, cellIntensity, cellOffset, cellValue, nightsCellColor } from '../_lib/nightsHistory';
 import { monthName, type NightsManifest, type NightsTimelineEntry } from '../_lib/nights';
+import { fillNightsCopy, nightsCopy } from '../_lib/nightsCopy';
 import { nightsControl } from './NightsTimeline';
 
 export function NightsCellReading({ label, code, manifest, current, offset, mask, anchors, onChoose }: {
@@ -22,14 +23,16 @@ export function NightsCellReading({ label, code, manifest, current, offset, mask
   const intensity = cellIntensity(code, manifest);
   const anchor = anchors.find((item) => item.offset === offset);
   const directions = [
-    { name: 'شمالًا', dx: 0, dy: -1 }, { name: 'شرقًا', dx: 1, dy: 0 },
-    { name: 'جنوبًا', dx: 0, dy: 1 }, { name: 'غربًا', dx: -1, dy: 0 },
+    { name: nightsCopy.cellNorth, aria: nightsCopy.cellMoveNorth, dx: 0, dy: -1 },
+    { name: nightsCopy.cellEast, aria: nightsCopy.cellMoveEast, dx: 1, dy: 0 },
+    { name: nightsCopy.cellSouth, aria: nightsCopy.cellMoveSouth, dx: 0, dy: 1 },
+    { name: nightsCopy.cellWest, aria: nightsCopy.cellMoveWest, dx: -1, dy: 0 },
   ];
 
   return (
     <section aria-labelledby="nights-cell-title" className="space-y-2 rounded-lg border border-nights-border bg-nights-surface p-3">
       <h3 id="nights-cell-title" className="font-semibold">{label}</h3>
-      <p className="text-sm text-nights-muted">{monthName(current.month)} · نحو 4 كم</p>
+      <p className="text-sm text-nights-muted">{monthName(current.month)} · {nightsCopy.cellNear}</p>
       <p className="text-lg font-semibold">
         {cellValue(code, manifest)}{intensity !== null && <> <bdi dir="ltr" className="text-sm">{manifest.source.units}</bdi></>}
       </p>
@@ -40,21 +43,21 @@ export function NightsCellReading({ label, code, manifest, current, offset, mask
             style={{ insetInlineStart: `${intensity * 100}%` }} />
         </div>
       )}
-      <p className="text-xs text-nights-muted">متوسط الضوء في الخلية. قد تضم الخلية أجزاءً من المدينة والمناطق المحيطة بها.</p>
+      <p className="text-xs text-nights-muted">{nightsCopy.cellMeanNote}</p>
       <div className="flex flex-wrap items-center gap-2 text-sm text-nights-muted">
-        <label htmlFor="nights-cell-anchor">اختر مكانًا على الخريطة</label>
+        <label htmlFor="nights-cell-anchor">{nightsCopy.cellPickAnchor}</label>
         <select id="nights-cell-anchor" className={nightsControl} value={anchor?.id ?? ''} onChange={(event) => {
           const next = anchors.find(({ id }) => id === event.target.value)?.offset;
           if (next !== undefined) onChoose(next);
         }}>
-          <option value="" disabled>خلية محددة على الخريطة</option>
-          {anchors.map(({ id, nameAr, offset }) => <option key={id} value={id} disabled={offset === undefined}>{nameAr}</option>)}
+          <option value="" disabled>{nightsCopy.cellSelected}</option>
+          {anchors.map(({ id, nameAr, offset: anchorOffset }) => <option key={id} value={id} disabled={anchorOffset === undefined}>{nameAr}</option>)}
         </select>
       </div>
-      <div role="group" aria-label="تحريك الخلية" className="flex flex-wrap gap-1">
-        {directions.map(({ name, dx, dy }) => {
+      <div role="group" aria-label={nightsCopy.cellMoveGroup} className="flex flex-wrap gap-1">
+        {directions.map(({ name, aria, dx, dy }) => {
           const next = cellOffset(grid, col + dx, row + dy, mask);
-          return <button key={name} type="button" className={nightsControl} aria-label={`حرّك الخلية ${name}`}
+          return <button key={name} type="button" className={nightsControl} aria-label={aria}
             disabled={next === undefined} onClick={() => { if (next !== undefined) onChoose(next); }}>{name}</button>;
         })}
       </div>
@@ -62,9 +65,7 @@ export function NightsCellReading({ label, code, manifest, current, offset, mask
   );
 }
 
-const OUTSIDE = 'خارج فترة السجل';
-const GAP = 'الشهر غير متاح';
-const MISSING = 'لا بيانات في الخلية';
+const MISSING = nightsCopy.cellValueMissing;
 const calendarArrows: Record<string, number> = { ArrowLeft: 12, ArrowRight: -12, ArrowUp: -1, ArrowDown: 1 };
 
 export const NightsHistory = memo(function NightsHistory({ manifest, entries, codes, current, onSelect, onCompare }: {
@@ -84,17 +85,17 @@ export const NightsHistory = memo(function NightsHistory({ manifest, entries, co
 
   return (
     <section aria-labelledby="nights-history-title" className="min-w-0 space-y-3 lg:col-span-2">
-      <h3 id="nights-history-title" className="text-xl font-semibold">سجل الضوء في الخلية</h3>
-      <p className="text-sm text-nights-muted">قراءات تقريبية · <bdi dir="ltr">{manifest.source.units}</bdi></p>
+      <h3 id="nights-history-title" className="text-xl font-semibold">{nightsCopy.cellTitle}</h3>
+      <p className="text-sm text-nights-muted">{fillNightsCopy(nightsCopy.cellApprox, { units: manifest.source.units })}</p>
       <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-nights-muted">
-        <span><span aria-hidden="true">／ </span>{OUTSIDE}</span>
-        <span><span aria-hidden="true">– </span>{GAP}</span>
+        <span><span aria-hidden="true">／ </span>{nightsCopy.cellOutside}</span>
+        <span><span aria-hidden="true">– </span>{nightsCopy.cellGap}</span>
         <span className="inline-flex items-center gap-1"><span aria-hidden="true" className="sz-nights-hatch size-3" />{MISSING}</span>
       </p>
-      <Table ref={ref} aria-label="تقويم القراءات الشهرية للخلية" className="table-fixed border-separate border-spacing-0 text-xs lg:table-auto">
+      <Table ref={ref} aria-label={nightsCopy.cellCalendarLabel} className="table-fixed border-separate border-spacing-0 text-xs lg:table-auto">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead scope="col" className="h-auto w-12 whitespace-normal px-0.5 text-nights-ink sm:w-20">الشهر</TableHead>
+            <TableHead scope="col" className="h-auto w-12 whitespace-normal px-0.5 text-nights-ink sm:w-20">{nightsCopy.cellMonth}</TableHead>
             {years.map((year) => <TableHead key={year} scope="col" className="h-auto px-0 py-1 text-center text-[0.625rem] text-nights-muted lg:text-xs">
               <bdi className="hidden sm:inline">{year}</bdi><bdi aria-hidden="true" className="sm:hidden">{String(year).slice(-2)}</bdi>
               <span className="sr-only sm:hidden">{year}</span>
@@ -106,7 +107,7 @@ export const NightsHistory = memo(function NightsHistory({ manifest, entries, co
             <TableRow key={index} className={current.month.month === index + 1 ? 'bg-nights-raised hover:bg-nights-raised' : 'hover:bg-transparent'}>
               <TableHead scope="row" className="whitespace-normal px-0.5 py-0.5 text-nights-ink">{SYRIAN_MONTHS_AR[index]}</TableHead>
               {dates.map(({ year, entry, code, outside }) => {
-                const value = code !== undefined ? cellValue(code, manifest) : outside ? OUTSIDE : GAP;
+                const value = code !== undefined ? cellValue(code, manifest) : outside ? nightsCopy.cellOutside : nightsCopy.cellGap;
                 const intensity = code === undefined ? null : cellIntensity(code, manifest);
                 const active = entry?.calendar === current.calendar;
                 const swatch = <span aria-hidden="true" className={`mx-auto grid aspect-square w-full max-w-4 place-items-center rounded-sm text-[0.625rem] leading-none lg:max-w-5 ${code === manifest.lut.nodata ? 'sz-nights-hatch' : ''} ${active ? 'outline outline-nights-ink' : ''}`}
@@ -118,7 +119,7 @@ export const NightsHistory = memo(function NightsHistory({ manifest, entries, co
                     {entry ? <>
                       <span className="block lg:hidden">{swatch}<span className="sr-only">{value}</span></span>
                       <button type="button" data-calendar={entry.calendar} tabIndex={active ? 0 : -1} aria-current={active ? 'date' : undefined}
-                        aria-label={`${monthName(entry.month)}، ${value}`}
+                        aria-label={fillNightsCopy(nightsCopy.cellReadingAria, { date: monthName(entry.month), value })}
                         className="hidden w-full rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nights-accent lg:block"
                         onClick={() => onSelect(entry)}
                         onKeyDown={(event) => {
@@ -133,7 +134,7 @@ export const NightsHistory = memo(function NightsHistory({ manifest, entries, co
                         }}>
                         {swatch}
                         {intensity !== null && <span className="block bg-nights-surface px-0.5 text-[0.625rem] text-nights-ink">
-                          <bdi>{code === 0 ? '0' : intensity === 0 ? `< ${manifest.display.min}` : formatNumber(code === undefined ? null : manifest.lut.values[code], 1)}</bdi>
+                          <bdi>{code === 0 ? nightsCopy.cellValueZero : intensity === 0 ? `< ${manifest.display.min}` : formatNumber(code === undefined ? null : manifest.lut.values[code], 1)}</bdi>
                         </span>}
                       </button>
                     </> : <>{swatch}<span className="sr-only">{value}</span></>}
@@ -144,7 +145,8 @@ export const NightsHistory = memo(function NightsHistory({ manifest, entries, co
           ))}
         </TableBody>
       </Table>
-      <ul aria-label={`${SYRIAN_MONTHS_AR[current.month.month - 1]} عبر السنوات`} className="grid gap-1 sm:grid-cols-3 lg:hidden">
+      <ul aria-label={fillNightsCopy(nightsCopy.yearsToggle, { month: SYRIAN_MONTHS_AR[current.month.month - 1] })}
+        className="grid gap-1 sm:grid-cols-3 lg:hidden">
         {selectedRow.map(({ year, entry, code, outside }) => (
           <li key={year}>
             {entry && code !== undefined ? (
@@ -152,24 +154,24 @@ export const NightsHistory = memo(function NightsHistory({ manifest, entries, co
                 aria-current={entry.calendar === current.calendar ? 'date' : undefined} onClick={() => onSelect(entry)}>
                 <bdi>{year}</bdi><span>{cellValue(code, manifest)}</span>
               </button>
-            ) : <p className="px-2 py-2 text-sm text-nights-muted"><bdi>{year}</bdi> · {outside ? OUTSIDE : GAP}</p>}
+            ) : <p className="px-2 py-2 text-sm text-nights-muted"><bdi>{year}</bdi> · {outside ? nightsCopy.cellOutside : nightsCopy.cellGap}</p>}
           </li>
         ))}
       </ul>
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <label htmlFor="nights-cell-reference">السنة المرجعية</label>
+          <label htmlFor="nights-cell-reference">{nightsCopy.cellReferenceYear}</label>
           <select id="nights-cell-reference" className={nightsControl} value={referenceEntry?.month.year ?? ''}
             onChange={(event) => setReference({ date: current.calendar, year: Number(event.target.value) })}>
-            <option value="" disabled>اختر سنة</option>
+            <option value="" disabled>{nightsCopy.cellChooseYear}</option>
             {selectedRow.map(({ year, code }) => <option key={year} value={year}
               disabled={year === current.month.year || code === undefined || code === manifest.lut.nodata}>{year}</option>)}
           </select>
         </div>
         <button type="button" className={nightsControl} disabled={!referenceEntry} onClick={() => { if (referenceEntry) onCompare(referenceEntry); }}>
-          قارن هذا الشهر بسنة أخرى
+          {nightsCopy.cellCompare}
         </button>
-        <p className="text-sm text-nights-muted">تشمل المقارنة الخلايا داخل سوريا كلها.</p>
+        <p className="text-sm text-nights-muted">{nightsCopy.cellCompareNote}</p>
       </div>
     </section>
   );

@@ -4,6 +4,7 @@ import { formatNumber } from '@/Lib/number';
 import { SYRIAN_MONTHS_AR } from '@/Lib/syrian-date';
 import { GOVERNORATE_SHAPES, type Box } from '../_lib/geometry';
 import { codesForMonth, monthName, sameMonthAcrossYears, type NightsManifest, type NightsTimelineEntry } from '../_lib/nights';
+import { fillNightsCopy, nightsCopy } from '../_lib/nightsCopy';
 import { nightsFocusCrop } from '../_lib/nightsMap';
 import { maskNightCodes, type NightsReading } from '../_lib/nightsPlaces';
 import type { NightsMonthGroup } from '../_lib/nightsRecurrence';
@@ -93,10 +94,10 @@ function NightsYearSheet({ manifest, years, current, base, gov, grids, offsets, 
     <div ref={sheet} className="sz-nights-stage space-y-3 rounded-xl bg-nights-bg p-3 text-nights-ink">
       <div className="flex flex-wrap items-center gap-x-4">
         <NightsRadianceLegend manifest={manifest} />
-        <a href="#nights-stage" className="inline-flex min-h-11 items-center text-sm text-nights-accent underline underline-offset-4">العودة إلى الخريطة</a>
+        <a href="#nights-stage" className="inline-flex min-h-11 items-center text-sm text-nights-accent underline underline-offset-4">{nightsCopy.yearsBack}</a>
       </div>
-      {gov && <p className="text-sm text-nights-muted">تقدير من الشبكة. تُترك القراءات غير المتاحة فارغة.</p>}
-      {failed === monthKey && <p role="status" className="text-sm text-nights-muted">تعذّر رسم بعض الخرائط المصغّرة.</p>}
+      {gov && <p className="text-sm text-nights-muted">{nightsCopy.yearsApprox}</p>}
+      {failed === monthKey && <p role="status" className="text-sm text-nights-muted">{nightsCopy.yearsFailed}</p>}
       <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {years.map(({ year, entry }) => {
           const ym = entry?.month.ym;
@@ -104,12 +105,18 @@ function NightsYearSheet({ manifest, years, current, base, gov, grids, offsets, 
           const isCurrent = current === ym;
           const mean = entry && readings?.[entry.gridIndex]?.mean;
           const image = ym && visible?.[ym];
+          const labelParts = [
+            recurring ? nightsCopy.yearsOpen : '',
+            monthName(entry?.month ?? { year, month: 1 }),
+            isBase ? nightsCopy.yearsBase : isCurrent ? nightsCopy.yearsCurrent : '',
+            mean == null ? '' : `${nightsCopy.yearsMean} ${formatNumber(mean, 4)} ${manifest.source.units_ar}`,
+          ].filter(Boolean);
           return (
             <li key={year} className="min-w-0">
               {entry ? (
                 <button type="button" className={nightsControl + ' block h-full w-full content-start space-y-1 p-2 text-start aria-[current=date]:border-nights-accent'}
                   aria-current={isCurrent ? 'date' : undefined}
-                  aria-label={`${recurring ? 'افتح هذا الشهر، ' : ''}${monthName(entry.month)}${isBase ? '، الشهر المرجعي' : isCurrent ? '، الشهر المختار' : ''}${mean == null ? '' : `، متوسط الإشعاع ${formatNumber(mean, 4)} ${manifest.source.units_ar}`}`}
+                  aria-label={labelParts.join('، ')}
                   onClick={() => onSelect(entry, true)}>
                   <span className="block overflow-hidden rounded-sm bg-nights-bg" style={{ aspectRatio: focus.w / focus.h }}>
                     {image && <img src={image} alt="" className="block size-full" />}
@@ -118,17 +125,17 @@ function NightsYearSheet({ manifest, years, current, base, gov, grids, offsets, 
                     <bdi dir="ltr" className="font-semibold tabular-nums">{year}</bdi>
                     {mean != null && <bdi dir="ltr" className="text-xs tabular-nums text-nights-muted">{formatNumber(mean, 4)} {manifest.source.units}</bdi>}
                   </span>
-                  {recurring && <span className="block text-xs text-nights-accent">افتح هذا الشهر</span>}
+                  {recurring && <span className="block text-xs text-nights-accent">{nightsCopy.yearsOpen}</span>}
                   {(isBase || isCurrent) && (
                     <span className="flex items-center gap-1.5 text-xs">
                       <span aria-hidden="true" className={isBase ? 'size-2 rotate-45 border border-nights-ink' : 'size-2 rounded-full bg-nights-accent'} />
-                      {isBase ? 'الشهر المرجعي' : 'الشهر المختار'}
+                      {isBase ? nightsCopy.yearsBase : nightsCopy.yearsCurrent}
                     </span>
                   )}
                 </button>
               ) : (
                 <p className="rounded-lg border border-nights-border bg-nights-raised p-2 text-sm text-nights-muted">
-                  <bdi dir="ltr">{year}</bdi> · الشهر غير متاح
+                  <bdi dir="ltr">{year}</bdi> · {nightsCopy.yearsUnavailable}
                 </p>
               )}
             </li>
@@ -150,9 +157,9 @@ export function NightsYears({ className, entries, month, recurrenceGroup, onRecu
   const years = useMemo(() => open ? recurrenceGroup ?? sameMonthAcrossYears(entries, month) : [], [entries, month, open, recurrenceGroup]);
   return (
     <div className="mt-4 border-b border-border pb-2">
-      {onRecurrence && <Button id="nights-start-recurrence" type="button" variant="outline" onClick={onRecurrence}>أين تكرّر الضوء؟</Button>}
+      {onRecurrence && <Button id="nights-start-recurrence" type="button" variant="outline" onClick={onRecurrence}>{nightsCopy.recurrenceTitle}</Button>}
       <details onToggle={(event) => setOpen(event.currentTarget.open)}>
-        <summary className={className}>{SYRIAN_MONTHS_AR[month - 1]} عبر السنوات</summary>
+        <summary className={className}>{fillNightsCopy(nightsCopy.yearsToggle, { month: SYRIAN_MONTHS_AR[month - 1] })}</summary>
         {open && <NightsYearSheet {...sheet} recurring={Boolean(recurrenceGroup)} years={years} />}
       </details>
     </div>

@@ -55,6 +55,6 @@ describe('Atlas Nights cell history', () => {
     expect(rows[11].at(-1)).toMatchObject({ entry: undefined, outside: true });
     expect(cellValue(0, manifest)).toBe('0');
     expect(cellValue(1, manifest)).toContain('أقل من');
-    expect(cellValue(manifest.lut.nodata, manifest)).toBe('لا بيانات في الخلية');
+    expect(cellValue(manifest.lut.nodata, manifest)).toBe('لا بيانات هنا');
   });
 });

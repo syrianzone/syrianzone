@@ -1,11 +1,15 @@
-import { useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { MoveHorizontal } from 'lucide-react';
+import { GOVERNORATES_BY_ID } from '@/Domain/geography/governorates';
 import { ATLAS_MAP, GOVERNORATE_SHAPES, type Box } from '../_lib/geometry';
 import { type NightsManifest } from '../_lib/nights';
 import { createRaster, paintFrame, type NightsRasterIsolation, type NightsRasterMode } from '../_lib/nightsRaster';
 import { nightsDetailCamera, nightsDetailZoomLimit, paintNightsDetail, type NightsDetailPlane } from '../_lib/nightsDetail';
-import { nightsCellBox } from '../_lib/nightsHistory';
+import { cellOffset, nightsCellAt, nightsCellBox, nightsPointerCell } from '../_lib/nightsHistory';
 import { fitNightsMap, nightsFocusCrop, nightsLocators, NIGHTS_ANCHORS } from '../_lib/nightsMap';
+import { formatNightsDelta } from '../_lib/nightsComparison';
+import { fillNightsCopy, nightsCopy } from '../_lib/nightsCopy';
+import { hoverReading } from '../_lib/nightsHover';
 
 import { NightsCellMarker, type NightsProbe } from './NightsCellMarker';
 import { nightsControl } from './NightsTimeline';
@@ -28,8 +32,26 @@ interface Reveal {
   onDragging: (dragging: boolean) => void;
 }
 
+export interface NightsHoverConfig {
+  codes?: Uint8Array;
+  mask: ReadonlySet<number>;
+  byCell: ReadonlyMap<number, string>;
+  compare?: { codes: Uint8Array; month: string };
+}
+
+interface HoverState {
+  offset: number;
+  x: number;
+  y: number;
+  mode: 'pointer' | 'tap' | 'keyboard';
+}
+
+const ARROWS: Record<string, readonly [number, number]> = {
+  ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
+};
+
 /** All layers share a single SVG viewBox while the raster keeps Atlas coordinates. */
-export function NightsCanvas({ manifest, codes, reveal, mode, isolation, showNames, gov, offsets, crop, probe, detail, onDetailError, paneRef, overlay, qualityOffsets, onPlace, onStatus }: {
+export function NightsCanvas({ manifest, codes, reveal, mode, isolation, showNames, gov, offsets, crop, probe, detail, onDetailError, paneRef, overlay, qualityOffsets, hover, playback, onPlace, onStatus }: {
   manifest: NightsManifest;
   codes?: Uint8Array;
   reveal?: Reveal;
@@ -45,6 +67,8 @@ export function NightsCanvas({ manifest, codes, reveal, mode, isolation, showNam
   paneRef: Ref<HTMLDivElement>;
   overlay?: ReactNode;
   qualityOffsets?: ReadonlySet<number>;
+  hover?: NightsHoverConfig;
+  playback?: { month: string; percent: number };
   onPlace: (gov: string) => void;
   onStatus: RasterStatus;
 }) {
@@ -58,7 +82,11 @@ export function NightsCanvas({ manifest, codes, reveal, mode, isolation, showNam
   const referenceCodes = reveal?.codes;
   const fittedRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ pointer: number; offset: number } | null>(null);
+  const pointerStart = useRef<{ x: number; y: number; pointerId: number } | null>(null);
   const [pane, setPane] = useState<{ width: number; height: number; fontSize: number; measure: (text: string) => number }>();
+  const [hoverState, setHoverState] = useState<HoverState>();
+  const [hoverPlace, setHoverPlace] = useState<string>();
+  const hoverEnabled = Boolean(hover?.codes && hover.mask.size > 0);
 
   useLayoutEffect(() => {
     const map = mapRef.current;
@@ -136,6 +164,21 @@ export function NightsCanvas({ manifest, codes, reveal, mode, isolation, showNam
     if (!detail) setCamera(undefined);
   }, [detail]);
 
+  useEffect(() => {
+    if (probe || detail) setHoverState(undefined);
+  }, [probe, detail]);
+
+  useEffect(() => {
+    if (hoverState?.mode !== 'tap') return;
+    function dismiss(event: globalThis.PointerEvent) {
+      const mapBox = mapRef.current?.closest('.sz-nights-map');
+      if (mapBox && event.target instanceof Node && mapBox.contains(event.target)) return;
+      setHoverState(undefined);
+    }
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [hoverState?.mode]);
+
   function zoomDetail(next: number) {
     if (!detail) return;
     if (next <= 1) {
@@ -187,22 +230,141 @@ export function NightsCanvas({ manifest, codes, reveal, mode, isolation, showNam
     reveal?.onDragging(false);
   }
 
+  function localPoint(clientX: number, clientY: number) {
+    const rect = mapRef.current?.getBoundingClientRect();
+    if (!rect?.width || !rect.height) return;
+    return { x: clientX - rect.left, y: clientY - rect.top, width: rect.width, height: rect.height };
+  }
+
+  function pointerCell(clientX: number, clientY: number) {
+    if (!hover?.codes || !hover.mask.size || !fit?.scale) return;
+    const point = localPoint(clientX, clientY);
+    if (!point) return;
+    const offset = nightsPointerCell(manifest.grid, fit, point.x, point.y, hover.mask);
+    return offset === undefined ? undefined : { offset, x: point.x, y: point.y };
+  }
+
+  function ignoredTarget(target: EventTarget | null) {
+    return target instanceof Element && Boolean(target.closest('[data-nights-grip], [data-nights-cell-handle]'));
+  }
+
+  function stepCell(offset: number, dx: number, dy: number) {
+    if (!hover) return;
+    const { cols, rows } = manifest.grid;
+    let col = offset % cols;
+    let row = Math.floor(offset / cols);
+    for (let step = 0; step < Math.max(cols, rows); step += 1) {
+      col += dx;
+      row += dy;
+      if (col < 0 || row < 0 || col >= cols || row >= rows) return;
+      const next = cellOffset(manifest.grid, col, row, hover.mask);
+      if (next !== undefined) return next;
+    }
+  }
+
+  function hoverKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (!hoverEnabled || !hover || !fit?.scale || probe || detail) return;
+    if (event.key === 'Escape') {
+      if (hoverState) {
+        event.preventDefault();
+        setHoverState(undefined);
+      }
+      return;
+    }
+    const direction = ARROWS[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    let base = hoverState?.offset;
+    if (base === undefined) {
+      const center = fit.toDrawing((pane?.width ?? 0) / 2, (pane?.height ?? 0) / 2);
+      base = nightsCellAt(manifest.grid, center.x, center.y, hover.mask) ?? hover.mask.values().next().value;
+    }
+    if (base === undefined) return;
+    const next = stepCell(base, direction[0], direction[1]) ?? base;
+    setHoverState({ offset: next, x: 0, y: 0, mode: 'keyboard' });
+  }
+
+  const hoverInfo = hover && hoverState && hover.codes && !probe && !detail && hover.mask.has(hoverState.offset)
+    ? hoverReading(manifest, hover.byCell, hover.codes, hoverState.offset, hover.compare)
+    : undefined;
+  let tooltipStyle: CSSProperties | undefined;
+  if (hoverInfo && hoverState && fit?.scale) {
+    const cell = nightsCellBox(manifest.grid, hoverState.offset);
+    const center = fit.toViewport(cell.x + cell.w / 2, cell.y + cell.h / 2);
+    const anchor = hoverState.mode === 'pointer' ? { x: hoverState.x, y: hoverState.y } : center;
+    const width = pane?.width ?? 0;
+    const height = pane?.height ?? 0;
+    const boxW = 224;
+    const boxH = 96;
+    let left = anchor.x + 14;
+    if (left + boxW > width - 8) left = anchor.x - boxW - 14;
+    left = Math.max(8, Math.min(Math.max(8, width - boxW - 8), left));
+    let top = anchor.y + 14;
+    if (top + boxH > height - 8) top = anchor.y - boxH - 14;
+    top = Math.max(8, Math.min(Math.max(8, height - boxH - 8), top));
+    tooltipStyle = { left, top, maxWidth: 'min(14rem, calc(100% - 1rem))' };
+  }
+
+  const hoverPlaceName = hoverPlace ? GOVERNORATES_BY_ID[hoverPlace]?.nameAr : undefined;
+
   return (
     <div>
       <div ref={paneRef} className="sz-nights-map relative overflow-hidden rounded-lg">
-        <div className="relative size-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-nights-accent" dir="ltr"
-          tabIndex={detail ? 0 : undefined} role={detail ? 'group' : undefined}
-          aria-label={detail ? 'خريطة تفاصيل المصدر. استخدم الأسهم للتحريك بعد التكبير.' : undefined}
+        <div className="relative size-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-nights-accent"
+          dir="ltr" tabIndex={detail || hoverEnabled ? 0 : undefined} role={detail || hoverEnabled ? 'group' : undefined}
+          aria-label={detail ? nightsCopy.mapDetailLabel : hoverEnabled ? nightsCopy.mapLabel : undefined}
           onKeyDown={(event) => {
-            if (!detail || magnification <= 1 || event.altKey || event.ctrlKey || event.metaKey) return;
-            const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
-            if (!direction) return;
-            event.preventDefault();
-            const [dx, dy] = direction;
-            setCamera({ plane: detail, gov, zoom: magnification,
-              x: focus.x + focus.w / 2 + dx * focus.w / 5,
-              y: focus.y + focus.h / 2 + dy * focus.h / 5 });
-          }}>
+            if (detail && magnification > 1 && !event.altKey && !event.ctrlKey && !event.metaKey) {
+              const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+              if (direction) {
+                event.preventDefault();
+                const [dx, dy] = direction;
+                setCamera({ plane: detail, gov, zoom: magnification,
+                  x: focus.x + focus.w / 2 + dx * focus.w / 5,
+                  y: focus.y + focus.h / 2 + dy * focus.h / 5 });
+                return;
+              }
+            }
+            hoverKeyDown(event);
+          }}
+          onBlur={() => setHoverState((active) => active?.mode === 'keyboard' ? undefined : active)}
+          onPointerDown={(event) => {
+            if (probe || detail || ignoredTarget(event.target)) return;
+            if (event.pointerType === 'mouse' && event.button !== 0) return;
+            pointerStart.current = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+          }}
+          onPointerMove={(event) => {
+            if (!hoverEnabled || probe || detail || ignoredTarget(event.target)) {
+              if (hoverState?.mode === 'pointer') setHoverState(undefined);
+              return;
+            }
+            if (event.pointerType === 'touch') return;
+            const found = pointerCell(event.clientX, event.clientY);
+            if (!found) {
+              if (hoverState?.mode === 'pointer') setHoverState(undefined);
+              return;
+            }
+            setHoverState({ offset: found.offset, x: found.x, y: found.y, mode: 'pointer' });
+          }}
+          onPointerLeave={() => {
+            if (hoverState?.mode === 'pointer') setHoverState(undefined);
+          }}
+          onPointerUp={(event) => {
+            const start = pointerStart.current;
+            pointerStart.current = null;
+            if (!start || start.pointerId !== event.pointerId || event.pointerType !== 'touch' || !hoverEnabled || probe || detail) return;
+            if (ignoredTarget(event.target)) return;
+            if ((event.clientX - start.x) ** 2 + (event.clientY - start.y) ** 2 > 100) return;
+            const found = pointerCell(event.clientX, event.clientY);
+            if (!found) {
+              setHoverState(undefined);
+              return;
+            }
+            setHoverState((active) => active?.mode === 'tap' && active.offset === found.offset
+              ? undefined
+              : { offset: found.offset, x: found.x, y: found.y, mode: 'tap' });
+          }}
+          onPointerCancel={() => { pointerStart.current = null; }}>
           <span ref={textScaleRef} aria-hidden="true" className="pointer-events-none invisible absolute size-4" />
           <svg
             ref={mapRef}
@@ -253,6 +415,10 @@ export function NightsCanvas({ manifest, codes, reveal, mode, isolation, showNam
                     <path d={qualityPath} strokeWidth={1.4} strokeDasharray="2 1" vectorEffect="non-scaling-stroke" className="stroke-nights-ink" />
                   </g>}
                   <path d={governorateLines} strokeWidth={0.6} vectorEffect="non-scaling-stroke" className="sz-nights-inner-line" />
+                  {hoverPlace && hoverPlace !== gov && (
+                    <path d={GOVERNORATE_SHAPES.get(hoverPlace)?.d} strokeWidth={1.6} strokeDasharray="4 3"
+                      vectorEffect="non-scaling-stroke" className="stroke-nights-accent" />
+                  )}
                   <path d={outline} strokeWidth={1} vectorEffect="non-scaling-stroke" className="sz-nights-outline" />
                   {gov && (
                     <>
@@ -271,7 +437,10 @@ export function NightsCanvas({ manifest, codes, reveal, mode, isolation, showNam
                   ))}
                 </g> : null}
                 {!probe && ATLAS_MAP.governorates.map(({ id, d }) => (
-                  <path key={id} d={d} data-governorate={id} fill="transparent" className="cursor-pointer" onClick={() => onPlace(id)} />
+                  <path key={id} d={d} data-governorate={id} fill="transparent" className="cursor-pointer"
+                    onPointerEnter={() => setHoverPlace(id)}
+                    onPointerLeave={() => setHoverPlace((active) => active === id ? undefined : active)}
+                    onClick={() => onPlace(id)} />
                 ))}
               </g>
             </g>
@@ -307,12 +476,45 @@ export function NightsCanvas({ manifest, codes, reveal, mode, isolation, showNam
             </div>
           )}
         </div>
+        {playback && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-2 z-10 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-nights-border bg-nights-bg/90 px-2.5 py-1.5 text-xs text-nights-ink backdrop-blur-sm">
+            <span className="font-semibold">{fillNightsCopy(nightsCopy.playbackMonth, { month: playback.month })}</span>
+            <span className="h-1 min-w-8 flex-1 overflow-hidden rounded-full bg-nights-raised">
+              <span className="block h-full rounded-full bg-nights-accent" style={{ width: `${Math.max(0, Math.min(100, playback.percent))}%` }} />
+            </span>
+            <span className="shrink-0 text-[0.65rem] tabular-nums text-nights-muted">
+              {fillNightsCopy(nightsCopy.playbackProgress, { percent: Math.round(Math.max(0, Math.min(100, playback.percent))) })}
+            </span>
+          </div>
+        )}
         {overlay}
+        {hoverPlaceName && (
+          <div aria-hidden="true" className="pointer-events-none absolute bottom-2 end-2 z-10 rounded-lg border border-nights-border bg-nights-bg/90 px-2 py-1 text-xs text-nights-ink backdrop-blur-sm">
+            {fillNightsCopy(nightsCopy.hoverGovernorate, { place: hoverPlaceName })}
+          </div>
+        )}
+        {hoverInfo && hoverState && tooltipStyle && (
+          <div dir="ltr" className="pointer-events-none absolute z-20" style={tooltipStyle}>
+            <div dir="rtl" role={hoverState.mode === 'pointer' ? undefined : 'status'}
+              className="rounded-lg border border-nights-border bg-nights-bg/95 px-2.5 py-2 text-xs leading-snug text-nights-ink shadow-lg backdrop-blur-sm">
+              <p className="font-semibold text-nights-ink">{hoverInfo.placeLabel}</p>
+              <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5">
+                <span className={hoverInfo.value === null ? 'text-nights-muted' : 'font-semibold'}>{hoverInfo.text}</span>
+                {hoverInfo.value !== null && <bdi className="text-[0.65rem] text-nights-muted">{manifest.source.units}</bdi>}
+              </p>
+              {hoverInfo.delta && (
+                <p className="mt-0.5 text-[0.65rem] text-nights-muted">
+                  {fillNightsCopy(nightsCopy.hoverDelta, { delta: formatNightsDelta(hoverInfo.delta.percent, 1), month: hoverInfo.delta.month })}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
       </div>
-      {detail && <div role="group" aria-label="تكبير خريطة التفاصيل وتحريكها" className="mt-1 flex flex-wrap items-center gap-2">
-        <button type="button" className={nightsControl} disabled={magnification >= zoomLimit} onClick={() => zoomDetail(magnification * 2)}>تكبير</button>
-        <button type="button" className={nightsControl} disabled={magnification <= 1} onClick={() => zoomDetail(magnification / 2)}>تصغير</button>
-        <button type="button" className={nightsControl} disabled={magnification <= 1} onClick={() => zoomDetail(1)}>إعادة ضبط التكبير</button>
+      {detail && <div role="group" aria-label={nightsCopy.zoomGroup} className="mt-1 flex flex-wrap items-center gap-2">
+        <button type="button" className={nightsControl} disabled={magnification >= zoomLimit} onClick={() => zoomDetail(magnification * 2)}>{nightsCopy.zoomIn}</button>
+        <button type="button" className={nightsControl} disabled={magnification <= 1} onClick={() => zoomDetail(magnification / 2)}>{nightsCopy.zoomOut}</button>
+        <button type="button" className={nightsControl} disabled={magnification <= 1} onClick={() => zoomDetail(1)}>{nightsCopy.zoomReset}</button>
       </div>}
     </div>
   );

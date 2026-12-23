@@ -123,6 +123,34 @@ export function regionalSeries(grids: Uint8Array, manifest: NightsManifest, slug
   return series;
 }
 
+const monthReadingsByGrid = new WeakMap<Uint8Array, Map<number, Map<string, NightsReading>>>();
+
+/** Every governorate's reading for one month, computed and cached per grid. */
+export function regionalReadingsForMonth(
+  grids: Uint8Array,
+  manifest: NightsManifest,
+  monthIndex: number,
+  places: ReadonlyMap<string, readonly number[]>,
+): Map<string, NightsReading> {
+  let byMonth = monthReadingsByGrid.get(grids);
+  if (!byMonth) {
+    byMonth = new Map();
+    monthReadingsByGrid.set(grids, byMonth);
+  }
+  let readings = byMonth.get(monthIndex);
+  if (!readings) {
+    const values = manifest.lut.values;
+    const bins = thresholdBins(values);
+    const codes = codesForMonth(grids, manifest, monthIndex);
+    readings = new Map();
+    for (const [slug, offsets] of places) {
+      readings.set(slug, regionalReading(codes, offsets, values, bins));
+    }
+    byMonth.set(monthIndex, readings);
+  }
+  return readings;
+}
+
 export function maskNightCodes(codes: Uint8Array, offsets: readonly number[]) {
   const masked = new Uint8Array(codes.length).fill(255);
   for (const offset of offsets) masked[offset] = codes[offset];

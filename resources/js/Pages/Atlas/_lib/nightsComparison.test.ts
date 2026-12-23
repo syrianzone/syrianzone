@@ -23,6 +23,7 @@ describe('night lights comparison', () => {
     expect(compareNights(a, b, bins)).toMatchObject({ counts, common: 11633, total: 11633 });
     expect(compareNights(b, a, bins)).toMatchObject({ counts: { ...counts, aOnly: 598, bOnly: 717 }, common: 11633 });
     expect(formatNightsDelta(b.month.mean_radiance - a.month.mean_radiance)).toBe('−0.0078');
+    expect(formatNightsDelta(b.month.mean_radiance - a.month.mean_radiance, 2)).toBe('−0.0078');
   });
 });
 

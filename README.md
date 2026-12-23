@@ -78,6 +78,7 @@
 * **التلاوات والتوقيتات (Recitations & timings)**: التلاوات الصوتية لكل سورة، وتوقيتات الآيات والكلمات والحروف مقدَّمة عبر [واجهة MP3Quran v4](https://mp3quran.net/) (ملفات الصوت من `cdn.mp3quran.net`)، مع [EveryAyah](https://everyayah.com/) مصدراً احتياطياً للتلاوة لكل آية.
 * **مواقيت الصلاة (Prayer times)**: الحسابات مقدمة عبر [Aladhan API](https://aladhan.com/prayer-times-api).
 * **أذكار الصباح والمساء (Morning & Evening Adhkar)**: قاعدة بيانات الأذكار مأخوذة من مشروع [Seen-Arabic/Morning-And-Evening-Adhkar-DB](https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB) (رخصة MIT)، المستندة إلى كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني.
+* **أحاديث الشام (Hadiths on al-Sham)**: نصوص الأحاديث وأحكام المحدّثين عليها وتخريجها من [الموسوعة الحديثية](https://dorar.net/hadith) في موقع الدرر السنية، ومع كل حديث رابطه فيها.
 * **الانحراف المغناطيسي لبوصلة القبلة (Qibla magnetic declination)**: الحساب المحلي للانحراف المغناطيسي يعتمد على مكتبة `geomagnetism` (رخصة Apache-2.0 في `public/licenses/geomagnetism.txt`) وفق نموذج المجال المغناطيسي العالمي NOAA WMM2025.
 * **الطقس (Weather)**: البيانات مقدمة من [Open-Meteo](https://open-meteo.com/) و[OpenWeatherMap](https://openweathermap.org/).
 * **تحديد الموقع التقريبي (Geolocation)**: خدمة [ipwho.is](https://ipwho.is/).

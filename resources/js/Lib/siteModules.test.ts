@@ -83,6 +83,7 @@ describe('the client fallback', () => {
             'muslim_prayer',
             'muslim_ramadan',
             'muslim_adhkar',
+            'muslim_sham',
             'muslim_quran',
             'muslim_radio',
         ]);

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\GovWeb\GovWebRules;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -81,6 +82,12 @@ class GovWebAudit extends Model
             'axe_summary' => 'array',
             'soft_404_flags' => 'array',
         ];
+    }
+
+    /** False when there was no page to score, so the stored scores say nothing about the site. */
+    public function openedSite(): bool
+    {
+        return ! in_array($this->health_status, GovWebRules::UNOPENED_STATUSES, true);
     }
 
     /**

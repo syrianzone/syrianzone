@@ -144,12 +144,12 @@ class GovWebScanCommand extends Command
                 }
                 $saved++;
                 $this->line(sprintf(
-                    '[%s] %s -> %s (HTTP %s, score=%d)',
+                    '[%s] %s -> %s (HTTP %s, score=%s)',
                     $site->slug,
                     $site->canonical_host,
                     $audit->health_status,
                     $audit->http_status !== null ? (string) $audit->http_status : '-',
-                    $audit->overall_score,
+                    $audit->openedSite() ? (string) $audit->overall_score : '-',
                 ));
             }
 

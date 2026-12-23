@@ -20052,14 +20052,14 @@ export interface operations {
                                 response_time_ms: number | null;
                                 tls_valid: boolean | null;
                                 tls_expires_at: string | null;
-                                overall_score: number;
-                                automated_score: number;
+                                overall_score: number | null;
+                                automated_score: number | null;
                                 axis_scores: {
                                     identity_domain: number;
                                     security_tls: number;
                                     design_accessibility: number;
                                     content_services: number;
-                                };
+                                } | null;
                                 rule_results: {
                                     rule_id: string;
                                     status: string;
@@ -20104,8 +20104,8 @@ export interface operations {
                                 checked_at: string;
                                 health_status: string;
                                 http_status: number | null;
-                                overall_score: number;
-                                automated_score: number;
+                                overall_score: number | null;
+                                automated_score: number | null;
                                 response_time_ms: number | null;
                                 tls_valid: boolean | null;
                             }[];
@@ -20205,14 +20205,14 @@ export interface operations {
                                 response_time_ms: number | null;
                                 tls_valid: boolean | null;
                                 tls_expires_at: string | null;
-                                overall_score: number;
-                                automated_score: number;
+                                overall_score: number | null;
+                                automated_score: number | null;
                                 axis_scores: {
                                     identity_domain: number;
                                     security_tls: number;
                                     design_accessibility: number;
                                     content_services: number;
-                                };
+                                } | null;
                                 rule_results: {
                                     rule_id: string;
                                     status: string;
@@ -20419,14 +20419,14 @@ export interface operations {
                                 response_time_ms: number | null;
                                 tls_valid: boolean | null;
                                 tls_expires_at: string | null;
-                                overall_score: number;
-                                automated_score: number;
+                                overall_score: number | null;
+                                automated_score: number | null;
                                 axis_scores: {
                                     identity_domain: number;
                                     security_tls: number;
                                     design_accessibility: number;
                                     content_services: number;
-                                };
+                                } | null;
                                 rule_results: {
                                     rule_id: string;
                                     status: string;
@@ -20471,8 +20471,8 @@ export interface operations {
                                 checked_at: string;
                                 health_status: string;
                                 http_status: number | null;
-                                overall_score: number;
-                                automated_score: number;
+                                overall_score: number | null;
+                                automated_score: number | null;
                                 response_time_ms: number | null;
                                 tls_valid: boolean | null;
                             }[];
@@ -20802,14 +20802,14 @@ export interface operations {
                                 response_time_ms: number | null;
                                 tls_valid: boolean | null;
                                 tls_expires_at: string | null;
-                                overall_score: number;
-                                automated_score: number;
+                                overall_score: number | null;
+                                automated_score: number | null;
                                 axis_scores: {
                                     identity_domain: number;
                                     security_tls: number;
                                     design_accessibility: number;
                                     content_services: number;
-                                };
+                                } | null;
                                 rule_results: {
                                     rule_id: string;
                                     status: string;
@@ -20857,14 +20857,14 @@ export interface operations {
                                 health_status: string;
                                 http_status: number | null;
                                 response_time_ms: number | null;
-                                overall_score: number;
-                                automated_score: number;
+                                overall_score: number | null;
+                                automated_score: number | null;
                                 axis_scores: {
                                     identity_domain: number;
                                     security_tls: number;
                                     design_accessibility: number;
                                     content_services: number;
-                                };
+                                } | null;
                             }[];
                             related_links: {
                                 ministry_url: string | null;

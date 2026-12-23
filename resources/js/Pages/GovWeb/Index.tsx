@@ -41,6 +41,7 @@ import {
     GOVWEB_HEALTH_META,
     GOVWEB_HEALTH_ORDER,
     GOVWEB_SELF_CHECK_STORAGE_KEY,
+    GOVWEB_UNRATED_LABEL,
     scoreBadgeVariant,
     scoreBarClass,
     scoreToneClass,
@@ -113,6 +114,8 @@ export default function GovWebIndex({
         const up = auditedGovSy.filter((s) => s.latest_health_status === 'up').length;
         return Math.round((up / auditedGovSy.length) * 100);
     }, [sites]);
+
+    const ratedCount = sites.filter((s) => s.latest_score !== null).length;
 
     const availableCategories = useMemo(
         () => GOVWEB_CATEGORY_ORDER.filter((cat) => sites.some((s) => s.category === cat)),
@@ -397,7 +400,7 @@ export default function GovWebIndex({
                             <CardHeader className="pb-3">
                                 <CardTitle className="text-base">متوسط الامتثال حسب محاور دليل الهيئة</CardTitle>
                                 <CardDescription>
-                                    أربعة محاور متساوية الوزن (25% لكل محور) لقياس الهوية والأمان وإمكانية الوصول والمحتوى.
+                                    أربعة محاور متساوية الوزن (25% لكل محور). المواقع المقيّمة: {ratedCount} من أصل {summary.total_sites}.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="grid gap-3.5">
@@ -731,7 +734,7 @@ export default function GovWebIndex({
                                                                 </div>
                                                             </div>
                                                         ) : (
-                                                            <span className="text-xs text-muted-foreground">غير مقيّم</span>
+                                                            <span className="text-xs text-muted-foreground">{GOVWEB_UNRATED_LABEL}</span>
                                                         )}
                                                     </TableCell>
                                                     <TableCell className="text-sm tabular-nums text-muted-foreground">
@@ -770,7 +773,7 @@ export default function GovWebIndex({
                                                             </span>
                                                         </div>
                                                         <Badge variant={scoreBadgeVariant(site.latest_score)}>
-                                                            {site.latest_score !== null ? `${site.latest_score}/100` : '—'}
+                                                            {site.latest_score !== null ? `${site.latest_score}/100` : GOVWEB_UNRATED_LABEL}
                                                         </Badge>
                                                     </div>
                                                     <div className="flex flex-wrap items-center justify-between gap-2">

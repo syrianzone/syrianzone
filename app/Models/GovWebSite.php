@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Services\GovWeb\GovWebRules;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -83,6 +86,46 @@ class GovWebSite extends Model
             'latest_response_time_ms' => 'integer',
             'latest_checked_at' => 'datetime',
         ];
+    }
+
+    /** @return Attribute<int|null, int|null> */
+    protected function latestScore(): Attribute
+    {
+        return Attribute::get($this->scoreIfOpened(...));
+    }
+
+    /** @return Attribute<int|null, int|null> */
+    protected function latestAutomatedScore(): Attribute
+    {
+        return Attribute::get($this->scoreIfOpened(...));
+    }
+
+    /**
+     * A site the scanner could not open has no score, whatever the column holds.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    private function scoreIfOpened(int|string|null $score, array $attributes): ?int
+    {
+        $unopened = in_array($attributes['latest_health_status'] ?? null, GovWebRules::UNOPENED_STATUSES, true);
+
+        return $score === null || $unopened ? null : (int) $score;
+    }
+
+    /**
+     * Sites without a score come last, also when the column still holds an old one.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeBestScoreFirst(Builder $query): Builder
+    {
+        $unopened = implode(', ', array_fill(0, count(GovWebRules::UNOPENED_STATUSES), '?'));
+
+        return $query->orderByRaw(
+            "CASE WHEN latest_health_status IN ({$unopened}) THEN NULL ELSE latest_score END DESC",
+            GovWebRules::UNOPENED_STATUSES,
+        );
     }
 
     /**

@@ -40,6 +40,13 @@ final class GovWebRules
         'soft_404',
     ];
 
+    /**
+     * Statuses of a site the scanner could not open, or that answered with a server error: there was no page to score.
+     *
+     * @var list<string>
+     */
+    public const UNOPENED_STATUSES = ['down', 'geo_blocked'];
+
     /** @var list<string> */
     public const VANTAGES = [
         'external',

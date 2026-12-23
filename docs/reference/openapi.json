@@ -37099,13 +37099,22 @@
                                                             ]
                                                         },
                                                         "overall_score": {
-                                                            "type": "integer"
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "automated_score": {
-                                                            "type": "integer"
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "axis_scores": {
-                                                            "type": "object",
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
                                                             "properties": {
                                                                 "identity_domain": {
                                                                     "type": "integer"
@@ -37356,10 +37365,16 @@
                                                                 ]
                                                             },
                                                             "overall_score": {
-                                                                "type": "integer"
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
                                                             },
                                                             "automated_score": {
-                                                                "type": "integer"
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
                                                             },
                                                             "response_time_ms": {
                                                                 "type": [
@@ -37761,13 +37776,22 @@
                                                             ]
                                                         },
                                                         "overall_score": {
-                                                            "type": "integer"
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "automated_score": {
-                                                            "type": "integer"
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "axis_scores": {
-                                                            "type": "object",
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
                                                             "properties": {
                                                                 "identity_domain": {
                                                                     "type": "integer"
@@ -38641,13 +38665,22 @@
                                                             ]
                                                         },
                                                         "overall_score": {
-                                                            "type": "integer"
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "automated_score": {
-                                                            "type": "integer"
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "axis_scores": {
-                                                            "type": "object",
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
                                                             "properties": {
                                                                 "identity_domain": {
                                                                     "type": "integer"
@@ -38898,10 +38931,16 @@
                                                                 ]
                                                             },
                                                             "overall_score": {
-                                                                "type": "integer"
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
                                                             },
                                                             "automated_score": {
-                                                                "type": "integer"
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
                                                             },
                                                             "response_time_ms": {
                                                                 "type": [
@@ -40154,13 +40193,22 @@
                                                             ]
                                                         },
                                                         "overall_score": {
-                                                            "type": "integer"
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "automated_score": {
-                                                            "type": "integer"
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "axis_scores": {
-                                                            "type": "object",
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
                                                             "properties": {
                                                                 "identity_domain": {
                                                                     "type": "integer"
@@ -40427,13 +40475,22 @@
                                                                 ]
                                                             },
                                                             "overall_score": {
-                                                                "type": "integer"
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
                                                             },
                                                             "automated_score": {
-                                                                "type": "integer"
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
                                                             },
                                                             "axis_scores": {
-                                                                "type": "object",
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
                                                                 "properties": {
                                                                     "identity_domain": {
                                                                         "type": "integer"

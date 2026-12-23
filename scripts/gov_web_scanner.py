@@ -84,6 +84,19 @@ PRIVACY_PATTERNS = re.compile(
     re.I,
 )
 
+# A page with more text than this is a working page, even if it says "soon" about one of its services.
+COMING_SOON_MAX_CHARS = 600
+
+
+def page_flags(title: str, visible_text: str) -> list[str]:
+    """Names of the placeholder, error or parked-domain signs in what a visitor reads."""
+    sample = f"{title}\n{visible_text[:4000]}"
+    return [
+        name
+        for name, pattern in SOFT_404_PATTERNS
+        if pattern.search(sample) and (name != "coming_soon" or len(visible_text) <= COMING_SOON_MAX_CHARS)
+    ]
+
 
 class PageHtmlInspector(html.parser.HTMLParser):
     """Lightweight stdlib HTML inspector for Layer A metadata & integrity checks."""
@@ -822,7 +835,7 @@ def scan_site(
             notes.append("انتهت مهلة الاتصال من خارج سوريا رغم حل DNS للنطاق الحكومي؛ يُحتمل وجود حجب جغرافي أو تصفية شبكية.")
         else:
             health_status = "down"
-            notes.append(f"تعذّر الاتصال بالموقع: {fetch['error_message']}")
+            notes.append("تعذّر الاتصال بالموقع.")
 
         add_rule(
             "sec-tls-valid",
@@ -875,11 +888,7 @@ def scan_site(
     # Soft-404 / default page / thin content detection
     visible_text = inspector.visible_text
     title_lower = inspector.title.lower()
-    sample_for_pattern = f"{inspector.title}\n{visible_text[:4000]}"
-
-    for flag_name, pattern in SOFT_404_PATTERNS:
-        if pattern.search(sample_for_pattern):
-            soft_404_flags.append(flag_name)
+    soft_404_flags.extend(page_flags(inspector.title, visible_text))
 
     if http_status is not None and 200 <= http_status < 300 and len(visible_text) < 80:
         soft_404_flags.append("thin_or_empty_body")
@@ -1121,7 +1130,7 @@ def scan_site(
         add_rule(
             "cnt-real-content",
             "fail",
-            f"تم رصد مؤشرات صفحة فارغة أو خطأ وهمي: {', '.join(soft_404_flags)}",
+            "تم رصد مؤشرات صفحة فارغة أو خطأ وهمي",
             False,
         )
     elif http_status is not None and 200 <= http_status < 300 and len(visible_text) >= 150:

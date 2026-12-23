@@ -1,5 +1,5 @@
 /**
- * Dependency-free lunar and solar daylight ephemeris for Roznama.
+ * Dependency-free lunar and solar ephemeris, shared by Roznama and the atlas night sky.
  *
  * Reference: Jean Meeus, "Astronomical Algorithms", 2nd ed.
  *   - Chapter 25: Low-precision solar coordinates
@@ -510,6 +510,59 @@ export function getMoonState(date: Date): MoonState {
     distanceKm: moon.distanceKm,
     sunDirection: { x: sx / slen, y: sy / slen, z: sz / slen },
   };
+}
+
+/**
+ * Compute the SVG path of the sunlit hemisphere for a Northern-Hemisphere
+ * observer (waxing lights the right limb, waning lights the left limb).
+ * Used as the instant SSR / pre-decode fallback beneath the NASA LRO canvas.
+ */
+export function moonLitPath(cx: number, cy: number, r: number, phaseAngleRad: number): string | null {
+  const cosP = Math.cos(phaseAngleRad);
+  const illum = 0.5 * (1 - cosP);
+  if (illum <= 0.003) return null;
+  if (illum >= 0.997) {
+    return `M ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${cx} ${cy + r} A ${r} ${r} 0 1 1 ${cx} ${cy - r} Z`;
+  }
+
+  const waxing = phaseAngleRad < Math.PI;
+  const rx = Math.max(0.05, Math.abs(cosP) * r);
+  const topY = (cy - r).toFixed(2);
+  const botY = (cy + r).toFixed(2);
+  const rStr = r.toFixed(2);
+  const rxStr = rx.toFixed(2);
+
+  const limbSweep = waxing ? 1 : 0;
+  const termSweep = waxing ? (cosP > 0 ? 0 : 1) : cosP > 0 ? 1 : 0;
+
+  return `M ${cx} ${topY} A ${rStr} ${rStr} 0 0 ${limbSweep} ${cx} ${botY} A ${rxStr} ${rStr} 0 0 ${termSweep} ${cx} ${topY} Z`;
+}
+
+function altitudeDeg(jd: number, raRad: number, decRad: number, latitude: number, longitude: number): number {
+  const hourAngleRad = wrap180(greenwichMeanSiderealDeg(jd) + longitude - raRad * DEG) * RAD;
+  const latRad = latitude * RAD;
+  const sinAlt = Math.sin(latRad) * Math.sin(decRad) + Math.cos(latRad) * Math.cos(decRad) * Math.cos(hourAngleRad);
+  return Math.asin(Math.max(-1, Math.min(1, sinAlt))) * DEG;
+}
+
+/** Altitude of the Sun's centre in degrees, without refraction. */
+export function getSunAltitudeDeg(date: Date, latitude: number, longitude: number): number {
+  const jd = julianDayFromMs(safeTimestamp(date));
+  const sun = sunEquatorial(jd);
+  return altitudeDeg(jd, sun.raRad, sun.decRad, latitude, longitude);
+}
+
+/** Apparent altitude of the Moon's centre in degrees, corrected for parallax. The Moon rises and sets near -0.83. */
+export function getMoonAltitudeDeg(date: Date, latitude: number, longitude: number): number {
+  const jd = julianDayFromMs(safeTimestamp(date));
+  const moon = moonPosition((jd - J2000_JD) / 36525);
+  const lambda = moon.lambda * RAD;
+  const beta = moon.beta * RAD;
+  const eps = OBLIQUITY_DEG * RAD;
+  const raRad = norm2pi(Math.atan2(Math.sin(lambda) * Math.cos(eps) - Math.tan(beta) * Math.sin(eps), Math.cos(lambda)));
+  const decRad = Math.asin(Math.sin(beta) * Math.cos(eps) + Math.cos(beta) * Math.sin(eps) * Math.sin(lambda));
+  const geocentric = altitudeDeg(jd, raRad, decRad, latitude, longitude);
+  return geocentric - Math.asin(6378.14 / moon.distanceKm) * DEG * Math.cos(geocentric * RAD);
 }
 
 function signedPhaseDelta(phase: number, target: number): number {

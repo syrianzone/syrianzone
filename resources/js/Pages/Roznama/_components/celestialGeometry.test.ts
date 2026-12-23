@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { moonLitPath } from './LunarPhaseDial';
+import { moonLitPath } from '@/Lib/astronomy';
 import { solarElevationNorm } from './DaylightHorizonBar';
 
 describe('LunarPhaseDial terminator geometry', () => {

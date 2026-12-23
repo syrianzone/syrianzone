@@ -27,7 +27,7 @@ import {
   getSolarDaylightState,
   localWallHours,
   resolveDaylightTimeline,
-} from '../_lib/astronomy';
+} from '@/Lib/astronomy';
 import { LunarPhaseDial } from './LunarPhaseDial';
 import { DaylightHorizonBar } from './DaylightHorizonBar';
 

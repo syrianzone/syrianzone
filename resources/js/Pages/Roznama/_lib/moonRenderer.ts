@@ -12,7 +12,7 @@
  * (`[-108°, +108°]`), giving full optical-libration margin at a fraction of the
  * full-sphere file size.
  */
-import type { MoonState } from './astronomy';
+import type { MoonState } from '@/Lib/astronomy';
 
 export const MOON_TEXTURE_URL = '/assets/roznama/moon-normal.webp';
 

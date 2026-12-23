@@ -7,7 +7,7 @@ import {
   formatHoursMinutesAr,
   type DaylightTimeline,
   type PolarDaylightState,
-} from '../_lib/astronomy';
+} from '@/Lib/astronomy';
 
 const W = 560;
 const H = 98;

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { cn } from '@/Lib/utils';
 import { useColorScheme } from '@/Lib/theme';
-import type { MoonState } from '../_lib/astronomy';
+import { moonLitPath, type MoonState } from '@/Lib/astronomy';
 import { drawMoonToCanvas, loadMoonTexture, type MoonTextureData } from '../_lib/moonRenderer';
 
 const CX = 110;
@@ -15,32 +15,6 @@ const R_OUTER = 104;
 const CANVAS_PCT = ((R_MOON * 2) / 220) * 1.02 * 100;
 
 const TICKS = Array.from({ length: 60 }, (_, i) => i);
-
-/**
- * Compute the SVG path of the sunlit hemisphere for a Northern-Hemisphere
- * observer (waxing lights the right limb, waning lights the left limb).
- * Used as the instant SSR / pre-decode fallback beneath the NASA LRO canvas.
- */
-export function moonLitPath(cx: number, cy: number, r: number, phaseAngleRad: number): string | null {
-  const cosP = Math.cos(phaseAngleRad);
-  const illum = 0.5 * (1 - cosP);
-  if (illum <= 0.003) return null;
-  if (illum >= 0.997) {
-    return `M ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${cx} ${cy + r} A ${r} ${r} 0 1 1 ${cx} ${cy - r} Z`;
-  }
-
-  const waxing = phaseAngleRad < Math.PI;
-  const rx = Math.max(0.05, Math.abs(cosP) * r);
-  const topY = (cy - r).toFixed(2);
-  const botY = (cy + r).toFixed(2);
-  const rStr = r.toFixed(2);
-  const rxStr = rx.toFixed(2);
-
-  const limbSweep = waxing ? 1 : 0;
-  const termSweep = waxing ? (cosP > 0 ? 0 : 1) : cosP > 0 ? 1 : 0;
-
-  return `M ${cx} ${topY} A ${rStr} ${rStr} 0 0 ${limbSweep} ${cx} ${botY} A ${rxStr} ${rStr} 0 0 ${termSweep} ${cx} ${topY} Z`;
-}
 
 /** Clockwise SVG arc starting at 12 o'clock (top) spanning `fraction` of a full circle. */
 function synodicProgressPath(cx: number, cy: number, r: number, fraction: number): string | null {

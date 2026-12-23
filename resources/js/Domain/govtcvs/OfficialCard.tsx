@@ -27,8 +27,8 @@ export default function OfficialCard({ official, layout = 'grid', className }: P
     const activeTenure = official.active_tenure;
     const roleTitle = activeTenure?.role_title_ar ?? TIER_LABELS[official.highest_tier] ?? 'مسؤول حكومي';
     const institutionName = activeTenure?.institution_name_ar;
-    const startDateNote = estimatedDateNote(activeTenure?.start_date_precision);
-    const endDateNote = estimatedDateNote(activeTenure?.end_date_precision);
+    const startDateNote = estimatedDateNote(activeTenure?.start_date_precision, 'appointed');
+    const endDateNote = estimatedDateNote(activeTenure?.end_date_precision, 'ended');
     const fullTitle = [official.honorific_ar, official.display_name_ar || official.full_name_ar]
         .filter(Boolean)
         .join(' ');

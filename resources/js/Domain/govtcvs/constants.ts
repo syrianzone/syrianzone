@@ -525,7 +525,8 @@ export const DATE_PRECISION_LABELS: Record<GovtDatePrecision, string> = {
 };
 
 /** What to print beside a date nobody announced; null for a known date, a month or a year. */
-export function estimatedDateNote(precision: string | null | undefined): string | null {
+export function estimatedDateNote(precision: string | null | undefined, event: GovtMovementEvent): string | null {
+    if (precision === 'first_seen' && event === 'ended') return 'أول رصد للمغادرة';
     return precision === 'first_seen' || precision === 'inferred_successor' ? DATE_PRECISION_LABELS[precision] : null;
 }
 

@@ -248,7 +248,7 @@ export default function GovtCvsMovements({
                         <ol className="relative space-y-4 border-s border-border ps-6">
                             {displayed.map((movement) => {
                                 const kindMeta = MOVEMENT_KIND_META[movementEvent(movement)];
-                                const dateNote = estimatedDateNote(movement.date_precision);
+                                const dateNote = estimatedDateNote(movement.date_precision, movementEvent(movement));
                                 const endMeta = movement.end_reason
                                     ? END_REASON_META[movement.end_reason as GovtEndReason]
                                     : null;

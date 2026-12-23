@@ -224,8 +224,28 @@ export default function PromiseShow({ promise }: Props) {
                     </Alert>
                 )}
 
-                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-                    <div className="space-y-6">
+                {/* First in the markup, so it is first on phones; wider screens place it above the side column. */}
+                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
+                    <section className="lg:col-start-2" aria-label="العداد">
+                        <Card>
+                            <CardContent className="flex flex-col items-center gap-3 p-6">
+                                <Countdown
+                                    state={promise.state}
+                                    counter={promise.counter}
+                                    deadlineDate={promise.deadlineDate}
+                                    statementDate={promise.statementDate}
+                                    size="lg"
+                                    live
+                                />
+                                <p className="text-center text-xs text-muted-foreground">
+                                    أُطلق في {formatDate(promise.statementDate)}
+                                    {promise.deadlineDate && <> · الموعد {formatDate(promise.deadlineDate)}</>}
+                                </p>
+                            </CardContent>
+                        </Card>
+                    </section>
+
+                    <div className="space-y-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
                         <Card>
                             <CardContent className="space-y-4 p-6">
                                 <h2 className="sr-only">نص الوعد</h2>
@@ -341,24 +361,7 @@ export default function PromiseShow({ promise }: Props) {
                         )}
                     </div>
 
-                    <aside className="space-y-6" aria-label="العداد والتفاعل">
-                        <Card>
-                            <CardContent className="flex flex-col items-center gap-3 p-6">
-                                <Countdown
-                                    state={promise.state}
-                                    counter={promise.counter}
-                                    deadlineDate={promise.deadlineDate}
-                                    statementDate={promise.statementDate}
-                                    size="lg"
-                                    live
-                                />
-                                <p className="text-center text-xs text-muted-foreground">
-                                    أُطلق في {formatDate(promise.statementDate)}
-                                    {promise.deadlineDate && <> · الموعد {formatDate(promise.deadlineDate)}</>}
-                                </p>
-                            </CardContent>
-                        </Card>
-
+                    <aside className="space-y-6 lg:col-start-2" aria-label="التفاعل">
                         <VotePanel number={promise.number} votes={promise.votes} open={promise.votingOpen} />
 
                         <Card>

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { EmptyState, KpiGrid, PageBody, PageHeader, PageToolbar } from '@/Components/layout';
+import { DirectoryFacetFilter } from '@/Components/directory/DirectoryFacetFilter';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import { ProgressiveListFooter } from '@/Components/directory/ProgressiveListFooter';
 import { ResponsiveTable } from '@/Components/directory/ResponsiveTable';
@@ -61,6 +62,9 @@ import { cn } from '@/Lib/utils';
 type TabId = 'leaderboard' | 'checklist';
 type SortKey = 'score_desc' | 'score_asc' | 'name_asc' | 'ttfb_asc';
 type SelfCheckStatus = 'pass' | 'fail' | 'na';
+
+/** The choice in the status filter that is not one status: every site that was checked. */
+const AUDITED = 'audited';
 
 function loadSelfCheck(): Record<string, SelfCheckStatus> {
     if (typeof window === 'undefined') return {};
@@ -493,15 +497,15 @@ export default function GovWebIndex({
                         >
                             <TabsList
                                 aria-label="التبديل بين المرصد وقائمة التحقق"
-                                className="no-scrollbar flex h-auto w-full justify-start gap-1 overflow-x-auto p-1 sm:w-fit print:hidden"
+                                className="grid h-auto w-full grid-cols-2 gap-1 p-1 sm:w-fit print:hidden"
                             >
-                                <TabsTrigger value="leaderboard" className="gap-2 px-4 py-2">
+                                <TabsTrigger value="leaderboard" className="gap-2 px-2 py-2 sm:px-4">
                                     <ShieldCheck className="size-4" aria-hidden="true" />
-                                    <span>المرصد والترتيب ({sites.length})</span>
+                                    <span>المرصد ({sites.length})</span>
                                 </TabsTrigger>
-                                <TabsTrigger value="checklist" className="gap-2 px-4 py-2">
+                                <TabsTrigger value="checklist" className="gap-2 px-2 py-2 sm:px-4">
                                     <ClipboardCheck className="size-4" aria-hidden="true" />
-                                    <span>قائمة تحقق دليل الهيئة ({rules.length} بنداً)</span>
+                                    <span>قائمة التحقق ({rules.length})</span>
                                 </TabsTrigger>
                             </TabsList>
 
@@ -513,7 +517,7 @@ export default function GovWebIndex({
                                             <DirectorySearch
                                                 value={searchQuery}
                                                 onChange={setSearchQuery}
-                                                placeholder="ابحث باسم الجهة أو النطاق (مثل mohe.gov.sy)..."
+                                                placeholder="ابحث باسم الجهة أو النطاق..."
                                                 ariaLabel="البحث في المواقع الحكومية"
                                                 className="min-w-[14rem] flex-1"
                                             />
@@ -541,62 +545,33 @@ export default function GovWebIndex({
                                             </div>
                                         </div>
 
-                                        {availableCategories.length > 0 && (
-                                            <div role="group" aria-label="تصفية حسب التصنيف" className="flex flex-wrap items-center gap-1.5">
-                                                <FilterChip
-                                                    active={categoryFilter === ''}
-                                                    onClick={() => setCategoryFilter('')}
-                                                >
-                                                    كل التصنيفات
-                                                </FilterChip>
-                                                {availableCategories.map((cat) => (
-                                                    <FilterChip
-                                                        key={cat}
-                                                        active={categoryFilter === cat}
-                                                        onClick={() => setCategoryFilter(categoryFilter === cat ? '' : cat)}
-                                                    >
-                                                        {GOVWEB_CATEGORY_LABELS[cat]}
-                                                    </FilterChip>
-                                                ))}
-                                            </div>
-                                        )}
-
-                                        <div role="group" aria-label="تصفية حسب الحالة التشغيلية" className="flex flex-wrap items-center gap-1.5">
-                                            <FilterChip
-                                                active={healthFilter === '' && !auditedOnly}
-                                                onClick={() => {
-                                                    setHealthFilter('');
-                                                    setAuditedOnly(false);
+                                        <div role="group" aria-label="تصفية المواقع" className="flex flex-wrap items-center gap-2">
+                                            <DirectoryFacetFilter
+                                                label="التصنيف"
+                                                options={availableCategories.map((cat) => ({
+                                                    value: cat,
+                                                    label: GOVWEB_CATEGORY_LABELS[cat],
+                                                }))}
+                                                value={categoryFilter ? [categoryFilter] : []}
+                                                onChange={([next]) => setCategoryFilter((next ?? '') as GovWebCategory | '')}
+                                            />
+                                            <DirectoryFacetFilter
+                                                label="الحالة"
+                                                options={[
+                                                    ...(summary.audited_sites > 0 && summary.unchecked_count > 0
+                                                        ? [{ value: AUDITED, label: `المفحوصة فقط (${summary.audited_sites})` }]
+                                                        : []),
+                                                    ...GOVWEB_HEALTH_ORDER.map((status) => ({
+                                                        value: status,
+                                                        label: `${GOVWEB_HEALTH_META[status].labelAr} (${healthCounts[status]})`,
+                                                    })),
+                                                ]}
+                                                value={auditedOnly ? [AUDITED] : healthFilter ? [healthFilter] : []}
+                                                onChange={([next]) => {
+                                                    setAuditedOnly(next === AUDITED);
+                                                    setHealthFilter(next === AUDITED ? '' : ((next ?? '') as GovWebHealthStatus | ''));
                                                 }}
-                                                variant="secondary"
-                                            >
-                                                كل الحالات
-                                            </FilterChip>
-                                            {summary.audited_sites > 0 && summary.unchecked_count > 0 && (
-                                                <FilterChip
-                                                    active={auditedOnly && healthFilter === ''}
-                                                    onClick={() => {
-                                                        setHealthFilter('');
-                                                        setAuditedOnly((prev) => !prev);
-                                                    }}
-                                                    variant="outline"
-                                                >
-                                                    المفحوصة فقط ({summary.audited_sites})
-                                                </FilterChip>
-                                            )}
-                                            {GOVWEB_HEALTH_ORDER.map((status) => (
-                                                <FilterChip
-                                                    key={status}
-                                                    active={healthFilter === status}
-                                                    onClick={() => {
-                                                        setAuditedOnly(false);
-                                                        setHealthFilter(healthFilter === status ? '' : status);
-                                                    }}
-                                                    variant="outline"
-                                                >
-                                                    {GOVWEB_HEALTH_META[status].labelAr} ({healthCounts[status]})
-                                                </FilterChip>
-                                            ))}
+                                            />
                                         </div>
                                     </CardContent>
                                 </Card>

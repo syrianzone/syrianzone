@@ -4,8 +4,8 @@
 // signed-in route is not covered by the no-cache list. Keep the path literals
 // inside these constants so the test can read them.
 const CACHE_NAME = 'syrian-zone-cache-v6';
-// v8: drops cached old-brand /assets/ entries from before the versioned filenames.
-const RUNTIME_CACHE = 'syrian-zone-runtime-v8';
+// v9: evicts previously cached private /api/v1/quran-bookmarks responses.
+const RUNTIME_CACHE = 'syrian-zone-runtime-v9';
 
 // Minimal shell precached on install; section pages are cached on demand when
 // visited so a first visit does not download ~1.9 MB of unused HTML.
@@ -40,7 +40,6 @@ const IMMUTABLE_PATH_PREFIXES = [
 // Public GET API endpoints that should work offline with stale-while-revalidate
 const OFFLINE_API_PATHS = [
     '/api/v1/prayer-times',
-    '/api/v1/quran-bookmarks',
     '/api/v1/weather',
     '/api/v1/events/today',
     '/api/v1/recipes/today',
@@ -248,5 +247,35 @@ self.addEventListener('fetch', (event) => {
                 }
                 return (await caches.match('/')) || undefined;
             }),
+    );
+});
+
+// Push notifications. app/Services/Push/PushSender.php writes the payload.
+self.addEventListener('push', (event) => {
+    if (!event.data) return;
+    const { title, body, url, tag } = event.data.json();
+    event.waitUntil(
+        self.registration.showNotification(title, {
+            body,
+            tag,
+            // The new message replaces the topic's last one, and still alerts.
+            renotify: true,
+            dir: 'rtl',
+            lang: 'ar',
+            icon: '/assets/icon-192-v2.png',
+            badge: '/assets/badge-96-v1.png',
+            data: { url },
+        }),
+    );
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const url = new URL(event.notification.data.url, self.location.origin).href;
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window' }).then((windows) => {
+            const open = windows.find((client) => client.url === url);
+            return open ? open.focus() : self.clients.openWindow(url);
+        }),
     );
 });

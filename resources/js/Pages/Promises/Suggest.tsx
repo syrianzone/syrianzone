@@ -200,7 +200,7 @@ export default function PromisesSuggest({ venues, earliestDate, today }: Props) 
                                         <Label htmlFor="speaker">المسؤول</Label>
                                         <SpeakerPicker
                                             id="speaker"
-                                            endpoint="/api/v1/promises/speakers"
+                                            scope="public"
                                             value={form.speaker}
                                             onChange={(s) => set('speaker', s)}
                                             required

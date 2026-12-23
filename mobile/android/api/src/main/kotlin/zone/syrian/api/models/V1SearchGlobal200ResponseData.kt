@@ -28,6 +28,7 @@ import zone.syrian.api.models.V1SearchGlobal200ResponseDataGovtcvsInner
 import zone.syrian.api.models.V1SearchGlobal200ResponseDataOfficialsInner
 import zone.syrian.api.models.V1SearchGlobal200ResponseDataPhonebookInner
 import zone.syrian.api.models.V1SearchGlobal200ResponseDataPlacesInner
+import zone.syrian.api.models.V1SearchGlobal200ResponseDataRecipesInner
 import zone.syrian.api.models.V1SearchGlobal200ResponseDataRoutesInner
 
 import kotlinx.serialization.Serializable
@@ -46,6 +47,7 @@ import kotlinx.serialization.encoding.Encoder
  * @param officials
  * @param govapps
  * @param govtcvs
+ * @param recipes
  */
 @Serializable
 
@@ -67,7 +69,10 @@ data class V1SearchGlobal200ResponseData (
     val govapps: kotlin.collections.List<V1SearchGlobal200ResponseDataGovappsInner>,
 
     @SerialName(value = "govtcvs")
-    val govtcvs: kotlin.collections.List<V1SearchGlobal200ResponseDataGovtcvsInner>
+    val govtcvs: kotlin.collections.List<V1SearchGlobal200ResponseDataGovtcvsInner>,
+
+    @SerialName(value = "recipes")
+    val recipes: kotlin.collections.List<V1SearchGlobal200ResponseDataRecipesInner>
 
 ) {
 

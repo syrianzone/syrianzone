@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, router, usePage, useRemember } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
 import { PageBody, PageHeader } from '@/Components/layout';
+import NotifyLink from '@/Components/NotifyLink';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent } from '@/Components/ui/card';
@@ -135,6 +136,7 @@ export default function GovtCvsMovements({
                             .
                         </>
                     }
+                    actions={<NotifyLink />}
                     divider
                 />
 

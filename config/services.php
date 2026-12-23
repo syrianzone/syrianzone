@@ -75,6 +75,12 @@ return [
         'url' => env('PRAYER_API_URL', 'https://api.aladhan.com/v1/timings'),
     ],
 
+    // the key pair that signs push notifications. no keys = no notifications.
+    'web_push' => [
+        'public_key' => env('WEB_PUSH_PUBLIC_KEY'),
+        'private_key' => env('WEB_PUSH_PRIVATE_KEY'),
+    ],
+
     // read at runtime, not baked into the bundle, so staging turns analytics off
     // by leaving GA_MEASUREMENT_ID empty in its .env. production keeps the id it
     // has always used.
@@ -90,6 +96,12 @@ return [
     'metrics' => [
         // Optional bearer token guarding /api/v1/metrics; unset = public scrape.
         'token' => env('METRICS_TOKEN'),
+    ],
+
+    'cloudflare' => [
+        'api_token' => env('CLOUDFLARE_API_TOKEN'),
+        'zone_id' => env('CLOUDFLARE_ZONE_ID'),
+        'purge_enabled' => filter_var(env('CLOUDFLARE_PURGE_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'x_tierlist' => [

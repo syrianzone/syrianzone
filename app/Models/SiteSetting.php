@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Edge\CloudflareEdgePurge;
 use App\Support\Facts;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
@@ -153,7 +154,7 @@ class SiteSetting extends Model
      */
     public static function getPopup(): array
     {
-        return Cache::remember('site_popup', 300, function () {
+        return Cache::flexible('site_popup', [300, 600], function () {
             try {
                 $row = static::where('key', static::HOMEPAGE_POPUP_KEY)->first();
                 if (! $row || ! is_array($row->value)) {
@@ -176,7 +177,7 @@ class SiteSetting extends Model
      */
     public static function shared(): array
     {
-        return Cache::remember('site_shared_v2', 300, function (): array {
+        return Cache::flexible('site_shared_v2', [300, 600], function (): array {
             $cached = Cache::many(['site_popup', 'site_navigation']);
             $popup = $cached['site_popup'] ?? static::getPopup();
             $navigation = static::webNavigation($cached['site_navigation'] ?? static::getNavigation());
@@ -290,6 +291,7 @@ class SiteSetting extends Model
         Cache::forget('site_popup');
         Cache::forget('site_shared_v1');
         Cache::forget('site_shared_v2');
+        CloudflareEdgePurge::purgePaths(['/']);
     }
 
     /**
@@ -557,7 +559,7 @@ class SiteSetting extends Model
      */
     public static function getNavigation(): array
     {
-        return Cache::remember('site_navigation', 300, function () {
+        return Cache::flexible('site_navigation', [300, 600], function () {
             $defaults = static::navigationDefaults();
 
             try {
@@ -653,5 +655,6 @@ class SiteSetting extends Model
         Cache::forget('site_navigation');
         Cache::forget('site_shared_v1');
         Cache::forget('site_shared_v2');
+        CloudflareEdgePurge::purgePaths(['/']);
     }
 }

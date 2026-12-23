@@ -17,6 +17,7 @@
     "og:map": "node scripts/og/export-map.mjs",
     "map:crossings": "node scripts/export-crossings-map.mjs",
     "map:atlas": "node scripts/atlas/build-geometry.mjs",
+    "map:telecom": "node scripts/atlas/build-telecom.mjs",
     "brand:kit": "node scripts/brand-kit/build.mjs",
     "api:types": "openapi-typescript docs/reference/openapi.json -o resources/js/types/api.generated.ts",
     "api:types:check": "openapi-typescript docs/reference/openapi.json -o resources/js/types/api.generated.ts --check"
@@ -92,7 +93,7 @@
     "vitest": "^5.0.3"
   },
   "overrides": {
-    "axios": "1.20.0",
+    "axios": "$axios",
     "form-data": "4.0.6"
   },
   "trustedDependencies": [

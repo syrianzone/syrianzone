@@ -5,6 +5,7 @@ namespace App\Services\GovWeb;
 use App\Models\GovWebAudit;
 use App\Models\GovWebSite;
 use App\Support\Facts;
+use Illuminate\Support\Collection;
 
 /**
  * Canonical array representations for tracked government websites, audit
@@ -55,7 +56,7 @@ final class GovWebPresenter
     public function site(GovWebSite $site): array
     {
         $latestAudit = $site->relationLoaded('latestAudit') ? $site->latestAudit : null;
-        $axisScores = $latestAudit !== null ? $this->normalizeAxisScores($latestAudit->axis_scores) : null;
+        $axisScores = $latestAudit !== null ? $this->axisScores($latestAudit) : null;
         $manualChecks = GovWebService::activeManualChecks($site);
 
         return [
@@ -85,6 +86,49 @@ final class GovWebPresenter
             'notes_ar' => $site->notes_ar !== null ? (string) $site->notes_ar : null,
             'ministry_context' => $this->ministryContext($site->ministry_slug),
         ];
+    }
+
+    /**
+     * @param  Collection<int, GovWebSite>  $sites
+     * @return list<array{
+     *     id: string,
+     *     slug: string,
+     *     name_ar: string,
+     *     name_en: string|null,
+     *     url: string,
+     *     canonical_host: string,
+     *     category: string,
+     *     official_entity_id: string|null,
+     *     gov_app_id: string|null,
+     *     syrian_site_id: int|null,
+     *     source_type: 'official_entity'|'gov_app'|'syrian_site'|'manual',
+     *     ministry_slug: string|null,
+     *     is_gov_sy: bool,
+     *     is_active: bool,
+     *     latest_audit_id: string|null,
+     *     latest_score: int|null,
+     *     latest_automated_score: int|null,
+     *     latest_health_status: string,
+     *     latest_http_status: int|null,
+     *     latest_response_time_ms: int|null,
+     *     latest_checked_at: string|null,
+     *     latest_axis_scores: array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int}|null,
+     *     manual_checks_count: int,
+     *     notes_ar: string|null,
+     *     ministry_context: array{
+     *         slug: string,
+     *         name_ar: string,
+     *         status: string,
+     *         kind: string,
+     *         is_defunct: bool,
+     *         lineage_summary_ar: string|null,
+     *         successors: list<array{slug: string, name_ar: string, url: string}>
+     *     }|null
+     * }>
+     */
+    public function sites(Collection $sites): array
+    {
+        return $sites->map(fn (GovWebSite $site): array => $this->site($site))->values()->all();
     }
 
     /**
@@ -235,9 +279,9 @@ final class GovWebPresenter
      *     response_time_ms: int|null,
      *     tls_valid: bool|null,
      *     tls_expires_at: string|null,
-     *     overall_score: int,
-     *     automated_score: int,
-     *     axis_scores: array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int},
+     *     overall_score: int|null,
+     *     automated_score: int|null,
+     *     axis_scores: array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int}|null,
      *     rule_results: list<array{rule_id: string, status: string, detail: string|null, value: string|int|float|bool|null}>,
      *     axe_violations_count: int|null,
      *     axe_summary: array{critical: int, serious: int, moderate: int, minor: int, top_rules: list<array{id: string, impact: string, nodes: int, help: string}>}|null,
@@ -298,9 +342,9 @@ final class GovWebPresenter
             'response_time_ms' => $audit->response_time_ms !== null ? (int) $audit->response_time_ms : null,
             'tls_valid' => $audit->tls_valid !== null ? (bool) $audit->tls_valid : null,
             'tls_expires_at' => $audit->tls_expires_at?->toDateString(),
-            'overall_score' => (int) $audit->overall_score,
-            'automated_score' => (int) $audit->automated_score,
-            'axis_scores' => $this->normalizeAxisScores($audit->axis_scores),
+            'overall_score' => $audit->openedSite() ? (int) $audit->overall_score : null,
+            'automated_score' => $audit->openedSite() ? (int) $audit->automated_score : null,
+            'axis_scores' => $this->axisScores($audit),
             'rule_results' => $ruleResults,
             'axe_violations_count' => $audit->axe_violations_count !== null ? (int) $audit->axe_violations_count : null,
             'axe_summary' => $axeSummary,
@@ -319,9 +363,9 @@ final class GovWebPresenter
      *     health_status: string,
      *     http_status: int|null,
      *     response_time_ms: int|null,
-     *     overall_score: int,
-     *     automated_score: int,
-     *     axis_scores: array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int}
+     *     overall_score: int|null,
+     *     automated_score: int|null,
+     *     axis_scores: array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int}|null
      * }
      */
     public function historyEntry(GovWebAudit $audit): array
@@ -334,9 +378,9 @@ final class GovWebPresenter
             'health_status' => (string) $audit->health_status,
             'http_status' => $audit->http_status !== null ? (int) $audit->http_status : null,
             'response_time_ms' => $audit->response_time_ms !== null ? (int) $audit->response_time_ms : null,
-            'overall_score' => (int) $audit->overall_score,
-            'automated_score' => (int) $audit->automated_score,
-            'axis_scores' => $this->normalizeAxisScores($audit->axis_scores),
+            'overall_score' => $audit->openedSite() ? (int) $audit->overall_score : null,
+            'automated_score' => $audit->openedSite() ? (int) $audit->automated_score : null,
+            'axis_scores' => $this->axisScores($audit),
         ];
     }
 
@@ -423,11 +467,15 @@ final class GovWebPresenter
     }
 
     /**
-     * @return array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int}
+     * @return array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int}|null
      */
-    private function normalizeAxisScores(mixed $raw): array
+    private function axisScores(GovWebAudit $audit): ?array
     {
-        $map = is_array($raw) ? $raw : [];
+        if (! $audit->openedSite()) {
+            return null;
+        }
+
+        $map = is_array($audit->axis_scores) ? $audit->axis_scores : [];
 
         return [
             'identity_domain' => max(0, min(100, (int) ($map['identity_domain'] ?? 0))),

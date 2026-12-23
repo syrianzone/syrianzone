@@ -122,8 +122,39 @@ export const GOVWEB_RULE_STATUS_META: Record<
     warn: { labelAr: 'تنبيه', badgeVariant: 'warning' },
     fail: { labelAr: 'غير مطابق', badgeVariant: 'destructive' },
     na: { labelAr: 'لا ينطبق', badgeVariant: 'secondary' },
-    unverified: { labelAr: 'تحقق يدوي', badgeVariant: 'outline' },
+    unverified: { labelAr: 'لم يُفحص بعد', badgeVariant: 'outline' },
 };
+
+export const GOVWEB_UNRATED_LABEL = 'غير مقيّم';
+
+/** Flags written by `scripts/gov_web_scanner.py`. */
+const GOVWEB_FLAG_LABELS: Record<string, string> = {
+    dns_nxdomain: 'اسم النطاق غير موجود',
+    ssrf_blocked: 'العنوان غير متاح للعموم',
+    timeout: 'انتهت مهلة الاتصال',
+    ssl_error: 'تعذّر الاتصال الآمن',
+    network_error: 'تعذّر الاتصال',
+    thin_or_empty_body: 'نص الصفحة قصير جداً',
+    coming_soon: 'صفحة «قريباً» أو صيانة',
+    soft_404_text: 'صفحة خطأ 404',
+    http_404: 'الصفحة غير موجودة (404)',
+    http_410: 'الصفحة أُزيلت (410)',
+    default_plesk_page: 'صفحة الخادم الافتراضية',
+    default_apache_page: 'صفحة الخادم الافتراضية',
+    default_nginx_page: 'صفحة الخادم الافتراضية',
+    directory_listing: 'قائمة ملفات الخادم',
+    parked_domain: 'نطاق معروض للبيع',
+    cross_host_redirect: 'تحويل إلى نطاق آخر',
+};
+
+/** Arabic for a scanner flag such as `timeout` or `cross_host_redirect:example.com`; an unknown flag stays as it is. */
+export function govWebFlagLabel(flag: string): string {
+    const [name, ...rest] = flag.split(':');
+    const host = rest.join(':');
+    const label = GOVWEB_FLAG_LABELS[name];
+    if (!label) return flag;
+    return host ? `${label}: ${host}` : label;
+}
 
 export function scoreToneClass(score: number | null): string {
     if (score === null) return 'text-muted-foreground';

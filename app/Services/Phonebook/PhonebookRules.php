@@ -169,6 +169,16 @@ final class PhonebookRules
     }
 
     /**
+     * Showing or hiding one entry.
+     *
+     * @return array<string, mixed>
+     */
+    public static function entryVisibility(): array
+    {
+        return ['id' => 'required|string|max:128', 'is_active' => 'required|boolean'];
+    }
+
+    /**
      * Filtering the category list.
      *
      * @return array<string, mixed>

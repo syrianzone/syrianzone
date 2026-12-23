@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '@/Lib/api';
+import { promisesApi } from './api';
 import { Button } from '@/Components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/Components/ui/command';
@@ -10,8 +11,10 @@ import { PENDING_SPEAKER_LABEL, SPEAKER_SOURCE_LABEL } from './status';
 import type { SpeakerOption } from './types';
 
 interface Props {
-    /** `/api/v1/promises/speakers` (public) or the admin search endpoint. */
-    endpoint: string;
+    /** Which speaker search endpoint to call (`public` or `admin`). */
+    scope?: 'public' | 'admin';
+    /** @deprecated Pass `scope` instead; kept temporarily for unmigrated callers. */
+    endpoint?: string;
     value: SpeakerOption | null;
     onChange: (speaker: SpeakerOption) => void;
     id?: string;
@@ -27,7 +30,7 @@ interface Props {
  * in one box. Picking someone not yet linked creates the link server-side on
  * save, so nobody is typed twice.
  */
-export default function SpeakerPicker({ endpoint, value, onChange, id, invalid, describedBy, required }: Props) {
+export default function SpeakerPicker({ scope = 'public', endpoint, value, onChange, id, invalid, describedBy, required }: Props) {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
     const [options, setOptions] = useState<SpeakerOption[]>([]);
@@ -41,8 +44,10 @@ export default function SpeakerPicker({ endpoint, value, onChange, id, invalid, 
             setLoading(true);
             setFailed(false);
             try {
-                const res = await api.get<{ data?: SpeakerOption[] }>(endpoint, { params: { q: query } });
-                if (!cancelled) setOptions(res.data ?? []);
+                const items = endpoint
+                    ? ((await api.get<{ data?: SpeakerOption[] }>(endpoint, { params: { q: query } })).data ?? [])
+                    : await promisesApi.searchSpeakers(query, scope);
+                if (!cancelled) setOptions(items);
             } catch {
                 if (!cancelled) {
                     setOptions([]);
@@ -57,7 +62,7 @@ export default function SpeakerPicker({ endpoint, value, onChange, id, invalid, 
             cancelled = true;
             window.clearTimeout(timer);
         };
-    }, [endpoint, query, open]);
+    }, [scope, endpoint, query, open]);
 
     return (
         <Popover open={open} onOpenChange={setOpen}>

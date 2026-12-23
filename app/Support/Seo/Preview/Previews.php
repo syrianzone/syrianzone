@@ -16,6 +16,7 @@ use App\Support\Seo\Preview\Resolvers\GovtOfficialPreview;
 use App\Support\Seo\Preview\Resolvers\GovWebSitePreview;
 use App\Support\Seo\Preview\Resolvers\GuessWhoRoomPreview;
 use App\Support\Seo\Preview\Resolvers\HouseMemberPreview;
+use App\Support\Seo\Preview\Resolvers\JobsPreview;
 use App\Support\Seo\Preview\Resolvers\MealPlanSharedPreview;
 use App\Support\Seo\Preview\Resolvers\MinistryPreview;
 use App\Support\Seo\Preview\Resolvers\PhonebookPreview;
@@ -75,6 +76,7 @@ final class Previews
         CurrencyPreview::class,
         PhonebookPreview::class,
         AbroadCountryPreview::class,
+        JobsPreview::class,
         AmanPreview::class,
         RecipeCityPreview::class,
         RecipeListPreview::class,

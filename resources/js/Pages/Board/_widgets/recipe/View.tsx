@@ -7,7 +7,7 @@ import { sources } from '../../_lib/sources';
 import type { WidgetProps } from '../../_lib/types';
 import { recipeWidget } from './index';
 
-export default function RecipeView({}: WidgetProps) {
+export default function RecipeView({ rows }: WidgetProps) {
   const query = useWidgetQuery(recipeWidget, 'today', () => sources.recipeOfTheDay());
   const recipe = query.data;
 
@@ -32,20 +32,23 @@ export default function RecipeView({}: WidgetProps) {
         <Link
           href={recipe.url}
           dir="rtl"
-          className="flex h-full flex-col gap-2 p-3 hover:bg-accent/50"
+          className={`flex h-full p-3 hover:bg-accent/50 ${rows > 2 ? 'flex-col gap-2' : 'items-center gap-3'}`}
         >
           {showImage && (
-            <img
-              src={recipe.image_url ?? undefined}
-              alt={recipe.name}
-              loading="lazy"
-              onError={() => setImageBroken(true)}
-              className="h-24 w-full shrink-0 rounded-lg object-cover"
-            />
+            // the box takes the height the text leaves, whatever the photo's own size
+            <div className={`relative overflow-hidden rounded-lg ${rows > 2 ? 'min-h-20 flex-1' : 'aspect-square h-24 shrink-0'}`}>
+              <img
+                src={recipe.image_url ?? undefined}
+                alt=""
+                loading="lazy"
+                onError={() => setImageBroken(true)}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            </div>
           )}
 
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-foreground">{recipe.name}</p>
+          <div className={rows > 2 ? 'shrink-0' : 'min-w-0 flex-1'}>
+            <p className={`text-sm font-semibold text-foreground ${rows > 2 ? '' : 'line-clamp-2'}`}>{recipe.name}</p>
 
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
               {recipe.city && (
@@ -63,7 +66,7 @@ export default function RecipeView({}: WidgetProps) {
               {recipe.difficulty && <span>{recipe.difficulty}</span>}
             </div>
 
-            {recipe.tags.length > 0 && (
+            {rows > 2 && recipe.tags.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1">
                 {recipe.tags.slice(0, 3).map((tag) => (
                   <span key={tag} className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
@@ -73,10 +76,6 @@ export default function RecipeView({}: WidgetProps) {
               </div>
             )}
           </div>
-
-          <span className="shrink-0 text-xs text-muted-foreground">
-            وصفاتنا
-          </span>
         </Link>
       )}
     </WidgetShell>

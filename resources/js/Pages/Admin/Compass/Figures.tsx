@@ -40,7 +40,7 @@ interface AdminFigure {
 interface Props {
     figures: AdminFigure[];
     categories: string[];
-    canViewStats: boolean;
+    canViewStats?: boolean;
 }
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -90,8 +90,10 @@ function emptyForm(categories: string[]): FormState {
     };
 }
 
-export default function CompassFigures({ figures, categories, canViewStats }: Props) {
+export default function CompassFigures({ figures, categories }: Props) {
     const can = useCan();
+    const canViewStats = can('compass.stats');
+    const canManageFigures = can('compass.figures');
     const canManagePersonas = can('compass.personas');
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<AdminFigure | null>(null);
@@ -223,11 +225,13 @@ export default function CompassFigures({ figures, categories, canViewStats }: Pr
                         </Link>
                     </Button>
                 )}
-                <Button asChild size="sm" variant="default">
-                    <Link href="/admin/compass/figures" aria-current="page">
-                        الشخصيات
-                    </Link>
-                </Button>
+                {canManageFigures && (
+                    <Button asChild size="sm" variant="default">
+                        <Link href="/admin/compass/figures" aria-current="page">
+                            الشخصيات
+                        </Link>
+                    </Button>
+                )}
                 {canManagePersonas && (
                     <Button asChild size="sm" variant="outline">
                         <Link href="/admin/compass/personas">

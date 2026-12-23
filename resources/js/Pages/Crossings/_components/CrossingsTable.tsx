@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from '@inertiajs/react';
 import { cn } from '@/Lib/utils';
 import { StatusDot } from './StatusPill';
-import { WhatsAppIcon } from './WhatsAppIcon';
+import { WhatsAppIcon } from '@/Components/Icons/WhatsAppIcon';
 import {
     DIRECTION_LABELS,
     DIRECTION_ORDER,

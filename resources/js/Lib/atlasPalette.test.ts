@@ -20,6 +20,7 @@ const ATLAS = (() => {
 const SEQUENTIAL = ['--atlas-seq-1', '--atlas-seq-2', '--atlas-seq-3', '--atlas-seq-4', '--atlas-seq-5'];
 const DIVERGING = ['--atlas-div-dry-2', '--atlas-div-dry-1', '--atlas-div-mid', '--atlas-div-wet-1', '--atlas-div-wet-2'];
 const AQI = ['--atlas-aqi-1', '--atlas-aqi-2', '--atlas-aqi-3', '--atlas-aqi-4', '--atlas-aqi-5', '--atlas-aqi-6'];
+const SPEED = ['--atlas-speed-1', '--atlas-speed-2', '--atlas-speed-3', '--atlas-speed-4', '--atlas-speed-5'];
 
 // sRGB <-> OKLab (Björn Ottosson's matrices), for `color-mix(in oklab, …)`.
 const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -87,20 +88,21 @@ function palette(themeId: string, isDark: boolean) {
     sequential: of(SEQUENTIAL),
     diverging: of(DIVERGING),
     aqi: of(AQI),
+    speed: of(SPEED),
   };
 }
 
 describe('the atlas palette', () => {
   it('resolves in all 14 themes', () => {
     expect(THEMES).toHaveLength(14);
-    for (const name of [...SEQUENTIAL, ...DIVERGING, ...AQI, '--atlas-none']) {
+    for (const name of [...SEQUENTIAL, ...DIVERGING, ...AQI, ...SPEED, '--atlas-none']) {
       expect(ATLAS[name], name).toBeDefined();
     }
   });
 
   it.each(THEMES.map((theme) => [theme.id, theme.isDark] as const))('%s: neighbouring classes can be told apart', (id, isDark) => {
-    const { sequential, diverging, aqi } = palette(id, isDark);
-    for (const [ramp, colours] of [['sequential', sequential], ['diverging', diverging], ['aqi', aqi]] as const) {
+    const { sequential, diverging, aqi, speed } = palette(id, isDark);
+    for (const [ramp, colours] of [['sequential', sequential], ['diverging', diverging], ['aqi', aqi], ['speed', speed]] as const) {
       for (let i = 1; i < colours.length; i++) {
         expect(deltaE(colours[i - 1], colours[i]), `${id} ${ramp} ${i - 1}→${i}`).toBeGreaterThanOrEqual(0.04);
       }
@@ -108,17 +110,20 @@ describe('the atlas palette', () => {
   });
 
   it.each(THEMES.map((theme) => [theme.id, theme.isDark] as const))('%s: the strongest classes stand out from the card at 3:1', (id, isDark) => {
-    const { card, sequential, diverging, aqi } = palette(id, isDark);
+    const { card, sequential, diverging, aqi, speed } = palette(id, isDark);
     expect(contrastRatio(sequential[4], card), `${id} seq-5`).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(aqi[5], card), `${id} aqi-6`).toBeGreaterThanOrEqual(3);
+    // Both ends of the speed ramp are findings: very slow and fast.
+    expect(contrastRatio(speed[0], card), `${id} speed-1`).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(speed[4], card), `${id} speed-5`).toBeGreaterThanOrEqual(3);
     // The two ends of the diverging ramp are its strongest classes.
     expect(contrastRatio(diverging[0], card), `${id} diverging dry end`).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(diverging[4], card), `${id} diverging wet end`).toBeGreaterThanOrEqual(3);
   });
 
   it.each(THEMES.map((theme) => [theme.id, theme.isDark] as const))('%s: the selected outline shows on every class', (id, isDark) => {
-    const { card, foreground, sequential, diverging, aqi } = palette(id, isDark);
-    for (const [index, colour] of [...sequential, ...diverging, ...aqi].entries()) {
+    const { card, foreground, sequential, diverging, aqi, speed } = palette(id, isDark);
+    for (const [index, colour] of [...sequential, ...diverging, ...aqi, ...speed].entries()) {
       // The outline is drawn in the foreground over a card halo: one of the two must carry it.
       expect(Math.max(contrastRatio(foreground, colour), contrastRatio(card, colour)), `${id} class ${index}`).toBeGreaterThanOrEqual(3);
     }

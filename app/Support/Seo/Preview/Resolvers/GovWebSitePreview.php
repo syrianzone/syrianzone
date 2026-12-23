@@ -3,6 +3,7 @@
 namespace App\Support\Seo\Preview\Resolvers;
 
 use App\Models\GovWebSite;
+use App\Support\Seo\Og\StaticCards;
 use App\Support\Seo\Preview\Preview;
 use App\Support\Seo\Preview\PreviewResolver;
 use Illuminate\Http\Request;
@@ -40,7 +41,11 @@ final class GovWebSitePreview implements PreviewResolver
         $ratingTitle = str_starts_with($nameAr, 'موقع ') ? 'تقييم '.$nameAr : 'تقييم موقع '.$nameAr;
         $host = trim((string) $site->canonical_host);
         $health = self::HEALTH_LABELS[(string) $site->latest_health_status] ?? 'بانتظار الفحص';
-        $scoreText = $site->latest_score !== null ? 'درجة الامتثال '.$site->latest_score.'/100' : 'بانتظار الفحص الدوري';
+        $scoreText = match (true) {
+            $site->latest_score !== null => 'درجة الامتثال '.$site->latest_score.'/100',
+            $site->latest_checked_at !== null => 'غير مقيّم',
+            default => 'بانتظار الفحص الدوري',
+        };
         $canonicalPath = '/gov-web/'.$site->slug;
         $base = rtrim((string) config('seo.base_url'), '/');
 
@@ -61,7 +66,7 @@ final class GovWebSitePreview implements PreviewResolver
             shareTitle: $ratingTitle,
             description: $description,
             canonicalPath: $canonicalPath,
-            image: '/og/gov-web.png',
+            image: StaticCards::url('gov-web'),
             type: 'article',
             schema: 'WebPage',
             parent: ['/gov-web', 'مرصد المواقع الحكومية'],

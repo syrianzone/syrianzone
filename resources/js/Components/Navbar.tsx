@@ -17,6 +17,7 @@ import {
   Clock,
   BookOpen,
   Radio,
+  ScrollText,
   Calendar,
   Compass,
   SunMoon,
@@ -593,6 +594,7 @@ const MUSLIM_HUB_LINKS = [
   { href: '/muslim/ramadan', label: 'رمضان', icon: Calendar },
   { href: '/muslim/qibla', label: 'القبلة', icon: Compass },
   { href: '/muslim/adhkar', label: 'الأذكار', icon: SunMoon },
+  { href: '/muslim/sham', label: 'أحاديث الشام', icon: ScrollText },
   { href: '/muslim/radio', label: 'الإذاعة', icon: Radio },
 ] as const;
 
@@ -601,7 +603,7 @@ const GAMES_HUB_LINKS = [
   { href: '/games/tarneeb', label: 'طرنيب' },
   { href: '/games/trix', label: 'تركس' },
   { href: '/guesswho', label: 'من هو؟' },
-  { href: '/games/solitare', label: 'سوليتير' },
+  { href: '/games/solitaire', label: 'سوليتير' },
   { href: '/games/2048', label: '2048' },
 ] as const;
 

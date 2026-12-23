@@ -51,6 +51,12 @@
    "object": "crescent"
   },
   {
+   "id": "sham",
+   "group": "daily",
+   "label": "أحاديث الشام",
+   "object": "dome and minaret of the Umayyad Mosque"
+  },
+  {
    "id": "quran",
    "group": "daily",
    "label": "قارئ القرآن",
@@ -79,6 +85,12 @@
    "group": "daily",
    "label": "السوريون في الخارج",
    "object": "globe with a suitcase"
+  },
+  {
+   "id": "jobs",
+   "group": "daily",
+   "label": "فرص العمل",
+   "object": "briefcase"
   },
   {
    "id": "phonebook",

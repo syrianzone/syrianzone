@@ -34,6 +34,7 @@ renders on the server like any other Inertia page.
 | GET | `/games/{ludo,barsis}/play/{code}` | `Games/Race/Online` | One online race table, props `{table}` (`CardPageController@play`; noindex) |
 | GET | `/games/{tarneeb,trix,ludo,barsis}/leaderboard` | `Games/Cards/Leaderboard` | The top 100 rated players of that game, props `{game, players}` (indexed) |
 | GET | `/games/{tarneeb,trix,ludo,barsis}/players/{handle}` | `Games/Cards/Player` | A player's record in that game and last 20 finished tables, props `{game, player, recent}` (noindex) |
+| GET | `/games/officials` | `Games/Officials/Index` | Playable (وجوه الدولة: a face quiz on the current ministers, governors and presidential advisors; `OfficialsGameController@show` passes the pool built by `App\Services\Games\OfficialsQuizPool` from the `/govtcvs` tenures; see §Officials quiz) |
 | GET | `/games/jisr` | `Games/Jisr/Index` | Playable (Jisr geographic bridge game from Syria to the world; MapLibre 2D/3D + precomputed graph) |
 | GET | `/aman/fakenews` | `FakeNewsTest/Index` | Moved under [Aman](aman.md) (`/games/fakenews` 301-redirects here); media-literacy & fake-news verification quiz (`FakeNewsTestController`, backed by `resources/data/fake-news-claims.json` and `/api/v1/fakenews/{stats,answer,result}`) |
 
@@ -811,3 +812,36 @@ behind `Lib/siteLinks.ts`), so it appears in the homepage app grid and the
 navbar mega menu like every other tool (a single `/games` link — the hub, not
 each game). The sitemap lists `/games` and each routable game from its record in
 `resources/data/seo.json`, so a new game needs no sitemap edit.
+
+---
+
+## Officials quiz (وجوه الدولة)
+
+`/games/officials` is a face quiz on Syria's current ministers, governors and
+presidential advisors. The full challenge has four rounds (`ROUNDS` in
+`Pages/Games/_lib/officialsQuiz.ts`): portfolio (8 questions), governorate (6),
+role: minister, governor or presidential advisor (5), and name (6). Each round
+can also be played alone (up to 10 questions).
+
+Answers and completed runs are recorded anonymously via
+`/api/v1/games/officials/{stats,answer,result}` (`OfficialsQuizStats`):
+- `officials_quiz_question_stats` stores per-question `(mode, round, official_slug)` correct/wrong counters.
+- `officials_quiz_mode_stats` stores per-mode completed run counts and score sums.
+
+The results screen compares the player's score against the community average for
+the mode (and per round in the full challenge), opens a BrandShareFrame PNG
+share card via `ShareImageDialog` (`OfficialsShareCard`, 9:16 story or 1:1
+square in light/dark), and links every missed face to its `/govtcvs/{slug}`
+page.
+
+The pool is not a copy. `OfficialsQuizPool` reads every `current` tenure
+(no `ended_at`) of tier `minister`, `governor` or `advisory` whose official is
+published and `in_office`, and keeps a person once, classed in that order.
+A minister's answer is the role title without «وزير/وزيرة»; a governor's is
+the canonical governorate name from `Facts::governorateByAnyName()`; an
+advisor counts only when the post is in the presidency (`other-presidency`, or
+the title or institution names رئاسة/رئيس الجمهورية). People without a
+portrait are left out. So an appointment or a replacement in `/govtcvs`
+reaches the game on the next page load. The best full-challenge percentage is
+stored on the device (`sz-games-record-officials-best-percent`).
+

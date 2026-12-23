@@ -40,6 +40,13 @@ final class GovWebRules
         'soft_404',
     ];
 
+    /**
+     * Statuses of a site the scanner could not open, or that answered with a server error: there was no page to score.
+     *
+     * @var list<string>
+     */
+    public const UNOPENED_STATUSES = ['down', 'geo_blocked'];
+
     /** @var list<string> */
     public const VANTAGES = [
         'external',
@@ -174,6 +181,19 @@ final class GovWebRules
     }
 
     /**
+     * Record a scan audit snapshot when `slug` comes from the route parameter.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function recordAuditBody(): array
+    {
+        $rules = self::recordAudit();
+        unset($rules['slug']);
+
+        return $rules;
+    }
+
+    /**
      * Update human-verified manual compliance checks on a site.
      *
      * @return array<string, list<mixed>>
@@ -188,5 +208,18 @@ final class GovWebRules
             'checks.*.status' => ['required', 'string', Rule::in(self::MANUAL_STATUSES)],
             'checks.*.note_ar' => ['nullable', 'string', 'max:1000'],
         ];
+    }
+
+    /**
+     * Update manual compliance checks when `slug` comes from the route parameter.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function updateManualChecksBody(): array
+    {
+        $rules = self::updateManualChecks();
+        unset($rules['slug']);
+
+        return $rules;
     }
 }

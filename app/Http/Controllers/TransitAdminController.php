@@ -263,7 +263,7 @@ class TransitAdminController extends Controller
     {
         $route = $this->transit->routeOrFail($id);
 
-        $this->ensureTransitCityAccess($request, $route->city_id, [PermissionCatalogue::TRANSIT_REVIEW_DRAFTS]);
+        $this->ensureTransitCityAccess($request, $route->city_id, PermissionCatalogue::forModule('transit'));
 
         $formatted = $route->stopPoints()->map(function ($s) {
             $coords = json_decode((string) $s->geojson, true)['coordinates'] ?? [0, 0];
@@ -288,7 +288,7 @@ class TransitAdminController extends Controller
     {
         $route = $this->transit->routeOrFail($id);
 
-        $this->ensureTransitCityAccess($request, $route->city_id, [PermissionCatalogue::TRANSIT_REVIEW_DRAFTS]);
+        $this->ensureTransitCityAccess($request, $route->city_id, PermissionCatalogue::forModule('transit'));
 
         $geomJson = $this->transit->routeGeometryJson($route);
 

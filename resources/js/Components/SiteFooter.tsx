@@ -13,6 +13,7 @@ const FOOTER_COLUMNS = [
             { href: '/currency', label: 'محوّل الليرة' },
             { href: '/phonebook', label: 'دليل الهاتف' },
             { href: '/crossings', label: 'المنافذ الحدودية' },
+            { href: '/jobs', label: 'فرص العمل' },
         ],
     },
     {
@@ -22,7 +23,7 @@ const FOOTER_COLUMNS = [
             { href: '/mishwar', label: 'مشوار' },
             { href: '/governorates', label: 'محافظات سوريا' },
             { href: '/atlas', label: 'أطلس سوريا' },
-            { href: '/telecom-map', label: 'خريطة الاتصالات' },
+            { href: '/atlas/telecom', label: 'خريطة الاتصالات' },
             { href: '/wild', label: 'الحياة البرية' },
             { href: '/ghars', label: 'غرس' },
         ],
@@ -54,6 +55,7 @@ const FOOTER_COLUMNS = [
         title: 'عن المنصة',
         links: [
             { href: '/about', label: 'عن المساحة السورية' },
+            { href: '/notifications', label: 'الإشعارات' },
             { href: '/changelog', label: 'سجلّ التحديثات' },
             { href: '/stats', label: 'الإحصاءات' },
             { href: '/board', label: 'لوحتي' },
@@ -65,6 +67,7 @@ const FOOTER_COLUMNS = [
 
 const SLIM_FOOTER_LINKS = [
     { href: '/about', label: 'عن المنصة' },
+    { href: '/notifications', label: 'الإشعارات' },
     { href: '/changelog', label: 'سجلّ التحديثات' },
     { href: '/stats', label: 'الإحصاءات' },
     { href: '/privacy', label: 'الخصوصية' },

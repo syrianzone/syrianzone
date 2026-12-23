@@ -4,6 +4,7 @@ namespace App\Services\Phonebook;
 
 use App\Models\PhonebookCategory;
 use App\Models\PhonebookEntry;
+use App\Services\Edge\CloudflareEdgePurge;
 use App\Support\ArabicSearch;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -19,14 +20,14 @@ final class PhonebookCache
 {
     public const CATEGORIES_KEY = 'phonebook:db_categories_v1';
 
-    public const ENTRIES_KEY = 'phonebook:db_entries_v3';
+    public const ENTRIES_KEY = 'phonebook:db_entries_v4';
 
     /**
      * @return Collection<int, PhonebookCategory>
      */
     public static function categories(): Collection
     {
-        return Cache::remember(self::CATEGORIES_KEY, 600, function () {
+        return Cache::flexible(self::CATEGORIES_KEY, [600, 1200], function () {
             return PhonebookCategory::where('is_active', true)
                 ->orderBy('order_column')
                 ->get();
@@ -38,10 +39,13 @@ final class PhonebookCache
      */
     public static function entries(): array
     {
-        return Cache::remember(self::ENTRIES_KEY, 600, function () {
+        return Cache::flexible(self::ENTRIES_KEY, [600, 1200], function () {
             $entries = PhonebookEntry::with('category')
                 ->where('is_active', true)
                 ->whereHas('category', fn ($q) => $q->where('is_active', true))
+                // An entry's order counts from 1 inside its category, so the category's order comes first.
+                ->orderBy(PhonebookCategory::select('order_column')->whereColumn('phonebook_categories.id', 'phonebook_entries.category_id'))
+                ->orderBy('category_id')
                 ->orderBy('order_column')
                 ->get();
 
@@ -120,5 +124,6 @@ final class PhonebookCache
     {
         Cache::forget(self::CATEGORIES_KEY);
         Cache::forget(self::ENTRIES_KEY);
+        CloudflareEdgePurge::purgePaths(['/phonebook', '/api/v1/phonebook']);
     }
 }

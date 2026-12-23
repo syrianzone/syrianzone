@@ -62,6 +62,16 @@ class PhonebookAdminController extends Controller
         return $this->done('تم تحديث الفئة بنجاح', $this->presenter->category($category));
     }
 
+    public function toggleCategoryActive(Request $request, string $id): JsonResponse
+    {
+        $category = $this->directory->toggleCategoryActive(Actor::fromRequest($request), $id);
+
+        return $this->done(
+            $category->is_active ? 'تم تفعيل الفئة بنجاح' : 'تم إخفاء الفئة بنجاح',
+            $this->presenter->category($category),
+        );
+    }
+
     public function destroyCategory(Request $request, string $id): JsonResponse
     {
         $this->directory->deleteCategory(Actor::fromRequest($request), $id);

@@ -17,6 +17,7 @@ export interface Box {
 export interface AtlasMapGeometry {
   width: number;
   height: number;
+  /** Longitude and latitude to drawing units, as `build-geometry.mjs` drew the map. */
   projection: { minLon: number; maxLat: number; kx: number; scale: number };
   /** The part of the drawing every pane aspect shows. */
   safe: { left: number; right: number; top: number; bottom: number };
@@ -38,6 +39,12 @@ export interface AtlasDistrictsGeometry {
 }
 
 export const ATLAS_MAP = geometry as AtlasMapGeometry;
+
+/** A point's place on the drawing, in drawing units. */
+export function project(lon: number, lat: number): { x: number; y: number } {
+  const { minLon, maxLat, kx, scale } = ATLAS_MAP.projection;
+  return { x: (lon - minLon) * kx * scale, y: (maxLat - lat) * scale };
+}
 
 export const GOVERNORATE_SHAPES = new Map(ATLAS_MAP.governorates.map((shape) => [shape.id, shape]));
 

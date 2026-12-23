@@ -6,7 +6,7 @@
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "inertiajs/inertia-laravel": "^3.1",
         "intervention/image": "^3.9 || ^4.0",
         "laravel/framework": "^13.0",
@@ -19,6 +19,8 @@
         "laravel/tinker": "^2.9 || ^3.0",
         "league/flysystem-aws-s3-v3": "^3.0",
         "league/oauth1-client": "^1.11",
+        "minishlink/web-push": "^11.0",
+        "php-http/guzzle7-adapter": "^1.1",
         "promphp/prometheus_client_php": "^2.14",
         "sentry/sentry-laravel": "^4.27",
         "spatie/laravel-backup": "^9.3 || ^10.0"

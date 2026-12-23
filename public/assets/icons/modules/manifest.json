@@ -1,5 +1,5 @@
 {
-  "version": "989ce627",
+  "version": "0465fa22",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -121,6 +121,10 @@
       "light": "b27301d0",
       "dark": "32814fb6"
     },
+    "jobs": {
+      "light": "1b41536a",
+      "dark": "d76bd106"
+    },
     "justice": {
       "light": "4879a218",
       "dark": "7f721bde"
@@ -144,6 +148,10 @@
     "news": {
       "light": "4c094cef",
       "dark": "de236f92"
+    },
+    "officials": {
+      "light": "adc719eb",
+      "dark": "fbc4dc8f"
     },
     "party": {
       "light": "ee7f2b39",
@@ -184,6 +192,10 @@
     "roznama": {
       "light": "942c6ffe",
       "dark": "6da7e870"
+    },
+    "sham": {
+      "light": "e46f92b4",
+      "dark": "f0b6ad38"
     },
     "site": {
       "light": "f2b3c144",

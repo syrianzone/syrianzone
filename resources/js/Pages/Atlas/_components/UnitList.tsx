@@ -5,7 +5,7 @@ import { figureOf, swatchFor, type AtlasIndicator } from '@/Domain/atlas/indicat
 import type { AtlasLevel, AtlasUnit } from '@/Domain/atlas/units';
 
 export interface UnitRow {
-  unit: AtlasUnit;
+  unit: Pick<AtlasUnit, 'id' | 'name_ar'>;
   value: number | undefined;
   /** The governorate's name, shown under a district in the ranked (ungrouped) list. */
   parentName?: string;

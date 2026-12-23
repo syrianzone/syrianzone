@@ -203,7 +203,7 @@ function GamesNotFound({ path, onBack }: { path: string; onBack: () => void }) {
                             </span>
                             <span className="flex flex-col items-center justify-center gap-1.5 px-1.5 pt-2 text-center">
                                 <PickedIcon className="h-9 w-9 shrink-0" />
-                                <span className="text-[11px] font-extrabold leading-tight text-slate-900">
+                                <span className="text-[11px] font-extrabold leading-tight text-current">
                                     {pickedGame.title}
                                 </span>
                             </span>

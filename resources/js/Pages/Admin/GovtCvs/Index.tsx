@@ -54,7 +54,7 @@ export default function GovtCvsAdminIndex({
     officials = [],
     pendingSuggestionsCount: initialPendingSuggestionsCount = 0,
 }: Props) {
-    const can = useCan() as (cap: string) => boolean;
+    const can = useCan();
     const canCreate = can('govtcvs.create');
     const canEdit = can('govtcvs.edit');
     const canPublish = can('govtcvs.publish');

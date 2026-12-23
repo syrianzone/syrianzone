@@ -117,7 +117,7 @@ function makePhonebookEntries(count: number): PhonebookEntry[] {
             name_ar: `جهة خدمية رقم ${num}`,
             name_en: `Service Entity ${num}`,
             number: `011-900${String(num).padStart(4, '0')}`,
-            is_whatsapp: false,
+            is_whatsapp: true,
             source_url: null,
         };
     });
@@ -161,6 +161,8 @@ describe('SSR crawlability for progressive directory hubs', () => {
         expect(html).toContain('وعد حكومي رقم 40');
         expect(html).toContain('href="/promises/45"');
         expect(html).toContain('وعد حكومي رقم 45');
+        // Folded, not removed: the list sits in a closed <details>.
+        expect(html).toMatch(/<details class=[^>]*><summary[^>]*><div[^>]*><h2 id="all-promises-index-heading"/);
     });
 
     it('renders all /house member links (#1 and #40+) in SSR HTML despite useProgressiveList', () => {
@@ -191,6 +193,7 @@ describe('SSR crawlability for progressive directory hubs', () => {
         expect(html).toContain('العضو رقم 40');
         expect(html).toContain('href="/house/members/45"');
         expect(html).toContain('العضو رقم 45');
+        expect(html).toMatch(/<details class=[^>]*><summary[^>]*><div[^>]*><h2 id="all-house-members-index-heading"/);
     });
 
     it('renders all /phonebook entities and numbers (#1 and #40+) in SSR HTML despite useProgressiveList', () => {
@@ -209,6 +212,8 @@ describe('SSR crawlability for progressive directory hubs', () => {
         expect(html).toContain('011-9000040');
         expect(html).toContain('جهة خدمية رقم 45');
         expect(html).toContain('011-9000045');
+        expect(html).toContain('href="tel:0119000045"');
+        expect(html).toContain('href="https://wa.me/0119000045"');
     });
 
     it('renders all /syofficial entities (#1 and #40+) in SSR HTML despite useProgressiveList', () => {

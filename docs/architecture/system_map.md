@@ -135,7 +135,7 @@ Controllers issue raw spatial SQL (`ST_AsGeoJSON`, `ST_Distance_Sphere`) against
 | Widgets APIs | `/api/v1/weather`, `/answers`, `/recipes/today`, `/events/today`, `/feed`, `/prayer-times` | Weather/Answers/Recipe/Events/Feed/Prayer controllers | Board widgets consume these | [modules/board.md](../modules/board.md), [reference/api.md](../reference/api.md#8-atlas-contributors-widgets--utility-endpoints-apiv1) |
 | External data | `/syid`, `/sites` (`/admin/sites`), `/house` (`/admin/house`), `/alignment`, `/syrian-contributors` (`/party` 301-redirects to `/` — phased out) | ExternalDataController, ContributorController, Admin\SyrianSiteAdminController, Admin\HouseAdminController | SyId/, Sites/, House/, Alignment/, SyrianContributors/, Admin/Sites/, Admin/House/ | — |
 | Muslim Corner | `/muslim`, `/muslim/prayer`, `/muslim/quran`, `/muslim/radio`, `/muslim/ramadan/{city}`, `/roznama` | (Inertia closures) | Muslim/ (Index, Prayer, Quran, Radio, Ramadan), Roznama/ | [modules/muslim-corner.md](../modules/muslim-corner.md) |
-| Games | `/games`, `/games/{2048,solitare,tarneeb,trix}` (`/games/fakenews` 301-redirects to `/aman/fakenews`) | Inertia closures | Games/ | [modules/games.md](../modules/games.md) |
+| Games | `/games`, `/games/{2048,solitare,tarneeb,trix}`, `/games/officials` (`/games/fakenews` 301-redirects to `/aman/fakenews`) | Inertia closures; OfficialsGameController (`/games/officials`) | Games/ | [modules/games.md](../modules/games.md) |
 | Aman (`أمان` digital safety) | `/aman`, `/aman/reels`, `/aman/simulator`, `/aman/fakenews`, `/aman/checklist`, `/api/v1/aman/*`, `/api/v1/fakenews/*` | AmanController, FakeNewsTestController, `AmanStats`, `AmanPreview` | Aman/, FakeNewsTest/ | [modules/aman.md](../modules/aman.md) |
 | Promises tracker (عداد الوعود) | `/promises`, `/promises/{number}`, `/promises/suggest`, `/api/v1/promises*`; admin `/admin/promises*` + `/api/v1/admin/promises/*` | PromiseController, PromisesAdminController, `app/Services/Promises/*` | Promises/, Admin/Promises/ | [modules/promises.md](../modules/promises.md) |
 | Ministries (وزارات سوريا) | `/ministries`, `/ministries/{slug}` | MinistryController, `app/Services/Ministries/MinistryDirectoryService` | Ministries/ | — |
@@ -143,10 +143,11 @@ Controllers issue raw spatial SQL (`ST_AsGeoJSON`, `ST_Distance_Sphere`) against
 | Governorates (المحافظات السورية) | `/governorates`, `/governorates/{id}` | GovernorateController, `app/Services/Governorates/*` | Governorates/ | — |
 | Crossings (المعابر الحدودية) | `/crossings`, `/crossings/{slug}`, `/admin/crossings` | Inertia closures; Admin\CrossingAdminController | Crossings/, Admin/Crossings/ | [modules/crossings.md](../modules/crossings.md) |
 | Syrians abroad (دليل السوريين في الخارج) | `/abroad`, `/abroad/{country}`; `/api/v1/abroad/*` | AbroadController, Api\AbroadApiController; `abroad:check-links` (monthly) | Abroad/ | [modules/abroad.md](../modules/abroad.md) |
+| Jobs (فرص العمل) | `/jobs`, `/admin/jobs`; `/api/v1/jobs` | JobsController, JobsAdminController, Api\JobsApiController; `jobs:sync` (daily) | Jobs/, Admin/Jobs/ | [modules/jobs.md](../modules/jobs.md) |
 | Currency (الليرة السورية) | `/currency` | Inertia closure | Currency/ | — |
 | Wildlife (الحياة البرية) | `/wild`, `/wild/{slug}` | WildlifeController | Wild/ | [modules/wildlife.md](../modules/wildlife.md) |
 | Wasfatna recipes (وصفاتنا) | `/recipes*`, `/admin/recipes*`, `/api/v1/recipes*`, `/api/v1/admin/recipes/*` | Recipe* controllers, `app/Services/Recipes/*` | Recipes/, Admin/Recipes/ | [modules/recipes.md](../modules/recipes.md) |
-| Syria telecom map (خريطة اتصالات سوريا) | `/telecom-map` | Inertia closure | TelecomMap/ | [modules/telecom-map.md](../modules/telecom-map.md) |
+| Telecom map (خريطة الاتصالات) | `/atlas/telecom` | AtlasController | Atlas/Telecom.tsx, Atlas/_components/telecom/ | [modules/atlas-telecom.md](../modules/atlas-telecom.md) |
 | Quizzes | `/compass`, `/compass/stats`, `/compass/s/{shareId}`, `/priorities` | CompassController; `/priorities` is a closure | Compass/, Priorities/ | — |
 | Legal & info | `/about`, `/stats`, `/privacy`, `/terms` | AboutController; the rest are closures | About.tsx, Stats.tsx, Privacy.tsx, Terms.tsx | — |
 | Standalone pages | `/roznama`, `/shawarma`, `/justice` | (Inertia closures) | Roznama/, Shawarma/, Justice/ | — |

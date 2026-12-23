@@ -12,6 +12,8 @@ import {
     AMAN_FIRST_AID,
     AMAN_REELS,
 } from '@/Domain/aman/content';
+import { SHAM_HADITHS } from '@/Domain/shamHadiths/data';
+import telecom from '../../data/atlas-telecom.json';
 
 /**
  * Renders a page the way the SSR server does (resources/js/ssr.tsx) and returns
@@ -141,6 +143,20 @@ describe('pages render their content on the server', () => {
         expect(html).toContain('الإطفاء');
         expect(html).not.toContain('الإسعاف');
         expect(html).toContain('value="113"');
+    });
+
+    it.each([
+        ['Arabic-Indic digits', '١١٠', 'الإسعاف'],
+        ['Persian digits', '۱۱۰', 'الإسعاف'],
+        ['a local number in Arabic-Indic digits', '٠١١-٢٢٢ ٣٣٣٤', 'مشفى المواساة'],
+        ['an international number in Arabic-Indic digits', '+٩٦٣ ١١ ٢٢٢٣٣٣٤', 'مشفى المواساة'],
+        ['an international number in Western digits', '+963 11 2223334', 'مشفى المواساة'],
+    ])('finds a stored number typed with %s', async (_label, query, expected) => {
+        const entries = [entry('1', 'الإسعاف', '110'), entry('2', 'الإطفاء', '113'), entry('3', 'مشفى المواساة', '011-222 3334')];
+        const html = await renderOnServer('Phonebook/Index', { initialData: entries }, `/phonebook?q=${encodeURIComponent(query)}`);
+
+        expect(html).toContain(expected);
+        for (const other of entries.filter((e) => e.name_ar !== expected)) expect(html).not.toContain(other.name_ar);
     });
 
     it('renders the contributors leaderboard from the list sent with the page', async () => {
@@ -467,6 +483,20 @@ describe('pages render their content on the server', () => {
         expect(html).toContain('الْحَمْدُ لِلَّهِ وَحْدَهُ');
     });
 
+    it('renders the al-Sham hadiths on the server with their references', async () => {
+        const html = await renderOnServer('Muslim/Sham/Index', {}, '/muslim/sham');
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(html.match(/<article[\s>]/g)).toHaveLength(SHAM_HADITHS.length);
+        for (const hadith of SHAM_HADITHS) {
+            expect(html, hadith.id).toContain(`id="${hadith.id}"`);
+            expect(html, hadith.id).toContain(`href="${hadith.url}"`);
+        }
+        expect(html).toContain('صحيح البخاري');
+        expect(html).toContain('اقرأ الحديث كاملاً');
+    });
+
     it('renders only the first 30 govtcvs cards on SSR while keeping every official link in the index', async () => {
         const officials = Array.from({ length: 45 }, (_, idx) => ({
             id: `off-${idx + 1}`,
@@ -560,6 +590,12 @@ describe('pages render their content on the server', () => {
         expect(cleanHtml).toContain('كم باقي على رمضان 1448؟');
         expect(cleanHtml).toContain('متبقٍ 74 يوماً');
         expect(cleanHtml).toContain('href="/muslim/ramadan"');
+        // Lunar & daylight observatory renders deterministically on SSR
+        expect(cleanHtml).toContain('الطور القمري اليوم');
+        expect(cleanHtml).toContain('طول النهار');
+        expect(cleanHtml).toContain('طول الليل');
+        expect(cleanHtml).toContain('قوس الأفق والنهار');
+        expect(cleanHtml).toContain('مواقيت الصلاة في دمشق');
     });
 
     it('renders transit city H1, intro with route count/last update, and crawlable route links with fares', async () => {
@@ -1640,6 +1676,23 @@ describe('pages render their content on the server', () => {
         }
     });
 
+    it('renders the jobs page with one h1 and a link to every announcement on its first page', async () => {
+        const { jobs, read_at: readAt } = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/jobs.json'), 'utf8')) as {
+            read_at: string;
+            jobs: Array<{ url: string }>;
+        };
+        const portals = [{ name: 'بوابة الوظائف', org_type: 'government', url: 'https://example.gov.sy/jobs' }];
+        const page = await renderOnServer('Jobs/Index', { jobs, portals, today: readAt.slice(0, 10), checkedAt: readAt }, '/jobs');
+        expect(page.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(page.match(/<main[\s>]/g)).toHaveLength(1);
+        for (const job of jobs.slice(0, 24)) expect(page).toContain(`href="${job.url.replace(/&/g, '&amp;')}"`);
+        expect(page).toContain('href="https://example.gov.sy/jobs"');
+        // On phones the map starts folded, so the search and the jobs come first.
+        expect(page).toMatch(/aria-expanded="false" aria-controls="jobs-map-panel"/);
+        expect(page).toMatch(/id="jobs-map-panel" class="max-lg:hidden"/);
+        expect(page).toContain('href="/sites"');
+    });
+
     it('renders every /aman page and /aman/fakenews cleanly on SSR with one h1, one main, and meaningful Arabic copy', async () => {
         const amanHub = await renderOnServer('Aman/Index', {}, '/aman');
         const cleanHub = amanHub.replace(/<!-- -->/g, '');
@@ -1737,5 +1790,32 @@ describe('pages render their content on the server', () => {
         expect(cleanFakeNews.match(/<main[\s>]/g)).toHaveLength(1);
         expect(cleanFakeNews).toContain('هل تميّزها؟');
         expect(cleanFakeNews).toContain('href="/aman"');
+    });
+});
+
+describe('/atlas/telecom on the server', () => {
+    it('carries the ranked list, every figure, the cables, and the sources', async () => {
+        const html = await renderOnServer('Atlas/Telecom', {}, '/atlas/telecom');
+        expect(html.match(/<h1/g)).toHaveLength(1);
+        expect(html).toContain('خريطة الاتصالات في سوريا');
+        // The list: every governorate, fastest first.
+        const list = html.slice(html.indexOf('aria-label="المحافظات والمناطق"'), html.indexOf('البلد في ستة أرقام'));
+        const { units, values } = telecom as { units: { id: string; level: string; name_ar: string }[]; values: Record<string, Record<string, number>> };
+        const governorates = units.filter((unit) => unit.level === 'governorate');
+        const listed = governorates
+            .map((unit) => ({ at: list.indexOf(`>${unit.name_ar}<`), speed: values.mobile_download[unit.id] }))
+            .sort((a, b) => a.at - b.at);
+        expect(listed[0].at).toBeGreaterThan(-1);
+        expect(listed.map((row) => row.speed)).toEqual(listed.map((row) => row.speed).sort((a, b) => b - a));
+        // The table: every unit, and every figure on a phone too.
+        const table = html.slice(html.indexOf('id="data"'), html.indexOf('id="sources"'));
+        for (const unit of units) expect(table, unit.id).toContain(`>${unit.name_ar}<`);
+        const phoneRow = table.match(/<li[^>]*>(?:(?!<\/li>).)*>القامشلي<.*?<\/li>/s)?.[0] ?? '';
+        for (const label of ['التنزيل', 'الرفع', 'زمن الاستجابة', 'عدد الاختبارات']) expect(phoneRow).toContain(label);
+        for (const text of ['أليتار: طرطوس – الإسكندرية', 'زين سوريا', 'CC BY-NC-SA 4.0']) expect(html).toContain(text);
+        // Every citation has its entry on the page.
+        const cited = new Set([...html.matchAll(/href="#(source-[\w-]+)"/g)].map((match) => match[1]));
+        expect(cited.size).toBeGreaterThan(20);
+        for (const id of cited) expect(html, id).toContain(`id="${id}"`);
     });
 });

@@ -32,19 +32,19 @@ import sys
 # tests/Feature/Tooling/A11yRouteCoverageTest.php reads this file and fails when
 # a page is missing, so "0 violations" covers every page.
 PUBLIC_ROUTES = [
-    "/", "/about", "/changelog", "/telecom-map", "/privacy", "/terms", "/stats",
+    "/", "/about", "/changelog", "/notifications", "/privacy", "/terms", "/stats",
     "/syofficial", "/phonebook", "/govapps", "/house",
-    "/justice", "/sites", "/syrian-contributors", "/syid", "/syid/logo", "/syid/flag", "/atlas", "/atlas/nights",
+    "/justice", "/sites", "/syrian-contributors", "/syid", "/syid/logo", "/syid/flag", "/atlas", "/atlas/telecom", "/atlas/nights",
     "/crossings", "/governorates", "/shawarma", "/roznama", "/priorities", "/alignment",
     "/compass", "/compass/stats", "/tierlist", "/tierlist/leaderboard",
     "/polls", "/guesswho", "/muslim",
-    "/muslim/prayer", "/muslim/ramadan", "/muslim/quran", "/muslim/radio", "/muslim/qibla", "/muslim/adhkar",
-    "/games", "/games/2048", "/games/solitare", "/games/tarneeb", "/games/trix", "/games/jisr", "/games/arbaa", "/games/arbaa/leaderboard", "/games/chess", "/games/chess/leaderboard", "/games/tarneeb/leaderboard", "/games/trix/leaderboard", "/games/ludo", "/games/ludo/leaderboard", "/games/barsis", "/games/barsis/leaderboard",
+    "/muslim/prayer", "/muslim/ramadan", "/muslim/quran", "/muslim/radio", "/muslim/qibla", "/muslim/adhkar", "/muslim/sham",
+    "/games", "/games/2048", "/games/solitaire", "/games/tarneeb", "/games/trix", "/games/jisr", "/games/arbaa", "/games/arbaa/leaderboard", "/games/chess", "/games/chess/leaderboard", "/games/tarneeb/leaderboard", "/games/trix/leaderboard", "/games/ludo", "/games/ludo/leaderboard", "/games/barsis", "/games/barsis/leaderboard", "/games/officials",
     "/aman", "/aman/reels", "/aman/simulator", "/aman/fakenews", "/aman/checklist",
     "/board",
     "/mishwar", "/transit", "/transit/studio", "/currency",
     "/promises", "/promises/suggest",
-    "/govtcvs", "/govtcvs/movements", "/ministries", "/gov-web", "/wild", "/ghars", "/ghars/advisor", "/ghars/campaigns", "/ghars/vegetation", "/abroad",
+    "/govtcvs", "/govtcvs/movements", "/ministries", "/gov-web", "/wild", "/ghars", "/ghars/advisor", "/ghars/campaigns", "/ghars/vegetation", "/abroad", "/jobs",
     "/recipes", "/recipes/about", "/recipes/cities", "/recipes/lists", "/recipes/meal-plans", "/recipes/randomizer",
 ]
 # Sample record pages whose parameterized route pattern is registered in web.php
@@ -59,7 +59,7 @@ SAMPLE_DETAIL_ROUTES = [
     "/abroad/netherlands",
 ]
 ADMIN_ROUTES = [
-    "/dashboard", "/admin/govapps", "/admin/phonebook", "/admin/syofficial", "/admin/abroad",
+    "/dashboard", "/admin/govapps", "/admin/phonebook", "/admin/syofficial", "/admin/abroad", "/admin/jobs",
     "/admin/guesswho", "/admin/assets", "/admin/navigation", "/admin/places",
     "/admin/site-popup", "/admin/api-tokens", "/admin/transit", "/transit/admin",
     "/admin/compass", "/admin/compass/figures", "/admin/compass/personas",
@@ -69,10 +69,11 @@ ADMIN_ROUTES = [
     "/admin/suggestions",
     "/admin", "/admin/polls", "/admin/users",
     "/admin/crossings", "/admin/sites", "/admin/house",
+    "/admin/wildlife", "/admin/gov-web", "/admin/ministries", "/admin/directories",
     "/admin/recipes", "/recipes/create", "/recipes/meal-plans/create",
 ]
 
-AXE_AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]
+AXE_AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 AXE_CDN = "https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.10.2/axe.min.js"
 
 # How the app identifies itself. A dev server on the wrong port, a fresh

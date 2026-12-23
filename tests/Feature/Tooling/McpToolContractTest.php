@@ -267,6 +267,7 @@ function adminServerTools(): array
 it('audits every tool on the admin server and gates each by a capability', function () {
     $unaudited = [];
     $ungated = [];
+    $ambiguous = [];
 
     foreach (adminServerTools() as $tool) {
         if (! $tool instanceof AuditedTool) {
@@ -276,15 +277,22 @@ it('audits every tool on the admin server and gates each by a capability', funct
         }
 
         $declares = fn (string $property) => (new ReflectionProperty($tool, $property))->getValue($tool);
+        $permissions = $declares('permissions');
+        $anyPermissions = $declares('anyPermissions');
 
-        if ($declares('permissions') === [] && $declares('anyPermissions') === []) {
+        if ($permissions === [] && $anyPermissions === []) {
             $ungated[] = $tool::class;
+        }
+
+        if ($permissions !== [] && $anyPermissions !== []) {
+            $ambiguous[] = $tool::class;
         }
     }
 
     expect(count(adminServerTools()))->toBeGreaterThan(100)
         ->and($unaudited)->toBe([])
-        ->and($ungated)->toBe([]);
+        ->and($ungated)->toBe([])
+        ->and($ambiguous)->toBe([]);
 });
 
 it('cannot have its gate replaced by a subclass', function () {
@@ -307,19 +315,25 @@ it('states for every admin tool whether it only reads or can destroy', function 
     expect($unmarked)->toBe([]);
 });
 
-it('asks for confirm on every permanent delete', function () {
+it('asks for confirm on every permanent delete, remove, or discard tool', function () {
     $unconfirmed = [];
 
     foreach (adminServerTools() as $tool) {
+        $name = $tool->name();
+        $isPermanent = str_starts_with($name, 'delete-')
+            || str_starts_with($name, 'remove-')
+            || str_starts_with($name, 'discard-');
+
         // The one delete that can be undone, with restore-gov-app.
-        if (! str_starts_with($tool->name(), 'delete-') || $tool->name() === 'delete-gov-app') {
+        if (! $isPermanent || $name === 'delete-gov-app') {
             continue;
         }
 
+        $confirmsDeletion = (new ReflectionProperty($tool, 'confirmsDeletion'))->getValue($tool);
         $schema = $tool->toArray()['inputSchema'];
 
-        if (! isset($schema['properties']['confirm']) || ! in_array('confirm', $schema['required'] ?? [], true)) {
-            $unconfirmed[] = $tool->name();
+        if (! $confirmsDeletion || ! isset($schema['properties']['confirm']) || ! in_array('confirm', $schema['required'] ?? [], true)) {
+            $unconfirmed[] = $name;
         }
     }
 

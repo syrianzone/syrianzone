@@ -271,6 +271,7 @@ it('answers a module queue as data with its counts in meta, and a review as the 
     'phonebook' => ['phonebook', ['number' => '113', 'is_whatsapp' => true]],
     'abroad' => ['abroad', ['country' => 'turkey', 'url' => 'https://example.org', 'publisher' => 'منظمة']],
     'sites' => ['sites', ['url' => 'https://example.sy', 'category' => 'تقنية']],
+    'jobs' => ['jobs', ['organization' => 'وزارة', 'url' => 'https://example.gov.sy/jobs/1', 'deadline' => '2026-12-31']],
 ]);
 
 // The overview is checked, with every section filled, in

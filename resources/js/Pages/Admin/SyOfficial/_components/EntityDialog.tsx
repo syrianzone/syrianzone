@@ -12,6 +12,7 @@ import { Switch } from '@/Components/ui/switch';
 import FieldError, { fieldA11y } from '@/Components/ui/field-error';
 import { UploadCloud, Image as ImageIcon, Info } from 'lucide-react';
 import type { AdminOfficialEntity, OfficialCategory, SocialLinks } from '@/Domain/syofficial/types';
+import { syOfficialAdminApi } from '@/Domain/syofficial/api';
 import { SOCIAL_PLATFORMS } from '@/Domain/syofficial/social';
 import { governorateOptions } from '@/Domain/geography/governorates';
 
@@ -101,8 +102,8 @@ export default function EntityDialog({ open, onOpenChange, entity, categories }:
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         const endpoint = isEditing
-            ? `/api/v1/admin/syofficial/entities/${entity.id}`
-            : '/api/v1/admin/syofficial/entities';
+            ? syOfficialAdminApi.entityEndpoint(entity.id)
+            : syOfficialAdminApi.entitiesEndpoint();
 
         // An edit is the PUT (sent as POST with `_method` when it carries a file).
         (isEditing ? put : post)(endpoint, {
@@ -307,7 +308,7 @@ export default function EntityDialog({ open, onOpenChange, entity, categories }:
                                         spellCheck={false}
                                         autoCapitalize="none"
                                         autoComplete="off"
-                                        className="text-left h-9"
+                                        className="text-start h-9"
                                     />
                                 </div>
                             ))}

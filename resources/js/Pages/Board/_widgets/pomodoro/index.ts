@@ -12,8 +12,7 @@ export const pomodoroWidget: WidgetDeclaration = {
   description: 'جلسات عمل وراحة بمؤقّت بسيط',
   icon: Timer,
   category: 'personal',
-  // phase label, the MM:SS readout, the progress bar and one row of buttons:
-  // h:3 is the smallest that fits all four without scrolling.
+  // At h:2 the readout sits beside the buttons; from h:3 it stacks above them.
   defaultSize: { w: 4, h: 2 },
   minSize: { w: 3, h: 2 },
   maxSize: { w: 6, h: 4 },

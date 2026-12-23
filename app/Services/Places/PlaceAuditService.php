@@ -109,7 +109,18 @@ final class PlaceAuditService
      * Run the audit across all approved places.
      *
      * @param  list<string>|null  $kinds
-     * @return array<string, mixed>
+     * @return array{
+     *     approved_places_checked: int,
+     *     limit_per_kind: int,
+     *     counts: array<string, int>,
+     *     findings: array{
+     *         duplicate_names?: list<array{folded_name: string, count: int, likely: string, members: list<array{id: int, name: string, category: string, governorate: string|null, photos_count: int, saves_count: int, word_count: int, lat: float, lng: float, km_from_first: float, likely: string, url: string}>}>,
+     *         nearby_similar?: list<array{distance_km: float, places: list<array{id: int, name: string, category: string, governorate: string|null, photos_count: int, saves_count: int, word_count: int, lat: float, lng: float, url: string}>}>,
+     *         latin_only_names?: list<array{id: int, name: string, category: string, governorate: string|null, photos_count: int, saves_count: int, word_count: int, lat: float, lng: float, url: string}>,
+     *         thin?: list<array{id: int, name: string, category: string, governorate: string|null, word_count: int, photos_count: int, saves_count: int, url: string}>,
+     *         no_governorate?: list<array{id: int, name: string, category: string, governorate: null, lat: float, lng: float, photos_count: int, saves_count: int, url: string}>
+     *     }
+     * }
      */
     public function audit(?array $kinds = null, int $limit = self::DEFAULT_LIMIT): array
     {

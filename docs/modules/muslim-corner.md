@@ -20,6 +20,7 @@ gone, and its shared links 301 to the matching sub-page.
 | GET | `/muslim/quran` | `Muslim/Quran/Index` | Quran reader / audio |
 | GET | `/muslim/qibla` | `Muslim/Qibla/Index` | Local bearing, live compass and on-demand map |
 | GET | `/muslim/adhkar` | `Muslim/Adhkar/Index` | Morning & Evening Adhkar with daily counters |
+| GET | `/muslim/sham` | `Muslim/Sham/Index` | Authentic hadiths that name al-Sham, with references |
 | GET | `/muslim/radio` | `Muslim/Radio/Index` | Followed recitation |
 
 All are public closures in `routes/web.php` on the standard web middleware stack.
@@ -36,6 +37,16 @@ Bundled offline dataset (`resources/data/adhkar.json`, 34 authentic entries from
 - **Sticky Progress & Dual Reading Modes**: A sticky header bar tracks progress as the visitor scrolls. Supports both a full scrollable list mode (with optional "hide completed" filter and "continue" jump) and a distraction-free single-dhikr focus mode with a circular progress ring. Auto-advance smoothly scrolls or advances to the next incomplete dhikr once a repetition target is reached.
 - **Daily Device Persistence**: Counts live in `localStorage` (`sz-muslim-adhkar-progress`) per period (`morning:<order>`, `evening:<order>`), sync across tabs, and automatically reset at Damascus midnight (`Asia/Damascus`).
 - **Completion State & Details**: Completing the last remaining dhikr in a period displays a serene completion message ("تقبّل الله منك") that does not replay on reload. Each entry's source, fadl, hadith text, and vocabulary notes open in `ResponsiveSettingsDialog`.
+
+### Hadiths on al-Sham (`/muslim/sham`)
+
+Bundled offline dataset (`resources/data/sham-hadiths.json`) read through `Domain/shamHadiths/data.ts`. Every entry names al-Sham, Damascus or its Ghouta, and its ruling on dorar.net is صحيح, إسناده صحيح or صحيح جدا.
+
+- **Text and reference**: text, scholar, source, number, ruling and takhrij are copied from the entry's `url`. Only the spacing around punctuation and three vowel or hamza slips are corrected (`بالشامٍ`, `فاذا`, `اذا`). The narrator of `fasad-ahl-al-sham` is قرة بن إياس المزني, as dorar.net's other entries for the same hadith name him; the linked entry says قرة بن أعين.
+- **One wording per hadith**: when several narrations carry the same meaning, the collection keeps one. Check for that before adding an entry.
+- **Long narrations** carry an `excerpt`, an exact passage of `text` that names al-Sham. The card opens on it and expands to the full text.
+- **Reading controls**: a sticky bar sets the text size (seven steps in rem) and shows or hides the tashkeel. Both live in `localStorage` (`sz-muslim-hadith-prefs`). Copying always gives the vowelled text with its reference.
+- **Links**: `/muslim/sham#<id>` opens one hadith, so an `id` must not change once published.
 
 ### Qibla compass
 
@@ -112,7 +123,7 @@ One module owns each fact, so `/muslim/prayer`, `/roznama`, Home and the board's
 "Followed recitation": continuous MP3Quran v4 playback (the whole mushaf, surah after surah) with the text under it. It replaces the old live streams, which had no timeline and so could never show what was being recited.
 - **Global player**: one audio element + zustand store (`Domain/quran/quranPlayer.ts`) outside React, so playback survives view switches and is shared by the radio page, the Board `quran` widget, the reader and the floating mini player.
 - **Floating mini player**: `Domain/quran/QuranMiniPlayer` (mounted once, above the Inertia page, by `QuranMiniPlayerHost` in `Providers/AppRoot`, so it survives visits) keeps any recitation of the shared player — the radio's or the reader's — visible and controllable after the visitor leaves the page that started it. Its bar names the surah, ayah, reciter and source (the source label carries a small icon that becomes an equalizer while reciting) and links back in one tap (the reader link lands on the ayah being recited); it collapses to that bar (the default on phones) or expands to the rolling five-word window (`QuranWordWindow`, compact) with prev/play/next and mute. It floats like a picture-in-picture window: it follows the pointer frame by frame, a soft magnet draws it in near a corner, and on release it is thrown (release velocity projected ahead) to the nearest corner and settles on a spring (`linear()` easing; reduced motion skips the animation); and the corner is remembered per device (`sz-quran-mini-player-corner`); the grip button moves it by keyboard (Enter cycles corners, arrows pick a side). It hides on `/muslim/quran`, and on `/muslim/radio` while the radio owns playback. On phones (< `md`) it is a full-width bar docked at the bottom by default (its own remembered position, `sz-quran-mini-player-corner-narrow`; it only moves up or down), with 44px targets; while docked at the bottom it publishes `--sz-mini-player-inset` (height + offset + safe area), which sizes the page-end spacer in `QuranMiniPlayerHost`, the `html` scroll padding, and lifts the toasts and the consent card. It steps aside while a text field has focus on a touch device (the on-screen keyboard), and every inset includes `env(safe-area-inset-*)`. It fetches nothing extra. When and where it shows lives in `Domain/quran/miniPlayerRules.ts` (tested): anything playing or loading always has a control — it hides only on the page that owns that playback, and the radio in the reader is pinned to the top, clear of the reader's own bar. The engine keeps the matching invariant (`quranPlayer.ownership.test.ts`): audio never plays without an owner (`source`) — `stop()` clears pending seeks and the source (abandoning the download), a superseded start is ignored, the element pauses itself if anything starts it ownerless, and lock-screen play/pause are explicit, never a toggle. `QuranMiniPlayerHost` keeps a failed chunk load or render error inside the player (retried with backoff, or when the connection returns) so it cannot unmount the app.
-- **Text**: `QuranNowReading` renders the current ayah in the recitation's riwayah (v4 `/v4/surahs/{n}/text`) with the word/letter highlight.
+- **Text**: `QuranWordWindow` renders the words around the one being recited, in the recitation's riwayah (v4 `/v4/surahs/{n}/text`).
 - **Continue in the reader**: maps the current `surah:ayah` to a page (`findPageForAyah`) and opens the reader there.
 - **Sleep timer + data usage**: the deadline lives in the player store (`sleepUntil` in `Domain/quran/quranPlayer.ts`), so it survives leaving `/muslim/radio`; usage accrues globally (`Domain/quran/usageStore.ts`) and is shown in both the radio tab and the reader.
 
@@ -134,4 +145,5 @@ All functionality is heavily front-end and statically bundled; minimal dynamic b
 - **Prayer times**: Aladhan timings API via the server proxy (`GET /api/prayer-times`), cached per day.
 - **Weather**: Open-Meteo + OpenWeatherMap via the server proxy (`GET /api/weather`), cached 10 min server-side and 15 min in the browser; Home and Roznama read the user's point through `Domain/weather/weather.ts` (`useWeather`).
 - **Morning & Evening Adhkar**: [`Seen-Arabic/Morning-And-Evening-Adhkar-DB`](https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB) (MIT License), derived from *Hisn al-Muslim* (حصن المسلم) by Sheikh Sa'id ibn Ali ibn Wahf al-Qahtani, vendored at `resources/data/adhkar.json`.
+- **Hadiths on al-Sham**: the hadith encyclopedia of [dorar.net](https://dorar.net/hadith) (الموسوعة الحديثية, الدرر السنية), reviewed entry by entry on 2026-12-22; each entry links to its page there.
 - **Approximate geolocation**: `ipwho.is` (see `Domain/location/location.ts` for the GPS/IP requests and `Domain/location/preference.ts` for the GPS → IP → manual coordinates → city order).

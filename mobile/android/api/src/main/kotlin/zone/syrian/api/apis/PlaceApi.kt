@@ -41,6 +41,28 @@ interface PlaceApi {
             @SerialName(value = "popular") popular("popular"),
     }
 
+
+    /**
+    * enum for parameter governorate
+    */
+    @Serializable
+    enum class GovernorateV1PlacesIndex(val value: kotlin.String) {
+            @SerialName(value = "damascus") damascus("damascus"),
+            @SerialName(value = "aleppo") aleppo("aleppo"),
+            @SerialName(value = "homs") homs("homs"),
+            @SerialName(value = "hama") hama("hama"),
+            @SerialName(value = "latakia") latakia("latakia"),
+            @SerialName(value = "tartus") tartus("tartus"),
+            @SerialName(value = "deir-ez-zor") deirMinusEzMinusZor("deir-ez-zor"),
+            @SerialName(value = "idlib") idlib("idlib"),
+            @SerialName(value = "daraa") daraa("daraa"),
+            @SerialName(value = "quneitra") quneitra("quneitra"),
+            @SerialName(value = "sweida") sweida("sweida"),
+            @SerialName(value = "rural-damascus") ruralMinusDamascus("rural-damascus"),
+            @SerialName(value = "hasakah") hasakah("hasakah"),
+            @SerialName(value = "raqqa") raqqa("raqqa"),
+    }
+
     /**
      * GET v1/places
      * 
@@ -54,11 +76,12 @@ interface PlaceApi {
      * @param q  (optional)
      * @param sort  (optional)
      * @param userId  (optional)
+     * @param governorate A governorate id (&#x60;damascus&#x60;, &#x60;rural-damascus&#x60;, …), as the hubs use. (optional)
      * @param page  (optional)
      * @return [V1PlacesIndex200Response]
      */
     @GET("v1/places")
-    suspend fun v1PlacesIndex(@Query("category") category: CategoryV1PlacesIndex? = null, @Query("q") q: kotlin.String? = null, @Query("sort") sort: SortV1PlacesIndex? = null, @Query("user_id") userId: kotlin.Int? = null, @Query("page") page: kotlin.Int? = null): Response<V1PlacesIndex200Response>
+    suspend fun v1PlacesIndex(@Query("category") category: CategoryV1PlacesIndex? = null, @Query("q") q: kotlin.String? = null, @Query("sort") sort: SortV1PlacesIndex? = null, @Query("user_id") userId: kotlin.Int? = null, @Query("governorate") governorate: GovernorateV1PlacesIndex? = null, @Query("page") page: kotlin.Int? = null): Response<V1PlacesIndex200Response>
 
     /**
      * GET v1/places/{id}

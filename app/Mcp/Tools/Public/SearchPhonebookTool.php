@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Title('Search Syrian Phonebook')]
 #[Description(
     'Search active public emergency, civic service, and WhatsApp numbers in the Syrian phonebook directory. '
-    .'Filter optionally by category_id or Arabic/English search query q.'
+    .'Filter optionally by category_id, canonical governorate_id, or Arabic/English search query q.'
 )]
 #[IsReadOnly]
 #[IsIdempotent]

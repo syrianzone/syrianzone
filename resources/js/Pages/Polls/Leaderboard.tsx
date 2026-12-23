@@ -157,7 +157,7 @@ function LeaderboardTable({
                                     return (
                                         <tr
                                             key={r.candidateId}
-                                            className={`border-b border-border last:border-0 ${isFormer ? "opacity-70" : ""}`}
+                                            className={`border-b border-border last:border-0 ${isFormer ? "bg-muted/35" : ""}`}
                                         >
                                             <td className="p-3 tabular-nums">#{r.rank}</td>
                                             <td className="p-3">

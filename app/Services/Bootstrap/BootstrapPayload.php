@@ -18,6 +18,7 @@ use App\Models\PromiseSpeaker;
 use App\Models\SiteSetting;
 use App\Models\SyrianSite;
 use App\Models\WildlifeSpecies;
+use App\Services\Jobs\JobClock;
 use App\Support\Facts;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -119,7 +120,7 @@ class BootstrapPayload
      */
     private function datasetVersions(): array
     {
-        return Cache::remember('api_v1_bootstrap_dataset_versions', 60, function (): array {
+        return Cache::flexible('api_v1_bootstrap_dataset_versions', [60, 120], function (): array {
             return [
                 'phonebook' => $this->hashParts([
                     $this->tableStamp((new PhonebookEntry)->getTable()),
@@ -167,6 +168,11 @@ class BootstrapPayload
                 'abroad' => $this->hashParts([
                     $this->tableStamp('abroad_countries'),
                     $this->tableStamp('abroad_resources'),
+                ]),
+                'jobs' => $this->hashParts([
+                    $this->tableStamp('job_listings'),
+                    // A job leaves the list when its last day ends in Damascus.
+                    JobClock::today(),
                 ]),
                 'governorates' => $this->hashParts([
                     $this->fileStamp(resource_path('data/governorates.json')),

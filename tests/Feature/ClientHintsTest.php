@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\PublicHtmlEdgeCache;
+use App\Models\User;
 use App\Support\ClientHints;
 use App\Support\Facts;
 use Illuminate\Http\Request;
@@ -16,11 +18,17 @@ const MAC_SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/
 const IPHONE_SAFARI = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 const WINDOWS_CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
 
-function hintsFor(array $headers = [], array $cookies = []): array
+function hintsFor(array $headers = [], array $cookies = [], bool $edgeCacheable = false): array
 {
     $server = [];
     foreach ($headers as $name => $value) {
         $server['HTTP_'.strtoupper(str_replace('-', '_', $name))] = $value;
+    }
+
+    if (! $edgeCacheable) {
+        // Carry a session cookie so the request represents a non-cacheable
+        // visitor whose personal UA and cookie hints are honored.
+        $cookies[(string) config('session.cookie', 'laravel_session')] ??= 'session-id';
     }
 
     return ClientHints::fromRequest(Request::create('/', 'GET', [], $cookies, [], $server));
@@ -65,11 +73,13 @@ test('the preference cookies are left unencrypted, since the browser writes them
     Cache::flush();
     Http::fake(['api.github.com/*' => Http::response([], 200)]);
     $facts = Facts::themes();
+    $user = User::factory()->create();
 
-    $this->withUnencryptedCookies([
-        $facts['theme']['cookie'] => 'qashani',
-        $facts['font']['cookie'] => 'system',
-    ])
+    $this->actingAs($user)
+        ->withUnencryptedCookies([
+            $facts['theme']['cookie'] => 'qashani',
+            $facts['font']['cookie'] => 'system',
+        ])
         ->withHeader('User-Agent', MAC_SAFARI)
         ->get('/about')
         ->assertOk()
@@ -77,4 +87,52 @@ test('the preference cookies are left unencrypted, since the browser writes them
             ->where('client.platform', 'mac')
             ->where('client.theme', 'qashani')
             ->where('client.font', 'system'));
+});
+
+test('edge-cacheable anonymous public html neutralizes visitor cookies, client hints, and user agent', function () {
+    Cache::flush();
+    Http::fake(['api.github.com/*' => Http::response([], 200)]);
+    $facts = Facts::themes();
+
+    $response = $this->withUnencryptedCookies([
+        $facts['theme']['cookie'] => 'qashani',
+        $facts['font']['cookie'] => 'system',
+    ])
+        ->withHeaders([
+            'User-Agent' => IPHONE_SAFARI,
+            'Sec-CH-UA-Platform' => '"macOS"',
+            'Sec-CH-UA-Mobile' => '?1',
+        ])
+        ->get('/about')
+        ->assertOk();
+
+    expect($response->headers->get('Cache-Control'))->toBe(PublicHtmlEdgeCache::CACHE_CONTROL);
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('client.platform', 'other')
+        ->where('client.mobile', false)
+        ->where('client.theme', $facts['theme']['system'])
+        ->where('client.font', $facts['font']['defaults']['other'])
+        ->where('client.syrianIp', false));
+
+    // Syrian IP cohort still selects the Syrian default font (CF-IPCountry is in Vary)
+    // while ignoring the visitor's sz_font cookie.
+    $syrian = $this->withUnencryptedCookies([
+        $facts['theme']['cookie'] => 'basalt',
+        $facts['font']['cookie'] => $facts['font']['defaults']['other'],
+    ])
+        ->withHeaders([
+            'CF-IPCountry' => 'SY',
+            'User-Agent' => MAC_SAFARI,
+            'Sec-CH-UA-Mobile' => '?1',
+        ])
+        ->get('/about')
+        ->assertOk();
+
+    $syrian->assertInertia(fn (Assert $page) => $page
+        ->where('client.platform', 'other')
+        ->where('client.mobile', false)
+        ->where('client.theme', $facts['theme']['system'])
+        ->where('client.font', $facts['font']['defaults']['syrian'])
+        ->where('client.syrianIp', true));
 });

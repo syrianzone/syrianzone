@@ -1,4 +1,5 @@
 import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
+import type { paths } from '@/types/api.generated';
 import type {
     DirectorySuggestionCounts,
     DirectorySuggestionInput,
@@ -9,6 +10,10 @@ import type {
     SuggestionStatus,
 } from './types';
 
+export type SuggestionSubmitted = NonNullable<
+    paths['/v1/suggestions/{module}']['post']['responses'][201]['content']['application/json']['data']
+>;
+
 export const suggestionsApi = {
     async overview(): Promise<IncomingSuggestionsOverview> {
         return (await client.get<ApiEnvelope<IncomingSuggestionsOverview>>(`${API_V1}/admin/suggestions/overview`)).data;
@@ -18,7 +23,7 @@ export const suggestionsApi = {
         module: SuggestionModule,
         input: DirectorySuggestionInput,
     ): Promise<{ id: number; message: string }> {
-        const res = await client.post<ApiEnvelope<{ id: number }, Record<string, never>, { message: string }>>(
+        const res = await client.post<ApiEnvelope<SuggestionSubmitted, Record<string, never>, { message: string }>>(
             `${API_V1}/suggestions/${module}`,
             input,
         );

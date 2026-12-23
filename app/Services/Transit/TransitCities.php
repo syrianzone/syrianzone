@@ -31,7 +31,7 @@ class TransitCities
      */
     public function forPage(): array
     {
-        return Cache::remember(TransitCache::CITIES, self::TTL, fn () => $this->rows());
+        return Cache::flexible(TransitCache::CITIES, [self::TTL, self::TTL * 2], fn () => $this->rows());
     }
 
     /**
@@ -42,7 +42,7 @@ class TransitCities
      */
     public function forApi(): array
     {
-        return Cache::remember(TransitCache::CITIES_API, self::TTL, fn () => $this->rows(withIcons: true));
+        return Cache::flexible(TransitCache::CITIES_API, [self::TTL, self::TTL * 2], fn () => $this->rows(withIcons: true));
     }
 
     /**

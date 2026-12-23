@@ -188,7 +188,28 @@ class MinistryHierarchyService
     /**
      * Permanently delete a subordinate body and return its serialized snapshot.
      *
-     * @return array<string, mixed>
+     * @return array{
+     *     id: string,
+     *     ministry_slug: string,
+     *     slug: string,
+     *     name_ar: string,
+     *     name_en: string|null,
+     *     kind: string,
+     *     description_ar: string|null,
+     *     official_entity_id: string|null,
+     *     syofficial_url: string|null,
+     *     website: string|null,
+     *     head_official_id: string|null,
+     *     head_name_ar: string|null,
+     *     head_title_ar: string|null,
+     *     head_govtcvs_slug: string|null,
+     *     head_govtcvs_url: string|null,
+     *     source_url: string|null,
+     *     first_seen_at: string|null,
+     *     last_seen_at: string|null,
+     *     sort_order: int,
+     *     is_active: bool
+     * }
      */
     public function deleteBody(string $bodyId): array
     {
@@ -220,9 +241,131 @@ class MinistryHierarchyService
     }
 
     /**
-     * Serialize a subordinate body record for structured MCP tool responses.
+     * List all ministries and sovereign bodies from ministries.json for admin selectors.
      *
-     * @return array<string, mixed>
+     * @return list<array{slug: string, name_ar: string, name_en: string, kind: string, status: string, subordinate_bodies_count: int}>
+     */
+    public function ministryOptions(): array
+    {
+        $counts = MinistrySubordinateBody::query()
+            ->selectRaw('ministry_slug, count(*) as total')
+            ->groupBy('ministry_slug')
+            ->pluck('total', 'ministry_slug');
+
+        $options = [];
+        foreach ($this->directory->slugs() as $slug) {
+            $raw = $this->directory->findRaw($slug);
+            if ($raw === null) {
+                continue;
+            }
+            $options[] = [
+                'slug' => (string) $raw['slug'],
+                'name_ar' => (string) $raw['name_ar'],
+                'name_en' => (string) ($raw['name_en'] ?? ''),
+                'kind' => (string) ($raw['kind'] ?? 'ministry'),
+                'status' => (string) ($raw['status'] ?? 'current'),
+                'subordinate_bodies_count' => (int) ($counts[$slug] ?? 0),
+            ];
+        }
+
+        return $options;
+    }
+
+    /**
+     * Return full admin hierarchy data for one ministry or sovereign body.
+     *
+     * @return array{
+     *     ministry: array{slug: string, name_ar: string, name_en: string, kind: string, status: string},
+     *     leadership_tiers: list<array{tier: string, tier_label_ar: string, members: list<array<string, string|int|bool|null>>}>,
+     *     subordinate_bodies: list<array{
+     *         id: string,
+     *         ministry_slug: string,
+     *         slug: string,
+     *         name_ar: string,
+     *         name_en: string|null,
+     *         kind: string,
+     *         description_ar: string|null,
+     *         official_entity_id: string|null,
+     *         syofficial_url: string|null,
+     *         website: string|null,
+     *         head_official_id: string|null,
+     *         head_name_ar: string|null,
+     *         head_title_ar: string|null,
+     *         head_govtcvs_slug: string|null,
+     *         head_govtcvs_url: string|null,
+     *         source_url: string|null,
+     *         first_seen_at: string|null,
+     *         last_seen_at: string|null,
+     *         sort_order: int,
+     *         is_active: bool
+     *     }>,
+     *     stats: array{leadership_count: int, subordinate_bodies_count: int, active_subordinate_bodies_count: int}
+     * }|null
+     */
+    public function adminHierarchy(string $ministrySlug, bool $includeInactive = true): ?array
+    {
+        $raw = $this->directory->findRaw($ministrySlug);
+        if ($raw === null) {
+            return null;
+        }
+
+        $hierarchy = $this->directory->hierarchyFor($ministrySlug) ?? [
+            'leadership_tiers' => [],
+            'subordinate_bodies' => [],
+            'stats' => ['leadership_count' => 0, 'subordinate_bodies_count' => 0],
+        ];
+
+        $bodies = $this->listBodies($ministrySlug, $includeInactive);
+        $serializedBodies = $bodies
+            ->map(fn (MinistrySubordinateBody $body): array => $this->serializeBody($body))
+            ->values()
+            ->all();
+
+        $activeCount = $bodies->where('is_active', true)->count();
+
+        return [
+            'ministry' => [
+                'slug' => (string) $raw['slug'],
+                'name_ar' => (string) $raw['name_ar'],
+                'name_en' => (string) ($raw['name_en'] ?? ''),
+                'kind' => (string) ($raw['kind'] ?? 'ministry'),
+                'status' => (string) ($raw['status'] ?? 'current'),
+            ],
+            'leadership_tiers' => $hierarchy['leadership_tiers'],
+            'subordinate_bodies' => $serializedBodies,
+            'stats' => [
+                'leadership_count' => (int) ($hierarchy['stats']['leadership_count'] ?? 0),
+                'subordinate_bodies_count' => count($serializedBodies),
+                'active_subordinate_bodies_count' => $activeCount,
+            ],
+        ];
+    }
+
+    /**
+     * Serialize a subordinate body record for structured MCP tool and admin API responses.
+     *
+     * @return array{
+     *     id: string,
+     *     ministry_slug: string,
+     *     slug: string,
+     *     name_ar: string,
+     *     name_en: string|null,
+     *     kind: string,
+     *     description_ar: string|null,
+     *     official_entity_id: string|null,
+     *     syofficial_url: string|null,
+     *     website: string|null,
+     *     head_official_id: string|null,
+     *     head_name_ar: string|null,
+     *     head_title_ar: string|null,
+     *     head_govtcvs_slug: string|null,
+     *     head_govtcvs_url: string|null,
+     *     source_url: string|null,
+     *     first_seen_at: string|null,
+     *     last_seen_at: string|null,
+     *     sort_order: int,
+     *     is_active: bool
+     * }
      */
     public function serializeBody(MinistrySubordinateBody $body): array
     {

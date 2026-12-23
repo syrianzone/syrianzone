@@ -26,22 +26,33 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListGovtSlotsTool extends GovtCvsTool
 {
+    protected ?int $defaultLimit = 100;
+
     protected array $anyPermissions = self::READ_PERMISSIONS;
 
     public function schema(JsonSchema $schema): array
     {
-        return [];
+        return [
+            'limit' => $this->limitField($schema, 'slots'),
+            'offset' => $this->offsetField($schema, 'slots'),
+        ];
     }
 
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        return $this->attempt(function () {
+        $this->validated($request);
+
+        return $this->attempt(function () use ($request) {
             $slots = app(GovtTenureTracker::class)->slots();
             $presenter = app(GovtCvPresenter::class);
+            $presented = $slots->map(fn (GovtOfficeSlot $slot) => $presenter->slotItem($slot))->values()->all();
+            [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
 
             return Response::structured([
-                'count' => $slots->count(),
-                'slots' => $slots->map(fn (GovtOfficeSlot $slot) => $presenter->slotItem($slot))->values()->all(),
+                'total' => $total,
+                'count' => count($sliced),
+                'truncated' => $truncated,
+                'slots' => $sliced,
             ]);
         });
     }

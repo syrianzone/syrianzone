@@ -5,7 +5,7 @@
     --sz-color-ink: #0D1315;
 }
 
-.sy-custom-page .container.mx-auto.my-8.bg-white {
+.sy-custom-page .container.mx-auto.my-8.bg-card {
     border: 1px solid var(--border);
 }
 

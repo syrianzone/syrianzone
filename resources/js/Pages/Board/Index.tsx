@@ -99,7 +99,6 @@ export default function Index() {
       <div dir="rtl">
         <PageShell className="py-4">
         <BoardToolbar
-          title={dashboard.name}
           editing={editing}
           unsaved={sync.status === 'error'}
           onRetry={sync.retry}

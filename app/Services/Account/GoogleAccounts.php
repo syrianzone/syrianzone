@@ -99,14 +99,17 @@ class GoogleAccounts
 
         // Self-registration: unknown emails become regular users so the
         // community can contribute (places, comments).
-        return User::create([
+        $created = new User;
+        $created->forceFill([
             'email' => $email,
             'google_id' => $googleId,
             'name' => $name ?: explode('@', $email)[0],
             'password' => bcrypt(str()->random(16)),
             'role' => $isSuperAdmin ? 'superadmin' : 'user',
             'avatar_url' => $avatar,
-        ]);
+        ])->save();
+
+        return $created;
     }
 
     private function hasCustomAvatar(?User $user): bool

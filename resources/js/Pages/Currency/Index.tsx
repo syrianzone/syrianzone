@@ -40,7 +40,7 @@ export default function CurrencyIndex({ currency }: CurrencyPageProps) {
 
     return (
         <MainLayout>
-            <div className="min-h-screen bg-background text-foreground" dir="rtl">
+            <div className="min-h-dvh bg-background text-foreground" dir="rtl">
                 <PageHeader
                     title="تحويل الليرة السورية الجديدة والقديمة"
                     description="أداة حساب تحويل العملة السورية بمعيار حذف صفرين (100 قديمة = 1 جديدة)، مع تقسيم الفئات للدفع ومعرض الأوراق النقدية الرسمية."

@@ -23,7 +23,7 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
-    protected $fillable = ['name', 'email', 'password', 'google_id', 'avatar_url', 'role', 'permissions', 'permission_scopes', 'settings', 'is_banned'];
+    protected $fillable = ['name', 'email', 'password', 'google_id', 'avatar_url', 'settings'];
 
     protected $hidden = ['password', 'remember_token', 'avatar_erasure_pending'];
 

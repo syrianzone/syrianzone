@@ -20,8 +20,9 @@ use Symfony\Component\HttpFoundation\Response;
  * nonce. Private, authenticated, and error responses keep a fresh per-request
  * nonce + `'strict-dynamic'`.
  *
- * HSTS, X-Content-Type-Options, Referrer-Policy and X-Frame-Options are not set
- * here: the production edge already sends them.
+ * HSTS is not set here: the production TLS edge already sends it.
+ * X-Content-Type-Options, Referrer-Policy, and X-Frame-Options are applied as
+ * defaults whenever an upstream layer has not already set them.
  */
 class SecurityHeaders
 {
@@ -122,6 +123,10 @@ class SecurityHeaders
             $response->headers->set('Content-Language', str_replace('_', '-', app()->getLocale()));
         }
 
+        if (! $response->headers->has('Cross-Origin-Opener-Policy')) {
+            $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+        }
+
         $allow = $qiblaDocument ? 'self' : '';
         $response->headers->set('Permissions-Policy', self::PERMISSIONS_POLICY
             .", magnetometer=({$allow}), gyroscope=({$allow}), accelerometer=({$allow})");
@@ -162,16 +167,21 @@ class SecurityHeaders
 
     /**
      * Deterministic CSP for edge-cacheable public HTML: allows Vite external
-     * modules from `'self'` (and GA/HTTPS) plus the exact SHA-256 hashes of
-     * `app.blade.php`'s static inline scripts.
+     * modules from `'self'`, Google Analytics only when configured, and the
+     * exact SHA-256 hashes of `app.blade.php`'s static inline scripts.
      */
     private function hashPolicy(): string
     {
-        $hashes = implode(' ', InlineScripts::cspHashes());
+        $sources = ["'self'", ...InlineScripts::cspHashes()];
 
-        return $this->formatPolicy(
-            "script-src 'self' {$hashes} 'report-sample' https: 'unsafe-inline'"
-        );
+        $gaId = config('services.google_analytics.id');
+        if (is_string($gaId) && trim($gaId) !== '') {
+            $sources[] = 'https://www.googletagmanager.com';
+        }
+
+        $sources[] = "'report-sample'";
+
+        return $this->formatPolicy('script-src '.implode(' ', $sources));
     }
 
     private function formatPolicy(string $scriptSrc): string
@@ -181,6 +191,7 @@ class SecurityHeaders
             "object-src 'none'",
             "base-uri 'none'",
             "frame-ancestors 'self'",
+            "form-action 'self'",
         ];
 
         $reportUri = config('security.csp_report_uri');

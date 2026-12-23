@@ -5,7 +5,10 @@
  *  - Every Radix DialogContent has both DialogTitle and DialogDescription.
  *  - Every Radix SheetContent has both SheetTitle and SheetDescription.
  *  - Zero physical RTL spacing utilities (ml/mr/pl/pr) outside deliberate dir="ltr" islands.
+ *  - Zero physical RTL directional utilities (left/right, text-left/right, border-l/r, rounded-l/r)
+ *    outside deliberate dir="ltr" islands or geometric allowlist.
  *  - Zero clickable <Badge onClick> controls (use <FilterChip> or <Button>).
+ *  - Zero row-level opacity-* classes on <tr> or <TableRow> (use a surface tint like bg-muted/35).
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -81,10 +84,57 @@ describe('a11y and RTL structural guardrails', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('uses logical RTL directional utilities instead of physical left/right/border-l/r/rounded-l/r/text-left/right', () => {
+    // Allow symmetric horizontal centering (`left-1/2`, `left-[50%]`) paired with `-translate-x-1/2`,
+    // plus an explicit minimal geometric allowlist.
+    const physicalDirectional =
+      /(?<![\w-])(?:(?:sm:|md:|lg:|xl:|2xl:|hover:|focus:|focus-visible:|group-hover:|rtl:|ltr:)?(?:-?(?:left|right)-(?!1\/2\b|\[50%\])(?:[0-9]|auto\b|full\b|px\b|\[)|text-(?:left|right)(?![\w-])|border-[lr](?:-[0-9a-z\[]|(?![\w-]))|rounded-[lr](?:-[0-9a-z\[]|(?![\w-]))))/;
+    const geometricAllowlist = new Set([
+      // Sheet primitive defines explicit physical `side="left"` and `side="right"` variants.
+      'Components/ui/sheet.tsx',
+      // Cartesian X/Y compass chart plots physical left/right axis labels against `left: %` coordinates.
+      'Pages/Compass/components/CompassCanvas.tsx',
+    ]);
+    const offenders: string[] = [];
+
+    for (const { relative, source } of TSX_FILES) {
+      if (geometricAllowlist.has(relative)) continue;
+      const lines = source.split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (!physicalDirectional.test(line)) continue;
+        // Allow deliberate dir="ltr" islands on the same element or immediate wrapper.
+        const context = lines
+          .slice(Math.max(0, i - 5), Math.min(lines.length, i + 4))
+          .join('\n');
+        if (/dir=["']ltr["']/.test(context)) continue;
+        offenders.push(`${relative}:${i + 1}: ${line.trim()}`);
+      }
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
   it('never attaches onClick to <Badge> (use FilterChip or Button instead)', () => {
     const offenders = TSX_FILES.filter(({ source }) =>
       /<Badge\b[^>]*\bonClick\b/.test(source),
     ).map(({ relative }) => relative);
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('never applies row-level opacity-* classes to <tr> or <TableRow> (use bg-muted/35 instead)', () => {
+    const rowTagWithOpacity = /<(?:tr|TableRow)\b[^>]*\bopacity-\d+/g;
+    const offenders: string[] = [];
+
+    for (const { relative, source } of TSX_FILES) {
+      let match: RegExpExecArray | null;
+      while ((match = rowTagWithOpacity.exec(source)) !== null) {
+        const line = source.slice(0, match.index).split('\n').length;
+        offenders.push(`${relative}:${line}: ${match[0].replace(/\s+/g, ' ').trim()}`);
+      }
+      rowTagWithOpacity.lastIndex = 0;
+    }
 
     expect(offenders).toEqual([]);
   });

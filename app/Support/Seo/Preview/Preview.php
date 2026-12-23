@@ -24,6 +24,7 @@ final readonly class Preview
      *                                              public, for structured data
      * @param  \DateTimeInterface|null  $modified  when its content last changed
      * @param  array<string, mixed>|null  $mainEntity  Schema.org mainEntity node (e.g. Person on ProfilePage)
+     * @param  string|null  $markdownAlternate  site-relative URL for `<link rel="alternate" type="text/markdown">`
      */
     public function __construct(
         public string $title,
@@ -44,5 +45,6 @@ final readonly class Preview
         public ?string $breadcrumbLabel = null,
         /** @var list<array{0:string,1:string}> */
         public array $parents = [],
+        public ?string $markdownAlternate = null,
     ) {}
 }

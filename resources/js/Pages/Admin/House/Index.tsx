@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Edit, Plus, RotateCcw, Trash2, Users } from 'lucide-react';
 import AdminLayout from '@/Components/admin/AdminLayout';
+import GovtOfficialSelect from '@/Components/admin/GovtOfficialSelect';
 import DirectoryEmptyState from '@/Components/directory/DirectoryEmptyState';
 import DirectoryResultCount from '@/Components/directory/DirectoryResultCount';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
@@ -37,6 +38,7 @@ import { apiErrorMessage, apiFieldErrors } from '@/Lib/api';
 import { confirmDialog } from '@/Lib/confirm';
 import { notify } from '@/Lib/notify';
 import { governorateById, governorateOptions } from '@/Domain/geography/governorates';
+import { loadGovtOfficialOptions } from '@/Domain/govtcvs/api';
 
 interface HouseAdminIndexProps {
     members: AdminHouseMember[];
@@ -47,6 +49,7 @@ interface HouseMemberFormState {
     name_ar: string;
     governorate_ar: string;
     governorate_id: string;
+    govt_official_id: string;
     district: string;
     town: string;
     gender: 'none' | HouseMemberGender;
@@ -84,6 +87,7 @@ const EMPTY_FORM: HouseMemberFormState = {
     name_ar: '',
     governorate_ar: '',
     governorate_id: '',
+    govt_official_id: '',
     district: '',
     town: '',
     gender: 'none',
@@ -197,6 +201,7 @@ export default function HouseAdminIndex({ members: initialMembers }: HouseAdminI
             name_ar: item.name_ar,
             governorate_ar: item.governorate_ar ?? '',
             governorate_id: item.governorate_id ?? '',
+            govt_official_id: item.govt_official_id ?? '',
             district: item.district ?? '',
             town: item.town ?? '',
             gender: item.gender ?? 'none',
@@ -266,6 +271,7 @@ export default function HouseAdminIndex({ members: initialMembers }: HouseAdminI
             member_number: trimmedMemberNumber || null,
             governorate_ar: form.governorate_ar.trim() || null,
             governorate_id: form.governorate_id.trim() || null,
+            govt_official_id: form.govt_official_id.trim() || null,
             district: form.district.trim() || null,
             town: form.town.trim() || null,
             gender: form.gender === 'none' ? null : form.gender,
@@ -802,6 +808,18 @@ export default function HouseAdminIndex({ members: initialMembers }: HouseAdminI
                                     {...fieldA11y('member-twitter-url-error', errors.twitter_url)}
                                 />
                                 <FieldError id="member-twitter-url-error" message={errors.twitter_url} />
+                            </div>
+                            <div className="space-y-1.5 sm:col-span-2">
+                                <Label htmlFor="member-govt-official">ربط بملف السيرة الذاتية (اختياري)</Label>
+                                <GovtOfficialSelect
+                                    id="member-govt-official"
+                                    loadOptions={loadGovtOfficialOptions}
+                                    value={form.govt_official_id}
+                                    onChange={(val) => setForm((prev) => ({ ...prev, govt_official_id: val }))}
+                                    invalid={Boolean(errors.govt_official_id)}
+                                    describedBy={errors.govt_official_id ? 'member-govt-official-error' : undefined}
+                                />
+                                <FieldError id="member-govt-official-error" message={errors.govt_official_id} />
                             </div>
                         </div>
 

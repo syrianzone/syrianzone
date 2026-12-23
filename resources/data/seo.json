@@ -5,10 +5,12 @@
         "sitemap.xml",
         "sitemap-images.xml",
         "llms.txt",
+        "llms-full.txt",
         "recipes/llms-full.txt",
         "broadcasting/auth",
         "sanctum/csrf-cookie",
-        "places"
+        "places",
+        "telecom-map"
     ],
     "pages": [
         {
@@ -153,6 +155,15 @@
             "changefreq": "weekly"
         },
         {
+            "path": "/jobs",
+            "title": "فرص العمل في سوريا: شواغر الوزارات والهيئات والمنظمات",
+            "description": "الوظائف الشاغرة في الوزارات والهيئات الحكومية والمنظمات السورية من صفحاتها الرسمية يومياً، مع آخر موعد للتقديم والخريطة ورابط الإعلان الأصلي.",
+            "card": "jobs",
+            "schema": "CollectionPage",
+            "priority": 0.9,
+            "changefreq": "daily"
+        },
+        {
             "path": "/wild",
             "title": "الحياة البرية في سوريا: حيوانات سوريا وطيورها",
             "description": "دليل موثّق المصادر لحيوانات سوريا وطيورها وزواحفها: الأنواع المقيمة والمهددة بالانقراض والمنقرضة، مع وضع كل نوع في البلاد وتصنيفه في القائمة الحمراء.",
@@ -295,6 +306,15 @@
             "title": "أذكار الصباح والمساء | الركن الإسلامي",
             "description": "أذكار الصباح والمساء المأثورة مع عدّاد يومي للتكرار، تنقّل تلقائي بين الأذكار، وضع التركيز، وعرض المصدر والفضل — يُحفظ تقدّمك على جهازك ويتجدّد يومياً.",
             "card": "muslim-adhkar",
+            "parent": "/muslim",
+            "priority": 0.8,
+            "changefreq": "monthly"
+        },
+        {
+            "path": "/muslim/sham",
+            "title": "أحاديث الشام الصحيحة | الركن الإسلامي",
+            "description": "أحاديث صحيحة في فضل الشام ودمشق وغوطتها وأخبار آخر الزمان، ومع كل حديث راويه ومصدره وتخريجه وحكم المحدّث عليه، وإمكان تكبير النص وإخفاء التشكيل.",
+            "card": "muslim-sham",
             "parent": "/muslim",
             "priority": 0.8,
             "changefreq": "monthly"
@@ -511,7 +531,7 @@
             "changefreq": "daily"
         },
         {
-            "path": "/games/solitare",
+            "path": "/games/solitaire",
             "title": "سوليتير | الألعاب",
             "description": "لعبة سوليتير (كلوندايك) الكلاسيكية مجاناً على المساحة السورية: رتّب أوراق اللعب تنازلياً بألوان متناوبة، وانقلها إلى الأسس الأربعة لتفوز.",
             "card": "games-solitaire",
@@ -576,6 +596,16 @@
             "parent": "/games/ludo",
             "priority": 0.5,
             "changefreq": "daily"
+        },
+        {
+            "path": "/games/officials",
+            "title": "وجوه الدولة: هل تعرف الوزراء والمحافظين؟ | الألعاب",
+            "description": "لعبة وجوه على المساحة السورية: طابق الوزراء السوريين مع وزاراتهم والمحافظين مع محافظاتهم، ميّز المستشارين الرئاسيين، وسمِّ الوجوه، ثم شارك نتيجتك.",
+            "card": "games-officials",
+            "schema": "VideoGame",
+            "parent": "/games",
+            "priority": 0.6,
+            "changefreq": "weekly"
         },
         {
             "path": "/games/barsis",
@@ -667,10 +697,22 @@
             "changefreq": "weekly"
         },
         {
-            "path": "/telecom-map",
-            "title": "خريطة اتصالات سوريا",
-            "description": "خريطة تفاعلية موثّقة بالمصادر لحالة الاتصالات والإنترنت وشبكة الألياف الضوئية والكابلات البحرية ومشروع سيلك لينك وستارلينك في محافظات سوريا.",
-            "card": "telecom-map",
+            "path": "/notifications",
+            "title": "الإشعارات",
+            "description": "فعّل إشعارات المساحة السورية على هاتفك دون حساب: مواقيت الصلاة في محافظتك، وملخص يومي بفرص العمل الجديدة والوعود الحكومية وتعيينات المسؤولين.",
+            "card": "notifications",
+            "priority": 0.5,
+            "changefreq": "monthly"
+        },
+        {
+            "path": "/atlas/telecom",
+            "title": "خريطة الاتصالات في سوريا: سرعة الإنترنت والكابلات",
+            "description": "سرعة الإنترنت الخلوي والثابت كما قاسها الناس في محافظات سوريا ومناطقها، والكابلات البحرية ومسارات الألياف الضوئية، والمشغّلون، مع مصدر كل رقم.",
+            "card": "atlas-telecom",
+            "parent": "/atlas",
+            "parentLabel": "أطلس سوريا",
+            "schema": "Dataset",
+            "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
             "priority": 0.7,
             "changefreq": "monthly"
         },

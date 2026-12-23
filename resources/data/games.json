@@ -20,11 +20,16 @@
     "online": true
   },
   {
+    "slug": "officials",
+    "title": "وجوه الدولة"
+  },
+  {
     "slug": "2048",
     "title": "2048"
   },
   {
     "slug": "solitare",
+    "href": "/games/solitaire",
     "title": "سوليتير"
   },
   {

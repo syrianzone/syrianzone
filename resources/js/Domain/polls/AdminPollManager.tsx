@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { pollsApi } from "@/Domain/polls/api";
+import { loadGovtOfficialOptions } from "@/Domain/govtcvs/api";
+import GovtOfficialSelect from "@/Components/admin/GovtOfficialSelect";
 import { apiErrorMessage } from '@/Lib/api';
 import type { CandidateInput, PollCandidate as Candidate, PollGroup as Group, Poll } from "@/Domain/polls/types";
 import { useAuth } from "@/Contexts/AuthContext";
@@ -172,6 +174,7 @@ export default function AdminPollManager({ pollId, initialData, onRefresh }: Pro
     const [cHandle, setCHandle] = useState("");
     const [cImage, setCImage] = useState("");
     const [cGroupId, setCGroupId] = useState<string | null>(null);
+    const [cGovtOfficialId, setCGovtOfficialId] = useState("");
     const [nameError, setNameError] = useState<string | undefined>(undefined);
 
     const openAddCandidate = (groupId: string | null) => {
@@ -181,6 +184,7 @@ export default function AdminPollManager({ pollId, initialData, onRefresh }: Pro
         setCTitle("");
         setCHandle("");
         setCImage("");
+        setCGovtOfficialId("");
         if (groupId) {
             setCGroupId(groupId);
         } else {
@@ -197,6 +201,7 @@ export default function AdminPollManager({ pollId, initialData, onRefresh }: Pro
         setCHandle(c.x_handle || "");
         setCImage(c.image_url || c.imageUrl || "");
         setCGroupId(c.candidate_group_id || null);
+        setCGovtOfficialId(c.govt_official_id || "");
         setIsCandidateModalOpen(true);
     };
 
@@ -242,6 +247,7 @@ export default function AdminPollManager({ pollId, initialData, onRefresh }: Pro
             x_handle: cHandle.trim() || null,
             image_url: cImage || null,
             candidate_group_id: cGroupId || null,
+            govt_official_id: cGovtOfficialId.trim() || null,
         };
 
         if (!editingCandidate) {
@@ -722,6 +728,17 @@ export default function AdminPollManager({ pollId, initialData, onRefresh }: Pro
                                     ))}
                                 </SelectContent>
                             </Select>
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="c-govt-official" className="text-start">ملف المسؤول</Label>
+                            <div className="col-span-3">
+                                <GovtOfficialSelect
+                                    id="c-govt-official"
+                                    loadOptions={loadGovtOfficialOptions}
+                                    value={cGovtOfficialId}
+                                    onChange={setCGovtOfficialId}
+                                />
+                            </div>
                         </div>
                     </div>
                     <DialogFooter>

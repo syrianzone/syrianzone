@@ -178,7 +178,7 @@ export default function CompassApp({ isLoggedIn, figures, personas }: Props) {
 
   if (viewing) {
     return (
-      <div ref={topRef} className="w-full max-w-xl mx-auto">
+      <div ref={topRef} className="w-full max-w-xl mx-auto scroll-mt-20">
         <Button variant="ghost" className="mb-2 gap-2" onClick={() => setViewing(null)}>
           <ChevronRight className="w-4 h-4" /> رجوع
         </Button>
@@ -197,7 +197,7 @@ export default function CompassApp({ isLoggedIn, figures, personas }: Props) {
   }
 
   return (
-    <div ref={topRef} className="w-full max-w-xl mx-auto">
+    <div ref={topRef} className="w-full max-w-xl mx-auto scroll-mt-20">
       {phase === 'intro' && (
         <>
           <IntroPanel

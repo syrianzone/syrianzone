@@ -24,12 +24,18 @@
   "icon": "ludo"
  },
  {
+  "slug": "officials",
+  "title": "وجوه الدولة",
+  "icon": "officials"
+ },
+ {
   "slug": "2048",
   "title": "2048",
   "icon": "game_2048"
  },
  {
   "slug": "solitare",
+  "href": "/games/solitaire",
   "title": "سوليتير",
   "icon": "solitaire"
  },

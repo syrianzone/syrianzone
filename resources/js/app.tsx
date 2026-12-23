@@ -6,6 +6,7 @@ import { createInertiaApp, router } from '@inertiajs/react';
 import { pageResolver } from '@/Lib/pages';
 import { watchSystemTheme } from '@/Lib/theme';
 import { watchFontStorage } from '@/Lib/font';
+import { watchInstallPrompt } from '@/Lib/installApp';
 import { loadAnalytics, trackPageView } from '@/Lib/analyticsConsent';
 import { AppRoot } from '@/Providers/AppRoot';
 import { clientHintsFrom } from '@/Lib/clientHints';
@@ -22,11 +23,8 @@ if (import.meta.env.VITE_SENTRY_DSN) {
             sendDefaultPii: false,
             integrations: [
                 Sentry.browserTracingIntegration(),
-                // forwards console.warn/error to sentry logs; plain console.log stays local
-                Sentry.consoleLoggingIntegration({ levels: ['warn', 'error'] }),
             ],
             tracesSampleRate: Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE) || 0,
-            enableLogs: true,
         });
     });
 }
@@ -35,6 +33,12 @@ if (import.meta.env.VITE_SENTRY_DSN) {
 // 'system', and theme/font with choices made in other tabs
 watchSystemTheme();
 watchFontStorage();
+watchInstallPrompt();
+
+// Only a visitor who allowed notifications can have a subscription to repair.
+if ('Notification' in window && Notification.permission === 'granted') {
+    void import('@/Domain/push/push').then((push) => push.repairPushSubscription()).catch(() => undefined);
+}
 
 // If a visitor's tab or cached HTML references a Vite chunk hash from an older
 // deploy, reload once so the browser picks up the new manifest cleanly instead

@@ -188,17 +188,20 @@ class AutoLoginDevUser
         $spec = self::DEV_USERS[$preset];
         $permissions = $this->resolvePermissions($spec['permissions']);
 
-        $user = User::firstOrCreate(
-            ['email' => $spec['email']],
-            [
+        $user = User::where('email', $spec['email'])->first();
+
+        if (! $user) {
+            $user = new User;
+            $user->forceFill([
+                'email' => $spec['email'],
                 'name' => $spec['name'],
                 'google_id' => 'dev-'.$preset,
                 'avatar_url' => null,
                 'password' => bcrypt('password'),
                 'role' => $preset === 'superadmin' ? 'superadmin' : 'user',
                 'permissions' => $permissions,
-            ]
-        );
+            ])->save();
+        }
 
         // firstOrCreate only inserts, so an account that predates this change
         // would keep the old role and whatever the July backfill gave it. Sync

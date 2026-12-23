@@ -2,6 +2,8 @@
 
 namespace App\Mcp\Tools\Concerns;
 
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
@@ -15,6 +17,17 @@ use Laravel\Mcp\Request;
  */
 trait ValidatesToolInput
 {
+    /**
+     * When non-null, this tool accepts optional `limit` (1..$maxLimit,
+     * defaulting to $defaultLimit) and `offset` (>= 0, defaulting to 0)
+     * arguments via sharedRules(), so list tools stay bounded while allowing
+     * agents to page past the first batch without duplicating rules across
+     * module Rules classes.
+     */
+    protected ?int $defaultLimit = null;
+
+    protected int $maxLimit = 200;
+
     /**
      * The tool's input rules: one call on the module's Rules class, or [] for
      * a tool that takes no input.
@@ -45,7 +58,81 @@ trait ValidatesToolInput
      */
     protected function sharedRules(): array
     {
-        return [];
+        return $this->limitRules();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function limitRules(): array
+    {
+        return $this->defaultLimit !== null
+            ? [
+                'limit' => ['sometimes', 'integer', 'min:1', 'max:'.$this->maxLimit],
+                'offset' => ['sometimes', 'integer', 'min:0'],
+            ]
+            : [];
+    }
+
+    protected function limitField(JsonSchema $schema, string $itemLabel = 'items'): Type
+    {
+        $default = $this->defaultLimit ?? 100;
+
+        return $schema->integer()
+            ->description("Maximum {$itemLabel} to return (1-{$this->maxLimit}, default {$default}).")
+            ->min(1)
+            ->max($this->maxLimit)
+            ->default($default);
+    }
+
+    protected function offsetField(JsonSchema $schema, string $itemLabel = 'items'): Type
+    {
+        return $schema->integer()
+            ->description("Number of {$itemLabel} to skip before returning a batch (0-based, default 0). Pass offset + count when truncated is true to fetch the next batch.")
+            ->min(0)
+            ->default(0);
+    }
+
+    protected function resolvedLimit(Request $request): int
+    {
+        $default = $this->defaultLimit ?? 100;
+        $raw = $request->get('limit');
+
+        if ($raw === null || $raw === '') {
+            return $default;
+        }
+
+        return max(1, min($this->maxLimit, (int) $raw));
+    }
+
+    protected function resolvedOffset(Request $request): int
+    {
+        $raw = $request->get('offset');
+
+        if ($raw === null || $raw === '') {
+            return 0;
+        }
+
+        return max(0, (int) $raw);
+    }
+
+    /**
+     * Slice a list to the resolved [offset, limit) window, returning [sliced, total, truncated].
+     * `truncated` is true when more matching items remain after this batch.
+     *
+     * @template T
+     *
+     * @param  list<T>  $items
+     * @return array{0: list<T>, 1: int, 2: bool}
+     */
+    protected function sliceBounded(array $items, Request $request): array
+    {
+        $limit = $this->resolvedLimit($request);
+        $offset = $this->resolvedOffset($request);
+        $total = count($items);
+        $sliced = array_slice($items, $offset, $limit);
+
+        return [$sliced, $total, ($offset + count($sliced)) < $total];
     }
 
     /**

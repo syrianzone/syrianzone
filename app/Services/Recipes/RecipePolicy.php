@@ -38,6 +38,22 @@ final class RecipePolicy
     }
 
     /**
+     * Allow anyone holding at least one of the listed capabilities.
+     *
+     * @throws ActionNotAllowed<403>
+     */
+    public function authorizeAny(Actor $actor, string ...$capabilities): void
+    {
+        foreach ($capabilities as $capability) {
+            if ($actor->can($capability)) {
+                return;
+            }
+        }
+
+        throw ActionNotAllowed::missing($capabilities[0] ?? self::REVIEW);
+    }
+
+    /**
      * Allow any signed-in, non-banned human contributor (never an anonymous guest
      * or an unpermitted MCP agent) to submit community content.
      *

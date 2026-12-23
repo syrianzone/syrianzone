@@ -419,7 +419,7 @@ class PromisePresenter
     /**
      * A sector with what the admin list shows beside it.
      *
-     * @return array<string, mixed>
+     * @return array{id: string, label: string, icon: string|null, isActive: bool, promisesCount: int}
      */
     public function adminSector(PromiseSector $sector): array
     {
@@ -433,7 +433,7 @@ class PromisePresenter
      * A person as the review and people lists show them, with how many
      * promises they have (counted here when the caller did not).
      *
-     * @return array<string, mixed>
+     * @return array{id: string, name: string, title: string|null, image: string|null, xHandle: string|null, imageUrl: string|null, institutionId: string|null, institutionName: string|null, status: string, link: 'govt_official'|'candidate'|'official'|'house'|null, govtOfficialId: string|null, candidateId: string|null, officialEntityId: string|null, houseMemberId: int|null, promisesCount: int, rejectionReason: string|null}
      */
     public function adminSpeaker(PromiseSpeaker $speaker): array
     {

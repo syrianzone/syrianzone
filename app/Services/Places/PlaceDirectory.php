@@ -5,6 +5,7 @@ namespace App\Services\Places;
 use App\Models\Place;
 use App\Models\PlacePhoto;
 use App\Support\ArabicSearch;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -88,6 +89,35 @@ class PlaceDirectory
      */
     public function search(array $filters): LengthAwarePaginator
     {
+        return $this->searchQuery($filters)->paginate(self::PER_PAGE);
+    }
+
+    /**
+     * Slice approved places matching the list filters directly on the full query
+     * using SQL offset/limit so callers (such as Public MCP) can paginate across
+     * all matching rows without double-paginating.
+     *
+     * @param  array{user_id?: int|string|null, category?: string|null, governorate?: string|null, q?: string|null, sort?: string|null}  $filters
+     * @return array{places: list<Place>, total: int}
+     */
+    public function searchSlice(array $filters, int $limit, int $offset = 0): array
+    {
+        $query = $this->searchQuery($filters);
+        $total = (clone $query)->count();
+        $places = $query->skip(max(0, $offset))->take(max(1, $limit))->get()->all();
+
+        return [
+            'places' => $places,
+            'total' => $total,
+        ];
+    }
+
+    /**
+     * @param  array{user_id?: int|string|null, category?: string|null, governorate?: string|null, q?: string|null, sort?: string|null}  $filters
+     * @return Builder<Place>
+     */
+    private function searchQuery(array $filters): Builder
+    {
         $query = Place::where('status', 'approved')->with(self::thumbPhotos());
 
         if (! empty($filters['user_id'])) {
@@ -121,7 +151,7 @@ class PlaceDirectory
             $query->latest();
         }
 
-        return $query->paginate(self::PER_PAGE);
+        return $query;
     }
 
     /**
@@ -180,15 +210,22 @@ class PlaceDirectory
      */
     public function mapGeoJson(): array
     {
-        return Cache::remember(PlaceModerationService::MAP_CACHE_KEY, 300, function () {
+        return Cache::flexible(PlaceModerationService::MAP_CACHE_KEY, [300, 600], function () {
             // Every approved place is a pin, so this is the largest read in the
             // module and it is rebuilt after any moderation or photo change. Plain
             // rows instead of a model per place and per photo, with only the pin's
             // columns (no description, no moderation fields) and only the cover.
+            $minSortByPlace = DB::table('place_photos')
+                ->selectRaw('place_id, min(sort) as min_sort')
+                ->groupBy('place_id');
+
             $covers = DB::table('place_photos')
                 ->join('places', 'places.id', '=', 'place_photos.place_id')
+                ->joinSub($minSortByPlace, 'cover', function ($join): void {
+                    $join->on('cover.place_id', '=', 'place_photos.place_id')
+                        ->on('cover.min_sort', '=', 'place_photos.sort');
+                })
                 ->where('places.status', 'approved')
-                ->whereRaw('place_photos.sort = (select min(cover.sort) from place_photos as cover where cover.place_id = place_photos.place_id)')
                 ->orderBy('place_photos.id')
                 ->get(['place_photos.place_id', 'place_photos.thumb_path', 'place_photos.updated_at']);
 

@@ -37,11 +37,13 @@ The group comes from `resources/data/site-modules.json`. Colours are the nili (l
 | `roznama` | الروزنامة | daily | Wall calendar |
 | `currency` | محوّل الليرة | daily | Banknote between two exchange arrows |
 | `muslim` | الركن الإسلامي | daily | Crescent |
+| `sham` | أحاديث الشام | daily | Dome and minaret of the Umayyad Mosque |
 | `quran` | قارئ القرآن | daily | Open mushaf under the saffron circle |
 | `quran_radio` | إذاعة القرآن | daily | Tabletop radio with antenna and tuning dial |
 | `board` | لوح | daily | Tiled board |
 | `crossings` | المنافذ الحدودية | daily | Border barrier |
 | `abroad` | السوريون في الخارج | daily | Globe with a suitcase |
+| `jobs` | فرص العمل | daily | Briefcase |
 | `phonebook` | دليل الهاتف | daily | Handset with a call wave |
 | `govapps` | التطبيقات الحكومية | daily | App grid, the fourth app is the badge |
 | `ministries` | وزارات سوريا | state | Pediment building |

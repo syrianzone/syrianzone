@@ -3,6 +3,7 @@
 namespace App\Services\Transit;
 
 use App\Models\City;
+use App\Services\Edge\CloudflareEdgePurge;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -47,15 +48,20 @@ class TransitCache
      */
     public function forgetCity(string $cityId): void
     {
+        $paths = ['/transit', '/api/v1/transit/cities'];
         foreach (City::mapGroup($cityId) as $groupMember) {
             Cache::forget($this->mapDataKey($groupMember));
             Cache::forget($this->routesKey(City::mapGroup($groupMember)));
+            $paths[] = "/transit/city/{$groupMember}";
+            $paths[] = "/api/v1/transit/cities/{$groupMember}/routes";
+            $paths[] = "/api/v1/transit/cities/{$groupMember}/map-data";
         }
 
         Cache::forget(self::CITIES);
         // Public API variant: same rows plus governorate icons, so a route
         // count change must not leave it stale for an hour.
         Cache::forget(self::CITIES_API);
+        CloudflareEdgePurge::purgePaths($paths);
     }
 
     /**

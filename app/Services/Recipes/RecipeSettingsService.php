@@ -3,6 +3,8 @@
 namespace App\Services\Recipes;
 
 use App\Models\SiteSetting;
+use App\Services\Edge\CloudflareEdgePurge;
+use App\Support\Ai\GeminiClient;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -21,7 +23,7 @@ final class RecipeSettingsService
      */
     public function get(): array
     {
-        return Cache::remember(self::CACHE_KEY, 300, function (): array {
+        return Cache::flexible(self::CACHE_KEY, [300, 600], function (): array {
             $defaults = $this->defaults();
 
             try {
@@ -32,13 +34,20 @@ final class RecipeSettingsService
 
                 $raw = $row->value;
 
+                $model = $defaults['gemini_model'];
+                if (isset($raw['gemini_model']) && is_string($raw['gemini_model']) && trim($raw['gemini_model']) !== '') {
+                    try {
+                        $model = GeminiClient::normalizeModelName($raw['gemini_model']);
+                    } catch (\InvalidArgumentException) {
+                        $model = $defaults['gemini_model'];
+                    }
+                }
+
                 return [
                     'default_city_id' => isset($raw['default_city_id']) && is_numeric($raw['default_city_id'])
                         ? (int) $raw['default_city_id']
                         : $defaults['default_city_id'],
-                    'gemini_model' => isset($raw['gemini_model']) && is_string($raw['gemini_model']) && trim($raw['gemini_model']) !== ''
-                        ? trim($raw['gemini_model'])
-                        : $defaults['gemini_model'],
+                    'gemini_model' => $model,
                     'randomizer_tag_ids' => isset($raw['randomizer_tag_ids']) && is_array($raw['randomizer_tag_ids'])
                         ? array_values(array_unique(array_map('intval', array_filter($raw['randomizer_tag_ids'], 'is_numeric'))))
                         : $defaults['randomizer_tag_ids'],
@@ -61,7 +70,7 @@ final class RecipeSettingsService
                 ? ($changes['default_city_id'] !== null ? (int) $changes['default_city_id'] : null)
                 : $current['default_city_id'],
             'gemini_model' => array_key_exists('gemini_model', $changes) && is_string($changes['gemini_model']) && trim($changes['gemini_model']) !== ''
-                ? trim($changes['gemini_model'])
+                ? GeminiClient::normalizeModelName($changes['gemini_model'])
                 : $current['gemini_model'],
             'randomizer_tag_ids' => array_key_exists('randomizer_tag_ids', $changes) && is_array($changes['randomizer_tag_ids'])
                 ? array_values(array_unique(array_map('intval', array_filter($changes['randomizer_tag_ids'], 'is_numeric'))))
@@ -81,6 +90,7 @@ final class RecipeSettingsService
     public function flushCache(): void
     {
         Cache::forget(self::CACHE_KEY);
+        CloudflareEdgePurge::purgePaths(['/recipes']);
     }
 
     /**

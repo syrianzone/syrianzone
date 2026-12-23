@@ -28,6 +28,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListGuessWhoCategoriesTool extends AuditedTool
 {
+    protected ?int $defaultLimit = 100;
+
     protected array $permissions = [PermissionCatalogue::GUESSWHO_MANAGE];
 
     public function schema(JsonSchema $schema): array
@@ -36,13 +38,17 @@ class ListGuessWhoCategoriesTool extends AuditedTool
             'only_active' => $schema->boolean()
                 ->description('When true, return only active categories.')
                 ->default(false),
+            'limit' => $this->limitField($schema, 'categories'),
+            'offset' => $this->offsetField($schema, 'categories'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'categories' => $schema->array()
                 ->items($schema->object([
                     'id' => $schema->integer(),
@@ -66,16 +72,21 @@ class ListGuessWhoCategoriesTool extends AuditedTool
 
         $categories = app(GuessWhoEditor::class)->categories(($validated['only_active'] ?? false) === true);
 
+        $presented = $categories->map(fn (GuessWhoCategory $cat) => [
+            'id' => $cat->id,
+            'name_ar' => $cat->name_ar,
+            'name_en' => $cat->name_en,
+            'slug' => $cat->slug,
+            'is_active' => (bool) $cat->is_active,
+            'characters_count' => (int) ($cat->characters_count ?? 0),
+        ])->all();
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
-            'count' => $categories->count(),
-            'categories' => $categories->map(fn (GuessWhoCategory $cat) => [
-                'id' => $cat->id,
-                'name_ar' => $cat->name_ar,
-                'name_en' => $cat->name_en,
-                'slug' => $cat->slug,
-                'is_active' => (bool) $cat->is_active,
-                'characters_count' => (int) ($cat->characters_count ?? 0),
-            ])->all(),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'categories' => $sliced,
         ]);
     }
 }

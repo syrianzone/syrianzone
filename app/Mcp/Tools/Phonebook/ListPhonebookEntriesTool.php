@@ -31,6 +31,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ListPhonebookEntriesTool extends AuditedTool
 {
+    protected ?int $defaultLimit = 100;
+
     public function __construct()
     {
         $this->anyPermissions = PermissionCatalogue::forModule('phonebook');
@@ -54,13 +56,18 @@ class ListPhonebookEntriesTool extends AuditedTool
             'only_active' => $schema->boolean()
                 ->description('When true, return only entries visible on the public site.')
                 ->default(false),
+
+            'limit' => $this->limitField($schema, 'entries'),
+            'offset' => $this->offsetField($schema, 'entries'),
         ];
     }
 
     public function outputSchema(JsonSchema $schema): array
     {
         return [
+            'total' => $schema->integer(),
             'count' => $schema->integer(),
+            'truncated' => $schema->boolean(),
             'entries' => $schema->array()
                 ->items($schema->object([
                     'id' => $schema->string(),
@@ -107,9 +114,14 @@ class ListPhonebookEntriesTool extends AuditedTool
             )
             ->values();
 
+        $presented = $entries->map(fn (PhonebookEntry $entry) => app(PhonebookPresenter::class)->entry($entry))->all();
+        [$sliced, $total, $truncated] = $this->sliceBounded($presented, $request);
+
         return Response::structured([
-            'count' => $entries->count(),
-            'entries' => $entries->map(fn (PhonebookEntry $entry) => app(PhonebookPresenter::class)->entry($entry))->all(),
+            'total' => $total,
+            'count' => count($sliced),
+            'truncated' => $truncated,
+            'entries' => $sliced,
         ]);
     }
 }

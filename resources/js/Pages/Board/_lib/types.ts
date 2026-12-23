@@ -59,6 +59,7 @@ export interface WidgetProps<C = Record<string, unknown>> {
   instanceId: string;
   config: C;
   span: number;                    // resolved column span at the current breakpoint
+  rows: number;                    // height in row units, so a View can lay itself out to fit
   breakpoint: Breakpoint;
   editing: boolean;
   onConfigChange: (patch: Partial<C>) => void;

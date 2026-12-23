@@ -58,6 +58,9 @@ function adminUiGateCases(): array
         'resources/js/Pages/Admin/Promises/Sectors.tsx' => [
             'promises.speakers',
         ],
+        'resources/js/Pages/Transit/admin/Index.tsx' => [
+            'transit.review_drafts', 'transit.approve', 'transit.reject', 'transit.edit_routes', 'transit.delete_routes',
+        ],
     ];
 }
 
@@ -116,11 +119,13 @@ it('does not fire a capability-gated fetch from an ungated mount', function () {
         ->and($page)->toMatch('/useAdminDrafts\([^)]/');
 });
 
-it('hides the transit logs tab from operators who cannot read the audit trail', function () {
+it('hides the transit drafts and import tabs from operators who cannot review drafts', function () {
     $source = file_get_contents(base_path('resources/js/Pages/Transit/admin/Index.tsx'));
 
-    // /admin/routes/logs is tagged transit.review_drafts.
-    expect($source)->toMatch('/canReviewDrafts\s*&&\s*\(\s*<TabsTrigger value="logs"/');
+    // /admin/route-drafts and /admin/routes/import-preview are tagged transit.review_drafts.
+    expect($source)
+        ->toMatch('/canReviewDrafts\s*&&\s*\(\s*<TabsTrigger value="drafts"/')
+        ->toMatch('/canReviewDrafts\s*&&\s*\(\s*<TabsTrigger value="import"/');
 });
 
 it('gates the import publish buttons on the capability the route requires', function () {

@@ -41,9 +41,12 @@ class RecipeAdminPageController extends Controller
     public function index(Request $request): Response
     {
         $actor = Actor::fromRequest($request);
-        $canReview = $actor->can(RecipePolicy::REVIEW);
+        $canModerate = $actor->can(RecipePolicy::REVIEW)
+            || $actor->can(RecipePolicy::APPROVE)
+            || $actor->can(RecipePolicy::DELETE);
+        $canTaxonomy = $actor->can(RecipePolicy::REVIEW) || $actor->can(RecipePolicy::EDIT);
 
-        $overviewCounts = $canReview
+        $overviewCounts = $canModerate
             ? $this->admin->overviewCounts($actor)
             : [
                 'pending' => 0,
@@ -56,26 +59,26 @@ class RecipeAdminPageController extends Controller
                 'pending_lists' => 0,
             ];
 
-        $cities = ($canReview ? $this->admin->listCities($actor) : $this->cities->allWithCounts())
+        $cities = ($canTaxonomy ? $this->admin->listCities($actor) : $this->cities->allWithCounts())
             ->map(fn (RecipeCity $city): array => $this->presenter->city($city))
             ->values()
             ->all();
 
-        $tags = ($canReview ? $this->admin->listTags($actor) : $this->directory->tags())
+        $tags = ($canTaxonomy ? $this->admin->listTags($actor) : $this->directory->tags())
             ->map(fn (RecipeTag $tag): array => $this->presenter->tag($tag))
             ->values()
             ->all();
 
-        $anonymousAuthors = ($canReview
+        $anonymousAuthors = ($canTaxonomy
             ? $this->admin->listAnonymousAuthors($actor)
             : $this->recipes->formOptions($actor)['anonymous_authors'])
             ->map(fn (RecipeAnonymousAuthor $author): array => $this->presenter->anonymousAuthor($author))
             ->values()
             ->all();
 
-        $settings = $canReview ? $this->admin->getSettings($actor) : $this->settings->get();
+        $settings = $canTaxonomy ? $this->admin->getSettings($actor) : $this->settings->get();
 
-        $presets = ($canReview || $actor->can(RecipePolicy::EDIT)
+        $presets = ($canTaxonomy
             ? $this->presets->adminList($actor)
             : $this->presets->active())
             ->map(fn (MealPlanPreset $preset): array => $this->presenter->mealPlanPreset($preset))

@@ -4,6 +4,7 @@ namespace App\Services\Places;
 
 use App\Models\Place;
 use App\Models\PlaceReport;
+use App\Support\Auth\Actor;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
@@ -90,5 +91,33 @@ class PlaceReportService
 
             return $report;
         });
+    }
+
+    /**
+     * Authorise, close an open report, and (for `unpublish`) take the place off
+     * the map after the report update commits. Returns null when already handled.
+     *
+     * @param  'dismiss'|'unpublish'  $action
+     */
+    public function resolve(
+        Actor $actor,
+        int $id,
+        string $action,
+        PlaceModerationService $places,
+        PlacePolicy $policy,
+    ): ?PlaceReport {
+        $policy->authorize($actor, PlacePolicy::APPROVE);
+
+        $report = $this->closeOpen($id, $action);
+
+        if ($report === null) {
+            return null;
+        }
+
+        if ($action === 'unpublish' && $report->place()->value('status') === 'approved') {
+            $places->unpublish($actor, $report->place_id);
+        }
+
+        return $report;
     }
 }

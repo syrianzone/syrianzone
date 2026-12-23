@@ -1,4 +1,4 @@
-export type SuggestionModule = 'govtcvs' | 'syofficial' | 'govapps' | 'phonebook' | 'abroad' | 'sites';
+export type SuggestionModule = 'govtcvs' | 'syofficial' | 'govapps' | 'phonebook' | 'abroad' | 'sites' | 'jobs';
 
 export type SuggestionKind = 'add' | 'edit';
 
@@ -31,6 +31,9 @@ export interface DirectorySuggestionPayload {
     url?: string;
     publisher?: string;
     category?: string;
+    organization?: string;
+    place?: string;
+    deadline?: string;
 }
 
 export interface DirectorySuggestionInput {
@@ -80,9 +83,11 @@ export type IncomingSectionId =
     | 'phonebook'
     | 'abroad'
     | 'sites'
+    | 'jobs'
     | 'promises'
     | 'places'
-    | 'transit';
+    | 'transit'
+    | 'recipes';
 
 export type IncomingItemType =
     | 'directory_add'
@@ -95,7 +100,11 @@ export type IncomingItemType =
     | 'place_edit_suggestion'
     | 'place_report'
     | 'transit_new_route'
-    | 'transit_route_edit';
+    | 'transit_route_edit'
+    | 'recipe_submission'
+    | 'recipe_reapproval'
+    | 'recipe_report'
+    | 'recipe_list';
 
 export interface IncomingSectionSummary {
     id: IncomingSectionId;

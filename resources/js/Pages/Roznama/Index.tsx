@@ -1,13 +1,44 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from '@inertiajs/react';
 import {
-    Calendar, Clock, MapPin, Sparkles, AlertCircle, Info, CalendarDays,
+    Calendar, Sparkles, AlertCircle, Info, CalendarDays,
     ExternalLink, Settings,
 } from 'lucide-react';
-import { Card, CardContent } from "@/Components/ui/card";
-import { Button } from "@/Components/ui/button";
-import { Badge } from "@/Components/ui/badge";
-import { Switch } from "@/Components/ui/switch";
+import { Button } from '@/Components/ui/button';
+import { Badge } from '@/Components/ui/badge';
+import { Switch } from '@/Components/ui/switch';
+import { Label } from '@/Components/ui/label';
+import { Node } from '@/Components/brand/Node';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
+import MainLayout from '@/Layouts/MainLayout';
+import { PageBody, PageHeader } from '@/Components/layout';
+import { api, API_V1, apiErrorMessage, type ApiEnvelope } from '@/Lib/api';
+import {
+    accountPatchForLocation,
+    isDeviceLocation,
+    resolvePlaceLabel,
+    resolveWeatherPoint,
+    useLocationPreference,
+    type LocationPatch,
+} from '@/Domain/location/preference';
+import { PRAYER_METHODS } from '@/Domain/prayer/methods';
+import { hijriDateLabel } from '@/Domain/prayer/hijri';
+import { usePrayerTimes } from '@/Domain/prayer/times';
+import PrayerSettingsFields from '@/Domain/prayer/PrayerSettingsFields';
+import ResponsiveSettingsDialog from '@/Domain/prayer/ResponsiveSettingsDialog';
+import { todayInSyria, todayKey, useMuslimPrefs } from '@/Domain/settings/prefs';
+import { saveAccountSettings } from '@/Domain/settings/accountSettings';
+import { useWeather } from '@/Domain/weather/weather';
+import { formatGregorianSyrian, formatGregorianSyrianShort } from '@/Lib/syrian-date';
+import { usePageDialog } from '@/Lib/appShell';
+import {
+    GOVERNORATES_BY_ID,
+    governorateNameForF3aliaProvince,
+} from '@/Domain/geography/governorates';
+import { daysBetweenIso } from '@/Domain/prayer/ramadan';
+import { variableHolidays, type VariableHolidayId } from './_lib/variableHolidays';
+import { CelestialObservatory, type RoznamaServerToday } from './_components/CelestialObservatory';
+
 interface EventCategory {
     nameAr: string;
     nameEn: string;
@@ -53,47 +84,11 @@ interface F3aliaEvent {
     category: EventCategory | null;
 }
 
-import { Label } from "@/Components/ui/label";
-import MainLayout from '@/Layouts/MainLayout';
-import { PageBody, PageHeader } from '@/Components/layout';
-import { api, API_V1, apiErrorMessage, type ApiEnvelope } from '@/Lib/api';
-import {
-    accountPatchForLocation,
-    isDeviceLocation,
-    resolvePlaceLabel,
-    useLocationPreference,
-    type LocationPatch,
-} from '@/Domain/location/preference';
-import { DEFAULT_PRAYER_METHOD, PRAYER_KEYS, PRAYER_LABELS, PRAYER_METHODS } from '@/Domain/prayer/methods';
-import { formatHijriDate, hijriDateLabel } from '@/Domain/prayer/hijri';
-import { prayerSchedule } from '@/Domain/prayer/nextPrayer';
-import { usePrayerTimes } from '@/Domain/prayer/times';
-import { wallDateIn } from '@/Domain/prayer/zonedTime';
-import { PrayerIcon } from '@/Domain/prayer/PrayerIcon';
-import PrayerSettingsFields from '@/Domain/prayer/PrayerSettingsFields';
-import ResponsiveSettingsDialog from '@/Domain/prayer/ResponsiveSettingsDialog';
-import { todayInSyria, todayKey, useMuslimPrefs } from '@/Domain/settings/prefs';
-import { saveAccountSettings } from '@/Domain/settings/accountSettings';
-import { useWeather } from '@/Domain/weather/weather';
-import { WeatherIcon } from '@/Domain/weather/WeatherIcon';
-import { formatDuration } from '@/Lib/format';
-import { formatGregorianSyrian, formatGregorianSyrianShort } from '@/Lib/syrian-date';
-import { usePageDialog } from '@/Lib/appShell';
-import {
-    GOVERNORATES_BY_ID,
-    governorateNameForF3aliaProvince,
-} from '@/Domain/geography/governorates';
-import { daysBetweenIso } from '@/Domain/prayer/ramadan';
-import { variableHolidays, type VariableHolidayId } from './_lib/variableHolidays';
-
 /** Upstream event links reach an href: only http(s) passes, else the platform. */
 const F3ALIA_HOME = 'https://app.f3alia.com';
 function safeEventUrl(raw: string | null | undefined): string {
     return typeof raw === 'string' && /^https?:\/\//i.test(raw.trim()) ? raw.trim() : F3ALIA_HOME;
 }
-
-// The six rows the card lists, in clock-of-day order.
-const PRAYER_EVENTS = PRAYER_KEYS.map((key) => ({ key, label: PRAYER_LABELS[key] }));
 
 interface ActiveHoliday {
     nameAr: string;
@@ -107,7 +102,7 @@ const VARIABLE_HOLIDAYS: Array<{ id: VariableHolidayId; nameAr: string; nameEn: 
     { id: 'eid-fitr', nameAr: 'عيد الفطر السعيد', nameEn: 'Eid al-Fitr', description: 'عطلة عيد الفطر السعيد (3 أيام).' },
     { id: 'eid-adha', nameAr: 'عيد الأضحى المبارك', nameEn: 'Eid al-Adha', description: 'عطلة عيد الأضحى المبارك (4 أيام).' },
     { id: 'hijri-new-year', nameAr: 'رأس السنة الهجرية', nameEn: 'Islamic New Year', description: 'رأس السنة الهجرية الجديدة.' },
-    { id: 'mawlid', nameAr: 'المولد النبوي الشريف', nameEn: 'Prophet\'s Birthday', description: 'ذكرى المولد النبوي الشريف.' },
+    { id: 'mawlid', nameAr: 'المولد النبوي الشريف', nameEn: "Prophet's Birthday", description: 'ذكرى المولد النبوي الشريف.' },
     { id: 'western-easter', nameAr: 'عيد الفصح المجيد (غربي)', nameEn: 'Western Easter', description: 'عيد الفصح المجيد (التقويم الغربي).' },
     { id: 'eastern-easter', nameAr: 'عيد الفصح المجيد (شرقي)', nameEn: 'Eastern Easter', description: 'عيد الفصح المجيد (التقويم الشرقي).' },
 ];
@@ -121,7 +116,7 @@ function holidaysForYear(year: number): ActiveHoliday[] {
         { nameAr: 'عيد الجلاء', nameEn: 'Evacuation Day', date: new Date(year, 3, 17), description: 'ذكرى جلاء آخر جندي فرنسي عن الأراضي السورية عام 1946.' },
         { nameAr: 'عيد العمال العالمي', nameEn: "International Workers' Day", date: new Date(year, 4, 1), description: 'تكريم للعمال وجهودهم.' },
         { nameAr: 'عيد التحرير الوطني', nameEn: 'National Liberation Day', date: new Date(year, 11, 8), description: 'العيد الوطني الجديد المعتمد بموجب المرسوم 188 لعام 2025 احتفاءً بسقوط الاستبداد عام 2024.', isNew: true },
-        { nameAr: 'عيد الميلاد المجيد', nameEn: 'Christmas Day', date: new Date(year, 11, 25), description: 'ذكرى ميلاد السيد المسيح عليه السلام.' }
+        { nameAr: 'عيد الميلاد المجيد', nameEn: 'Christmas Day', date: new Date(year, 11, 25), description: 'ذكرى ميلاد السيد المسيح عليه السلام.' },
     ];
 
     // Reviewed dates where the table has the year, computed ones past it.
@@ -138,12 +133,6 @@ function holidaysForYear(year: number): ActiveHoliday[] {
     }
 
     return list.sort((a, b) => a.date.getTime() - b.date.getTime());
-}
-
-interface RoznamaServerToday {
-    iso: string;
-    gregorianAr: string;
-    hijriAr: string;
 }
 
 interface RoznamaRamadanLead {
@@ -167,171 +156,13 @@ function parseIsoCalendarDate(iso?: string): Date | null {
     return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
 }
 
-/** Leaf 1-second clock so the rest of Roznama doesn't re-render every second. */
-function LiveClockDisplay({
-    mounted,
-    prayerTimeZone,
-    apiHijri,
-    serverToday,
-    fallbackDate,
-}: {
-    mounted: boolean;
-    prayerTimeZone?: string;
-    apiHijri: string | null;
-    serverToday?: RoznamaServerToday;
-    fallbackDate: Date;
-}) {
-    const [now, setNow] = useState<Date>(() => new Date());
-
-    useEffect(() => {
-        if (!mounted) return;
-        setNow(new Date());
-        const timer = setInterval(() => setNow(new Date()), 1000);
-        return () => clearInterval(timer);
-    }, [mounted]);
-
-    const timeText = mounted
-        ? now.toLocaleTimeString('en-US', {
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-              hour12: false,
-              timeZone: prayerTimeZone,
-          })
-        : '--:--:--';
-
-    const gregorianText = mounted
-        ? prayerTimeZone
-            ? (() => {
-                  const wall = wallDateIn(now, prayerTimeZone);
-                  return formatGregorianSyrian(new Date(wall.year, wall.month - 1, wall.day), 'latn');
-              })()
-            : formatGregorianSyrian(now, 'latn')
-        : serverToday?.gregorianAr || formatGregorianSyrian(fallbackDate, 'latn');
-
-    const hijriText = mounted
-        ? apiHijri || formatHijriDate(now, prayerTimeZone, 'latn')
-        : serverToday?.hijriAr || '\u00A0';
-
-    return (
-        <div className="text-center py-5 bg-muted/35 rounded-2xl">
-            <div className="text-5xl font-bold text-foreground font-mono tracking-wider mb-2 tabular-nums">
-                {timeText}
-            </div>
-            <div className="text-sm font-semibold text-foreground mt-2">
-                {gregorianText}
-            </div>
-            <div className="text-xs text-primary font-medium mt-1 min-h-[1rem]">
-                {hijriText}
-            </div>
-        </div>
-    );
-}
-
-/** Leaf 1-second prayer countdown + schedule rows so ticking stays local. */
-function LivePrayerSchedule({
-    prayerTimes,
-    prayerTimeZone,
-    loading,
-    error,
-}: {
-    prayerTimes: ReturnType<typeof usePrayerTimes>['timings'];
-    prayerTimeZone?: string;
-    loading: boolean;
-    error: string | null;
-}) {
-    const [now, setNow] = useState<Date>(() => new Date());
-
-    useEffect(() => {
-        if (!prayerTimes) return;
-        setNow(new Date());
-        const timer = setInterval(() => setNow(new Date()), 1000);
-        return () => clearInterval(timer);
-    }, [prayerTimes]);
-
-    const schedule = useMemo(
-        () => prayerSchedule(prayerTimes, now, { timeZone: prayerTimeZone }),
-        [prayerTimes, now, prayerTimeZone],
-    );
-
-    return (
-        <>
-            {schedule?.next ? (
-                <div className="bg-primary/10 rounded-xl p-4 mb-4 flex items-center justify-between min-h-[76px]">
-                    <div className="flex items-center gap-3">
-                        <div className="p-2 bg-primary/15 rounded-lg text-primary">
-                            <PrayerIcon prayer={schedule.next.key} className="h-5 w-5" />
-                        </div>
-                        <div>
-                            <span className="font-bold text-primary text-base">
-                                {schedule.next.isPrayer ? `صلاة ${schedule.next.label}` : schedule.next.label}
-                            </span>
-                        </div>
-                    </div>
-                    <div className="text-end font-mono tabular-nums">
-                        <span className="text-xs text-foreground/70 block text-start font-medium">المتبقي</span>
-                        <span className="text-xl font-bold text-primary tracking-wider">
-                            {formatDuration(schedule.next.remainingMs)}
-                        </span>
-                    </div>
-                </div>
-            ) : (
-                <div className="mb-4 min-h-[76px] rounded-xl bg-muted/35" aria-hidden="true" />
-            )}
-
-            {loading || !prayerTimes ? (
-                error ? (
-                    <div className="text-center py-8 text-sm text-destructive flex flex-col items-center gap-2 min-h-[348px] justify-center">
-                        <AlertCircle className="h-8 w-8 text-destructive" aria-hidden="true" />
-                        <p role="alert">{error}</p>
-                    </div>
-                ) : (
-                    <div className="min-h-[348px]" aria-hidden="true" />
-                )
-            ) : (
-                <div className="divide-y divide-border/60 min-h-[348px]">
-                    {PRAYER_EVENTS.map((ev) => {
-                        const isActive = schedule?.active?.key === ev.key;
-                        const isNext = schedule?.next?.key === ev.key;
-                        return (
-                            <div
-                                key={ev.key}
-                                className={`flex items-center justify-between px-3 py-3 transition-colors ${
-                                    isActive
-                                        ? 'rounded-xl bg-primary text-primary-foreground shadow-xs'
-                                        : isNext
-                                        ? 'rounded-xl bg-primary/10 text-foreground'
-                                        : 'rounded-lg text-foreground hover:bg-muted/35'
-                                }`}
-                            >
-                                <div className="flex items-center gap-3">
-                                    <PrayerIcon
-                                        prayer={ev.key}
-                                        className={`h-4 w-4 ${
-                                            isActive
-                                                ? 'text-primary-foreground'
-                                                : ev.key === 'Sunrise'
-                                                ? 'text-warning'
-                                                : 'text-primary'
-                                        }`}
-                                    />
-                                    <span className="font-semibold text-sm">{ev.label}</span>
-                                    {isActive && (
-                                        <Badge className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 text-[10px] font-bold h-5 px-1.5">
-                                            الآن
-                                        </Badge>
-                                    )}
-                                </div>
-                                <span className="font-mono text-sm font-bold tabular-nums">
-                                    {prayerTimes[ev.key]}
-                                </span>
-                            </div>
-                        );
-                    })}
-                </div>
-            )}
-        </>
-    );
+/** Deterministic Damascus midday instant from `YYYY-MM-DD` so SSR & initial hydration match. */
+function parseIsoDamascusMidday(iso?: string, fallbackYear?: number): Date {
+    const match = iso ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso) : null;
+    if (match) {
+        return new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 9, 0, 0));
+    }
+    return new Date(Date.UTC(fallbackYear ?? 2026, 0, 1, 9, 0, 0));
 }
 
 export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageProps) {
@@ -347,9 +178,13 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
     const handleMethodChange = (next: number) => {
         setPrefs({ method: next });
     };
-    const [todayDate, setTodayDate] = useState<Date>(
-        () => parseIsoCalendarDate(serverToday?.iso) ?? new Date(serverYear ?? new Date().getFullYear(), 0, 1),
+
+    const ssrMidday = useMemo(
+        () => parseIsoDamascusMidday(serverToday?.iso, serverYear),
+        [serverToday?.iso, serverYear],
     );
+
+    const [todayDate, setTodayDate] = useState<Date>(() => ssrMidday);
     const [mounted, setMounted] = useState(false);
     const { weather } = useWeather(location, { enabled: mounted });
     const {
@@ -358,6 +193,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
         loading,
         error: prayerError,
         timeZone: prayerTimeZone,
+        reload: reloadPrayerTimes,
     } = usePrayerTimes(location, method, { enabled: mounted });
     const error = prayerError
         ? prayerError.timedOut
@@ -370,10 +206,8 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
     const [loadingEvents, setLoadingEvents] = useState(true);
     const [eventsError, setEventsError] = useState<string | null>(null);
 
-    const nextEvent = useMemo(() => {
-        return events.length > 0 ? events[0] : null;
-    }, [events]);
-    
+    const nextEvent = useMemo(() => (events.length > 0 ? events[0] : null), [events]);
+
     // Storage can throw (blocked site data, private mode): the toggle still works.
     const [hidePassed, setHidePassed] = useState<boolean>(() => {
         if (typeof window === 'undefined') return false;
@@ -399,11 +233,33 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
         return () => clearInterval(timer);
     }, []);
 
+    // The national calendar day, not this browser's: the same boundary the
+    // prayer log and the timings API use. One value for the holiday filter, the
+    // "days left" badge and the events filter, recomputed once per day.
+    const syriaDayKey = mounted ? todayKey(todayDate) : (serverToday?.iso ?? todayKey(todayDate));
+    const lastPrayerDayKeyRef = useRef<string | null>(null);
+    useEffect(() => {
+        if (!mounted) return;
+        if (lastPrayerDayKeyRef.current === null) {
+            lastPrayerDayKeyRef.current = syriaDayKey;
+            return;
+        }
+        if (lastPrayerDayKeyRef.current !== syriaDayKey) {
+            lastPrayerDayKeyRef.current = syriaDayKey;
+            reloadPrayerTimes();
+        }
+    }, [mounted, syriaDayKey, reloadPrayerTimes]);
+
     useEffect(() => {
         if (!mounted) return;
 
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 10000);
+        let superseded = false;
+        let timedOut = false;
+        const timer = setTimeout(() => {
+            timedOut = true;
+            ctrl.abort();
+        }, 10000);
 
         const fetchF3aliaEvents = async () => {
             setLoadingEvents(true);
@@ -415,6 +271,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                     },
                     signal: ctrl.signal,
                 })).data;
+                if (superseded) return;
                 const fetchedEvents = (payload.events ?? []).map((e) => ({
                     id: e.id,
                     name: e.name,
@@ -428,25 +285,34 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                     ticketPrice: e.ticket_price ?? 0,
                     eventDate: e.event_date,
                     eventTime: e.event_time ?? '',
-                    endDate: undefined,
-                    category: e.category ? { nameAr: e.category, nameEn: '' } : undefined,
+                    category: e.category ? { nameAr: e.category, nameEn: '' } : null,
                 })) as F3aliaEvent[];
-                const todayStr = todayKey();
                 const upcoming = fetchedEvents
-                    .filter(e => e.eventDate >= todayStr)
+                    .filter((e) => e.eventDate >= syriaDayKey)
                     .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
                 setEvents(upcoming);
             } catch (err) {
-                if (ctrl.signal.aborted) return;
-                setEventsError(apiErrorMessage(err, 'فشل تحميل الفعاليات'));
+                if (superseded) return;
+                setEventsError(
+                    timedOut
+                        ? 'انتهت مهلة جلب الفعاليات. حاول مجدداً.'
+                        : apiErrorMessage(err, 'فشل تحميل الفعاليات'),
+                );
             } finally {
-                setLoadingEvents(false);
+                clearTimeout(timer);
+                if (!superseded) {
+                    setLoadingEvents(false);
+                }
             }
         };
 
         fetchF3aliaEvents();
-        return () => { clearTimeout(timer); ctrl.abort(); };
-    }, [location.city, showOtherGovEvents, mounted]);
+        return () => {
+            superseded = true;
+            clearTimeout(timer);
+            ctrl.abort();
+        };
+    }, [location.city, showOtherGovEvents, mounted, syriaDayKey]);
 
     /** Device storage belongs to Domain/location; the account mirror is ours. */
     const handleLocationChange = (patch: LocationPatch) => {
@@ -457,45 +323,44 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
     /** An event's `YYYY-MM-DD` is a calendar date: never parse it as UTC midnight. */
     const formatEventDate = (value: string) => {
         const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-        return m ? formatGregorianSyrian(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), 'latn') : formatGregorianSyrianShort(value, 'latn');
+        return m
+            ? formatGregorianSyrian(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), 'latn')
+            : formatGregorianSyrianShort(value, 'latn');
     };
 
     const apiHijri = hijriDateLabel(hijri);
 
-    // Once per year, not once per clock tick.
-    const currentYear = mounted ? todayDate.getFullYear() : (serverYear ?? todayDate.getFullYear());
+    // Once per year, aligned with the Syria calendar day used by startOfToday.
+    const currentYear = mounted ? todayInSyria(todayDate).getFullYear() : (serverYear ?? todayDate.getUTCFullYear());
     const holidays = useMemo(() => holidaysForYear(currentYear), [currentYear]);
 
-    // The national calendar day, not this browser's: the same boundary the
-    // prayer log and the timings API use. One value for the holiday filter, the
-    // "days left" badge and the events filter, recomputed once per day.
-    const syriaDayKey = mounted ? todayKey(todayDate) : (serverToday?.iso ?? todayKey(todayDate));
     const startOfToday = useMemo(
         () => (mounted ? todayInSyria(todayDate) : (parseIsoCalendarDate(serverToday?.iso) ?? new Date(currentYear, 0, 1))),
         [mounted, syriaDayKey, serverToday?.iso, currentYear],
     );
 
     const nextHoliday = useMemo(() => {
-        const next = holidays.find(h => h.date >= startOfToday) ?? holidaysForYear(currentYear + 1)[0];
-
+        const next = holidays.find((h) => h.date >= startOfToday) ?? holidaysForYear(currentYear + 1)[0];
         const daysLeft = Math.ceil((next.date.getTime() - startOfToday.getTime()) / (1000 * 60 * 60 * 24));
         return { ...next, daysLeft };
     }, [holidays, currentYear, startOfToday]);
 
     const filteredHolidays = useMemo(() => {
         if (!hidePassed) return holidays;
-        return holidays.filter(h => h.date >= startOfToday);
+        return holidays.filter((h) => h.date >= startOfToday);
     }, [holidays, hidePassed, startOfToday]);
 
-    const activeGov = GOVERNORATES_BY_ID[location.city] ?? GOVERNORATES_BY_ID['damascus'];
-    // Labels follow the effective location: a resolved GPS/IP point wins over
-    // the manual governorate while active. Read only after mount — localStorage
-    // differs between the server render and the first client render.
+    const damascus = GOVERNORATES_BY_ID['damascus'];
+    const activeGov = GOVERNORATES_BY_ID[location.city] ?? damascus;
+    // Labels and coordinates follow the effective location only after mount so
+    // SSR and the first client render always match Damascus defaults.
     const geoActive = mounted && isDeviceLocation(location) ? location.geo : null;
     const placeLabel = mounted ? resolvePlaceLabel(location) : activeGov.nameAr;
+    const coords = mounted ? resolveWeatherPoint(location) : { lat: damascus.lat, lon: damascus.lng };
 
     const ramadanStart = ramadan?.expectedStartDate ?? '2027-02-08';
     const ramadanHijriYear = ramadan?.hijriYear ?? 1448;
+    const ramadanGregorianYear = Number(/^(\d{4})/.exec(ramadanStart)?.[1]) || currentYear;
     const ramadanDaysLeft = ramadan
         ? ramadan.daysLeft
         : Math.max(0, daysBetweenIso(serverToday?.iso ?? syriaDayKey, ramadanStart));
@@ -503,14 +368,14 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
 
     return (
         <MainLayout>
-            <div 
-                className="min-h-screen text-foreground transition-colors" 
+            <div
+                className="min-h-dvh text-foreground transition-colors"
                 dir="rtl"
-                style={{ fontFamily: "var(--site-font, inherit)" }}
+                style={{ fontFamily: 'var(--site-font, inherit)' }}
             >
                 <PageHeader
                     title={`الروزنامة السورية ${currentYear} — التقويم والعطل الرسمية`}
-                    description="الروزنامة (التقويم) السورية لعرض التاريخ اليوم ميلادياً وهجرياً، والأعياد والعطل الرسمية، وكم باقي على رمضان ومواقيت الصلاة بتوقيت دمشق (وتُعرف أيضاً باسم «روزناما» سوريا)."
+                    description="الروزنامة (التقويم) السورية لعرض التاريخ اليوم ميلادياً وهجرياً، والطور القمري ومسار النهار، والأعياد والعطل الرسمية، وكم باقي على رمضان ومواقيت الصلاة بتوقيت دمشق (وتُعرف أيضاً باسم «روزناما» سوريا)."
                     divider
                     actions={(
                         <Button
@@ -526,456 +391,407 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                     )}
                 />
 
-                <PageBody className="pt-6">
-                    <Card className="mb-6 border-primary/20 bg-primary/5 shadow-sm">
-                        <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">
+                <PageBody className="pt-6 pb-10">
+                    {/* Band 1: Open Frameless Al-Madar Observatory (Today, NASA Moon, Solar Horizon & Prayers) */}
+                    <CelestialObservatory
+                        mounted={mounted}
+                        referenceDate={mounted ? todayDate : ssrMidday}
+                        latitude={coords.lat}
+                        longitude={coords.lon}
+                        placeLabel={placeLabel}
+                        isAutoGeo={Boolean(geoActive)}
+                        weather={weather}
+                        prayerTimes={prayerTimes}
+                        prayerTimeZone={prayerTimeZone}
+                        apiHijri={apiHijri}
+                        serverToday={serverToday}
+                        fallbackDate={startOfToday}
+                        loadingPrayer={loading}
+                        prayerError={error}
+                        method={method}
+                        chosenMethod={chosenMethod}
+                    />
+
+                    {/* Band 2: Editorial Milestones Strip — Next National Holiday & Ramadan Countdown (zero nested boxes) */}
+                    <section
+                        aria-label="المناسبة القادمة وعداد رمضان"
+                        className="grid grid-cols-1 gap-8 border-b border-border py-7 md:grid-cols-12 lg:gap-10"
+                    >
+                        {nextHoliday && (
+                            <div className="flex flex-col justify-between md:col-span-7">
+                                <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+                                    <div className="min-w-0 space-y-1.5">
+                                        <div className="flex items-center gap-2 text-xs font-semibold text-primary">
+                                            <Node size="xs" />
+                                            <span>المناسبة الوطنية القادمة</span>
+                                        </div>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <h2 className="font-display text-2xl font-extrabold text-foreground">
+                                                {nextHoliday.nameAr}
+                                            </h2>
+                                            {nextHoliday.isNew && (
+                                                <Badge className="h-5 bg-success px-1.5 text-[10px] text-success-foreground hover:bg-success/90">
+                                                    جديد
+                                                </Badge>
+                                            )}
+                                        </div>
+                                        <p className="max-w-prose text-xs leading-relaxed text-muted-foreground">
+                                            {nextHoliday.description}
+                                        </p>
+                                        <div className="flex items-center gap-1.5 pt-0.5 text-xs font-semibold text-primary">
+                                            <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                            <span>{formatGregorianSyrian(nextHoliday.date, 'latn')}</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="shrink-0 border-s-2 border-primary/35 ps-4 text-start sm:border-s sm:border-border/70 sm:ps-6 sm:text-center">
+                                        <span className="block text-[11px] font-medium text-muted-foreground">متبقٍ عليها</span>
+                                        <span className="mt-0.5 block font-mono text-4xl font-extrabold leading-none text-primary tabular-nums">
+                                            {nextHoliday.daysLeft}
+                                        </span>
+                                        <span className="mt-1 block text-xs font-semibold text-foreground">
+                                            {nextHoliday.daysLeft === 0
+                                                ? 'اليوم!'
+                                                : nextHoliday.daysLeft === 1
+                                                    ? 'يوم واحد'
+                                                    : nextHoliday.daysLeft === 2
+                                                        ? 'يومان'
+                                                        : 'يوم'}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {nextEvent && (
+                                    <div className="mt-5 flex flex-col items-start justify-between gap-2.5 border-t border-border/50 pt-3.5 text-xs sm:flex-row sm:items-center">
+                                        <div className="min-w-0 space-y-0.5">
+                                            <div className="flex items-center gap-1.5 font-bold text-primary">
+                                                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                                <span className="truncate">الفعالية القادمة: {nextEvent.name}</span>
+                                            </div>
+                                            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                                                <span className="font-semibold text-foreground/80">
+                                                    {governorateNameForF3aliaProvince(nextEvent.province) || nextEvent.provinceName}
+                                                </span>
+                                                <span aria-hidden="true">·</span>
+                                                <span>{formatEventDate(nextEvent.eventDate)}</span>
+                                                {nextEvent.eventTime && (
+                                                    <>
+                                                        <span aria-hidden="true">·</span>
+                                                        <span dir="ltr" className="font-mono tabular-nums">
+                                                            {nextEvent.eventTime}
+                                                        </span>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <a
+                                            href={nextEvent.eventLink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex shrink-0 items-center gap-1 font-bold text-primary hover:underline"
+                                        >
+                                            <span>التفاصيل</span>
+                                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                        </a>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Single-surface Ramadan callout separated by a hairline */}
+                        <div className="flex flex-col justify-between gap-4 border-t border-border/60 pt-6 md:col-span-5 md:border-s md:border-t-0 md:ps-8 md:pt-0">
                             <div>
-                                <p className="font-bold text-sm text-foreground">
-                                    كم باقي على رمضان {ramadanHijriYear}؟{' '}
-                                    <span className="text-primary">
-                                        {ramadanStatus === 'during'
-                                            ? 'شهر رمضان جارٍ حالياً'
-                                            : ramadanStatus === 'after'
-                                                ? 'إمساكية رمضان 1448 هـ / 2027 م'
-                                                : `متبقٍ ${ramadanDaysLeft} يوماً`}
-                                    </span>
+                                <div className="flex items-center gap-2 text-xs font-semibold text-primary">
+                                    <Node size="xs" />
+                                    <span>إمساكية رمضان</span>
+                                </div>
+                                <h2 className="mt-1.5 font-display text-xl font-extrabold text-foreground">
+                                    كم باقي على رمضان {ramadanHijriYear}؟
+                                </h2>
+                                <p className="mt-1 text-lg font-bold text-primary">
+                                    {ramadanStatus === 'during'
+                                        ? 'شهر رمضان جارٍ حالياً'
+                                        : ramadanStatus === 'after'
+                                            ? `إمساكية رمضان ${ramadanHijriYear} هـ / ${ramadanGregorianYear} م`
+                                            : `متبقٍ ${ramadanDaysLeft} يوماً`}
                                 </p>
-                                <p className="text-xs text-muted-foreground mt-0.5">
+                                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                                     الغرة الفلكية المتوقعة: {formatGregorianSyrianShort(ramadanStart, 'latn')} — مواعيد الإمساك والفجر والإفطار لجميع المحافظات.
                                 </p>
                             </div>
-                            <Link
-                                href="/muslim/ramadan"
-                                className="text-xs font-semibold text-primary hover:underline shrink-0"
-                            >
-                                عرض إمساكية رمضان
-                            </Link>
-                        </CardContent>
-                    </Card>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 items-stretch">
-                        
-                        <div className="space-y-6 flex flex-col">
-                            
-                            <Card className="border-border bg-card/60 backdrop-blur-sm shadow-sm overflow-hidden">
-                                <CardContent className="p-6">
-                                    <div className="flex justify-between items-center mb-5">
-                                        <div className="flex items-center gap-2 text-muted-foreground text-sm font-medium">
-                                            <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
-                                            <span>{placeLabel}</span>
-                                            {geoActive && (
-                                                <Badge variant="secondary" className="text-[10px]">موقع تلقائي</Badge>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    <LiveClockDisplay
-                                        mounted={mounted}
-                                        prayerTimeZone={prayerTimeZone}
-                                        apiHijri={apiHijri}
-                                        serverToday={serverToday}
-                                        fallbackDate={startOfToday}
-                                    />
-
-                                    <div className="mt-3 p-3.5 bg-muted/35 rounded-xl flex items-center justify-between min-h-[64px]">
-                                        <div className="flex items-center gap-3">
-                                            {weather ? (
-                                                <>
-                                                    <span className="text-2xl"><WeatherIcon code={weather.icon} className="h-6 w-6" /></span>
-                                                    <div>
-                                                        <div className="font-semibold text-sm text-foreground">{weather.temp}°C</div>
-                                                        <div className="text-xs text-muted-foreground">{weather.description}</div>
-                                                    </div>
-                                                </>
-                                            ) : (
-                                                <div className="h-9" aria-hidden="true" />
-                                            )}
-                                        </div>
-                                        <Badge variant="secondary" className="text-[10px] h-5">
-                                            الطقس في {placeLabel}
-                                        </Badge>
-                                    </div>
-                                </CardContent>
-                            </Card>
-
-                            {nextHoliday && (
-                                <Card className="border-primary/20 bg-gradient-to-br from-primary/5 via-card to-card shadow-sm overflow-hidden relative flex-1 flex flex-col justify-center">
-                                    <div className="absolute top-0 end-0 bg-primary/10 text-primary px-3 py-1 text-xs font-semibold rounded-es-lg">
-                                        المناسبة القادمة
-                                    </div>
-                                    <CardContent className="p-6">
-                                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mt-2">
-                                            <div className="space-y-2">
-                                                <div className="flex items-center gap-2 flex-wrap">
-                                                    <h2 className="text-lg font-bold text-foreground">{nextHoliday.nameAr}</h2>
-                                                    {nextHoliday.isNew && (
-                                                        <Badge className="bg-success hover:bg-success/90 text-success-foreground text-[9px] h-4 px-1">
-                                                            جديد
-                                                        </Badge>
-                                                    )}
-                                                </div>
-                                                <p className="text-xs text-muted-foreground">{nextHoliday.description}</p>
-                                                <div className="flex items-center gap-2 text-xs font-medium text-primary">
-                                                    <CalendarDays className="h-4 w-4" aria-hidden="true" />
-                                                    <span>
-                                                        {formatGregorianSyrian(nextHoliday.date, 'latn')}
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            <div className="bg-primary text-primary-foreground px-5 py-3 rounded-2xl text-center shadow-md self-stretch sm:self-auto flex flex-col justify-center min-w-[110px]">
-                                                <span className="text-[10px] uppercase opacity-85 block mb-1">متبقٍ عليها</span>
-                                                <span className="text-2xl font-extrabold font-mono leading-none tabular-nums">
-                                                    {nextHoliday.daysLeft}
-                                                </span>
-                                                <span className="text-[10px] mt-1 block">
-                                                    {nextHoliday.daysLeft === 0 ? 'اليوم!' : nextHoliday.daysLeft === 1 ? 'يوم واحد' : nextHoliday.daysLeft === 2 ? 'يومان' : 'يوم'}
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        {nextEvent && (
-                                            <div className="mt-4 pt-4 border-t border-border/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs" dir="rtl">
-                                                <div className="space-y-1">
-                                                    <div className="flex items-center gap-1.5 text-primary font-bold">
-                                                        <Sparkles className="h-3.5 w-3.5 animate-pulse" aria-hidden="true" />
-                                                        <span>الفعالية القادمة: {nextEvent.name}</span>
-                                                    </div>
-                                                    <div className="text-[11px] text-muted-foreground flex items-center gap-2 flex-wrap">
-                                                        <span className="font-semibold text-foreground/80">
-                                                            {governorateNameForF3aliaProvince(nextEvent.province) || nextEvent.provinceName}
-                                                        </span>
-                                                        <span aria-hidden="true">•</span>
-                                                        <span>{formatEventDate(nextEvent.eventDate)}</span>
-                                                        {nextEvent.eventTime && (
-                                                            <>
-                                                                <span aria-hidden="true">•</span>
-                                                                <span className="font-mono">{nextEvent.eventTime}</span>
-                                                            </>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                                <a
-                                                    href={nextEvent.eventLink}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="text-[11px] font-bold text-primary hover:underline inline-flex items-center gap-0.5 bg-primary/10 px-2.5 py-1 rounded-md hover:bg-primary/15 transition-colors shrink-0"
-                                                >
-                                                    <span>التفاصيل</span>
-                                                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                                                </a>
-                                            </div>
-                                        )}
-                                    </CardContent>
-                                </Card>
-                            )}
-
+                            <div>
+                                <Link
+                                    href="/muslim/ramadan"
+                                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                                >
+                                    <span>عرض إمساكية رمضان</span>
+                                </Link>
+                            </div>
                         </div>
+                    </section>
 
-                        <div className="flex flex-col">
-                            
-                            <Card className="border-border bg-card/60 backdrop-blur-sm shadow-sm h-full flex flex-col justify-between">
-                                <CardContent className="p-6 flex-1 flex flex-col justify-between">
-                                    <div>
-                                        <div className="flex items-center justify-between mb-4 border-b border-border/60 pb-3">
-                                            <h2 className="font-bold text-lg text-foreground flex items-center gap-2 min-w-0">
-                                                <Clock className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-                                                <span className="truncate">مواقيت الصلاة في {placeLabel}</span>
-                                            </h2>
-                                            <div className="flex shrink-0 items-center gap-1.5">
-                                                {apiHijri && (
-                                                    <Badge variant="outline" className="hidden text-[10px] sm:inline-flex">
-                                                        {apiHijri} هـ
-                                                    </Badge>
-                                                )}
-                                                <Button aria-label="إعدادات الروزنامة"
-                                                    variant="ghost" size="icon" className="h-8 w-8"
-                                                    title="إعدادات الروزنامة"
-                                                    onClick={() => setRoznamaSettingsOpen(true)}
-                                                >
-                                                    <Settings className="h-4 w-4" aria-hidden="true" />
-                                                </Button>
-                                            </div>
-                                        </div>
-
-                                        <LivePrayerSchedule
-                                            prayerTimes={prayerTimes}
-                                            prayerTimeZone={prayerTimeZone}
-                                            loading={loading}
-                                            error={error}
+                    {/* Band 3: Open Two-Column Editorial Lists — Official Holidays & Upcoming F3alia Events */}
+                    <section
+                        aria-label="العطل الرسمية والفعاليات القادمة"
+                        className="grid grid-cols-1 gap-8 border-b border-border py-7 lg:grid-cols-2 lg:gap-10"
+                    >
+                        {/* Official Holidays Column */}
+                        <div className="flex flex-col justify-between">
+                            <div>
+                                <div className="mb-4 flex flex-col items-start justify-between gap-3 border-b border-border/60 pb-3 sm:flex-row sm:items-center">
+                                    <SectionHeading as="h2">
+                                        العطل الرسمية في سوريا ({currentYear}م)
+                                    </SectionHeading>
+                                    <div className="flex items-center gap-2">
+                                        <Switch
+                                            id="hide-passed"
+                                            dir="rtl"
+                                            checked={hidePassed}
+                                            onCheckedChange={setHidePassed}
                                         />
+                                        <Label htmlFor="hide-passed" className="cursor-pointer text-xs font-semibold text-muted-foreground">
+                                            إخفاء العطل المنقضية
+                                        </Label>
                                     </div>
-
-                                    <div className="text-[10px] text-muted-foreground mt-4 text-center leading-relaxed space-y-1.5">
-                                        <p>
-                                            {method === DEFAULT_PRAYER_METHOD || !chosenMethod
-                                                ? 'طريقة رابطة العالم الإسلامي (فجر 18° وعشاء 17°)، معتمد من وزارة الأوقاف.'
-                                                : `طريقة ${chosenMethod.nameAr} (${chosenMethod.detail}) — اخترتها في الإعدادات.`}
-                                        </p>
-                                        <p>
-                                            <Link href="/muslim/ramadan" className="font-semibold text-primary hover:underline">
-                                                إمساكية رمضان 1448 هـ / 2027 م
-                                            </Link>
-                                        </p>
-                                    </div>
-                                </CardContent>
-                            </Card>
-
-                        </div>
-
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 items-stretch">
-                        
-                        <Card className="border-border bg-card/60 backdrop-blur-sm shadow-sm h-full flex flex-col justify-between">
-                            <CardContent className="p-6 flex flex-col justify-between h-full">
-                                <div>
-                                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5 border-b border-border/60 pb-3">
-                                        <div>
-                                            <h2 className="font-bold text-lg text-foreground flex items-center gap-2">
-                                                <Calendar className="h-5 w-5 text-primary" />
-                                                <span>العطل الرسمية في سوريا ({currentYear}م)</span>
-                                            </h2>
-                                        </div>
-                                        <div className="flex items-center gap-4">
-                                            <div className="flex items-center gap-2 bg-muted/35 px-3 py-1.5 rounded-lg">
-                                                <Switch
-                                                    id="hide-passed"
-                                                    dir="rtl"
-                                                    checked={hidePassed}
-                                                    onCheckedChange={setHidePassed}
-                                                />
-                                                <Label htmlFor="hide-passed" className="text-xs font-semibold cursor-pointer">
-                                                    إخفاء العطل المنقضية
-                                                </Label>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {filteredHolidays.length === 0 ? (
-                                        <div className="text-center py-12 text-sm text-muted-foreground">
-                                            <Calendar className="h-8 w-8 text-muted-foreground/60 mx-auto mb-2" />
-                                            <p>لا توجد عطلات رسمية متبقية لهذا العام.</p>
-                                        </div>
-                                    ) : (
-                                        <div className="divide-y divide-border/60">
-                                            {filteredHolidays.map((holiday, idx) => {
-                                                const isPast = holiday.date < startOfToday;
-                                                const daysDiff = Math.ceil((holiday.date.getTime() - startOfToday.getTime()) / (1000 * 60 * 60 * 24));
-                                                
-                                                return (
-                                                    <div 
-                                                        key={idx}
-                                                        className={`flex items-center justify-between py-3 px-2 rounded-lg transition-colors gap-4 ${isPast ? '' : 'hover:bg-muted/35'}`}
-                                                    >
-                                                        <div className="space-y-1 min-w-0">
-                                                            <div className="flex items-center gap-1.5 flex-wrap">
-                                                                <span className={`font-bold text-sm truncate ${isPast ? 'text-muted-foreground' : 'text-foreground'}`}>{holiday.nameAr}</span>
-                                                                {holiday.isNew && (
-                                                                    <Badge className="bg-success hover:bg-success/90 text-success-foreground text-[9px] font-bold h-4 px-1">
-                                                                        جديد
-                                                                    </Badge>
-                                                                )}
-                                                            </div>
-                                                            <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 flex-wrap">
-                                                                <span className={`font-semibold ${isPast ? 'text-muted-foreground' : 'text-foreground/75'}`}>
-                                                                    {formatGregorianSyrianShort(holiday.date, 'latn')}
-                                                                    {holiday.date.getFullYear() !== currentYear && ` (${holiday.date.getFullYear()})`}
-                                                                </span>
-                                                                {holiday.description && (
-                                                                    <>
-                                                                        <span aria-hidden="true">•</span>
-                                                                        <span>{holiday.description}</span>
-                                                                    </>
-                                                                )}
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="flex items-center gap-3 shrink-0">
-                                                            {isPast ? (
-                                                                <span className="text-xs text-muted-foreground">منقضية</span>
-                                                            ) : daysDiff === 0 ? (
-                                                                <Badge className="bg-primary text-primary-foreground font-bold animate-pulse text-[10px] h-5">
-                                                                    اليوم
-                                                                </Badge>
-                                                            ) : (
-                                                                <Badge className="bg-primary/10 text-primary hover:bg-primary/15 border border-primary/20 text-[10px] font-bold h-5 px-1.5">
-                                                                    متبقٍ {daysDiff} يوم
-                                                                </Badge>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    )}
                                 </div>
 
-                                <div className="mt-6 pt-4 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4">
-                                    <div className="text-[10px] text-muted-foreground">
-                                        المصدر: المرسوم رقم 188 لعام 2025
+                                {filteredHolidays.length === 0 ? (
+                                    <div className="py-12 text-center text-sm text-muted-foreground">
+                                        <Calendar className="mx-auto mb-2 h-8 w-8 text-muted-foreground/60" aria-hidden="true" />
+                                        <p>لا توجد عطلات رسمية متبقية لهذا العام.</p>
                                     </div>
-                                    <a 
-                                        href="https://sana.sy/presidency/2299819/" 
-                                        target="_blank" 
-                                        rel="noopener noreferrer"
-                                        className="text-xs text-primary hover:underline inline-flex items-center gap-1 font-semibold bg-primary/10 px-3 py-1.5 rounded-lg transition-all hover:bg-primary/15"
-                                    >
-                                        <span>عرض المرسوم في المصدر</span>
-                                        <ExternalLink className="h-3 w-3" />
-                                    </a>
-                                </div>
-                            </CardContent>
-                        </Card>
+                                ) : (
+                                    <div className="divide-y divide-border/50">
+                                        {filteredHolidays.map((holiday, idx) => {
+                                            const isPast = holiday.date < startOfToday;
+                                            const daysDiff = Math.ceil((holiday.date.getTime() - startOfToday.getTime()) / (1000 * 60 * 60 * 24));
 
-                        <Card className="border-border bg-card/60 backdrop-blur-sm shadow-sm h-full flex flex-col justify-between">
-                            <CardContent className="p-6 flex flex-col justify-between h-full">
-                                <div>
-                                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5 border-b border-border/60 pb-3">
-                                        <div>
-                                            <h2 className="font-bold text-lg text-foreground flex items-center gap-2">
-                                                <Sparkles className="h-5 w-5 text-primary" />
-                                                <span>الفعاليات القادمة في {showOtherGovEvents ? 'باقي المحافظات' : activeGov.nameAr}</span>
-                                            </h2>
-                                        </div>
-                                        <div className="flex items-center gap-4">
-                                            <div className="flex items-center gap-2 bg-muted/35 px-3 py-1.5 rounded-lg">
-                                                <Switch
-                                                    id="show-other-govs"
-                                                    dir="rtl"
-                                                    checked={showOtherGovEvents}
-                                                    onCheckedChange={setShowOtherGovEvents}
-                                                />
-                                                <Label htmlFor="show-other-govs" className="text-xs font-semibold cursor-pointer">
-                                                    باقي المحافظات
-                                                </Label>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {loadingEvents ? (
-                                        <div className="min-h-[340px]" aria-hidden="true" />
-                                    ) : eventsError ? (
-                                        <div className="text-center py-8 text-sm text-destructive flex flex-col items-center gap-2">
-                                            <AlertCircle className="h-8 w-8 text-destructive" />
-                                            <p role="alert">{eventsError}</p>
-                                        </div>
-                                    ) : events.length === 0 ? (
-                                        <div className="text-center py-12 text-sm text-muted-foreground">
-                                            <Calendar className="h-8 w-8 text-muted-foreground/60 mx-auto mb-2" />
-                                            <p>لا توجد فعاليات قادمة مسجلة حالياً في هذه المحافظة.</p>
-                                            <button 
-                                                onClick={() => setShowOtherGovEvents(true)}
-                                                className="text-xs text-primary font-bold hover:underline mt-2"
-                                            >
-                                                تصفح الفعاليات في باقي المحافظات
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        <div className="divide-y divide-border/60">
-                                            {events.map((event) => (
-                                                <div 
-                                                    key={event.id}
-                                                    className="flex items-center justify-between py-3 px-2 rounded-lg hover:bg-muted/35 transition-colors gap-4"
+                                            return (
+                                                <div
+                                                    key={idx}
+                                                    className={`flex items-center justify-between gap-4 rounded-lg px-2 py-3 transition-colors ${isPast ? '' : 'hover:bg-muted/35'}`}
                                                 >
-                                                    <div className="space-y-1 min-w-0">
-                                                        <div className="flex items-center gap-1.5 flex-wrap">
-                                                            <span className="font-bold text-sm text-foreground truncate">{event.name}</span>
-                                                            {event.category && (
-                                                                <Badge variant="outline" className="text-[9px] h-4 px-1 py-0 bg-primary/5 text-primary border-primary/20 shrink-0">
-                                                                    {event.category.nameAr}
+                                                    <div className="min-w-0 space-y-1">
+                                                        <div className="flex flex-wrap items-center gap-1.5">
+                                                            <span className={`truncate text-sm font-bold ${isPast ? 'text-muted-foreground' : 'text-foreground'}`}>
+                                                                {holiday.nameAr}
+                                                            </span>
+                                                            {holiday.isNew && (
+                                                                <Badge className="h-4 bg-success px-1 text-[9px] font-bold text-success-foreground hover:bg-success/90">
+                                                                    جديد
                                                                 </Badge>
                                                             )}
                                                         </div>
-                                                        <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 flex-wrap">
-                                                            <span className="font-semibold text-foreground/75">
-                                                                {governorateNameForF3aliaProvince(event.province) || event.provinceName}
+                                                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                                                            <span className={`font-semibold ${isPast ? 'text-muted-foreground' : 'text-foreground/75'}`}>
+                                                                {formatGregorianSyrianShort(holiday.date, 'latn')}
+                                                                {holiday.date.getFullYear() !== currentYear && ` (${holiday.date.getFullYear()})`}
                                                             </span>
-                                                            <span aria-hidden="true">•</span>
-                                                            <span>{formatEventDate(event.eventDate)}</span>
-                                                            {event.eventTime && (
+                                                            {holiday.description && (
                                                                 <>
-                                                                    <span aria-hidden="true">•</span>
-                                                                    <span className="font-mono">{event.eventTime}</span>
+                                                                    <span aria-hidden="true">·</span>
+                                                                    <span>{holiday.description}</span>
                                                                 </>
                                                             )}
                                                         </div>
                                                     </div>
 
-                                                    <div className="flex items-center gap-3 shrink-0">
-                                                        <Badge 
-                                                            className={`${
-                                                                event.isFree 
-                                                                    ? 'bg-success/10 text-success hover:bg-success/15 border-success/30' 
-                                                                    : 'bg-primary/10 text-primary hover:bg-primary/15 border-primary/20'
-                                                            } border text-[10px] font-bold h-5 px-1.5`}
-                                                        >
-                                                            {event.isFree ? 'مجاني' : `${event.ticketPrice.toLocaleString('en-US')} ل.س`}
-                                                        </Badge>
-                                                        
-                                                        <a 
-                                                            href={event.eventLink} 
-                                                            target="_blank" 
-                                                            rel="noopener noreferrer"
-                                                            aria-label={`فتح رابط فعالية ${event.name} في نافذة جديدة`}
-                                                            className="text-primary hover:text-primary-foreground hover:bg-primary p-1.5 rounded-lg bg-primary/10 transition-all"
-                                                        >
-                                                            <ExternalLink className="h-3.5 w-3.5" />
-                                                        </a>
+                                                    <div className="flex shrink-0 items-center gap-3">
+                                                        {isPast ? (
+                                                            <span className="text-xs text-muted-foreground">منقضية</span>
+                                                        ) : daysDiff === 0 ? (
+                                                            <Badge className="h-5 bg-primary text-[10px] font-bold text-primary-foreground motion-safe:animate-pulse">
+                                                                اليوم
+                                                            </Badge>
+                                                        ) : (
+                                                            <Badge className="h-5 border border-primary/20 bg-primary/10 px-1.5 text-[10px] font-bold text-primary hover:bg-primary/15">
+                                                                متبقٍ {daysDiff} يوم
+                                                            </Badge>
+                                                        )}
                                                     </div>
                                                 </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div className="mt-6 pt-4 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4">
-                                    <div className="text-[10px] text-muted-foreground">
-                                        المصدر: منصة فعالية (F3alia) للأحداث والفعاليات
+                                            );
+                                        })}
                                     </div>
-                                    <a 
-                                        href="https://app.f3alia.com" 
-                                        target="_blank" 
-                                        rel="noopener noreferrer"
-                                        className="text-xs text-primary hover:underline inline-flex items-center gap-1 font-semibold bg-primary/10 px-3 py-1.5 rounded-lg transition-all hover:bg-primary/15"
-                                    >
-                                        <span>عرض المزيد في المصدر</span>
-                                        <ExternalLink className="h-3 w-3" />
-                                    </a>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                    </div>
-                        <Card className="border-border bg-muted/20 shadow-sm p-5">
-                            <div className="flex gap-3.5 items-start text-xs text-muted-foreground leading-relaxed">
-                                <Info className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                                <div>
-                                    <span className="font-bold text-foreground block mb-1">ملاحظات حول تعديلات العطل الرسمية (المرسوم 188 لعام 2025):</span>
-                                    أعاد المرسوم تنظيم التقويم الوطني بإدراج أعياد جديدة (عيد الثورة السورية 18 آذار، وعيد التحرير الوطني 8 كانون الأول تخليداً لسقوط الاستبداد في 8 ديسمبر 2024). وفي المقابل، أُلغيت رسمياً عطل النظام البائد السابقة (انقلاب 8 آذار، ذكرى حرب تشرين 6 تشرين الأول، عيد الشهداء 6 أيار، وعطلة عيد المعلم كعطلة عامة للدولة) لتأسيس روزنامة وطنية جامعة بعيدة عن رموز عهد الاستبداد.
-                                    <div className="mt-2 font-semibold">
-                                        المصدر الرسمي: <a href="https://sana.sy/presidency/2299819/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-0.5">تصفح نص المرسوم رقم 188 على الرئاسة العامة لوكالة سانا <ExternalLink className="h-3 w-3" /></a>
-                                    </div>
-                                </div>
+                                )}
                             </div>
-                        </Card>
 
-                    </PageBody>
+                            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3 text-xs">
+                                <span className="text-[11px] text-muted-foreground">
+                                    المصدر: المرسوم رقم 188 لعام 2025
+                                </span>
+                                <a
+                                    href="https://sana.sy/presidency/2299819/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                                >
+                                    <span>عرض المرسوم في المصدر</span>
+                                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                </a>
+                            </div>
+                        </div>
 
-                </div>
+                        {/* Upcoming Events Column */}
+                        <div className="flex flex-col justify-between border-t border-border/70 pt-6 lg:border-s lg:border-t-0 lg:ps-8 lg:pt-0">
+                            <div>
+                                <div className="mb-4 flex flex-col items-start justify-between gap-3 border-b border-border/60 pb-3 sm:flex-row sm:items-center">
+                                    <SectionHeading as="h2">
+                                        الفعاليات القادمة في {showOtherGovEvents ? 'باقي المحافظات' : activeGov.nameAr}
+                                    </SectionHeading>
+                                    <div className="flex items-center gap-2">
+                                        <Switch
+                                            id="show-other-govs"
+                                            dir="rtl"
+                                            checked={showOtherGovEvents}
+                                            onCheckedChange={setShowOtherGovEvents}
+                                        />
+                                        <Label htmlFor="show-other-govs" className="cursor-pointer text-xs font-semibold text-muted-foreground">
+                                            باقي المحافظات
+                                        </Label>
+                                    </div>
+                                </div>
 
-                <ResponsiveSettingsDialog
-                    open={roznamaSettingsOpen}
-                    onOpenChange={setRoznamaSettingsOpen}
-                    title="إعدادات الروزنامة"
-                    description="الموقع المستخدم لمواقيت الصلاة والطقس — GPS أو الإنترنت أو مدينة يدوية."
-                >
-                    <PrayerSettingsFields
-                        cityLabel="المدينة (للمواقيت والطقس والفعاليات)"
-                        method={method}
-                        onMethodChange={handleMethodChange}
-                        onLocationChange={handleLocationChange}
-                    />
-                </ResponsiveSettingsDialog>
-            </MainLayout>
+                                {loadingEvents ? (
+                                    <div className="min-h-[340px]" aria-hidden="true" />
+                                ) : eventsError ? (
+                                    <div className="flex flex-col items-center gap-2 py-8 text-center text-sm text-destructive">
+                                        <AlertCircle className="h-8 w-8 text-destructive" aria-hidden="true" />
+                                        <p role="alert">{eventsError}</p>
+                                    </div>
+                                ) : events.length === 0 ? (
+                                    <div className="py-12 text-center text-sm text-muted-foreground">
+                                        <Calendar className="mx-auto mb-2 h-8 w-8 text-muted-foreground/60" aria-hidden="true" />
+                                        <p>لا توجد فعاليات قادمة مسجلة حالياً في هذه المحافظة.</p>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowOtherGovEvents(true)}
+                                            className="mt-2 text-xs font-bold text-primary hover:underline"
+                                        >
+                                            تصفح الفعاليات في باقي المحافظات
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="divide-y divide-border/50">
+                                        {events.map((event) => (
+                                            <div
+                                                key={event.id}
+                                                className="flex items-center justify-between gap-4 rounded-lg px-2 py-3 transition-colors hover:bg-muted/35"
+                                            >
+                                                <div className="min-w-0 space-y-1">
+                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                        <span className="truncate text-sm font-bold text-foreground">{event.name}</span>
+                                                        {event.category && (
+                                                            <Badge
+                                                                variant="outline"
+                                                                className="h-4 shrink-0 border-primary/20 bg-primary/5 px-1 py-0 text-[9px] text-primary"
+                                                            >
+                                                                {event.category.nameAr}
+                                                            </Badge>
+                                                        )}
+                                                    </div>
+                                                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                                                        <span className="font-semibold text-foreground/75">
+                                                            {governorateNameForF3aliaProvince(event.province) || event.provinceName}
+                                                        </span>
+                                                        <span aria-hidden="true">·</span>
+                                                        <span>{formatEventDate(event.eventDate)}</span>
+                                                        {event.eventTime && (
+                                                            <>
+                                                                <span aria-hidden="true">·</span>
+                                                                <span dir="ltr" className="font-mono tabular-nums">
+                                                                    {event.eventTime}
+                                                                </span>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                <div className="flex shrink-0 items-center gap-2.5">
+                                                    <Badge
+                                                        className={`${
+                                                            event.isFree
+                                                                ? 'border-success/30 bg-success/10 text-success hover:bg-success/15'
+                                                                : 'border-primary/20 bg-primary/10 text-primary hover:bg-primary/15'
+                                                        } h-5 border px-1.5 text-[10px] font-bold`}
+                                                    >
+                                                        {event.isFree ? 'مجاني' : `${event.ticketPrice.toLocaleString('en-US')} ل.س`}
+                                                    </Badge>
+
+                                                    <a
+                                                        href={event.eventLink}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        aria-label={`فتح رابط فعالية ${event.name} في نافذة جديدة`}
+                                                        className="rounded-lg p-2 text-primary transition-colors hover:bg-primary/10"
+                                                    >
+                                                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3 text-xs">
+                                <span className="text-[11px] text-muted-foreground">
+                                    المصدر: منصة فعالية (F3alia) للأحداث والفعاليات
+                                </span>
+                                <a
+                                    href="https://app.f3alia.com"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                                >
+                                    <span>عرض المزيد في المصدر</span>
+                                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                </a>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Band 4: Quiet Editorial Footnote (Decree 188 & NASA LRO Attribution, no box) */}
+                    <div className="mt-6 flex items-start gap-3 border-s-2 border-border ps-4 text-xs leading-relaxed text-muted-foreground">
+                        <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                        <div className="space-y-1.5">
+                            <p>
+                                <span className="font-bold text-foreground">
+                                    ملاحظات حول تعديلات العطل الرسمية (المرسوم 188 لعام 2025):{' '}
+                                </span>
+                                أعاد المرسوم تنظيم التقويم الوطني بإدراج أعياد جديدة (عيد الثورة السورية 18 آذار، وعيد التحرير الوطني 8 كانون الأول تخليداً لسقوط الاستبداد في 8 ديسمبر 2024). وفي المقابل، أُلغيت رسمياً عطل النظام البائد السابقة (انقلاب 8 آذار، ذكرى حرب تشرين 6 تشرين الأول، عيد الشهداء 6 أيار، وعطلة عيد المعلم كعطلة عامة للدولة) لتأسيس روزنامة وطنية جامعة بعيدة عن رموز عهد الاستبداد.
+                            </p>
+                            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+                                <a
+                                    href="https://sana.sy/presidency/2299819/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                                >
+                                    <span>نص المرسوم رقم 188 على وكالة سانا</span>
+                                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                </a>
+                                <span aria-hidden="true">·</span>
+                                <span>بيانات سطح القمر والارتفاعات: NASA SVS CGI Moon Kit (LROC/LOLA)</span>
+                            </p>
+                        </div>
+                    </div>
+                </PageBody>
+            </div>
+
+            <ResponsiveSettingsDialog
+                open={roznamaSettingsOpen}
+                onOpenChange={setRoznamaSettingsOpen}
+                title="إعدادات الروزنامة"
+                description="الموقع المستخدم لمواقيت الصلاة والطقس — GPS أو الإنترنت أو مدينة يدوية."
+            >
+                <PrayerSettingsFields
+                    cityLabel="المدينة (للمواقيت والطقس والفعاليات)"
+                    method={method}
+                    onMethodChange={handleMethodChange}
+                    onLocationChange={handleLocationChange}
+                />
+            </ResponsiveSettingsDialog>
+        </MainLayout>
     );
 }

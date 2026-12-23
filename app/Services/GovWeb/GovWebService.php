@@ -46,7 +46,7 @@ final class GovWebService
     ): Collection {
         $query = GovWebSite::query()
             ->with('latestAudit')
-            ->orderByDesc('latest_score')
+            ->bestScoreFirst()
             ->orderBy('name_ar');
 
         if ($category !== null && $category !== '') {
@@ -613,8 +613,8 @@ final class GovWebService
             if ($locked->latest_checked_at === null || $checkedAt->greaterThanOrEqualTo($locked->latest_checked_at)) {
                 $locked->forceFill([
                     'latest_audit_id' => $audit->id,
-                    'latest_score' => $audit->overall_score,
-                    'latest_automated_score' => $audit->automated_score,
+                    'latest_score' => $audit->openedSite() ? $audit->overall_score : null,
+                    'latest_automated_score' => $audit->openedSite() ? $audit->automated_score : null,
                     'latest_health_status' => $audit->health_status,
                     'latest_http_status' => $audit->http_status,
                     'latest_response_time_ms' => $audit->response_time_ms,
@@ -763,7 +763,7 @@ final class GovWebService
                     'axis_scores' => $computed['axis_scores'],
                 ])->save();
 
-                $locked->latest_score = $computed['overall_score'];
+                $locked->latest_score = $latestAudit->openedSite() ? $computed['overall_score'] : null;
             }
 
             $locked->save();
@@ -830,7 +830,7 @@ final class GovWebService
         $allActive = GovWebSite::query()
             ->with('latestAudit')
             ->where('is_active', true)
-            ->orderByDesc('latest_score')
+            ->bestScoreFirst()
             ->orderBy('name_ar')
             ->get();
 
@@ -917,9 +917,9 @@ final class GovWebService
      *         response_time_ms: int|null,
      *         tls_valid: bool|null,
      *         tls_expires_at: string|null,
-     *         overall_score: int,
-     *         automated_score: int,
-     *         axis_scores: array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int},
+     *         overall_score: int|null,
+     *         automated_score: int|null,
+     *         axis_scores: array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int}|null,
      *         rule_results: list<array{rule_id: string, status: string, detail: string|null, value: string|int|float|bool|null}>,
      *         axe_violations_count: int|null,
      *         axe_summary: array{critical: int, serious: int, moderate: int, minor: int, top_rules: list<array{id: string, impact: string, nodes: int, help: string}>}|null,
@@ -951,9 +951,9 @@ final class GovWebService
      *         health_status: string,
      *         http_status: int|null,
      *         response_time_ms: int|null,
-     *         overall_score: int,
-     *         automated_score: int,
-     *         axis_scores: array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int}
+     *         overall_score: int|null,
+     *         automated_score: int|null,
+     *         axis_scores: array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int}|null
      *     }>,
      *     related_links: array{
      *         ministry_url: string|null,
@@ -994,6 +994,131 @@ final class GovWebService
                 'syofficial_url' => $site->official_entity_id !== null ? '/syofficial' : null,
                 'gov_app_url' => $site->gov_app_id !== null ? "/govapps/{$site->gov_app_id}" : null,
             ],
+        ];
+    }
+
+    /**
+     * Admin site detail payload (includes inactive sites, manual checks, latest audit, rule breakdown, and history).
+     *
+     * @return array{
+     *     site: array{
+     *         id: string,
+     *         slug: string,
+     *         name_ar: string,
+     *         name_en: string|null,
+     *         url: string,
+     *         canonical_host: string,
+     *         category: string,
+     *         official_entity_id: string|null,
+     *         gov_app_id: string|null,
+     *         syrian_site_id: int|null,
+     *         source_type: 'official_entity'|'gov_app'|'syrian_site'|'manual',
+     *         ministry_slug: string|null,
+     *         is_gov_sy: bool,
+     *         is_active: bool,
+     *         latest_audit_id: string|null,
+     *         latest_score: int|null,
+     *         latest_automated_score: int|null,
+     *         latest_health_status: string,
+     *         latest_http_status: int|null,
+     *         latest_response_time_ms: int|null,
+     *         latest_checked_at: string|null,
+     *         latest_axis_scores: array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int}|null,
+     *         manual_checks_count: int,
+     *         notes_ar: string|null,
+     *         ministry_context: array{
+     *             slug: string,
+     *             name_ar: string,
+     *             status: string,
+     *             kind: string,
+     *             is_defunct: bool,
+     *             lineage_summary_ar: string|null,
+     *             successors: list<array{slug: string, name_ar: string, url: string}>
+     *         }|null
+     *     },
+     *     manual_checks: array<string, array{status: string, note_ar: string|null, verified_at: string|null, verified_by_id: int|null}>,
+     *     latest_audit: array{
+     *         id: string,
+     *         site_id: string,
+     *         run_month: string,
+     *         checked_at: string,
+     *         vantage: string,
+     *         health_status: string,
+     *         http_status: int|null,
+     *         final_url: string|null,
+     *         response_time_ms: int|null,
+     *         tls_valid: bool|null,
+     *         tls_expires_at: string|null,
+     *         overall_score: int|null,
+     *         automated_score: int|null,
+     *         axis_scores: array{identity_domain: int, security_tls: int, design_accessibility: int, content_services: int}|null,
+     *         rule_results: list<array{rule_id: string, status: string, detail: string|null, value: string|int|float|bool|null}>,
+     *         axe_violations_count: int|null,
+     *         axe_summary: array{critical: int, serious: int, moderate: int, minor: int, top_rules: list<array{id: string, impact: string, nodes: int, help: string}>}|null,
+     *         soft_404_flags: list<string>,
+     *         scanner_version: string,
+     *         notes_ar: string|null
+     *     }|null,
+     *     rule_breakdown: list<array{
+     *         rule_id: string,
+     *         clause: string,
+     *         axis: string,
+     *         check_mode: string,
+     *         weight: int,
+     *         title_ar: string,
+     *         description_ar: string,
+     *         fix_hint_ar: string,
+     *         status: string,
+     *         source: string,
+     *         detail: string|null,
+     *         value: string|int|float|bool|null,
+     *         verified_at: string|null
+     *     }>,
+     *     history: list<array{
+     *         id: string,
+     *         run_month: string,
+     *         checked_at: string,
+     *         health_status: string,
+     *         http_status: int|null,
+     *         overall_score: int|null,
+     *         automated_score: int|null,
+     *         response_time_ms: int|null,
+     *         tls_valid: bool|null
+     *     }>
+     * }|null
+     */
+    public function adminSiteDetail(string $identifier): ?array
+    {
+        $site = $this->findBySlugOrId($identifier);
+        if ($site === null) {
+            return null;
+        }
+
+        $site->loadMissing('latestAudit');
+        $latestAudit = $site->latestAudit;
+        $history = $site->audits()
+            ->limit(12)
+            ->get()
+            ->map(fn (GovWebAudit $a): array => $this->presenter->historyEntry($a))
+            ->values()
+            ->all();
+
+        $manualChecks = [];
+        foreach (self::activeManualChecks($site) as $ruleId => $entry) {
+            $manualChecks[(string) $ruleId] = [
+                'status' => (string) ($entry['status'] ?? 'na'),
+                'note_ar' => isset($entry['note_ar']) && $entry['note_ar'] !== '' ? (string) $entry['note_ar'] : null,
+                'verified_at' => isset($entry['verified_at']) ? (string) $entry['verified_at'] : null,
+                'verified_by_id' => isset($entry['verified_by_id']) ? (int) $entry['verified_by_id'] : null,
+            ];
+        }
+
+        return [
+            'site' => $this->presenter->site($site),
+            'manual_checks' => $manualChecks,
+            'latest_audit' => $latestAudit !== null ? $this->presenter->audit($latestAudit) : null,
+            'rule_breakdown' => $this->presenter->ruleBreakdown($site, $latestAudit, $this->catalog),
+            'history' => $history,
         ];
     }
 
@@ -1073,8 +1198,9 @@ final class GovWebService
      */
     private function computeSummary(Collection $sites): array
     {
-        $audited = $sites->filter(static fn (GovWebSite $s): bool => $s->latest_score !== null);
-        $ministriesAudited = $audited->filter(static fn (GovWebSite $s): bool => $s->category === 'ministry');
+        $scored = $sites->filter(static fn (GovWebSite $s): bool => $s->latest_score !== null);
+        $ministriesScored = $scored->filter(static fn (GovWebSite $s): bool => $s->category === 'ministry');
+        $unchecked = $sites->where('latest_health_status', 'unchecked')->count();
 
         $responseTimes = $sites
             ->pluck('latest_response_time_ms')
@@ -1097,16 +1223,16 @@ final class GovWebService
         return [
             'total_sites' => $sites->count(),
             'gov_sy_total' => $sites->where('is_gov_sy', true)->count(),
-            'audited_sites' => $audited->count(),
+            'audited_sites' => $sites->count() - $unchecked,
             'up_count' => $sites->where('latest_health_status', 'up')->count(),
             'degraded_count' => $sites->where('latest_health_status', 'degraded')->count(),
             'geo_blocked_count' => $sites->where('latest_health_status', 'geo_blocked')->count(),
             'soft_404_count' => $sites->where('latest_health_status', 'soft_404')->count(),
             'down_count' => $sites->where('latest_health_status', 'down')->count(),
-            'unchecked_count' => $sites->where('latest_health_status', 'unchecked')->count(),
-            'average_score' => $audited->isNotEmpty() ? (int) round((float) $audited->avg('latest_score')) : null,
-            'ministries_average_score' => $ministriesAudited->isNotEmpty()
-                ? (int) round((float) $ministriesAudited->avg('latest_score'))
+            'unchecked_count' => $unchecked,
+            'average_score' => $scored->isNotEmpty() ? (int) round((float) $scored->avg('latest_score')) : null,
+            'ministries_average_score' => $ministriesScored->isNotEmpty()
+                ? (int) round((float) $ministriesScored->avg('latest_score'))
                 : null,
             'median_response_time_ms' => $medianMs,
             'last_checked_at' => $lastChecked?->toIso8601String(),
@@ -1128,7 +1254,7 @@ final class GovWebService
 
         foreach ($sites as $site) {
             $audit = $site->latestAudit;
-            if ($audit === null || ! is_array($audit->axis_scores)) {
+            if ($audit === null || ! $audit->openedSite() || ! is_array($audit->axis_scores)) {
                 continue;
             }
             foreach (array_keys($totals) as $key) {
@@ -1159,12 +1285,12 @@ final class GovWebService
             if ($group->isEmpty()) {
                 continue;
             }
-            $audited = $group->filter(static fn (GovWebSite $s): bool => $s->latest_score !== null);
+            $scored = $group->filter(static fn (GovWebSite $s): bool => $s->latest_score !== null);
             $out[] = [
                 'category' => $cat,
                 'count' => $group->count(),
-                'audited_count' => $audited->count(),
-                'average_score' => $audited->isNotEmpty() ? (int) round((float) $audited->avg('latest_score')) : null,
+                'audited_count' => $group->where('latest_health_status', '!=', 'unchecked')->count(),
+                'average_score' => $scored->isNotEmpty() ? (int) round((float) $scored->avg('latest_score')) : null,
             ];
         }
 

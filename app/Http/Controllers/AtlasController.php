@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Services\Atlas\AtlasData;
+use App\Support\Facts;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Inertia\Inertia;
@@ -62,5 +64,24 @@ class AtlasController extends Controller
     private function nightsManifest(string $file): array
     {
         return json_decode(File::get(resource_path("data/{$file}")), true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * `/atlas/telecom`: connection speeds and cables on the same drawing. Its
+     * figures are committed files built by `scripts/atlas/build-telecom.mjs`,
+     * so it takes no props (docs/modules/atlas-telecom.md).
+     */
+    public function telecom(): Response
+    {
+        return Inertia::render('Atlas/Telecom');
+    }
+
+    /** The telecom map's address until December 2026. Its shared links named a governorate (`?gov=aleppo`). */
+    public function legacyTelecomMap(Request $request): RedirectResponse
+    {
+        $governorate = $request->query('gov');
+        $known = is_string($governorate) && in_array($governorate, array_column(Facts::governorates(), 'id'), true);
+
+        return redirect('/atlas/telecom'.($known ? "?u=gov:{$governorate}" : ''), 301);
     }
 }

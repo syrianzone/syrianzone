@@ -15,7 +15,7 @@ export default function CompassPage() {
 
     return (
         <MainLayout>
-            <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
+            <div className="min-h-dvh flex flex-col bg-background text-foreground transition-colors">
                 <PageHeader
                     title="بوصلة سوريا"
                     description="اكتشف موقعك السياسي على أحد عشر محوراً وأقرب التوجّهات إليك."

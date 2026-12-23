@@ -1,20 +1,19 @@
 import React, { Suspense, useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { Button } from "@/Components/ui/button";
-import { Badge } from "@/Components/ui/badge";
-import { Card, CardContent } from "@/Components/ui/card";
 import {
     Accordion,
     AccordionContent,
     AccordionItem,
     AccordionTrigger,
 } from "@/Components/ui/accordion";
-import { Smartphone, Globe, HelpCircle, MessageSquarePlus, Pencil, PencilLine, Settings } from "lucide-react";
+import { Smartphone, Globe, HelpCircle, MessageSquarePlus, Settings } from "lucide-react";
 import { useCanAny, useCanModule } from '@/Lib/useCan';
 import { trackEvent } from '@/Lib/analyticsConsent';
 import type { GovApp, GovAppFaq } from '@/Domain/govapps/types';
 import type { SuggestionTargetOption } from '@/Domain/suggestions/types';
-import { DEFAULT_GOVAPP_ICON } from '@/Domain/govapps/media';
+import GovAppIcon from '@/Domain/govapps/GovAppIcon';
+import { DirectoryCard, DirectoryCardGrid } from '@/Components/directory/DirectoryCard';
 import DirectoryEmptyState from '@/Components/directory/DirectoryEmptyState';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import { DirectoryUnderlineTabs } from '@/Components/directory/DirectoryUnderlineTabs';
@@ -64,53 +63,6 @@ interface GovAppsClientProps {
     faqs?: (GovAppFaq & { id?: string })[];
 }
 
-function AppIcon({ app, className }: {
-    app: GovApp;
-    className?: string;
-    placeholderClassName?: string;
-}) {
-    const iconUrl = app.icon || DEFAULT_GOVAPP_ICON;
-
-    return (
-        <img
-            src={iconUrl}
-            // Decorative: the card title links to the same page and names it.
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className={className}
-            onError={(e) => {
-                (e.target as HTMLImageElement).src = DEFAULT_GOVAPP_ICON;
-            }}
-        />
-    );
-}
-
-function DescriptionText({ description }: { description: string }) {
-    const [expanded, setExpanded] = React.useState(false);
-
-    return (
-        <button
-            type="button"
-            aria-expanded={expanded}
-            onClick={(e) => {
-                e.stopPropagation();
-                setExpanded((prev) => !prev);
-            }}
-            className="mb-3 block w-full rounded-sm text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            title={expanded ? 'قلّص النص' : 'أظهر النص كاملاً'}
-        >
-            <span
-                className={`text-xs text-muted-foreground leading-relaxed cursor-pointer select-none transition-all ${
-                    expanded ? 'line-clamp-none font-medium text-foreground/90' : 'line-clamp-2 hover:text-foreground/80'
-                }`}
-            >
-                {description}
-            </span>
-        </button>
-    );
-}
-
 export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientProps) {
     const directory = useDirectory<GovApp>({
         items: initialData,
@@ -158,7 +110,7 @@ export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientP
     };
 
     return (
-        <div className="min-h-screen bg-background" dir="rtl">
+        <div className="min-h-dvh bg-background" dir="rtl">
             <PageHeader
                 title="التطبيقات الحكومية"
                 description="دليل التطبيقات والخدمات الحكومية الإلكترونية الرسمية على أندرويد وآيفون والويب."
@@ -215,56 +167,35 @@ export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientP
                         className="rounded-xl border-border bg-muted/30 shadow-none"
                     />
                 ) : (
-                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3.5 sm:gap-4">
+                    <DirectoryCardGrid>
                         {directory.results.map((app) => (
-                            <Card
+                            <DirectoryCard
                                 key={app.id}
-                                className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/90 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200 flex flex-col justify-between"
-                            >
-                                <div className="relative aspect-square w-full overflow-hidden bg-muted/40">
-                                    {canEditEntries && (
-                                        <a
-                                            href={`/admin/govapps?edit=${app.id}`}
-                                            className="absolute top-2 start-2 z-10 p-1.5 rounded-lg bg-background/90 hover:bg-primary hover:text-primary-foreground text-foreground backdrop-blur-md border border-border/70 shadow-md transition-all duration-200 opacity-90 hover:opacity-100 hover:scale-110 flex items-center gap-1 text-xs font-bold"
-                                            title="تعديل التطبيق في لوحة التحكم"
-                                            aria-label={`تعديل ${app.name} في لوحة التحكم`}
-                                        >
-                                            <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                                            <span className="hidden sm:inline">تعديل</span>
-                                        </a>
-                                    )}
-                                    <button
-                                        type="button"
-                                        onClick={() => openEditSuggestion(app)}
-                                        aria-label={`اقتراح تعديل — ${app.name_ar || app.name}`}
-                                        title="اقتراح تعديل"
-                                        className="absolute top-2 end-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-background/85 text-muted-foreground backdrop-blur-md border border-border/60 shadow-xs transition-all duration-200 opacity-80 hover:opacity-100 hover:bg-background hover:text-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                    >
-                                        <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
-                                    </button>
-                                    <Link href={`/govapps/${app.id}`} tabIndex={-1} aria-hidden="true" className="block w-full h-full">
-                                        <AppIcon
-                                            app={app}
-                                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                media={
+                                    <Link href={`/govapps/${app.id}`} tabIndex={-1} aria-hidden="true" className="block h-full w-full">
+                                        {/* Decorative: the card title links to the same page and names it. */}
+                                        <GovAppIcon
+                                            icon={app.icon}
+                                            loading="lazy"
+                                            decoding="async"
+                                            className="h-full w-full object-cover"
                                             placeholderClassName="h-10 w-10 text-muted-foreground/30"
                                         />
                                     </Link>
-                                </div>
-
-                                <CardContent className="p-3.5 text-center flex-1 flex flex-col justify-between">
-                                    <div>
-                                        <h2 className="font-bold text-sm sm:text-base text-foreground mb-1.5 leading-snug line-clamp-2 group-hover:text-primary transition-colors">
-                                            <Link href={`/govapps/${app.id}`} className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
-                                                {app.name}
-                                            </Link>
-                                        </h2>
-                                        {app.description && (
-                                            <DescriptionText description={app.description} />
-                                        )}
-                                    </div>
-
-                                    {app.links && (app.links.android?.trim() || app.links.apple?.trim() || app.links.official?.trim()) ? (
-                                        <div className="flex flex-wrap justify-center gap-1.5 pt-1">
+                                }
+                                title={
+                                    <Link href={`/govapps/${app.id}`} className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
+                                        {app.name}
+                                    </Link>
+                                }
+                                description={app.description}
+                                onSuggestEdit={() => openEditSuggestion(app)}
+                                suggestLabel={`اقتراح تعديل — ${app.name_ar || app.name}`}
+                                editHref={canEditEntries ? `/admin/govapps?edit=${app.id}` : undefined}
+                                editLabel={`تعديل ${app.name} في لوحة التحكم`}
+                                footer={
+                                    app.links && (app.links.android?.trim() || app.links.apple?.trim() || app.links.official?.trim()) ? (
+                                        <>
                                             {app.links.android && app.links.android.trim() ? (
                                                 <a
                                                     href={app.links.android}
@@ -304,12 +235,12 @@ export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientP
                                                     <Globe className="h-4 w-4" aria-hidden="true" />
                                                 </a>
                                             ) : null}
-                                        </div>
-                                    ) : null}
-                                </CardContent>
-                            </Card>
+                                        </>
+                                    ) : null
+                                }
+                            />
                         ))}
-                    </div>
+                    </DirectoryCardGrid>
                 )}
 
                 {faqs.length > 0 && (

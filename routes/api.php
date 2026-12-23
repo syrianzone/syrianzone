@@ -27,6 +27,8 @@ use App\Http\Controllers\GovtCvController;
 use App\Http\Controllers\GuessWhoController;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\MetricsController;
+use App\Http\Controllers\NotificationsController;
+use App\Http\Controllers\OfficialsGameController;
 use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\PlaceDiscoveryController;
 use App\Http\Controllers\PlaceEditSuggestionController;
@@ -352,6 +354,7 @@ Route::prefix('v1')->group(function () {
                 ->middleware('throttle:60,1')
                 ->name('api.v1.transit.studio.routes.index');
             Route::get('/studio/routes/{id}', [TransitStudioController::class, 'show'])
+                ->middleware('throttle:60,1')
                 ->name('api.v1.transit.studio.routes.show');
             Route::put('/studio/routes/{id}', [TransitStudioController::class, 'update'])
                 ->middleware('throttle:60,1')
@@ -360,6 +363,7 @@ Route::prefix('v1')->group(function () {
                 ->middleware('throttle:10,1')
                 ->name('api.v1.transit.studio.routes.destroy');
             Route::get('/studio/routes/{id}/from-route', [TransitStudioController::class, 'showForEdit'])
+                ->middleware('throttle:60,1')
                 ->name('api.v1.transit.studio.routes.from-route');
         });
     });
@@ -520,7 +524,7 @@ Route::prefix('v1')->group(function () {
     // Public add / suggest-change submissions across directory modules
     Route::middleware(['auth:sanctum', 'throttle:15,60'])->group(function () {
         Route::post('/suggestions/{module}', [DirectorySuggestionController::class, 'store'])
-            ->whereIn('module', ['govtcvs', 'syofficial', 'govapps', 'phonebook', 'abroad', 'sites'])
+            ->whereIn('module', ['govtcvs', 'syofficial', 'govapps', 'phonebook', 'abroad', 'sites', 'jobs'])
             ->name('api.v1.suggestions.store');
     });
 
@@ -579,6 +583,10 @@ Route::prefix('v1')->group(function () {
             ->name('api.v1.atlas.units.show');
     });
 
+    Route::put('/push-subscription', [NotificationsController::class, 'update'])
+        ->middleware('throttle:60,1,push-subscription')
+        ->name('api.v1.push-subscription.update');
+
     Route::prefix('fakenews')->group(function () {
         Route::get('/stats', [FakeNewsTestController::class, 'stats'])->middleware('throttle:60,1,fakenews-stats')->name('api.v1.fakenews.stats');
         Route::post('/answer', [FakeNewsTestController::class, 'recordAnswer'])->middleware('throttle:120,1')->name('api.v1.fakenews.answer');
@@ -589,6 +597,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/stats', [AmanController::class, 'stats'])->middleware('throttle:60,1,aman-stats')->name('api.v1.aman.stats');
         Route::post('/answer', [AmanController::class, 'recordAnswer'])->middleware('throttle:120,1')->name('api.v1.aman.answer');
         Route::post('/result', [AmanController::class, 'recordResult'])->middleware('throttle:30,1')->name('api.v1.aman.result');
+    });
+
+    Route::prefix('games/officials')->group(function () {
+        Route::get('/stats', [OfficialsGameController::class, 'stats'])->middleware('throttle:60,1,officials-quiz-stats')->name('api.v1.games.officials.stats');
+        Route::post('/answer', [OfficialsGameController::class, 'recordAnswer'])->middleware('throttle:180,1')->name('api.v1.games.officials.answer');
+        Route::post('/result', [OfficialsGameController::class, 'recordResult'])->middleware('throttle:30,1')->name('api.v1.games.officials.result');
     });
 
     // Wasfatna (وصفاتنا): public reads + authenticated contributor writes.

@@ -521,6 +521,7 @@ export function ReportsTab({
                       type="button"
                       size="sm"
                       variant="ghost"
+                      aria-label={`حذف البلاغ رقم ${toWesternDigits(report.id)}`}
                       disabled={busyKey === `delete-${report.id}`}
                       onClick={() => handleDelete(report)}
                     >

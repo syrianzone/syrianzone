@@ -9,10 +9,14 @@ use App\Models\PlaceReport;
 use App\Models\Promise;
 use App\Models\PromiseReport;
 use App\Models\PromiseSpeaker;
+use App\Models\Recipe;
+use App\Models\RecipeList;
+use App\Models\RecipeReport;
 use App\Models\RouteDraft;
 use App\Models\User;
 use App\Services\Directories\DirectorySuggestionService;
 use App\Support\JsonMap;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Superadmin overview of every incoming community suggestion, submission,
@@ -50,6 +54,10 @@ final class IncomingSuggestionsOverviewService
             'label' => 'المواقع السورية',
             'admin_url' => '/admin/sites',
         ],
+        'jobs' => [
+            'label' => 'فرص العمل',
+            'admin_url' => '/admin/jobs',
+        ],
         'promises' => [
             'label' => 'عداد الوعود',
             'admin_url' => '/admin/promises/review',
@@ -61,6 +69,10 @@ final class IncomingSuggestionsOverviewService
         'transit' => [
             'label' => 'ترانزيت',
             'admin_url' => '/admin/transit',
+        ],
+        'recipes' => [
+            'label' => 'وصفاتنا',
+            'admin_url' => '/admin/recipes',
         ],
     ];
 
@@ -76,11 +88,13 @@ final class IncomingSuggestionsOverviewService
         'govapps' => ['govapps.edit'],
         'phonebook' => ['phonebook.edit'],
         'abroad' => ['abroad.edit'],
+        'jobs' => ['jobs.edit'],
         // 'sites' is intentionally omitted here: /admin/sites is superadmin-only,
         // so only $user->isSuperAdmin() (handled above) receives the 'sites' section.
         'promises' => ['promises.review'],
         'places' => ['places.review', 'places.approve'],
         'transit' => ['transit.review_drafts'],
+        'recipes' => ['recipes.review', 'recipes.approve'],
     ];
 
     public function __construct(
@@ -132,7 +146,28 @@ final class IncomingSuggestionsOverviewService
             + Place::where('status', 'pending')->count()
             + PlaceReport::where('status', 'open')->whereHas('place')->count()
             + PlaceEditSuggestion::pending()->whereHas('place')->count()
-            + RouteDraft::where('status', 'pending')->count();
+            + RouteDraft::where('status', 'pending')->count()
+            + $this->pendingRecipesCount();
+    }
+
+    private function pendingRecipesCount(): int
+    {
+        if (! Schema::hasTable('recipes')) {
+            return 0;
+        }
+
+        $count = Recipe::where('status', Recipe::STATUS_PENDING)->count()
+            + Recipe::where('status', Recipe::STATUS_APPROVED)->where('needs_reapproval', true)->count();
+
+        if (Schema::hasTable('recipe_reports')) {
+            $count += RecipeReport::where('status', RecipeReport::STATUS_PENDING)->count();
+        }
+
+        if (Schema::hasTable('recipe_lists')) {
+            $count += RecipeList::where('status', RecipeList::STATUS_REVIEW)->count();
+        }
+
+        return $count;
     }
 
     /**
@@ -178,6 +213,10 @@ final class IncomingSuggestionsOverviewService
                 $draftQuery->whereIn('city_id', $allowedCities);
             }
             $total += $draftQuery->count();
+        }
+
+        if (in_array('recipes', $allowed, true)) {
+            $total += $this->pendingRecipesCount();
         }
 
         return $total;
@@ -568,6 +607,131 @@ final class IncomingSuggestionsOverviewService
                         'is_edit' => $isEdit,
                     ],
                 ];
+            }
+        }
+
+        // 5. Recipes (pending recipes, reapproval queue, pending reports, lists under review)
+        if (in_array('recipes', $allowedSections, true) && Schema::hasTable('recipes')) {
+            $pendingRecipesCount = Recipe::where('status', Recipe::STATUS_PENDING)->count();
+            $reapprovalRecipesCount = Recipe::where('status', Recipe::STATUS_APPROVED)
+                ->where('needs_reapproval', true)
+                ->count();
+            $pendingRecipeReportsCount = Schema::hasTable('recipe_reports')
+                ? RecipeReport::where('status', RecipeReport::STATUS_PENDING)->count()
+                : 0;
+            $pendingRecipeListsCount = Schema::hasTable('recipe_lists')
+                ? RecipeList::where('status', RecipeList::STATUS_REVIEW)->count()
+                : 0;
+
+            $sectionSummaries['recipes'] = [
+                'id' => 'recipes',
+                'label' => self::SECTIONS['recipes']['label'],
+                'admin_url' => self::SECTIONS['recipes']['admin_url'],
+                'pending_count' => $pendingRecipesCount + $reapprovalRecipesCount + $pendingRecipeReportsCount + $pendingRecipeListsCount,
+                'breakdown' => array_values(array_filter([
+                    $pendingRecipesCount > 0 ? ['label' => 'وصفات جديدة', 'count' => $pendingRecipesCount] : null,
+                    $reapprovalRecipesCount > 0 ? ['label' => 'إعادة موافقة', 'count' => $reapprovalRecipesCount] : null,
+                    $pendingRecipeReportsCount > 0 ? ['label' => 'بلاغات', 'count' => $pendingRecipeReportsCount] : null,
+                    $pendingRecipeListsCount > 0 ? ['label' => 'قوائم', 'count' => $pendingRecipeListsCount] : null,
+                ])),
+            ];
+
+            $pendingRecipes = Recipe::query()
+                ->where(function ($q): void {
+                    $q->where('status', Recipe::STATUS_PENDING)
+                        ->orWhere(function ($re): void {
+                            $re->where('status', Recipe::STATUS_APPROVED)->where('needs_reapproval', true);
+                        });
+                })
+                ->with(['user:id,name', 'city:id,name'])
+                ->latest('created_at')
+                ->limit($perQueueLimit)
+                ->get();
+
+            foreach ($pendingRecipes as $recipe) {
+                $isReapproval = $recipe->status === Recipe::STATUS_APPROVED && (bool) $recipe->needs_reapproval;
+                $items[] = [
+                    'uid' => 'recipe:'.$recipe->id,
+                    'section' => 'recipes',
+                    'item_type' => $isReapproval ? 'recipe_reapproval' : 'recipe_submission',
+                    'record_id' => $recipe->id,
+                    'title' => (string) $recipe->name,
+                    'subtitle' => $recipe->city?->name,
+                    'details' => $recipe->description,
+                    'payload' => array_filter([
+                        'city' => $recipe->city?->name,
+                    ], fn ($v) => $v !== null && $v !== ''),
+                    'source_url' => null,
+                    'submitter_name' => $recipe->is_anonymous ? 'مجهول' : ($recipe->user?->name ?? 'مساهم'),
+                    'created_at' => $recipe->created_at?->toIso8601String(),
+                    'section_admin_url' => self::SECTIONS['recipes']['admin_url'],
+                    'item_admin_url' => '/admin/recipes?tab=recipes',
+                    'action_meta' => [
+                        'needs_reapproval' => $isReapproval,
+                    ],
+                ];
+            }
+
+            if (Schema::hasTable('recipe_reports')) {
+                $pendingRecipeReports = RecipeReport::query()
+                    ->where('status', RecipeReport::STATUS_PENDING)
+                    ->with(['user:id,name', 'recipe:id,name', 'recipeList:id,name'])
+                    ->latest('created_at')
+                    ->limit($perQueueLimit)
+                    ->get();
+
+                foreach ($pendingRecipeReports as $report) {
+                    $targetTitle = $report->reportable_type === RecipeReport::TARGET_LIST
+                        ? ($report->recipeList?->name ?? 'قائمة وصفات')
+                        : ($report->recipe?->name ?? 'وصفة');
+
+                    $items[] = [
+                        'uid' => 'recipe_report:'.$report->id,
+                        'section' => 'recipes',
+                        'item_type' => 'recipe_report',
+                        'record_id' => $report->id,
+                        'title' => (string) $targetTitle,
+                        'subtitle' => $report->type === RecipeReport::TYPE_FEEDBACK ? 'ملاحظة' : 'بلاغ محتوى',
+                        'details' => $report->message,
+                        'payload' => [],
+                        'source_url' => null,
+                        'submitter_name' => $report->user?->name ?? 'مستخدم',
+                        'created_at' => $report->created_at?->toIso8601String(),
+                        'section_admin_url' => self::SECTIONS['recipes']['admin_url'],
+                        'item_admin_url' => '/admin/recipes?tab=reports',
+                        'action_meta' => [
+                            'report_type' => $report->type,
+                        ],
+                    ];
+                }
+            }
+
+            if (Schema::hasTable('recipe_lists')) {
+                $pendingRecipeLists = RecipeList::query()
+                    ->where('status', RecipeList::STATUS_REVIEW)
+                    ->with(['user:id,name'])
+                    ->latest('created_at')
+                    ->limit($perQueueLimit)
+                    ->get();
+
+                foreach ($pendingRecipeLists as $list) {
+                    $items[] = [
+                        'uid' => 'recipe_list:'.$list->id,
+                        'section' => 'recipes',
+                        'item_type' => 'recipe_list',
+                        'record_id' => $list->id,
+                        'title' => (string) $list->name,
+                        'subtitle' => 'قائمة وصفات عامة',
+                        'details' => $list->description,
+                        'payload' => [],
+                        'source_url' => null,
+                        'submitter_name' => $list->user?->name ?? 'مستخدم',
+                        'created_at' => $list->created_at?->toIso8601String(),
+                        'section_admin_url' => self::SECTIONS['recipes']['admin_url'],
+                        'item_admin_url' => '/admin/recipes?tab=lists',
+                        'action_meta' => [],
+                    ];
+                }
             }
         }
 

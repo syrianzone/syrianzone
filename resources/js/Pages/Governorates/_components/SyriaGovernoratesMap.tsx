@@ -1,6 +1,19 @@
 import React, { useState } from 'react';
 import { router } from '@inertiajs/react';
-import type { SvgMapData } from '../_types';
+import type { SvgMapData, SvgMapShape } from '../_types';
+
+/**
+ * Damascus and Quneitra are too small to hold their names, so their labels sit
+ * beside the shape, tied to it by a short line. The offsets are in map units from
+ * the shape's label point: Damascus above the city, Quneitra below its strip.
+ */
+const OUTSIDE_LABELS: Record<string, { dx: number; dy: number }> = {
+    damascus: { dx: 0, dy: -16.6 },
+    quneitra: { dx: -9.4, dy: 47.4 },
+};
+
+/** How far a leader line stops short of its label's centre, in map units. */
+const LEADER_GAP = 7;
 
 interface SyriaGovernoratesMapProps {
     svgMap: SvgMapData;
@@ -96,18 +109,7 @@ export function SyriaGovernoratesMap({ svgMap, populationById = {} }: SyriaGover
                                     strokeWidth={isFocused ? 3 : isHovered ? 2 : 1.25}
                                     strokeLinejoin="round"
                                 />
-                                {shape.id !== 'damascus' && shape.id !== 'quneitra' && (
-                                    <text
-                                        x={shape.label_x}
-                                        y={shape.label_y}
-                                        textAnchor="middle"
-                                        dominantBaseline="central"
-                                        aria-hidden="true"
-                                        className="pointer-events-none fill-foreground text-[11px] font-semibold"
-                                    >
-                                        {shape.name_ar}
-                                    </text>
-                                )}
+                                <ShapeLabel shape={shape} />
                             </a>
                         );
                     })}
@@ -115,4 +117,41 @@ export function SyriaGovernoratesMap({ svgMap, populationById = {} }: SyriaGover
             </div>
         </div>
     );
+}
+
+function ShapeLabel({ shape }: { shape: SvgMapShape }) {
+    const outside = OUTSIDE_LABELS[shape.id];
+    const x = round1(shape.label_x + (outside?.dx ?? 0));
+    const y = round1(shape.label_y + (outside?.dy ?? 0));
+
+    return (
+        <>
+            {outside && (
+                <line
+                    x1={shape.label_x}
+                    y1={shape.label_y}
+                    x2={x}
+                    y2={y - Math.sign(outside.dy) * LEADER_GAP}
+                    aria-hidden="true"
+                    strokeWidth={0.75}
+                    className="pointer-events-none stroke-muted-foreground"
+                />
+            )}
+            <text
+                x={x}
+                y={y}
+                textAnchor="middle"
+                dominantBaseline="central"
+                aria-hidden="true"
+                className="pointer-events-none fill-foreground text-[11px] font-semibold"
+            >
+                {shape.name_ar}
+            </text>
+        </>
+    );
+}
+
+/** One decimal place, as the server sends label points. */
+function round1(value: number): number {
+    return Math.round(value * 10) / 10;
 }

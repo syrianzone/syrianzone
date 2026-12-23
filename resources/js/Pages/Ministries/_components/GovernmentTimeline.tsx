@@ -49,7 +49,8 @@ export function GovernmentTimeline({
     ministries,
     restructurings,
 }: GovernmentTimelineProps) {
-    const [selectedEra, setSelectedEra] = useState<string>('all');
+    // Opens on the government in office: the era that has not ended.
+    const [selectedEra, setSelectedEra] = useState<string>(() => eras.find((era) => !era.end_date)?.id ?? 'all');
 
     // Avoid duplicating pre-merger energy/economy holders twice in the same era:
     // keep historical portfolios (electricity, oil, water, internal-trade, economy-and-industry, prime-minister)
@@ -137,7 +138,7 @@ export function GovernmentTimeline({
                 <FilterChip
                     active={selectedEra === 'all'}
                     onClick={() => setSelectedEra('all')}
-                    className="min-h-10 rounded-full px-4 text-xs sm:text-sm"
+                    className="min-h-10 gap-1.5 rounded-full px-4 text-xs sm:text-sm"
                 >
                     <span>جميع المراحل</span>
                     <span className="tabular-nums">({eras.length})</span>
@@ -147,7 +148,7 @@ export function GovernmentTimeline({
                         key={era.id}
                         active={selectedEra === era.id}
                         onClick={() => setSelectedEra(era.id)}
-                        className="min-h-10 rounded-full px-4 text-xs sm:text-sm"
+                        className="min-h-10 gap-1.5 rounded-full px-4 text-xs sm:text-sm"
                     >
                         <span>{era.short_label_ar}</span>
                         <span className="tabular-nums">({newCount})</span>
@@ -234,7 +235,7 @@ export function GovernmentTimeline({
                                                 <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
                                                 <span>أبرز التحوّلات الهيكلية</span>
                                             </p>
-                                            <ol className="space-y-2">
+                                            <ol className={cn('grid gap-2', isFiltered && 'md:grid-cols-2')}>
                                                 {eraChanges.map((change) => (
                                                     <li
                                                         key={change.id}
@@ -267,7 +268,13 @@ export function GovernmentTimeline({
                                             <Landmark className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                                             <span>التعيينات والوزراء في هذه المرحلة</span>
                                         </p>
-                                        <ol className="space-y-2.5 border-s-2 border-border ps-3">
+                                        {/* One era has the whole width: its entries sit side by side, without the rail. */}
+                                        <ol
+                                            className={cn(
+                                                'grid gap-2.5 border-s-2 border-border ps-3',
+                                                isFiltered && 'md:grid-cols-2 md:border-s-0 md:ps-0 xl:grid-cols-3',
+                                            )}
+                                        >
                                             {newItems.map((item) => (
                                                 <li
                                                     key={item.key}
@@ -275,12 +282,15 @@ export function GovernmentTimeline({
                                                 >
                                                     <span
                                                         aria-hidden="true"
-                                                        className="absolute -start-[19px] top-4 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary"
+                                                        className={cn(
+                                                            'absolute -start-[19px] top-4 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary',
+                                                            isFiltered && 'md:hidden',
+                                                        )}
                                                     />
                                                     <div className="flex flex-wrap items-start justify-between gap-1.5">
                                                         <Link
                                                             href={`/ministries/${item.ministrySlug}`}
-                                                            className="font-bold text-foreground hover:text-primary hover:underline"
+                                                            className="inline-flex min-h-6 items-center font-bold text-foreground hover:text-primary hover:underline"
                                                         >
                                                             {item.ministryName}
                                                         </Link>
@@ -291,11 +301,11 @@ export function GovernmentTimeline({
                                                         )}
                                                     </div>
 
-                                                    <p className="mt-1 font-semibold text-primary">
+                                                    <p className="font-semibold text-primary">
                                                         {item.holder.govtcvs_url ? (
                                                             <Link
                                                                 href={item.holder.govtcvs_url}
-                                                                className="hover:underline"
+                                                                className="inline-flex min-h-6 items-center hover:underline"
                                                             >
                                                                 {item.holder.name}
                                                             </Link>
@@ -326,7 +336,7 @@ export function GovernmentTimeline({
                                                                         {formatGovtDate(item.holder.end_date)}
                                                                     </time>
                                                                 ) : (
-                                                                    <span>الآن</span>
+                                                                    <span>{item.holder.is_current ? 'الآن' : 'غير محدد'}</span>
                                                                 )}
                                                             </span>
                                                         )}

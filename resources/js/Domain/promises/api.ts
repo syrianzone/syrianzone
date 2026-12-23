@@ -1,4 +1,6 @@
 import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
+import type { paths } from '@/types/api.generated';
+import type { SpeakerOption } from './types';
 
 /**
  * The promises resource: the public vote/report/suggest endpoints and the admin
@@ -29,12 +31,17 @@ export function uploadedUrlOf(res: ApiEnvelope<{ url: string }> | undefined): st
   return res?.data?.url ?? '';
 }
 
-export interface PromiseVoteCounts {
-  yes: number;
-  no: number;
-}
+export type PromiseVoteCounts = NonNullable<
+  paths['/v1/promises/{number}/vote']['post']['responses'][200]['content']['application/json']['data']
+>;
 
 export const promisesApi = {
+  async searchSpeakers(q: string, scope: 'public' | 'admin' = 'public'): Promise<SpeakerOption[]> {
+    const url = scope === 'admin' ? `${ADMIN}/speakers/search` : `${PUBLIC}/speakers`;
+    const res = await client.get<ApiEnvelope<SpeakerOption[]>>(url, { params: { q } });
+    return res.data ?? [];
+  },
+
   vote(number: number, believes: boolean, deviceId: string | null): Promise<ApiEnvelope<PromiseVoteCounts>> {
     return client.post(`${PUBLIC}/${number}/vote`, { believes, device_id: deviceId });
   },
@@ -133,5 +140,9 @@ export const promisesApi = {
 
   reviewReport(id: number, action: 'accept' | 'dismiss'): Promise<unknown> {
     return client.post(`${ADMIN}/reports/${id}/${action}`);
+  },
+
+  speakerSearchEndpoint(): string {
+    return `${ADMIN}/speakers/search`;
   },
 };

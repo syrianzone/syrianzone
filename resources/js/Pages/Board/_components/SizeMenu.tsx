@@ -15,21 +15,21 @@ import type { WidgetDeclaration, WidgetSize } from '../_lib/types';
 // is where the RTL and touch bugs live. The choices come from `allowedSizes()`,
 // so the menu can only offer what the widget declares and the reducer stores.
 const LABELS: Record<number, string> = {
-  1: 'صف واحد (1)',
-  2: 'صفين (2)',
-  3: '3 صفوف (3)',
-  4: '4 صفوف (4)',
-  6: '6 صفوف (6)',
-  8: '8 صفوف (8)',
+  1: 'صف واحد',
+  2: 'صفّان',
+  3: '3 صفوف',
+  4: '4 صفوف',
+  6: '6 صفوف',
+  8: '8 صفوف',
 };
 
 const WIDTH_LABELS: Record<number, string> = {
-  2: 'سدس (2)',
-  3: 'ربع (3)',
-  4: 'ثلث (4)',
-  6: 'نصف (6)',
-  8: 'ثلثين (8)',
-  12: 'كامل (12)',
+  2: 'سدس',
+  3: 'ربع',
+  4: 'ثلث',
+  6: 'نصف',
+  8: 'ثلثان',
+  12: 'كامل',
 };
 
 // The shared dropdown has no radio item yet, so the items take the

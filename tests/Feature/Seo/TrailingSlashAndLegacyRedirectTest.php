@@ -154,7 +154,7 @@ test('legacy page routes redirect 301 to live 200 targets', function (string $fr
 })->with([
     'leaderboard' => ['/leaderboard', '/tierlist/leaderboard'],
     'bingo' => ['/bingo', '/games'],
-    'solitaire spelling' => ['/games/solitaire', '/games/solitare'],
+    'solitaire spelling' => ['/games/solitare', '/games/solitaire'],
     'syid fallback' => ['/syid/materials/nonexistent.png', '/syid'],
     'syofficial fallback' => ['/syofficial/images/governorates/unknown.webp', '/syofficial'],
     'syofficial embassy fallback' => ['/syofficial/images/embassies/emb-ecsc.webp', '/syofficial'],

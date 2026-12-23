@@ -6,9 +6,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/Components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
 import { Card } from '@/Components/ui/card';
-import { Plus, Edit3, Trash2, ArrowUpDown, Inbox } from 'lucide-react';
+import { Switch } from '@/Components/ui/switch';
+import { Plus, Edit3, Trash2, ArrowUpDown, Inbox, RotateCcw } from 'lucide-react';
 import { notify } from '@/Lib/notify';
-import { adminWrite } from '@/Lib/useJsonForm';
 import { confirmDialog } from '@/Lib/confirm';
 import AppDialog from './_components/AppDialog';
 import SortableList from '@/Components/directory/SortableList';
@@ -17,11 +17,13 @@ import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import SuggestionsReviewPanel from '@/Domain/suggestions/SuggestionsReviewPanel';
 import { useDirectory } from '@/Components/directory/useDirectory';
 import { useCan } from '@/Lib/useCan';
-import { DEFAULT_GOVAPP_ICON } from '@/Domain/govapps/media';
+import { govAppsAdminApi } from '@/Domain/govapps/api';
+import GovAppIcon from '@/Domain/govapps/GovAppIcon';
 import type { GovApp, OfficialEntityOption } from '@/Domain/govapps/types';
 
 interface AdminGovAppsProps {
     apps: GovApp[];
+    trashedApps?: GovApp[];
     officialEntities?: OfficialEntityOption[];
     pendingSuggestionsCount?: number;
 }
@@ -30,6 +32,7 @@ const appSearchText = (app: GovApp) => `${app.name} ${app.name_ar ?? ''} ${app.i
 
 export default function GovAppsAdminIndex({
     apps,
+    trashedApps = [],
     officialEntities = [],
     pendingSuggestionsCount: initialPendingSuggestionsCount = 0,
 }: AdminGovAppsProps) {
@@ -38,7 +41,9 @@ export default function GovAppsAdminIndex({
     const can = useCan();
     const canCreate = can('govapps.create');
     const canEdit = can('govapps.edit');
+    const canToggle = can('govapps.toggle');
     const canDelete = can('govapps.delete');
+    const canRestore = canDelete && canEdit;
     const canReorder = can('govapps.reorder');
 
     const [activeTab, setActiveTab] = useState('list');
@@ -81,7 +86,21 @@ export default function GovAppsAdminIndex({
     const handleDeleteApp = async (appId: string) => {
         const ok = await confirmDialog({ title: 'حذف هذا التطبيق الحكومي؟', destructive: true, confirmText: 'حذف' });
         if (!ok) return;
-        await adminWrite('delete', `/api/v1/admin/govapps/${appId}`);
+        await govAppsAdminApi.deleteApp(appId);
+    };
+
+    const handleToggleApp = async (appId: string) => {
+        await govAppsAdminApi.toggleApp(appId);
+    };
+
+    const handleRestoreApp = async (app: GovApp) => {
+        const ok = await confirmDialog({
+            title: `استعادة «${app.name_ar || app.name}»؟`,
+            description: 'سيعود التطبيق إلى القائمة النشطة بحالته السابقة قبل الحذف.',
+            confirmText: 'استعادة',
+        });
+        if (!ok) return;
+        await govAppsAdminApi.restoreApp(app.id);
     };
 
     return (
@@ -106,7 +125,7 @@ export default function GovAppsAdminIndex({
             ) : undefined}
         >
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                    <TabsList className="grid w-full grid-cols-3 max-w-xl bg-muted/60 p-1 rounded-xl">
+                    <TabsList className="flex flex-wrap h-auto w-fit max-w-full bg-muted/60 p-1 rounded-xl gap-1">
                         <TabsTrigger value="list" className="rounded-lg font-bold">قائمة التطبيقات</TabsTrigger>
                         <TabsTrigger value="reorder" className="rounded-lg font-bold flex items-center gap-1.5">
                             <ArrowUpDown className="w-4 h-4" />
@@ -121,6 +140,15 @@ export default function GovAppsAdminIndex({
                                 </Badge>
                             )}
                         </TabsTrigger>
+                        {trashedApps.length > 0 && (
+                            <TabsTrigger value="trashed" className="rounded-lg font-bold flex items-center gap-1.5">
+                                <Trash2 className="w-4 h-4" />
+                                <span>المحذوفة</span>
+                                <Badge variant="secondary" className="h-5 min-w-5 px-1.5 text-[11px] tabular-nums">
+                                    {trashedApps.length}
+                                </Badge>
+                            </TabsTrigger>
+                        )}
                     </TabsList>
 
                     <TabsContent value="list" className="mt-6 space-y-4">
@@ -163,17 +191,14 @@ export default function GovAppsAdminIndex({
                                                 <TableCell className="font-medium">
                                                     <div className="flex items-center gap-3">
                                                         <div className="w-10 h-10 rounded-xl overflow-hidden bg-muted flex-shrink-0 border flex items-center justify-center">
-                                                            <img
-                                                                src={item.icon || DEFAULT_GOVAPP_ICON}
-                                                                alt=""
+                                                            <GovAppIcon
+                                                                icon={item.icon}
                                                                 width={40}
                                                                 height={40}
                                                                 loading="lazy"
                                                                 decoding="async"
                                                                 className="w-full h-full object-cover"
-                                                                onError={(e) => {
-                                                                    (e.target as HTMLImageElement).src = DEFAULT_GOVAPP_ICON;
-                                                                }}
+                                                                placeholderClassName="w-5 h-5 text-muted-foreground/40"
                                                             />
                                                         </div>
                                                         <div>
@@ -200,11 +225,20 @@ export default function GovAppsAdminIndex({
                                                     )}
                                                 </TableCell>
                                                 <TableCell>
-                                                    {item.is_active ? (
-                                                        <Badge variant="success">مفعل</Badge>
-                                                    ) : (
-                                                        <Badge variant="secondary">مخفي</Badge>
-                                                    )}
+                                                    <div className="flex items-center gap-2">
+                                                        {canToggle && (
+                                                            <Switch
+                                                                checked={Boolean(item.is_active)}
+                                                                onCheckedChange={() => void handleToggleApp(item.id)}
+                                                                aria-label={`تبديل حالة ${item.name_ar || item.name}`}
+                                                            />
+                                                        )}
+                                                        {item.is_active ? (
+                                                            <Badge variant="success">مفعل</Badge>
+                                                        ) : (
+                                                            <Badge variant="secondary">مخفي</Badge>
+                                                        )}
+                                                    </div>
                                                 </TableCell>
                                                 <TableCell className="text-end">
                                                     <div className="flex items-center justify-end gap-1.5">
@@ -244,7 +278,7 @@ export default function GovAppsAdminIndex({
                     <TabsContent value="reorder" className="mt-6">
                         <SortableList
                             items={apps.map((app) => ({ id: app.id, label: app.name_ar || app.name, subtitle: app.id, image: app.icon ?? undefined }))}
-                            endpoint="/api/v1/admin/govapps/reorder"
+                            endpoint={govAppsAdminApi.reorderEndpoint()}
                             capability="govapps.reorder"
                             canReorder={canReorder}
                         />
@@ -258,6 +292,57 @@ export default function GovAppsAdminIndex({
                             onEditTarget={handleEditTarget}
                         />
                     </TabsContent>
+
+                    {trashedApps.length > 0 && (
+                        <TabsContent value="trashed" className="mt-6">
+                            <Card className="overflow-hidden border">
+                                <Table>
+                                    <TableHeader className="bg-muted/60">
+                                        <TableRow>
+                                            <TableHead className="font-bold">التطبيق</TableHead>
+                                            <TableHead className="font-bold">المعرف</TableHead>
+                                            <TableHead className="font-bold">الحالة السابقة</TableHead>
+                                            <TableHead className="text-end font-bold">الإجراءات</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {trashedApps.map((item) => (
+                                            <TableRow key={item.id} className="bg-muted/20 hover:bg-muted/35">
+                                                <TableCell className="font-medium">
+                                                    <div className="text-foreground font-semibold text-sm">{item.name_ar || item.name}</div>
+                                                    <div className="text-xs text-muted-foreground">{item.name}</div>
+                                                </TableCell>
+                                                <TableCell className="text-xs font-mono text-muted-foreground">
+                                                    {item.id}
+                                                </TableCell>
+                                                <TableCell>
+                                                    {item.is_active ? (
+                                                        <Badge variant="success">مفعل</Badge>
+                                                    ) : (
+                                                        <Badge variant="secondary">مخفي</Badge>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell className="text-end">
+                                                    {canRestore && (
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            variant="outline"
+                                                            className="gap-1.5"
+                                                            onClick={() => void handleRestoreApp(item)}
+                                                        >
+                                                            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                                                            استعادة
+                                                        </Button>
+                                                    )}
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </Card>
+                        </TabsContent>
+                    )}
                 </Tabs>
 
                 <AppDialog

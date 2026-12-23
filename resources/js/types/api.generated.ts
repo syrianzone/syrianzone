@@ -1954,6 +1954,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/jobs/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.jobs.suggestions.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/jobs/suggestions/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.jobs.suggestions.accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/jobs/suggestions/{id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.jobs.suggestions.dismiss"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/events/today": {
         parameters: {
             query?: never;
@@ -2105,6 +2153,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/govapps/{id}/toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1.admin.govapps.toggle"];
+        trace?: never;
+    };
+    "/v1/admin/govapps/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.govapps.restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/govapps": {
         parameters: {
             query?: never;
@@ -2130,6 +2210,92 @@ export interface paths {
         };
         get: operations["v1.govapps.show"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/gov-web/sites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List tracked government websites with optional category, health, visibility, and search filters */
+        get: operations["v1.admin.gov-web.sites.index"];
+        put?: never;
+        /** Create a new tracked government website or update an existing one matched by slug */
+        post: operations["v1.admin.gov-web.sites.upsert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/gov-web/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync tracked government websites from upstream directories (SyOfficial, GovApps, Syrian Sites) */
+        post: operations["v1.admin.gov-web.sync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/gov-web/sites/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fetch full observatory details for one tracked website, including manual checks and audit history */
+        get: operations["v1.admin.gov-web.sites.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/gov-web/sites/{slug}/audits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a scan audit snapshot for a tracked government website */
+        post: operations["v1.admin.gov-web.sites.audits.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/gov-web/sites/{slug}/manual-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save human-verified NANS manual compliance checks and recompute site scores */
+        put: operations["v1.admin.gov-web.sites.manual-checks.update"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2484,7 +2650,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
+        put: operations["v1.admin.govtcvs.evidence.update"];
         post?: never;
         delete: operations["v1.admin.govtcvs.evidence.destroy"];
         options?: never;
@@ -2823,6 +2989,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.jobs.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/jobs/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["v1.admin.jobs.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/jobs/{slug}/toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1.admin.jobs.toggle"];
+        trace?: never;
+    };
+    "/v1/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open jobs from the official pages of Syrian institutions, soonest
+         *     deadline first, filtered by the query. Each links to the page it was
+         *     announced on, where the description and the application are
+         * @description `meta.checked_at` is the latest time any one official page was read; the
+         *     jobs of a page that did not answer then may be older.
+         */
+        get: operations["v1.jobs.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/meal-plans/presets": {
         parameters: {
             query?: never;
@@ -3047,6 +3284,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/ministries/hierarchy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fetch leadership tiers and subordinate bodies for one ministry or sovereign body */
+        get: operations["v1.admin.ministries.hierarchy.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ministries/bodies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create or partially update a ministry subordinate body */
+        post: operations["v1.admin.ministries.bodies.save"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ministries/bodies/{bodyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Permanently delete a ministry subordinate body */
+        delete: operations["v1.admin.ministries.bodies.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/push-subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets the topics of the calling browser. An empty list ends its subscription */
+        put: operations["v1.push-subscription.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/games/officials/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Anonymous community averages for each mode and round */
+        get: operations["v1.games.officials.stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/games/officials/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count one answered question (mode × round × official); answers with the refreshed counters */
+        post: operations["v1.games.officials.answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/games/officials/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count one finished run for a mode; answers with the refreshed counters */
+        post: operations["v1.games.officials.result"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/phonebook/categories": {
         parameters: {
             query?: never;
@@ -3093,6 +3449,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/phonebook/categories/{id}/toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1.admin.phonebook.categories.toggle"];
         trace?: never;
     };
     "/v1/admin/phonebook/entries": {
@@ -3388,6 +3760,38 @@ export interface paths {
         get: operations["v1.admin.places.index"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/places/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.places.audit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/places/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.places.merge"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5189,6 +5593,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/syofficial/categories/{id}/toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1.admin.syofficial.categories.toggle"];
+        trace?: never;
+    };
     "/v1/admin/syofficial/entities": {
         parameters: {
             query?: never;
@@ -5239,6 +5659,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/syofficial/entities/{id}/toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1.admin.syofficial.entities.toggle"];
         trace?: never;
     };
     "/v1/syofficial": {
@@ -5823,6 +6259,128 @@ export interface paths {
         get: operations["v1.weather.show"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/wildlife/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Controlled vocabularies and starter template for wildlife species authoring */
+        get: operations["v1.admin.wildlife.options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/wildlife/species": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all wildlife species (including drafts and hidden records) in display order */
+        get: operations["v1.admin.wildlife.species.index"];
+        put?: never;
+        /** Create a new wildlife species as an unpublished draft */
+        post: operations["v1.admin.wildlife.species.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/wildlife/species/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fetch one wildlife species record, including published record and pending draft */
+        get: operations["v1.admin.wildlife.species.show"];
+        put?: never;
+        post?: never;
+        /** Permanently delete a wildlife species (published record and draft) */
+        delete: operations["v1.admin.wildlife.species.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/wildlife/species/{slug}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace a wildlife species' pending draft without changing its published record */
+        put: operations["v1.admin.wildlife.species.draft.update"];
+        post?: never;
+        /** Discard a wildlife species' pending draft while leaving any published record intact */
+        delete: operations["v1.admin.wildlife.species.draft.discard"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/wildlife/species/{slug}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish a wildlife species draft or re-show a hidden species */
+        post: operations["v1.admin.wildlife.species.publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/wildlife/species/{slug}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hide a published wildlife species from the public guide */
+        post: operations["v1.admin.wildlife.species.unpublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/wildlife/species/{slug}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reorder a wildlife species right after another species (or first when after_slug is null) */
+        post: operations["v1.admin.wildlife.species.move"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6989,7 +7547,7 @@ export interface operations {
                     name: string;
                     /** @enum {string} */
                     ttl: "7d" | "30d" | "90d" | "180d";
-                    permissions: ("syofficial.create" | "syofficial.edit" | "syofficial.toggle" | "syofficial.delete" | "syofficial.reorder" | "govapps.create" | "govapps.edit" | "govapps.toggle" | "govapps.delete" | "govapps.reorder" | "govweb.edit" | "govweb.scan" | "abroad.create" | "abroad.edit" | "abroad.toggle" | "transit.review_drafts" | "transit.approve" | "transit.reject" | "transit.edit_routes" | "transit.delete_routes" | "places.review" | "places.approve" | "places.edit" | "places.moderate_photos" | "places.delete" | "phonebook.create" | "phonebook.edit" | "phonebook.toggle" | "phonebook.delete" | "phonebook.reorder" | "polls.create" | "polls.edit" | "polls.delete" | "compass.stats" | "compass.figures" | "compass.personas" | "promises.create" | "promises.edit" | "promises.rule" | "promises.review" | "promises.speakers" | "promises.delete" | "govtcvs.view" | "govtcvs.create" | "govtcvs.edit" | "govtcvs.publish" | "govtcvs.slots" | "govtcvs.delete" | "wildlife.edit" | "wildlife.publish" | "wildlife.delete" | "recipes.review" | "recipes.approve" | "recipes.edit" | "recipes.delete" | "recipes.ai" | "recipes.import" | "users.ban" | "guesswho.manage" | "assets.manage" | "site.popup" | "site.navigation" | "civic.crossings" | "civic.sites" | "civic.house")[];
+                    permissions: ("syofficial.create" | "syofficial.edit" | "syofficial.toggle" | "syofficial.delete" | "syofficial.reorder" | "govapps.create" | "govapps.edit" | "govapps.toggle" | "govapps.delete" | "govapps.reorder" | "govweb.edit" | "govweb.scan" | "abroad.create" | "abroad.edit" | "abroad.toggle" | "jobs.create" | "jobs.edit" | "jobs.toggle" | "transit.review_drafts" | "transit.approve" | "transit.reject" | "transit.edit_routes" | "transit.delete_routes" | "places.review" | "places.approve" | "places.edit" | "places.moderate_photos" | "places.delete" | "phonebook.create" | "phonebook.edit" | "phonebook.toggle" | "phonebook.delete" | "phonebook.reorder" | "polls.create" | "polls.edit" | "polls.delete" | "compass.stats" | "compass.figures" | "compass.personas" | "promises.create" | "promises.edit" | "promises.rule" | "promises.review" | "promises.speakers" | "promises.delete" | "govtcvs.view" | "govtcvs.create" | "govtcvs.edit" | "govtcvs.publish" | "govtcvs.slots" | "govtcvs.delete" | "wildlife.edit" | "wildlife.publish" | "wildlife.delete" | "recipes.review" | "recipes.approve" | "recipes.edit" | "recipes.delete" | "recipes.ai" | "recipes.import" | "users.ban" | "guesswho.manage" | "assets.manage" | "site.popup" | "site.navigation" | "civic.crossings" | "civic.sites" | "civic.house")[];
                 };
             };
         };
@@ -7478,10 +8036,13 @@ export interface operations {
                             rank: number | null;
                         }[];
                         meta?: {
-                            page: number;
-                            /** @constant */
-                            per_page: 50;
-                            total: number;
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                /** @constant */
+                                per_page: 50;
+                                total: number;
+                            };
                         };
                     };
                 };
@@ -10737,10 +11298,13 @@ export interface operations {
                             rank: number | null;
                         }[];
                         meta?: {
-                            page: number;
-                            /** @constant */
-                            per_page: 50;
-                            total: number;
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                /** @constant */
+                                per_page: 50;
+                                total: number;
+                            };
                         };
                     };
                 };
@@ -12264,10 +12828,13 @@ export interface operations {
                             rank: number | null;
                         }[];
                         meta?: {
-                            page: number;
-                            /** @constant */
-                            per_page: 50;
-                            total: number;
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                /** @constant */
+                                per_page: 50;
+                                total: number;
+                            };
                         };
                     };
                 };
@@ -17676,6 +18243,248 @@ export interface operations {
             };
         };
     };
+    "v1.admin.jobs.suggestions.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        }[];
+                        meta?: {
+                            counts: {
+                                pending: number;
+                                accepted: number;
+                                dismissed: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.jobs.suggestions.accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    resolution_note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.jobs.suggestions.dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    resolution_note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم إهمال الاقتراح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
     "v1.events.today": {
         parameters: {
             query: {
@@ -17922,7 +18731,7 @@ export interface operations {
     "v1.feed.show": {
         parameters: {
             query: {
-                source: "jard" | "sana" | "halab-today" | "syrian-observer";
+                source: "jard" | "halab-today" | "syrian-observer";
             };
             header?: never;
             path?: never;
@@ -18488,6 +19297,222 @@ export interface operations {
             };
         };
     };
+    "v1.admin.govapps.toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            name_ar: string | null;
+                            description: string | null;
+                            description_ar: string | null;
+                            official_entity_id: string | null;
+                            overview_ar: string | null;
+                            features: string[];
+                            requirements: string[];
+                            faqs: {
+                                q: string;
+                                a: string;
+                            }[];
+                            notice: {
+                                tone: string;
+                                title: string;
+                                body: string;
+                                expires_at: string | null;
+                            } | null;
+                            verified_at: string | null;
+                            has_rich_guide: boolean;
+                            icon: string | null;
+                            images: string[];
+                            links: {
+                                [key: string]: string;
+                            };
+                            order_column: number;
+                            is_active: boolean;
+                        };
+                        meta?: {
+                            /** @enum {string} */
+                            message: "تم تفعيل التطبيق بنجاح" | "تم إخفاء التطبيق بنجاح";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.govapps.restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            name_ar: string | null;
+                            description: string | null;
+                            description_ar: string | null;
+                            official_entity_id: string | null;
+                            overview_ar: string | null;
+                            features: string[];
+                            requirements: string[];
+                            faqs: {
+                                q: string;
+                                a: string;
+                            }[];
+                            notice: {
+                                tone: string;
+                                title: string;
+                                body: string;
+                                expires_at: string | null;
+                            } | null;
+                            verified_at: string | null;
+                            has_rich_guide: boolean;
+                            icon: string | null;
+                            images: string[];
+                            links: {
+                                [key: string]: string;
+                            };
+                            order_column: number;
+                            is_active: boolean;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تمت استعادة التطبيق بنجاح";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
     "v1.govapps.index": {
         parameters: {
             query?: {
@@ -18636,6 +19661,828 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.gov-web.sites.index": {
+        parameters: {
+            query?: {
+                category?: "ministry" | "governorate" | "authority" | "university" | "govapp" | "media" | "embassy" | "other" | null;
+                health_status?: "up" | "degraded" | "down" | "geo_blocked" | "soft_404" | "unchecked" | null;
+                is_active?: boolean | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            slug: string;
+                            name_ar: string;
+                            name_en: string | null;
+                            url: string;
+                            canonical_host: string;
+                            category: string;
+                            official_entity_id: string | null;
+                            gov_app_id: string | null;
+                            syrian_site_id: number | null;
+                            /** @enum {string} */
+                            source_type: "official_entity" | "gov_app" | "syrian_site" | "manual";
+                            ministry_slug: string | null;
+                            is_gov_sy: boolean;
+                            is_active: boolean;
+                            latest_audit_id: string | null;
+                            latest_score: number | null;
+                            latest_automated_score: number | null;
+                            latest_health_status: string;
+                            latest_http_status: number | null;
+                            latest_response_time_ms: number | null;
+                            latest_checked_at: string | null;
+                            latest_axis_scores: {
+                                identity_domain: number;
+                                security_tls: number;
+                                design_accessibility: number;
+                                content_services: number;
+                            } | null;
+                            manual_checks_count: number;
+                            notes_ar: string | null;
+                            ministry_context: {
+                                slug: string;
+                                name_ar: string;
+                                status: string;
+                                kind: string;
+                                is_defunct: boolean;
+                                lineage_summary_ar: string | null;
+                                successors: {
+                                    slug: string;
+                                    name_ar: string;
+                                    url: string;
+                                }[];
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.gov-web.sites.upsert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    slug?: string | null;
+                    name_ar?: string;
+                    name_en?: string | null;
+                    /** Format: uri */
+                    url?: string;
+                    /** @enum {string} */
+                    category?: "ministry" | "governorate" | "authority" | "university" | "govapp" | "media" | "embassy" | "other";
+                    official_entity_id?: string | null;
+                    gov_app_id?: string | null;
+                    syrian_site_id?: number | null;
+                    ministry_slug?: string | null;
+                    is_active?: boolean;
+                    notes_ar?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            slug: string;
+                            name_ar: string;
+                            name_en: string | null;
+                            url: string;
+                            canonical_host: string;
+                            category: string;
+                            official_entity_id: string | null;
+                            gov_app_id: string | null;
+                            syrian_site_id: number | null;
+                            /** @enum {string} */
+                            source_type: "official_entity" | "gov_app" | "syrian_site" | "manual";
+                            ministry_slug: string | null;
+                            is_gov_sy: boolean;
+                            is_active: boolean;
+                            latest_audit_id: string | null;
+                            latest_score: number | null;
+                            latest_automated_score: number | null;
+                            latest_health_status: string;
+                            latest_http_status: number | null;
+                            latest_response_time_ms: number | null;
+                            latest_checked_at: string | null;
+                            latest_axis_scores: {
+                                identity_domain: number;
+                                security_tls: number;
+                                design_accessibility: number;
+                                content_services: number;
+                            } | null;
+                            manual_checks_count: number;
+                            notes_ar: string | null;
+                            ministry_context: {
+                                slug: string;
+                                name_ar: string;
+                                status: string;
+                                kind: string;
+                                is_defunct: boolean;
+                                lineage_summary_ar: string | null;
+                                successors: {
+                                    slug: string;
+                                    name_ar: string;
+                                    url: string;
+                                }[];
+                            } | null;
+                        };
+                    };
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            slug: string;
+                            name_ar: string;
+                            name_en: string | null;
+                            url: string;
+                            canonical_host: string;
+                            category: string;
+                            official_entity_id: string | null;
+                            gov_app_id: string | null;
+                            syrian_site_id: number | null;
+                            /** @enum {string} */
+                            source_type: "official_entity" | "gov_app" | "syrian_site" | "manual";
+                            ministry_slug: string | null;
+                            is_gov_sy: boolean;
+                            is_active: boolean;
+                            latest_audit_id: string | null;
+                            latest_score: number | null;
+                            latest_automated_score: number | null;
+                            latest_health_status: string;
+                            latest_http_status: number | null;
+                            latest_response_time_ms: number | null;
+                            latest_checked_at: string | null;
+                            latest_axis_scores: {
+                                identity_domain: number;
+                                security_tls: number;
+                                design_accessibility: number;
+                                content_services: number;
+                            } | null;
+                            manual_checks_count: number;
+                            notes_ar: string | null;
+                            ministry_context: {
+                                slug: string;
+                                name_ar: string;
+                                status: string;
+                                kind: string;
+                                is_defunct: boolean;
+                                lineage_summary_ar: string | null;
+                                successors: {
+                                    slug: string;
+                                    name_ar: string;
+                                    url: string;
+                                }[];
+                            } | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.gov-web.sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            created: number;
+                            updated: number;
+                            skipped: number;
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.gov-web.sites.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            site: {
+                                id: string;
+                                slug: string;
+                                name_ar: string;
+                                name_en: string | null;
+                                url: string;
+                                canonical_host: string;
+                                category: string;
+                                official_entity_id: string | null;
+                                gov_app_id: string | null;
+                                syrian_site_id: number | null;
+                                /** @enum {string} */
+                                source_type: "official_entity" | "gov_app" | "syrian_site" | "manual";
+                                ministry_slug: string | null;
+                                is_gov_sy: boolean;
+                                is_active: boolean;
+                                latest_audit_id: string | null;
+                                latest_score: number | null;
+                                latest_automated_score: number | null;
+                                latest_health_status: string;
+                                latest_http_status: number | null;
+                                latest_response_time_ms: number | null;
+                                latest_checked_at: string | null;
+                                latest_axis_scores: {
+                                    identity_domain: number;
+                                    security_tls: number;
+                                    design_accessibility: number;
+                                    content_services: number;
+                                } | null;
+                                manual_checks_count: number;
+                                notes_ar: string | null;
+                                ministry_context: {
+                                    slug: string;
+                                    name_ar: string;
+                                    status: string;
+                                    kind: string;
+                                    is_defunct: boolean;
+                                    lineage_summary_ar: string | null;
+                                    successors: {
+                                        slug: string;
+                                        name_ar: string;
+                                        url: string;
+                                    }[];
+                                } | null;
+                            };
+                            manual_checks: {
+                                [key: string]: {
+                                    status: string;
+                                    note_ar: string | null;
+                                    verified_at: string | null;
+                                    verified_by_id: number | null;
+                                };
+                            };
+                            latest_audit: {
+                                id: string;
+                                site_id: string;
+                                run_month: string;
+                                checked_at: string;
+                                vantage: string;
+                                health_status: string;
+                                http_status: number | null;
+                                final_url: string | null;
+                                response_time_ms: number | null;
+                                tls_valid: boolean | null;
+                                tls_expires_at: string | null;
+                                overall_score: number | null;
+                                automated_score: number | null;
+                                axis_scores: {
+                                    identity_domain: number;
+                                    security_tls: number;
+                                    design_accessibility: number;
+                                    content_services: number;
+                                } | null;
+                                rule_results: {
+                                    rule_id: string;
+                                    status: string;
+                                    detail: string | null;
+                                    value: string | number | boolean | null;
+                                }[];
+                                axe_violations_count: number | null;
+                                axe_summary: {
+                                    critical: number;
+                                    serious: number;
+                                    moderate: number;
+                                    minor: number;
+                                    top_rules: {
+                                        id: string;
+                                        impact: string;
+                                        nodes: number;
+                                        help: string;
+                                    }[];
+                                } | null;
+                                soft_404_flags: string[];
+                                scanner_version: string;
+                                notes_ar: string | null;
+                            } | null;
+                            rule_breakdown: {
+                                rule_id: string;
+                                clause: string;
+                                axis: string;
+                                check_mode: string;
+                                weight: number;
+                                title_ar: string;
+                                description_ar: string;
+                                fix_hint_ar: string;
+                                status: string;
+                                source: string;
+                                detail: string | null;
+                                value: string | number | boolean | null;
+                                verified_at: string | null;
+                            }[];
+                            history: {
+                                id: string;
+                                run_month: string;
+                                checked_at: string;
+                                health_status: string;
+                                http_status: number | null;
+                                overall_score: number | null;
+                                automated_score: number | null;
+                                response_time_ms: number | null;
+                                tls_valid: boolean | null;
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.gov-web.sites.audits.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uri */
+                    target_url?: string | null;
+                    run_month?: string | null;
+                    /** Format: date-time */
+                    checked_at?: string | null;
+                    /** @enum {string|null} */
+                    vantage?: "external" | "syria" | "combined" | null;
+                    /** @enum {string} */
+                    health_status: "up" | "degraded" | "down" | "geo_blocked" | "soft_404";
+                    http_status?: number | null;
+                    /** Format: uri */
+                    final_url?: string | null;
+                    response_time_ms?: number | null;
+                    tls_valid?: boolean | null;
+                    /** Format: date */
+                    tls_expires_at?: string | null;
+                    overall_score?: number | null;
+                    automated_score?: number | null;
+                    axis_scores?: {
+                        identity_domain?: number | null;
+                        security_tls?: number | null;
+                        design_accessibility?: number | null;
+                        content_services?: number | null;
+                    } | null;
+                    rule_results?: {
+                        rule_id: string;
+                        /** @enum {string} */
+                        status: "pass" | "fail" | "warn" | "na";
+                        detail?: string | null;
+                        value?: string | null;
+                    }[] | null;
+                    axe_violations_count?: number | null;
+                    axe_summary?: string[] | null;
+                    soft_404_flags?: string[] | null;
+                    scanner_version?: string | null;
+                    notes_ar?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            audit: {
+                                id: string;
+                                site_id: string;
+                                run_month: string;
+                                checked_at: string;
+                                vantage: string;
+                                health_status: string;
+                                http_status: number | null;
+                                final_url: string | null;
+                                response_time_ms: number | null;
+                                tls_valid: boolean | null;
+                                tls_expires_at: string | null;
+                                overall_score: number | null;
+                                automated_score: number | null;
+                                axis_scores: {
+                                    identity_domain: number;
+                                    security_tls: number;
+                                    design_accessibility: number;
+                                    content_services: number;
+                                } | null;
+                                rule_results: {
+                                    rule_id: string;
+                                    status: string;
+                                    detail: string | null;
+                                    value: string | number | boolean | null;
+                                }[];
+                                axe_violations_count: number | null;
+                                axe_summary: {
+                                    critical: number;
+                                    serious: number;
+                                    moderate: number;
+                                    minor: number;
+                                    top_rules: {
+                                        id: string;
+                                        impact: string;
+                                        nodes: number;
+                                        help: string;
+                                    }[];
+                                } | null;
+                                soft_404_flags: string[];
+                                scanner_version: string;
+                                notes_ar: string | null;
+                            };
+                            site: {
+                                id: string;
+                                slug: string;
+                                name_ar: string;
+                                name_en: string | null;
+                                url: string;
+                                canonical_host: string;
+                                category: string;
+                                official_entity_id: string | null;
+                                gov_app_id: string | null;
+                                syrian_site_id: number | null;
+                                /** @enum {string} */
+                                source_type: "official_entity" | "gov_app" | "syrian_site" | "manual";
+                                ministry_slug: string | null;
+                                is_gov_sy: boolean;
+                                is_active: boolean;
+                                latest_audit_id: string | null;
+                                latest_score: number | null;
+                                latest_automated_score: number | null;
+                                latest_health_status: string;
+                                latest_http_status: number | null;
+                                latest_response_time_ms: number | null;
+                                latest_checked_at: string | null;
+                                latest_axis_scores: {
+                                    identity_domain: number;
+                                    security_tls: number;
+                                    design_accessibility: number;
+                                    content_services: number;
+                                } | null;
+                                manual_checks_count: number;
+                                notes_ar: string | null;
+                                ministry_context: {
+                                    slug: string;
+                                    name_ar: string;
+                                    status: string;
+                                    kind: string;
+                                    is_defunct: boolean;
+                                    lineage_summary_ar: string | null;
+                                    successors: {
+                                        slug: string;
+                                        name_ar: string;
+                                        url: string;
+                                    }[];
+                                } | null;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "تغيّر رابط الموقع قبل حفظ الفحص. أعد تحميل بيانات الموقع ثم حاول مجدداً.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.gov-web.sites.manual-checks.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uri */
+                    expected_url?: string | null;
+                    checks: {
+                        rule_id: string;
+                        /** @enum {string} */
+                        status: "pass" | "fail" | "na";
+                        note_ar?: string | null;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            site: {
+                                id: string;
+                                slug: string;
+                                name_ar: string;
+                                name_en: string | null;
+                                url: string;
+                                canonical_host: string;
+                                category: string;
+                                official_entity_id: string | null;
+                                gov_app_id: string | null;
+                                syrian_site_id: number | null;
+                                /** @enum {string} */
+                                source_type: "official_entity" | "gov_app" | "syrian_site" | "manual";
+                                ministry_slug: string | null;
+                                is_gov_sy: boolean;
+                                is_active: boolean;
+                                latest_audit_id: string | null;
+                                latest_score: number | null;
+                                latest_automated_score: number | null;
+                                latest_health_status: string;
+                                latest_http_status: number | null;
+                                latest_response_time_ms: number | null;
+                                latest_checked_at: string | null;
+                                latest_axis_scores: {
+                                    identity_domain: number;
+                                    security_tls: number;
+                                    design_accessibility: number;
+                                    content_services: number;
+                                } | null;
+                                manual_checks_count: number;
+                                notes_ar: string | null;
+                                ministry_context: {
+                                    slug: string;
+                                    name_ar: string;
+                                    status: string;
+                                    kind: string;
+                                    is_defunct: boolean;
+                                    lineage_summary_ar: string | null;
+                                    successors: {
+                                        slug: string;
+                                        name_ar: string;
+                                        url: string;
+                                    }[];
+                                } | null;
+                            };
+                            manual_checks: {
+                                [key: string]: {
+                                    status: string;
+                                    note_ar: string | null;
+                                    verified_at: string | null;
+                                    verified_by_id: number | null;
+                                };
+                            };
+                            latest_audit: {
+                                id: string;
+                                site_id: string;
+                                run_month: string;
+                                checked_at: string;
+                                vantage: string;
+                                health_status: string;
+                                http_status: number | null;
+                                final_url: string | null;
+                                response_time_ms: number | null;
+                                tls_valid: boolean | null;
+                                tls_expires_at: string | null;
+                                overall_score: number | null;
+                                automated_score: number | null;
+                                axis_scores: {
+                                    identity_domain: number;
+                                    security_tls: number;
+                                    design_accessibility: number;
+                                    content_services: number;
+                                } | null;
+                                rule_results: {
+                                    rule_id: string;
+                                    status: string;
+                                    detail: string | null;
+                                    value: string | number | boolean | null;
+                                }[];
+                                axe_violations_count: number | null;
+                                axe_summary: {
+                                    critical: number;
+                                    serious: number;
+                                    moderate: number;
+                                    minor: number;
+                                    top_rules: {
+                                        id: string;
+                                        impact: string;
+                                        nodes: number;
+                                        help: string;
+                                    }[];
+                                } | null;
+                                soft_404_flags: string[];
+                                scanner_version: string;
+                                notes_ar: string | null;
+                            } | null;
+                            rule_breakdown: {
+                                rule_id: string;
+                                clause: string;
+                                axis: string;
+                                check_mode: string;
+                                weight: number;
+                                title_ar: string;
+                                description_ar: string;
+                                fix_hint_ar: string;
+                                status: string;
+                                source: string;
+                                detail: string | null;
+                                value: string | number | boolean | null;
+                                verified_at: string | null;
+                            }[];
+                            history: {
+                                id: string;
+                                run_month: string;
+                                checked_at: string;
+                                health_status: string;
+                                http_status: number | null;
+                                overall_score: number | null;
+                                automated_score: number | null;
+                                response_time_ms: number | null;
+                                tls_valid: boolean | null;
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -18955,14 +20802,14 @@ export interface operations {
                                 response_time_ms: number | null;
                                 tls_valid: boolean | null;
                                 tls_expires_at: string | null;
-                                overall_score: number;
-                                automated_score: number;
+                                overall_score: number | null;
+                                automated_score: number | null;
                                 axis_scores: {
                                     identity_domain: number;
                                     security_tls: number;
                                     design_accessibility: number;
                                     content_services: number;
-                                };
+                                } | null;
                                 rule_results: {
                                     rule_id: string;
                                     status: string;
@@ -19010,14 +20857,14 @@ export interface operations {
                                 health_status: string;
                                 http_status: number | null;
                                 response_time_ms: number | null;
-                                overall_score: number;
-                                automated_score: number;
+                                overall_score: number | null;
+                                automated_score: number | null;
                                 axis_scores: {
                                     identity_domain: number;
                                     security_tls: number;
                                     design_accessibility: number;
                                     content_services: number;
-                                };
+                                } | null;
                             }[];
                             related_links: {
                                 ministry_url: string | null;
@@ -26633,6 +28480,422 @@ export interface operations {
             };
         };
     };
+    "v1.admin.govtcvs.evidence.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    tenure_id?: string | null;
+                    /** @enum {string} */
+                    evidence_type?: "cv_card" | "appointment_decree" | "dismissal_decree" | "handover_farewell" | "operational_mention" | "video_interview" | "external_source";
+                    paperless_record_id?: number | null;
+                    paperless_channel_id?: string | null;
+                    paperless_message_id?: number | null;
+                    chunk_type?: string | null;
+                    source_title_ar?: string;
+                    source_channel_ar?: string | null;
+                    /** Format: uri */
+                    source_url?: string | null;
+                    /** Format: date */
+                    published_date?: string | null;
+                    excerpt_ar?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            official_id: string;
+                            tenure_id: string | null;
+                            evidence_type: string;
+                            evidence_type_label: string | null;
+                            paperless_record_id: number | null;
+                            paperless_channel_id: string | null;
+                            paperless_message_id: number | null;
+                            chunk_type: string | null;
+                            source_title_ar: string;
+                            source_channel_ar: string | null;
+                            source_url: string | null;
+                            published_date: string | null;
+                            excerpt_ar: string | null;
+                        };
+                        included?: string[] | {
+                            official: {
+                                id: string;
+                                slug: string;
+                                full_name_ar: string;
+                                display_name_ar: string;
+                                full_name_en: string | null;
+                                honorific_ar: string | null;
+                                bio_summary_ar: string | null;
+                                office_status: string;
+                                office_status_label: string | null;
+                                highest_tier: string;
+                                highest_tier_label: string | null;
+                                cv_completeness: string;
+                                cv_completeness_label: string | null;
+                                verification_level: string;
+                                verification_level_label: string | null;
+                                publish_status: string;
+                                portrait_url: string | null;
+                                resolved_portrait_url: string | null;
+                                birth_year: number | null;
+                                birth_place_ar: string | null;
+                                gender: string | null;
+                                first_seen_in_office_at: string | null;
+                                last_seen_in_office_at: string | null;
+                                primary_role_title_ar: string | null;
+                                primary_institution_id: string | null;
+                                primary_institution_name_ar: string | null;
+                                primary_government_phase: string | null;
+                                tenures_count: number;
+                                cv_entries_count: number;
+                                evidence_count: number;
+                                current_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                current_tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                }[];
+                                latest_tenure: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                } | null;
+                                has_promises: boolean;
+                                has_tierlist: boolean;
+                                version: number;
+                                updated_at: string | null;
+                                languages: string[];
+                                /** @description Admin editor payload exposes only editable platform URLs (no synthetic `x_handle`). */
+                                socials: {
+                                    [key: string]: string;
+                                };
+                                syofficial_category_id: string | null;
+                                aliases: {
+                                    id: string;
+                                    official_id: string;
+                                    alias_ar: string;
+                                    alias_type: string;
+                                    alias_type_label: string | null;
+                                    source_note: string | null;
+                                }[];
+                                tenures: {
+                                    id: string;
+                                    official_id: string;
+                                    office_slot_id: string | null;
+                                    office_slot_slug: string | null;
+                                    office_slot_title_ar: string | null;
+                                    institution_id: string | null;
+                                    institution_name_ar: string | null;
+                                    role_title_ar: string;
+                                    tier: string;
+                                    tier_label: string | null;
+                                    government_phase: string;
+                                    government_phase_label: string | null;
+                                    status: string;
+                                    status_label: string | null;
+                                    started_at: string | null;
+                                    start_date_precision: string;
+                                    ended_at: string | null;
+                                    end_date_precision: string | null;
+                                    is_acting: boolean;
+                                    start_date_precision_label: string | null;
+                                    start_decree_ref: string | null;
+                                    end_date_precision_label: string | null;
+                                    end_reason: string | null;
+                                    end_reason_label: string | null;
+                                    end_decree_ref: string | null;
+                                    first_operational_seen_at: string | null;
+                                    last_operational_seen_at: string | null;
+                                    operational_mentions_count: number;
+                                    notes_ar: string | null;
+                                    office_slot: {
+                                        id: string;
+                                        slug: string;
+                                        title_ar: string;
+                                        status: string;
+                                        lineage_note_ar: string | null;
+                                        replaced_by_slot_id: string | null;
+                                    } | null;
+                                    predecessor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    successor: {
+                                        tenure_id: string;
+                                        official_id: string;
+                                        slug: string;
+                                        official_slug: string;
+                                        display_name_ar: string;
+                                        official_name_ar: string;
+                                        role_title_ar: string | null;
+                                        started_at: string | null;
+                                        ended_at: string | null;
+                                    } | null;
+                                    evidence_links: {
+                                        id: string;
+                                        official_id: string;
+                                        tenure_id: string | null;
+                                        evidence_type: string;
+                                        evidence_type_label: string | null;
+                                        paperless_record_id: number | null;
+                                        paperless_channel_id: string | null;
+                                        paperless_message_id: number | null;
+                                        chunk_type: string | null;
+                                        source_title_ar: string;
+                                        source_channel_ar: string | null;
+                                        source_url: string | null;
+                                        published_date: string | null;
+                                        excerpt_ar: string | null;
+                                    }[];
+                                }[];
+                                cv_entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
+                                cv_sections: {
+                                    section: string;
+                                    label: string;
+                                    glyph: string | null;
+                                    entries: {
+                                        id: string;
+                                        official_id: string;
+                                        section: string;
+                                        section_label: string | null;
+                                        title_ar: string;
+                                        organization_ar: string | null;
+                                        location_ar: string | null;
+                                        start_year: number | null;
+                                        end_year: number | null;
+                                        is_ongoing: boolean;
+                                        details_ar: string | null;
+                                        sort_order: number;
+                                    }[];
+                                }[];
+                                evidence_links: {
+                                    id: string;
+                                    official_id: string;
+                                    tenure_id: string | null;
+                                    evidence_type: string;
+                                    evidence_type_label: string | null;
+                                    paperless_record_id: number | null;
+                                    paperless_channel_id: string | null;
+                                    paperless_message_id: number | null;
+                                    chunk_type: string | null;
+                                    source_title_ar: string;
+                                    source_channel_ar: string | null;
+                                    source_url: string | null;
+                                    published_date: string | null;
+                                    excerpt_ar: string | null;
+                                }[];
+                                links: {
+                                    candidate_id: string | null;
+                                    promise_speaker_id: string | null;
+                                    official_entity_id: string | null;
+                                    house_member_id: number | null;
+                                    /** @enum {string|null} */
+                                    tierlist_url: "/tierlist" | null;
+                                    /** @enum {string|null} */
+                                    promises_url: "/promises" | null;
+                                    syofficial_url: string | null;
+                                    /** @enum {string|null} */
+                                    house_url: "/house" | null;
+                                };
+                                related_promises: {
+                                    id: string;
+                                    number: number | null;
+                                    title: string;
+                                    status: string;
+                                    state: string;
+                                    display_state: string;
+                                    statement_date: string;
+                                    deadline_date: string | null;
+                                    url: string;
+                                }[];
+                                tierlist_link: {
+                                    candidate_id: string | null;
+                                    official_entity_id: string | null;
+                                    name: string | null;
+                                    title: string | null;
+                                    status: string | null;
+                                    /** @constant */
+                                    url: "/tierlist";
+                                    /** @constant */
+                                    href: "/tierlist";
+                                    label: string;
+                                } | null;
+                                official_entity_link: {
+                                    href: string | null;
+                                    label: string;
+                                    entity_id: string | null;
+                                } | null;
+                                house_link: {
+                                    /** @constant */
+                                    href: "/house";
+                                    /** @constant */
+                                    label: "عضو في مجلس الشعب 2026";
+                                    member_name: string | null;
+                                    house_member_id: number;
+                                } | null;
+                                ministry_links: {
+                                    slug: string;
+                                    href: string;
+                                    name_ar: string;
+                                    kind: string;
+                                    status: string;
+                                    is_current: boolean;
+                                    role_title: string;
+                                }[];
+                                published_at: string | null;
+                                raw_portrait_url: string | null;
+                                publish_status_label: string | null;
+                                candidate_id: string | null;
+                                promise_speaker_id: string | null;
+                                official_entity_id: string | null;
+                                house_member_id: number | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
     "v1.admin.govtcvs.evidence.destroy": {
         parameters: {
             query?: never;
@@ -27868,11 +30131,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": {
-                    socket_id?: string;
-                    channel_name?: string;
+                    socket_id: string;
+                    channel_name: string;
                 };
             };
         };
@@ -29153,6 +31416,382 @@ export interface operations {
                     };
                 };
             };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.jobs.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    organization: string;
+                    /** @enum {string} */
+                    org_type: "government" | "company" | "ngo" | "university";
+                    unit?: string | null;
+                    /** @enum {string} */
+                    field: "health" | "it" | "design" | "finance" | "legal" | "supply" | "engineering" | "social" | "research" | "hr" | "admin" | "other";
+                    /** @enum {string|null} */
+                    employment_type?: "full_time" | "part_time" | "contract" | "freelance" | "internship" | "volunteer" | null;
+                    /** @enum {string|null} */
+                    governorate?: "damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "deir-ez-zor" | "idlib" | "daraa" | "quneitra" | "sweida" | "rural-damascus" | "hasakah" | "raqqa" | null;
+                    place?: string | null;
+                    country?: string | null;
+                    is_remote?: boolean;
+                    /** Format: uri */
+                    url: string;
+                    /** Format: date */
+                    posted_at?: string | null;
+                    /** Format: date */
+                    deadline?: string | null;
+                    is_active?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            origin: string;
+                            source_key: string | null;
+                            title: string;
+                            organization: string;
+                            org_type: string;
+                            unit: string | null;
+                            field: string;
+                            employment_type: string | null;
+                            governorate: string | null;
+                            place: string | null;
+                            country: string | null;
+                            is_remote: boolean;
+                            url: string;
+                            posted_at: string | null;
+                            deadline: string | null;
+                            status: string;
+                            is_open: boolean;
+                            is_active: boolean;
+                            last_seen_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تمت إضافة الوظيفة بنجاح";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.jobs.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    organization?: string;
+                    /** @enum {string} */
+                    org_type?: "government" | "company" | "ngo" | "university";
+                    unit?: string | null;
+                    /** @enum {string} */
+                    field?: "health" | "it" | "design" | "finance" | "legal" | "supply" | "engineering" | "social" | "research" | "hr" | "admin" | "other";
+                    /** @enum {string|null} */
+                    employment_type?: "full_time" | "part_time" | "contract" | "freelance" | "internship" | "volunteer" | null;
+                    /** @enum {string|null} */
+                    governorate?: "damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "deir-ez-zor" | "idlib" | "daraa" | "quneitra" | "sweida" | "rural-damascus" | "hasakah" | "raqqa" | null;
+                    place?: string | null;
+                    country?: string | null;
+                    is_remote?: boolean;
+                    /** Format: uri */
+                    url?: string;
+                    /** Format: date */
+                    posted_at?: string | null;
+                    /** Format: date */
+                    deadline?: string | null;
+                    is_active?: boolean;
+                    /** @enum {string} */
+                    status?: "open" | "closed";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            origin: string;
+                            source_key: string | null;
+                            title: string;
+                            organization: string;
+                            org_type: string;
+                            unit: string | null;
+                            field: string;
+                            employment_type: string | null;
+                            governorate: string | null;
+                            place: string | null;
+                            country: string | null;
+                            is_remote: boolean;
+                            url: string;
+                            posted_at: string | null;
+                            deadline: string | null;
+                            status: string;
+                            is_open: boolean;
+                            is_active: boolean;
+                            last_seen_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث الوظيفة بنجاح";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.jobs.toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    is_active?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            origin: string;
+                            source_key: string | null;
+                            title: string;
+                            organization: string;
+                            org_type: string;
+                            unit: string | null;
+                            field: string;
+                            employment_type: string | null;
+                            governorate: string | null;
+                            place: string | null;
+                            country: string | null;
+                            is_remote: boolean;
+                            url: string;
+                            posted_at: string | null;
+                            deadline: string | null;
+                            status: string;
+                            is_open: boolean;
+                            is_active: boolean;
+                            last_seen_at: string | null;
+                        };
+                        meta?: {
+                            /** @enum {string} */
+                            message: "تم إظهار الوظيفة بنجاح" | "تم إخفاء الوظيفة بنجاح";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.jobs.index": {
+        parameters: {
+            query?: {
+                governorate?: "damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "deir-ez-zor" | "idlib" | "daraa" | "quneitra" | "sweida" | "rural-damascus" | "hasakah" | "raqqa" | "abroad" | "remote" | null;
+                field?: "health" | "it" | "design" | "finance" | "legal" | "supply" | "engineering" | "social" | "research" | "hr" | "admin" | "other" | null;
+                org_type?: "government" | "company" | "ngo" | "university" | null;
+                employment_type?: "full_time" | "part_time" | "contract" | "freelance" | "internship" | "volunteer" | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            title: string;
+                            organization: string;
+                            org_type: string;
+                            unit: string | null;
+                            field: string;
+                            employment_type: string | null;
+                            governorate: string | null;
+                            place: string | null;
+                            country: string | null;
+                            is_remote: boolean;
+                            url: string;
+                            official_url: string | null;
+                            via: string | null;
+                            posted_at: string | null;
+                            deadline: string | null;
+                        }[];
+                        meta?: {
+                            total: number;
+                            checked_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -30874,6 +33513,506 @@ export interface operations {
             };
         };
     };
+    "v1.admin.ministries.hierarchy.index": {
+        parameters: {
+            query: {
+                ministry_slug: string;
+                include_inactive?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            ministry: {
+                                slug: string;
+                                name_ar: string;
+                                name_en: string;
+                                kind: string;
+                                status: string;
+                            };
+                            leadership_tiers: {
+                                tier: string;
+                                tier_label_ar: string;
+                                members: {
+                                    [key: string]: string | number | boolean | null;
+                                }[];
+                            }[];
+                            subordinate_bodies: {
+                                id: string;
+                                ministry_slug: string;
+                                slug: string;
+                                name_ar: string;
+                                name_en: string | null;
+                                kind: string;
+                                description_ar: string | null;
+                                official_entity_id: string | null;
+                                syofficial_url: string | null;
+                                website: string | null;
+                                head_official_id: string | null;
+                                head_name_ar: string | null;
+                                head_title_ar: string | null;
+                                head_govtcvs_slug: string | null;
+                                head_govtcvs_url: string | null;
+                                source_url: string | null;
+                                first_seen_at: string | null;
+                                last_seen_at: string | null;
+                                sort_order: number;
+                                is_active: boolean;
+                            }[];
+                            stats: {
+                                leadership_count: number;
+                                subordinate_bodies_count: number;
+                                active_subordinate_bodies_count: number;
+                            };
+                        } | null;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.ministries.bodies.save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    body_id?: string | null;
+                    /** @description Required when `body_id` is not sent. */
+                    ministry_slug?: string | null;
+                    slug?: string | null;
+                    /** @description Required when `body_id` is not sent. */
+                    name_ar?: string | null;
+                    name_en?: string | null;
+                    /** @enum {string|null} */
+                    kind?: "directorate" | "agency" | "authority" | "commission" | "company" | "committee" | "institute" | "other" | null;
+                    description_ar?: string | null;
+                    official_entity_id?: string | null;
+                    /** Format: uuid */
+                    head_official_id?: string | null;
+                    head_name_ar?: string | null;
+                    head_title_ar?: string | null;
+                    /** Format: uri */
+                    source_url?: string | null;
+                    /** Format: date */
+                    first_seen_at?: string | null;
+                    /** Format: date */
+                    last_seen_at?: string | null;
+                    sort_order?: number | null;
+                    is_active?: boolean | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            ministry_slug: string;
+                            slug: string;
+                            name_ar: string;
+                            name_en: string | null;
+                            kind: string;
+                            description_ar: string | null;
+                            official_entity_id: string | null;
+                            syofficial_url: string | null;
+                            website: string | null;
+                            head_official_id: string | null;
+                            head_name_ar: string | null;
+                            head_title_ar: string | null;
+                            head_govtcvs_slug: string | null;
+                            head_govtcvs_url: string | null;
+                            source_url: string | null;
+                            first_seen_at: string | null;
+                            last_seen_at: string | null;
+                            sort_order: number;
+                            is_active: boolean;
+                        };
+                    };
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            ministry_slug: string;
+                            slug: string;
+                            name_ar: string;
+                            name_en: string | null;
+                            kind: string;
+                            description_ar: string | null;
+                            official_entity_id: string | null;
+                            syofficial_url: string | null;
+                            website: string | null;
+                            head_official_id: string | null;
+                            head_name_ar: string | null;
+                            head_title_ar: string | null;
+                            head_govtcvs_slug: string | null;
+                            head_govtcvs_url: string | null;
+                            source_url: string | null;
+                            first_seen_at: string | null;
+                            last_seen_at: string | null;
+                            sort_order: number;
+                            is_active: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.ministries.bodies.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bodyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            ministry_slug: string;
+                            slug: string;
+                            name_ar: string;
+                            name_en: string | null;
+                            kind: string;
+                            description_ar: string | null;
+                            official_entity_id: string | null;
+                            syofficial_url: string | null;
+                            website: string | null;
+                            head_official_id: string | null;
+                            head_name_ar: string | null;
+                            head_title_ar: string | null;
+                            head_govtcvs_slug: string | null;
+                            head_govtcvs_url: string | null;
+                            source_url: string | null;
+                            first_seen_at: string | null;
+                            last_seen_at: string | null;
+                            sort_order: number;
+                            is_active: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.push-subscription.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    endpoint: string;
+                    /** @description Not needed to end a subscription. PushSubscriptions refuses topics without them. */
+                    keys?: {
+                        p256dh?: string;
+                        auth?: string;
+                    };
+                    topics: ("prayer" | "jobs" | "promises" | "appointments")[];
+                    /** @enum {string|null} */
+                    governorate?: "damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "deir-ez-zor" | "idlib" | "daraa" | "quneitra" | "sweida" | "rural-damascus" | "hasakah" | "raqqa" | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            topics: string[];
+                            governorate: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.games.officials.stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            modes: {
+                                [key: string]: {
+                                    runs: number;
+                                    average_percentage: number | null;
+                                };
+                            };
+                            rounds: {
+                                [key: string]: {
+                                    answers: number;
+                                    average_percentage: number | null;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.games.officials.answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    mode: "full" | "positions" | "governorates" | "roles" | "names";
+                    /** @enum {string} */
+                    round: "positions" | "governorates" | "roles" | "names";
+                    official_id: string;
+                    correct: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            modes: {
+                                [key: string]: {
+                                    runs: number;
+                                    average_percentage: number | null;
+                                };
+                            };
+                            rounds: {
+                                [key: string]: {
+                                    answers: number;
+                                    average_percentage: number | null;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.games.officials.result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    mode: "full" | "positions" | "governorates" | "roles" | "names";
+                    correct: number;
+                    total: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            modes: {
+                                [key: string]: {
+                                    runs: number;
+                                    average_percentage: number | null;
+                                };
+                            };
+                            rounds: {
+                                [key: string]: {
+                                    answers: number;
+                                    average_percentage: number | null;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
     "v1.admin.phonebook.categories.store": {
         parameters: {
             query?: never;
@@ -31139,6 +34278,92 @@ export interface operations {
                         meta?: {
                             /** @constant */
                             message: "تم حذف الفئة بنجاح";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.phonebook.categories.toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            label_ar: string;
+                            label_en: string;
+                            icon: string | null;
+                            order_column: number;
+                            is_active: boolean;
+                        };
+                        meta?: {
+                            /** @enum {string} */
+                            message: "تم تفعيل الفئة بنجاح" | "تم إخفاء الفئة بنجاح";
                         };
                     };
                 };
@@ -32817,6 +36042,273 @@ export interface operations {
             };
         };
     };
+    "v1.admin.places.audit": {
+        parameters: {
+            query?: {
+                "kinds[]"?: ("duplicate_names" | "nearby_similar" | "latin_only_names" | "thin" | "no_governorate")[];
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            approved_places_checked: number;
+                            limit_per_kind: number;
+                            counts: {
+                                [key: string]: number;
+                            };
+                            findings: {
+                                duplicate_names?: {
+                                    folded_name: string;
+                                    count: number;
+                                    likely: string;
+                                    members: {
+                                        id: number;
+                                        name: string;
+                                        category: string;
+                                        governorate: string | null;
+                                        photos_count: number;
+                                        saves_count: number;
+                                        word_count: number;
+                                        lat: number;
+                                        lng: number;
+                                        km_from_first: number;
+                                        likely: string;
+                                        url: string;
+                                    }[];
+                                }[];
+                                nearby_similar?: {
+                                    distance_km: number;
+                                    places: {
+                                        id: number;
+                                        name: string;
+                                        category: string;
+                                        governorate: string | null;
+                                        photos_count: number;
+                                        saves_count: number;
+                                        word_count: number;
+                                        lat: number;
+                                        lng: number;
+                                        url: string;
+                                    }[];
+                                }[];
+                                latin_only_names?: {
+                                    id: number;
+                                    name: string;
+                                    category: string;
+                                    governorate: string | null;
+                                    photos_count: number;
+                                    saves_count: number;
+                                    word_count: number;
+                                    lat: number;
+                                    lng: number;
+                                    url: string;
+                                }[];
+                                thin?: {
+                                    id: number;
+                                    name: string;
+                                    category: string;
+                                    governorate: string | null;
+                                    word_count: number;
+                                    photos_count: number;
+                                    saves_count: number;
+                                    url: string;
+                                }[];
+                                no_governorate?: {
+                                    id: number;
+                                    name: string;
+                                    category: string;
+                                    governorate: null;
+                                    lat: number;
+                                    lng: number;
+                                    photos_count: number;
+                                    saves_count: number;
+                                    url: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.places.merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    source_id: number;
+                    target_id: number;
+                    dry_run?: boolean;
+                    /** @enum {string} */
+                    keep_description?: "target" | "source" | "longer";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            dry_run: boolean;
+                            applied: boolean;
+                            source: {
+                                id: number;
+                                name: string;
+                                url: string;
+                                status_after: string;
+                                merged_into_id: number;
+                            };
+                            target: {
+                                id: number;
+                                name: string;
+                                url: string;
+                            };
+                            redirect: {
+                                from: string;
+                                to: string;
+                                status: number;
+                            };
+                            photos: {
+                                limit: number;
+                                moved_count: number;
+                                moved_ids: number[];
+                                left_on_source_count: number;
+                                left_on_source_ids: number[];
+                                target_before: number;
+                                target_after: number;
+                            };
+                            saves: {
+                                moved_count: number;
+                                deduplicated_count: number;
+                                target_before: number;
+                                target_after: number;
+                            };
+                            reports: {
+                                policy: string;
+                                moved_count: number;
+                                moved_ids: number[];
+                                resolved_conflicts_count: number;
+                                resolved_conflict_ids: number[];
+                            };
+                            description: {
+                                mode: string;
+                                changed: boolean;
+                                kept: string;
+                            };
+                            indexnow_paths: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
     "v1.admin.places.approve": {
         parameters: {
             query?: never;
@@ -33790,11 +37282,13 @@ export interface operations {
                                 status: string;
                             } | null;
                         }[];
-                        meta?: {
-                            current_page: number;
-                            last_page: number;
-                            per_page: number;
-                            total: number;
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
                         };
                     };
                 };
@@ -37505,7 +40999,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            name: string;
+                            title: string | null;
+                            image: string | null;
+                            xHandle: string | null;
+                            imageUrl: string | null;
+                            institutionId: string | null;
+                            institutionName: string | null;
+                            status: string;
+                            /** @enum {string|null} */
+                            link: "govt_official" | "candidate" | "official" | "house" | null;
+                            govtOfficialId: string | null;
+                            candidateId: string | null;
+                            officialEntityId: string | null;
+                            houseMemberId: number | null;
+                            promisesCount: number;
+                            rejectionReason: string | null;
+                        };
                     };
                 };
             };
@@ -37577,7 +41089,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            name: string;
+                            title: string | null;
+                            image: string | null;
+                            xHandle: string | null;
+                            imageUrl: string | null;
+                            institutionId: string | null;
+                            institutionName: string | null;
+                            status: string;
+                            /** @enum {string|null} */
+                            link: "govt_official" | "candidate" | "official" | "house" | null;
+                            govtOfficialId: string | null;
+                            candidateId: string | null;
+                            officialEntityId: string | null;
+                            houseMemberId: number | null;
+                            promisesCount: number;
+                            rejectionReason: string | null;
+                        };
                     };
                 };
             };
@@ -38140,7 +41670,13 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            label: string;
+                            icon: string | null;
+                            isActive: boolean;
+                            promisesCount: number;
+                        };
                     };
                 };
             };
@@ -38269,7 +41805,13 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            label: string;
+                            icon: string | null;
+                            isActive: boolean;
+                            promisesCount: number;
+                        };
                     };
                 };
             };
@@ -38437,7 +41979,13 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            label: string;
+                            icon: string | null;
+                            isActive: boolean;
+                            promisesCount: number;
+                        };
                     };
                 };
             };
@@ -44874,6 +48422,92 @@ export interface operations {
             };
         };
     };
+    "v1.admin.syofficial.categories.toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            label_ar: string;
+                            label_en: string;
+                            icon: string | null;
+                            order_column: number;
+                            is_active: boolean;
+                        };
+                        meta?: {
+                            /** @enum {string} */
+                            message: "تم تفعيل الفئة بنجاح" | "تم تعطيل الفئة بنجاح";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
     "v1.admin.syofficial.entities.store": {
         parameters: {
             query?: never;
@@ -45195,6 +48829,101 @@ export interface operations {
                         meta?: {
                             /** @constant */
                             message: "تم حذف الجهة الرسمية بنجاح";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.syofficial.entities.toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            category_id: string;
+                            category_label_ar: string | null;
+                            category_label_en: string | null;
+                            governorate_id: string | null;
+                            name: string;
+                            name_ar: string;
+                            description: string | null;
+                            description_ar: string | null;
+                            image: string | null;
+                            socials: {
+                                [key: string]: string;
+                            };
+                            order_column: number;
+                            is_active: boolean;
+                        };
+                        meta?: {
+                            /** @enum {string} */
+                            message: "تم تفعيل الجهة الرسمية بنجاح" | "تم تعطيل الجهة الرسمية بنجاح";
                         };
                     };
                 };
@@ -46902,7 +50631,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            name_ar: string;
+                            name_en: string | null;
+                            price: number | null;
+                            notes: string | null;
+                            geojson: {
+                                /** @constant */
+                                type: "FeatureCollection";
+                                features: {
+                                    /** @constant */
+                                    type: "Feature";
+                                    properties: {
+                                        nameAr?: string;
+                                    };
+                                    geometry: {
+                                        /** @constant */
+                                        type: "LineString";
+                                        coordinates: [
+                                            number,
+                                            number
+                                        ][];
+                                    } | {
+                                        /** @constant */
+                                        type: "Point";
+                                        coordinates: [
+                                            number,
+                                            number
+                                        ];
+                                    };
+                                }[];
+                            };
+                            vertex_count: number;
+                            stop_count: number;
+                            bounds: [
+                                number,
+                                number,
+                                number,
+                                number
+                            ] | null;
+                            warnings: string[];
+                            source: {
+                                doc_name: string;
+                                doc_description: string | null;
+                            };
+                            suggested_city_id: string | null;
+                        }[];
                         meta?: {
                             mid: string | null;
                             scope_filtered: number;
@@ -47202,6 +50976,23 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
         };
     };
     "v1.transit.studio.routes.update": {
@@ -47471,6 +51262,23 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
         };
     };
     "v1.user.settings.update": {
@@ -48137,6 +51945,1063 @@ export interface operations {
                          * @enum {string}
                          */
                         code: "upstream_failed";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.wildlife.options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            groups: string[];
+                            syria_statuses: {
+                                [key: string]: string;
+                            };
+                            iucn_categories: {
+                                [key: string]: string;
+                            };
+                            habitats: string[];
+                            governorates: {
+                                id: string;
+                                name_ar: string;
+                            }[];
+                            photo_license_pattern: string;
+                            template: {
+                                slug: string;
+                                nameAr: string;
+                                altNamesAr: string[];
+                                nameEn: string;
+                                scientific: string;
+                                group: string;
+                                iucn: {
+                                    category: string;
+                                    url: string;
+                                };
+                                syriaStatus: string;
+                                statusNoteAr: string;
+                                habitats: string[];
+                                governorates: string[];
+                                summaryAr: string;
+                                summarySources: number[];
+                                factsAr: {
+                                    text: string;
+                                    sources: number[];
+                                }[];
+                                threatsAr: {
+                                    text: string;
+                                    sources: number[];
+                                }[];
+                                image: {
+                                    commonsFile: string;
+                                    author: string;
+                                    license: string;
+                                    licenseUrl: string | null;
+                                    captionAr: string;
+                                    r2Key: string | null;
+                                };
+                                sources: {
+                                    title: string;
+                                    url: string;
+                                }[];
+                                lastReviewed: string;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.wildlife.species.index": {
+        parameters: {
+            query?: {
+                state?: "draft" | "published" | "hidden";
+                has_draft?: boolean;
+                group?: "mammal" | "bird" | "reptile" | "amphibian" | "fish" | "invertebrate";
+                query?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            name_ar: string | null;
+                            name_en: string | null;
+                            scientific: string | null;
+                            group: string | null;
+                            syria_status: string | null;
+                            iucn_category: string | null;
+                            state: string;
+                            has_draft: boolean;
+                            version: number;
+                            position: number;
+                            url: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.wildlife.species.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    record: string[];
+                    after_slug?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            name_ar: string | null;
+                            name_en: string | null;
+                            scientific: string | null;
+                            group: string | null;
+                            syria_status: string | null;
+                            iucn_category: string | null;
+                            state: string;
+                            has_draft: boolean;
+                            version: number;
+                            position: number;
+                            url: string | null;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            record: {
+                                [key: string]: unknown;
+                            } | null;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            draft: {
+                                [key: string]: unknown;
+                            } | null;
+                            draft_updated_by: string | null;
+                            draft_updated_at: string | null;
+                            published_by: string | null;
+                            published_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.wildlife.species.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            name_ar: string | null;
+                            name_en: string | null;
+                            scientific: string | null;
+                            group: string | null;
+                            syria_status: string | null;
+                            iucn_category: string | null;
+                            state: string;
+                            has_draft: boolean;
+                            version: number;
+                            position: number;
+                            url: string | null;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            record: {
+                                [key: string]: unknown;
+                            } | null;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            draft: {
+                                [key: string]: unknown;
+                            } | null;
+                            draft_updated_by: string | null;
+                            draft_updated_at: string | null;
+                            published_by: string | null;
+                            published_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.wildlife.species.destroy": {
+        parameters: {
+            query: {
+                expected_version: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.wildlife.species.draft.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expected_version: number;
+                    record: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            name_ar: string | null;
+                            name_en: string | null;
+                            scientific: string | null;
+                            group: string | null;
+                            syria_status: string | null;
+                            iucn_category: string | null;
+                            state: string;
+                            has_draft: boolean;
+                            version: number;
+                            position: number;
+                            url: string | null;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            record: {
+                                [key: string]: unknown;
+                            } | null;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            draft: {
+                                [key: string]: unknown;
+                            } | null;
+                            draft_updated_by: string | null;
+                            draft_updated_at: string | null;
+                            published_by: string | null;
+                            published_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.wildlife.species.draft.discard": {
+        parameters: {
+            query: {
+                expected_version: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            name_ar: string | null;
+                            name_en: string | null;
+                            scientific: string | null;
+                            group: string | null;
+                            syria_status: string | null;
+                            iucn_category: string | null;
+                            state: string;
+                            has_draft: boolean;
+                            version: number;
+                            position: number;
+                            url: string | null;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            record: {
+                                [key: string]: unknown;
+                            } | null;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            draft: {
+                                [key: string]: unknown;
+                            } | null;
+                            draft_updated_by: string | null;
+                            draft_updated_at: string | null;
+                            published_by: string | null;
+                            published_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.wildlife.species.publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expected_version: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            name_ar: string | null;
+                            name_en: string | null;
+                            scientific: string | null;
+                            group: string | null;
+                            syria_status: string | null;
+                            iucn_category: string | null;
+                            state: string;
+                            has_draft: boolean;
+                            version: number;
+                            position: number;
+                            url: string | null;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            record: {
+                                [key: string]: unknown;
+                            } | null;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            draft: {
+                                [key: string]: unknown;
+                            } | null;
+                            draft_updated_by: string | null;
+                            draft_updated_at: string | null;
+                            published_by: string | null;
+                            published_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.wildlife.species.unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expected_version: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            name_ar: string | null;
+                            name_en: string | null;
+                            scientific: string | null;
+                            group: string | null;
+                            syria_status: string | null;
+                            iucn_category: string | null;
+                            state: string;
+                            has_draft: boolean;
+                            version: number;
+                            position: number;
+                            url: string | null;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            record: {
+                                [key: string]: unknown;
+                            } | null;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            draft: {
+                                [key: string]: unknown;
+                            } | null;
+                            draft_updated_by: string | null;
+                            draft_updated_at: string | null;
+                            published_by: string | null;
+                            published_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.wildlife.species.move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expected_version: number;
+                    after_slug?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            name_ar: string | null;
+                            name_en: string | null;
+                            scientific: string | null;
+                            group: string | null;
+                            syria_status: string | null;
+                            iucn_category: string | null;
+                            state: string;
+                            has_draft: boolean;
+                            version: number;
+                            position: number;
+                            url: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };

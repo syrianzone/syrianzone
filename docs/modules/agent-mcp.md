@@ -10,7 +10,7 @@ Two MCP servers live in `routes/ai.php` (both gated on `MCP_ENABLED=true`):
   community submissions and administer content directories without a browser,
   session cookie, or a human clicking through the dashboard.
 - **`/mcp/public` (`PublicServer`)**: Unauthenticated, strictly read-only,
-  zero-PII public civic data server (`throttle:public-api`) exposing 12 read
+  zero-PII public civic data server (`throttle:public-api`) exposing 26 read
   tools and the `syrianzone://catalog/modules` catalog resource (see §3.1).
 
 ---
@@ -25,30 +25,31 @@ Two MCP servers live in `routes/ai.php` (both gated on `MCP_ENABLED=true`):
 - It is **off by default**. `MCP_ENABLED=false` registers neither route, so
   both endpoints 404.
 
-`/mcp/admin` (`AdminServer`) currently covers twenty-one modules (49 read tools advertised directly + 119 write/destructive tools behind `ToolSearch`, 168 total):
+`/mcp/admin` (`AdminServer`) currently covers twenty-two modules (54 read tools advertised directly + 151 write/destructive tools behind `ToolSearch`, 205 total):
 
 | Module | Read tools | Write tools | Scoped |
 |---|---:|---:|---|
-| Places (mishwar) | 4 | 7 | no |
+| Places (mishwar) | 5 | 10 | no |
 | SyOfficial directory | 2 | 10 | no |
 | Government apps | 2 | 6 | no |
 | GovWeb observatory (`/gov-web`) | 2 | 4 | no |
-| Phonebook | 2 | 7 | no |
+| Phonebook | 2 | 10 | no |
 | Syrians abroad (`/abroad`) | 1 | 4 | no |
+| Jobs (`/jobs`) | 1 | 3 | no |
 | Crossings (`/crossings`) | 1 | 3 | superadmin + `civic.crossings` |
 | Syrian Sites (`/sites`) | 1 | 3 | superadmin + `civic.sites` |
 | House members (`/house`) | 1 | 3 | superadmin + `civic.house` |
 | Cross-directory parity (`lookup-by-host`, `audit-directory-parity`) | 2 | 0 | **yes**, filtered to token's module permissions |
 | Directory suggestions | 1 | 1 | no |
-| Polls | 3 | 5 | no |
-| Compass | 2 | 3 | no |
-| Guess Who | 2 | 3 | no |
+| Polls | 3 | 13 | no |
+| Compass | 3 | 7 | no |
+| Guess Who | 2 | 6 | no |
 | Transit | 4 | 6 | **yes**, by governorate |
 | Promises | 7 | 24 | no |
-| Govt CVs (`/govtcvs`) | 4 | 15 | no |
+| Govt CVs (`/govtcvs`) | 4 | 17 | no |
 | Ministry hierarchy (`/ministries`) | 1 | 2 | no |
 | Wildlife guide (`/wild`) | 3 | 7 | no |
-| Recipes (`/recipes`) | 4 | 5 | no |
+| Recipes (`/recipes`) | 6 | 11 | no |
 | Users | 0 | 1 | no |
 
 Cross-directory SSoT guidance is baked into `AdminServer` instructions and tool
@@ -128,15 +129,29 @@ For `/mcp/admin`, there is no session, no CSRF, and no cookie authentication: a 
 | `search-phonebook` | Search active emergency, service, and WhatsApp directory numbers (supports `category_id`, `governorate_id`, and `q`) |
 | `search-official-accounts` | Search verified Syrian official entity accounts (SyOfficial, incl. projected `GovtOfficial` people; supports `category_id`, `governorate_id`, and `q`) |
 | `list-ministries` | List current cabinet, historical ministries, and sovereign bodies |
-| `search-officials` | Search published Syrian government officials & CV summaries |
-| `list-promises` | List published public promises and their verification statuses |
+| `search-officials` | Search published Syrian government officials, fetch one official's full profile/tenures/CV/evidence (`slug`), or read chronological office movements (`movements=true`) |
+| `list-promises` | List published public promises (`q`, `state`, `sector`, `governorate`, `speaker_id`, `institution_id`) or fetch one promise's full details (`number`) |
 | `list-wildlife` | List documented Syrian wildlife species from the published guide |
 | `list-governorates` | List the 14 Syrian governorates and their key civic metadata |
-| `list-abroad-resources` | List verified sources for Syrians abroad per host country (missions, official bodies, UN, legal aid), with live-inherited official channels and link check dates |
-| `list-crossings` | List Syrian border crossings, operating hours, and contact info |
+| `list-abroad-resources` | List verified sources for Syrians abroad per host country (missions, official bodies, UN, legal aid), with live-inherited official channels and link check dates (bounded via `limit`) |
+| `list-crossings` | List active Syrian border crossings & ports (`type`, `country`, `governorate`, `status`, `direction`, `q`) or fetch one crossing by `slug` (bounded via `limit`) |
+| `list-jobs` | List open job listings in Syria and for Syrians (public sector, NGOs, UN, and remote roles) from `/jobs`, with filters and `limit` |
 | `list-recipes` | List published Syrian recipes from Wasfatna (`/recipes`) with city, tag, difficulty, and ingredient filters |
 | `get-recipe` | Fetch full details, ingredients, and steps for a published recipe by slug |
 | `random-recipe` | Pick a random published recipe («شو نطبخ اليوم؟») with optional filters |
+| `list-gov-apps` | List active Syrian government apps or fetch one app's rich guide, requirements, FAQs, and related apps (`id`) |
+| `list-gov-web-sites` | List tracked government websites from `/gov-web` with NANS scores (`category`, `health`, `q`) or fetch one site's compliance report (`slug`) |
+| `list-syrian-sites` | List active Syrian websites from `/sites` (`category`, `tag`, `q`) or fetch one site by `slug` |
+| `list-house-members` | List People's Assembly (2026) members (`governorate`, `status`, `gender`, `q`) or fetch one member by `member_number` |
+| `search-places` | Search approved community-submitted Syrian places on `/mishwar` (`category`, `governorate`, `q`, `sort`, `page`) or fetch one approved place (`id`) |
+| `list-transit` | List supported Syrian transit cities, fetch published routes for a `city_id`, or search routes and stops (`q`) |
+| `get-atlas` | Read Syrian Atlas demographic/geographic indicators summary (`level`), single administrative unit (`unit`), and optional DTM rounds (`include_history`) |
+| `list-polls` | List active public polls/tierlists or fetch one poll's public leaderboard rankings and optional daily score history (`slug`, `status`, `include_scores`) |
+| `global-search` | Cross-module search across Syrian Zone public datasets (`q`) |
+| `get-prayer-times` | Fetch daily Islamic prayer times and Hijri date for any Syrian governorate or custom coordinates (`governorate`, `latitude`, `longitude`, `method`) |
+| `list-priorities` | Return the reconstruction priorities simulator dataset (`/priorities`) |
+| `list-justice` | Return the transitional justice detainees and former regime chain-of-command dataset (`/justice`) |
+| `get-answers` | Fetch newest questions from the Syrian Zone Q&A community (`answers.syrian.zone`, bounded 1–20) |
 
 It also registers one resource (`CivicModulesCatalogResource`) at URI `syrianzone://catalog/modules` summarizing all public modules.
 
@@ -169,9 +184,9 @@ are no longer the only place a distinction is drawn. What remains stricter:
 
 | Tool | Required capability |
 |---|---|
-| `list-places`, `get-place`, `list-place-reports`, `audit-places` | `places.review` |
-| `approve-place`, `reject-place` | `places.approve` |
-| `update-place` | `places.edit` |
+| `list-places`, `get-place`, `list-place-reports`, `list-place-edit-suggestions`, `reject-place-edit-suggestion`, `audit-places` | `places.review` |
+| `approve-place`, `reject-place`, `resolve-place-report` | `places.approve` |
+| `update-place`, `approve-place-edit-suggestion` | `places.edit` |
 | `rotate-place-photo`, `delete-place-photo` | `places.moderate_photos` |
 | `delete-place` | `places.delete` |
 | `merge-places` | `places.edit` **and** `places.delete` |
@@ -378,27 +393,20 @@ differences are load-bearing:
 
 ### What is deliberately *not* exposed to agents
 
-`combineRoutes` and `splitRoute` — combining two routes into one, and splitting
-one at a stop — are **dashboard-only**. They live in
-`Services/Transit/TransitRouteComposer` and are deliberately not registered as
-tools:
+The following admin capabilities and operations are **dashboard-only** by design and are deliberately not registered on `AdminServer`:
 
-- they do coordinate-level surgery on route geometry (reading it back out,
-  merging or splitting coordinate arrays, and rewriting stop pivots),
-- they rewrite several live routes in a single transaction,
-- and they have **no test coverage**, because the spatial SQL they need
-  (`ST_AsGeoJSON` / `ST_GeomFromGeoJSON`) does not exist on the SQLite test
-  database, so a regression would not be caught in CI.
+| Surface / Capability | Reason it stays dashboard-only |
+|---|---|
+| **`transit` (`combineRoutes`, `splitRoute`, spatial `geometry` / GeoJSON writes)** | `TransitRouteComposer` performs coordinate-level surgery across multiple live routes using MySQL spatial SQL (`ST_AsGeoJSON` / `ST_GeomFromGeoJSON`), which does not exist on the SQLite test database. Only `route_drafts.geojson` (a plain JSON column) is readable via `get-transit-draft-geometry`. |
+| **`assets.manage`** | Static media library uploads and file management require multipart binary uploads and direct storage browsing better suited to the visual dashboard. |
+| **`site.navigation`** | Global navbar and footer navigation layout controls the entire site's chrome and routing UX; changes require visual verification in the dashboard. |
+| **`site.popup`** | Site-wide announcement banners/popups affect every visitor immediately and are authored/previewed visually in the dashboard. |
+| **`recipes.ai`** | Interactive AI recipe formatting/classification workflows and prompt/model settings are operator-driven UI flows, not autonomous MCP tools. |
+| **`recipes.import`** | Bulk JSON recipe ingestion imports large batches with interactive preview/dedup review in the dashboard. |
+| **Promise source screenshot uploads** | Require multipart binary file upload in the dashboard (`upload-promise-speaker-photo` handles speaker portraits via base64 or safe remote HTTPS URL). |
+| **`list-users` (user directory browsing)** | User enumeration is a privacy boundary; `set-user-ban` requires the operator to supply a known user id. |
 
-Everything else in the transit module is exposed. For the same reason, no tool
-reads coordinates back out of the *spatial* `geometry` columns on `routes` and
-`stops`. `get-transit-draft-geometry` does return coordinates, but from
-`route_drafts.geojson`, which is a plain JSON column — so a reviewer can see
-exactly what was submitted without the MySQL dependency.
-
-That spatial gap is why the test database uses geometry-less fixtures: a draft
-with `features: []` and a route with no stops exercise every code path except the
-`INSERT ... ST_GeomFromGeoJSON(...)` call itself.
+For transit, that spatial gap is also why the test database uses geometry-less fixtures: a draft with `features: []` and a route with no stops exercise every code path except the `INSERT ... ST_GeomFromGeoJSON(...)` call itself.
 
 `PlaceAdminController` is now a thin HTTP adapter over these. Its 24 existing
 tests pass unchanged.
@@ -449,7 +457,7 @@ single capability as its dashboard route:
 | `promises.review` | `get-promise-review-queue`, `publish-promise`, `unpublish-promise`, `reject-promise`, `approve-promise-speaker`, `reject-promise-speaker`, `accept-promise-report`, `dismiss-promise-report` |
 | `promises.rule` | `set-promise-status`, `undo-promise-status`, `reschedule-promise` |
 | `promises.delete` | `delete-promise` |
-| `promises.speakers` | `list-promise-speakers`, `create-promise-speaker`, `update-promise-speaker`, `delete-promise-speaker`, `list-promise-sectors`, `create-promise-sector`, `update-promise-sector`, `toggle-promise-sector`, `delete-promise-sector`, `reorder-promise-sectors` |
+| `promises.speakers` | `list-promise-speakers`, `create-promise-speaker`, `update-promise-speaker`, `upload-promise-speaker-photo`, `delete-promise-speaker`, `list-promise-sectors`, `create-promise-sector`, `update-promise-sector`, `toggle-promise-sector`, `delete-promise-sector`, `reorder-promise-sectors` |
 
 The domain rules are the dashboard's, in `Services/Promises`: sources on every
 verdict, a log that reads in date order, verdicts that become permanent once a
@@ -480,9 +488,7 @@ the agent surface adds:
 - **Complete sector orders.** The dashboard always sends the full order;
   `reorder-promise-sectors` refuses a partial list, which would leave the
   skipped sectors colliding with the positions it assigns.
-- **Image upload stays dashboard-only.** Speaker photos and source screenshots
-  take web (http/https) or `/storage/` URLs over MCP; uploads need a
-  multipart request.
+- **Source screenshot uploads stay dashboard-only.** Speaker portraits can be uploaded over MCP via `upload-promise-speaker-photo` (base64 or safe remote HTTPS URL); source screenshots take web (`http`/`https`) or `/storage/` URLs over MCP.
 
 ### Wildlife guide
 
@@ -511,15 +517,18 @@ record must satisfy), `WildlifeEditor` (every change) and
   again on publish, and lists every broken rule in one refusal so an agent can
   fix them in one pass.
 
-### Phonebook, Compass Figures & Guess Who Characters (Admin Write Tools)
+### Phonebook, Polls, Compass, Guess Who, Govt CVs & Recipes (Expanded Parity Tools)
 
-Nine destructive write tools sit inside `AdminServer`'s `ToolSearch` catalogue alongside their read counterparts:
+Write tools sit inside `AdminServer`'s `ToolSearch` catalogue alongside their directly advertised read counterparts:
 
 | Module | Tools | Required capability | Notes |
 |---|---|---|---|
-| **Phonebook** | `create-phonebook-entry`, `update-phonebook-entry`, `delete-phonebook-entry` | `phonebook.create`, `phonebook.edit`, `phonebook.delete` | `update-phonebook-entry` additionally calls `$context->authorize('phonebook.toggle')` whenever `is_active` is passed, so editing fields cannot bypass the visibility-toggle capability. |
-| **Compass Figures** | `create-compass-figure`, `update-compass-figure`, `delete-compass-figure` | `compass.figures` | Create, update, and delete public figures used in Syrian Compass comparisons. |
-| **Guess Who Characters** | `create-guesswho-character`, `update-guesswho-character`, `delete-guesswho-character` | `guesswho.manage` | `image_path` is strictly validated against `^guesswho\/(?!.*\.\.)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$` to prevent path traversal (`..`) or references outside the `guesswho/` media prefix. |
+| **Phonebook** | `create-phonebook-category`, `update-phonebook-category`, `toggle-phonebook-category`, `delete-phonebook-category`, `reorder-phonebook-categories`, `create-phonebook-entry`, `update-phonebook-entry`, `toggle-phonebook-entry`, `delete-phonebook-entry`, `reorder-phonebook-entries` | `phonebook.create`, `phonebook.edit`, `phonebook.toggle`, `phonebook.delete`, `phonebook.reorder` | `toggle-phonebook-category` and `toggle-phonebook-entry` take explicit `is_active` booleans (idempotent). `update-phonebook-entry` additionally enforces `phonebook.toggle` when `is_active` is passed. |
+| **Polls & Groups** | `create-poll`, `update-poll`, `delete-poll`, `create-poll-group`, `update-poll-group`, `delete-poll-group`, `reorder-poll-groups`, `set-default-poll-group`, plus candidate tools | `polls.create`, `polls.edit`, `polls.delete` | The core tierlist poll cannot be renamed or deleted (`PollEditor` enforces this). All permanent deletes require `confirm=true`. |
+| **Compass** | `get-compass-stats`, `create/update/delete-compass-figure`, `create/update/toggle/delete-compass-persona` | `compass.stats`, `compass.figures`, `compass.personas` | `get-compass-stats` returns aggregated opt-in anonymous statistics only. Persona slugs are immutable because stored results reference them. |
+| **Guess Who** | `create/update/delete-guesswho-category`, `create/update/delete-guesswho-character` | `guesswho.manage` | `image_path` is strictly validated against `^guesswho\/(?!.*\.\.)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$`. |
+| **Govt CVs** | `reorder-govt-cv-entries`, `delete-govt-slot` (alongside existing official, tenure, CV, evidence, portrait, and slot tools) | `govtcvs.edit`, `govtcvs.slots` | `delete-govt-slot` refuses slots that still have linked tenures and requires `confirm=true`. |
+| **Recipes (Wasfatna)** | `list-recipe-cities-admin`, `save-recipe-city`, `delete-recipe-city`, `list-recipe-tags-admin`, `save-recipe-tag`, `delete-recipe-tag`, `delete-recipe`, `delete-recipe-report` (alongside existing review/moderation tools) | `recipes.review`, `recipes.edit`, `recipes.delete` | All permanent deletes (`delete-recipe`, `delete-recipe-report`, `delete-recipe-city`, `delete-recipe-tag`) require `confirm=true`. |
 
 ---
 

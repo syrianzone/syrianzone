@@ -79,7 +79,7 @@
     "@sentry/cli",
   ],
   "overrides": {
-    "axios": "1.20.0",
+    "axios": "^1.20.0",
     "form-data": "4.0.6",
   },
   "packages": {

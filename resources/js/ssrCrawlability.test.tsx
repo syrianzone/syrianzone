@@ -161,6 +161,8 @@ describe('SSR crawlability for progressive directory hubs', () => {
         expect(html).toContain('وعد حكومي رقم 40');
         expect(html).toContain('href="/promises/45"');
         expect(html).toContain('وعد حكومي رقم 45');
+        // Folded, not removed: the list sits in a closed <details>.
+        expect(html).toMatch(/<details class=[^>]*><summary[^>]*><div[^>]*><h2 id="all-promises-index-heading"/);
     });
 
     it('renders all /house member links (#1 and #40+) in SSR HTML despite useProgressiveList', () => {
@@ -191,6 +193,7 @@ describe('SSR crawlability for progressive directory hubs', () => {
         expect(html).toContain('العضو رقم 40');
         expect(html).toContain('href="/house/members/45"');
         expect(html).toContain('العضو رقم 45');
+        expect(html).toMatch(/<details class=[^>]*><summary[^>]*><div[^>]*><h2 id="all-house-members-index-heading"/);
     });
 
     it('renders all /phonebook entities and numbers (#1 and #40+) in SSR HTML despite useProgressiveList', () => {

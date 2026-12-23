@@ -9,7 +9,6 @@ import { MEMBERS_2026, type Member2026 } from './members2026';
 import { governorateByAnyName } from '@/Domain/geography/governorates';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
 import { Badge } from '@/Components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 
 // The historical archive (with its charting library) only renders once the
 // visitor opens it, and never on the server (it starts closed), so it loads on
@@ -115,14 +114,14 @@ export default function HousePage({ members2026 }: Props) {
                             </h2>
                             <span className="text-sm text-muted-foreground">{groupedByGovernorate.length} محافظة</span>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <Accordion type="multiple" className="grid items-start gap-2 space-y-0 sm:grid-cols-2 lg:grid-cols-3">
                             {groupedByGovernorate.map((group) => (
-                                <Card key={group.label} className="border-border bg-card/70">
-                                    <CardHeader className="pb-3 flex flex-row items-center justify-between gap-2">
-                                        <CardTitle className="text-base font-bold text-foreground">{group.label}</CardTitle>
+                                <AccordionItem key={group.label} value={group.label}>
+                                    <AccordionTrigger>
+                                        <h3 className="min-w-0 flex-1 text-base font-bold">{group.label}</h3>
                                         <Badge variant="secondary" className="text-xs">{group.items.length} عضو</Badge>
-                                    </CardHeader>
-                                    <CardContent>
+                                    </AccordionTrigger>
+                                    <AccordionContent>
                                         <ul className="space-y-1.5 text-sm">
                                             {group.items.map((m) => (
                                                 <li key={m.member_number || m.name_ar} className="flex items-baseline justify-between gap-2">
@@ -144,10 +143,10 @@ export default function HousePage({ members2026 }: Props) {
                                                 </li>
                                             ))}
                                         </ul>
-                                    </CardContent>
-                                </Card>
+                                    </AccordionContent>
+                                </AccordionItem>
                             ))}
-                        </div>
+                        </Accordion>
                     </section>
 
                     <div id="historical-archive" className="scroll-mt-24">

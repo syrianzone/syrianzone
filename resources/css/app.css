@@ -1249,8 +1249,40 @@ html body[data-scroll-locked] {
     font-family: 'IBM Plex Sans Arabic', sans-serif;
 }
 
+/* Shared swatch & ramp tokens for themed side-rail and places cards outside the
+   dark map viewport (mirrors `.sz-nights-stage` data colours). */
+.sz-nights-scope {
+    --nights-bg: 222 36% 6%;
+    --nights-ink: 40 30% 94%;
+    --nights-land: 223 20% 13%;
+    --nights-land-line: 219 17% 42%;
+    --nights-ramp-0: 212 52% 15.5%;
+    --nights-ramp-1: 210 47% 26.5%;
+    --nights-ramp-2: 285 22% 47%;
+    --nights-ramp-3: 13 46% 57.6%;
+    --nights-ramp-4: 27 82% 64.3%;
+    --nights-ramp-5: 38 100% 74.7%;
+    --nights-ramp-6: 49 100% 90.6%;
+    --nights-aonly: 197 72% 54%;
+    --nights-bonly: 25 89% 62%;
+    --nights-both: 220 10% 62%;
+    --nights-neither: 222 26% 17%;
+    --nights-uncertain: 220 5% 42%;
+    --nights-zero: 222 26% 17%;
+    --nights-rare: 216 55% 36%;
+    --nights-occasional: 205 68% 52%;
+    --nights-frequent: 186 66% 64%;
+    --nights-all: 42 92% 70%;
+    --nights-sky-pristine: 228 46% 17%;
+    --nights-sky-dark: 214 50% 32%;
+    --nights-sky-fair: 184 36% 45%;
+    --nights-sky-bright: 40 74% 62%;
+    --nights-sky-city: 48 95% 88%;
+}
+
 .sz-nights-date {
-    font-family: 'Beiruti', 'IBM Plex Sans Arabic', sans-serif;
+    font-family: var(--site-display-font);
+    word-spacing: var(--site-display-word-spacing);
     font-variant-numeric: tabular-nums;
 }
 

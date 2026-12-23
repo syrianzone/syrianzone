@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { formatNumber } from '@/Lib/number';
 import { SYRIAN_MONTHS_AR } from '@/Lib/syrian-date';
@@ -158,8 +159,11 @@ export function NightsYears({ className, entries, month, recurrenceGroup, onRecu
   return (
     <div className="border-b border-border">
       {onRecurrence && <Button id="nights-start-recurrence" type="button" variant="outline" className="mt-3" onClick={onRecurrence}>{nightsCopy.recurrenceTitle}</Button>}
-      <details onToggle={(event) => setOpen(event.currentTarget.open)}>
-        <summary className={className}>{fillNightsCopy(nightsCopy.yearsToggle, { month: SYRIAN_MONTHS_AR[month - 1] })}</summary>
+      <details className="group" onToggle={(event) => setOpen(event.currentTarget.open)}>
+        <summary className={className}>
+          {fillNightsCopy(nightsCopy.yearsToggle, { month: SYRIAN_MONTHS_AR[month - 1] })}
+          <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+        </summary>
         {open && <NightsYearSheet {...sheet} recurring={Boolean(recurrenceGroup)} years={years} />}
       </details>
     </div>

@@ -3,6 +3,7 @@ import { Link, router } from '@inertiajs/react';
 import AdminLayout from '@/Components/admin/AdminLayout';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import { Badge } from '@/Components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
@@ -212,19 +213,19 @@ export default function SyOfficialAdminIndex({
                                             ariaLabel="بحث بالاسم أو ID..."
                                         />
 
-                                        <select
-                                            aria-label="تصفية حسب الفئة"
-                                            value={selectedCategoryFilter}
-                                            onChange={(e) => selectCategory(e.target.value)}
-                                            className="h-9 px-3 rounded-md border border-input bg-card text-sm text-foreground focus:ring-2 focus:ring-primary"
-                                        >
-                                            <option value="all">جميع الفئات</option>
-                                            {categories.map((c) => (
-                                                <option key={c.id} value={c.id}>
-                                                    {c.label_ar}
-                                                </option>
-                                            ))}
-                                        </select>
+                                        <Select value={selectedCategoryFilter} onValueChange={selectCategory}>
+                                            <SelectTrigger aria-label="تصفية حسب الفئة" className="h-9 w-full sm:w-48 bg-card">
+                                                <SelectValue placeholder="جميع الفئات" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="all">جميع الفئات</SelectItem>
+                                                {categories.map((c) => (
+                                                    <SelectItem key={c.id} value={c.id}>
+                                                        {c.label_ar}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
                                     </div>
                                 </CardHeader>
 
@@ -453,18 +454,21 @@ export default function SyOfficialAdminIndex({
                                         <CardDescription>اختر فئة لإعادة ترتيب كروت الجهات التابعة لها</CardDescription>
                                     </CardHeader>
                                     <CardContent className="space-y-4">
-                                        <select
-                                            aria-label="تصفية حسب الفئة"
-                                            value={selectedCategoryFilter}
-                                            onChange={(e) => selectCategory(e.target.value)}
-                                            className="w-full h-9 px-3 rounded-md border border-input bg-card text-sm text-foreground mb-4"
+                                        <Select
+                                            value={selectedCategoryFilter === 'all' ? (categories[0]?.id ?? '') : selectedCategoryFilter}
+                                            onValueChange={selectCategory}
                                         >
-                                            {categories.map((c) => (
-                                                <option key={c.id} value={c.id}>
-                                                    {c.label_ar}
-                                                </option>
-                                            ))}
-                                        </select>
+                                            <SelectTrigger aria-label="تصفية حسب الفئة" className="mb-4 h-9 w-full bg-card">
+                                                <SelectValue placeholder="اختر فئة" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {categories.map((c) => (
+                                                    <SelectItem key={c.id} value={c.id}>
+                                                        {c.label_ar}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
 
                                         <SortableList
                                             key={selectedCategoryFilter}

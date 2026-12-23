@@ -1,4 +1,5 @@
-import { ChevronDown } from 'lucide-react';
+import { useId } from 'react';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import type { AtlasIndicator, MeasureGroup } from '@/Domain/atlas/indicators';
 import { LEVEL_LABELS, LEVELS, type AtlasLevel } from '@/Domain/atlas/units';
 import { Segmented } from './Segmented';
@@ -16,26 +17,26 @@ export function MeasurePicker({
   measure: string;
   onChange: (measure: string) => void;
 }) {
+  const id = useId();
   return (
-    <label className="block min-w-0">
-      <span className="mb-1.5 block text-sm font-medium text-foreground">المؤشر على الخريطة</span>
-      <span className="relative block">
-        <select
-          value={measure}
-          onChange={(event) => onChange(event.target.value)}
-          className="h-11 w-full appearance-none rounded-md border border-input bg-card ps-3 pe-9 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
-        >
+    <div className="block min-w-0">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-foreground">المؤشر على الخريطة</label>
+      <Select value={measure} onValueChange={onChange}>
+        <SelectTrigger id={id} className="h-11 w-full bg-card text-base md:text-sm">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
           {groups.map((group) => (
-            <optgroup key={group.id} label={group.label}>
+            <SelectGroup key={group.id}>
+              <SelectLabel>{group.label}</SelectLabel>
               {group.indicators.map((indicator) => (
-                <option key={indicator.key} value={indicator.key}>{indicator.label_ar}</option>
+                <SelectItem key={indicator.key} value={indicator.key}>{indicator.label_ar}</SelectItem>
               ))}
-            </optgroup>
+            </SelectGroup>
           ))}
-        </select>
-        <ChevronDown aria-hidden="true" className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-      </span>
-    </label>
+        </SelectContent>
+      </Select>
+    </div>
   );
 }
 

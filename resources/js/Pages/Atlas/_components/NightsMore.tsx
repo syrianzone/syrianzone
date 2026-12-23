@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import { formatNumber } from '@/Lib/number';
@@ -10,7 +11,8 @@ import { formatCoverage, formatLitShare } from './NightsComparison';
 import { NightsQuality } from './NightsQuality';
 import { NightsYears } from './NightsYears';
 
-const SUMMARY = 'min-h-11 cursor-pointer py-3 font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-ring';
+const SUMMARY = 'flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 py-3 font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden';
+const CHEVRON = <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />;
 
 /** Everything a reader can check behind the lights tabs, folded under one heading. */
 export function NightsMore({ manifest, rows, place, current, hasDetail, canDownload, onDownload, onSelectMonth, years, quality }: {
@@ -28,13 +30,13 @@ export function NightsMore({ manifest, rows, place, current, hasDetail, canDownl
   const { source, grid, display } = manifest;
   const regional = place !== undefined;
   return (
-    <section aria-labelledby="nights-more" className="mt-8">
-      <h2 id="nights-more" className="border-b border-border pb-2 text-xl font-bold">{nightsCopy.moreTitle}</h2>
+    <section aria-labelledby="nights-more" className="mt-10">
+      <h2 id="nights-more" className="scroll-mt-24 border-b border-border pb-2 font-display text-xl font-bold text-foreground">{nightsCopy.moreTitle}</h2>
       {years && <NightsYears {...years} className={SUMMARY} manifest={manifest} />}
       {quality && <NightsQuality {...quality} className={SUMMARY} />}
       {current && (
-        <details className="border-b border-border">
-          <summary className={SUMMARY}>{nightsCopy.dataMonths}</summary>
+        <details className="group border-b border-border">
+          <summary className={SUMMARY}>{nightsCopy.dataMonths}{CHEVRON}</summary>
           {regional && <p className="pb-2 text-sm text-muted-foreground">{fillNightsCopy(nightsCopy.dataGovNote, { place })}</p>}
           <div className="pb-2">
             <Button type="button" variant="outline" disabled={!canDownload} onClick={onDownload}>{nightsCopy.downloadCsv}</Button>
@@ -69,8 +71,8 @@ export function NightsMore({ manifest, rows, place, current, hasDetail, canDownl
           </Table>
         </details>
       )}
-      <details className="border-b border-border">
-        <summary className={SUMMARY}>{nightsCopy.sourceTitle}</summary>
+      <details className="group border-b border-border">
+        <summary className={SUMMARY}>{nightsCopy.sourceTitle}{CHEVRON}</summary>
         <div className="max-w-prose space-y-2 pb-4 text-sm leading-relaxed text-muted-foreground">
           <p>
             <a href={source.url} className="font-semibold text-primary underline underline-offset-4">{source.name_ar}</a>

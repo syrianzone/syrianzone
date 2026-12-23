@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@inertiajs/react';
+import { Button } from '@/Components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { notify } from '@/Lib/notify';
 import { copyText } from '@/Lib/copy';
 import { useTabList } from '@/Lib/useTabList';
@@ -17,7 +19,7 @@ import { NightsTimeline, nightsControl } from './NightsTimeline';
 import { NightsRadianceLegend } from './NightsRadianceLegend';
 import { NightsReadout } from './NightsReadout';
 import { NightsMore } from './NightsMore';
-import { NightsStage } from './NightsStage';
+import { NightsStage, themedControl } from './NightsStage';
 import { downloadNightsCsv, nightsCsv, nightsMonthlyRows } from '../_lib/nightsCsv';
 import { NightsCellReading, NightsHistory } from './NightsHistory';
 import { cellSeries, cellValue, nightsCellAt, nightsCellBox } from '../_lib/nightsHistory';
@@ -54,10 +56,11 @@ export interface NightsLightsProps {
   unavailableSeries?: boolean;
   focusTab?: boolean;
   onSky?: (gov?: string) => void;
+  onGovChange?: (gov?: string) => void;
 }
 
 /** Light over time, two months compared, and the recurring-light study. One satellite record at a time. */
-export default function NightsLights({ nights, detail, seriesOptions = [], unavailableSeries, focusTab, onSky }: NightsLightsProps) {
+export default function NightsLights({ nights, detail, seriesOptions = [], unavailableSeries, focusTab, onSky, onGovChange }: NightsLightsProps) {
   const series = nights.series === 'vj146a3' ? 'vj146a3' : 'vnp46a3';
   const single = useMemo(() => ({ ...SINGLE_VIEW, series } as const), [series]);
   const entries = useMemo(() => nightsTimeline(nights.months), [nights.months]);
@@ -85,7 +88,7 @@ export default function NightsLights({ nights, detail, seriesOptions = [], unava
   const [cell, setCell] = useState<{ digest: string; offset: number }>();
   const [cellAnnouncement, setCellAnnouncement] = useState('');
   const inspectionTrigger = useRef<HTMLButtonElement>(null);
-  const placePickerRef = useRef<HTMLSelectElement>(null);
+  const placePickerRef = useRef<HTMLButtonElement>(null);
 
   const selectedIndex = entries.findIndex(({ month }) => month.ym === selection.month);
   const index = selectedIndex < 0 ? Math.max(0, entries.length - 1) : selectedIndex;
@@ -277,6 +280,7 @@ export default function NightsLights({ nights, detail, seriesOptions = [], unava
     const restored = restoreNightsSelection(new URLSearchParams(window.location.search), entries, nights.skipped_months, series);
     if (restored.hasSelection) {
       setSelection({ ...restored.selection, playing: false });
+      onGovChange?.(restored.selection.gov);
       setWriteSelection(true);
     }
     if (restored.unavailable) {
@@ -353,12 +357,13 @@ export default function NightsLights({ nights, detail, seriesOptions = [], unava
     setCell(undefined);
     setCellAnnouncement('');
     setSelection((active) => ({ ...active, gov, playing: false }));
+    onGovChange?.(gov);
     setWriteSelection(true);
     setIsolation(undefined);
     setRecurrenceIsolation(undefined);
     setSelectionNote('');
     setAnnouncement('');
-  }, []);
+  }, [onGovChange]);
 
   useEffect(() => {
     if (!gov && !inspecting) return;
@@ -659,28 +664,28 @@ export default function NightsLights({ nights, detail, seriesOptions = [], unava
     <>
       {recurrence ? (
         <>
-          <h2 id="nights-date" ref={dateRef} tabIndex={-1} className="sz-nights-date text-2xl font-bold leading-tight">{nightsCopy.recurrenceTitle}</h2>
+          <h2 id="nights-date" ref={dateRef} tabIndex={-1} className="sz-nights-date text-2xl font-bold leading-tight text-foreground">{nightsCopy.recurrenceTitle}</h2>
           <NightsRecurrenceSummary reading={recurrence} source={nights.source} />
           <NightsRecurrenceLegend reading={recurrence} isolation={recurrenceIsolation} onIsolate={setRecurrenceIsolation} />
         </>
       ) : reference && current ? (
         <section aria-labelledby="nights-date" className="space-y-3">
           <div>
-            <h2 id="nights-date" ref={dateRef} tabIndex={-1} className="sz-nights-date text-2xl font-bold leading-tight">
+            <h2 id="nights-date" ref={dateRef} tabIndex={-1} className="sz-nights-date text-2xl font-bold leading-tight text-foreground">
               {fillNightsCopy(nightsCopy.pairHeading, { from: monthName(reference.month), to: monthName(current) })}
             </h2>
-            <p className="text-sm text-nights-muted">{scopeLabel}</p>
+            <p className="text-sm text-muted-foreground">{scopeLabel}</p>
           </div>
           {readings && (
             <NightsPairReadings a={baseReading} b={activeReading} units={units} regional={Boolean(gov)}
               differentFootprints={comparison?.differentFootprints ?? (!gov && (reference.month.valid_share < 1 || current.valid_share < 1))}
               baseLabel={monthName(reference.month)} selectedLabel={monthName(current)} />
           )}
-          <p className="text-xs leading-relaxed text-nights-muted">{nightsCopy.notHours}</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{nightsCopy.notHours}</p>
         </section>
       ) : (
         <>
-          <h2 id="nights-date" ref={dateRef} tabIndex={-1} className="sz-nights-date text-3xl font-bold leading-tight">
+          <h2 id="nights-date" ref={dateRef} tabIndex={-1} className="sz-nights-date text-3xl font-bold leading-tight text-foreground">
             {current ? monthName(current) : nightsCopy.noMonths}
           </h2>
           {current && (
@@ -690,17 +695,19 @@ export default function NightsLights({ nights, detail, seriesOptions = [], unava
         </>
       )}
       {current && !recurring && place && (
-        <div className="space-y-1 border-t border-nights-border pt-3 text-sm text-nights-muted">
+        <div className="space-y-2 border-t border-border pt-3 text-sm text-muted-foreground">
           <p>{activeReading?.method === 'prequantized_grid' ? nightsCopy.placeMethodExact : nightsCopy.placeMethodApprox}</p>
           {offsets && <p>{fillNightsCopy(gov === 'damascus' ? nightsCopy.placeDamascus : nightsCopy.placeCells, { count: formatNumber(offsets.length, 0) })}</p>}
           {!mapError && (!offsets || !grids) && <p role="status">{fillNightsCopy(nightsCopy.placeLoading, { place })}</p>}
           {(activeReading?.valid === 0 || baseReading?.valid === 0 || (!grids && mapError)) && <p>{nightsCopy.placeNoReadings}</p>}
-          <div className="flex flex-wrap items-center gap-x-6">
-            <button type="button" className={textButton} onClick={() => {
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <Button type="button" variant="outline" size="sm" className="min-h-11 sm:min-h-9" onClick={() => {
               selectPlace();
               placePickerRef.current?.focus();
-            }}>{nightsCopy.placeAll}</button>
-            <a className={textButton} href={`/atlas?f=${gov}&u=gov%3A${gov}`}>{nightsCopy.placeAtlasLink}</a>
+            }}>{nightsCopy.placeAll}</Button>
+            <Button asChild variant="ghost" size="sm" className="min-h-11 sm:min-h-9">
+              <a href={`/atlas?f=${gov}&u=gov%3A${gov}`}>{nightsCopy.placeAtlasLink}</a>
+            </Button>
           </div>
         </div>
       )}
@@ -717,11 +724,11 @@ export default function NightsLights({ nights, detail, seriesOptions = [], unava
       <NightsStage mode={mode} modes={NIGHTS_MODES.filter((id) => (id !== 'sky' || onSky) && (id !== 'change' || entries.length > 1))}
         onMode={changeMode} focusTab={focusTab && urlRead} gov={gov} onGov={selectPlace} govRef={placePickerRef} map={map} side={side}
         tools={seriesOptions.length > 1 && (
-          <nav aria-label={nightsCopy.seriesGroup} className="flex flex-wrap gap-2">
+          <nav aria-label={nightsCopy.seriesGroup} className="flex flex-wrap gap-1.5">
             {seriesOptions.map(({ id, satellite }) => id === series ? (
-              <span key={id} aria-current="true" className={nightsControl + ' inline-flex items-center border-nights-accent'}><bdi dir="ltr">{satellite}</bdi></span>
+              <span key={id} aria-current="true" className={themedControl + ' inline-flex items-center border-primary bg-primary/10 font-semibold text-primary'}><bdi dir="ltr">{satellite}</bdi></span>
             ) : (
-              <Link key={id} href={`/atlas/nights?${shareNightsParams({ ...single, series: id, month: current?.ym, gov })}`} className={nightsControl + ' inline-flex items-center'}>
+              <Link key={id} href={`/atlas/nights?${shareNightsParams({ ...single, series: id, month: current?.ym, gov })}`} className={themedControl + ' inline-flex items-center hover:bg-muted/60'}>
                 <bdi dir="ltr">{satellite}</bdi>
               </Link>
             ))}
@@ -745,14 +752,19 @@ export default function NightsLights({ nights, detail, seriesOptions = [], unava
         )}
         {recurrence ? (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-nights-border pt-3">
-            <label className="flex flex-wrap items-center gap-2 text-sm text-nights-muted">
-              {nightsCopy.recurrenceMonthLabel}
-              <select value={recurrence.month} className={nightsControl} onChange={(event) => changeRecurrenceMonth(Number(event.target.value))}>
-                {recurrenceOptions.map(({ month, label, available, group: optionGroup }) => (
-                  <option key={month} value={month} disabled={!available || optionGroup.length < 2}>{label}</option>
-                ))}
-              </select>
-            </label>
+            <div className="flex flex-wrap items-center gap-2 text-sm text-nights-muted">
+              <label htmlFor="nights-recurrence-month">{nightsCopy.recurrenceMonthLabel}</label>
+              <Select value={String(recurrence.month)} onValueChange={(value) => changeRecurrenceMonth(Number(value))}>
+                <SelectTrigger id="nights-recurrence-month" className="h-11 w-auto min-w-[9rem] border-nights-border bg-nights-raised text-nights-ink focus:ring-nights-accent sm:h-9">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {recurrenceOptions.map(({ month, label, available, group: optionGroup }) => (
+                    <SelectItem key={month} value={String(month)} disabled={!available || optionGroup.length < 2}>{label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <p className="text-sm text-nights-muted">{nightsYearSpan(recurrence.group)}</p>
             <button type="button" className={nightsControl + ' px-3'} onClick={() => finishRecurrence()}>{nightsCopy.recurrenceExit}</button>
             <button type="button" className={textButton} onClick={() => void copyText(nightsShareUrl(window.location.origin, selection))}>{nightsCopy.copyLink}</button>

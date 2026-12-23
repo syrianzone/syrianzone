@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import { GOVERNORATES_BY_ID, governorateOptions } from '@/Domain/geography/governorates';
@@ -26,8 +27,11 @@ export function NightsQuality({ className, date, data, gov, open, loading, affec
   const classes = [nightsCopy.qualityGood, nightsCopy.qualityPoor, nightsCopy.qualityPrior, nightsCopy.qualityMissing, nightsCopy.qualityUnknown];
   const place = gov ? GOVERNORATES_BY_ID[gov]?.nameAr : undefined;
   return (
-    <details open={open} className="border-b border-border" onToggle={(event) => onOpen(event.currentTarget.open)}>
-      <summary className={className}>{nightsCopy.qualityOpen}</summary>
+    <details open={open} className="group border-b border-border" onToggle={(event) => onOpen(event.currentTarget.open)}>
+      <summary className={className}>
+        {nightsCopy.qualityOpen}
+        <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+      </summary>
       <div className="space-y-2 pb-2 text-sm text-muted-foreground">
         <p>{date}{place && ` · ${fillNightsCopy(nightsCopy.scopeGovernorate, { place })}`}</p>
         {!values && <p role="status">{playing ? nightsCopy.qualityPauseNote : loading ? nightsCopy.qualityLoading : nightsCopy.qualityUnavailable}</p>}

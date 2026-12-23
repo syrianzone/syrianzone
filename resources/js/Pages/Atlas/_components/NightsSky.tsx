@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@inertiajs/react';
-import { LocateFixed } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Copy, ExternalLink, LocateFixed, X } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
+import { Button } from '@/Components/ui/button';
 import { api as placesApi } from '@/Domain/places/api';
 import { CATEGORY_LABELS } from '@/Domain/places/categories';
 import type { PlaceCategory } from '@/Domain/places/types';
@@ -30,12 +32,11 @@ const CLASS_COPY: Record<SkyClass, { name: string; means: string }> = {
   'sky-city': { name: nightsCopy.skyClassCity, means: nightsCopy.skyMeansCity },
 };
 const PHOTO_CATEGORIES: readonly PlaceCategory[] = ['historical', 'natural', 'viewpoint'];
-const PLACES_STEP = 8;
+const PLACES_STEP = 9;
 /** A spot closer than this to a city we know is described by that city. */
 const NEAR_KM = 30;
 /** Closer than this, the light is the place's own. */
 const HERE_KM = 8;
-const linkButton = 'inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-nights-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nights-accent disabled:opacity-50';
 
 interface Spot {
   offset: number;
@@ -56,7 +57,7 @@ interface SkyPlace extends SkyReading {
 }
 
 function Swatch({ category }: { category: SkyClass }) {
-  return <span aria-hidden="true" className="size-3.5 shrink-0 rounded-sm border border-nights-muted/60" style={{ backgroundColor: `hsl(var(--nights-${category}))` }} />;
+  return <span aria-hidden="true" className="size-3.5 shrink-0 rounded-sm border border-border" style={{ backgroundColor: `hsl(var(--nights-${category}))` }} />;
 }
 
 function spotName(point: { lat: number; lng: number }) {
@@ -241,104 +242,125 @@ export function NightsSky({ nights, ready, gov, onGov, ...stage }: Pick<NightsSt
           <>
             <section aria-labelledby="nights-sky-answer" className="min-w-0">
               <div role="status">
-                <h2 id="nights-sky-answer" className="text-sm text-nights-muted">{spot ? spot.name : nightsCopy.skyPickTitle}</h2>
+                <h2 id="nights-sky-answer" className="text-sm font-medium text-muted-foreground">{spot ? spot.name : nightsCopy.skyPickTitle}</h2>
                 {reading ? (
                   <>
-                    <p className="sz-nights-date mt-1 flex items-center gap-2.5 text-3xl font-bold leading-tight">
+                    <p className="sz-nights-date mt-1 flex items-center gap-2.5 text-3xl font-bold leading-tight text-foreground">
                       <Swatch category={reading.category} />{CLASS_COPY[reading.category].name}
                     </p>
-                    <p className="mt-1">{CLASS_COPY[reading.category].means}</p>
-                    <p className="mt-2 text-sm leading-relaxed text-nights-muted">{ratioText(reading.ratio)} {sourceText(reading.source)}</p>
+                    <p className="mt-1 text-sm text-foreground">{CLASS_COPY[reading.category].means}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{ratioText(reading.ratio)} {sourceText(reading.source)}</p>
                   </>
                 ) : (
                   <>
-                    <p className="mt-1 text-lg font-semibold leading-snug">{fillNightsCopy(nightsCopy.skyNational, { percent: Math.round(shares[0] + shares[1]), area: areaName })}</p>
-                    <p className="mt-1 text-sm text-nights-muted">{nightsCopy.skyPickHint}</p>
+                    <p className="mt-1 font-display text-lg font-bold leading-snug text-foreground">{fillNightsCopy(nightsCopy.skyNational, { percent: Math.round(shares[0] + shares[1]), area: areaName })}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{nightsCopy.skyPickHint}</p>
                   </>
                 )}
               </div>
               {reading && (
-                <p className="mt-2 text-sm">
+                <p className="mt-2 text-sm text-muted-foreground">
                   {nightsCopy.skySafetyShort}{' '}
-                  <a href="#nights-sky-safety" className="font-semibold text-nights-accent underline underline-offset-4">{nightsCopy.skySafetyLink}</a>
+                  <a href="#nights-sky-safety" className="font-semibold text-primary underline underline-offset-4">{nightsCopy.skySafetyLink}</a>
                 </p>
               )}
-              <div className="mt-1 flex flex-wrap gap-x-5">
-                <button type="button" className={linkButton} disabled={!planes || locating}
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button type="button" variant="outline" size="sm" className="min-h-11 sm:min-h-9" disabled={!planes || locating}
                   onClick={() => gpsAvailable() ? void locate() : notify.error(nightsCopy.skyLocateOutside)}>
                   <LocateFixed className="size-4" aria-hidden="true" />{locating ? nightsCopy.skyLocating : nightsCopy.skyLocate}
-                </button>
-                {spot?.placeId !== undefined && <Link href={`/mishwar/${spot.placeId}`} className={linkButton}>{nightsCopy.skyPlaceOpen}</Link>}
+                </Button>
+                {spot?.placeId !== undefined && (
+                  <Button asChild variant="outline" size="sm" className="min-h-11 sm:min-h-9">
+                    <Link href={`/mishwar/${spot.placeId}`}>
+                      <ExternalLink className="size-3.5" aria-hidden="true" />{nightsCopy.skyPlaceOpen}
+                    </Link>
+                  </Button>
+                )}
                 {spot && (
                   <>
-                    <button type="button" className={linkButton}
-                      onClick={() => void copyText(skyUrl(window.location.origin + '/atlas/nights', { gov, point: spot }))}>{nightsCopy.copyLink}</button>
-                    <button type="button" className={linkButton} onClick={() => choose(undefined)}>{nightsCopy.skyClear}</button>
+                    <Button type="button" variant="ghost" size="sm" className="min-h-11 sm:min-h-9"
+                      onClick={() => void copyText(skyUrl(window.location.origin + '/atlas/nights', { gov, point: spot }))}>
+                      <Copy className="size-3.5" aria-hidden="true" />{nightsCopy.copyLink}
+                    </Button>
+                    <Button type="button" variant="ghost" size="sm" className="min-h-11 sm:min-h-9" onClick={() => choose(undefined)}>
+                      <X className="size-3.5" aria-hidden="true" />{nightsCopy.skyClear}
+                    </Button>
                   </>
                 )}
               </div>
             </section>
             <NightsMoon lat={spot?.lat ?? home.lat} lng={spot?.lng ?? home.lng} place={spot?.name ?? home.nameAr} />
-            <section aria-labelledby="nights-sky-legend" className="border-t border-nights-border pt-4">
-              <h2 id="nights-sky-legend" className="font-semibold">{nightsCopy.skyLegendTitle}</h2>
-              <p className="text-xs text-nights-muted">{fillNightsCopy(nightsCopy.skyLegendShare, { area: areaName })}</p>
-              <ul className="mt-2 space-y-1.5 text-sm">
+            <section aria-labelledby="nights-sky-legend" className="border-t border-border pt-4">
+              <h2 id="nights-sky-legend" className="font-semibold text-foreground">{nightsCopy.skyLegendTitle}</h2>
+              <p className="text-xs text-muted-foreground">{fillNightsCopy(nightsCopy.skyLegendShare, { area: areaName })}</p>
+              <ul className="mt-2.5 space-y-1.5 text-sm">
                 {SKY_CLASSES.map((category, index) => (
                   <li key={category} className="flex items-center gap-2.5" aria-current={reading?.category === category || undefined}>
                     <Swatch category={category} />
-                    <span className={`me-auto ${reading?.category === category ? 'font-semibold text-nights-accent' : ''}`}>{CLASS_COPY[category].name}</span>
-                    <bdi dir="ltr" className="tabular-nums text-nights-muted">{formatNumber(shares[index], shares[index] < 1 ? 1 : 0)}%</bdi>
+                    <span className={`me-auto ${reading?.category === category ? 'font-semibold text-primary' : 'text-foreground'}`}>{CLASS_COPY[category].name}</span>
+                    <bdi dir="ltr" className="tabular-nums text-muted-foreground">{formatNumber(shares[index], shares[index] < 1 ? 1 : 0)}%</bdi>
                   </li>
                 ))}
               </ul>
             </section>
           </>
-        )}>
-        <section aria-labelledby="nights-sky-places" className="min-w-0">
-          <h2 id="nights-sky-places" className="text-lg font-semibold">{nightsCopy.skyPlacesTitle}</h2>
-          <p className="text-sm text-nights-muted">{nightsCopy.skyPlacesSource}</p>
-          <div id="nights-sky-safety" className="mt-3 scroll-mt-24 border-s-2 border-nights-accent ps-3 text-sm leading-relaxed">
-            <h3 className="font-semibold text-nights-accent">{nightsCopy.skySafetyTitle}</h3>
-            <p>{nightsCopy.skySafety}</p>
-          </div>
-          {places && places.length > 0 ? (
-            <>
-              <ol className="mt-3 grid gap-x-8 sm:grid-cols-2">
-                {places.slice(0, limit).map((place) => (
-                  <li key={place.id} className="border-b border-nights-border">
-                    <button type="button" aria-pressed={spot?.placeId === place.id}
-                      className="flex min-h-14 w-full items-center gap-3 py-2 text-start hover:text-nights-accent aria-pressed:text-nights-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nights-accent"
-                      onClick={() => {
-                        showPlace(place.id);
-                        // The map and its answer sit above the list.
-                        document.getElementById('nights-stage')?.scrollIntoView({ block: 'start' });
-                      }}>
-                      <Swatch category={place.category} />
-                      <span className="min-w-0">
-                        <span className="block font-semibold">{place.name}</span>
-                        <span className="block text-xs text-nights-muted">{CLASS_COPY[place.category].name} · {place.kind}</span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-              {places.length > limit && (
-                <button type="button" className={nightsControl + ' mt-3'} onClick={() => setLimit((value) => value + PLACES_STEP * 2)}>
-                  {fillNightsCopy(nightsCopy.skyPlacesMore, { count: formatNumber(places.length - limit, 0) })}
-                </button>
-              )}
-            </>
-          ) : (
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 text-sm text-nights-muted">
-              <p role="status">{placesFailed ? nightsCopy.skyPlacesError : places ? nightsCopy.skyPlacesEmpty : nightsCopy.skyPlacesLoading}</p>
-              {placesFailed && <button type="button" className={nightsControl} onClick={() => setAttempt((value) => value + 1)}>{nightsCopy.retry}</button>}
-              {places && <Link href="/mishwar" className={linkButton}>{nightsCopy.skyPlacesAdd}</Link>}
-            </div>
-          )}
-        </section>
-      </NightsStage>
-      <details className="mt-4 border-b border-border">
-        <summary className="min-h-11 cursor-pointer py-3 font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-ring">{nightsCopy.skyMethodTitle}</summary>
+        )}
+        below={(
+          <section aria-labelledby="nights-sky-places" className="mt-10 min-w-0">
+            <h2 id="nights-sky-places" className="font-display text-xl font-bold text-foreground">{nightsCopy.skyPlacesTitle}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{nightsCopy.skyPlacesSource}</p>
+            <Alert id="nights-sky-safety" variant="warning" role="note" className="mt-4 scroll-mt-24">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <div className="min-w-0 space-y-1">
+                <AlertTitle>{nightsCopy.skySafetyTitle}</AlertTitle>
+                <AlertDescription>{nightsCopy.skySafety}</AlertDescription>
+              </div>
+            </Alert>
+            {places && places.length > 0 ? (
+              <>
+                <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {places.slice(0, limit).map((place) => (
+                    <li key={place.id}>
+                      <button type="button" aria-pressed={spot?.placeId === place.id}
+                        className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 text-start transition-colors hover:border-primary/50 hover:bg-muted/40 aria-pressed:border-primary aria-pressed:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        onClick={() => {
+                          showPlace(place.id);
+                          // The map and its answer sit above the list.
+                          document.getElementById('nights-stage')?.scrollIntoView({ block: 'start' });
+                        }}>
+                        <Swatch category={place.category} />
+                        <span className="min-w-0">
+                          <span className="block font-semibold text-foreground">{place.name}</span>
+                          <span className="block text-xs text-muted-foreground">{CLASS_COPY[place.category].name} · {place.kind}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+                {places.length > limit && (
+                  <Button type="button" variant="outline" className="mt-4 min-h-11 sm:min-h-9" onClick={() => setLimit((value) => value + PLACES_STEP * 2)}>
+                    {fillNightsCopy(nightsCopy.skyPlacesMore, { count: formatNumber(places.length - limit, 0) })}
+                  </Button>
+                )}
+              </>
+            ) : (
+              <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                <p role="status">{placesFailed ? nightsCopy.skyPlacesError : places ? nightsCopy.skyPlacesEmpty : nightsCopy.skyPlacesLoading}</p>
+                {placesFailed && <Button type="button" variant="outline" size="sm" onClick={() => setAttempt((value) => value + 1)}>{nightsCopy.retry}</Button>}
+                {places && (
+                  <Button asChild variant="outline" size="sm">
+                    <Link href="/mishwar">{nightsCopy.skyPlacesAdd}</Link>
+                  </Button>
+                )}
+              </div>
+            )}
+          </section>
+        )} />
+      <details id="nights-sky-method" className="group mt-8 scroll-mt-24 border-y border-border">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 py-3 font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+          {nightsCopy.skyMethodTitle}
+          <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+        </summary>
         <div className="max-w-prose space-y-2 pb-4 text-sm leading-relaxed text-muted-foreground">
           <p>{fillNightsCopy(nightsCopy.skyMethodInput, { from: ymName(NIGHTS_SKY.from), to: ymName(NIGHTS_SKY.to) })}</p>
           <p>

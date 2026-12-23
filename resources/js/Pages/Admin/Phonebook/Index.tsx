@@ -17,6 +17,7 @@ import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import SuggestionsReviewPanel from '@/Domain/suggestions/SuggestionsReviewPanel';
 import { useDirectory, type DirectoryFacet } from '@/Components/directory/useDirectory';
 import { Label } from "@/Components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/Components/ui/select";
 import { Switch } from "@/Components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/Components/ui/table";
 import AdminLayout from '@/Components/admin/AdminLayout';
@@ -479,18 +480,21 @@ export default function PhonebookAdminIndex({
                                         <CardDescription>اختر فئة لإعادة ترتيب الأرقام التابعة لها</CardDescription>
                                     </CardHeader>
                                     <CardContent className="space-y-4">
-                                        <select
-                                            aria-label="اختر فئة للترتيب"
+                                        <Select
                                             value={selectedCategory === 'all' ? (categories[0]?.id ?? '') : selectedCategory}
-                                            onChange={(e) => directory.setFilters({ ...directory.filters, category: [e.target.value] })}
-                                            className="w-full h-9 px-3 rounded-md border border-input bg-card text-sm text-foreground"
+                                            onValueChange={(value) => directory.setFilters({ ...directory.filters, category: [value] })}
                                         >
-                                            {categories.map((c) => (
-                                                <option key={c.id} value={c.id}>
-                                                    {c.label_ar}
-                                                </option>
-                                            ))}
-                                        </select>
+                                            <SelectTrigger aria-label="اختر فئة للترتيب" className="h-9 w-full bg-card">
+                                                <SelectValue placeholder="اختر فئة" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {categories.map((c) => (
+                                                    <SelectItem key={c.id} value={c.id}>
+                                                        {c.label_ar}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
 
                                         <SortableList
                                             key={selectedCategory === 'all' ? (categories[0]?.id ?? 'all') : selectedCategory}
@@ -566,35 +570,47 @@ export default function PhonebookAdminIndex({
 
                                     <div className="space-y-1">
                                         <Label htmlFor="entry-category">الفئة</Label>
-                                        <select
-                                            id="entry-category"
-                                            {...fieldA11y('entry-category-error', entryErrors.category_id)}
-                                            value={entryForm.category_id}
-                                            onChange={(e) => setEntryForm({ ...entryForm, category_id: e.target.value })}
-                                            className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm"
+                                        <Select
+                                            value={entryForm.category_id || ''}
+                                            onValueChange={(value) => setEntryForm({ ...entryForm, category_id: value })}
                                         >
-                                            {categories.map(c => (
-                                                <option key={c.id} value={c.id}>{c.label_ar}</option>
-                                            ))}
-                                        </select>
+                                            <SelectTrigger
+                                                id="entry-category"
+                                                {...fieldA11y('entry-category-error', entryErrors.category_id)}
+                                                className="h-10 w-full bg-background"
+                                            >
+                                                <SelectValue placeholder="اختر الفئة" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {categories.map((c) => (
+                                                    <SelectItem key={c.id} value={c.id}>{c.label_ar}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
                                         <FieldError id="entry-category-error" message={entryErrors.category_id} />
                                     </div>
                                 </div>
 
                                 <div className="space-y-1">
                                     <Label htmlFor="entry-governorate">المحافظة (اختياري)</Label>
-                                    <select
-                                        id="entry-governorate"
-                                        {...fieldA11y('entry-governorate-error', entryErrors.governorate_id)}
-                                        value={entryForm.governorate_id}
-                                        onChange={(e) => setEntryForm({ ...entryForm, governorate_id: e.target.value })}
-                                        className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm"
+                                    <Select
+                                        value={entryForm.governorate_id || '__none__'}
+                                        onValueChange={(value) => setEntryForm({ ...entryForm, governorate_id: value === '__none__' ? '' : value })}
                                     >
-                                        <option value="">عام / على مستوى سوريا</option>
-                                        {governorateChoices.map((opt) => (
-                                            <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                        ))}
-                                    </select>
+                                        <SelectTrigger
+                                            id="entry-governorate"
+                                            {...fieldA11y('entry-governorate-error', entryErrors.governorate_id)}
+                                            className="h-10 w-full bg-background"
+                                        >
+                                            <SelectValue placeholder="عام / على مستوى سوريا" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="__none__">عام / على مستوى سوريا</SelectItem>
+                                            {governorateChoices.map((opt) => (
+                                                <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                     <FieldError id="entry-governorate-error" message={entryErrors.governorate_id} />
                                 </div>
 

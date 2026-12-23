@@ -481,7 +481,7 @@ export default function PhonebookAdminIndex({
                                     </CardHeader>
                                     <CardContent className="space-y-4">
                                         <Select
-                                            value={selectedCategory === 'all' ? (categories[0]?.id ?? undefined) : selectedCategory}
+                                            value={selectedCategory === 'all' ? (categories[0]?.id ?? '') : selectedCategory}
                                             onValueChange={(value) => directory.setFilters({ ...directory.filters, category: [value] })}
                                         >
                                             <SelectTrigger aria-label="اختر فئة للترتيب" className="h-9 w-full bg-card">
@@ -571,7 +571,7 @@ export default function PhonebookAdminIndex({
                                     <div className="space-y-1">
                                         <Label htmlFor="entry-category">الفئة</Label>
                                         <Select
-                                            value={entryForm.category_id || undefined}
+                                            value={entryForm.category_id || ''}
                                             onValueChange={(value) => setEntryForm({ ...entryForm, category_id: value })}
                                         >
                                             <SelectTrigger

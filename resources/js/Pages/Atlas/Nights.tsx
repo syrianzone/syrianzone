@@ -16,7 +16,7 @@ import { isSkyLink, skyUrl } from './_lib/nightsSky';
  * `/atlas/nights`. The bare address is the dark-sky view; a link that names a
  * month opens the lights record, which fetches its monthly maps only then.
  */
-export default function AtlasNightsPage(props: Omit<NightsLightsProps, 'onSky' | 'focusTab'>) {
+export default function AtlasNightsPage(props: Omit<NightsLightsProps, 'onSky' | 'focusTab' | 'onGovChange'>) {
   const { nights, unavailableSeries } = props;
   const [stage, setStage] = useState<{ sky: boolean; read?: boolean; gov?: string; pressed?: boolean }>({ sky: true });
 
@@ -76,7 +76,14 @@ export default function AtlasNightsPage(props: Omit<NightsLightsProps, 'onSky' |
             setStage({ sky: true, read: true, gov });
           }} />
         ) : (
-          <NightsLights key={nights.series ?? 'vnp46a3'} {...props} unavailableSeries={unavailableSeries} focusTab={stage.pressed} onSky={openSky} />
+          <NightsLights
+            key={nights.series ?? 'vnp46a3'}
+            {...props}
+            unavailableSeries={unavailableSeries}
+            focusTab={stage.pressed}
+            onSky={openSky}
+            onGovChange={(gov) => setStage((current) => current.gov === gov ? current : { ...current, gov })}
+          />
         )}
       </PageShell>
     </MainLayout>

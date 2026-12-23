@@ -49,7 +49,7 @@ export function NightsCellReading({ label, code, manifest, current, offset, mask
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <label htmlFor="nights-cell-anchor">{nightsCopy.cellPickAnchor}</label>
         <Select
-          value={anchor?.id}
+          value={anchor?.id ?? ''}
           onValueChange={(value) => {
             const next = anchors.find(({ id }) => id === value)?.offset;
             if (next !== undefined) onChoose(next);
@@ -173,7 +173,7 @@ export const NightsHistory = memo(function NightsHistory({ manifest, entries, co
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <label htmlFor="nights-cell-reference">{nightsCopy.cellReferenceYear}</label>
           <Select
-            value={referenceEntry ? String(referenceEntry.month.year) : undefined}
+            value={referenceEntry ? String(referenceEntry.month.year) : ''}
             onValueChange={(value) => setReference({ date: current.calendar, year: Number(value) })}
           >
             <SelectTrigger id="nights-cell-reference" className="h-11 w-auto min-w-[7rem] border-nights-border bg-nights-raised text-nights-ink focus:ring-nights-accent sm:h-9">

@@ -77,7 +77,7 @@ export function NightsTimeline({ entries, index, reference, means, units, playin
         <div className="ms-auto flex items-center gap-1.5 text-sm text-nights-muted">
           <label htmlFor="nights-year">{nightsCopy.timelineYear}</label>
           <Select
-            value={current ? String(current.month.year) : undefined}
+            value={current ? String(current.month.year) : ''}
             disabled={years.size < 2}
             onValueChange={(value) => {
               if (!current) return;

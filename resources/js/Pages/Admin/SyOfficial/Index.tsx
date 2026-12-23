@@ -455,7 +455,7 @@ export default function SyOfficialAdminIndex({
                                     </CardHeader>
                                     <CardContent className="space-y-4">
                                         <Select
-                                            value={selectedCategoryFilter === 'all' ? (categories[0]?.id ?? undefined) : selectedCategoryFilter}
+                                            value={selectedCategoryFilter === 'all' ? (categories[0]?.id ?? '') : selectedCategoryFilter}
                                             onValueChange={selectCategory}
                                         >
                                             <SelectTrigger aria-label="تصفية حسب الفئة" className="mb-4 h-9 w-full bg-card">

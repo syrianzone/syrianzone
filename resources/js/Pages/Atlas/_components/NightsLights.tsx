@@ -56,10 +56,11 @@ export interface NightsLightsProps {
   unavailableSeries?: boolean;
   focusTab?: boolean;
   onSky?: (gov?: string) => void;
+  onGovChange?: (gov?: string) => void;
 }
 
 /** Light over time, two months compared, and the recurring-light study. One satellite record at a time. */
-export default function NightsLights({ nights, detail, seriesOptions = [], unavailableSeries, focusTab, onSky }: NightsLightsProps) {
+export default function NightsLights({ nights, detail, seriesOptions = [], unavailableSeries, focusTab, onSky, onGovChange }: NightsLightsProps) {
   const series = nights.series === 'vj146a3' ? 'vj146a3' : 'vnp46a3';
   const single = useMemo(() => ({ ...SINGLE_VIEW, series } as const), [series]);
   const entries = useMemo(() => nightsTimeline(nights.months), [nights.months]);
@@ -279,6 +280,7 @@ export default function NightsLights({ nights, detail, seriesOptions = [], unava
     const restored = restoreNightsSelection(new URLSearchParams(window.location.search), entries, nights.skipped_months, series);
     if (restored.hasSelection) {
       setSelection({ ...restored.selection, playing: false });
+      onGovChange?.(restored.selection.gov);
       setWriteSelection(true);
     }
     if (restored.unavailable) {
@@ -355,12 +357,13 @@ export default function NightsLights({ nights, detail, seriesOptions = [], unava
     setCell(undefined);
     setCellAnnouncement('');
     setSelection((active) => ({ ...active, gov, playing: false }));
+    onGovChange?.(gov);
     setWriteSelection(true);
     setIsolation(undefined);
     setRecurrenceIsolation(undefined);
     setSelectionNote('');
     setAnnouncement('');
-  }, []);
+  }, [onGovChange]);
 
   useEffect(() => {
     if (!gov && !inspecting) return;

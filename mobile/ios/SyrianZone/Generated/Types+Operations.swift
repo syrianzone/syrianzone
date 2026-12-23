@@ -17350,7 +17350,6 @@ internal enum Operations {
                 /// - Remark: Generated from `#/paths/v1/feed/GET/query/source`.
                 internal enum SourcePayload: String, Codable, Hashable, Sendable, CaseIterable {
                     case jard = "jard"
-                    case sana = "sana"
                     case halabToday = "halab-today"
                     case syrianObserver = "syrian-observer"
                 }

@@ -149,7 +149,8 @@ const GOVWEB_FLAG_LABELS: Record<string, string> = {
 
 /** Arabic for a scanner flag such as `timeout` or `cross_host_redirect:example.com`; an unknown flag stays as it is. */
 export function govWebFlagLabel(flag: string): string {
-    const [name, host] = flag.split(':');
+    const [name, ...rest] = flag.split(':');
+    const host = rest.join(':');
     const label = GOVWEB_FLAG_LABELS[name];
     if (!label) return flag;
     return host ? `${label}: ${host}` : label;

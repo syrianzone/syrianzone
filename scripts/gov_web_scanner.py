@@ -70,7 +70,7 @@ SOFT_404_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("default_apache_page", re.compile(r"(apache2\s+ubuntu\s+default\s+page|it works!.*apache)", re.I)),
     ("default_nginx_page", re.compile(r"(welcome to nginx!|if you see this page, the nginx web server)", re.I)),
     ("directory_listing", re.compile(r"\bindex of\s*/", re.I)),
-    ("coming_soon", re.compile(r"(coming\s+soon|under\s+construction|site\s+under\s+maintenance|قريباً|قريبا|تحت\s+الصيانة|تحت\s+الإنشاء|الموقع\s+قيد\s+التطوير)", re.I)),
+    ("coming_soon", re.compile(r"(coming\s+soon|under\s+construction|site\s+under\s+maintenance|\bو?قريبا\b|تحت\s+الصيانة|تحت\s+الإنشاء|الموقع\s+قيد\s+التطوير)", re.I)),
     ("soft_404_text", re.compile(r"(404\s+not\s+found|page\s+not\s+found|the\s+requested\s+url\s+was\s+not\s+found|الصفحة\s+غير\s+موجودة|عذراً.*غير\s+موجودة)", re.I)),
     ("parked_domain", re.compile(r"(this\s+domain\s+is\s+for\s+sale|buy\s+this\s+domain|domain\s+parked|sedoparking|afternic)", re.I)),
 ]

@@ -21,6 +21,7 @@ describe('govWebFlagLabel', () => {
 
     it('keeps the target of a redirect, and a flag it does not know', () => {
         expect(govWebFlagLabel('cross_host_redirect:example.com')).toBe('تحويل إلى نطاق آخر: example.com');
+        expect(govWebFlagLabel('cross_host_redirect:2606:4700::1111')).toBe('تحويل إلى نطاق آخر: 2606:4700::1111');
         expect(govWebFlagLabel('new_flag')).toBe('new_flag');
     });
 });

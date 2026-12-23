@@ -123,6 +123,8 @@ it('calls a page "coming soon" only when it holds little else', function (string
 
     expect(json_decode($process->getOutput(), true))->toBe($flags);
 })->with([
+    'short working page that says approximately' => ['تقدم الوزارة تقريباً 200 خدمة إلكترونية للمواطنين', []],
+    'short page that says and soon' => ['الموقع قيد التجهيز وقريباً بحلته الجديدة', ['coming_soon']],
     'tax authority placeholder' => ['الجمهورية العربية السورية الهيئة العامة للضرائب والرسوم قريباً ....', ['coming_soon']],
     'full page naming a coming iOS version' => [str_repeat('منصة وطنية تربط بين المتطوعين والجهات. ', 60).'بصيغة APK، ونسخة iOS قريباً.', []],
     'full page saying "about"' => [str_repeat('خدمات الهيئة للمواطنين والمستثمرين. ', 60).'تقريباً 200 خدمة', []],

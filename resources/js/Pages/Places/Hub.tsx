@@ -51,7 +51,7 @@ function PlaceHubCard({ place, index }: { place: PlaceHubItem; index: number }) 
   return (
     <Link
       href={place.url}
-      className="group flex h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="group flex h-full w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <Card className="flex w-full flex-row items-stretch gap-3 overflow-hidden border-border bg-card/70 p-2.5 transition-all group-hover:border-primary/50 group-hover:shadow-sm sm:flex-col sm:gap-0 sm:p-0">
         <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-muted sm:aspect-[3/2] sm:h-auto sm:max-h-48 sm:w-full sm:rounded-none">
@@ -75,15 +75,9 @@ function PlaceHubCard({ place, index }: { place: PlaceHubItem; index: number }) 
 
         <CardContent className="flex min-w-0 flex-1 flex-col justify-between gap-1.5 p-0 sm:gap-3 sm:p-4">
           <div className="space-y-1 sm:space-y-2">
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="line-clamp-1 text-sm font-bold text-foreground transition-colors group-hover:text-primary sm:text-base">
-                {place.name}
-              </h3>
-              <Badge variant="secondary" className="shrink-0 gap-1 text-[11px]">
-                <Icon className="h-3 w-3" aria-hidden="true" />
-                <span>{place.category_label}</span>
-              </Badge>
-            </div>
+            <h3 className="text-sm font-bold text-foreground transition-colors group-hover:text-primary sm:text-base">
+              {place.name}
+            </h3>
 
             {place.description && (
               <p className="line-clamp-2 text-xs leading-snug text-muted-foreground sm:leading-relaxed">
@@ -92,20 +86,27 @@ function PlaceHubCard({ place, index }: { place: PlaceHubItem; index: number }) 
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-3 pt-1 text-xs text-muted-foreground sm:border-t sm:border-border/60 sm:pt-2.5">
-            <span className="inline-flex items-center gap-1.5">
-              <Camera className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              <span>{formatPhotosCount(place.photos_count)}</span>
-            </span>
-
-            {place.saves_count > 0 && (
-              <span className="inline-flex items-center gap-1">
-                <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
-                <span dir="ltr" className="font-mono tabular-nums">
-                  {place.saves_count}
-                </span>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-1 text-xs text-muted-foreground sm:border-t sm:border-border/60 sm:pt-2.5">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5">
+                <Camera className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span>{formatPhotosCount(place.photos_count)}</span>
               </span>
-            )}
+
+              {place.saves_count > 0 && (
+                <span className="inline-flex items-center gap-1">
+                  <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span dir="ltr" className="font-mono tabular-nums">
+                    {place.saves_count}
+                  </span>
+                </span>
+              )}
+            </div>
+
+            <Badge variant="secondary" className="shrink-0 gap-1 text-[11px]">
+              <Icon className="h-3 w-3" aria-hidden="true" />
+              <span>{place.category_label}</span>
+            </Badge>
           </div>
         </CardContent>
       </Card>

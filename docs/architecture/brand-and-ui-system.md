@@ -30,7 +30,7 @@ Every concrete theme must maintain WCAG AA contrast in both directions (`--prima
 
 All web fonts are self-hosted under `public/fonts/` with `font-display: swap` and split by `unicode-range` so Arabic/Latin visitors download only the core subset:
 
-- **Display — Beiruti (`750` / variable `700–800`)**: used for `.sz-display` and hero/page headings (`--font-display` / `--site-display-font`). Core subset `Beiruti-VariableFont_wght.woff2` (~32 KB) is preloaded in `resources/views/app.blade.php`; extended symbols live in `beiruti-ext.woff2`.
+- **Display — Beiruti (`750` / variable `700–800`)**: used for `.sz-display` and hero/page headings (`--font-display` / `--site-display-font`). Core subset `Beiruti-VariableFont_wght.woff2` (~32 KB) is preloaded in `resources/views/app.blade.php`; extended symbols live in `beiruti-ext.woff2`. Beiruti's own space is too narrow (0.10em against 0.24em in the body font), so `--site-display-word-spacing` adds the difference wherever it is used; it is `0` for the system font.
 - **Body — IBM Plex Sans Arabic (`400` and `700`)**: sourced from `@ibm/plex-sans-arabic` (OFL-1.1), mapped to `font-weight: 400 500` and `font-weight: 600 700`. Core subsets (`regular.woff2`, `bold.woff2`) cover Arabic + basic Latin; extended glyphs (`-ext.woff2`) load only when needed.
 - **Metric-matched fallback**: `IBM Plex Sans Arabic Fallback` (`local()`-only with `ascent-override: 108.5%`, `descent-override: 41.5%`, `line-gap-override: 0%`) prevents vertical CLS during font swap.
 - **Quranic text**: `KFGQPC HAFS Uthmanic Script` (`public/fonts/quran-hafs.woff2`) via `.quran-rasm-uthmani`.

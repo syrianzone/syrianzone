@@ -381,7 +381,7 @@ export default function GovWebIndex({
                                 {
                                     label: 'وسيط زمن الاستجابة',
                                     value: (
-                                        <span className="tabular-nums">
+                                        <span className="whitespace-nowrap text-2xl tabular-nums sm:text-[32px]">
                                             {formatResponseMs(summary.median_response_time_ms)}
                                         </span>
                                     ),

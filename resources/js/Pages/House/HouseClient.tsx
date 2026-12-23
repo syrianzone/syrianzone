@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useId, useCallback } from 'react';
 import { useTabList } from '@/Lib/useTabList';
 import { HouseRow, PROVINCES, Mode } from './types';
+import { formatArabicCount } from '@/Lib/arabicCount';
 import { archiveFacets, fetchHouseData, isWinnerRow } from './data';
 import { RotateCcw, ChartBar, Users, Sparkles } from 'lucide-react';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
@@ -506,7 +507,7 @@ export default function HouseClient({ initialData, initialHeaders, initialMode }
                     <div>
                         <h3 className="font-bold text-foreground">القائمة الرئيسية</h3>
                         <p role="status" className="text-xs text-muted-foreground mt-1">
-                            {loaded ? `عرض ${sortedData.length} سجل` : '\u00a0'}
+                            {loaded ? `عرض ${formatArabicCount(sortedData.length, { one: 'سجل واحد', two: 'سجلين', few: 'سجلات', many: 'سجلاً', hundred: 'سجل' })}` : '\u00a0'}
                         </p>
                     </div>
                     <div role="status" className="text-sm text-muted-foreground font-medium">{loading ? 'جارٍ التحميل…' : ''}</div>

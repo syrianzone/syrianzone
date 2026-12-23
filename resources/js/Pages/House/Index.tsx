@@ -6,6 +6,8 @@ import Hero2026 from './Hero2026';
 import ParliamentChart2026, { type Dim } from './ParliamentChart2026';
 import MemberTable2026 from './MemberTable2026';
 import { MEMBERS_2026, type Member2026 } from './members2026';
+import { memberCount } from './data';
+import { formatArabicCount } from '@/Lib/arabicCount';
 import { getGovernorateNameAr, governorateByAnyName } from '@/Domain/geography/governorates';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
 import { Badge } from '@/Components/ui/badge';
@@ -118,14 +120,14 @@ export default function HousePage({ members2026 }: Props) {
                             <h2 id="house-by-governorate" className="text-2xl font-bold text-foreground">
                                 أسماء أعضاء مجلس الشعب السوري حسب المحافظة
                             </h2>
-                            <span className="text-sm text-muted-foreground">{groupedByGovernorate.length} محافظة</span>
+                            <span className="text-sm text-muted-foreground">{formatArabicCount(groupedByGovernorate.length, { one: 'محافظة واحدة', two: 'محافظتان', few: 'محافظات', many: 'محافظة' })}</span>
                         </div>
                         <Accordion type="multiple" className="grid items-start gap-2 space-y-0 sm:grid-cols-2 lg:grid-cols-3">
                             {groupedByGovernorate.map((group) => (
                                 <AccordionItem key={group.label} value={group.label}>
                                     <AccordionTrigger>
                                         <h3 className="min-w-0 flex-1 text-base font-bold">{group.label}</h3>
-                                        <Badge variant="secondary" className="text-xs">{group.items.length} عضو</Badge>
+                                        <Badge variant="secondary" className="text-xs">{memberCount(group.items.length)}</Badge>
                                     </AccordionTrigger>
                                     <AccordionContent>
                                         <ul className="space-y-1.5 text-sm">

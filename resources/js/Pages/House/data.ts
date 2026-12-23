@@ -1,4 +1,5 @@
 import type { DirectoryFacet } from '@/Components/directory/useDirectory';
+import { formatArabicCount } from '@/Lib/arabicCount';
 import { HouseRow, PROVINCES, CANDIDATES_SHEET, WINNERS_SHEET, PRESIDENTIAL_SHEET, Mode } from './types';
 
 function csvUrlFor(sheet: { sheetId: string, gid: string }) {
@@ -134,6 +135,9 @@ const AGE_GROUPS = [
     { value: '50s', label: '50-59' },
     { value: '60p', label: '+60' },
 ];
+
+export const memberCount = (count: number): string =>
+    formatArabicCount(count, { one: 'عضو واحد', two: 'عضوان', few: 'أعضاء', many: 'عضواً', hundred: 'عضو' });
 
 export const isWinnerRow = (row: HouseRow): boolean => (row['النتيجة'] || row['Result'] || '').trim() === 'فائز';
 

@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/Components/ui/badge";
 import MainLayout from '@/Layouts/MainLayout';
 import { useCanAny, useCanModule } from '@/Lib/useCan';
+import { formatArabicCount } from '@/Lib/arabicCount';
 import { formatEntityImage } from '@/Lib/entityImage';
 import { socialPlatformLabel, socialVisual } from '@/Domain/syofficial/social';
 import type { OfficialCategory, OfficialEntity } from '@/Domain/syofficial/types';
@@ -369,7 +370,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                 <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
                     <DirectoryResultCount>
                         {filteredData.length > 0 ? (
-                            language === 'ar' ? `عرض ${filteredData.length} حساب رسمي` : `Showing ${filteredData.length} official accounts`
+                            language === 'ar' ? `عرض ${formatArabicCount(filteredData.length, { one: 'حساب رسمي واحد', two: 'حسابين رسميين', few: 'حسابات رسمية', many: 'حساباً رسمياً', hundred: 'حساب رسمي' })}` : `Showing ${filteredData.length} official accounts`
                         ) : t.noResults}
                     </DirectoryResultCount>
 
@@ -687,7 +688,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                 {t.indexHeading}
                             </h2>
                             <span className="text-xs tabular-nums text-muted-foreground">
-                                {language === 'ar' ? `${orderedFiltered.length} جهة` : `${orderedFiltered.length}`}
+                                {language === 'ar' ? formatArabicCount(orderedFiltered.length, { one: 'جهة واحدة', two: 'جهتان', few: 'جهات', many: 'جهة' }) : `${orderedFiltered.length}`}
                             </span>
                         </div>
                         <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 [&_a]:inline-block [&_a]:max-w-full [&_a]:truncate [&_a]:py-0.5 [&_a]:font-medium [&_a]:text-foreground [&_a]:underline-offset-4 [&_a:hover]:text-primary [&_a:hover]:underline [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring">

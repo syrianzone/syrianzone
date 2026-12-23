@@ -596,7 +596,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                     فهرس أرقام الطوارئ والجهات الرسمية
                                 </h2>
                                 <span className="text-xs tabular-nums text-muted-foreground">
-                                    {directory.results.length} رقماً
+                                    {formatPhoneCount(directory.results.length)}
                                 </span>
                             </div>
                             <Accordion type="multiple" className="grid items-start gap-2 space-y-0 sm:grid-cols-2 lg:grid-cols-3">

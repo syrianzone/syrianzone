@@ -38,7 +38,7 @@ On the frontend, `resources/js/Domain/aman/` splits datasets and helpers into fo
 
 - `tracks.ts` — track metadata, rank calculators, share URL/text builders, lightweight ID indexes (`AMAN_REEL_IDS`, `AMAN_CHECKLIST_ITEM_IDS`)
 - `storage.ts` — SSR-safe `localStorage` helpers (`COMFORT_MODE_KEY`, checklist/reels/simulator persistence; imported by `useComfortMode.ts` with zero JSON payload)
-- `plural.ts` — Arabic counted noun (`tamyīz`) helper (`formatArabicCount`, `ARABIC_COUNTS`)
+- `plural.ts` — the counted nouns Aman uses (`ARABIC_COUNTS`); the `tamyīz` helper itself, `formatArabicCount`, is `Lib/arabicCount.ts`
 - `reels.ts`, `simulator.ts`, `checklists.ts`, `firstAid.ts` — per-dataset loaders
 - `content.ts` — re-export barrel kept for unit & SSR tests (`content.test.ts`, `serverRendering.test.ts`)
 

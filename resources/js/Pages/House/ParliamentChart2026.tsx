@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { FilterChip } from '@/Components/ui/filter-chip';
 import type { Member2026 } from './members2026';
+import { memberCount } from './data';
 
 export type Dim = 'governorate' | 'gender' | 'selection' | 'age' | 'social';
 
@@ -221,7 +222,7 @@ export default function ParliamentChart2026({ members, dim, onDimChange, selecte
                     {hoverGroup && (
                         <div className="absolute bottom-1 start-1 bg-card border border-border rounded-md px-3 py-1.5 text-sm shadow" dir="rtl">
                             <span className="font-bold">{labelOf(hoverGroup)}</span>
-                            <span className="text-muted-foreground text-xs"> — {hoverCount} عضواً{active.length ? ` (${((hoverCount / active.length) * 100).toFixed(1)}%)` : ''}</span>
+                            <span className="text-muted-foreground text-xs"> — {memberCount(hoverCount)}{active.length ? ` (${((hoverCount / active.length) * 100).toFixed(1)}%)` : ''}</span>
                         </div>
                     )}
                 </div>

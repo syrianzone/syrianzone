@@ -103,6 +103,19 @@ export interface AnalyticsEventMap {
         format?: string;
         slug?: string;
     };
+    /** PWA install card impressions, user choices, and completed installs. Zero PII. */
+    pwa_install_action: {
+        action:
+            | 'card_shown'
+            | 'prompt_clicked'
+            | 'prompt_accepted'
+            | 'prompt_dismissed'
+            | 'manual_confirmed'
+            | 'snoozed'
+            | 'installed';
+        guide?: 'ios' | 'android' | 'in-app' | 'desktop';
+        can_prompt?: boolean;
+    };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventMap;
@@ -125,8 +138,10 @@ type ConsentWindow = Window & {
 };
 
 type ConsentListener = (consent: AnalyticsConsent | null) => void;
+type LoadListener = () => void;
 
 const listeners = new Set<ConsentListener>();
+const loadListeners = new Set<LoadListener>();
 
 // 'idle' until a load is attempted, 'loaded' once gtag.js has run and the
 // bootstrap queued the initial page view. Kept per module instance; a hot
@@ -224,6 +239,18 @@ function notifyListeners(): void {
     for (const listener of [...listeners]) listener(consent);
 }
 
+/** Fires once gtag.js finishes loading and bootstrapping in this tab. */
+export function subscribeAnalyticsLoad(listener: LoadListener): () => void {
+    loadListeners.add(listener);
+    return () => {
+        loadListeners.delete(listener);
+    };
+}
+
+function notifyLoadListeners(): void {
+    for (const listener of [...loadListeners]) listener();
+}
+
 /** The measurement id exposed by app.blade.php; null when not configured. */
 export function getMeasurementId(): string | null {
     const id = browserWindow()?.GA_ID;
@@ -265,6 +292,7 @@ export function loadAnalytics(): boolean {
     // Already queued by an earlier module instance (hot reload): reuse it.
     if (typeof w.gtag === 'function') {
         scriptState = 'loaded';
+        notifyLoadListeners();
         return true;
     }
 
@@ -292,6 +320,7 @@ export function loadAnalytics(): boolean {
             () => {
                 scriptState = 'loaded';
                 bootstrap();
+                notifyLoadListeners();
             },
             { once: true },
         );
@@ -313,6 +342,7 @@ export function loadAnalytics(): boolean {
         () => {
             scriptState = 'loaded';
             bootstrap();
+            notifyLoadListeners();
         },
         { once: true },
     );

@@ -1,22 +1,10 @@
 import { useMemo, useState } from 'react';
-import worldMapData from '../../../data/world-map.json';
 import { SplitLayout } from '@/Components/layout';
+import { WorldMapFocusToggle, WorldMapSvg, type WorldMapFocus } from '@/Components/map/WorldMapSvg';
 import { formatArabicCount } from '@/Lib/arabicCount';
 import { formatNumber } from '@/Lib/number';
 import { cn } from '@/Lib/utils';
 import type { Ga4CountriesPayload, Ga4CountryStat } from './types';
-
-interface WorldMapFeature {
-    id: string;
-    d: string;
-}
-
-const WORLD_MAP = worldMapData as {
-    viewBox: string;
-    width: number;
-    height: number;
-    countries: WorldMapFeature[];
-};
 
 const SEQ_FILL_CLASSES = [
     'fill-atlas-seq-1',
@@ -56,15 +44,14 @@ function classify(users: number, breaks: readonly number[]): number {
     return Math.min(breaks.length, 4);
 }
 
-type FocusMode = 'world' | 'region';
-
 /**
  * Interactive Equal Earth choropleth world map showing 30-day visitor
  * distribution using Syrian Zone's contrast-verified `atlas-seq-1..5` tokens.
  */
 export function VisitorsWorldMap({ countries }: { countries: Ga4CountriesPayload }) {
-    const [focus, setFocus] = useState<FocusMode>('world');
+    const [focus, setFocus] = useState<WorldMapFocus>('world');
     const [activeIso, setActiveIso] = useState<string | null>(null);
+    const [pinnedIso, setPinnedIso] = useState<string | null>(null);
     const [showAllCountries, setShowAllCountries] = useState(false);
 
     const byIso = useMemo(() => {
@@ -76,7 +63,8 @@ export function VisitorsWorldMap({ countries }: { countries: Ga4CountriesPayload
     }, [countries.items]);
 
     const breaks = countries.breaks.length === 4 ? countries.breaks : [25, 100, 500, 2500];
-    const activeCountry = activeIso ? byIso.get(activeIso) ?? null : null;
+    const displayedIso = activeIso ?? pinnedIso;
+    const activeCountry = displayedIso ? byIso.get(displayedIso) ?? null : null;
     const visibleCountries = showAllCountries ? countries.items : countries.items.slice(0, 10);
     const maxUsers = Math.max(1, ...countries.items.map((c) => c.users));
 
@@ -129,87 +117,24 @@ export function VisitorsWorldMap({ countries }: { countries: Ga4CountriesPayload
                     )}
                 </div>
 
-                <div
-                    role="group"
-                    aria-label="نطاق الخريطة"
-                    className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 text-xs"
-                >
-                    <button
-                        type="button"
-                        aria-pressed={focus === 'world'}
-                        onClick={() => setFocus('world')}
-                        className={cn(
-                            'rounded-md px-2.5 py-1 font-semibold transition',
-                            focus === 'world'
-                                ? 'bg-card text-foreground shadow-xs'
-                                : 'text-muted-foreground hover:text-foreground',
-                        )}
-                    >
-                        العالم
-                    </button>
-                    <button
-                        type="button"
-                        aria-pressed={focus === 'region'}
-                        onClick={() => setFocus('region')}
-                        className={cn(
-                            'rounded-md px-2.5 py-1 font-semibold transition',
-                            focus === 'region'
-                                ? 'bg-card text-foreground shadow-xs'
-                                : 'text-muted-foreground hover:text-foreground',
-                        )}
-                    >
-                        المنطقة وأوروبا
-                    </button>
-                </div>
+                <WorldMapFocusToggle focus={focus} onChange={setFocus} />
             </div>
 
             {/* Interactive SVG Choropleth */}
-            <div
-                className="relative overflow-hidden rounded-lg border border-border/70 bg-muted/25"
-                aria-hidden="true"
-                onMouseLeave={() => setActiveIso(null)}
-            >
-                <div
-                    className="transition-transform duration-300 ease-out"
-                    style={
-                        focus === 'region'
-                            ? { transform: 'scale(2.55) translate(-8%, 16%)', transformOrigin: '50% 42%' }
-                            : { transform: 'scale(1) translate(0%, 0%)', transformOrigin: '50% 42%' }
-                    }
-                >
-                    <svg
-                        viewBox={WORLD_MAP.viewBox}
-                        className="block h-auto w-full select-none"
-                        role="presentation"
-                    >
-                        {WORLD_MAP.countries.map((feature) => {
-                            const stat = byIso.get(feature.id);
-                            const cls = stat ? SEQ_FILL_CLASSES[classify(stat.users, breaks)] : 'fill-atlas-none';
-                            const isActive = activeIso === feature.id;
-
-                            return (
-                                <path
-                                    key={feature.id}
-                                    d={feature.d}
-                                    onMouseEnter={() => stat && setActiveIso(feature.id)}
-                                    onClick={() => stat && setActiveIso(isActive ? null : feature.id)}
-                                    vectorEffect="non-scaling-stroke"
-                                    className={cn(
-                                        cls,
-                                        'stroke-card transition-colors duration-150',
-                                        stat ? 'cursor-pointer hover:brightness-95' : '',
-                                        isActive && 'stroke-foreground',
-                                    )}
-                                    strokeWidth={isActive ? 1.5 : 0.55}
-                                />
-                            );
-                        })}
-                    </svg>
-                </div>
-            </div>
+            <WorldMapSvg
+                focus={focus}
+                activeIso={displayedIso}
+                getCountryClass={(iso) => {
+                    const stat = byIso.get(iso);
+                    return stat ? SEQ_FILL_CLASSES[classify(stat.users, breaks)] : 'fill-atlas-none';
+                }}
+                isInteractive={(iso) => byIso.has(iso)}
+                onHover={setActiveIso}
+                onSelect={(iso) => setPinnedIso((prev) => (prev === iso ? null : iso))}
+            />
 
             {/* Legend + VPN transparency note */}
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                 <div className="flex flex-wrap items-center gap-2.5">
                     {legendRanges.map((range, idx) => (
                         <span key={range} className="inline-flex items-center gap-1">
@@ -232,7 +157,7 @@ export function VisitorsWorldMap({ countries }: { countries: Ga4CountriesPayload
                 </div>
             </div>
 
-            <p className="text-[11px] leading-relaxed text-muted-foreground">
+            <p className="text-xs leading-relaxed text-muted-foreground">
                 تعتمد بيانات الدول على الموقع التقريبي للاتصال، وقد يتأثر توزيع بعض الدول باستخدام شبكات VPN.
                 {countries.other_countries_count > 0
                     ? ` (تُحجب الدول التي يقل عدد زوارها عن 10 حفاظاً على الخصوصية، وعددها ${formatArabicCount(countries.other_countries_count, COUNTRY_FORMS)}.)`
@@ -249,7 +174,7 @@ export function VisitorsWorldMap({ countries }: { countries: Ga4CountriesPayload
                     <button
                         type="button"
                         onClick={() => setShowAllCountries((prev) => !prev)}
-                        className="text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                        className="rounded-sm text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         {showAllCountries ? 'عرض أبرز 10' : `عرض الكل (${formatNumber(countries.items.length, 0)})`}
                     </button>
@@ -257,8 +182,7 @@ export function VisitorsWorldMap({ countries }: { countries: Ga4CountriesPayload
             </div>
             <ul className={cn('space-y-2', showAllCountries && 'max-h-[420px] overflow-y-auto pe-1')}>
                 {visibleCountries.map((country) => {
-                    const isActive = activeIso === country.id;
-                    // Logarithmic fill width so Syria (69%) doesn't crush France/Germany/Saudi into 2px slivers.
+                    const isActive = displayedIso === country.id;
                     const logRatio = Math.log10(country.users + 1) / Math.log10(maxUsers + 1);
                     const widthPct = Math.max(8, Math.round(logRatio * 100));
 
@@ -270,7 +194,7 @@ export function VisitorsWorldMap({ countries }: { countries: Ga4CountriesPayload
                                 onMouseLeave={() => setActiveIso(null)}
                                 onFocus={() => setActiveIso(country.id)}
                                 onBlur={() => setActiveIso(null)}
-                                onClick={() => setActiveIso(isActive ? null : country.id)}
+                                onClick={() => setPinnedIso((prev) => (prev === country.id ? null : country.id))}
                                 className={cn(
                                     'w-full rounded-lg px-2 py-1.5 text-start transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                     isActive ? 'bg-muted/70' : 'hover:bg-muted/40',

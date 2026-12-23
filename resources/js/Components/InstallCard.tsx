@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Ellipsis, EllipsisVertical, Share, SquarePlus } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
+import { subscribeAnalyticsLoad, trackEvent } from '@/Lib/analyticsConsent';
 import {
     finishInstallCard,
     promptInstall,
@@ -79,10 +80,55 @@ export function InstallSteps({ guide }: { guide: InstallGuide }) {
 export default function InstallCard({ guide, onClose }: { guide: InstallGuide; onClose: () => void }) {
     const canPrompt = useCanPromptInstall();
 
+    useEffect(() => {
+        const payload = {
+            action: 'card_shown',
+            guide,
+            can_prompt: canPrompt,
+        } as const;
+        if (trackEvent('pwa_install_action', payload)) return;
+        const unsubscribe = subscribeAnalyticsLoad(() => {
+            if (trackEvent('pwa_install_action', payload)) {
+                unsubscribe();
+            }
+        });
+        return unsubscribe;
+        // Track the initial impression once; if gtag finishes loading while the card
+        // is still visible, send it then and discard if the card closes first.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     const close = (installed: boolean) => {
         if (installed) finishInstallCard();
         else snoozeInstallCard();
         onClose();
+    };
+
+    const handlePromptClick = async () => {
+        trackEvent('pwa_install_action', {
+            action: 'prompt_clicked',
+            guide,
+            can_prompt: true,
+        });
+        close(await promptInstall());
+    };
+
+    const handleManualConfirm = () => {
+        trackEvent('pwa_install_action', {
+            action: 'manual_confirmed',
+            guide,
+            can_prompt: false,
+        });
+        close(true);
+    };
+
+    const handleSnooze = () => {
+        trackEvent('pwa_install_action', {
+            action: 'snoozed',
+            guide,
+            can_prompt: canPrompt,
+        });
+        close(false);
     };
 
     return (
@@ -108,17 +154,17 @@ export default function InstallCard({ guide, onClose }: { guide: InstallGuide; o
 
             <div className="mt-4 flex items-center gap-2">
                 {canPrompt ? (
-                    <Button type="button" className="flex-1" onClick={async () => close(await promptInstall())}>
+                    <Button type="button" className="flex-1" onClick={handlePromptClick}>
                         تثبيت
                     </Button>
                 ) : (
                     guide !== 'in-app' && (
-                        <Button type="button" variant="secondary" className="flex-1" onClick={() => close(true)}>
+                        <Button type="button" variant="secondary" className="flex-1" onClick={handleManualConfirm}>
                             أضفتها
                         </Button>
                     )
                 )}
-                <Button type="button" variant="outline" className="flex-1" onClick={() => close(false)}>
+                <Button type="button" variant="outline" className="flex-1" onClick={handleSnooze}>
                     ليس الآن
                 </Button>
             </div>

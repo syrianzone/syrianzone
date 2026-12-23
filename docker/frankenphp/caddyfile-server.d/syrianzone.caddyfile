@@ -11,6 +11,14 @@ handle /app/* {
 @tierlist path /tierlist /tierlist/
 rewrite @tierlist /frankenphp-worker.php
 
+# Never cache the service worker so PWA & push updates reach visitors immediately
+# (deferred so it overrides the base image's year-long immutable rule for *.js).
+@sw path /sw.js
+header @sw {
+	defer
+	Cache-Control "no-cache"
+}
+
 # Serve pre-compressed Brotli and Gzip Vite assets with zero runtime CPU.
 @build_assets path_regexp ^/build/assets/.+\.(js|css|svg)$
 header @build_assets Cache-Control "public, max-age=31536000, immutable"

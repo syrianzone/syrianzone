@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
+import { confirmDialog } from '@/Lib/confirm';
 import { notify } from '@/Lib/notify';
 import { EMPTY_PLAN, decodePlan, encodePlan, isEmpty, type Plan } from './plan';
 
@@ -31,7 +32,7 @@ interface PlanState {
   viewingShared: boolean;
   canRestore: boolean;
   change: (next: (plan: Plan) => Plan) => void;
-  reset: () => void;
+  reset: () => Promise<void>;
   restore: () => void;
   startOwn: () => void;
 }
@@ -72,8 +73,15 @@ export function usePlan(): PlanState {
     viewingShared,
     canRestore: cleared !== null,
     change,
-    reset: () => {
+    reset: async () => {
       if (isEmpty(own)) return;
+      const confirmed = await confirmDialog({
+        title: 'إعادة تعيين خطتك؟',
+        description: 'ستُمسح كل نقاطك وخياراتك. يمكنك التراجع ما دمت في الصفحة وقبل أي تغيير جديد.',
+        confirmText: 'إعادة التعيين',
+        destructive: true,
+      });
+      if (!confirmed) return;
       change(() => EMPTY_PLAN);
       setCleared(own);
       notify.success('أُعيد تعيين كل النقاط والخيارات.', RESET_TOAST);

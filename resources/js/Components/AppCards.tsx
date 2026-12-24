@@ -1,13 +1,14 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { usePage } from '@inertiajs/react';
 import { useConsentBannerPending } from '@/Lib/analyticsConsent';
 import {
     deviceGuide,
     dueInstallGuide,
     installMoment,
-    isFirstNotifyCard,
     isNotifyCardDue,
     isReturningVisitor,
     isVisitorBusy,
+    useInstallOffer,
     type InstallGuide,
     type InstallTrigger,
 } from '@/Lib/installApp';
@@ -18,7 +19,7 @@ const NotifyCard = React.lazy(() => import('./NotifyCard'));
 
 type OpenCard =
     | { kind: 'install'; guide: InstallGuide; trigger: InstallTrigger; path: string }
-    | { kind: 'notify'; firstOpen: boolean };
+    | { kind: 'notify' };
 
 const BUSY_RETRY_MS = 5_000;
 
@@ -28,13 +29,21 @@ const BUSY_RETRY_MS = 5_000;
  * was already useful, because a card on a first visit's first seconds is noise.
  */
 export default function AppCards({ path, allowed }: { path: string; allowed: boolean }) {
+    const { pushEnabled } = usePage<{ pushEnabled?: boolean }>().props;
     const consentBannerPending = useConsentBannerPending();
-    const pages = useRef(new Set<string>());
+    const installDue = useInstallOffer('due') !== null;
+    const pageViews = useRef(0);
     const [card, setCard] = useState<OpenCard | null>(null);
     const close = useCallback(() => setCard(null), []);
 
     useEffect(() => {
-        pages.current.add(path);
+        pageViews.current += 1;
+    }, [path]);
+
+    useEffect(() => {
+        // Closed and not only hidden: the visitor can follow the card's advice on
+        // such a page (/notifications), and it must not come back after that.
+        if (!allowed) setCard(null);
         if (!allowed || consentBannerPending) return;
 
         let timer: ReturnType<typeof setTimeout> | undefined;
@@ -47,8 +56,8 @@ export default function AppCards({ path, allowed }: { path: string; allowed: boo
             }, wait);
         };
 
-        if (isNotifyCardDue()) {
-            openIn(3_000, () => (isNotifyCardDue() ? { kind: 'notify', firstOpen: isFirstNotifyCard() } : null));
+        if (pushEnabled && isNotifyCardDue()) {
+            openIn(3_000, () => (isNotifyCardDue() ? { kind: 'notify' } : null));
             return () => clearTimeout(timer);
         }
         if (dueInstallGuide() === null) return;
@@ -57,7 +66,7 @@ export default function AppCards({ path, allowed }: { path: string; allowed: boo
             const guide = dueInstallGuide();
             return guide && { kind: 'install', guide, trigger, path };
         };
-        const { trigger, wait } = installMoment(isReturningVisitor(), pages.current.size);
+        const { trigger, wait } = installMoment(isReturningVisitor(), pageViews.current);
         openIn(wait, offer(trigger));
 
         // Back from an app store, a call or another site the page sent them to.
@@ -71,7 +80,7 @@ export default function AppCards({ path, allowed }: { path: string; allowed: boo
             clearTimeout(timer);
             document.removeEventListener('visibilitychange', onVisibilityChange);
         };
-    }, [path, allowed, consentBannerPending]);
+    }, [path, allowed, consentBannerPending, pushEnabled]);
 
     // Here and not in the card, because an install can also finish while the card loads.
     useEffect(() => {
@@ -79,7 +88,8 @@ export default function AppCards({ path, allowed }: { path: string; allowed: boo
         return () => window.removeEventListener('appinstalled', close);
     }, [close]);
 
-    if (card === null || !allowed) return null;
+    // The visitor can also answer the offer inside a page while the card is open.
+    if (card === null || !allowed || (card.kind === 'install' && !installDue)) return null;
 
     // A card that cannot load, on a lost connection, must not take the page with it.
     return (
@@ -88,7 +98,7 @@ export default function AppCards({ path, allowed }: { path: string; allowed: boo
                 {card.kind === 'install' ? (
                     <InstallCard guide={card.guide} trigger={card.trigger} path={card.path} onClose={close} />
                 ) : (
-                    <NotifyCard device={deviceGuide() ?? 'desktop'} firstOpen={card.firstOpen} onClose={close} />
+                    <NotifyCard device={deviceGuide() ?? 'desktop'} onClose={close} />
                 )}
             </Suspense>
         </ErrorBoundary>

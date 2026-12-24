@@ -185,9 +185,23 @@ export function isNotifyCardDue(): boolean {
     );
 }
 
-/** The first time the card is due, and not a return after «ليس الآن». */
-export function isFirstNotifyCard(): boolean {
-    return answer(NOTIFY_CARD) === null;
+const FIRST_OPEN_KEY = 'sz-first-open';
+
+/** Whether the first launch from the home screen was not counted yet. */
+export function isFirstOpen(): boolean {
+    try {
+        return localStorage.getItem(FIRST_OPEN_KEY) === null;
+    } catch {
+        return false;
+    }
+}
+
+export function rememberFirstOpen(): void {
+    try {
+        localStorage.setItem(FIRST_OPEN_KEY, '1');
+    } catch {
+        // Full storage: the next launch may count again.
+    }
 }
 
 /** Typing, reading a dialog, another card or the steps inside a page, or away: not the time to open a card. */

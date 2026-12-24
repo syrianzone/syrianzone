@@ -92,12 +92,13 @@ iOS but does not press «أضفتها» sees the card in Safari again.
 
 The first launch from the home screen opens a card that invites the visitor to
 `/notifications`. On an iPhone this is the first moment when notifications are
-possible. The card needs a browser that can notify and a visitor who was not
-asked yet. Its answer is in `localStorage['sz-notify-card']`, with the same quiet
+possible. The card needs a server with a key pair, a browser that can notify and
+a visitor who was not asked yet. Its answer is in `localStorage['sz-notify-card']`, with the same quiet
 periods.
 
 iOS does not report an install. The event `first_open` with the guide `ios`
-counts the first launch instead.
+counts the first launch instead, once for each device
+(`localStorage['sz-first-open']`).
 
 ## Install screenshots
 

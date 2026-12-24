@@ -94,6 +94,14 @@ export function relight(monthly, threshold) {
   return month - wentDark < MIN_DARK ? null : { month, dark: month - wentDark }
 }
 
+/**
+ * OCHA's list dates from 2020. These places no longer carry the fallen regime's names:
+ * «السلام» by the minister of local administration, August 2026 (sana.sy/locals/2559594);
+ * «ضاحية الشام» as the governorate calls it (hlp.syria-report.com); «قرى الشام»
+ * (ar.wikipedia.org); «عدرا العمالية» is the workers' town's own name.
+ */
+const RENAMED = { C2340: 'عدرا العمالية', C2341: 'ضاحية الشام', C2439: 'قرى الشام', C6275: 'السلام' }
+
 /** The page's data from committed inputs only: deterministic, so the test can compare it. */
 export function buildTowns() {
   const round = currentRound()
@@ -136,7 +144,7 @@ export function buildTowns() {
 
     return [
       code,
-      place ? placeName(place.name_ar, areas) : parts[0].name_en,
+      RENAMED[code] ?? (place ? placeName(place.name_ar, areas) : parts[0].name_en),
       subdistricts.findIndex((area) => area.pcode === parts[0].admin3_pcode),
       districts.findIndex((district) => district.id === parts[0].district_id),
       Math.round((lon - minLon) * kx * scale * 10),

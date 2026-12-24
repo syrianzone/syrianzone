@@ -91,6 +91,13 @@ describe('the towns data', () => {
     });
 });
 
+describe('a place renamed since OCHA listed it', () => {
+    it('has its name of today', () => {
+        const names = new Map(built.towns.towns.map(([code, name]) => [code, name]));
+        expect(['C2340', 'C2341', 'C2439', 'C6275'].map((code) => names.get(code))).toEqual(['عدرا العمالية', 'ضاحية الشام', 'قرى الشام', 'السلام']);
+    });
+});
+
 describe('a published place name', () => {
     const areas = new Set(['خانشيخون', 'منبج', 'حلب']);
 

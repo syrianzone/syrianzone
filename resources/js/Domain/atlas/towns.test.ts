@@ -44,6 +44,7 @@ describe('finding a town', () => {
 
   it('knows the names people use that the list does not', () => {
     expect(first('كوباني')).toBe('C1946');
+    expect(first('ضاحية حرستا')).toBe('C2341');
     expect(first('الطبقة')).toBe('C5929');
     expect(first('معرة مصرين')).toBe('C3947');
     expect(first('أبو كمال')).toBe('C5167');

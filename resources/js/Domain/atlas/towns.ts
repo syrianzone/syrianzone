@@ -105,6 +105,8 @@ export function loadTowns(): Promise<Town[]> {
 /** Names people type that the UN's list writes otherwise. */
 const OTHER_NAMES: Record<string, string[]> = {
   C1946: ['كوباني'],
+  C2341: ['ضاحية حرستا', 'ضاحية الأسد'],
+  C2439: ['قرى الأسد'],
   C2541: ['الحولة'],
   C2556: ['الحولة'],
   C3947: ['معرة مصرين'],
@@ -114,6 +116,7 @@ const OTHER_NAMES: Record<string, string[]> = {
   C4988: ['سري كانيه'],
   C5167: ['أبو كمال'],
   C5929: ['الطبقة'],
+  C6275: ['البعث'],
 };
 
 /** «كفرنبل» and «كفر نبل» are one name. */

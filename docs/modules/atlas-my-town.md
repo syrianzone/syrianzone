@@ -27,8 +27,9 @@ they are stale. Refresh: [runbooks/atlas-data-refresh.md](../runbooks/atlas-data
   from abroad. Counts under 10 read «أقل من 10».
 - **The large cities** are surveyed by neighbourhood; the page adds them up.
 - **Names** are OCHA's. 356 places IOM surveys are missing from OCHA's list and
-  keep IOM's English name, because no source gives an Arabic one. Other names
-  people type are in `OTHER_NAMES` (`Domain/atlas/towns.ts`).
+  keep IOM's English name, because no source gives an Arabic one. The list dates
+  from 2020: places renamed since are in `RENAMED` (`build-towns.mjs`), each with
+  its source. Other names people type are in `OTHER_NAMES` (`Domain/atlas/towns.ts`).
 
 ## When a light "came back"
 

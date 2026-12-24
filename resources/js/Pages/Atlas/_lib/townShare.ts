@@ -62,6 +62,24 @@ export function twoLines(text: string): string[] {
   return [text.slice(0, at), text.slice(at + 1)];
 }
 
+/** Sets the font at `size`, or smaller when the text is wider than its room. */
+function fitFont(context: CanvasRenderingContext2D, text: string, size: number, weight: number, family: string, room: number): number {
+  context.font = `${weight} ${size}px ${family}`;
+  const fitted = Math.min(size, (size * room) / context.measureText(text).width);
+  context.font = `${weight} ${fitted}px ${family}`;
+  return fitted;
+}
+
+/** The sources, on the left and always clear of the logo. Gives back where their lines start. */
+export function drawSources(context: CanvasRenderingContext2D, sources: string[], logoLeft: number): number {
+  const room = logoLeft - 48 - EDGE;
+  const size = Math.min(...sources.map((text) => fitFont(context, text, 25, 400, TEXT, room)));
+  context.font = `400 ${size}px ${TEXT}`;
+  const start = EDGE + Math.max(...sources.map((text) => context.measureText(text).width));
+  sources.forEach((text, i) => context.fillText(text, start, HEIGHT - 102 + i * 38));
+  return start;
+}
+
 /** The town's picture for sharing, 1080 × 1350: its three nights, its name and its figures. */
 export async function drawTownPicture(town: Town, towns: Town[], light: { before: number | null; now: number | null } | null, stage: HTMLElement, filename: string): Promise<File> {
   const style = getComputedStyle(stage);
@@ -145,37 +163,31 @@ export async function drawTownPicture(town: Town, towns: Town[], light: { before
 
   // The name, as large as its column allows, and what its light says.
   const column = right - (figures.length ? figuresRight + 90 : EDGE);
-  const fit = (text: string, size: number, weight: number, family: string) => {
-    context.font = `${weight} ${size}px ${family}`;
-    const fitted = Math.min(size, (size * column) / context.measureText(text).width);
-    context.font = `${weight} ${fitted}px ${family}`;
-    return fitted;
-  };
+  const fit = (text: string, size: number, weight: number, family: string) => fitFont(context, text, size, weight, family, column);
   const nameSize = fit(town.name, 140, 800, DISPLAY);
   context.fillStyle = color('ink');
   const nameBase = 776 + nameSize * 0.78;
   context.fillText(town.name, right, nameBase);
-  context.font = `400 28px ${TEXT}`;
+  const nameTail = context.measureText(town.name).actualBoundingBoxDescent;
   fit(town.place, 28, 400, TEXT);
   context.fillStyle = color('muted');
-  context.fillText(town.place, right, nameBase + 66);
+  // Lower when the name ends in a letter with a long tail, such as «ي».
+  const placeBase = nameBase + Math.max(66, nameTail + 12 + context.measureText(town.place).actualBoundingBoxAscent);
+  context.fillText(town.place, right, placeBase);
   const line = lightLine(town, light?.before ?? null, light?.now ?? null);
   if (line) {
     const lines = twoLines(line.text);
     const size = Math.min(...lines.map((text) => fit(text, 54, 700, TEXT)));
     context.font = `700 ${size}px ${TEXT}`;
     context.fillStyle = color(line.good ? 'accent' : 'ink');
-    lines.forEach((text, i) => context.fillText(text, right, nameBase + 154 + i * size * 1.36));
+    lines.forEach((text, i) => context.fillText(text, right, placeBase + 88 + i * size * 1.36));
   }
 
   const logoHeight = 92;
   const logoWidth = (logo.width / logo.height) * logoHeight;
   context.drawImage(logo, right - logoWidth, HEIGHT - 48 - logoHeight, logoWidth, logoHeight);
-  context.font = `400 25px ${TEXT}`;
   context.fillStyle = color('muted');
-  const sources = [`العائدون من ${periodAr(TOWNS_PAGE.since)} إلى ${periodAr(TOWNS_PAGE.reference_period)}: المنظمة الدولية للهجرة`, 'الضوء: NASA Black Marble'];
-  const sourceRight = EDGE + Math.max(...sources.map((text) => context.measureText(text).width));
-  sources.forEach((text, i) => context.fillText(text, sourceRight, HEIGHT - 102 + i * 38));
+  const sourceRight = drawSources(context, [`العائدون من ${periodAr(TOWNS_PAGE.since)} إلى ${periodAr(TOWNS_PAGE.reference_period)}: المنظمة الدولية للهجرة`, 'الضوء: NASA Black Marble'], right - logoWidth);
   // The gold is explained by the line above when it is this town's; else it needs its key.
   if (!line?.good && gold.some((share) => share > 0.5)) {
     context.fillStyle = color('accent');

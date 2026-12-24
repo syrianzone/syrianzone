@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { Fragment, useMemo } from 'react';
 import { Coins } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader } from '@/Components/ui/card';
 import { Button } from '@/Components/ui/button';
@@ -11,6 +11,7 @@ import {
     TableRow,
 } from '@/Components/ui/table';
 import { breakdown, convert, formatCurrencyNumber } from '@/Domain/currency/converter';
+import { NOTE_FORMS, countPhrase } from '@/Domain/currency/wording';
 
 interface CommonAmountsTableProps {
     commonAmountsOld: readonly number[];
@@ -26,18 +27,15 @@ export function CommonAmountsTable({
             commonAmountsOld.map((oldAmount) => {
                 const newAmount = convert(oldAmount, 'old-to-new');
                 const bd = breakdown(newAmount);
-                const notesSummary = bd.rows
-                    .map(
-                        (r) =>
-                            `${formatCurrencyNumber(r.count, 0)} × ${formatCurrencyNumber(r.denomination, 0)}`,
-                    )
-                    .join(' + ');
+                const noteTerms = bd.rows.map(
+                    (r) => `${formatCurrencyNumber(r.count, 0)} × ${formatCurrencyNumber(r.denomination, 0)}`,
+                );
 
                 return {
                     oldAmount,
                     newAmount,
                     totalNotes: bd.totalNotes,
-                    notesSummary: notesSummary || '—',
+                    noteTerms,
                 };
             }),
         [commonAmountsOld],
@@ -74,7 +72,7 @@ export function CommonAmountsTable({
                                     <span className="sm:hidden">أقل تقسيم</span>
                                     <span className="hidden sm:inline">أقل تقسيم بالأوراق الجديدة</span>
                                 </TableHead>
-                                <TableHead className="px-2 text-end sm:px-4">
+                                <TableHead className="px-2 text-center sm:px-4">
                                     <span className="sr-only sm:not-sr-only">إجراء</span>
                                 </TableHead>
                             </TableRow>
@@ -94,12 +92,23 @@ export function CommonAmountsTable({
                                         {formatCurrencyNumber(row.newAmount)} ل.س جديدة
                                     </TableCell>
                                     <TableCell className="px-2 py-2.5 text-xs text-muted-foreground tabular-nums sm:min-w-[160px] sm:px-4 sm:py-3 sm:text-sm">
-                                        <bdi dir="ltr">{row.notesSummary}</bdi>{' '}
-                                        <span className="text-xs">
-                                            ({formatCurrencyNumber(row.totalNotes, 0)} ورقة)
+                                        {/* On phones the cell is narrow: it may wrap only between
+                                            terms, never inside "1 × 200" or the bracketed total. */}
+                                        <bdi dir="ltr">
+                                            {row.noteTerms.length === 0
+                                                ? '—'
+                                                : row.noteTerms.map((term, index) => (
+                                                      <Fragment key={term}>
+                                                          {index > 0 && ' + '}
+                                                          <span className="whitespace-nowrap">{term}</span>
+                                                      </Fragment>
+                                                  ))}
+                                        </bdi>{' '}
+                                        <span className="whitespace-nowrap text-xs">
+                                            ({countPhrase(row.totalNotes, NOTE_FORMS)})
                                         </span>
                                     </TableCell>
-                                    <TableCell className="px-2 py-2.5 text-end sm:px-4 sm:py-3">
+                                    <TableCell className="px-2 py-2.5 text-center sm:px-4 sm:py-3">
                                         <Button
                                             type="button"
                                             variant="outline"

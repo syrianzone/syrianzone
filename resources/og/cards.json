@@ -128,6 +128,7 @@
     { "slug": "currency", "title": "تحويل الليرة السورية", "subtitle": "حاسبة الليرة الجديدة والقديمة وتقسيم الفئات النقدية", "icon": "currency" },
     { "slug": "governorates", "title": "محافظات سوريا الـ14", "subtitle": "الخريطة والسكان والمحافظون ومواقيت الصلاة والخدمات", "icon": "governorates" },
     { "slug": "atlas-telecom", "title": "خريطة الاتصالات في سوريا", "subtitle": "سرعة الإنترنت كما قاسها الناس، والكابلات التي تحمله", "icon": "telecom_map" },
+    { "slug": "atlas-my-town", "title": "بلدتي اليوم", "subtitle": "من عاد إلى بلدتك، وهل عاد إليها الضوء", "icon": "atlas" },
     { "slug": "ministries", "title": "وزارات سوريا", "subtitle": "الحكومة الحالية والخط الزمني للوزراء والدمج والفصل (2024–2026)", "icon": "ministries" },
     { "slug": "gov-web", "title": "مرصد المواقع الحكومية", "subtitle": "رصد شهري لتوفّر المواقع الحكومية السورية ومطابقتها لدليل الهيئة (NAITS)", "icon": "gov_web" },
     { "slug": "recipes", "title": "وصفاتنا", "subtitle": "موسوعة وصفات المطبخ السوري التقليدي الأصيل", "icon": "recipes" },

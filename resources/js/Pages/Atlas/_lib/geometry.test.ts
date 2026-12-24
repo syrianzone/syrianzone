@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ATLAS_MAP, GOVERNORATE_SHAPES, focusTransform, readableLabelScale, sliceFit } from './geometry';
+import { ATLAS_MAP, GOVERNORATE_SHAPES, focusTransform, pathCoordinates, project, readableLabelScale, sliceFit, unproject } from './geometry';
 
 const { width, height, safe } = ATLAS_MAP;
 
@@ -100,5 +100,20 @@ describe('the atlas focus transform', () => {
         }
       }
     }
+  });
+});
+
+describe('the drawing back to the ground', () => {
+  it('undoes the projection', () => {
+    const { x, y } = project(36.67, 35.65);
+    const [lon, lat] = unproject(x, y);
+    expect(lon).toBeCloseTo(36.67);
+    expect(lat).toBeCloseTo(35.65);
+  });
+
+  it('reads a path of relative steps, packed numbers included', () => {
+    const [line, second] = pathCoordinates('M10 20l-.9 .3 1-1.4M5 5l1 0');
+    expect(line.map(([lon, lat]) => project(lon, lat)).map(({ x, y }) => [x, y].map((value) => Number(value.toFixed(3))))).toEqual([[10, 20], [9.1, 20.3], [10.1, 18.9]]);
+    expect(second).toHaveLength(2);
   });
 });

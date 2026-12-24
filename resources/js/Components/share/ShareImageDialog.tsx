@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Copy, Download, Loader2, Moon, RefreshCw, Share2, Sun } from 'lucide-react';
+import { XIcon } from '@/Components/Icons/XIcon';
 import { Button } from '@/Components/ui/button';
 import {
   Dialog,
@@ -12,7 +13,7 @@ import {
 import { notify } from '@/Lib/notify';
 import { trackEvent } from '@/Lib/analyticsConsent';
 import { getThemeById, useThemeId } from '@/Lib/theme';
-import { isShareCancelled, useCanShare } from '@/Lib/webShare';
+import { isShareCancelled, postOnXUrl, useCanShare } from '@/Lib/webShare';
 import type { ElementPngOptions } from '@/Lib/exportElementAsPng';
 
 export type ShareThemeChoice = 'nili' | 'nili-night';
@@ -27,6 +28,10 @@ export interface ShareImageDialogProps {
   filename: string;
   shareTitle?: string;
   shareText?: string;
+  /** Show the light / dark toggle; off for a picture that has one look. */
+  allowThemeToggle?: boolean;
+  /** Offer a post on X with `shareText`. X can't be handed a picture, so it is copied to paste there; without it the post shows the preview card of the link in the text. */
+  allowPostOnX?: boolean;
   /** Show the 9:16 قصة / 1:1 منشور toggle. */
   allowFormatToggle?: boolean;
   defaultFormat?: ShareFormatChoice;
@@ -87,6 +92,8 @@ export default function ShareImageDialog({
   filename,
   shareTitle,
   shareText,
+  allowThemeToggle = true,
+  allowPostOnX = false,
   allowFormatToggle = false,
   defaultFormat = 'story',
   exportOptions,
@@ -105,7 +112,7 @@ export default function ShareImageDialog({
   const wasOpenRef = useRef(false);
   const [themeId, setThemeId] = useState<ShareThemeChoice>(() => defaultMadarChoice(activeThemeId));
   const [format, setFormat] = useState<ShareFormatChoice>(defaultFormat);
-  const [busy, setBusy] = useState<'share' | 'download' | 'copy' | null>(null);
+  const [busy, setBusy] = useState<'share' | 'download' | 'copy' | 'x' | null>(null);
   const [preparedFile, setPreparedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -246,7 +253,7 @@ export default function ShareImageDialog({
     }
   };
 
-  const runAction = async (action: 'share' | 'download' | 'copy') => {
+  const runAction = async (action: 'share' | 'download' | 'copy' | 'x') => {
     if (exporting.current) return;
     exporting.current = true;
     const current = generation.current;
@@ -280,6 +287,17 @@ export default function ShareImageDialog({
         } else {
           notify.error('المتصفح لا يدعم نسخ الصور');
         }
+      } else if (action === 'x') {
+        const { copyElementAsPng, exportElementAsPng } = await import('@/Lib/exportElementAsPng');
+        const copied = await copyElementAsPng(file).catch(() => false);
+        if (!copied) await exportElementAsPng(file, file.name || filename);
+        const url = postOnXUrl(shareText ?? '');
+        const post = window.open(url, '_blank');
+        // Safari may block a window that opens after the picture was copied.
+        if (post) post.opener = null;
+        else window.location.assign(url);
+        trackEvent('share_image_action', { action: 'post_x', module: resolvedModule, format, theme_id: themeId });
+        notify.success(copied ? 'نُسخت الصورة. الصقها في منشورك على X' : 'حُفظت الصورة. أرفقها بمنشورك على X');
       } else {
         try {
           await navigator.share({
@@ -305,7 +323,9 @@ export default function ShareImageDialog({
             ? 'تعذّرت مشاركة الصورة'
             : action === 'copy'
               ? 'تعذّر نسخ الصورة'
-              : 'تعذّر تنزيل الصورة';
+              : action === 'x'
+                ? 'تعذّر فتح X'
+                : 'تعذّر تنزيل الصورة';
         notify.error(msg);
       }
     } finally {
@@ -325,8 +345,8 @@ export default function ShareImageDialog({
         </DialogHeader>
 
         {/* Controls: Madar Light/Dark + optional 9:16 / 1:1 format */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div
+        <div className="flex flex-wrap items-center justify-between gap-2 empty:hidden">
+          {allowThemeToggle && <div
             role="group"
             aria-label="مظهر البطاقة"
             className="inline-flex items-center rounded-lg border border-border bg-muted p-1"
@@ -357,7 +377,7 @@ export default function ShareImageDialog({
               <Moon className="h-3.5 w-3.5" aria-hidden="true" />
               ليل نيلي
             </button>
-          </div>
+          </div>}
 
           {allowFormatToggle && (
             <div
@@ -486,9 +506,26 @@ export default function ShareImageDialog({
               مشاركة الصورة
             </Button>
           )}
+          {allowPostOnX && (
+            <Button
+              type="button"
+              variant={supportsShare ? 'outline' : 'default'}
+              onClick={() => runAction('x')}
+              disabled={actionsDisabled}
+              aria-busy={busy === 'x'}
+              className="gap-2"
+            >
+              {busy === 'x' ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <XIcon className="h-4 w-4" />
+              )}
+              انشر على X
+            </Button>
+          )}
           <Button
             type="button"
-            variant={supportsShare ? 'outline' : 'default'}
+            variant={supportsShare || allowPostOnX ? 'outline' : 'default'}
             onClick={() => runAction('download')}
             disabled={actionsDisabled}
             aria-busy={busy === 'download'}

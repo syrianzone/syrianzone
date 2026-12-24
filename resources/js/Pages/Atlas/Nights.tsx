@@ -62,6 +62,9 @@ export default function AtlasNightsPage(props: Omit<NightsLightsProps, 'onSky' |
               <Link href={stage.gov ? `/atlas/telecom?f=${stage.gov}` : '/atlas/telecom'}>خريطة الاتصالات</Link>
             </Button>
             <Button asChild variant="ghost" size="sm">
+              <Link href="/atlas/my-town">بلدتي اليوم</Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
               <a href={stage.sky ? '#nights-sky-method' : '#nights-more'}>
                 {stage.sky ? 'المنهجية' : 'البيانات والمصادر'}
               </a>

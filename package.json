@@ -18,6 +18,7 @@
     "map:crossings": "node scripts/export-crossings-map.mjs",
     "map:atlas": "node scripts/atlas/build-geometry.mjs",
     "map:telecom": "node scripts/atlas/build-telecom.mjs",
+    "map:towns": "node scripts/atlas/build-towns.mjs",
     "brand:kit": "node scripts/brand-kit/build.mjs",
     "api:types": "openapi-typescript docs/reference/openapi.json -o resources/js/types/api.generated.ts",
     "api:types:check": "openapi-typescript docs/reference/openapi.json -o resources/js/types/api.generated.ts --check"

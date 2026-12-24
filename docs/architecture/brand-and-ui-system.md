@@ -48,7 +48,7 @@ Before building a new component, reuse the existing primitives under `resources/
 | **Layout** | `Components/layout/` | `PageShell` (3 width presets: `narrow` `48rem`, `default` `76rem` matching Navbar/Footer, `full` flush), `PageBody`, `PageHeader`, `PageBreadcrumbs`, `PageToolbar`, `SplitLayout`, `KpiGrid`, `CardGrid`, `EmptyState`, `ReaderLayout`, `FlowLayout` — plus `Components/SiteFooter.tsx`. `resources/js/layoutStructure.test.ts` guards against `<PageHeader>` nested inside `<PageBody>` and Navbar `.container` + `max-w-[76rem]` conflicts |
 | **Admin** | `Components/admin/` | `AdminLayout`, `AdminSubNav` — unified Inertia admin console shell wrapping all `/admin/*` pages, paired with the workspace switcher to `/dashboard` (also in `UserNav.tsx`) |
 | **Directory** | `Components/directory/` | `useDirectory`, `DirectorySearch`, `DirectoryFacetFilter`, `DirectoryFilterChips`, `DirectoryUnderlineTabs`, `DirectoryViewToggle`, `DirectoryResultCount`, `DirectoryEmptyState`, `DirectoryLoadMore`, `ResponsiveTable`, `ProgressiveListFooter`, `SortableList`, `CategoryDialog` |
-| **Share** | `Components/share/` | `BrandShareFrame` (branded RTL card canvas), `ShareImageDialog` (preview, PNG export via `Lib/exportElementAsPng.ts`, Web Share / copy via `Lib/webShare.ts`) |
+| **Share** | `Components/share/` | `BrandShareFrame` (branded RTL card canvas), `ShareImageDialog` (preview, PNG export via `Lib/exportElementAsPng.ts`, Web Share / copy via `Lib/webShare.ts`; `allowPostOnX` adds «انشر على X», which copies the picture and opens a post with the text and link) |
 | **Base UI** | `Components/ui/` | shadcn-style Radix + CVA primitives (`button`, `card`, `dialog`, `sheet`, `alert`, `tabs`, `filter-chip`, `scroll-area`, `sonner`, …) |
 
 ---

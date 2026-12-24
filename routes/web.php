@@ -388,6 +388,7 @@ Route::get('/atlas', [AtlasController::class, 'index']);
 Route::get('/atlas/nights', [AtlasController::class, 'nights']);
 Route::redirect('/population', '/atlas', 301);
 Route::get('/atlas/telecom', [AtlasController::class, 'telecom']);
+Route::get('/atlas/my-town', [AtlasController::class, 'myTown']);
 Route::get('/telecom-map', [AtlasController::class, 'legacyTelecomMap']);
 
 // The music section (/syriafy, legacy /spotify) was removed. Soft-land any

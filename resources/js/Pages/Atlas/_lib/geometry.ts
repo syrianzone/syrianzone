@@ -187,3 +187,24 @@ export function scaleBarAt(k: number): { km: number; px: number } {
   const nice = [...NICE_KM].reverse().find((candidate) => candidate <= target) ?? 1;
   return { km: nice, px: nice * pxPerKm };
 }
+
+/** The point of a place on the drawing: `project` backwards. */
+export function unproject(x: number, y: number): [lon: number, lat: number] {
+  const { minLon, maxLat, kx, scale } = ATLAS_MAP.projection;
+  return [x / (kx * scale) + minLon, maxLat - y / scale];
+}
+
+/** The lines of a generated path (`M`, then relative `l` steps) as coordinates. */
+export function pathCoordinates(d: string): [lon: number, lat: number][][] {
+  return d.split('M').slice(1).map((line) => {
+    const steps = (line.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number);
+    const points: [number, number][] = [];
+    let [x, y] = [0, 0];
+    for (let i = 0; i + 1 < steps.length; i += 2) {
+      x += steps[i];
+      y += steps[i + 1];
+      points.push(unproject(x, y));
+    }
+    return points;
+  });
+}

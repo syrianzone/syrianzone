@@ -1,5 +1,5 @@
 {
-  "recipe": "0445822ed229d07c",
+  "recipe": "7a23c43708bdbc13",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -82,6 +82,7 @@
     "currency": "6c639d60b1",
     "governorates": "76d96f38ae",
     "atlas-telecom": "732f4cb08a",
+    "atlas-my-town": "834b09b89c",
     "ministries": "ca060f63fa",
     "gov-web": "3674075cfa",
     "recipes": "f56c5c5df8",

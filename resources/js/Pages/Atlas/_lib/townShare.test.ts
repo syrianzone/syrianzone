@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { drawSources } from './townShare';
+import { WINDOW } from './townLights';
+import { drawSources, showsGold } from './townShare';
 
 /** A pen that writes every letter half as wide as the font is tall, and remembers where. */
 function pen() {
@@ -22,5 +23,24 @@ describe('the sources under a town’s picture', () => {
       expect(left).toBeGreaterThanOrEqual(64);
       expect(right).toBeLessThanOrEqual(760 - 48);
     }
+  });
+});
+
+describe('the key to the gold on a town’s picture', () => {
+  /** One lit cell near a light that came back, so many cells from the town. */
+  const seen = (cols: number, level: number, share = 1) => {
+    const cells = WINDOW.cols * WINDOW.rows;
+    const at = (WINDOW.rows / 2) * WINDOW.cols + WINDOW.cols / 2 + cols;
+    return showsGold(new Uint8Array(cells).fill(level, at, at + 1), new Float32Array(cells).fill(share, at, at + 1));
+  };
+
+  it('is there when gold can be seen', () => {
+    expect(seen(25, 200)).toBe(true);
+  });
+
+  it('is not there for gold beside the picture, or too faint to see', () => {
+    expect(seen(40, 200)).toBe(false);
+    expect(seen(25, 40)).toBe(false);
+    expect(seen(25, 85, 0.6)).toBe(false);
   });
 });

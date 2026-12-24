@@ -207,12 +207,21 @@ enum Holidays {
     return list.sorted { $0.date < $1.date }
   }
 
-  /// The first holiday on or after `today`, looking into next year when this
-  /// year's are over.
+  /// The next holiday on or after `today`, looking into next year when this
+  /// year's are over. Holidays that share its day are named together, as on
+  /// the web.
   static func next(onOrAfter today: Date) -> Holiday? {
     let day = SyriaCalendar.startOfDay(today)
     let year = SyriaCalendar.year(today)
-    return forYear(year).first { $0.date >= day } ?? forYear(year + 1).first
+    let upcoming = (forYear(year) + forYear(year + 1)).filter { $0.date >= day }
+    guard let first = upcoming.first else { return nil }
+    let same = upcoming.filter { $0.date == first.date }
+    return Holiday(
+      name: same.map(\.name).joined(separator: " و"),
+      date: first.date,
+      detail: same.map(\.detail).joined(separator: " "),
+      isNew: first.isNew
+    )
   }
 }
 

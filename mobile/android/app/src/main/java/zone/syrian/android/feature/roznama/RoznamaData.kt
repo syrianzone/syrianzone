@@ -138,11 +138,19 @@ object Holidays {
         return list.sortedBy { it.date }
     }
 
-    /** The first holiday on or after [today], looking into next year once this year's are over. */
+    /**
+     * The next holiday on or after [today], looking into next year once this year's are over.
+     * Holidays that share its day are named together, as on the web.
+     */
     fun next(
         today: LocalDate,
         data: RoznamaData,
-    ): Holiday? = forYear(today.year, data).firstOrNull { it.date >= today } ?: forYear(today.year + 1, data).firstOrNull()
+    ): Holiday? {
+        val upcoming = (forYear(today.year, data) + forYear(today.year + 1, data)).filter { it.date >= today }
+        val first = upcoming.firstOrNull() ?: return null
+        val same = upcoming.filter { it.date == first.date }
+        return first.copy(name = same.joinToString(" و") { it.name }, detail = same.joinToString(" ") { it.detail })
+    }
 }
 
 // MARK: Ramadan

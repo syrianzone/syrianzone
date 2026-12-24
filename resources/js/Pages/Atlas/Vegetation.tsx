@@ -67,13 +67,13 @@ import {
   VegetationSources,
   VegetationTable,
 } from './_components/vegetation/VegetationSections';
-import { VegetationUnitCard } from './_components/vegetation/VegetationUnitCard';
+import { VegetationUnitCard, type ActiveMeasureOverride } from './_components/vegetation/VegetationUnitCard';
 import {
   LANDCOVER_RASTER_BOX,
   useLandCoverRaster,
   type PixelInspection,
 } from './_components/vegetation/useLandCoverRaster';
-import { useNdviGrid, type NdviInspection } from './_components/vegetation/useNdviGrid';
+import { useNdviGrid } from './_components/vegetation/useNdviGrid';
 import { focusFromParam, focusParam } from './_lib/focusParam';
 import { useDistricts } from './_lib/geometry';
 import { useUnitSelection } from './_lib/useUnitSelection';
@@ -88,6 +88,18 @@ const VIEW_IDS = VIEWS.map((v) => v.id);
 const STAGE_TAB =
   'min-h-11 shrink-0 rounded-md px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-card aria-selected:text-foreground aria-selected:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:min-h-9';
 
+function indicesForScope(scope: TimelineScope): number[] {
+  return NDVI_FRAMES.map((frame, index) => ({ frame, index }))
+    .filter(({ frame }) =>
+      scope === 'spring'
+        ? frame.month === 4
+        : scope === 'recent'
+          ? frame.year >= 2025
+          : true,
+    )
+    .map(({ index }) => index);
+}
+
 /**
  * `/atlas/vegetation`: Syria's vegetation cover and monitoring on the Atlas
  * drawing — FAO 2024 10m-derived land cover raster, NASA MODIS 2012–2026 NDVI
@@ -101,7 +113,7 @@ export default function AtlasVegetationPage() {
   const [conditionMeasure, setConditionMeasure] = useState<ConditionMeasure>(DEFAULT_CONDITION_MEASURE);
   const [activeClasses, setActiveClasses] = useState<Set<number>>(() => new Set(ALL_CLASS_IDS));
   const [inspected, setInspected] = useState<PixelInspection | null>(null);
-  const [ndviInspected, setNdviInspected] = useState<NdviInspection | null>(null);
+  const [ndviPoint, setNdviPoint] = useState<{ x: number; y: number; govId: string } | null>(null);
   const [compared, setCompared] = useState<string[]>([]);
 
   // NASA MODIS NDVI timeline & Before/After compare state
@@ -141,20 +153,16 @@ export default function AtlasVegetationPage() {
   const beforeFrame = NDVI_FRAMES[beforeIdx] ?? NDVI_FRAMES[DEFAULT_BEFORE_IDX];
   const afterFrame = NDVI_FRAMES[afterIdx] ?? NDVI_FRAMES[DEFAULT_AFTER_IDX];
 
+  // Recompute inspected MODIS pixel reading whenever dates or view change.
+  const ndviInspected = useMemo(() => {
+    if (!ndviPoint) return null;
+    if (view === 'ndvi') return inspectNdvi(ndviPoint.x, ndviPoint.y, ndviPoint.govId, ndviIdx);
+    if (view === 'compare') return inspectNdvi(ndviPoint.x, ndviPoint.y, ndviPoint.govId, afterIdx, beforeIdx);
+    return null;
+  }, [ndviPoint, view, inspectNdvi, ndviIdx, afterIdx, beforeIdx]);
+
   // Auto-advance timeline while playing; pause on tab hide or view switch.
-  const scopedIndices = useMemo(
-    () =>
-      NDVI_FRAMES.map((frame, index) => ({ frame, index }))
-        .filter(({ frame }) =>
-          timelineScope === 'spring'
-            ? frame.month === 4
-            : timelineScope === 'recent'
-              ? frame.year >= 2025
-              : true,
-        )
-        .map(({ index }) => index),
-    [timelineScope],
-  );
+  const scopedIndices = useMemo(() => indicesForScope(timelineScope), [timelineScope]);
 
   useEffect(() => {
     if (!playing || view !== 'ndvi' || !ndviGrid.ready) return;
@@ -337,19 +345,17 @@ export default function AtlasVegetationPage() {
       const govId = drawingId(unitId);
       if (isRasterLandCover) {
         setInspected(inspectLandCover(x, y, govId));
-      } else if (view === 'ndvi') {
-        setNdviInspected(inspectNdvi(x, y, govId, ndviIdx));
-      } else if (view === 'compare') {
-        setNdviInspected(inspectNdvi(x, y, govId, afterIdx, beforeIdx));
+      } else if (view === 'ndvi' || view === 'compare') {
+        setNdviPoint({ x, y, govId });
       }
     },
-    [isRasterLandCover, view, inspectLandCover, inspectNdvi, ndviIdx, afterIdx, beforeIdx],
+    [isRasterLandCover, view, inspectLandCover],
   );
 
   const handleUnfocus = useCallback(() => {
     unfocus();
     setInspected(null);
-    setNdviInspected(null);
+    setNdviPoint(null);
   }, [unfocus]);
 
   const handleTableSelect = useCallback(
@@ -452,7 +458,7 @@ export default function AtlasVegetationPage() {
     setView(next);
     setPlaying(false);
     setInspected(null);
-    setNdviInspected(null);
+    setNdviPoint(null);
   }, []);
 
   const tabs = useTabList({ ids: VIEW_IDS, active: view, onChange: handleViewChange });
@@ -685,6 +691,10 @@ export default function AtlasVegetationPage() {
                 onScopeChange={(nextScope) => {
                   setTimelineScope(nextScope);
                   setPlaying(false);
+                  const nextIndices = indicesForScope(nextScope);
+                  if (nextIndices.length > 0 && !nextIndices.includes(ndviIdx)) {
+                    setNdviIdx(nextIndices[nextIndices.length - 1]);
+                  }
                 }}
                 frameIdx={ndviIdx}
                 playing={playing}
@@ -703,7 +713,7 @@ export default function AtlasVegetationPage() {
                   }
                   setPlaying((p) => !p);
                 }}
-                onDismissInspection={() => setNdviInspected(null)}
+                onDismissInspection={() => setNdviPoint(null)}
               />
             ) : view === 'compare' ? (
               <NdviComparePanel
@@ -721,7 +731,7 @@ export default function AtlasVegetationPage() {
                 }}
                 onCompareModeChange={setCompareMode}
                 onSplitChange={setSplit}
-                onDismissInspection={() => setNdviInspected(null)}
+                onDismissInspection={() => setNdviPoint(null)}
               />
             ) : (
               <AtlasLegend indicator={sidebarData.indicator} level="governorate" estimate={false} />
@@ -855,6 +865,35 @@ export default function AtlasVegetationPage() {
                 key={selected.id}
                 unit={selected}
                 measure={activeMeasure}
+                activeOverride={(() => {
+                  if (!isNdviView) return undefined;
+                  const rows = sidebarData.groups[0]?.rows ?? [];
+                  const validRows = rows.filter((r) => r.value !== undefined);
+                  const idx = validRows.findIndex((r) => r.unit.id === selected.id);
+                  const row = rows.find((r) => r.unit.id === selected.id);
+                  const rank = idx >= 0 ? { rank: idx + 1, of: validRows.length } : undefined;
+                  if (view === 'ndvi') {
+                    return {
+                      indicator: NDVI_FRAME_INDICATOR,
+                      label: `${NDVI_FRAME_INDICATOR.label_ar} — ${formatNdviMonthAr(activeNdviFrame.ym)}`,
+                      value: row?.value,
+                      rank,
+                    } satisfies ActiveMeasureOverride;
+                  }
+                  return {
+                    indicator: NDVI_DELTA_INDICATOR,
+                    label: `${NDVI_DELTA_INDICATOR.label_ar} — ${formatNdviMonthAr(beforeFrame.ym)} ← ${formatNdviMonthAr(afterFrame.ym)}`,
+                    value: row?.value,
+                    rank,
+                    signed: true,
+                    comparison: {
+                      beforeLabel: formatNdviMonthAr(beforeFrame.ym),
+                      afterLabel: formatNdviMonthAr(afterFrame.ym),
+                      beforeValue: beforeFrame.governorates[selected.governorate_id] ?? null,
+                      afterValue: afterFrame.governorates[selected.governorate_id] ?? null,
+                    },
+                  } satisfies ActiveMeasureOverride;
+                })()}
                 headingRef={detailHeadingRef}
                 onClose={closeDetail}
                 onCopyLink={copyLink}

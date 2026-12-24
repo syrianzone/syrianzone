@@ -63,6 +63,8 @@ describe('Atlas vegetation domain', () => {
 
   it('round-trips class filter URL parameters cleanly', () => {
     expect(serializeClassFilter(new Set(ALL_CLASS_IDS))).toBeNull();
+    expect(serializeClassFilter(new Set())).toBe('none');
+    expect([...parseClassFilter('none')]).toEqual([]);
     const subset = new Set([1, 2, 5]);
     const serialized = serializeClassFilter(subset);
     expect(serialized).toBe('1,2,5');

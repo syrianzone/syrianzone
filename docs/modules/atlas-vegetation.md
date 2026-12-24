@@ -19,8 +19,8 @@ committed file (`resources/data/atlas-vegetation.json`,
 |---|---|---|
 | Land cover raster, governorate areas, GIEWS indicators & 2012–2025 annual history, historical trends | FAO Land Cover Syria 2024 (CC BY 4.0), FAO GIEWS ASIS, GFW / FAO FRA, World Bank / Dynamic World / MODIS | `resources/data/atlas-vegetation.json` |
 | Static overview PNG & grayscale class-ID grid (`1178 × 871`) | Derived from FAO Land Cover Syria 2024 | `public/assets/atlas/vegetation/syria-landcover-2024{,-grid}.png` |
-| Dynamic NDVI time series (`2012–2026`, 32 frames) | NASA Terra MODIS `MOD13A1` v061 (`500 m` 16-day NDVI via Planetary Computer STAC) | `resources/data/atlas-vegetation-ndvi.json`, `public/assets/atlas/vegetation/ndvi-*.bin` |
-| Refresh scripts | FAO GIEWS CSV pull & MODIS COG grid builder | `scripts/atlas/fetch-vegetation-giews.py`, `scripts/atlas/build-vegetation-ndvi.py` |
+| Dynamic NDVI time series (`2012–2026`, 32 frames) | NASA Terra MODIS `MOD13A1` v061 (`500 m` 16-day NDVI, filtered by `500m_16_days_pixel_reliability` codes `0`/`1`, via Planetary Computer STAC) | `resources/data/atlas-vegetation-ndvi.json`, `public/assets/atlas/vegetation/ndvi-*.bin` |
+| Refresh scripts & QA tests | FAO GIEWS CSV pull, MODIS COG grid builder & pixel-reliability unit test | `scripts/atlas/fetch-vegetation-giews.py`, `scripts/atlas/build-vegetation-ndvi.py`, `scripts/atlas/test_build_vegetation_ndvi.py` |
 | Types, condition classification rules, presets, URL class filter | | `Domain/atlas/vegetation/data.ts` |
 | MODIS NDVI manifest, decoder, cartographic & diverging palettes, compare presets | | `Domain/atlas/vegetation/ndvi.ts` |
 | Measures, breaks, values, ranking (`AtlasIndicator` compatible) | | `Domain/atlas/vegetation/measures.ts` |

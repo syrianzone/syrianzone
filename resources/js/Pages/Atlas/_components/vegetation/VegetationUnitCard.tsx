@@ -4,11 +4,25 @@ import { ArrowLeftRight, ArrowRight, Check, Link2, Sprout } from 'lucide-react';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { ScrollArea } from '@/Components/ui/scroll-area';
-import { figureText, swatchFor, unitOf } from '@/Domain/atlas/indicators';
+import { figureText, swatchFor, unitOf, type AtlasIndicator } from '@/Domain/atlas/indicators';
 import { VEGETATION, VEGETATION_CONDITION_META, type VegetationUnit } from '@/Domain/atlas/vegetation/data';
 import { MEASURES, VALUES, placeOf, type VegetationMeasure } from '@/Domain/atlas/vegetation/measures';
 import { formatNumber } from '@/Lib/number';
 import { cn } from '@/Lib/utils';
+
+export interface ActiveMeasureOverride {
+  indicator: AtlasIndicator;
+  label: string;
+  value: number | undefined;
+  rank?: { rank: number; of: number };
+  signed?: boolean;
+  comparison?: {
+    beforeLabel: string;
+    afterLabel: string;
+    beforeValue: number | null;
+    afterValue: number | null;
+  };
+}
 
 /**
  * Governorate vegetation detail card in the Atlas results panel: active measure
@@ -19,6 +33,7 @@ import { cn } from '@/Lib/utils';
 export function VegetationUnitCard({
   unit,
   measure,
+  activeOverride,
   headingRef,
   compare,
   onClose,
@@ -26,19 +41,25 @@ export function VegetationUnitCard({
 }: {
   unit: VegetationUnit;
   measure: VegetationMeasure;
+  activeOverride?: ActiveMeasureOverride;
   headingRef: Ref<HTMLHeadingElement>;
   compare: { added: boolean; full: boolean; onToggle: () => void };
   onClose: () => void;
   onCopyLink: () => void;
 }) {
-  const indicator = MEASURES[measure];
-  const value = VALUES[measure][unit.id];
-  const place = placeOf(measure, unit);
+  const indicator = activeOverride ? activeOverride.indicator : MEASURES[measure];
+  const label = activeOverride ? activeOverride.label : indicator.label_ar;
+  const value = activeOverride ? activeOverride.value : VALUES[measure][unit.id];
+  const place = activeOverride ? activeOverride.rank : placeOf(measure, unit);
   const lc = VEGETATION.landCover.governorates[unit.governorate_id];
   const cond = VEGETATION.currentCondition.governorates[unit.governorate_id];
   const condMeta = cond ? VEGETATION_CONDITION_META[cond.level] : null;
   const history = VEGETATION.currentCondition.annualHistory?.governorates[unit.governorate_id] ?? [];
   const unitText = unitOf(indicator);
+  const formattedValue =
+    value === undefined
+      ? ''
+      : `${activeOverride?.signed && value > 0 ? '+' : ''}${figureText(value, indicator)}`;
 
   const visibleClasses = lc
     ? VEGETATION.landCover.classes
@@ -88,7 +109,7 @@ export function VegetationUnitCard({
       </div>
 
       <div className="mt-3 border-y border-border py-3">
-        <p className="text-xs text-muted-foreground">{indicator.label_ar}</p>
+        <p className="text-xs text-muted-foreground">{label}</p>
         {value === undefined ? (
           <p className="mt-0.5 text-muted-foreground">لا بيانات متاحة لهذا المؤشر.</p>
         ) : (
@@ -98,16 +119,33 @@ export function VegetationUnitCard({
               dir={indicator.kind === 'veg_condition' ? undefined : 'ltr'}
               className="font-display text-2xl font-bold tabular-nums"
             >
-              {figureText(value, indicator)}
+              {formattedValue}
             </span>
             {unitText && <span className="text-muted-foreground">{unitText}</span>}
           </p>
         )}
-        {place && measure !== 'condition_level' && (
+        {activeOverride?.comparison && (
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+            <span>
+              {activeOverride.comparison.beforeLabel}:{' '}
+              <span dir="ltr" className="font-semibold tabular-nums text-foreground">
+                {activeOverride.comparison.beforeValue !== null ? formatNumber(activeOverride.comparison.beforeValue, 2) : '—'}
+              </span>
+            </span>
+            <span aria-hidden="true">←</span>
+            <span>
+              {activeOverride.comparison.afterLabel}:{' '}
+              <span dir="ltr" className="font-semibold tabular-nums text-foreground">
+                {activeOverride.comparison.afterValue !== null ? formatNumber(activeOverride.comparison.afterValue, 2) : '—'}
+              </span>
+            </span>
+          </p>
+        )}
+        {place && (activeOverride || measure !== 'condition_level') && (
           <p className="mt-0.5 text-xs text-muted-foreground">
             المرتبة <span dir="ltr" className="tabular-nums">{place.rank}</span> من{' '}
             <span dir="ltr" className="tabular-nums">{place.of}</span> بين المحافظات
-            {measure === 'asi' ? ' (الأعلى إجهاداً)' : ''}
+            {!activeOverride && measure === 'asi' ? ' (الأعلى إجهاداً)' : ''}
           </p>
         )}
       </div>

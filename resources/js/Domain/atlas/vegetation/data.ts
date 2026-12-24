@@ -218,6 +218,7 @@ export function vegetationSharePct(entry: GovernorateLandCover | undefined): num
 
 export function parseClassFilter(raw: string | null): Set<number> {
   if (!raw) return new Set(ALL_CLASS_IDS);
+  if (raw.trim() === 'none') return new Set();
   const valid = new Set(ALL_CLASS_IDS);
   const picked = raw
     .split(',')
@@ -228,5 +229,6 @@ export function parseClassFilter(raw: string | null): Set<number> {
 
 export function serializeClassFilter(active: ReadonlySet<number>): string | null {
   if (active.size === ALL_CLASS_IDS.length) return null;
+  if (active.size === 0) return 'none';
   return ALL_CLASS_IDS.filter((id) => active.has(id)).join(',');
 }

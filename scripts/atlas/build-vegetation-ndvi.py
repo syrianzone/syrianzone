@@ -181,7 +181,7 @@ def target_months() -> list[tuple[int, int, str]]:
     return [(yr, mo, kind) for (yr, mo), kind in sorted(months.items())]
 
 
-def find_modis_month_tiles(year: int, month: int) -> tuple[str | None, str | None, dict[tuple[int, int], str]]:
+def find_modis_month_tiles(year: int, month: int) -> tuple[str | None, str | None, dict[tuple[int, int], tuple[str, str]]]:
     """Pick the MODIS 16-day acquisition starting in `year-month` with both tiles (prefer Terra MOD13A1, fallback Aqua MYD13A1)."""
     next_y, next_m = (year + 1, 1) if month == 12 else (year, month + 1)
     start = f"{year:04d}-{month:02d}-01T00:00:00Z"
@@ -196,7 +196,7 @@ def find_modis_month_tiles(year: int, month: int) -> tuple[str | None, str | Non
             "limit": 60,
         },
     )
-    by_sensor_date: dict[tuple[str, str], dict[tuple[int, int], str]] = {}
+    by_sensor_date: dict[tuple[str, str], dict[tuple[int, int], tuple[str, str]]] = {}
     for feat in res.get("features", []):
         fid = feat["id"]
         if fid.startswith("MOD13A1."):
@@ -213,8 +213,12 @@ def find_modis_month_tiles(year: int, month: int) -> tuple[str | None, str | Non
         dt = (props.get("start_datetime") or props.get("datetime") or "")[:10]
         if not dt.startswith(prefix):
             continue
-        href = feat["assets"]["500m_16_days_NDVI"]["href"]
-        by_sensor_date.setdefault((sensor, dt), {})[(h, v)] = href
+        assets = feat["assets"]
+        if "500m_16_days_NDVI" not in assets or "500m_16_days_pixel_reliability" not in assets:
+            continue
+        ndvi_href = assets["500m_16_days_NDVI"]["href"]
+        rel_href = assets["500m_16_days_pixel_reliability"]["href"]
+        by_sensor_date.setdefault((sensor, dt), {})[(h, v)] = (ndvi_href, rel_href)
 
     for sensor in ("Terra", "Aqua"):
         complete = [
@@ -228,16 +232,30 @@ def find_modis_month_tiles(year: int, month: int) -> tuple[str | None, str | Non
     return None, None, {}
 
 
-def sample_tile_3x3(arr: np.ndarray, rows: np.ndarray, cols: np.ndarray) -> np.ndarray:
-    """Compute valid-pixel 3x3 median NDVI around each MODIS (row, col) to reduce noise."""
+def sample_tile_3x3(
+    arr: np.ndarray,
+    rows: np.ndarray,
+    cols: np.ndarray,
+    reliability: np.ndarray,
+) -> np.ndarray:
+    """Compute reliable-pixel 3x3 median NDVI around each MODIS (row, col).
+
+    Only NASA MODIS pixel reliability codes 0 (good) and 1 (marginal) are
+    accepted; fill (-1), snow/ice (2), cloudy (3), and out-of-range values
+    are masked to NaN before taking the median.
+    """
     h, w = arr.shape
+    if reliability.shape != arr.shape:
+        raise ValueError(f"Reliability mask shape {reliability.shape} != NDVI shape {arr.shape}")
     samples = []
     for dr in (-1, 0, 1):
         rr = np.clip(rows + dr, 0, h - 1)
         for dc in (-1, 0, 1):
             cc = np.clip(cols + dc, 0, w - 1)
             vals = arr[rr, cc].astype(np.float32)
-            vals[(vals < -2000) | (vals > 10000)] = np.nan
+            rel = reliability[rr, cc]
+            unusable = (vals < -2000) | (vals > 10000) | ((rel != 0) & (rel != 1))
+            vals[unusable] = np.nan
             samples.append(vals)
     stack = np.stack(samples, axis=0)
     with np.errstate(all="ignore"):
@@ -270,14 +288,15 @@ def fetch_frame(
 
     ndvi_grid = np.full((GRID_H, GRID_W), np.nan, dtype=np.float32)
 
-    for tile_key, href in tiles.items():
+    for tile_key, (ndvi_href, rel_href) in tiles.items():
         if tile_key not in lookup:
             continue
-        signed = sign_href(href)
-        raw = download_bytes(signed)
-        arr = tifffile.imread(io.BytesIO(raw))
+        ndvi_raw = download_bytes(sign_href(ndvi_href))
+        rel_raw = download_bytes(sign_href(rel_href))
+        arr = tifffile.imread(io.BytesIO(ndvi_raw))
+        rel = tifffile.imread(io.BytesIO(rel_raw))
         ys, xs, rows, cols = lookup[tile_key]
-        ndvi_grid[ys, xs] = sample_tile_3x3(arr, rows, cols)
+        ndvi_grid[ys, xs] = sample_tile_3x3(arr, rows, cols, rel)
 
     valid_nat = inside & np.isfinite(ndvi_grid)
     nat_vals = ndvi_grid[valid_nat]

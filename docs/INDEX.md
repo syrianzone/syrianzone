@@ -66,6 +66,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | [modules/muslim-corner.md](modules/muslim-corner.md) | Muslim Corner: prayer times, Quran reader, followed-recitation radio, Ramadan imsakiya |
 | [modules/atlas.md](modules/atlas.md) | Atlas of Syria at `/atlas` and the dark-sky and night-lights views at `/atlas/nights`: the drawn governorate and district map, its data (`atlas_*` tables, `AtlasData`, the live layer), the Black Marble monthly grid, colour tokens, API and tests (legacy `/population` redirects) |
 | [modules/atlas-telecom.md](modules/atlas-telecom.md) | Telecom map at `/atlas/telecom`: speed-test dots and figures, the cable drawing, sources and how to update them (legacy `/telecom-map` redirects) |
+| [modules/atlas-my-town.md](modules/atlas-my-town.md) | «بلدتي اليوم» at `/atlas/my-town`: a town's returns and night light, when a light counts as back, the WebGL map, its data and how to rebuild it |
 | [modules/promises.md](modules/promises.md) | Promises tracker (`عداد الوعود`) at `/promises` — data model, pages, admin, wiring |
 | [modules/pwa.md](modules/pwa.md) | Installable app and push notifications: the home screen install card, topics and sending, and the review of where each section can notify |
 | [modules/recipes.md](modules/recipes.md) | Wasfatna recipes ("وصفاتنا") at `/recipes` — data model, API v1, moderation, AI/import, SEO, `food.syrian.zone` cutover |

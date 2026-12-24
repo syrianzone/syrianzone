@@ -960,6 +960,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/aman/reels` |  | AmanController@reels |  |
 | GET | `/aman/simulator` |  | AmanController@simulator |  |
 | GET | `/aman` |  | AmanController@index |  |
+| GET | `/atlas/my-town` |  | AtlasController@myTown |  |
 | GET | `/atlas/nights` |  | AtlasController@nights |  |
 | GET | `/atlas/telecom` |  | AtlasController@telecom |  |
 | GET | `/atlas` |  | AtlasController@index |  |
@@ -1013,6 +1014,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/gov-web` | `gov-web.index` | GovWebController@index |  |
 | GET | `/govapps/{id}` |  | GovAppController@show |  |
 | GET | `/govapps` |  | GovAppController@index |  |
+| GET | `/governorates/{id}/emergency.vcf` |  | GovernorateController@emergencyContacts |  |
 | GET | `/governorates/{id}` |  | GovernorateController@show |  |
 | GET | `/governorates` |  | GovernorateController@index |  |
 | GET | `/govtcvs/movements` |  | GovtCvController@movements |  |

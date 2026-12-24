@@ -6,14 +6,17 @@ import MainLayout from '@/Layouts/MainLayout';
 import { CrossingsTable } from './_components/CrossingsTable';
 import { CrossingDetail } from './_components/CrossingDetail';
 import { CrossingsIllustration } from './_components/CrossingsIllustration';
+import { StatusDot } from './_components/StatusPill';
 import {
-    crossings,
-    meta,
     SOURCE_PAGE_URL,
+    crossingGroup,
     statusOf,
     syriaMinutes,
     syriaNow,
     syriaOffsetLabel,
+    type Crossing,
+    type CrossingsMeta,
+    type Status,
 } from '@/Domain/crossings/crossings';
 
 // Own interval so the ticking second hand doesn't re-render the table or the map.
@@ -42,7 +45,7 @@ const SyriaClock = React.memo(function SyriaClock() {
 
     return (
         <div className="text-end">
-            <div className="text-[10px] leading-none text-muted-foreground">سوريا ({syriaOffsetLabel()})</div>
+            <div className="text-xs leading-none text-muted-foreground">سوريا ({syriaOffsetLabel()})</div>
             <div className="text-base font-bold tabular-nums text-foreground" dir="ltr">
                 {time}
             </div>
@@ -50,7 +53,22 @@ const SyriaClock = React.memo(function SyriaClock() {
     );
 });
 
-export default function CrossingsPage() {
+/** The counted statuses, in the order the strip shows them. It is also the drawing's colour key. */
+const COUNTED: { status: Status; label: string }[] = [
+    { status: 'open', label: 'مفتوح' },
+    { status: 'goods', label: 'للشحن فقط' },
+    { status: 'closed', label: 'مغلق' },
+    { status: 'opening', label: 'قيد الافتتاح' },
+    { status: 'unknown', label: 'غير محددة' },
+];
+
+export default function CrossingsPage({
+    initialCrossings: crossings,
+    crossingsMeta: meta,
+}: {
+    initialCrossings: Crossing[];
+    crossingsMeta: CrossingsMeta;
+}) {
     const [query, setQuery] = useState('');
     const [nowMin, setNowMin] = useState<number | null>(null);
     const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -78,29 +96,23 @@ export default function CrossingsPage() {
         const target = crossings.find((c) => c.n === n);
         if (!target) return;
         setSelectedId(target.n);
-    }, []);
+    }, [crossings]);
 
     const filtered = useMemo(() => {
         const q = query.trim();
         if (!q) return crossings;
         return crossings.filter((c) => c.name.includes(q) || (c.country ?? '').includes(q));
-    }, [query]);
+    }, [crossings, query]);
 
-    const visibleDirections = useMemo(() => new Set(filtered.map((c) => c.direction)), [filtered]);
+    const visibleDirections = useMemo(() => new Set(filtered.map(crossingGroup)), [filtered]);
 
     const counts = useMemo(() => {
-        if (nowMin === null) return null;
-        return crossings.reduce(
-            (acc, c) => {
-                const status = statusOf(c, nowMin);
-                if (status === 'opening') acc.opening++;
-                else if (status === 'open') acc.open++;
-                else acc.closed++;
-                return acc;
-            },
-            { open: 0, closed: 0, opening: 0 }
+        if (nowMin === null) return [];
+        const statuses = crossings.map((c) => statusOf(c, nowMin));
+        return COUNTED.map((item) => ({ ...item, count: statuses.filter((s) => s === item.status).length })).filter(
+            (item) => item.count > 0
         );
-    }, [nowMin]);
+    }, [crossings, nowMin]);
 
     const shownId = hoveredId ?? selectedId;
     const shown = shownId === null ? null : (crossings.find((c) => c.n === shownId) ?? null);
@@ -159,10 +171,7 @@ export default function CrossingsPage() {
                                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
                                     <Signpost className="h-5 w-5" />
                                 </span>
-                                <div>
-                                    <h1 className="font-display text-lg font-bold leading-tight text-foreground">المنافذ الحدودية</h1>
-                                    <p className="text-[11px] leading-tight text-muted-foreground">الحالة الفنية لكل منفذ ومرفأ</p>
-                                </div>
+                                <h1 className="font-display text-xl font-bold leading-tight text-foreground">المنافذ الحدودية</h1>
                             </div>
                             <SyriaClock />
                         </div>
@@ -182,24 +191,18 @@ export default function CrossingsPage() {
                             {query.trim() ? `${filtered.length} منفذ مطابق` : ''}
                         </p>
 
-                        {counts && (
-                            <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-2 py-1 text-success">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-success" />
-                                    مفتوح <span className="tabular-nums">{counts.open}</span>
-                                </span>
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-2 py-1 text-destructive">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-destructive" />
-                                    مغلق <span className="tabular-nums">{counts.closed}</span>
-                                </span>
-                                {counts.opening > 0 && (
-                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/30 bg-warning/10 px-2 py-1 text-warning">
-                                        <span className="h-1.5 w-1.5 rounded-full bg-warning" />
-                                        قيد الافتتاح <span className="tabular-nums">{counts.opening}</span>
+                        {/* Holds its height until the clock is read, so the list does not jump. */}
+                        <ul className="mt-3 grid min-h-11 auto-cols-fr grid-flow-col divide-x divide-border text-center">
+                            {counts.map(({ status, label, count }) => (
+                                <li key={status} className="flex flex-col-reverse justify-end px-1">
+                                    <span className="text-xs leading-5 text-muted-foreground">{label}</span>
+                                    <span className="flex items-center justify-center gap-1.5 text-lg font-bold leading-6 tabular-nums text-foreground">
+                                        <StatusDot status={status} decorative />
+                                        {count}
                                     </span>
-                                )}
-                            </div>
-                        )}
+                                </li>
+                            ))}
+                        </ul>
                     </div>
 
                     <CrossingsTable
@@ -210,14 +213,14 @@ export default function CrossingsPage() {
                         onHover={preview}
                     />
 
-                    <p className="border-t border-border px-4 py-2.5 text-[10px] leading-relaxed text-muted-foreground">
+                    <p className="border-t border-border px-4 py-2.5 text-xs leading-relaxed text-muted-foreground">
                         الحالة إرشادية، تُحسب بمقارنة توقيت سوريا بساعات العمل. البيانات من{' '}
                         <a href={meta.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 hover:no-underline">
                             {meta.source}
                         </a>
                         ،{' '}
                         {/* TODO(official-portal): swap for the authority's official page once
-                            published, and drop "(مؤقتاً)" — see SOURCE_PAGE_URL in _lib/crossings.ts */}
+                            published, and drop "(مؤقتاً)" — see SOURCE_PAGE_URL in Domain/crossings/crossings.ts */}
                         <a href={SOURCE_PAGE_URL} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 hover:no-underline">
                             الصفحة المصدر
                         </a>{' '}

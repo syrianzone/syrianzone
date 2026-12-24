@@ -19,7 +19,7 @@ test('the telecom map is an atlas sub-entry, not a menu entry', function () {
     $items = collect($this->getJson('/api/v1/navigation')->assertOk()->json('data.items'));
 
     expect($items->pluck('href'))->not->toContain('/atlas/telecom')
-        ->and(array_column($items->firstWhere('id', 'atlas')['subCategories'], 'href'))->toBe(['/atlas/telecom']);
+        ->and(array_column($items->firstWhere('id', 'atlas')['subCategories'], 'href'))->toContain('/atlas/telecom');
 });
 
 test('a saved menu loses its telecom entry and keeps everything else', function () {

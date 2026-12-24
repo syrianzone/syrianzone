@@ -1203,6 +1203,7 @@ html body[data-scroll-locked] {
     --color-nights-ink: hsl(var(--nights-ink));
     --color-nights-muted: hsl(var(--nights-muted));
     --color-nights-border: hsl(var(--nights-border));
+    --color-nights-land-line: hsl(var(--nights-land-line));
     --color-nights-accent: hsl(var(--nights-accent));
     --color-nights-accent-ink: hsl(var(--nights-accent-ink));
 }
@@ -1440,6 +1441,24 @@ html body[data-scroll-locked] {
     border: 3px solid hsl(var(--nights-accent));
     background: hsl(var(--nights-ink));
     box-shadow: 0 0 0 4px hsl(var(--nights-accent) / 0.18);
+}
+
+/* The slider over the bars of /atlas/my-town: a thumb one bar wide, so a tap picks the bar under it. */
+.sz-town-slider {
+    appearance: none;
+    touch-action: pan-y;
+}
+
+.sz-town-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: 4rem;
+}
+
+.sz-town-slider::-moz-range-thumb {
+    width: var(--thumb);
+    height: 4rem;
+    border: 0;
 }
 
 .sz-nights-range:focus-visible {

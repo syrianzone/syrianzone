@@ -6,6 +6,8 @@ import { Button } from '@/Components/ui/button';
 import { figureOf, figureText, unitOf, type AtlasIndicator } from '@/Domain/atlas/indicators';
 import { sourceAnchor } from '@/Domain/atlas/datasets';
 import { STATUS_NOTES, adminCountsLine, unitTrail, type AtlasSummary, type AtlasUnit } from '@/Domain/atlas/units';
+import { topTowns, townHref } from '@/Domain/atlas/topTowns';
+import { peopleText } from '@/Domain/atlas/towns';
 import { HISTORY_MEASURES, HistoryChart } from './HistoryChart';
 import { LiveStrip } from './LiveStrip';
 
@@ -85,6 +87,8 @@ export function UnitDetail({
   const estimatedActive = estimatedFrom(indicator.key);
   // The rounds chart follows the active measure when the rounds report it, else the population.
   const historyIndicator = (HISTORY_MEASURES as readonly string[]).includes(indicator.key) ? indicator : indicators.get('population_total');
+  // The towns behind the active measure come before the other figures.
+  const returnsFirst = indicator.key === 'idp_returnees' || indicator.key === 'abroad_arrivals';
   const hasDtm = valueOf('population_total') !== undefined;
 
   return (
@@ -150,6 +154,8 @@ export function UnitDetail({
         )}
       </div>
 
+      {returnsFirst && <ReturnedTowns unitId={unit.id} />}
+
       <dl className="divide-y divide-border/60 border-b border-border">
         {FIGURES.map(({ key, parts }) => {
           const definition = indicators.get(key);
@@ -201,6 +207,8 @@ export function UnitDetail({
         </div>
       )}
 
+      {!returnsFirst && <ReturnedTowns unitId={unit.id} />}
+
       <div className="border-b border-border py-3">
         <LiveStrip unitId={unit.id} />
       </div>
@@ -217,6 +225,27 @@ export function UnitDetail({
       )}
 
     </div>
+  );
+}
+
+/** The towns most people came back to, each opening `/atlas/my-town`. */
+function ReturnedTowns({ unitId }: { unitId: string }) {
+  const towns = topTowns(unitId);
+  if (towns.length === 0) return null;
+  return (
+    <section className="border-b border-border py-3 text-xs">
+      <h3 className="font-semibold text-foreground">البلدات الأكثر عودة، من النزوح والخارج</h3>
+      <ul className="mt-1">
+        {towns.map((town) => (
+          <li key={town.code}>
+            <Link href={townHref(town.code)} className="flex min-h-9 items-center justify-between gap-3 text-primary hover:underline max-sm:min-h-11">
+              <bdi>{town.name}</bdi>
+              <span dir="ltr" className="font-semibold tabular-nums text-foreground">{peopleText(town.returned)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

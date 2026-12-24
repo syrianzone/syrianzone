@@ -821,6 +821,35 @@ describe('pages render their content on the server', () => {
         expect(cleanHtml).toContain('ولاء');
     });
 
+    it('renders the crossings pages from the rows the server sends, complete or not', async () => {
+        const row = {
+            n: 41, slug: 'edited-gate', name: 'منفذ من قاعدة البيانات', intl: '963989860267', category: 'crossing', status: 'open',
+            country: 'لبنان', direction: 'west', lat: 34.6, lon: 36.1, opType: 'تجاري', hours_ar: null,
+            windows: [{ start: '07:00', end: '00:00' }], mapsUrl: 'https://maps.google.com/?q=34.6,36.1',
+            openingSoon: false, override: null, asOf: '2026-12-20',
+        };
+        const bare = {
+            ...row, n: 42, slug: 'bare-gate', name: 'منفذ بلا تفاصيل', intl: null, status: 'closed', country: null,
+            direction: null, lat: null, lon: null, opType: null, windows: [], mapsUrl: null, asOf: null,
+        };
+        const crossingsMeta = { source: 'الهيئة العامة للمنافذ البرية والبحرية', sourceUrl: 'https://www.gabc.gov.sy' };
+
+        const list = await renderOnServer('Crossings/Index', { initialCrossings: [row, bare], crossingsMeta }, '/crossings');
+        expect(list).toContain('منفذ من قاعدة البيانات');
+        expect(list).toContain('7:00 ص – منتصف الليل');
+        expect(list).toContain('منفذ بلا تفاصيل');
+        expect(list).toContain('منافذ أخرى');
+        expect(list).not.toContain('منفذ نصيب الحدودي');
+
+        const page = await renderOnServer('Crossings/Show', { crossing: row, crossingsMeta, related: [bare] }, '/crossings/edited-gate');
+        expect(page).toContain('20 كانون الأول 2026');
+        expect(page).toContain('href="/crossings/bare-gate"');
+
+        const barePage = await renderOnServer('Crossings/Show', { crossing: bare, crossingsMeta, related: [] }, '/crossings/bare-gate');
+        expect(barePage).toContain('مغلق الآن');
+        expect(barePage).not.toContain('wa.me');
+    });
+
     it('renders a governorate detail page with all populated sections and omits empty sections on SSR', async () => {
         const fullHtml = await renderOnServer(
             'Governorates/Show',
@@ -1865,6 +1894,16 @@ describe('pages render their content on the server', () => {
         expect(cleanFakeNews.match(/<main[\s>]/g)).toHaveLength(1);
         expect(cleanFakeNews).toContain('هل تميّزها؟');
         expect(cleanFakeNews).toContain('href="/aman"');
+    });
+});
+
+describe('/atlas/my-town on the server', () => {
+    it('carries the question, the search and the sources before any script runs', async () => {
+        const html = await renderOnServer('Atlas/MyTown', {}, '/atlas/my-town');
+        expect(html.match(/<h1/g)).toHaveLength(1);
+        expect(html).toContain('بلدتي اليوم');
+        expect(html).toContain('role="search"');
+        for (const source of ['المنظمة الدولية للهجرة', 'NASA Black Marble', 'أوتشا']) expect(html).toContain(source);
     });
 });
 

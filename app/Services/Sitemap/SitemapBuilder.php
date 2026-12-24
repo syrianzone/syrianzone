@@ -5,6 +5,7 @@ namespace App\Services\Sitemap;
 use App\Models\Atlas\AtlasDataset;
 use App\Models\Candidate;
 use App\Models\City;
+use App\Models\Crossing;
 use App\Models\GovApp;
 use App\Models\GovtOfficial;
 use App\Models\GovtTenure;
@@ -211,16 +212,11 @@ class SitemapBuilder
      */
     private function crossingUrls(): array
     {
-        $data = Facts::json('crossings');
-        $asOf = ! empty($data['meta']['asOf']) ? Carbon::parse((string) $data['meta']['asOf']) : null;
         $urls = [];
 
-        foreach ($data['crossings'] ?? [] as $crossing) {
-            $slug = trim((string) ($crossing['slug'] ?? ''));
-            if ($slug === '') {
-                continue;
-            }
-            $urls[] = new SitemapUrl('/crossings/'.$slug, 0.7, 'weekly', $asOf);
+        foreach (Crossing::publicDataset()['crossings'] as $crossing) {
+            $asOf = empty($crossing['asOf']) ? null : Carbon::parse((string) $crossing['asOf']);
+            $urls[] = new SitemapUrl('/crossings/'.$crossing['slug'], 0.7, 'weekly', $asOf);
         }
 
         return $urls;

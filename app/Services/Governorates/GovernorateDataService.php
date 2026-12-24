@@ -4,6 +4,7 @@ namespace App\Services\Governorates;
 
 use App\Http\Controllers\PrayerController;
 use App\Models\City;
+use App\Models\Crossing;
 use App\Models\GovtOfficial;
 use App\Models\GovtTenure;
 use App\Models\GovWebSite;
@@ -17,6 +18,7 @@ use App\Services\Wildlife\WildlifeData;
 use App\Support\ArabicSearch;
 use App\Support\Facts;
 use App\Support\Seo\Preview\Arabic;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -434,6 +436,34 @@ final class GovernorateDataService
             'govWeb' => $this->govWebFor($canonicalId),
             'otherGovernorates' => $otherGovernorates,
             'iconCredit' => self::ICON_CREDIT,
+        ];
+    }
+
+    /**
+     * The page's national and local phone numbers, only for the entries `$keep` accepts,
+     * or null if the governorate is unknown. Unlike the page it has no fallback for a
+     * failed read: a list saved to a phone must not lack the local numbers unnoticed.
+     *
+     * @param  callable(string $categoryId, string $nameAr): bool  $keep
+     * @return array{name_ar: string, national: list<array<string, mixed>>, local: list<array<string, mixed>>}|null
+     *
+     * @throws QueryException when the phonebook cannot be read
+     */
+    public function phoneNumbersFor(string $id, callable $keep): ?array
+    {
+        $gov = Facts::governorate($id);
+        if ($gov === null) {
+            return null;
+        }
+
+        $nameAr = (string) $gov['name_ar'];
+        $entries = $this->readActivePhonebookEntries()
+            ->filter(fn (PhonebookEntry $entry) => $keep((string) $entry->category_id, (string) $entry->name_ar));
+
+        return [
+            'name_ar' => $nameAr,
+            'national' => $this->nationalEmergencyFor($entries),
+            'local' => $this->phonebookFor((string) $gov['id'], $nameAr, $entries),
         ];
     }
 
@@ -875,10 +905,9 @@ final class GovernorateDataService
      */
     private function crossingsFor(string $governorateId): array
     {
-        $data = Facts::json('crossings');
         $matched = [];
 
-        foreach ($data['crossings'] ?? [] as $crossing) {
+        foreach (Crossing::publicDataset()['crossings'] as $crossing) {
             if (! isset($crossing['lat'], $crossing['lon'], $crossing['slug'])) {
                 continue;
             }
@@ -1001,35 +1030,48 @@ final class GovernorateDataService
     }
 
     /**
-     * Fetch all active phonebook entries joined with their active categories once per request.
+     * The active phonebook entries, or none when they cannot be read: the page then
+     * shows its built-in national numbers.
      *
      * @return Collection<int, PhonebookEntry>
      */
     private function activePhonebookEntries(): Collection
     {
         try {
-            return PhonebookEntry::query()
-                ->with('officialEntity:id,governorate_id')
-                ->where('phonebook_entries.is_active', true)
-                ->join('phonebook_categories', 'phonebook_categories.id', '=', 'phonebook_entries.category_id')
-                ->where('phonebook_categories.is_active', true)
-                ->orderBy('phonebook_categories.order_column')
-                ->orderBy('phonebook_entries.order_column')
-                ->get([
-                    'phonebook_entries.id',
-                    'phonebook_entries.category_id',
-                    'phonebook_entries.governorate_id',
-                    'phonebook_entries.official_entity_id',
-                    'phonebook_entries.name_ar',
-                    'phonebook_entries.name_en',
-                    'phonebook_entries.number',
-                    'phonebook_entries.is_whatsapp',
-                    'phonebook_entries.source_url',
-                    'phonebook_categories.label_ar as category_ar',
-                ]);
+            return $this->readActivePhonebookEntries();
         } catch (\Throwable) {
             return collect();
         }
+    }
+
+    /**
+     * Fetch all active phonebook entries joined with their active categories once per request.
+     *
+     * @return Collection<int, PhonebookEntry>
+     *
+     * @throws QueryException when the phonebook cannot be read
+     */
+    private function readActivePhonebookEntries(): Collection
+    {
+        return PhonebookEntry::query()
+            ->with('officialEntity:id,governorate_id')
+            ->where('phonebook_entries.is_active', true)
+            ->join('phonebook_categories', 'phonebook_categories.id', '=', 'phonebook_entries.category_id')
+            ->where('phonebook_categories.is_active', true)
+            ->orderBy('phonebook_categories.order_column')
+            ->orderBy('phonebook_entries.order_column')
+            ->get([
+                'phonebook_entries.id',
+                'phonebook_entries.category_id',
+                'phonebook_entries.governorate_id',
+                'phonebook_entries.official_entity_id',
+                'phonebook_entries.name_ar',
+                'phonebook_entries.name_en',
+                'phonebook_entries.number',
+                'phonebook_entries.is_whatsapp',
+                'phonebook_entries.source_url',
+                'phonebook_categories.label_ar as category_ar',
+            ]);
     }
 
     /**

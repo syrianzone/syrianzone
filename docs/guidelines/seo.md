@@ -340,6 +340,8 @@ Every fixed page has its own card at `/og/<slug>.png`; the slug is in
 | `/mishwar/{place}` | `PlacePreview` | `/og/r/place/{id}.jpg` (or `.png` without a photo) | approved indexable places (self-canonical) |
 | `/mishwar/{governorate}`, `/mishwar/{governorate}/{category}` | `PlaceHubPreview` | `/og/mishwar.png` | indexable hubs (`PlaceHubService::sitemapHubs()`, self-canonical) |
 | `/mishwar?place={id}` | `PlacePreview` | `/og/r/place/{id}.jpg` | no (canonicalizes to `/mishwar/{place}`) |
+| `/atlas?u={unit}` | `AtlasPreview` | `/og/r/atlas-unit/{key}.png` | no (canonical is `/atlas`) |
+| `/atlas/my-town?t={code}` | `TownPreview` | `/og/r/town/{code}.png` | no (canonical is `/atlas/my-town`) |
 | `/crossings?c={n}` | `CrossingPreview` | `/og/r/crossing/{n}.png` | no (canonical is `/crossings`) |
 | `/priorities?state=…` | `PrioritiesSharePreview` | `priorities-share` | no |
 | `/guesswho/room/{code}` | `GuessWhoRoomPreview` | `guesswho-invite` | no (noindex) |

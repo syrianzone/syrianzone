@@ -140,7 +140,7 @@ Controllers issue raw spatial SQL (`ST_AsGeoJSON`, `ST_Distance_Sphere`) against
 | Promises tracker (عداد الوعود) | `/promises`, `/promises/{number}`, `/promises/suggest`, `/api/v1/promises*`; admin `/admin/promises*` + `/api/v1/admin/promises/*` | PromiseController, PromisesAdminController, `app/Services/Promises/*` | Promises/, Admin/Promises/ | [modules/promises.md](../modules/promises.md) |
 | Ministries (وزارات سوريا) | `/ministries`, `/ministries/{slug}` | MinistryController, `app/Services/Ministries/MinistryDirectoryService` | Ministries/ | — |
 | Govt CVs (السير الذاتية للمسؤولين) | `/govtcvs`, `/govtcvs/movements`, `/govtcvs/{slug}`; admin `/admin/govtcvs*` | GovtCvController, GovtCvAdminController, `app/Services/GovtCvs/*` | GovtCvs/, Admin/GovtCvs/ | [runbooks/govtcvs-official-updates.md](../runbooks/govtcvs-official-updates.md) |
-| Governorates (المحافظات السورية) | `/governorates`, `/governorates/{id}` | GovernorateController, `app/Services/Governorates/*` | Governorates/ | — |
+| Governorates (المحافظات السورية) | `/governorates`, `/governorates/{id}`, `/governorates/{id}/emergency.vcf` | GovernorateController, `app/Services/Governorates/*` | Governorates/ | — |
 | Crossings (المعابر الحدودية) | `/crossings`, `/crossings/{slug}`, `/admin/crossings` | Inertia closures; Admin\CrossingAdminController | Crossings/, Admin/Crossings/ | [modules/crossings.md](../modules/crossings.md) |
 | Syrians abroad (دليل السوريين في الخارج) | `/abroad`, `/abroad/{country}`; `/api/v1/abroad/*` | AbroadController, Api\AbroadApiController; `abroad:check-links` (monthly) | Abroad/ | [modules/abroad.md](../modules/abroad.md) |
 | Jobs (فرص العمل) | `/jobs`, `/admin/jobs`; `/api/v1/jobs` | JobsController, JobsAdminController, Api\JobsApiController; `jobs:sync` (daily) | Jobs/, Admin/Jobs/ | [modules/jobs.md](../modules/jobs.md) |
@@ -148,6 +148,7 @@ Controllers issue raw spatial SQL (`ST_AsGeoJSON`, `ST_Distance_Sphere`) against
 | Wildlife (الحياة البرية) | `/wild`, `/wild/{slug}` | WildlifeController | Wild/ | [modules/wildlife.md](../modules/wildlife.md) |
 | Wasfatna recipes (وصفاتنا) | `/recipes*`, `/admin/recipes*`, `/api/v1/recipes*`, `/api/v1/admin/recipes/*` | Recipe* controllers, `app/Services/Recipes/*` | Recipes/, Admin/Recipes/ | [modules/recipes.md](../modules/recipes.md) |
 | Telecom map (خريطة الاتصالات) | `/atlas/telecom` | AtlasController | Atlas/Telecom.tsx, Atlas/_components/telecom/ | [modules/atlas-telecom.md](../modules/atlas-telecom.md) |
+| My town today (بلدتي اليوم) | `/atlas/my-town` | AtlasController | Atlas/MyTown.tsx, Atlas/_components/towns/ | [modules/atlas-my-town.md](../modules/atlas-my-town.md) |
 | Quizzes | `/compass`, `/compass/stats`, `/compass/s/{shareId}`, `/priorities` | CompassController; `/priorities` is a closure | Compass/, Priorities/ | — |
 | Legal & info | `/about`, `/stats`, `/privacy`, `/terms` | AboutController; the rest are closures | About.tsx, Stats.tsx, Privacy.tsx, Terms.tsx | — |
 | Standalone pages | `/roznama`, `/shawarma`, `/justice` | (Inertia closures) | Roznama/, Shawarma/, Justice/ | — |

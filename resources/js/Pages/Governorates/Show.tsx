@@ -20,6 +20,7 @@ import {
     Smartphone,
     Sprout,
     UserCheck,
+    UserPlus,
     Users,
 } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
@@ -32,6 +33,7 @@ import { TableCell, TableHead, TableRow } from '@/Components/ui/table';
 import { PRAYER_KEYS, PRAYER_LABELS } from '@/Domain/prayer/methods';
 import { CARE_LEVEL_LABELS, CATEGORY_LABEL_ONE } from '@/Domain/ghars/ghars';
 import { GROUP_LABEL_ONE, STATUS_LABELS } from '@/Domain/wildlife/wildlife';
+import { ReturnedTowns } from './_components/ReturnedTowns';
 import type { GovernorateShowProps } from './_types';
 import { formatNumber } from '@/Lib/number';
 
@@ -79,6 +81,7 @@ export default function GovernorateShow({
         { id: 'overview', label: 'نظرة عامة' },
         ...(hasOfficials ? [{ id: 'officials', label: 'المحافظ والنواب' }] : []),
         ...(hasPhonebookSection ? [{ id: 'phonebook', label: 'أرقام الطوارئ والخدمات' }] : []),
+        { id: 'returns', label: 'العائدون' },
         ...(prayer ? [{ id: 'prayer', label: 'مواقيت الصلاة' }] : []),
         ...(transit ? [{ id: 'transit', label: 'المواصلات' }] : []),
         ...(hasCrossings ? [{ id: 'crossings', label: 'المعابر والمرافئ' }] : []),
@@ -417,12 +420,20 @@ export default function GovernorateShow({
                                 <ShieldAlert className="h-5 w-5 text-primary" aria-hidden="true" />
                                 <span>أرقام الطوارئ والأمن والخدمات في محافظة {governorate.name_ar}</span>
                             </h2>
-                            <Link
-                                href={`/phonebook?q=${encodeURIComponent(governorate.name_ar)}`}
-                                className="text-xs font-semibold text-primary hover:underline"
-                            >
-                                عرض في دليل الهاتف
-                            </Link>
+                            <div className="flex w-full items-center gap-x-4 sm:w-auto">
+                                <Button asChild className="flex-1 font-semibold sm:flex-none">
+                                    <a href={`/governorates/${governorate.id}/emergency.vcf`}>
+                                        <UserPlus aria-hidden="true" />
+                                        <span>احفظ أرقام الطوارئ</span>
+                                    </a>
+                                </Button>
+                                <Link
+                                    href={`/phonebook?q=${encodeURIComponent(governorate.name_ar)}`}
+                                    className="shrink-0 text-xs font-semibold text-primary hover:underline"
+                                >
+                                    عرض في دليل الهاتف
+                                </Link>
+                            </div>
                         </div>
 
                         {hasNationalEmergency && (
@@ -597,6 +608,8 @@ export default function GovernorateShow({
                         </div>
                     </section>
                 )}
+
+                <ReturnedTowns governorateId={governorate.id} nameAr={governorate.name_ar} />
 
                 {/* 4. Prayer Times & Ramadan Imsakiya */}
                 {prayer && (

@@ -3,7 +3,6 @@
 namespace App\Services\Ghars;
 
 use App\Models\GharsPlant;
-use App\Services\Governorates\GovernorateGeometry;
 use App\Support\Facts;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -21,10 +20,6 @@ final class GharsData
     private const GENERATION_KEY = 'ghars:published:generation';
 
     private const CACHE_TTL = 86400;
-
-    public function __construct(
-        private readonly ?GovernorateGeometry $geometry = null,
-    ) {}
 
     private function generation(): string
     {
@@ -148,46 +143,6 @@ final class GharsData
                     'governorates' => count($govs),
                 ],
                 'lastReviewed' => (string) ($file['meta']['lastReviewed'] ?? ''),
-            ];
-        });
-    }
-
-    /**
-     * Syria vegetation cover & monitoring (`/ghars/vegetation`):
-     * FAO Land Cover 2024, FAO GIEWS ASIS current conditions, historical loss,
-     * plus projected governorate SVG map and raster overlay bounds.
-     *
-     * @return array<string, mixed>
-     */
-    public function forVegetation(): array
-    {
-        $mtime = (int) @filemtime(resource_path('data/ghars-vegetation.json'));
-
-        return Cache::remember('ghars:vegetation:'.$mtime, self::CACHE_TTL, function (): array {
-            $data = Facts::json('ghars-vegetation');
-            $geometry = $this->geometry ?? app(GovernorateGeometry::class);
-            $svgMap = $geometry->svgMap();
-
-            $bounds = $data['landCover']['bounds'] ?? null;
-            $rasterBox = null;
-            if (is_array($bounds) && count($bounds) === 4) {
-                [$lonMin, $latMin, $lonMax, $latMax] = $bounds;
-                $topLeft = $geometry->projectPoint((float) $latMax, (float) $lonMin);
-                $bottomRight = $geometry->projectPoint((float) $latMin, (float) $lonMax);
-                if ($topLeft !== null && $bottomRight !== null) {
-                    $rasterBox = [
-                        'x' => $topLeft['x'],
-                        'y' => $topLeft['y'],
-                        'width' => round($bottomRight['x'] - $topLeft['x'], 2),
-                        'height' => round($bottomRight['y'] - $topLeft['y'], 2),
-                    ];
-                }
-            }
-
-            return [
-                'vegetation' => $data,
-                'svgMap' => $svgMap,
-                'rasterBox' => $rasterBox,
             ];
         });
     }

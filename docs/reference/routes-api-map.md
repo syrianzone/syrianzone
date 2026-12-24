@@ -963,6 +963,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/atlas/my-town` |  | AtlasController@myTown |  |
 | GET | `/atlas/nights` |  | AtlasController@nights |  |
 | GET | `/atlas/telecom` |  | AtlasController@telecom |  |
+| GET | `/atlas/vegetation` |  | AtlasController@vegetation |  |
 | GET | `/atlas` |  | AtlasController@index |  |
 | GET | `/auth/google/callback` |  | AuthController@handleProviderCallback |  |
 | GET | `/auth/google` | `login` | AuthController@redirectToProvider |  |
@@ -1007,7 +1008,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/games` |  | closure |  |
 | GET | `/ghars/advisor` |  | GharsController@advisor |  |
 | GET | `/ghars/campaigns` |  | GharsController@campaigns |  |
-| GET | `/ghars/vegetation` |  | GharsController@vegetation |  |
 | GET | `/ghars/{slug}` |  | GharsController@show |  |
 | GET | `/ghars` |  | GharsController@index |  |
 | GET | `/gov-web/{slug}` | `gov-web.show` | GovWebController@show |  |
@@ -1108,6 +1108,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/bingo` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/games/fakenews` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/games/solitare` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/ghars/vegetation` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/leaderboard` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/party` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/population` |  | RedirectController |  |

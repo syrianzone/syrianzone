@@ -24,8 +24,8 @@ class LlmsTxt
         'بيانات وأدلة' => [
             '/promises', '/promises/suggest', '/govtcvs', '/govtcvs/movements', '/ministries', '/gov-web',
             '/syofficial', '/phonebook', '/govapps', '/sites', '/house', '/justice', '/crossings',
-            '/atlas', '/atlas/telecom', '/atlas/nights', '/atlas/my-town', '/governorates', '/wild', '/ghars', '/ghars/advisor', '/ghars/campaigns',
-            '/ghars/vegetation', '/abroad', '/jobs',
+            '/atlas', '/atlas/telecom', '/atlas/nights', '/atlas/my-town', '/atlas/vegetation', '/governorates', '/wild', '/ghars', '/ghars/advisor', '/ghars/campaigns',
+            '/abroad', '/jobs',
         ],
         'خدمات يومية' => [
             '/recipes', '/recipes/cities', '/recipes/lists', '/recipes/meal-plans', '/recipes/randomizer',

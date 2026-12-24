@@ -8,7 +8,10 @@ return, rainfall and the weather now, and the official administrative units.
 Every figure on the page names its source, its date and its licence.
 
 The night-lights map at `/atlas/nights` lets readers browse and compare months
-in the NASA Black Marble radiance record (2012-01 .. 2026-10).
+in the NASA Black Marble radiance record (2012-01 .. 2026-10). The vegetation
+cover observatory at [`/atlas/vegetation`](atlas-vegetation.md) puts FAO 2024
+land cover, FAO GIEWS / ASIS crop conditions, and 2001–2025 historical trends
+on the same drawing.
 
 The plan it was built from, with the decisions and the measurements behind
 them, is [plans/atlas-revamp/](../plans/atlas-revamp/README.md).

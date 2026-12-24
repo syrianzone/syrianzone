@@ -18,8 +18,8 @@
             1178,
             871
         ],
-        "imageUrl": "/assets/ghars/syria-landcover-2024.png",
-        "gridUrl": "/assets/ghars/syria-landcover-2024-grid.png",
+        "imageUrl": "/assets/atlas/vegetation/syria-landcover-2024.png",
+        "gridUrl": "/assets/atlas/vegetation/syria-landcover-2024-grid.png",
         "classes": [
             {
                 "id": 1,

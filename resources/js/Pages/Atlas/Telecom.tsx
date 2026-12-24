@@ -163,6 +163,7 @@ export default function AtlasTelecomPage() {
           <nav aria-label="أقسام الصفحة" className="flex flex-wrap gap-x-1">
             <Button asChild variant="ghost" size="sm"><Link href="/atlas">أطلس سوريا</Link></Button>
             <Button asChild variant="ghost" size="sm"><Link href="/atlas/my-town">بلدتي اليوم</Link></Button>
+            <Button asChild variant="ghost" size="sm"><Link href={focused ? `/atlas/vegetation?f=${focused}` : '/atlas/vegetation'}>الغطاء النباتي</Link></Button>
             <Button asChild variant="ghost" size="sm"><a href="#cables">الكابلات</a></Button>
             <Button asChild variant="ghost" size="sm"><a href="#operators">المشغّلون</a></Button>
             <Button asChild variant="ghost" size="sm"><a href="#sources">المصادر</a></Button>

@@ -1,5 +1,5 @@
 {
-  "recipe": "7a23c43708bdbc13",
+  "recipe": "d59b6a1a63728817",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -28,7 +28,6 @@
     "ghars": "8570d5329b",
     "ghars-advisor": "ddb5dc8922",
     "ghars-campaigns": "5e0fe593ff",
-    "ghars-vegetation": "62baf354c1",
     "atlas": "394b441a64",
     "atlas-nights": "8486d39054",
     "syofficial": "c830f22d22",
@@ -83,6 +82,7 @@
     "governorates": "76d96f38ae",
     "atlas-telecom": "732f4cb08a",
     "atlas-my-town": "834b09b89c",
+    "atlas-vegetation": "b00c4728cb",
     "ministries": "ca060f63fa",
     "gov-web": "3674075cfa",
     "recipes": "f56c5c5df8",

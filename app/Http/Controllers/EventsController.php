@@ -6,6 +6,7 @@ use App\Exceptions\UpstreamUnavailable;
 use App\Http\Responses\Envelope;
 use App\Services\Events\EventsRules;
 use App\Services\Events\EventsService;
+use App\Support\Facts;
 use Illuminate\Http\Request;
 
 class EventsController extends Controller
@@ -29,7 +30,8 @@ class EventsController extends Controller
 
     $governorate = $validated['governorate'];
     $scope = $validated['scope'] ?? 'today';
-    $today = now()->toDateString();
+    // the calendar day in Syria: in UTC it is still yesterday until 03:00
+    $today = now(Facts::syria()['timezone'])->toDateString();
 
     try {
       $payload = $events->forDay($governorate, $provinces[$governorate] ?? null, $scope, $today);

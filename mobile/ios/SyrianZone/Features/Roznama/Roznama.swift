@@ -181,6 +181,12 @@ enum Holidays {
         detail: "ذكرى انطلاق الثورة السورية عام 2011، اعتمد كعيد وطني رسمي بموجب المرسوم 188 لعام 2025.",
         isNew: true
       ),
+      Holiday(
+        name: "عيد النوروز",
+        date: on(3, 21),
+        detail: "عيد وطني للربيع والتآخي، اعتمد كعطلة رسمية بموجب المرسوم 13 لعام 2026.",
+        isNew: true
+      ),
       Holiday(name: "عيد الأم", date: on(3, 21), detail: "تكريم للأم ودورها في المجتمع."),
       Holiday(name: "عيد الجلاء", date: on(4, 17), detail: "ذكرى جلاء آخر جندي فرنسي عن الأراضي السورية عام 1946."),
       Holiday(name: "عيد العمال العالمي", date: on(5, 1), detail: "تكريم للعمال وجهودهم."),
@@ -201,12 +207,21 @@ enum Holidays {
     return list.sorted { $0.date < $1.date }
   }
 
-  /// The first holiday on or after `today`, looking into next year when this
-  /// year's are over.
+  /// The next holiday on or after `today`, looking into next year when this
+  /// year's are over. Holidays that share its day are named together, as on
+  /// the web.
   static func next(onOrAfter today: Date) -> Holiday? {
     let day = SyriaCalendar.startOfDay(today)
     let year = SyriaCalendar.year(today)
-    return forYear(year).first { $0.date >= day } ?? forYear(year + 1).first
+    let upcoming = (forYear(year) + forYear(year + 1)).filter { $0.date >= day }
+    guard let first = upcoming.first else { return nil }
+    let same = upcoming.filter { $0.date == first.date }
+    return Holiday(
+      name: same.map(\.name).joined(separator: " و"),
+      date: first.date,
+      detail: same.map(\.detail).joined(separator: " "),
+      isNew: first.isNew
+    )
   }
 }
 

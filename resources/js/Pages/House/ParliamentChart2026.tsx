@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type MouseEvent } from 'react';
 import { Card, CardContent, CardHeader } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { FilterChip } from '@/Components/ui/filter-chip';
@@ -70,6 +70,8 @@ function groupKey(m: Member2026, dim: Dim): string {
 
 // Compact perfect half-donut: concentric semicircular rows, seats spread
 // evenly along each arc, rows weighted by arc length (outer rows hold more).
+const VIEW_WIDTH = 400;
+const VIEW_HEIGHT = 200;
 const CX = 200;
 const CY = 188;
 const R_INNER = 72;
@@ -149,6 +151,22 @@ function hemicycleWedges(active: Member2026[], groupOrder: string[], dim: Dim): 
     return dots;
 }
 
+// The group whose section holds a point of the chart. The nearest seat decides,
+// so the gaps between seats belong to a section too; the hole in the middle and
+// everything outside the arc belong to none.
+export function groupAt(dots: { x: number; y: number; g: string }[], x: number, y: number): string | null {
+    const rowGap = (R_OUTER - R_INNER) / ROWS;
+    const radius = Math.hypot(x - CX, y - CY);
+    if (y > CY + DOT_R || radius < R_INNER + rowGap / 2 || radius > R_OUTER + rowGap / 2) return null;
+    let nearestGroup: string | null = null;
+    let nearestDistance = Infinity;
+    dots.forEach((dot) => {
+        const distance = Math.hypot(dot.x - x, dot.y - y);
+        if (distance < nearestDistance) { nearestDistance = distance; nearestGroup = dot.g; }
+    });
+    return nearestGroup;
+}
+
 interface ChartProps {
     members: Member2026[];
     dim: Dim;
@@ -186,6 +204,10 @@ export default function ParliamentChart2026({ members, dim, onDimChange, selecte
         dim === 'gender' ? GENDER_COLOR[k] : dim === 'selection' ? SELECTION_COLOR[k] : dim === 'age' ? AGE_COLOR[k] : dim === 'social' ? SOCIAL_COLOR[k] : govColor[k];
     const labelOf = (k: string) =>
         dim === 'gender' ? (k === 'F' ? 'إناث' : 'ذكور') : dim === 'age' ? (AGE_LABEL[k] || k) : dim === 'social' ? (SOCIAL_LABEL[k] || k) : k;
+    const highlightSection = (event: MouseEvent<SVGSVGElement>) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        setHoverGroup(groupAt(dots, ((event.clientX - box.left) / box.width) * VIEW_WIDTH, ((event.clientY - box.top) / box.height) * VIEW_HEIGHT));
+    };
     const hoverCount = hoverGroup ? groups.find(([k]) => k === hoverGroup)?.[1] || 0 : 0;
 
     return (
@@ -202,7 +224,14 @@ export default function ParliamentChart2026({ members, dim, onDimChange, selecte
             </CardHeader>
             <CardContent className="space-y-3">
                 <div className="relative w-full max-w-[520px] mx-auto" dir="ltr">
-                    <svg viewBox="0 0 400 200" className="w-full h-auto" role="img" aria-label="توزيع مقاعد المجلس">
+                    <svg
+                        viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+                        className="w-full h-auto"
+                        role="img"
+                        aria-label="توزيع مقاعد المجلس"
+                        onMouseMove={highlightSection}
+                        onMouseLeave={() => setHoverGroup(null)}
+                    >
                         {[92, 118, 144, 170].map((r) => (
                             <path key={r} d={`M ${CX - r} ${CY} A ${r} ${r} 0 0 1 ${CX + r} ${CY}`} fill="none" stroke="currentColor" opacity={0.08} />
                         ))}
@@ -214,13 +243,11 @@ export default function ParliamentChart2026({ members, dim, onDimChange, selecte
                                 r={DOT_R}
                                 fill={colorOf(d.m)}
                                 opacity={hoverGroup && hoverGroup !== d.g ? 0.2 : 1}
-                                onMouseEnter={() => setHoverGroup(d.g)}
-                                onMouseLeave={() => setHoverGroup(null)}
                             />
                         ))}
                     </svg>
                     {hoverGroup && (
-                        <div className="absolute bottom-1 start-1 bg-card border border-border rounded-md px-3 py-1.5 text-sm shadow" dir="rtl">
+                        <div className="pointer-events-none absolute bottom-1 start-1 bg-card border border-border rounded-md px-3 py-1.5 text-sm shadow" dir="rtl">
                             <span className="font-bold">{labelOf(hoverGroup)}</span>
                             <span className="text-muted-foreground text-xs"> — {memberCount(hoverCount)}{active.length ? ` (${((hoverCount / active.length) * 100).toFixed(1)}%)` : ''}</span>
                         </div>

@@ -40,7 +40,7 @@ export type AnalyticsParamValue = string | number | boolean | null | undefined;
  */
 export interface AnalyticsEventMap {
     share_image_action: {
-        action: 'open' | 'download' | 'copy' | 'web_share';
+        action: 'open' | 'download' | 'copy' | 'web_share' | 'post_x';
         module?: string;
         format: 'story' | 'square';
         theme_id: string;

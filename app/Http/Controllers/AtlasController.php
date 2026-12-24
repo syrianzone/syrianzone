@@ -76,6 +76,16 @@ class AtlasController extends Controller
         return Inertia::render('Atlas/Telecom');
     }
 
+    /**
+     * `/atlas/my-town`: one town's returns and night light. Its figures are
+     * committed files built by `scripts/atlas/build-towns.mjs`, so it takes no
+     * props (docs/modules/atlas-my-town.md).
+     */
+    public function myTown(): Response
+    {
+        return Inertia::render('Atlas/MyTown');
+    }
+
     /** The telecom map's address until December 2026. Its shared links named a governorate (`?gov=aleppo`). */
     public function legacyTelecomMap(Request $request): RedirectResponse
     {

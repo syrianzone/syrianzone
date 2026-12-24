@@ -34,7 +34,7 @@ import sys
 PUBLIC_ROUTES = [
     "/", "/about", "/changelog", "/notifications", "/privacy", "/terms", "/stats",
     "/syofficial", "/phonebook", "/govapps", "/house",
-    "/justice", "/sites", "/syrian-contributors", "/syid", "/syid/logo", "/syid/flag", "/atlas", "/atlas/telecom", "/atlas/nights",
+    "/justice", "/sites", "/syrian-contributors", "/syid", "/syid/logo", "/syid/flag", "/atlas", "/atlas/telecom", "/atlas/nights", "/atlas/my-town",
     "/crossings", "/governorates", "/shawarma", "/roznama", "/priorities", "/alignment",
     "/compass", "/compass/stats", "/tierlist", "/tierlist/leaderboard",
     "/polls", "/guesswho", "/muslim",

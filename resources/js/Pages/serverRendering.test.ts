@@ -1897,6 +1897,16 @@ describe('pages render their content on the server', () => {
     });
 });
 
+describe('/atlas/my-town on the server', () => {
+    it('carries the question, the search and the sources before any script runs', async () => {
+        const html = await renderOnServer('Atlas/MyTown', {}, '/atlas/my-town');
+        expect(html.match(/<h1/g)).toHaveLength(1);
+        expect(html).toContain('بلدتي اليوم');
+        expect(html).toContain('role="search"');
+        for (const source of ['المنظمة الدولية للهجرة', 'NASA Black Marble', 'أوتشا']) expect(html).toContain(source);
+    });
+});
+
 describe('/atlas/telecom on the server', () => {
     it('carries the ranked list, every figure, the cables, and the sources', async () => {
         const html = await renderOnServer('Atlas/Telecom', {}, '/atlas/telecom');

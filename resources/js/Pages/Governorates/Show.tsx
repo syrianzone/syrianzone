@@ -33,6 +33,7 @@ import { TableCell, TableHead, TableRow } from '@/Components/ui/table';
 import { PRAYER_KEYS, PRAYER_LABELS } from '@/Domain/prayer/methods';
 import { CARE_LEVEL_LABELS, CATEGORY_LABEL_ONE } from '@/Domain/ghars/ghars';
 import { GROUP_LABEL_ONE, STATUS_LABELS } from '@/Domain/wildlife/wildlife';
+import { ReturnedTowns } from './_components/ReturnedTowns';
 import type { GovernorateShowProps } from './_types';
 import { formatNumber } from '@/Lib/number';
 
@@ -80,6 +81,7 @@ export default function GovernorateShow({
         { id: 'overview', label: 'نظرة عامة' },
         ...(hasOfficials ? [{ id: 'officials', label: 'المحافظ والنواب' }] : []),
         ...(hasPhonebookSection ? [{ id: 'phonebook', label: 'أرقام الطوارئ والخدمات' }] : []),
+        { id: 'returns', label: 'العائدون' },
         ...(prayer ? [{ id: 'prayer', label: 'مواقيت الصلاة' }] : []),
         ...(transit ? [{ id: 'transit', label: 'المواصلات' }] : []),
         ...(hasCrossings ? [{ id: 'crossings', label: 'المعابر والمرافئ' }] : []),
@@ -606,6 +608,8 @@ export default function GovernorateShow({
                         </div>
                     </section>
                 )}
+
+                <ReturnedTowns governorateId={governorate.id} nameAr={governorate.name_ar} />
 
                 {/* 4. Prayer Times & Ramadan Imsakiya */}
                 {prayer && (

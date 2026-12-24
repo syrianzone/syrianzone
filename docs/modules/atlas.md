@@ -65,6 +65,10 @@ unit is picked (`_lib/focusParam.ts`, shared with `/atlas/telecom`).
   `/api/v1/atlas/units/{unit}/history` when the card opens. The line is
   decoration; a sentence gives the first and newest figure and a disclosure
   lists every round.
+- **The most returned-to towns**: a card lists five, from
+  `resources/data/atlas-top-towns.json`, each opening
+  [`/atlas/my-town`](atlas-my-town.md). They come before the figures when the
+  active measure counts returns.
 - **Comparing**: «أضف إلى المقارنة» on a card puts the unit in the tray (three
   at most), which sits under the map, above the table: one column per unit,
   one row per stored figure, the highest of each row marked. The atlas header

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { canNativeShare, isShareCancelled, shareOrCopy } from './webShare';
+import { canNativeShare, isShareCancelled, postOnXUrl, shareOrCopy } from './webShare';
 import { COPY_SUCCESS_MESSAGE } from './copy';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -108,5 +108,14 @@ describe('shareOrCopy', () => {
 
         expect(writeText).toHaveBeenCalledExactlyOnceWith('/promises/8');
         expect(reportCopied).toHaveBeenCalledExactlyOnceWith(COPY_SUCCESS_MESSAGE);
+    });
+});
+
+describe('posting on X', () => {
+    it('carries Arabic text, its lines and its link whole', () => {
+        const text = 'سراقب اليوم: عاد إليها 10\nhttps://syrian.zone/atlas/my-town?t=C1&x=2';
+        const url = new URL(postOnXUrl(text));
+        expect(url.origin + url.pathname).toBe('https://x.com/intent/post');
+        expect(url.searchParams.get('text')).toBe(text);
     });
 });

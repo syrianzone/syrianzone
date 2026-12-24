@@ -128,6 +128,10 @@
       {
         "name": "/atlas?u=dist:hama/masyaf",
         "model": {"kind": "split", "url": "syrian.zone/atlas", "kicker": {"icon": "atlas", "label": "أطلس سوريا"}, "pills": [{"label": "منطقة", "glyph": "MapPin"}, {"label": "النازحون 973"}, {"label": "العائدون 192"}], "title": "مصياف", "subtitle": "منطقة في محافظة حماة", "meta": {"glyph": "Users", "label": "السكان (تقدير أيلول 2026)", "value": "208 ألف"}, "art": {"type": "map", "highlight": "hama", "point": [35.0662, 36.3421]}}
+      },
+      {
+        "name": "/atlas/my-town?t=C3985",
+        "model": {"kind": "split", "url": "syrian.zone/atlas/my-town", "kicker": {"icon": "atlas", "label": "بلدتي اليوم"}, "pills": [{"label": "محافظة إدلب", "glyph": "MapPin"}, {"label": "عاد إليها 44,061 شخصاً"}], "title": "معرة النعمان", "subtitle": "عاد الضوء في أيار 2025 بعد 12 سنة من العتمة", "meta": {"glyph": "Users", "label": "السكان (تقدير أيلول 2026)", "value": "45,763"}, "art": {"type": "map", "highlight": "idlib", "point": [35.6478, 36.6766]}}
       }
     ]
   }

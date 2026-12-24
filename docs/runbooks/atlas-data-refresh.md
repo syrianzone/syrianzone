@@ -22,6 +22,7 @@ in tests, in CI and on a fresh database.
 | WorldPop (modelled population) | `worldpop/<year>/` | Once a year, in January (the grid is modelled to 2030; a new WorldPop release also calls for a re-run) | `node scripts/atlas/fetch-worldpop.mjs <year>` |
 | ERA5 climate (Open-Meteo) | `climate/<month>/` | Monthly | `node scripts/atlas/fetch-climate.mjs` (≈ 5 minutes: it waits for Open-Meteo's rate limit) |
 | Ookla speed tests (`/atlas/telecom`) | `telecom/ookla/<quarter>/` | Quarterly, if the new quarter covers Syria (see § Telecom) | `python3 scripts/atlas/fetch-ookla.py <year> <quarter>`, then `npm run map:telecom -- --snapshot <year>-q<n>` |
+| OCHA populated places (Arabic town names, `/atlas/my-town`) | `place-names/` | When OCHA publishes a new list (rare) | `node scripts/atlas/fetch-place-names.mjs`, then `npm run map:towns` |
 | Official administrative divisions | `admin-divisions/<date>/`, `districts.json` | When `check-admin-divisions` reports a change | `node scripts/atlas/fetch-admin-divisions.mjs`, then a review of `districts.json` |
 
 ## Steps
@@ -193,6 +194,19 @@ the sum per district and governorate. 2026: 26.07 million people, 16 outside
 every district. It is a model (building footprints and census-based totals),
 not a count, and does not see recent displacement: the page shows it beside
 DTM's estimate, never instead of it.
+
+## My town
+
+`/atlas/my-town` reads committed JSON built from the newest DTM round, the
+place names and the monthly night lights, so nothing is imported on production.
+
+After a new DTM round or a new night-lights month, run `npm run map:towns` and
+commit what it writes. Until then `scripts/atlas/build-towns.test.ts` fails,
+because the page's figures no longer match their sources. That test also pins
+the totals and a few towns: update them from the new round. In a new year the
+«في 2026» figures follow the round's own year by themselves.
+
+The rules are in [modules/atlas-my-town.md](../modules/atlas-my-town.md).
 
 ## Telecom
 

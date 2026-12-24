@@ -192,6 +192,13 @@ export default function AbroadIndex({ countries, globalResources, verifiedAt, mi
                                 جهات تخدم السوريين في أي بلد: الوزارات والهيئات السورية، ومنظمات الأمم المتحدة، وجهات
                                 البحث عن المفقودين.
                             </p>
+                            <Link
+                                href="/atlas/my-town"
+                                className="mt-1 inline-flex min-h-11 items-center gap-1 font-semibold text-primary hover:underline"
+                            >
+                                من عاد إلى بلدتك؟
+                                <ChevronLeft className="size-4" aria-hidden="true" />
+                            </Link>
                         </div>
                         <ResourceSections
                             resources={globalResources}

@@ -713,10 +713,20 @@
      "target": "/atlas/telecom",
      "iconKey": "telecom_map",
      "iconUrl": null
+    },
+    {
+     "id": "atlas_my_town",
+     "title": "بلدتي اليوم",
+     "subtitle": "من عاد إلى بلدتك وهل عاد إليها الضوء",
+     "href": "/atlas/my-town",
+     "type": "web",
+     "target": "/atlas/my-town",
+     "iconKey": "atlas",
+     "iconUrl": null
     }
    ],
    "description": "أطلس السكان والخرائط الديمغرافية والتقسيمات الإدارية",
-   "keywords": ["atlas","population","demographics","displacement","climate","map","data","telecom","internet","speed","latency","fiber","submarine cable","starlink","4g","network"],
+   "keywords": ["atlas","population","demographics","displacement","climate","map","data","telecom","internet","speed","latency","fiber","submarine cable","starlink","4g","network","town","village","returnees","night lights"],
    "group": "maps",
    "groupOrder": 3
   },

@@ -34,6 +34,7 @@ use App\Support\Seo\Preview\Resolvers\RecipePreview;
 use App\Support\Seo\Preview\Resolvers\RoznamaPreview;
 use App\Support\Seo\Preview\Resolvers\SyIdPreview;
 use App\Support\Seo\Preview\Resolvers\SyOfficialPreview;
+use App\Support\Seo\Preview\Resolvers\TownPreview;
 use App\Support\Seo\Preview\Resolvers\TransitCityPreview;
 use App\Support\Seo\Preview\Resolvers\TransitRoutePreview;
 use App\Support\Seo\Preview\Resolvers\WildSpeciesPreview;
@@ -65,6 +66,7 @@ final class Previews
         GharsPlantPreview::class,
         GovernoratePreview::class,
         AtlasPreview::class,
+        TownPreview::class,
         PrayerCityPreview::class,
         RamadanCityPreview::class,
         RoznamaPreview::class,

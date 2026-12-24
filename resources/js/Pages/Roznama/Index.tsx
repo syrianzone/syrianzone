@@ -36,7 +36,7 @@ import {
     governorateNameForF3aliaProvince,
 } from '@/Domain/geography/governorates';
 import { daysBetweenIso } from '@/Domain/prayer/ramadan';
-import { variableHolidays, type VariableHolidayId } from './_lib/variableHolidays';
+import { daysLeftLabel, daysUntil, holidaysForYear, nextHolidayFrom } from './_lib/holidays';
 import { CelestialObservatory, type RoznamaServerToday } from './_components/CelestialObservatory';
 
 interface EventCategory {
@@ -90,50 +90,10 @@ function safeEventUrl(raw: string | null | undefined): string {
     return typeof raw === 'string' && /^https?:\/\//i.test(raw.trim()) ? raw.trim() : F3ALIA_HOME;
 }
 
-interface ActiveHoliday {
-    nameAr: string;
-    nameEn: string;
-    date: Date;
-    description: string;
-    isNew?: boolean;
-}
-
-const VARIABLE_HOLIDAYS: Array<{ id: VariableHolidayId; nameAr: string; nameEn: string; description: string }> = [
-    { id: 'eid-fitr', nameAr: 'عيد الفطر السعيد', nameEn: 'Eid al-Fitr', description: 'عطلة عيد الفطر السعيد (3 أيام).' },
-    { id: 'eid-adha', nameAr: 'عيد الأضحى المبارك', nameEn: 'Eid al-Adha', description: 'عطلة عيد الأضحى المبارك (4 أيام).' },
-    { id: 'hijri-new-year', nameAr: 'رأس السنة الهجرية', nameEn: 'Islamic New Year', description: 'رأس السنة الهجرية الجديدة.' },
-    { id: 'mawlid', nameAr: 'المولد النبوي الشريف', nameEn: "Prophet's Birthday", description: 'ذكرى المولد النبوي الشريف.' },
-    { id: 'western-easter', nameAr: 'عيد الفصح المجيد (غربي)', nameEn: 'Western Easter', description: 'عيد الفصح المجيد (التقويم الغربي).' },
-    { id: 'eastern-easter', nameAr: 'عيد الفصح المجيد (شرقي)', nameEn: 'Eastern Easter', description: 'عيد الفصح المجيد (التقويم الشرقي).' },
+const DECREES = [
+    { label: 'المرسوم 188 لعام 2025', href: 'https://sana.sy/presidency/2299819/' },
+    { label: 'المرسوم 13 لعام 2026', href: 'https://sana.sy/presidency/2376054/' },
 ];
-
-// Fixed national holidays + the variable (lunar/Easter) ones (reviewed or computed).
-function holidaysForYear(year: number): ActiveHoliday[] {
-    const list: ActiveHoliday[] = [
-        { nameAr: 'رأس السنة الميلادية', nameEn: "New Year's Day", date: new Date(year, 0, 1), description: 'بداية العام الميلادي الجديد' },
-        { nameAr: 'عيد الثورة السورية', nameEn: 'Syrian Revolution Day', date: new Date(year, 2, 18), description: 'ذكرى انطلاق الثورة السورية عام 2011، اعتمد كعيد وطني رسمي بموجب المرسوم 188 لعام 2025.', isNew: true },
-        { nameAr: 'عيد الأم', nameEn: "Mother's Day", date: new Date(year, 2, 21), description: 'تكريم للأم ودورها في المجتمع.' },
-        { nameAr: 'عيد الجلاء', nameEn: 'Evacuation Day', date: new Date(year, 3, 17), description: 'ذكرى جلاء آخر جندي فرنسي عن الأراضي السورية عام 1946.' },
-        { nameAr: 'عيد العمال العالمي', nameEn: "International Workers' Day", date: new Date(year, 4, 1), description: 'تكريم للعمال وجهودهم.' },
-        { nameAr: 'عيد التحرير الوطني', nameEn: 'National Liberation Day', date: new Date(year, 11, 8), description: 'العيد الوطني الجديد المعتمد بموجب المرسوم 188 لعام 2025 احتفاءً بسقوط الاستبداد عام 2024.', isNew: true },
-        { nameAr: 'عيد الميلاد المجيد', nameEn: 'Christmas Day', date: new Date(year, 11, 25), description: 'ذكرى ميلاد السيد المسيح عليه السلام.' },
-    ];
-
-    // Reviewed dates where the table has the year, computed ones past it.
-    const vars = variableHolidays(year);
-    for (const holiday of VARIABLE_HOLIDAYS) {
-        for (const at of vars[holiday.id] ?? []) {
-            list.push({
-                nameAr: holiday.nameAr,
-                nameEn: holiday.nameEn,
-                date: new Date(year, at.month - 1, at.day),
-                description: holiday.description,
-            });
-        }
-    }
-
-    return list.sort((a, b) => a.date.getTime() - b.date.getTime());
-}
 
 interface RoznamaRamadanLead {
     hijriYear: number;
@@ -202,7 +162,8 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
         : null;
 
     const [events, setEvents] = useState<F3aliaEvent[]>([]);
-    const [showOtherGovEvents, setShowOtherGovEvents] = useState(false);
+    const [showAllGovEvents, setShowAllGovEvents] = useState(false);
+    const [eventsAreElsewhere, setEventsAreElsewhere] = useState(false);
     const [loadingEvents, setLoadingEvents] = useState(true);
     const [eventsError, setEventsError] = useState<string | null>(null);
 
@@ -267,7 +228,8 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
             try {
                 const payload = (await api.get<ApiEnvelope<EventsPayload>>(`${API_V1}/events/today`, {
                     params: {
-                        governorate: showOtherGovEvents ? 'all' : location.city,
+                        governorate: showAllGovEvents ? 'all' : location.city,
+                        scope: 'upcoming',
                     },
                     signal: ctrl.signal,
                 })).data;
@@ -284,13 +246,12 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                     isFree: e.is_free,
                     ticketPrice: e.ticket_price ?? 0,
                     eventDate: e.event_date,
-                    eventTime: e.event_time ?? '',
+                    // Upstream sends "HH:MM:SS"; the seconds are always noise here.
+                    eventTime: e.event_time?.slice(0, 5) ?? '',
                     category: e.category ? { nameAr: e.category, nameEn: '' } : null,
                 })) as F3aliaEvent[];
-                const upcoming = fetchedEvents
-                    .filter((e) => e.eventDate >= syriaDayKey)
-                    .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
-                setEvents(upcoming);
+                setEvents(fetchedEvents.filter((e) => e.eventDate >= syriaDayKey));
+                setEventsAreElsewhere(payload.is_fallback);
             } catch (err) {
                 if (superseded) return;
                 setEventsError(
@@ -312,7 +273,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
             clearTimeout(timer);
             ctrl.abort();
         };
-    }, [location.city, showOtherGovEvents, mounted, syriaDayKey]);
+    }, [location.city, showAllGovEvents, mounted, syriaDayKey]);
 
     /** Device storage belongs to Domain/location; the account mirror is ours. */
     const handleLocationChange = (patch: LocationPatch) => {
@@ -339,11 +300,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
         [mounted, syriaDayKey, serverToday?.iso, currentYear],
     );
 
-    const nextHoliday = useMemo(() => {
-        const next = holidays.find((h) => h.date >= startOfToday) ?? holidaysForYear(currentYear + 1)[0];
-        const daysLeft = Math.ceil((next.date.getTime() - startOfToday.getTime()) / (1000 * 60 * 60 * 24));
-        return { ...next, daysLeft };
-    }, [holidays, currentYear, startOfToday]);
+    const nextHoliday = useMemo(() => nextHolidayFrom(startOfToday), [startOfToday]);
 
     const filteredHolidays = useMemo(() => {
         if (!hidePassed) return holidays;
@@ -434,6 +391,11 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                                     جديد
                                                 </Badge>
                                             )}
+                                            {nextHoliday.isExpected && (
+                                                <Badge variant="outline" className="h-5 px-1.5 text-[10px]">
+                                                    متوقع
+                                                </Badge>
+                                            )}
                                         </div>
                                         <p className="max-w-prose text-xs leading-relaxed text-muted-foreground">
                                             {nextHoliday.description}
@@ -450,13 +412,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                             {nextHoliday.daysLeft}
                                         </span>
                                         <span className="mt-1 block text-xs font-semibold text-foreground">
-                                            {nextHoliday.daysLeft === 0
-                                                ? 'اليوم!'
-                                                : nextHoliday.daysLeft === 1
-                                                    ? 'يوم واحد'
-                                                    : nextHoliday.daysLeft === 2
-                                                        ? 'يومان'
-                                                        : 'يوم'}
+                                            {nextHoliday.daysLeft === 0 ? 'اليوم!' : daysLeftLabel(nextHoliday.daysLeft).replace(/^\d+ /, '')}
                                         </span>
                                     </div>
                                 </div>
@@ -464,25 +420,24 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                 {nextEvent && (
                                     <div className="mt-5 flex flex-col items-start justify-between gap-2.5 border-t border-border/50 pt-3.5 text-xs sm:flex-row sm:items-center">
                                         <div className="min-w-0 space-y-0.5">
-                                            <div className="flex items-center gap-1.5 font-bold text-primary">
-                                                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                                <span className="truncate">الفعالية القادمة: {nextEvent.name}</span>
+                                            <div className="flex items-start gap-1.5 font-bold text-primary">
+                                                <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                                <span className="min-w-0 wrap-anywhere">الفعالية القادمة: {nextEvent.name}</span>
                                             </div>
-                                            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                                            <p className="text-[11px] leading-relaxed text-muted-foreground">
                                                 <span className="font-semibold text-foreground/80">
                                                     {governorateNameForF3aliaProvince(nextEvent.province) || nextEvent.provinceName}
                                                 </span>
-                                                <span aria-hidden="true">·</span>
-                                                <span>{formatEventDate(nextEvent.eventDate)}</span>
+                                                {` · ${formatEventDate(nextEvent.eventDate)}`}
                                                 {nextEvent.eventTime && (
                                                     <>
-                                                        <span aria-hidden="true">·</span>
+                                                        {' · '}
                                                         <span dir="ltr" className="font-mono tabular-nums">
                                                             {nextEvent.eventTime}
                                                         </span>
                                                     </>
                                                 )}
-                                            </div>
+                                            </p>
                                         </div>
                                         <a
                                             href={nextEvent.eventLink}
@@ -513,7 +468,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                         ? 'شهر رمضان جارٍ حالياً'
                                         : ramadanStatus === 'after'
                                             ? `إمساكية رمضان ${ramadanHijriYear} هـ / ${ramadanGregorianYear} م`
-                                            : `متبقٍ ${ramadanDaysLeft} يوماً`}
+                                            : `متبقٍ ${daysLeftLabel(ramadanDaysLeft)}`}
                                 </p>
                                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                                     الغرة الفلكية المتوقعة: {formatGregorianSyrianShort(ramadanStart, 'latn')} — مواعيد الإمساك والفجر والإفطار لجميع المحافظات.
@@ -564,7 +519,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                     <div className="divide-y divide-border/50">
                                         {filteredHolidays.map((holiday, idx) => {
                                             const isPast = holiday.date < startOfToday;
-                                            const daysDiff = Math.ceil((holiday.date.getTime() - startOfToday.getTime()) / (1000 * 60 * 60 * 24));
+                                            const daysDiff = daysUntil(holiday.date, startOfToday);
 
                                             return (
                                                 <div
@@ -581,19 +536,19 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                                                     جديد
                                                                 </Badge>
                                                             )}
+                                                            {holiday.isExpected && !isPast && (
+                                                                <Badge variant="outline" className="h-4 px-1 text-[9px] font-bold">
+                                                                    متوقع
+                                                                </Badge>
+                                                            )}
                                                         </div>
-                                                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                                                        <p className="text-[11px] leading-relaxed text-muted-foreground">
                                                             <span className={`font-semibold ${isPast ? 'text-muted-foreground' : 'text-foreground/75'}`}>
                                                                 {formatGregorianSyrianShort(holiday.date, 'latn')}
                                                                 {holiday.date.getFullYear() !== currentYear && ` (${holiday.date.getFullYear()})`}
                                                             </span>
-                                                            {holiday.description && (
-                                                                <>
-                                                                    <span aria-hidden="true">·</span>
-                                                                    <span>{holiday.description}</span>
-                                                                </>
-                                                            )}
-                                                        </div>
+                                                            {holiday.description && ` · ${holiday.description}`}
+                                                        </p>
                                                     </div>
 
                                                     <div className="flex shrink-0 items-center gap-3">
@@ -605,7 +560,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                                             </Badge>
                                                         ) : (
                                                             <Badge className="h-5 border border-primary/20 bg-primary/10 px-1.5 text-[10px] font-bold text-primary hover:bg-primary/15">
-                                                                متبقٍ {daysDiff} يوم
+                                                                متبقٍ {daysLeftLabel(daysDiff)}
                                                             </Badge>
                                                         )}
                                                     </div>
@@ -617,18 +572,21 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                             </div>
 
                             <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3 text-xs">
-                                <span className="text-[11px] text-muted-foreground">
-                                    المصدر: المرسوم رقم 188 لعام 2025
-                                </span>
-                                <a
-                                    href="https://sana.sy/presidency/2299819/"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-                                >
-                                    <span>عرض المرسوم في المصدر</span>
-                                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                                </a>
+                                <span className="text-muted-foreground">المصدر</span>
+                                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                    {DECREES.map((decree) => (
+                                        <a
+                                            key={decree.href}
+                                            href={decree.href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                                        >
+                                            <span>{decree.label}</span>
+                                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                        </a>
+                                    ))}
+                                </div>
                             </div>
                         </div>
 
@@ -637,17 +595,17 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                             <div>
                                 <div className="mb-4 flex flex-col items-start justify-between gap-3 border-b border-border/60 pb-3 sm:flex-row sm:items-center">
                                     <SectionHeading as="h2">
-                                        الفعاليات القادمة في {showOtherGovEvents ? 'باقي المحافظات' : activeGov.nameAr}
+                                        الفعاليات القادمة في {showAllGovEvents ? 'كل المحافظات' : activeGov.nameAr}
                                     </SectionHeading>
                                     <div className="flex items-center gap-2">
                                         <Switch
-                                            id="show-other-govs"
+                                            id="show-all-govs"
                                             dir="rtl"
-                                            checked={showOtherGovEvents}
-                                            onCheckedChange={setShowOtherGovEvents}
+                                            checked={showAllGovEvents}
+                                            onCheckedChange={setShowAllGovEvents}
                                         />
-                                        <Label htmlFor="show-other-govs" className="cursor-pointer text-xs font-semibold text-muted-foreground">
-                                            باقي المحافظات
+                                        <Label htmlFor="show-all-govs" className="cursor-pointer text-xs font-semibold text-muted-foreground">
+                                            كل المحافظات
                                         </Label>
                                     </div>
                                 </div>
@@ -662,17 +620,15 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                 ) : events.length === 0 ? (
                                     <div className="py-12 text-center text-sm text-muted-foreground">
                                         <Calendar className="mx-auto mb-2 h-8 w-8 text-muted-foreground/60" aria-hidden="true" />
-                                        <p>لا توجد فعاليات قادمة مسجلة حالياً في هذه المحافظة.</p>
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowOtherGovEvents(true)}
-                                            className="mt-2 text-xs font-bold text-primary hover:underline"
-                                        >
-                                            تصفح الفعاليات في باقي المحافظات
-                                        </button>
+                                        <p>لا توجد فعاليات قادمة مسجلة حالياً في سوريا.</p>
                                     </div>
                                 ) : (
                                     <div className="divide-y divide-border/50">
+                                        {eventsAreElsewhere && (
+                                            <p className="rounded-lg bg-muted/40 px-2 py-2 text-xs text-muted-foreground">
+                                                لا توجد فعاليات قادمة في {activeGov.nameAr}، نعرض فعاليات من باقي المحافظات.
+                                            </p>
+                                        )}
                                         {events.map((event) => (
                                             <div
                                                 key={event.id}
@@ -680,7 +636,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                             >
                                                 <div className="min-w-0 space-y-1">
                                                     <div className="flex flex-wrap items-center gap-1.5">
-                                                        <span className="truncate text-sm font-bold text-foreground">{event.name}</span>
+                                                        <span className="min-w-0 text-sm font-bold text-foreground wrap-anywhere">{event.name}</span>
                                                         {event.category && (
                                                             <Badge
                                                                 variant="outline"
@@ -690,21 +646,20 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                                             </Badge>
                                                         )}
                                                     </div>
-                                                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                                                    <p className="text-[11px] leading-relaxed text-muted-foreground">
                                                         <span className="font-semibold text-foreground/75">
                                                             {governorateNameForF3aliaProvince(event.province) || event.provinceName}
                                                         </span>
-                                                        <span aria-hidden="true">·</span>
-                                                        <span>{formatEventDate(event.eventDate)}</span>
+                                                        {` · ${formatEventDate(event.eventDate)}`}
                                                         {event.eventTime && (
                                                             <>
-                                                                <span aria-hidden="true">·</span>
+                                                                {' · '}
                                                                 <span dir="ltr" className="font-mono tabular-nums">
                                                                     {event.eventTime}
                                                                 </span>
                                                             </>
                                                         )}
-                                                    </div>
+                                                    </p>
                                                 </div>
 
                                                 <div className="flex shrink-0 items-center gap-2.5">

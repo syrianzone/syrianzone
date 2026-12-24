@@ -4,6 +4,8 @@
  * Keeps high-signal regressions from slipping past typecheck/ESLint:
  *  - Every Radix DialogContent has both DialogTitle and DialogDescription.
  *  - Every Radix SheetContent has both SheetTitle and SheetDescription.
+ *  - Every AlertDialogContent opened without a trigger says where the focus goes when it closes.
+ *  - One copy of the Radix parts through which open dialogs know about each other.
  *  - Zero physical RTL spacing utilities (ml/mr/pl/pr) outside deliberate dir="ltr" islands.
  *  - Zero physical RTL directional utilities (left/right, text-left/right, border-l/r, rounded-l/r)
  *    outside deliberate dir="ltr" islands or geometric allowlist.
@@ -63,6 +65,25 @@ describe('a11y and RTL structural guardrails', () => {
     ).map(({ relative }) => relative);
 
     expect(offenders).toEqual([]);
+  });
+
+  it('every <AlertDialogContent without a trigger says where the focus goes when it closes', () => {
+    const offenders = TSX_FILES.filter(
+      ({ source }) =>
+        /<AlertDialogContent\b/.test(source) &&
+        !source.includes('<AlertDialogTrigger') &&
+        !source.includes('onCloseAutoFocus'),
+    ).map(({ relative }) => relative);
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('installs one copy of the Radix parts through which open dialogs know about each other', () => {
+    // With two copies, answering a confirmation closes the dialog underneath it.
+    const lock = readFileSync(path.join(JS_DIR, '../../bun.lock'), 'utf8');
+    const extraCopies = lock.match(/"[^"]+\/@radix-ui\/react-(?:dismissable-layer|focus-scope)(?=": \[)/g) ?? [];
+
+    expect(extraCopies).toEqual([]);
   });
 
   it('uses logical RTL spacing utilities instead of physical ml/mr/pl/pr', () => {

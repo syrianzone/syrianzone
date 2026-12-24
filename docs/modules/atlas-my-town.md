@@ -52,7 +52,8 @@ compare (`lightLine()`).
 
 MapLibre with one custom WebGL2 layer (`_lib/lightLayer.ts`), loaded after the
 search. `_lib/townDirector.ts` plays the film; `_lib/useTownMap.ts` loads
-and joins the parts.
+and joins the parts. `_lib/townScene.ts` opens the map for this page and for
+«أضواء عادت» on `/atlas/nights` ([atlas.md](atlas.md)).
 
 - The search, the figures, a town's light over the years and its picture work
   without the map and without WebGL. When the nights fail to load, the search
@@ -78,7 +79,9 @@ and joins the parts.
 
 ## Links in
 
-The `/atlas`, `/atlas/nights` and `/atlas/telecom` headers; the unit card on
+The `/atlas`, `/atlas/nights` and `/atlas/telecom` headers; every town of
+«أضواء عادت» on `/atlas/nights?view=returned`, which the line «وعاد الضوء إلى …»
+links to; the unit card on
 `/atlas` and the «العائدون» section of `/governorates/{id}`, both through
 `Domain/atlas/topTowns.ts`; «لكل السوريين في الخارج» on `/abroad`, which a town
 links back to beside `/crossings`.
@@ -86,5 +89,6 @@ links back to beside `/crossings`.
 ## Tests
 
 `Domain/atlas/towns.test.ts`, `topTowns.test.ts`,
-`Pages/Atlas/_lib/townLights.test.ts`, `scripts/atlas/build-towns.test.ts`,
+`Pages/Atlas/_lib/townLights.test.ts`, `nightsReturned.test.ts`,
+`returnsDirector.test.ts`, `scripts/atlas/build-towns.test.ts`,
 `Pages/serverRendering.test.ts`, `tests/Feature/Atlas/AtlasMyTownPageTest.php`.

@@ -189,7 +189,7 @@ export async function drawTownPicture(town: Town, towns: Town[], light: { before
   context.fillStyle = color('muted');
   const sourceRight = drawSources(context, [`العائدون من ${periodAr(TOWNS_PAGE.since)} إلى ${periodAr(TOWNS_PAGE.reference_period)}: المنظمة الدولية للهجرة`, 'الضوء: NASA Black Marble'], right - logoWidth);
   // The gold is explained by the line above when it is this town's; else it needs its key.
-  if (!line?.good && gold.some((share) => share > 0.5)) {
+  if (!town.relit && gold.some((share) => share > 0.5)) {
     context.fillStyle = color('accent');
     context.beginPath();
     context.arc(sourceRight - 9, HEIGHT - 161, 9, 0, 2 * Math.PI);

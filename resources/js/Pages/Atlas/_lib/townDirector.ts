@@ -45,6 +45,7 @@ export class TownDirector {
     this.returned = returnedLights(towns);
     this.lastMonth = Math.max(...this.returned.map(({ month }) => month));
     this.rest();
+    this.onStatus(this.status);
   }
 
   stop() {

@@ -17,9 +17,9 @@ async function sharpen(scene: TownMap, index: number, alive: () => boolean) {
 }
 
 /**
- * Everything `/atlas/my-town` loads and plays. The towns come first, so the
- * search and the figures work without the map; the open town is `?t=` in the
- * address.
+ * Everything `/atlas/my-town` loads and plays. The towns and their yearly
+ * light do not wait for the map, so the search, the figures and the picture
+ * work without it; the open town is `?t=` in the address.
  */
 export function useTownMap() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -65,7 +65,11 @@ export function useTownMap() {
       try {
         // Asked for early, so that it is usually here before the map is.
         loadNight(TOWN_NIGHTS[NEWEST]).catch(() => undefined);
-        const [{ createTownMap }, wide] = await Promise.all([import('./townMap'), loadYears()]);
+        const nights = loadYears().then((wide) => {
+          if (live) setYears(wide);
+          return wide;
+        });
+        const [{ createTownMap }, wide] = await Promise.all([import('./townMap'), nights]);
         if (!live) return;
         made = await createTownMap(container, towns);
         if (!live) return made.map.remove();
@@ -75,7 +79,6 @@ export function useTownMap() {
         void sharpen(made, NEWEST, () => live);
         director.current = new TownDirector(made, towns, setStatus);
         setScene(made);
-        setYears(wide);
       } catch (error) {
         console.error('[my-town] The map could not be drawn.', error);
         if (live) setFailed('map');
@@ -87,7 +90,6 @@ export function useTownMap() {
       director.current = null;
       made?.map.remove();
       setScene(null);
-      setYears(null);
     };
   }, [towns, attempt, rebuild]);
 
@@ -103,12 +105,12 @@ export function useTownMap() {
 
   // The open town leads and the map follows, once it has the nights to show.
   useEffect(() => {
-    if (!years || followed.current === town) return;
+    if (!scene || followed.current === town) return;
     followed.current = town;
     setAsking(false);
     if (town) void director.current?.visit(town).then((landed) => landed && setAsking(!declined.current));
     else director.current?.showCountry();
-  }, [town, years]);
+  }, [town, scene]);
 
   const open = useCallback((next: Town | null) => {
     setTown(next);
@@ -124,7 +126,7 @@ export function useTownMap() {
 
   return {
     containerRef, towns, town, light, scene, status, failed, asking, open,
-    ready: years !== null,
+    ready: scene !== null,
     retry: rebuild,
     home: () => (town ? open(null) : director.current?.showCountry()),
     play: () => answered(() => void director.current?.play()),

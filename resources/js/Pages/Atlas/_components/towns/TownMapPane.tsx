@@ -21,7 +21,7 @@ export function TownMapPane({ containerRef, scene, town, when, legend, onPick, o
   children?: ReactNode;
 }) {
   const ringRef = useRef<HTMLDivElement>(null);
-  const [hovered, setHovered] = useState<{ town: Town; x: number; y: number } | null>(null);
+  const [hovered, setHovered] = useState<{ town: Town; x: number; y: number; room: number } | null>(null);
   const [away, setAway] = useState(false);
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export function TownMapPane({ containerRef, scene, town, when, legend, onPick, o
     const move = map.on('mousemove', ({ point }) => {
       const found = map.isMoving() ? null : scene.pick(point, false);
       canvas.style.cursor = found ? 'pointer' : '';
-      setHovered((shown) => (shown?.town === found ? shown : found && { town: found, ...at(found) }));
+      setHovered((shown) => (shown?.town === found ? shown : found && { town: found, ...at(found), room: canvas.clientWidth }));
     });
     const out = map.on('mouseout', leave);
     const start = map.on('movestart', leave);
@@ -74,7 +74,7 @@ export function TownMapPane({ containerRef, scene, town, when, legend, onPick, o
         <div
           aria-hidden="true"
           className="pointer-events-none absolute w-max max-w-60 rounded-[10px] border border-nights-land-line bg-nights-bg/95 px-3 py-2 text-sm shadow-lg"
-          style={{ ...MAP_ORIGIN, transform: `translate(${hovered.x}px, ${hovered.y}px) translate(-50%, ${hovered.y < 110 ? '16px' : 'calc(-100% - 14px)'})` }}
+          style={{ ...MAP_ORIGIN, transform: `translate(clamp(8px, ${hovered.x}px - 50%, ${hovered.room - 8}px - 100%), ${hovered.y}px) translateY(${hovered.y < 110 ? '16px' : 'calc(-100% - 14px)'})` }}
         >
           <b className="block text-base">{hovered.town.name}</b>
           {back > 0 ? <>عاد إليها <b className="tabular-nums text-nights-accent">{peopleText(back)}</b></> : 'لم تُسجَّل عودة إليها'}

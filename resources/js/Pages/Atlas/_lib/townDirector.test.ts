@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import file from '../../../../data/atlas-towns.json';
 import { readTowns, TOWNS_PAGE, type TownsFile } from '@/Domain/atlas/towns';
-import { TownDirector, type MapStatus } from './townDirector';
+import { restingStatus, TownDirector, type MapStatus } from './townDirector';
 import type { TownMap } from './townMap';
 
 const towns = readTowns(file as TownsFile);
@@ -21,6 +21,12 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+describe('a map that is drawn again', () => {
+  it('says which night it shows, whatever the one before it had left on the page', () => {
+    expect(direct(false).seen).toEqual([restingStatus()]);
+  });
 });
 
 describe('a chosen town', () => {

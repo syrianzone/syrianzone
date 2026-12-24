@@ -75,7 +75,7 @@ export default function AtlasMyTownPage() {
           </div>
 
           <div className="order-2 flex min-w-0 flex-col">
-            <TownMapPane containerRef={containerRef} scene={scene} town={town} when={status.when} legend={status.relit >= 10} onPick={open} onHome={home}>
+            <TownMapPane containerRef={containerRef} scene={scene} town={town} when={failed ? '' : status.when} legend={!failed && status.relit >= 10} onPick={open} onHome={home}>
               {failed && (
                 <div role="alert" className="absolute inset-x-[18px] bottom-3 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-nights-land-line bg-nights-surface p-3 text-[15px]">
                   {failed === 'towns' ? 'تعذّر تحميل البلدات. تحقّق من الاتصال وأعد المحاولة.' : 'تعذّر عرض الخريطة. البحث والأرقام تعمل.'}

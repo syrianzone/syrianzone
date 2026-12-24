@@ -54,6 +54,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | Document | Description |
 |---|---|
 | [modules/abroad.md](modules/abroad.md) | Syrians abroad (`/abroad`) — a directory of sources per host country: data model, sourcing rules, verification record |
+| [modules/martyrs.md](modules/martyrs.md) | Martyrs memorial (`/martyrs`) — the curated records and portraits, the names of «ردع العدوان», the figures' sources, adding people and corrections |
 | [modules/jobs.md](modules/jobs.md) | Jobs (`/jobs`) — openings read every day from official job pages: sources, sync rules, suggestions, how to add a source |
 | [modules/agent-mcp.md](modules/agent-mcp.md) | Agent/MCP surfaces: authenticated `/mcp/admin` (tokens, permission ceiling, audit trail) and unauthenticated read-only `/mcp/public` |
 | [modules/aman.md](modules/aman.md) | Aman digital safety hub (`/aman`): reels, Syrian phone simulator, checklists, fake-news quiz, anonymous stats, dynamic OG previews |

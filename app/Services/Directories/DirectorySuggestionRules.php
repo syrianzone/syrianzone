@@ -3,11 +3,12 @@
 namespace App\Services\Directories;
 
 use App\Models\DirectorySuggestion;
+use App\Services\Martyrs\MartyrRules;
 use Illuminate\Validation\Rule;
 
 /**
  * Validation rules for visitor suggestions across `govtcvs`, `syofficial`,
- * `govapps`, `phonebook`, `abroad`, `sites` and `jobs`, and for an editor's review of one.
+ * `govapps`, `phonebook`, `abroad`, `sites`, `jobs` and `martyrs`, and for an editor's review of one.
  */
 final class DirectorySuggestionRules
 {
@@ -61,6 +62,8 @@ final class DirectorySuggestionRules
             'payload.url.required' => 'يرجى إدخال الرابط.',
             'payload.url.url' => 'يرجى إدخال رابط موقع صحيح يبدأ بـ https:// أو http://.',
             'payload.organization.required' => 'يرجى كتابة اسم الجهة صاحبة الوظيفة.',
+            'payload.governorate.in' => 'يرجى اختيار المحافظة من القائمة.',
+            'payload.bio.max' => 'النبذة طويلة (الحد الأقصى 600 حرف).',
             'payload.deadline.date_format' => 'يرجى اختيار آخر موعد للتقديم من التقويم.',
         ];
     }
@@ -168,6 +171,7 @@ final class DirectorySuggestionRules
                 'payload.place' => ['nullable', 'string', 'max:200'],
                 'payload.deadline' => ['nullable', 'date_format:Y-m-d'],
             ],
+            'martyrs' => MartyrRules::facts('payload.'),
             default => [],
         };
     }

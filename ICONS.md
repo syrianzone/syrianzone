@@ -52,6 +52,7 @@ The group comes from `resources/data/site-modules.json`. Colours are the nili (l
 | `syofficial` | الحسابات الرسمية | state | Shield with a check |
 | `house` | مجلس الشعب 2026 | state | Domed parliament |
 | `justice` | العدالة الانتقالية | state | Scales |
+| `martyrs` | شهداء الثورة | state | Standing memorial panel |
 | `transit` | ترانزيت | maps | Bus |
 | `mishwar` | مشوار | maps | Aleppo citadel: walls on the glacis, the gate tower and its rising bridge |
 | `atlas` | أطلس | maps | Globe under a magnifier |

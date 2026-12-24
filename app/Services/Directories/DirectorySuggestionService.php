@@ -12,6 +12,7 @@ use App\Models\OfficialEntity;
 use App\Models\PhonebookEntry;
 use App\Models\SyrianSite;
 use App\Models\User;
+use App\Services\Martyrs\MartyrService;
 use App\Support\Auth\Actor;
 use App\Support\JsonMap;
 use Illuminate\Support\Facades\DB;
@@ -23,11 +24,14 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Shared public submission and editorial review workflow for directory
  * suggestions (`add` and `edit`) across `govtcvs`, `syofficial`, `govapps`,
- * `phonebook`, `abroad`, `sites` and `jobs`.
+ * `phonebook`, `abroad`, `sites`, `jobs` and `martyrs`.
  */
 final class DirectorySuggestionService
 {
-    public function __construct(private readonly DirectorySuggestionPolicy $policy) {}
+    public function __construct(
+        private readonly DirectorySuggestionPolicy $policy,
+        private readonly MartyrService $martyrs,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data
@@ -170,6 +174,11 @@ final class DirectorySuggestionService
                 'resolution_note' => $cleanNote,
             ]);
 
+            // The memorial has no form of its own for adding a person: accepting publishes.
+            if ($module === 'martyrs' && $suggestion->kind === 'add' && $decision === 'accepted') {
+                $this->martyrs->publishSuggestion($suggestion);
+            }
+
             return $suggestion->fresh(['user:id,name,email', 'reviewer:id,name']);
         });
     }
@@ -216,6 +225,7 @@ final class DirectorySuggestionService
             'abroad' => $this->resolveAbroad($targetId),
             'sites' => $this->resolveSite($targetId),
             'jobs' => $this->resolveJob($targetId),
+            'martyrs' => $this->resolveMartyr($targetId),
             default => null,
         };
     }
@@ -363,6 +373,16 @@ final class DirectorySuggestionService
         ];
     }
 
+    /**
+     * @return array{id: string, label: string}|null
+     */
+    private function resolveMartyr(string $targetId): ?array
+    {
+        $name = $this->martyrs->nameOf($targetId);
+
+        return $name === null ? null : ['id' => $targetId, 'label' => $name];
+    }
+
     private function targetEditUrl(string $module, ?string $targetId): ?string
     {
         if (! $targetId) {
@@ -377,6 +397,8 @@ final class DirectorySuggestionService
             'abroad' => '/admin/abroad?edit='.rawurlencode($targetId),
             'sites' => '/admin/sites?edit='.rawurlencode($targetId),
             'jobs' => '/admin/jobs?edit='.rawurlencode($targetId),
+            // The curated records change in resources/data/martyrs.json, not in the admin.
+            'martyrs' => str_starts_with($targetId, 'added-') ? '/admin/martyrs?edit='.rawurlencode($targetId) : null,
             default => null,
         };
     }
@@ -397,6 +419,7 @@ final class DirectorySuggestionService
             'abroad' => ['country', 'url', 'publisher'],
             'sites' => ['url', 'category'],
             'jobs' => ['organization', 'url', 'place', 'deadline'],
+            'martyrs' => ['role', 'governorate', 'died_on', 'bio'],
             default => [],
         };
 

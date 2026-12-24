@@ -1763,6 +1763,20 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         }
     });
 
+    it('renders the martyrs memorial with one h1, every panel and every name of ردع العدوان', async () => {
+        const added = [{ slug: 'added-x', name: 'اسم أضافه زائر', role: null, governorate: 'homs', died_on: '2012', bio: null, source_url: null }];
+        const page = await renderOnServer('Martyrs/Index', { added }, '/martyrs');
+        expect(page.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(page.match(/<main[\s>]/g)).toHaveLength(1);
+        const { leaders, register, deterrence } = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/martyrs.json'), 'utf8')) as {
+            leaders: { name: string }[];
+            register: { name: string }[];
+            deterrence: { names: string[] };
+        };
+        for (const { name } of [...leaders, ...register, ...added]) expect(page).toContain(name);
+        for (const name of deterrence.names) expect(page).toContain(name);
+    });
+
     it('renders the jobs page with one h1 and a link to every announcement on its first page', async () => {
         const { jobs, read_at: readAt } = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/jobs.json'), 'utf8')) as {
             read_at: string;

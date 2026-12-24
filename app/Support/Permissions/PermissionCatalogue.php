@@ -66,6 +66,8 @@ final class PermissionCatalogue
 
     public const JOBS_TOGGLE = 'jobs.toggle';
 
+    public const MARTYRS_EDIT = 'martyrs.edit';
+
     public const TRANSIT_REVIEW_DRAFTS = 'transit.review_drafts';
 
     public const TRANSIT_APPROVE = 'transit.approve';
@@ -207,6 +209,9 @@ final class PermissionCatalogue
                 self::JOBS_EDIT => 'تعديل فرص العمل ومراجعة الاقتراحات',
                 self::JOBS_TOGGLE => 'إظهار فرص العمل وإخفاؤها',
             ],
+            'martyrs' => [
+                self::MARTYRS_EDIT => 'مراجعة اقتراحات شهداء الثورة وتعديل من أضافهم الزوار',
+            ],
             'transit' => [
                 self::TRANSIT_REVIEW_DRAFTS => 'مراجعة المسارات المقترحة',
                 self::TRANSIT_APPROVE => 'الموافقة على المسارات ونشرها',
@@ -301,6 +306,7 @@ final class PermissionCatalogue
             'govweb' => ['label' => 'مرصد المواقع الحكومية', 'icon' => 'sites'],
             'abroad' => ['label' => 'السوريون في الخارج', 'icon' => 'abroad'],
             'jobs' => ['label' => 'فرص العمل', 'icon' => 'jobs'],
+            'martyrs' => ['label' => 'شهداء الثورة', 'icon' => 'martyrs'],
             'transit' => ['label' => 'ترانزيت', 'icon' => 'transit'],
             'places' => ['label' => 'مشوار', 'icon' => 'places'],
             'phonebook' => ['label' => 'دليل الهاتف', 'icon' => 'phonebook'],

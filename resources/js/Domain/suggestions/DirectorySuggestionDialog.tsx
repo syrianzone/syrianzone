@@ -175,6 +175,22 @@ const MODULE_COPY: Record<SuggestionModule, ModuleCopy> = {
         detailsPlaceholderEdit: 'وضّح ما تغيّر: أُغلقت الوظيفة، رابط معطّل، موعد جديد...',
         sourceLabel: 'رابط مصدر إضافي (اختياري)',
     },
+    martyrs: {
+        dialogTitleAdd: 'إضافة شهيد أو طلب تصحيح',
+        dialogTitleEdit: 'طلب تصحيح أو إزالة',
+        dialogDescription: 'يراجع فريق التحرير كل طلب قبل أن يظهر في الصفحة.',
+        addTabLabel: 'إضافة شهيد',
+        editTabLabel: 'تصحيح أو إزالة',
+        addTitleLabel: 'الاسم الكامل',
+        addTitlePlaceholder: 'الاسم واسم الأب والكنية',
+        editTitleLabel: 'الاسم أو ملخص الطلب (اختياري)',
+        editTitlePlaceholder: 'مثال: تصحيح تاريخ الاستشهاد أو إزالة صورة',
+        targetPickerLabel: 'اختر الاسم (اختياري)',
+        targetSearchPlaceholder: 'ابحث بالاسم...',
+        detailsPlaceholderAdd: 'صلتك بالشهيد، وكيف نتأكد من المعلومات، ورابط صورة واضحة إن وُجد. يقرأ المحررون هذه الملاحظات ولا تُنشر.',
+        detailsPlaceholderEdit: 'ما الخطأ وما الصواب؟ وإن كنت من الأسرة وتطلب الإزالة فاذكر ذلك.',
+        sourceLabel: 'رابط مصدر أو خبر (اختياري)',
+    },
 };
 
 export interface DirectorySuggestionDialogProps {
@@ -232,6 +248,9 @@ export default function DirectorySuggestionDialog({
     const [jobUrl, setJobUrl] = useState('');
     const [jobPlace, setJobPlace] = useState('');
     const [jobDeadline, setJobDeadline] = useState('');
+    const [martyrRole, setMartyrRole] = useState('');
+    const [martyrDiedOn, setMartyrDiedOn] = useState('');
+    const [martyrBio, setMartyrBio] = useState('');
 
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [saving, setSaving] = useState(false);
@@ -270,6 +289,9 @@ export default function DirectorySuggestionDialog({
         setJobUrl('');
         setJobPlace('');
         setJobDeadline('');
+        setMartyrRole('');
+        setMartyrDiedOn('');
+        setMartyrBio('');
         setErrors({});
         setSubmittedMessage(null);
     };
@@ -318,6 +340,8 @@ export default function DirectorySuggestionDialog({
         return targets.find((t) => t.id === selectedTargetId) ?? null;
     }, [fixedTarget, selectedTargetId, targets]);
 
+    const effectiveKind: SuggestionKind = fixedTarget ? 'edit' : kind;
+
     const buildPayload = (): DirectorySuggestionPayload => {
         if (module === 'govtcvs') {
             return {
@@ -361,6 +385,16 @@ export default function DirectorySuggestionDialog({
                 deadline: jobDeadline || undefined,
             };
         }
+        if (module === 'martyrs') {
+            // A correction is told in the details; only an addition carries facts to publish.
+            if (effectiveKind === 'edit') return {};
+            return {
+                role: martyrRole.trim() || undefined,
+                governorate: categoryId || undefined,
+                died_on: martyrDiedOn.trim() || undefined,
+                bio: martyrBio.trim() || undefined,
+            };
+        }
         return {
             category_id: categoryId || undefined,
             number: phoneNumber.trim() || undefined,
@@ -373,7 +407,6 @@ export default function DirectorySuggestionDialog({
         setSaving(true);
         setErrors({});
 
-        const effectiveKind: SuggestionKind = fixedTarget ? 'edit' : kind;
         const effectiveTargetId =
             effectiveKind === 'edit' ? (fixedTarget?.id ?? (selectedTargetId || null)) : null;
 
@@ -397,8 +430,6 @@ export default function DirectorySuggestionDialog({
             setSaving(false);
         }
     };
-
-    const effectiveKind: SuggestionKind = fixedTarget ? 'edit' : kind;
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -984,9 +1015,63 @@ export default function DirectorySuggestionDialog({
                             </div>
                         )}
 
+                        {module === 'martyrs' && effectiveKind === 'add' && (
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div className="space-y-1.5 sm:col-span-2">
+                                    <Label htmlFor="sg-martyr-role">صفته أو عمله (اختياري)</Label>
+                                    <Input
+                                        id="sg-martyr-role"
+                                        placeholder="مثال: طالبة جامعية أو مسعف متطوع"
+                                        value={martyrRole}
+                                        onChange={(e) => setMartyrRole(e.target.value)}
+                                        maxLength={200}
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="sg-martyr-governorate">المحافظة (اختياري)</Label>
+                                    <Select value={categoryId} onValueChange={setCategoryId}>
+                                        <SelectTrigger id="sg-martyr-governorate">
+                                            <SelectValue placeholder="اختر المحافظة" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {categories.map((cat) => (
+                                                <SelectItem key={cat.id} value={cat.id}>
+                                                    {cat.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="sg-martyr-died-on">تاريخ الاستشهاد (اختياري)</Label>
+                                    <Input
+                                        id="sg-martyr-died-on"
+                                        placeholder="مثال: 15 آذار 2012 أو 2012"
+                                        value={martyrDiedOn}
+                                        onChange={(e) => setMartyrDiedOn(e.target.value)}
+                                        maxLength={60}
+                                    />
+                                </div>
+                                <div className="space-y-1.5 sm:col-span-2">
+                                    <Label htmlFor="sg-martyr-bio">نبذة تُنشر مع الاسم (اختياري)</Label>
+                                    <Textarea
+                                        id="sg-martyr-bio"
+                                        rows={3}
+                                        maxLength={600}
+                                        value={martyrBio}
+                                        onChange={(e) => setMartyrBio(e.target.value)}
+                                        {...fieldA11y('sg-martyr-bio-error', errors['payload.bio'])}
+                                    />
+                                    <FieldError id="sg-martyr-bio-error" message={errors['payload.bio']} />
+                                </div>
+                            </div>
+                        )}
+
                         {/* Details */}
                         <div className="space-y-1.5">
-                            <Label htmlFor="suggestion-details">التفاصيل</Label>
+                            <Label htmlFor="suggestion-details">
+                                {module === 'martyrs' ? 'ملاحظات للمحررين' : 'التفاصيل'}
+                            </Label>
                             <Textarea
                                 id="suggestion-details"
                                 value={details}

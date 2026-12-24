@@ -5,7 +5,7 @@
 // browsers built on Chromium send `beforeinstallprompt`, sometimes only after
 // the visitor has spent time on the site, so the written steps are the fallback.
 import { useSyncExternalStore } from 'react';
-import { trackEvent } from './analyticsConsent';
+import { subscribeAnalyticsLoad, trackEvent, type AnalyticsEventMap } from './analyticsConsent';
 import { getLastVisitAt } from './visit';
 
 /** The set of steps that fits the browser. */
@@ -127,10 +127,13 @@ export function deviceGuide(): InstallGuide | null {
     });
 }
 
+/** Answers that full storage refused. They count until the page closes. */
+const unsaved = new Map<CardKey, string>();
+
 /** The answer a card got. Blocked storage reads as 'done': a card that cannot remember a no must not open. */
 function answer(card: CardKey): string | null {
     try {
-        return localStorage.getItem(card);
+        return unsaved.get(card) ?? localStorage.getItem(card);
     } catch {
         return 'done';
     }
@@ -144,14 +147,21 @@ function notifyListeners(): void {
 
 function subscribe(listener: () => void): () => void {
     listeners.add(listener);
-    return () => listeners.delete(listener);
+    // Another tab answered.
+    window.addEventListener('storage', listener);
+    return () => {
+        listeners.delete(listener);
+        window.removeEventListener('storage', listener);
+    };
 }
 
 function store(card: CardKey, value: string): void {
     try {
         localStorage.setItem(card, value);
+        unsaved.delete(card);
     } catch {
         // Storage filled up or got blocked after the read: the card returns on the next load.
+        unsaved.set(card, value);
     }
     notifyListeners();
 }
@@ -187,21 +197,26 @@ export function isNotifyCardDue(): boolean {
 
 const FIRST_OPEN_KEY = 'sz-first-open';
 
-/** Whether the first launch from the home screen was not counted yet. */
-export function isFirstOpen(): boolean {
+/** iOS reports no install, so the first launch from the home screen is the only sign of one. */
+function countFirstOpen(): void {
     try {
-        return localStorage.getItem(FIRST_OPEN_KEY) === null;
+        if (!isStandalone() || localStorage.getItem(FIRST_OPEN_KEY) !== null) return;
     } catch {
-        return false;
+        return;
     }
+    const unsubscribe = subscribeAnalyticsLoad(() => {
+        if (!trackEvent('pwa_install_action', { action: 'first_open', guide: deviceGuide() ?? 'desktop' })) return;
+        unsubscribe();
+        try {
+            localStorage.setItem(FIRST_OPEN_KEY, '1');
+        } catch {
+            // Full storage: the next launch may count again.
+        }
+    });
 }
 
-export function rememberFirstOpen(): void {
-    try {
-        localStorage.setItem(FIRST_OPEN_KEY, '1');
-    } catch {
-        // Full storage: the next launch may count again.
-    }
+export function useNotifyCardDue(): boolean {
+    return useSyncExternalStore(subscribe, isNotifyCardDue, () => false);
 }
 
 /** Typing, reading a dialog, another card or the steps inside a page, or away: not the time to open a card. */
@@ -227,11 +242,12 @@ function setPromptEvent(event: BeforeInstallPromptEvent | null): void {
     notifyListeners();
 }
 
-/** Called once from app.tsx, before the first render: the browser sends these events before any card exists. */
+/** Called once from app.tsx, before the first render and before analytics loads: the browser sends these events before any card exists. */
 export function watchInstallPrompt(): void {
     openedByNativeApp();
     const lastVisitAt = getLastVisitAt();
     returning = lastVisitAt !== null && Date.now() - lastVisitAt > NEW_VISIT_MS;
+    countFirstOpen();
     window.addEventListener('beforeinstallprompt', (event) => {
         // Desktop browsers send it too, and keep their own install button.
         if (currentInstallGuide() !== 'android') return;
@@ -269,7 +285,7 @@ export function useInstallOffer(when: 'due' | 'put-off'): InstallGuide | null {
 }
 
 /** Opens Chrome's install dialog. An event works once, so it is dropped after use. */
-export async function promptInstall(): Promise<boolean> {
+export async function promptInstall(surface: AnalyticsEventMap['pwa_install_action']['surface']): Promise<boolean> {
     const event = promptEvent;
     if (!event) return false;
     setPromptEvent(null);
@@ -278,6 +294,7 @@ export async function promptInstall(): Promise<boolean> {
     trackEvent('pwa_install_action', {
         action: accepted ? 'prompt_accepted' : 'prompt_dismissed',
         guide: currentInstallGuide() ?? 'android',
+        surface,
         can_prompt: true,
     });
     return accepted;

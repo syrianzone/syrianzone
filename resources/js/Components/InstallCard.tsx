@@ -93,17 +93,11 @@ export function CornerCard({ label, children }: { label: string; children: React
 }
 
 /** Sends one event when a card first shows. If analytics is still loading, sends it once that finishes. */
-export function useImpression(payload: InstallEvent | null, onSent?: () => void): void {
+function useImpression(payload: InstallEvent): void {
     useEffect(() => {
-        if (payload === null) return;
-        const send = () => {
-            const sent = trackEvent('pwa_install_action', payload);
-            if (sent) onSent?.();
-            return sent;
-        };
-        if (send()) return;
+        if (trackEvent('pwa_install_action', payload)) return;
         const unsubscribe = subscribeAnalyticsLoad(() => {
-            if (send()) unsubscribe();
+            if (trackEvent('pwa_install_action', payload)) unsubscribe();
         });
         return unsubscribe;
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -131,7 +125,7 @@ function useInstall(guide: InstallGuide, surface: InstallSurface) {
                 return 'steps';
             }
             track('prompt_clicked');
-            if (!(await promptInstall())) return 'dismissed';
+            if (!(await promptInstall(surface))) return 'dismissed';
             finishCard(INSTALL_CARD);
             return 'accepted';
         },

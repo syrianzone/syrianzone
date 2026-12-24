@@ -1,27 +1,11 @@
 import { Link } from '@inertiajs/react';
 import { BellRing } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
-import {
-    finishCard,
-    isFirstOpen,
-    NOTIFY_CARD,
-    rememberFirstOpen,
-    snoozeCard,
-    type InstallGuide,
-} from '@/Lib/installApp';
-import { CornerCard, useImpression } from './InstallCard';
+import { finishCard, NOTIFY_CARD, snoozeCard } from '@/Lib/installApp';
+import { CornerCard } from './InstallCard';
 
 /** Invites a visitor who opened the site from the home screen to pick notifications. */
-export default function NotifyCard({
-    device,
-    onClose,
-}: {
-    device: InstallGuide | 'desktop';
-    onClose: () => void;
-}) {
-    // iOS reports no install, so the first launch from the home screen is the only sign of one.
-    useImpression(isFirstOpen() ? { action: 'first_open', guide: device } : null, rememberFirstOpen);
-
+export default function NotifyCard({ onClose }: { onClose: () => void }) {
     return (
         <CornerCard label="اختيار الإشعارات">
             <div className="flex items-start gap-3">

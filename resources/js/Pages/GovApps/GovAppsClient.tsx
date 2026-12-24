@@ -171,7 +171,6 @@ export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientP
                     <DirectoryCardGrid>
                         {directory.results.map((app, index) => (
                             <React.Fragment key={app.id}>
-                                {index === 4 && <InstallBand surface="govapps" className="col-span-full md:hidden" />}
                                 <DirectoryCard
                                     media={
                                         <Link href={`/govapps/${app.id}`} tabIndex={-1} aria-hidden="true" className="block h-full w-full">
@@ -241,6 +240,7 @@ export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientP
                                         ) : null
                                     }
                                 />
+                                {index === 3 && <InstallBand surface="govapps" className="col-span-full md:hidden" />}
                             </React.Fragment>
                         ))}
                     </DirectoryCardGrid>

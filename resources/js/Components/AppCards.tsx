@@ -2,13 +2,13 @@ import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react
 import { usePage } from '@inertiajs/react';
 import { useConsentBannerPending } from '@/Lib/analyticsConsent';
 import {
-    deviceGuide,
     dueInstallGuide,
     installMoment,
     isNotifyCardDue,
     isReturningVisitor,
     isVisitorBusy,
     useInstallOffer,
+    useNotifyCardDue,
     type InstallGuide,
     type InstallTrigger,
 } from '@/Lib/installApp';
@@ -32,6 +32,7 @@ export default function AppCards({ path, allowed }: { path: string; allowed: boo
     const { pushEnabled } = usePage<{ pushEnabled?: boolean }>().props;
     const consentBannerPending = useConsentBannerPending();
     const installDue = useInstallOffer('due') !== null;
+    const notifyDue = useNotifyCardDue() && pushEnabled === true;
     const pageViews = useRef(0);
     const [card, setCard] = useState<OpenCard | null>(null);
     const close = useCallback(() => setCard(null), []);
@@ -88,8 +89,8 @@ export default function AppCards({ path, allowed }: { path: string; allowed: boo
         return () => window.removeEventListener('appinstalled', close);
     }, [close]);
 
-    // The visitor can also answer the offer inside a page while the card is open.
-    if (card === null || !allowed || (card.kind === 'install' && !installDue)) return null;
+    // The visitor can also answer inside a page or in another tab while the card is open.
+    if (card === null || !allowed || !(card.kind === 'install' ? installDue : notifyDue)) return null;
 
     // A card that cannot load, on a lost connection, must not take the page with it.
     return (
@@ -98,7 +99,7 @@ export default function AppCards({ path, allowed }: { path: string; allowed: boo
                 {card.kind === 'install' ? (
                     <InstallCard guide={card.guide} trigger={card.trigger} path={card.path} onClose={close} />
                 ) : (
-                    <NotifyCard device={deviceGuide() ?? 'desktop'} onClose={close} />
+                    <NotifyCard onClose={close} />
                 )}
             </Suspense>
         </ErrorBoundary>

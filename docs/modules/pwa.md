@@ -43,8 +43,8 @@ The card waits for one of these signs. `InstallTrigger` names them, and the
 | `came_back`: the visitor left for a store, a call or another site and came back | 2 seconds later |
 | `time`: none of these | After 45 seconds on one page |
 
-It does not open while the visitor types, has a dialog or the site popup open,
-or is in another tab. It tries again every 5 seconds.
+It does not open while the visitor types, has a dialog, the site popup or the
+steps inside a page open, or is in another tab. It tries again every 5 seconds.
 
 The card first says why, with a title about the section the visitor is in
 (`PITCHES`). The steps come after a tap on «أضفها إلى شاشتي».

@@ -190,12 +190,12 @@ export function isFirstNotifyCard(): boolean {
     return answer(NOTIFY_CARD) === null;
 }
 
-/** Typing, reading a dialog or another card, or away: not the time to open a card. */
+/** Typing, reading a dialog, another card or the steps inside a page, or away: not the time to open a card. */
 export function isVisitorBusy(): boolean {
     return (
         document.hidden ||
         document.activeElement?.matches('input, textarea, select, [contenteditable="true"]') === true ||
-        document.querySelector('[role="dialog"], [role="alertdialog"], [data-site-popup]') !== null
+        document.querySelector('[role="dialog"], [role="alertdialog"], [data-site-popup], [data-install-steps]') !== null
     );
 }
 

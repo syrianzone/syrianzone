@@ -279,7 +279,7 @@ export function InstallBandContent({
                 )}
             </div>
             {install.stepsOpen && (
-                <div className="mt-3 space-y-3">
+                <div data-install-steps="" className="mt-3 space-y-3">
                     <InstallSteps guide={guide} />
                     {guide !== 'in-app' && (
                         <Button type="button" size="sm" variant="secondary" onClick={install.confirm}>

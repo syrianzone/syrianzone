@@ -15,14 +15,22 @@ export function recordVisit(path: string): void {
     } catch {}
 }
 
-export function getLastPage(): string | null {
+function lastVisit(): { href?: unknown; at?: unknown } | null {
     try {
         if (typeof window === 'undefined') return null;
-        const raw = localStorage.getItem(KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        return typeof parsed?.href === 'string' ? parsed.href : null;
+        return JSON.parse(localStorage.getItem(KEY) ?? 'null');
     } catch {
         return null;
     }
+}
+
+export function getLastPage(): string | null {
+    const href = lastVisit()?.href;
+    return typeof href === 'string' ? href : null;
+}
+
+/** When the visitor last opened a page here, in epoch milliseconds. */
+export function getLastVisitAt(): number | null {
+    const at = lastVisit()?.at;
+    return typeof at === 'number' ? at : null;
 }

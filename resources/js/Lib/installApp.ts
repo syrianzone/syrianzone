@@ -1,11 +1,12 @@
 // Installing the site on a phone's home screen: which steps fit this browser,
-// whether to offer them now, and Chrome's own install dialog.
+// when to offer them, and Chrome's own install dialog.
 //
 // iOS has no install API, so the visitor must follow written steps. Android
 // browsers built on Chromium send `beforeinstallprompt`, sometimes only after
 // the visitor has spent time on the site, so the written steps are the fallback.
 import { useSyncExternalStore } from 'react';
 import { trackEvent } from './analyticsConsent';
+import { getLastVisitAt } from './visit';
 
 /** The set of steps that fits the browser. */
 export type InstallGuide = 'ios' | 'android' | 'in-app';
@@ -24,9 +25,24 @@ interface BeforeInstallPromptEvent extends Event {
     readonly userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-/** 'done', or the epoch milliseconds until which the card stays away. */
-const STORAGE_KEY = 'sz-install-card';
-const QUIET_MS = 14 * 24 * 60 * 60 * 1000;
+/**
+ * The cards that open by themselves, by the key of their answer: 'done', or the
+ * epoch milliseconds until which the card stays away and how often it was put
+ * off ('1766500000000,2').
+ */
+export const INSTALL_CARD = 'sz-install-card';
+export const NOTIFY_CARD = 'sz-notify-card';
+type CardKey = typeof INSTALL_CARD | typeof NOTIFY_CARD;
+
+/** Days a card stays away after the first, second and every later «ليس الآن». */
+const QUIET_DAYS = [14, 30, 90];
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Why the install card opened: the sign that the site was already useful to the visitor. */
+export type InstallTrigger = 'return_visit' | 'pages' | 'came_back' | 'time';
+
+/** A gap this long between two pages makes the second one a new visit. */
+const NEW_VISIT_MS = 30 * 60 * 1000;
 
 const IN_APP_BROWSER = /FBAN|FBAV|Instagram|Line\/|Twitter|Snapchat|TikTok|musical_ly|BytedanceWebview/i;
 
@@ -52,11 +68,26 @@ export function installGuideFor({
     return userAgent.includes('Safari/') ? 'ios' : null;
 }
 
-export function isInstallCardDue(stored: string | null, now: number): boolean {
+export function isCardDue(stored: string | null, now: number): boolean {
     if (stored === null) return true;
     if (stored === 'done') return false;
     // An unreadable value counts as "never answered".
-    return !(now < Number(stored));
+    return !(now < Number(stored.split(',')[0]));
+}
+
+/** What to store after «ليس الآن»: each one buys a longer quiet period. */
+export function snoozed(stored: string | null, now: number): string {
+    const [until, times] = (stored ?? '').split(',');
+    const before = Number(times ?? (until ? 1 : 0)) || 0;
+    const days = QUIET_DAYS[Math.min(before, QUIET_DAYS.length - 1)];
+    return `${now + days * DAY_MS},${before + 1}`;
+}
+
+/** Whether a visitor who has seen this many pages is ready for the offer, and how long to wait. */
+export function installMoment(returning: boolean, pages: number): { trigger: InstallTrigger; wait: number } {
+    if (returning) return { trigger: 'return_visit', wait: 5_000 };
+    if (pages >= 3) return { trigger: 'pages', wait: 3_000 };
+    return { trigger: 'time', wait: 45_000 };
 }
 
 /**
@@ -73,57 +104,120 @@ function openedByNativeApp(): boolean {
     }
 }
 
+/** The page runs from the home screen, not in a browser tab. */
+export function isStandalone(): boolean {
+    return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true
+    );
+}
+
 export function currentInstallGuide(): InstallGuide | null {
-    if (typeof window === 'undefined') return null;
+    if (typeof window === 'undefined' || isStandalone()) return null;
+    return deviceGuide();
+}
+
+/** The same, also once the site is installed: which kind of phone this is. */
+export function deviceGuide(): InstallGuide | null {
     return installGuideFor({
         userAgent: navigator.userAgent,
         maxTouchPoints: navigator.maxTouchPoints ?? 0,
-        standalone:
-            window.matchMedia('(display-mode: standalone)').matches ||
-            (navigator as Navigator & { standalone?: boolean }).standalone === true,
+        standalone: false,
         nativeApp: openedByNativeApp(),
     });
 }
 
-/** The steps to offer on this page load, or null. */
-export function dueInstallGuide(): InstallGuide | null {
+/** The answer a card got. Blocked storage reads as 'done': a card that cannot remember a no must not open. */
+function answer(card: CardKey): string | null {
     try {
-        return isInstallCardDue(localStorage.getItem(STORAGE_KEY), Date.now()) ? currentInstallGuide() : null;
+        return localStorage.getItem(card);
     } catch {
-        // Blocked storage cannot remember a dismissal, so the card would return on every load.
-        return null;
+        return 'done';
     }
 }
 
-function store(value: string): void {
-    try {
-        localStorage.setItem(STORAGE_KEY, value);
-    } catch {
-        // Storage filled up or got blocked after the read: the card returns on the next load.
-    }
-}
-
-export function snoozeInstallCard(): void {
-    // Another tab can have finished the install while this card was open.
-    if (dueInstallGuide() === null) return;
-    store(String(Date.now() + QUIET_MS));
-}
-
-export function finishInstallCard(): void {
-    store('done');
-}
-
-let promptEvent: BeforeInstallPromptEvent | null = null;
 const listeners = new Set<() => void>();
 
-function setPromptEvent(event: BeforeInstallPromptEvent | null): void {
-    promptEvent = event;
+function notifyListeners(): void {
     for (const listener of listeners) listener();
 }
 
-/** Called once from app.tsx: the browser sends these events before any card exists. */
+function subscribe(listener: () => void): () => void {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
+
+function store(card: CardKey, value: string): void {
+    try {
+        localStorage.setItem(card, value);
+    } catch {
+        // Storage filled up or got blocked after the read: the card returns on the next load.
+    }
+    notifyListeners();
+}
+
+export function snoozeCard(card: CardKey): void {
+    // Another tab can have finished the install while this card was open.
+    if (!isCardDue(answer(card), Date.now())) return;
+    store(card, snoozed(answer(card), Date.now()));
+}
+
+export function finishCard(card: CardKey): void {
+    store(card, 'done');
+}
+
+/** The steps to offer now, or null. */
+export function dueInstallGuide(): InstallGuide | null {
+    return isCardDue(answer(INSTALL_CARD), Date.now()) ? currentInstallGuide() : null;
+}
+
+/**
+ * Whether to ask a visitor who opened the site from the home screen to pick
+ * notifications. On an iPhone this is the first place where that is possible.
+ */
+export function isNotifyCardDue(): boolean {
+    return (
+        isStandalone() &&
+        'PushManager' in window &&
+        'Notification' in window &&
+        Notification.permission === 'default' &&
+        isCardDue(answer(NOTIFY_CARD), Date.now())
+    );
+}
+
+/** The first time the card is due, and not a return after «ليس الآن». */
+export function isFirstNotifyCard(): boolean {
+    return answer(NOTIFY_CARD) === null;
+}
+
+/** Typing, reading a dialog or another card, or away: not the time to open a card. */
+export function isVisitorBusy(): boolean {
+    return (
+        document.hidden ||
+        document.activeElement?.matches('input, textarea, select, [contenteditable="true"]') === true ||
+        document.querySelector('[role="dialog"], [role="alertdialog"], [data-site-popup]') !== null
+    );
+}
+
+let returning = false;
+
+/** The visitor was here before this visit. Known from the start, because this visit overwrites the record. */
+export function isReturningVisitor(): boolean {
+    return returning;
+}
+
+let promptEvent: BeforeInstallPromptEvent | null = null;
+
+function setPromptEvent(event: BeforeInstallPromptEvent | null): void {
+    promptEvent = event;
+    notifyListeners();
+}
+
+/** Called once from app.tsx, before the first render: the browser sends these events before any card exists. */
 export function watchInstallPrompt(): void {
     openedByNativeApp();
+    const lastVisitAt = getLastVisitAt();
+    returning = lastVisitAt !== null && Date.now() - lastVisitAt > NEW_VISIT_MS;
     window.addEventListener('beforeinstallprompt', (event) => {
         // Desktop browsers send it too, and keep their own install button.
         if (currentInstallGuide() !== 'android') return;
@@ -131,7 +225,7 @@ export function watchInstallPrompt(): void {
         setPromptEvent(event as BeforeInstallPromptEvent);
     });
     window.addEventListener('appinstalled', () => {
-        finishInstallCard();
+        finishCard(INSTALL_CARD);
         setPromptEvent(null);
         trackEvent('pwa_install_action', {
             action: 'installed',
@@ -143,13 +237,21 @@ export function watchInstallPrompt(): void {
 /** Whether Chrome's install dialog can be opened now. */
 export function useCanPromptInstall(): boolean {
     return useSyncExternalStore(
-        (listener) => {
-            listeners.add(listener);
-            return () => listeners.delete(listener);
-        },
+        subscribe,
         () => promptEvent !== null,
         () => false,
     );
+}
+
+/** The steps to offer after «ليس الآن», while the cards stay away, or null. */
+function putOffInstallGuide(): InstallGuide | null {
+    const stored = answer(INSTALL_CARD);
+    return stored === 'done' || isCardDue(stored, Date.now()) ? null : currentInstallGuide();
+}
+
+/** The steps for an offer that is part of a page, or null when it should not show now. */
+export function useInstallOffer(when: 'due' | 'put-off'): InstallGuide | null {
+    return useSyncExternalStore(subscribe, when === 'due' ? dueInstallGuide : putOffInstallGuide, () => null);
 }
 
 /** Opens Chrome's install dialog. An event works once, so it is dropped after use. */

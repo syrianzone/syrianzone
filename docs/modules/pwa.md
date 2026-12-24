@@ -104,19 +104,22 @@ Limits:
 - One queue worker sends everything, 1000 followers per job. A job that dies
   loses its own 1000, because a retry would repeat the message to the rest.
 
-### Turn it on
+### The key pair
 
-Notifications are off until the server has a key pair. `/notifications` then
+Notifications are off on a server without a key pair. `/notifications` then
 says that they are not available.
 
-1. Make a pair: `php artisan tinker --execute='print_r(Minishlink\WebPush\VAPID::createVapidKeys());'`
-2. Set `WEB_PUSH_PUBLIC_KEY` and `WEB_PUSH_PRIVATE_KEY` in the server's `.env`,
-   and restart the container.
-3. Run `php artisan push:digest --dry-run` to read today's messages without
-   sending them.
+Production's pair is in the GitHub secrets `WEB_PUSH_PUBLIC_KEY` and
+`WEB_PUSH_PRIVATE_KEY`. Each deploy writes them to the server's `.env`. Keep the
+pair: a new one ends every subscription until its visitor changes a topic on
+`/notifications`.
 
-Keep the pair. A new pair ends every subscription until its visitor changes a
-topic on `/notifications`. Give staging its own.
+For another server, such as staging, make a separate pair and put it in that
+server's `.env`:
+
+`php artisan tinker --execute='print_r(Minishlink\WebPush\VAPID::createVapidKeys());'`
+
+`php artisan push:digest --dry-run` prints today's messages without sending them.
 
 ### Add a topic
 

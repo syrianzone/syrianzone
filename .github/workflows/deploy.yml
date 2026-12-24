@@ -236,13 +236,15 @@ jobs:
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
           X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
           X_EXPECTED_USER_ID: ${{ vars.X_EXPECTED_USER_ID }}
+          WEB_PUSH_PUBLIC_KEY: ${{ secrets.WEB_PUSH_PUBLIC_KEY }}
+          WEB_PUSH_PRIVATE_KEY: ${{ secrets.WEB_PUSH_PRIVATE_KEY }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: root
           key: ${{ secrets.VPS_SSH_KEY }}
           fingerprint: ${{ secrets.VPS_HOST_FINGERPRINT }}
           command_timeout: 10m
-          envs: X_TIERLIST_ENABLED,X_API_KEY,X_API_SECRET,X_ACCESS_TOKEN,X_ACCESS_TOKEN_SECRET,X_EXPECTED_USER_ID
+          envs: X_TIERLIST_ENABLED,X_API_KEY,X_API_SECRET,X_ACCESS_TOKEN,X_ACCESS_TOKEN_SECRET,X_EXPECTED_USER_ID,WEB_PUSH_PUBLIC_KEY,WEB_PUSH_PRIVATE_KEY
           # Upsert runtime secrets, then run the convergent deploy. Values stay
           # outside the repo. The new sha recreates the container so config cache
           # receives the latest environment.
@@ -286,6 +288,16 @@ jobs:
               printf '%s=%s\n' X_ACCESS_TOKEN_SECRET "$X_ACCESS_TOKEN_SECRET"
               printf '%s=%s\n' X_EXPECTED_USER_ID "$X_EXPECTED_USER_ID"
             } >> "$tmpfile"
+
+            # Without both keys, the pair already on the server stays: a lost pair
+            # ends every visitor's notifications.
+            if [ -n "$WEB_PUSH_PUBLIC_KEY" ] && [ -n "$WEB_PUSH_PRIVATE_KEY" ]; then
+              sed -i -E '/^WEB_PUSH_(PUBLIC|PRIVATE)_KEY=/d' "$tmpfile"
+              {
+                printf '%s=%s\n' WEB_PUSH_PUBLIC_KEY "$WEB_PUSH_PUBLIC_KEY"
+                printf '%s=%s\n' WEB_PUSH_PRIVATE_KEY "$WEB_PUSH_PRIVATE_KEY"
+              } >> "$tmpfile"
+            fi
             chown root:root "$tmpfile"
             chmod 600 "$tmpfile"
             mv "$tmpfile" "$envfile"
@@ -392,6 +404,8 @@ jobs:
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
           X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
           X_EXPECTED_USER_ID: ${{ vars.X_EXPECTED_USER_ID }}
+          WEB_PUSH_PUBLIC_KEY: ${{ secrets.WEB_PUSH_PUBLIC_KEY }}
+          WEB_PUSH_PRIVATE_KEY: ${{ secrets.WEB_PUSH_PRIVATE_KEY }}
         run: |
           set -euo pipefail
           install -d -m 700 ~/.ssh
@@ -447,6 +461,8 @@ jobs:
              X_ACCESS_TOKEN=$(printf '%q' "$X_ACCESS_TOKEN") \
              X_ACCESS_TOKEN_SECRET=$(printf '%q' "$X_ACCESS_TOKEN_SECRET") \
              X_EXPECTED_USER_ID=$(printf '%q' "$X_EXPECTED_USER_ID") \
+             WEB_PUSH_PUBLIC_KEY=$(printf '%q' "$WEB_PUSH_PUBLIC_KEY") \
+             WEB_PUSH_PRIVATE_KEY=$(printf '%q' "$WEB_PUSH_PRIVATE_KEY") \
              SHA=$(printf '%q' "$SHA") bash -s" <<'REMOTE'
             set -euo pipefail
             cd /opt/syrianzone
@@ -492,6 +508,16 @@ jobs:
               printf '%s=%s\n' X_ACCESS_TOKEN_SECRET "$X_ACCESS_TOKEN_SECRET"
               printf '%s=%s\n' X_EXPECTED_USER_ID "$X_EXPECTED_USER_ID"
             } >> "$tmpfile"
+
+            # Without both keys, the pair already on the server stays: a lost pair
+            # ends every visitor's notifications.
+            if [ -n "$WEB_PUSH_PUBLIC_KEY" ] && [ -n "$WEB_PUSH_PRIVATE_KEY" ]; then
+              sed -i -E '/^WEB_PUSH_(PUBLIC|PRIVATE)_KEY=/d' "$tmpfile"
+              {
+                printf '%s=%s\n' WEB_PUSH_PUBLIC_KEY "$WEB_PUSH_PUBLIC_KEY"
+                printf '%s=%s\n' WEB_PUSH_PRIVATE_KEY "$WEB_PUSH_PRIVATE_KEY"
+              } >> "$tmpfile"
+            fi
             chown root:root "$tmpfile"
             chmod 600 "$tmpfile"
             mv "$tmpfile" "$envfile"

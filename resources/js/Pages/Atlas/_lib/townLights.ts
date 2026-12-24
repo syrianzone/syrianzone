@@ -44,13 +44,16 @@ export const returnedLights = (towns: Town[]) => towns.flatMap((town) => (town.r
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
-/** The gold of the lights that were back by a month; while it plays each one flares as it comes on. */
-export const glowsAt = (returned: ReturnType<typeof returnedLights>, clock: number, playing: boolean): Glow[] =>
-  returned.map(({ month, ...place }) => ({
-    ...place,
-    shown: clamp((clock - month) * 2.5 + (playing ? 0 : 1)),
-    flash: playing && clock >= month ? Math.max(0, 1 - (clock - month) / 1.8) : 0,
-  }));
+/** The gold of the lights that were back by a month; while it plays each one after the month it starts from flares as it comes on. */
+export const glowsAt = (returned: ReturnType<typeof returnedLights>, clock: number, playing: boolean, from = -1): Glow[] =>
+  returned.map(({ month, ...place }) => {
+    const arriving = playing && month > from;
+    return {
+      ...place,
+      shown: clamp((clock - month) * 2.5 + (arriving ? 0 : 1)),
+      flash: arriving && clock >= month ? Math.max(0, 1 - (clock - month) / 1.8) : 0,
+    };
+  });
 
 /** How gold a cell is at a distance from a returned light, 0..1. */
 export const goldAt = (distance: number, reach: number) => Math.min(1, 1.5 * Math.exp(-((distance / reach) ** 2)));

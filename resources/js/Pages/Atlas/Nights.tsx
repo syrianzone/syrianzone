@@ -11,7 +11,7 @@ import { defaultReference, updateNightsUrl } from './_lib/nightsComparison';
 import { nightsTimeline } from './_lib/nights';
 import { nightsCopy } from './_lib/nightsCopy';
 import type { NightsMode } from './_lib/nightsMode';
-import { isReturnedLink, returnedUrl } from './_lib/nightsReturned';
+import { isReturnedLink, returnedStep, returnedUrl } from './_lib/nightsReturned';
 import { isSkyLink, skyUrl } from './_lib/nightsSky';
 
 type View = 'sky' | 'lights' | 'returned';
@@ -55,6 +55,7 @@ export default function AtlasNightsPage(props: Omit<NightsLightsProps, 'onLeave'
   }
 
   function open(view: 'sky' | 'returned', gov?: string) {
+    if (view === stage.view) return;
     replaceUrl((view === 'sky' ? skyUrl : returnedUrl)(window.location.href, { gov }));
     setStage({ view, read: true, gov, pressed: true });
   }
@@ -91,7 +92,12 @@ export default function AtlasNightsPage(props: Omit<NightsLightsProps, 'onLeave'
             setStage({ view: 'sky', read: true, gov });
           }} />
         ) : stage.view === 'returned' ? (
-          <NightsReturned gov={stage.gov} focusTab={stage.pressed} onMode={onMode} onGov={(gov) => setStage({ view: 'returned', gov })} />
+          <NightsReturned gov={stage.gov} focusTab={stage.pressed} onMode={onMode} onGov={(gov) => {
+            // The month stays the one in the address: while the months play it is not written.
+            const step = returnedStep(new URLSearchParams(window.location.search));
+            replaceUrl(returnedUrl(window.location.href, { gov, step }));
+            setStage({ view: 'returned', gov });
+          }} />
         ) : (
           <NightsLights
             key={nights.series ?? 'vnp46a3'}

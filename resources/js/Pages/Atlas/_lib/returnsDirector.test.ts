@@ -16,7 +16,8 @@ function direct(reducedMotion: boolean) {
   const scene = { light: { show: vi.fn(), setGlows }, markBack } as unknown as TownMap;
   const director = new ReturnsDirector(scene, towns, (step, playing) => seen.push({ step, playing }));
   const shown = () => (setGlows.mock.lastCall?.[0] ?? []).filter((glow) => glow.shown === 1).length;
-  return { director, seen, shown, marked: () => markBack.mock.calls.map(([month]) => month) };
+  const flaring = () => (setGlows.mock.lastCall?.[0] ?? []).filter((glow) => glow.flash > 0).length;
+  return { director, seen, shown, flaring, marked: () => markBack.mock.calls.map(([month]) => month) };
 }
 
 beforeEach(() => {
@@ -74,6 +75,21 @@ describe.each([['moving', false], ['with reduced motion', true]])('playing, %s',
     director.play(6);
     expect(seen.at(-1)).toEqual({ step: 6, playing: true });
   });
+});
+
+it('keeps the lights of the month it starts from lit, and flares only the new ones', async () => {
+  const { director, shown, flaring } = direct(false);
+  const months = towns.flatMap((town) => (town.population > 0 && town.relit ? [town.relit.monthsAfter] : []));
+  const from = 5;
+  expect(months).toContain(from);
+  director.goTo(from);
+  const lit = shown();
+  director.play(from);
+  await vi.advanceTimersByTimeAsync(100);
+  expect(shown()).toBe(lit);
+  expect(flaring()).toBe(0);
+  await vi.advanceTimersByTimeAsync(850);
+  expect(flaring()).toBe(months.filter((month) => month === from + 1).length);
 });
 
 it('says nothing more once it is closed', async () => {

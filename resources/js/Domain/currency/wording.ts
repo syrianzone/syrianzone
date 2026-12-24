@@ -25,11 +25,12 @@ const PIASTRE_OBJECT_FORMS: ArabicCountForms = { one: 'قرشاً واحداً',
 
 const PIASTRES_PER_LIRA = 100;
 
-/** `formatArabicCount` for money: thousands are grouped, and a fraction takes the singular. */
+/** `formatArabicCount` for money: thousands are grouped, a fraction takes the singular, and the noun follows the figure as shown. */
 export function countPhrase(count: number, forms: ArabicCountForms): string {
     const digits = formatCurrencyNumber(count);
-    if (!Number.isInteger(count)) return `${digits} ${forms.hundred ?? forms.many}`;
-    return formatArabicCount(count, forms).replace(/^\d+/, digits);
+    const shown = Number(digits.replaceAll(',', ''));
+    if (!Number.isInteger(shown)) return `${digits} ${forms.hundred ?? forms.many}`;
+    return formatArabicCount(shown, forms).replace(/^\d+/, digits);
 }
 
 /** The noun after a figure that always keeps its digits, such as the converter's result: «10 ليرات», «2 ليرة». */

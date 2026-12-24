@@ -29,6 +29,7 @@ import concurrent.futures
 import hashlib
 import io
 import json
+import os
 import sys
 import urllib.parse
 import urllib.request
@@ -169,14 +170,12 @@ def precompute_modis_lookup(
 
 
 def target_months() -> list[tuple[int, int, str]]:
-    """Hybrid timeline: April 2012..2026 + every month of 2025..2026."""
+    """Hybrid timeline: April 2012..2026 + every available month of 2025..2026."""
     months: dict[tuple[int, int], str] = {}
     for yr in range(2012, 2027):
         months[(yr, 4)] = "spring"
     for yr in (2025, 2026):
         for mo in range(1, 13):
-            if yr == 2026 and mo > 11:
-                continue
             months.setdefault((yr, mo), "monthly")
     return [(yr, mo, kind) for (yr, mo), kind in sorted(months.items())]
 
@@ -359,12 +358,11 @@ def main() -> int:
     short_hash = digest[:12]
 
     OUT_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    # Remove older ndvi-*.bin files cleanly
-    for old in OUT_ASSETS_DIR.glob("ndvi-*.bin"):
-        old.unlink()
     bin_name = f"ndvi-{short_hash}.bin"
     bin_path = OUT_ASSETS_DIR / bin_name
-    bin_path.write_bytes(compressed)
+    tmp_bin = OUT_ASSETS_DIR / f".{bin_name}.tmp"
+    tmp_bin.write_bytes(compressed)
+    os.replace(tmp_bin, bin_path)
 
     manifest = {
         "version": 1,
@@ -393,11 +391,18 @@ def main() -> int:
         "frames": frames_meta,
     }
 
-    OUT_MANIFEST.write_text(
+    tmp_manifest = OUT_MANIFEST.with_name(f".{OUT_MANIFEST.name}.tmp")
+    tmp_manifest.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
         newline="\n",
     )
+    os.replace(tmp_manifest, OUT_MANIFEST)
+
+    # Remove older ndvi-*.bin files only after the new binary and manifest are published.
+    for old in OUT_ASSETS_DIR.glob("ndvi-*.bin"):
+        if old != bin_path:
+            old.unlink()
     print(
         f"Wrote {bin_path.relative_to(ROOT)} ({len(compressed) / 1024:.1f} KiB, {len(frames_meta)} frames) "
         f"and {OUT_MANIFEST.relative_to(ROOT)}."

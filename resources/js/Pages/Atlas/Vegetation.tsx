@@ -153,13 +153,13 @@ export default function AtlasVegetationPage() {
   const beforeFrame = NDVI_FRAMES[beforeIdx] ?? NDVI_FRAMES[DEFAULT_BEFORE_IDX];
   const afterFrame = NDVI_FRAMES[afterIdx] ?? NDVI_FRAMES[DEFAULT_AFTER_IDX];
 
-  // Recompute inspected MODIS pixel reading whenever dates or view change.
+  // Recompute inspected MODIS pixel reading whenever readiness, dates, or view change.
   const ndviInspected = useMemo(() => {
-    if (!ndviPoint) return null;
+    if (!ndviPoint || !ndviGrid.ready) return null;
     if (view === 'ndvi') return inspectNdvi(ndviPoint.x, ndviPoint.y, ndviPoint.govId, ndviIdx);
     if (view === 'compare') return inspectNdvi(ndviPoint.x, ndviPoint.y, ndviPoint.govId, afterIdx, beforeIdx);
     return null;
-  }, [ndviPoint, view, inspectNdvi, ndviIdx, afterIdx, beforeIdx]);
+  }, [ndviPoint, ndviGrid.ready, view, inspectNdvi, ndviIdx, afterIdx, beforeIdx]);
 
   // Auto-advance timeline while playing; pause on tab hide or view switch.
   const scopedIndices = useMemo(() => indicesForScope(timelineScope), [timelineScope]);

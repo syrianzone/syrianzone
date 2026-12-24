@@ -75,7 +75,10 @@ export const UnitList = memo(function UnitList({
                 {group.rows.map((row) => {
                   const selected = row.unit.id === selectedId;
                   const swatch = swatchFor(indicator, level, row.value);
-                  const share = row.value === undefined || max <= 0 ? 0 : Math.max(0.02, Math.min(1, row.value / max));
+                  const share =
+                    row.value === undefined || max <= 0
+                      ? 0
+                      : Math.max(0.02, Math.min(1, Math.abs(row.value) / max));
 
                   return (
                     <li

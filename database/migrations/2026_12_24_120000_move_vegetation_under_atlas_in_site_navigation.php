@@ -14,6 +14,36 @@ return new class extends Migration
 {
     public function up(): void
     {
+        $this->moveVegetationEntry(
+            fromParent: 'ghars',
+            removeId: 'ghars_vegetation',
+            removeHref: '/ghars/vegetation',
+            toParent: 'atlas',
+            newId: 'atlas_vegetation',
+            newHref: '/atlas/vegetation',
+        );
+    }
+
+    public function down(): void
+    {
+        $this->moveVegetationEntry(
+            fromParent: 'atlas',
+            removeId: 'atlas_vegetation',
+            removeHref: '/atlas/vegetation',
+            toParent: 'ghars',
+            newId: 'ghars_vegetation',
+            newHref: '/ghars/vegetation',
+        );
+    }
+
+    private function moveVegetationEntry(
+        string $fromParent,
+        string $removeId,
+        string $removeHref,
+        string $toParent,
+        string $newId,
+        string $newHref,
+    ): void {
         if (! Schema::hasTable('site_settings')) {
             return;
         }
@@ -39,13 +69,13 @@ return new class extends Migration
                 continue;
             }
 
-            if ($id($item) === 'ghars' && is_array($item['subCategories'] ?? null)) {
+            if ($id($item) === $fromParent && is_array($item['subCategories'] ?? null)) {
                 $before = count($item['subCategories']);
                 $item['subCategories'] = array_values(array_filter(
                     $item['subCategories'],
                     fn (mixed $sub): bool => ! (
                         is_array($sub)
-                        && (($sub['id'] ?? null) === 'ghars_vegetation' || ($sub['href'] ?? null) === '/ghars/vegetation')
+                        && (($sub['id'] ?? null) === $removeId || ($sub['href'] ?? null) === $removeHref)
                     ),
                 ));
                 if (count($item['subCategories']) !== $before) {
@@ -53,16 +83,16 @@ return new class extends Migration
                 }
             }
 
-            if ($id($item) === 'atlas') {
+            if ($id($item) === $toParent) {
                 $subs = is_array($item['subCategories'] ?? null) ? $item['subCategories'] : [];
-                if (! in_array('/atlas/vegetation', array_column($subs, 'href'), true)) {
+                if (! in_array($newHref, array_column($subs, 'href'), true)) {
                     $subs[] = [
-                        'id' => 'atlas_vegetation',
+                        'id' => $newId,
                         'title' => 'الغطاء النباتي في سوريا',
                         'subtitle' => 'خريطة الغطاء الأرضي ورصد الجفاف والتغير التاريخي',
-                        'href' => '/atlas/vegetation',
+                        'href' => $newHref,
                         'type' => 'web',
-                        'target' => '/atlas/vegetation',
+                        'target' => $newHref,
                         'iconKey' => 'ghars',
                         'iconUrl' => null,
                     ];
@@ -85,10 +115,5 @@ return new class extends Migration
             ]);
 
         SiteSetting::flushNavigationCache();
-    }
-
-    public function down(): void
-    {
-        // The previous release lists vegetation under ghars in its own defaults.
     }
 };

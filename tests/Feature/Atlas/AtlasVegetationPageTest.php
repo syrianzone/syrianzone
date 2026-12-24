@@ -87,4 +87,10 @@ test('a saved menu moves vegetation from ghars to atlas idempotently without los
         ->and($atlas['title'])->toBe('أطلسنا')
         ->and(array_column($atlas['subCategories'], 'href'))->toBe(['/atlas/telecom', '/atlas/vegetation'])
         ->and(array_column($ghars['subCategories'], 'href'))->toBe(['/ghars/advisor']);
+
+    (require database_path('migrations/2026_12_24_120000_move_vegetation_under_atlas_in_site_navigation.php'))->down();
+
+    $rolledBack = collect(SiteSetting::getNavigation()['items']);
+    expect(array_column($rolledBack->firstWhere('id', 'atlas')['subCategories'], 'href'))->toBe(['/atlas/telecom'])
+        ->and(array_column($rolledBack->firstWhere('id', 'ghars')['subCategories'], 'href'))->toBe(['/ghars/advisor', '/ghars/vegetation']);
 });

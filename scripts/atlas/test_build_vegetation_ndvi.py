@@ -46,6 +46,9 @@ class TestModisQualityMask(unittest.TestCase):
         out = MOD.sample_tile_3x3(ndvi, np.array([1]), np.array([1]), reliability)
         self.assertAlmostEqual(float(out[0]), 0.30, places=4)
 
+    def test_target_months_includes_december_2026(self) -> None:
+        self.assertIn((2026, 12, "monthly"), MOD.target_months())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -196,13 +196,15 @@ export const AtlasMap = memo(function AtlasMap({
   const districtLabels = districts !== null && focused !== null
     ? districts.districts.filter((shape) => shape.governorate === focused)
     : [];
+  const hasDistrictNames = districtLabels.some((shape) => names.has(`dist:${shape.id}`));
 
+  const isDynamicUnderlay = typeof underlay === 'function';
   const splitX = (pct: number): number => {
     if (pane.width <= 0) return (pct / 100) * width;
     const screenX = (pct / 100) * pane.width;
     return ((screenX - t.x) / t.k - fit.dx) / fit.s;
   };
-  const renderedUnderlay = typeof underlay === 'function' ? underlay({ splitX }) : underlay;
+  const renderedUnderlay = isDynamicUnderlay ? underlay({ splitX }) : underlay;
 
   const handleFillClick = (unitId: string, event: MouseEvent<SVGGElement>) => {
     onSelect(unitId);
@@ -220,11 +222,14 @@ export const AtlasMap = memo(function AtlasMap({
     <div className="relative h-full w-full">
       {/* The zoom is a composited layer transform on this wrapper, not on the
           drawing: the wrapper's bitmap is what the compositor scales, so the
-          hundred paths are rasterised once instead of every frame. */}
+          hundred paths are rasterised once instead of every frame. Dynamic
+          function underlays (e.g. swipe dividers) snap directly so the clip
+          never separates from the stationary overlay during a 300ms glide. */}
       <div
         className={cn(
-          'h-full w-full transition-transform duration-300 ease-out motion-reduce:transition-none',
-          zoom.animating && 'will-change-transform',
+          'h-full w-full motion-reduce:transition-none',
+          !isDynamicUnderlay && 'transition-transform duration-300 ease-out',
+          !isDynamicUnderlay && zoom.animating && 'will-change-transform',
         )}
         style={{ transform: `translate(${t.x}px, ${t.y}px) scale(${t.k})`, transformOrigin: '0 0' }}
       >
@@ -323,21 +328,21 @@ export const AtlasMap = memo(function AtlasMap({
               })}
             </g>
 
-            {/* Governorate names at the national view; in focus mode the
-                focused governorate's districts are named instead. The size
-                floor keeps them legible on a phone-width pane. */}
-            {focus === null && (
+            {/* Governorate names at the national view, or for the focused
+                governorate when no district names are supplied; otherwise the
+                focused governorate's districts are named instead. */}
+            {(focus === null || !hasDistrictNames) && (
               <g className="pointer-events-none fill-foreground/80 stroke-card" style={{ paintOrder: 'stroke' }}>
-                {governorates.map((shape) => (
+                {(focus === null ? governorates : governorates.filter((shape) => shape.id === focused)).map((shape) => (
                   <text
                     key={shape.id}
                     x={(labelPlaces?.[shape.id] ?? shape.label).x}
                     y={(labelPlaces?.[shape.id] ?? shape.label).y}
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    fontSize={labelSize}
+                    fontSize={focus === null ? labelSize : labelSize / t.k}
                     fontWeight={500}
-                    strokeWidth={2.5}
+                    strokeWidth={focus === null ? 2.5 : 2.5 / t.k}
                     strokeLinejoin="round"
                   >
                     {names.get(`gov:${shape.id}`) ?? ''}
@@ -346,7 +351,7 @@ export const AtlasMap = memo(function AtlasMap({
               </g>
             )}
 
-            {districtLabels.length > 0 && (
+            {hasDistrictNames && (
               <g className="pointer-events-none fill-foreground/80 stroke-card" style={{ paintOrder: 'stroke' }}>
                 {districtLabels.map((shape) => {
                   const scale = districtLabelScale(shape.label.size);

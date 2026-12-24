@@ -28,6 +28,12 @@ describe('nextHolidayFrom', () => {
     expect(next.daysLeft).toBe(2);
   });
 
+  it('stays expected when a lunar holiday shares its day with a fixed one', () => {
+    const next = nextHolidayFrom(on(2038, 4, 17));
+    expect(next.nameAr).toBe('عيد الجلاء والمولد النبوي الشريف');
+    expect(next.isExpected).toBe(true);
+  });
+
   it('looks into the next year once this year is over', () => {
     const next = nextHolidayFrom(on(2026, 12, 26));
     expect(next.date).toEqual(on(2027, 1, 1));

@@ -58,6 +58,7 @@ export function nextHolidayFrom(today: Date): Holiday & { daysLeft: number } {
         ...same[0],
         nameAr: same.map((h) => h.nameAr).join(' و'),
         description: same.map((h) => h.description).join(' '),
+        isExpected: same.some((h) => h.isExpected),
         daysLeft: daysUntil(same[0].date, today),
     };
 }

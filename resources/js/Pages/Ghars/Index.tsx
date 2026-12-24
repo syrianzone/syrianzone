@@ -260,13 +260,13 @@ export default function GharsIndex({ plants, stats, campaignsCount = 0, sources,
                                 </h2>
                                 <p className="text-sm leading-relaxed text-muted-foreground">
                                     خريطة تفاعلية للغطاء الأرضي بدقة 10 أمتار (FAO 2024)، ورصد الحالة الراهنة للجفاف
-                                    والاخضرار، وسجل خسارة الغطاء الشجري 2001–2025.
+                                    والاخضرار، وسجل خسارة الغطاء الشجري 2001–2025 ضمن أطلس سوريا.
                                 </p>
                             </div>
                             <Button variant="outline" asChild className="shrink-0 gap-2">
-                                <Link href="/ghars/vegetation" prefetch>
+                                <Link href="/atlas/vegetation" prefetch>
                                     <Layers className="h-4 w-4" aria-hidden="true" />
-                                    استكشف خريطة الغطاء النباتي
+                                    استكشف الغطاء النباتي في أطلس سوريا
                                 </Link>
                             </Button>
                         </section>

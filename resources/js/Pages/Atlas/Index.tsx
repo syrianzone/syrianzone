@@ -216,7 +216,8 @@ function Atlas({ atlas, groups }: { atlas: AtlasSummary; groups: ReturnType<type
           <nav aria-label="أقسام الأطلس" className="flex flex-wrap gap-x-1">
             <Button asChild variant="ghost" size="sm"><Link href={focused ? `/atlas/nights?gov=${focused}` : '/atlas/nights'}>سوريا في الليل</Link></Button>
             <Button asChild variant="ghost" size="sm"><Link href="/atlas/my-town">بلدتي اليوم</Link></Button>
-            <Button asChild variant="ghost" size="sm"><Link href="/atlas/telecom">خريطة الاتصالات</Link></Button>
+            <Button asChild variant="ghost" size="sm"><Link href={focused ? `/atlas/telecom?f=${focused}` : '/atlas/telecom'}>خريطة الاتصالات</Link></Button>
+            <Button asChild variant="ghost" size="sm"><Link href={focused ? `/atlas/vegetation?f=${focused}` : '/atlas/vegetation'}>الغطاء النباتي</Link></Button>
             <Button asChild variant="ghost" size="sm"><a href="#atlas-data">جدول البيانات</a></Button>
             <Button asChild variant="ghost" size="sm"><a href="#sources">المصادر</a></Button>
             {comparedUnits.length > 0 && (

@@ -6,12 +6,13 @@ import { cn } from "@/Lib/utils"
 interface ScrollAreaProps extends React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root> {
     viewportClassName?: string
     scrollbarClassName?: string
+    thumbClassName?: string
 }
 
 const ScrollArea = React.forwardRef<
     React.ElementRef<typeof ScrollAreaPrimitive.Root>,
     ScrollAreaProps
->(({ className, viewportClassName, scrollbarClassName, children, ...props }, ref) => (
+>(({ className, viewportClassName, scrollbarClassName, thumbClassName, children, ...props }, ref) => (
     <ScrollAreaPrimitive.Root
         ref={ref}
         className={cn("relative overflow-hidden", className)}
@@ -23,7 +24,7 @@ const ScrollArea = React.forwardRef<
         >
             {children}
         </ScrollAreaPrimitive.Viewport>
-        <ScrollBar className={scrollbarClassName} />
+        <ScrollBar className={scrollbarClassName} thumbClassName={thumbClassName} />
         <ScrollAreaPrimitive.Corner />
     </ScrollAreaPrimitive.Root>
 ))
@@ -31,8 +32,8 @@ ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName
 
 const ScrollBar = React.forwardRef<
     React.ElementRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>,
-    React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>
->(({ className, orientation = "vertical", ...props }, ref) => (
+    React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar> & { thumbClassName?: string }
+>(({ className, thumbClassName, orientation = "vertical", ...props }, ref) => (
     <ScrollAreaPrimitive.ScrollAreaScrollbar
         ref={ref}
         orientation={orientation}
@@ -46,7 +47,7 @@ const ScrollBar = React.forwardRef<
         )}
         {...props}
     >
-        <ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-muted-foreground/80" />
+        <ScrollAreaPrimitive.ScrollAreaThumb className={cn("relative flex-1 rounded-full bg-muted-foreground/80", thumbClassName)} />
     </ScrollAreaPrimitive.ScrollAreaScrollbar>
 ))
 ScrollBar.displayName = ScrollAreaPrimitive.ScrollAreaScrollbar.displayName

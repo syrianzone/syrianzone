@@ -34,7 +34,7 @@ import sys
 PUBLIC_ROUTES = [
     "/", "/about", "/changelog", "/notifications", "/privacy", "/terms", "/stats",
     "/syofficial", "/phonebook", "/govapps", "/house",
-    "/justice", "/sites", "/syrian-contributors", "/syid", "/syid/logo", "/syid/flag", "/atlas", "/atlas/telecom", "/atlas/nights", "/atlas/my-town",
+    "/justice", "/sites", "/syrian-contributors", "/syid", "/syid/logo", "/syid/flag", "/atlas", "/atlas/telecom", "/atlas/nights", "/atlas/my-town", "/atlas/vegetation",
     "/crossings", "/governorates", "/shawarma", "/roznama", "/priorities", "/alignment",
     "/compass", "/compass/stats", "/tierlist", "/tierlist/leaderboard",
     "/polls", "/guesswho", "/muslim",
@@ -44,7 +44,7 @@ PUBLIC_ROUTES = [
     "/board",
     "/mishwar", "/transit", "/transit/studio", "/currency",
     "/promises", "/promises/suggest",
-    "/govtcvs", "/govtcvs/movements", "/ministries", "/gov-web", "/wild", "/ghars", "/ghars/advisor", "/ghars/campaigns", "/ghars/vegetation", "/abroad", "/jobs",
+    "/govtcvs", "/govtcvs/movements", "/ministries", "/gov-web", "/wild", "/ghars", "/ghars/advisor", "/ghars/campaigns", "/abroad", "/jobs",
     "/recipes", "/recipes/about", "/recipes/cities", "/recipes/lists", "/recipes/meal-plans", "/recipes/randomizer",
 ]
 # Sample record pages whose parameterized route pattern is registered in web.php

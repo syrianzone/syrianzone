@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { cn } from '@/Lib/utils';
 import { swatchFor, type AtlasIndicator } from '@/Domain/atlas/indicators';
 import { drawingId, type AtlasLevel } from '@/Domain/atlas/units';
@@ -16,6 +16,7 @@ const { width, height, outline, sea, neighbours, governorates, governorateLabel,
 
 /** One pattern per page: the atlas is the only drawing that hatches. */
 const HATCH_ID = 'atlas-no-data';
+const OUTLINE_CLIP_ID = 'atlas-outline-clip';
 
 /**
  * The smallest a governorate name may draw, in CSS pixels. The drawing sizes
@@ -35,6 +36,12 @@ export interface OverlayScale {
   labelSize: number;
   /** The focus zoom: 1 for the whole country. */
   zoom: number;
+}
+
+/** Coordinates helper passed to function underlays (e.g. zoom-locked swipe clipping). */
+export interface UnderlayFrame {
+  /** Converts a horizontal percentage (0..100) of the visible pane into SVG map X units. */
+  splitX: (pct: number) => number;
 }
 
 interface Shape {
@@ -76,8 +83,11 @@ export const AtlasMap = memo(function AtlasMap({
   hoveredId,
   names,
   onSelect,
+  onSelectPoint,
   onHover,
   onUnfocus,
+  underlay,
+  transparentFills = false,
   overlay,
   seaLabel = true,
   labelPlaces,
@@ -93,9 +103,15 @@ export const AtlasMap = memo(function AtlasMap({
   selectedId: string | null;
   hoveredId: string | null;
   onSelect: (unitId: string) => void;
+  /** Optional click callback with SVG map coordinates (1000×831) for pixel-level inspection. */
+  onSelectPoint?: (point: { unitId: string; x: number; y: number }) => void;
   /** Previews a unit; the page ignores it on devices that cannot hover. */
   onHover: (unitId: string | null) => void;
   onUnfocus: () => void;
+  /** Raster or vector layer clipped to Syria's outline, drawn under borders and fills. */
+  underlay?: ReactNode | ((frame: UnderlayFrame) => ReactNode);
+  /** Keep fill paths transparent so `underlay` remains visible while clicks/hovers still work. */
+  transparentFills?: boolean;
   /**
    * More drawing, in the map's own units, over the fills and borders and under
    * the names (/atlas/telecom's dots and cables). Pass a stable
@@ -180,16 +196,40 @@ export const AtlasMap = memo(function AtlasMap({
   const districtLabels = districts !== null && focused !== null
     ? districts.districts.filter((shape) => shape.governorate === focused)
     : [];
+  const hasDistrictNames = districtLabels.some((shape) => names.has(`dist:${shape.id}`));
+
+  const isDynamicUnderlay = typeof underlay === 'function';
+  const splitX = (pct: number): number => {
+    if (pane.width <= 0) return (pct / 100) * width;
+    const screenX = (pct / 100) * pane.width;
+    return ((screenX - t.x) / t.k - fit.dx) / fit.s;
+  };
+  const renderedUnderlay = isDynamicUnderlay ? underlay({ splitX }) : underlay;
+
+  const handleFillClick = (unitId: string, event: MouseEvent<SVGGElement>) => {
+    onSelect(unitId);
+    if (!onSelectPoint || !svgRef.current) return;
+    const ctm = svgRef.current.getScreenCTM();
+    if (!ctm) return;
+    const pt = svgRef.current.createSVGPoint();
+    pt.x = event.clientX;
+    pt.y = event.clientY;
+    const mapped = pt.matrixTransform(ctm.inverse());
+    onSelectPoint({ unitId, x: mapped.x, y: mapped.y });
+  };
 
   return (
     <div className="relative h-full w-full">
       {/* The zoom is a composited layer transform on this wrapper, not on the
           drawing: the wrapper's bitmap is what the compositor scales, so the
-          hundred paths are rasterised once instead of every frame. */}
+          hundred paths are rasterised once instead of every frame. Dynamic
+          function underlays (e.g. swipe dividers) snap directly so the clip
+          never separates from the stationary overlay during a 300ms glide. */}
       <div
         className={cn(
-          'h-full w-full transition-transform duration-300 ease-out motion-reduce:transition-none',
-          zoom.animating && 'will-change-transform',
+          'h-full w-full motion-reduce:transition-none',
+          !isDynamicUnderlay && 'transition-transform duration-300 ease-out',
+          !isDynamicUnderlay && zoom.animating && 'will-change-transform',
         )}
         style={{ transform: `translate(${t.x}px, ${t.y}px) scale(${t.k})`, transformOrigin: '0 0' }}
       >
@@ -205,6 +245,11 @@ export const AtlasMap = memo(function AtlasMap({
             <pattern id={HATCH_ID} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <line x1={0} y1={0} x2={0} y2={6} strokeWidth={2} className="stroke-muted-foreground/35" />
             </pattern>
+            {renderedUnderlay && (
+              <clipPath id={OUTLINE_CLIP_ID}>
+                <path d={outline} />
+              </clipPath>
+            )}
           </defs>
 
           {/* The neighbours' land, flat: a click outside Syria returns to the country. */}
@@ -213,6 +258,11 @@ export const AtlasMap = memo(function AtlasMap({
           <g>
             <path d={sea} className="fill-background" onClick={onUnfocus} />
             <path d={outline} className="fill-card" />
+            {renderedUnderlay && (
+              <g clipPath={`url(#${OUTLINE_CLIP_ID})`} className="pointer-events-none">
+                {renderedUnderlay}
+              </g>
+            )}
 
             {fills !== null && (
               <Fills
@@ -221,7 +271,8 @@ export const AtlasMap = memo(function AtlasMap({
                 level={level}
                 values={pending ? null : values}
                 focused={focused}
-                onSelect={onSelect}
+                transparentFills={transparentFills}
+                onSelect={handleFillClick}
                 onHover={onHover}
               />
             )}
@@ -277,21 +328,21 @@ export const AtlasMap = memo(function AtlasMap({
               })}
             </g>
 
-            {/* Governorate names at the national view; in focus mode the
-                focused governorate's districts are named instead. The size
-                floor keeps them legible on a phone-width pane. */}
-            {focus === null && (
+            {/* Governorate names at the national view, or for the focused
+                governorate when no district names are supplied; otherwise the
+                focused governorate's districts are named instead. */}
+            {(focus === null || !hasDistrictNames) && (
               <g className="pointer-events-none fill-foreground/80 stroke-card" style={{ paintOrder: 'stroke' }}>
-                {governorates.map((shape) => (
+                {(focus === null ? governorates : governorates.filter((shape) => shape.id === focused)).map((shape) => (
                   <text
                     key={shape.id}
                     x={(labelPlaces?.[shape.id] ?? shape.label).x}
                     y={(labelPlaces?.[shape.id] ?? shape.label).y}
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    fontSize={labelSize}
+                    fontSize={focus === null ? labelSize : labelSize / t.k}
                     fontWeight={500}
-                    strokeWidth={2.5}
+                    strokeWidth={focus === null ? 2.5 : 2.5 / t.k}
                     strokeLinejoin="round"
                   >
                     {names.get(`gov:${shape.id}`) ?? ''}
@@ -300,7 +351,7 @@ export const AtlasMap = memo(function AtlasMap({
               </g>
             )}
 
-            {districtLabels.length > 0 && (
+            {hasDistrictNames && (
               <g className="pointer-events-none fill-foreground/80 stroke-card" style={{ paintOrder: 'stroke' }}>
                 {districtLabels.map((shape) => {
                   const scale = districtLabelScale(shape.label.size);
@@ -357,6 +408,7 @@ const Fills = memo(function Fills({
   level,
   values,
   focused,
+  transparentFills,
   onSelect,
   onHover,
 }: {
@@ -365,16 +417,21 @@ const Fills = memo(function Fills({
   level: AtlasLevel;
   values: Values;
   focused: string | null;
-  onSelect: (unitId: string) => void;
+  transparentFills: boolean;
+  onSelect: (unitId: string, event: MouseEvent<SVGGElement>) => void;
   onHover: (unitId: string | null) => void;
 }) {
   return (
     <g strokeLinejoin="round">
       {shapes.map((shape) => {
         const value = values?.[shape.unitId];
-        const missing = values !== null && value === undefined;
-        const fill = values === null ? 'fill-card' : swatchFor(indicator, level, value).fill;
+        const missing = !transparentFills && values !== null && value === undefined;
         const dimmed = focused !== null && shape.governorate !== focused;
+        const fill = transparentFills
+          ? (dimmed ? 'fill-card/55' : 'fill-transparent')
+          : values === null
+            ? 'fill-card'
+            : swatchFor(indicator, level, value).fill;
 
         return (
           <g
@@ -382,8 +439,8 @@ const Fills = memo(function Fills({
             // Dimmed without a transition on purpose: `opacity` on a group is
             // not composited, so animating it re-rasterises the group every
             // frame of the zoom (doc 02 § Zoom).
-            className={cn('cursor-pointer', dimmed && 'opacity-45')}
-            onClick={() => onSelect(shape.unitId)}
+            className={cn('cursor-pointer', !transparentFills && dimmed && 'opacity-45')}
+            onClick={(event) => onSelect(shape.unitId, event)}
             onMouseEnter={() => onHover(shape.unitId)}
             onMouseLeave={() => onHover(null)}
           >

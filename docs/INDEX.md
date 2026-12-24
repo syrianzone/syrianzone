@@ -67,6 +67,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | [modules/atlas.md](modules/atlas.md) | Atlas of Syria at `/atlas` and the dark-sky and night-lights views at `/atlas/nights`: the drawn governorate and district map, its data (`atlas_*` tables, `AtlasData`, the live layer), the Black Marble monthly grid, colour tokens, API and tests (legacy `/population` redirects) |
 | [modules/atlas-telecom.md](modules/atlas-telecom.md) | Telecom map at `/atlas/telecom`: speed-test dots and figures, the cable drawing, sources and how to update them (legacy `/telecom-map` redirects) |
 | [modules/atlas-my-town.md](modules/atlas-my-town.md) | «بلدتي اليوم» at `/atlas/my-town`: a town's returns and night light, when a light counts as back, the WebGL map, its data and how to rebuild it |
+| [modules/atlas-vegetation.md](modules/atlas-vegetation.md) | Vegetation cover observatory at `/atlas/vegetation`: FAO 2024 land cover raster, governorate choropleths, FAO GIEWS / ASIS drought condition, 2001–2025 historical trends (legacy `/ghars/vegetation` 301-redirects) |
 | [modules/promises.md](modules/promises.md) | Promises tracker (`عداد الوعود`) at `/promises` — data model, pages, admin, wiring |
 | [modules/pwa.md](modules/pwa.md) | Installable app and push notifications: the home screen install card, topics and sending, and the review of where each section can notify |
 | [modules/recipes.md](modules/recipes.md) | Wasfatna recipes ("وصفاتنا") at `/recipes` — data model, API v1, moderation, AI/import, SEO, `food.syrian.zone` cutover |

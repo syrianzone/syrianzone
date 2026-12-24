@@ -96,7 +96,7 @@ test('the hub lists every plant as ItemList structured data and the sitemap incl
         ->assertSee('https://syrian.zone/ghars', escape: false)
         ->assertSee('https://syrian.zone/ghars/advisor', escape: false)
         ->assertSee('https://syrian.zone/ghars/campaigns', escape: false)
-        ->assertSee('https://syrian.zone/ghars/vegetation', escape: false)
+        ->assertSee('https://syrian.zone/atlas/vegetation', escape: false)
         ->assertSee('https://syrian.zone/ghars/damask-rose', escape: false);
 });
 
@@ -111,18 +111,14 @@ test('the national planting campaigns page lists sourced campaigns and governora
             ->where('stats.total', count($campaigns)));
 });
 
-test('the Syria vegetation cover page renders FAO land cover, current condition, and historical data', function () {
+test('the old ghars vegetation address permanently redirects to atlas vegetation', function () {
     $this->get('/ghars/vegetation')
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Ghars/Vegetation')
-            ->has('vegetation.landCover.classes', 11)
-            ->has('svgMap.shapes', 14)
-            ->where('vegetation.historical.treeCoverLoss.totalKm2', 430));
+        ->assertStatus(301)
+        ->assertRedirect('/atlas/vegetation');
 });
 
 test('ghars child pages expose the ghars parent breadcrumb in SEO metadata', function () {
-    foreach (['/ghars/advisor', '/ghars/campaigns', '/ghars/vegetation'] as $path) {
+    foreach (['/ghars/advisor', '/ghars/campaigns'] as $path) {
         expect(Pages::parent($path))->toBe(['/ghars', 'غرس']);
     }
 });

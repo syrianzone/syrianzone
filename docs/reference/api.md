@@ -1338,7 +1338,7 @@ Admin CRUD and audit recording endpoints live under `/api/v1/admin/gov-web/*` (c
 
 ## 20. Ghars Native Plants (`/ghars`)
 
-The Syrian native plants guide, planting advisor, reforestation campaigns, and vegetation layers are served as Inertia web pages (`/ghars`, `/ghars/advisor`, `/ghars/campaigns`, `/ghars/vegetation`, `/ghars/{slug}`) backed by `GharsController` and static/database catalogues. There is currently no separate `/api/v1/ghars/*` JSON endpoint; platform metadata references Ghars in `/api/v1/navigation` and `/api/v1/bootstrap`.
+The Syrian native plants guide, planting advisor, and reforestation campaigns are served as Inertia web pages (`/ghars`, `/ghars/advisor`, `/ghars/campaigns`, `/ghars/{slug}`) backed by `GharsController` and static/database catalogues; the vegetation cover observatory moved to `/atlas/vegetation` (with `/ghars/vegetation` 301-redirecting). There is currently no separate `/api/v1/ghars/*` JSON endpoint; platform metadata references Ghars in `/api/v1/navigation` and `/api/v1/bootstrap`.
 
 ---
 

@@ -105,6 +105,15 @@ const SPEED: readonly Swatch[] = [
   { fill: 'fill-atlas-speed-5', bg: 'bg-atlas-speed-5' },
 ];
 
+/** Vegetation condition, decline to improvement (/atlas/vegetation). */
+const VEGETATION: readonly Swatch[] = [
+  { fill: 'fill-atlas-veg-1', bg: 'bg-atlas-veg-1' },
+  { fill: 'fill-atlas-veg-2', bg: 'bg-atlas-veg-2' },
+  { fill: 'fill-atlas-veg-3', bg: 'bg-atlas-veg-3' },
+  { fill: 'fill-atlas-veg-4', bg: 'bg-atlas-veg-4' },
+  { fill: 'fill-atlas-veg-5', bg: 'bg-atlas-veg-5' },
+];
+
 export const NO_DATA: Swatch = { fill: 'fill-atlas-none', bg: 'bg-atlas-none' };
 
 /** The ramp a measure is drawn in, from its lowest class to its highest. */
@@ -116,6 +125,8 @@ function rampOf(indicator: AtlasIndicator): readonly Swatch[] {
   if (indicator.scale === 'speed') return SPEED;
   // A long wait is the slow end.
   if (indicator.scale === 'latency') return [...SPEED].reverse();
+  if (indicator.scale === 'vegetation') return VEGETATION;
+  if (indicator.scale === 'vegetation_reverse') return [...VEGETATION].reverse();
   return SEQUENTIAL;
 }
 
@@ -152,6 +163,10 @@ const CELSIUS_KINDS = new Set(['celsius', 'celsius_delta', 'celsius_now']);
  * and degree signs travel with the digits; the unit (`unit_ar`) does not.
  */
 export function figureOf(value: number, indicator: Pick<AtlasIndicator, 'kind' | 'decimals'>, compact = false): Figure {
+  if (indicator.kind === 'veg_condition') {
+    const label = VEGETATION_CONDITION_NAMES[Math.round(value)] ?? '';
+    return { digits: '', word: label };
+  }
   if (compact && indicator.kind === 'count' && Math.abs(value) >= 1000) {
     const { value: digits, word } = formatCompact(value);
     return { digits, word };
@@ -168,14 +183,14 @@ export function figureOf(value: number, indicator: Pick<AtlasIndicator, 'kind' |
 /** `figureOf` as plain text, for labels and screen-reader sentences. */
 export function figureText(value: number, indicator: Pick<AtlasIndicator, 'kind' | 'decimals'>, compact = false): string {
   const { digits, word } = figureOf(value, indicator, compact);
-  return word ? `${digits} ${word}` : digits;
+  return digits && word ? `${digits} ${word}` : (word || digits);
 }
 
 /** The unit written after a value, or nothing where the sign already says it (%, °). */
 export function unitOf(indicator: Pick<AtlasIndicator, 'kind' | 'unit_ar'>): string {
   if (PERCENT_KINDS.has(indicator.kind)) return '';
   if (CELSIUS_KINDS.has(indicator.kind)) return 'م';
-  if (indicator.kind === 'aqi') return '';
+  if (indicator.kind === 'aqi' || indicator.kind === 'veg_condition') return '';
   return indicator.unit_ar ?? '';
 }
 
@@ -184,6 +199,9 @@ const RAINFALL_CLASS_NAMES = ['أجفّ بكثير من المعدل', 'أجفّ
 
 /** The US AQI's categories, in the EPA's order. */
 export const AQI_CATEGORY_NAMES = ['جيدة', 'مقبولة', 'غير صحية للفئات الحساسة', 'غير صحية', 'غير صحية جداً', 'خطرة'];
+
+/** FAO GIEWS / ASIS vegetation condition categories, from severe decline to major improvement. */
+export const VEGETATION_CONDITION_NAMES = ['تراجع شديد', 'تراجع ملحوظ', 'ضمن المعتاد', 'أفضل من المعتاد', 'تحسن كبير'];
 
 export interface LegendEntry {
   swatch: Swatch;
@@ -206,6 +224,10 @@ export function legendOf(indicator: AtlasIndicator, level: AtlasLevel): LegendEn
   const below = (value: number) => (indicator.kind === 'aqi' ? value - 1 : value);
 
   return Array.from({ length: count }, (_, cls) => {
+    if (indicator.kind === 'veg_condition') {
+      return { swatch: swatchOf(indicator, cls, count), label: VEGETATION_CONDITION_NAMES[cls] ?? '' };
+    }
+
     let label: string;
     if (indicator.kind === 'aqi') {
       label = cls === 0 ? `0–${below(breaks[0])}` : cls === count - 1 ? `${breaks[cls - 1]} فأكثر` : `${breaks[cls - 1]}–${below(breaks[cls])}`;

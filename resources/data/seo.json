@@ -204,17 +204,6 @@
             "changefreq": "weekly"
         },
         {
-            "path": "/ghars/vegetation",
-            "title": "الغطاء النباتي في سوريا — الخريطة والرصد | غرس",
-            "description": "خريطة تفاعلية للغطاء النباتي في سوريا بدقة 10 أمتار (FAO 2024)، ورصد الحالة الراهنة للجفاف والاخضرار، وسجل خسارة الغطاء الشجري 2001–2025.",
-            "card": "ghars-vegetation",
-            "schema": "CollectionPage",
-            "parent": "/ghars",
-            "parentLabel": "غرس",
-            "priority": 0.7,
-            "changefreq": "weekly"
-        },
-        {
             "path": "/atlas",
             "title": "أطلس سوريا: السكان والنزوح والمناخ والتقسيمات الإدارية",
             "description": "المحافظات السورية ومناطقها الـ70 على خريطة: السكان والنازحون والعائدون (المنظمة الدولية للهجرة)، وهطول الموسم (برنامج الأغذية العالمي)، والتقسيمات الرسمية.",
@@ -726,6 +715,18 @@
             "schema": "Dataset",
             "priority": 0.8,
             "changefreq": "monthly"
+        },
+        {
+            "path": "/atlas/vegetation",
+            "title": "الغطاء النباتي في سوريا: خريطة FAO 2024 ورصد الجفاف",
+            "description": "خريطة تفاعلية للغطاء الأرضي في سوريا بدقة 10 أمتار (FAO 2024)، ومقارنة الاخضرار قبل وبعد (NASA MODIS 2012–2026)، ورصد الجفاف (GIEWS) وسجل الغابات 2001–2025.",
+            "card": "atlas-vegetation",
+            "parent": "/atlas",
+            "parentLabel": "أطلس سوريا",
+            "schema": "Dataset",
+            "license": "https://creativecommons.org/licenses/by/4.0/",
+            "priority": 0.8,
+            "changefreq": "weekly"
         },
         {
             "path": "/privacy",

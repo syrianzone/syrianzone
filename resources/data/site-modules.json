@@ -723,10 +723,20 @@
      "target": "/atlas/my-town",
      "iconKey": "atlas",
      "iconUrl": null
+    },
+    {
+     "id": "atlas_vegetation",
+     "title": "الغطاء النباتي في سوريا",
+     "subtitle": "خريطة الغطاء الأرضي ورصد الجفاف والتغير التاريخي",
+     "href": "/atlas/vegetation",
+     "type": "web",
+     "target": "/atlas/vegetation",
+     "iconKey": "ghars",
+     "iconUrl": null
     }
    ],
    "description": "أطلس السكان والخرائط الديمغرافية والتقسيمات الإدارية",
-   "keywords": ["atlas","population","demographics","displacement","climate","map","data","telecom","internet","speed","latency","fiber","submarine cable","starlink","4g","network","town","village","returnees","night lights"],
+   "keywords": ["atlas","population","demographics","displacement","climate","map","data","telecom","internet","speed","latency","fiber","submarine cable","starlink","4g","network","town","village","returnees","night lights","vegetation","forest","land cover","drought","fao","giews","ndvi"],
    "group": "maps",
    "groupOrder": 3
   },
@@ -901,15 +911,6 @@
      "href": "/ghars/campaigns",
      "type": "web",
      "target": "/ghars/campaigns",
-     "iconKey": "ghars",
-     "iconUrl": null
-    },
-    {
-     "id": "ghars_vegetation",
-     "title": "الغطاء النباتي في سوريا",
-     "href": "/ghars/vegetation",
-     "type": "web",
-     "target": "/ghars/vegetation",
      "iconKey": "ghars",
      "iconUrl": null
     }

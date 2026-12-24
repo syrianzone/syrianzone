@@ -77,6 +77,9 @@ export default function AtlasNightsPage(props: Omit<NightsLightsProps, 'onLeave'
               <Link href={stage.gov ? `/atlas/telecom?f=${stage.gov}` : '/atlas/telecom'}>خريطة الاتصالات</Link>
             </Button>
             <Button asChild variant="ghost" size="sm">
+              <Link href={stage.gov ? `/atlas/vegetation?f=${stage.gov}` : '/atlas/vegetation'}>الغطاء النباتي</Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
               <Link href="/atlas/my-town">بلدتي اليوم</Link>
             </Button>
             <Button asChild variant="ghost" size="sm">

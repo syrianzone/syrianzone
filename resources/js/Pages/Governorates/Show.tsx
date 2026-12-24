@@ -20,6 +20,7 @@ import {
     Smartphone,
     Sprout,
     UserCheck,
+    UserPlus,
     Users,
 } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
@@ -417,12 +418,20 @@ export default function GovernorateShow({
                                 <ShieldAlert className="h-5 w-5 text-primary" aria-hidden="true" />
                                 <span>أرقام الطوارئ والأمن والخدمات في محافظة {governorate.name_ar}</span>
                             </h2>
-                            <Link
-                                href={`/phonebook?q=${encodeURIComponent(governorate.name_ar)}`}
-                                className="text-xs font-semibold text-primary hover:underline"
-                            >
-                                عرض في دليل الهاتف
-                            </Link>
+                            <div className="flex w-full items-center gap-x-4 sm:w-auto">
+                                <Button asChild className="flex-1 font-semibold sm:flex-none">
+                                    <a href={`/governorates/${governorate.id}/emergency.vcf`}>
+                                        <UserPlus aria-hidden="true" />
+                                        <span>احفظ أرقام الطوارئ</span>
+                                    </a>
+                                </Button>
+                                <Link
+                                    href={`/phonebook?q=${encodeURIComponent(governorate.name_ar)}`}
+                                    className="shrink-0 text-xs font-semibold text-primary hover:underline"
+                                >
+                                    عرض في دليل الهاتف
+                                </Link>
+                            </div>
                         </div>
 
                         {hasNationalEmergency && (

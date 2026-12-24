@@ -3,7 +3,7 @@
 //   node scripts/export-crossings-map.mjs   -> writes resources/data/crossings-map.json
 //
 // The page is deterministic: Syria's outline and the sea around it never change,
-// and only the twenty crossings' colours move. So the geometry is projected here,
+// and only the crossings' colours move. So the geometry is projected here,
 // once, to a fixed 1000-wide viewBox — the browser gets path strings, not a map
 // engine. The projection is the site's equirectangular one (`scripts/lib/geo.mjs`)
 // and it is stored with the paths so a crossing's lat/lng lands on the drawing.

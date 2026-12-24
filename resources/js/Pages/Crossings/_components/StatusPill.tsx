@@ -3,15 +3,19 @@ import { STATUS_TEXT, type Status } from '@/Domain/crossings/crossings';
 
 const STYLES: Record<Status, string> = {
     open: 'bg-success/10 text-foreground border-success/30',
+    goods: 'bg-info/10 text-foreground border-info/30',
     closed: 'bg-destructive/10 text-foreground border-destructive/30',
     opening: 'bg-warning/10 text-foreground border-warning/30',
+    unknown: 'bg-muted text-foreground border-border',
     pending: 'bg-muted text-foreground border-border',
 };
 
 const DOTS: Record<Status, string> = {
     open: 'bg-success',
+    goods: 'bg-info',
     closed: 'bg-destructive',
     opening: 'bg-warning',
+    unknown: 'bg-muted-foreground',
     pending: 'bg-muted-foreground/40',
 };
 

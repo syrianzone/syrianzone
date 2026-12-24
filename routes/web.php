@@ -291,8 +291,6 @@ Route::get('/shawarma', function () {
 Route::get('/justice', function () {
     return Inertia::render('Justice/Index');
 });
-// Working hours ship with the page and the open/closed status is computed in the
-// browser against Syria time, so there is nothing to query server-side here.
 // Syrians abroad: a directory of sources and resources per host country.
 Route::get('/abroad', [\App\Http\Controllers\AbroadController::class, 'index']);
 Route::get('/abroad/{slug}', [\App\Http\Controllers\AbroadController::class, 'show'])
@@ -325,9 +323,17 @@ Route::get('/crossings/{slug}', function (string $slug) {
         }
     }
 
+    // The other crossings on the same border, filled up from the rest when they are few.
+    [$sameBorder, $others] = collect($data['crossings'])
+        ->where('slug', '!=', $slug)
+        ->partition(fn (array $c): bool => $c['direction'] === $found['direction']);
+    $related = $sameBorder->count() >= 4 ? $sameBorder : $sameBorder->concat($others);
+
     return Inertia::render('Crossings/Show', [
         'slug' => $slug,
         'crossing' => $found,
+        'crossingsMeta' => $data['meta'],
+        'related' => $related->take(6)->values(),
         'governorate' => $governorate,
     ]);
 })->where('slug', '[a-z0-9-]+');
@@ -340,6 +346,7 @@ Route::get('/ghars/vegetation', [\App\Http\Controllers\GharsController::class, '
 Route::get('/ghars/{slug}', [\App\Http\Controllers\GharsController::class, 'show'])->where('slug', '[a-z0-9-]+');
 Route::get('/governorates', [\App\Http\Controllers\GovernorateController::class, 'index']);
 Route::get('/governorates/{id}', [\App\Http\Controllers\GovernorateController::class, 'show'])->where('id', '[a-z0-9-]+');
+Route::get('/governorates/{id}/emergency.vcf', [\App\Http\Controllers\GovernorateController::class, 'emergencyContacts'])->where('id', '[a-z0-9-]+');
 Route::get('/about', [AboutController::class, 'index']);
 Route::get('/changelog', function () {
     return Inertia::render('Changelog');

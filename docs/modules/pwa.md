@@ -90,6 +90,10 @@ Design decisions:
   Browsers drop subscriptions without notice. `repairPushSubscription()` makes a
   new one on the next visit and deletes the old one from the server. Changes in
   two tabs wait for each other through `navigator.locks`.
+- **The image needs `bcmath`** (or `gmp`). Without both, the library raises a
+  notice, Laravel turns it into an error, and every `SendPush` job fails. Signing
+  up still works, so nothing looks wrong. `composer.json` requires the extension,
+  so an image without it does not build.
 - **A message has an end time**, counted from when it is made. A prayer alert
   that waits in the queue for 10 minutes is not sent.
 
@@ -142,7 +146,7 @@ changes, the visitor cannot know when, and the site has the data at that time.
 
 | Section | Notification | What it needs |
 |---|---|---|
-| `/crossings` | A crossing closes or opens again | **A bug fix first.** The page draws the bundled `crossings.json` and ignores the rows the server sends (`initialCrossings`). A status an admin saves reaches the API but not the page, so an alert would contradict it |
+| `/crossings` | A crossing closes or opens again | Little: the page and the API read the same rows, so an alert would agree with both |
 | Weather (home, `/roznama`, `/board`) | Heavy rain, snow, a storm or heat tomorrow, by governorate | A decision on the thresholds. `WeatherService::currentMany()` already returns tomorrow for many places in one call |
 | `/muslim/adhkar` | Morning and evening reminder | Little: the same clock as `PrayerAlerts` |
 | `/muslim/ramadan` | Suhoor and iftar | Little, before 2027-02-08. Fajr and Maghrib alerts cover part of it |

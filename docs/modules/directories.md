@@ -29,6 +29,7 @@ Route `/phonebook` · Pages/Phonebook · Controllers: `PhonebookController`, `Ph
 
 - **phonebook_categories** — id key (`emergency`, `embassies`, …), label_ar/en, icon, order_column, is_active
 - **phonebook_entries** — category_id, name_ar/en, number, is_whatsapp flag, source_url citation, nullable `governorate_id` (canonical governorate slug), nullable `official_entity_id` FK → `official_entities.id`, order_column, is_active
+- `/governorates/{id}/emergency.vcf` — the governorate's emergency numbers as one phone contact (vCard 3.0; an iPhone offers only the first contact of a file). Each number's label is written twice, as `TEL;TYPE` for Android and `X-ABLabel` for iPhone. `App\Services\Governorates\EmergencyContacts::RULES` decides, per category id, which entries are emergencies; a category it does not list, and lines only for complaints, stay out. Mobiles are written as +963…, landlines and short codes as published
 - Admin: CRUD + toggle active + reorder under `/api/v1/admin/phonebook/*`; capability middleware alias `phonebook_admin`
 - Every entry carries a `source_url` so numbers remain verifiable
 - Initial data comes from `PhonebookSeeder` (the published sheet, or a built-in default when it is unreachable), run by `db:seed` locally and by `StagingSeeder` on staging. Reads never seed: an empty table renders an empty directory, so a deleted category stays deleted.

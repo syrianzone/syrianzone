@@ -23,20 +23,25 @@ import { WhatsAppIcon } from '@/Components/Icons/WhatsAppIcon';
 import {
     DIRECTION_LABELS,
     SOURCE_PAGE_URL,
-    crossings,
+    crossingGroup,
     formatIntl,
-    isWindowOpen,
-    meta,
+    hoursLines,
+    windowOpen,
     shareCrossing,
     statusOf,
     syriaMinutes,
     syriaOffsetLabel,
     windowLabel,
     type Crossing,
+    type CrossingsMeta,
 } from '@/Domain/crossings/crossings';
+import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
 
 interface CrossingShowProps {
-    slug: string;
+    crossing: Crossing;
+    crossingsMeta: CrossingsMeta;
+    /** Other crossings, those on the same border first. */
+    related: Crossing[];
     governorate?: {
         id: string;
         nameAr: string;
@@ -46,47 +51,45 @@ interface CrossingShowProps {
 function buildCrossingFaqs(crossing: Crossing): Array<{ q: string; a: string }> {
     const isPort = crossing.category === 'port';
     const kind = isPort ? 'المرفأ البحري' : 'المنفذ الحدودي';
+    const hours = hoursLines(crossing);
     const hoursAnswer = crossing.openingSoon
         ? `${crossing.name} حالياً قيد الافتتاح، وسيتم تحديث ساعات العمل فور بدء التشغيل الرسمي.`
-        : crossing.windows.length > 0
-            ? crossing.windows
-                .map((w) => `${w.label ? `${w.label}: ` : ''}${windowLabel(w)}`)
-                .join(' — ') + ' (بتوقيت دمشق).'
-            : 'يُرجى التواصل عبر رقم الواتساب الرسمي للتحقق من ساعات الدوام المحدّثة.';
+        : hours.length > 0
+            ? `${hours.join(' — ')} (بتوقيت دمشق).`
+            : crossing.intl
+                ? 'يُرجى التواصل عبر رقم الواتساب الرسمي للتحقق من ساعات الدوام المحدّثة.'
+                : 'لم تُنشر ساعات العمل لهذا المنفذ بعد.';
 
     const faqs: Array<{ q: string; a: string }> = [
         {
             q: `ما هي ساعات عمل ${crossing.name}؟`,
             a: hoursAnswer,
         },
-        {
+        ...(crossing.intl ? [{
             q: `ما هو رقم التواصل والواتساب الرسمي لـ ${crossing.name}؟`,
             a: `رقم الواتساب الرسمي المعتمد لدى الهيئة العامة للمنافذ البرية والبحرية هو ${formatIntl(crossing.intl)}، ويمكنك مراسلته مباشرة من زر واتساب في هذه الصفحة.`,
-        },
+        }] : []),
         {
             q: `ما نوع الحركة المسموحة عبر ${crossing.name}؟`,
             a: crossing.opType
                 ? `نوع الحركة المعتمد حالياً في ${kind}: ${crossing.opType}.`
-                : `${crossing.name} حالياً قيد الافتتاح ولم يُعلن بعد عن تفاصيل الحركة التشغيلية.`,
+                : crossing.openingSoon
+                    ? `${crossing.name} حالياً قيد الافتتاح ولم يُعلن بعد عن تفاصيل الحركة التشغيلية.`
+                    : 'لم يُنشر نوع الحركة لهذا المنفذ بعد.',
         },
     ];
 
     if (crossing.country) {
         faqs.push({
             q: `مع أي دولة يربط ${crossing.name} سوريا؟`,
-            a: `يربط ${crossing.name} الجمهورية العربية السورية مع ${crossing.country} ضمن ${DIRECTION_LABELS[crossing.direction]}.`,
+            a: `يربط ${crossing.name} الجمهورية العربية السورية مع ${crossing.country}${crossing.direction ? ` ضمن ${DIRECTION_LABELS[crossing.direction]}` : ''}.`,
         });
     }
 
     return faqs;
 }
 
-export default function CrossingShow({ slug, governorate = null }: CrossingShowProps) {
-    const crossing = useMemo(
-        () => crossings.find((c) => c.slug === slug) ?? crossings[0],
-        [slug],
-    );
-
+export default function CrossingShow({ crossing, crossingsMeta: meta, related, governorate = null }: CrossingShowProps) {
     const [nowMin, setNowMin] = useState<number | null>(null);
     const [tzOffset, setTzOffset] = useState<string>('GMT+3');
 
@@ -112,13 +115,6 @@ export default function CrossingShow({ slug, governorate = null }: CrossingShowP
     const isPort = crossing.category === 'port';
     const faqs = useMemo(() => buildCrossingFaqs(crossing), [crossing]);
 
-    const related = useMemo(() => {
-        const sameDir = crossings.filter((c) => c.direction === crossing.direction && c.n !== crossing.n);
-        if (sameDir.length >= 4) return sameDir.slice(0, 6);
-        const others = crossings.filter((c) => c.direction !== crossing.direction && c.n !== crossing.n);
-        return [...sameDir, ...others].slice(0, 6);
-    }, [crossing]);
-
     return (
         <MainLayout>
             <div dir="rtl">
@@ -137,7 +133,7 @@ export default function CrossingShow({ slug, governorate = null }: CrossingShowP
                                 ) : (
                                     <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                                 )}
-                                {DIRECTION_LABELS[crossing.direction]}
+                                {DIRECTION_LABELS[crossingGroup(crossing)]}
                             </span>
                             {crossing.country && (
                                 <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
@@ -156,19 +152,23 @@ export default function CrossingShow({ slug, governorate = null }: CrossingShowP
                     }
                     footer={
                         <div className="flex flex-wrap items-center gap-2.5">
-                            <Button asChild className="gap-2 bg-success font-bold text-success-foreground hover:bg-success/90">
-                                <a href={`https://wa.me/${crossing.intl}`} target="_blank" rel="noopener noreferrer">
-                                    <WhatsAppIcon className="h-4 w-4" />
-                                    <span>تواصل عبر واتساب</span>
-                                </a>
-                            </Button>
-                            <Button variant="outline" asChild className="gap-2">
-                                <a href={crossing.mapsUrl} target="_blank" rel="noopener noreferrer">
-                                    <MapPin className="h-4 w-4" aria-hidden="true" />
-                                    <span>الموقع على خرائط Google</span>
-                                    <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
-                                </a>
-                            </Button>
+                            {crossing.intl && (
+                                <Button asChild className="gap-2 bg-success font-bold text-success-foreground hover:bg-success/90">
+                                    <a href={`https://wa.me/${crossing.intl}`} target="_blank" rel="noopener noreferrer">
+                                        <WhatsAppIcon className="h-4 w-4" />
+                                        <span>تواصل عبر واتساب</span>
+                                    </a>
+                                </Button>
+                            )}
+                            {crossing.mapsUrl && (
+                                <Button variant="outline" asChild className="gap-2">
+                                    <a href={crossing.mapsUrl} target="_blank" rel="noopener noreferrer">
+                                        <MapPin className="h-4 w-4" aria-hidden="true" />
+                                        <span>الموقع على خرائط Google</span>
+                                        <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                                    </a>
+                                </Button>
+                            )}
                             <Button variant="outline" asChild className="gap-2">
                                 <Link href={`/crossings?c=${crossing.n}`}>
                                     <Compass className="h-4 w-4" aria-hidden="true" />
@@ -208,10 +208,14 @@ export default function CrossingShow({ slug, governorate = null }: CrossingShowP
                                         <p className="rounded-xl bg-warning/10 p-4 text-sm text-warning">
                                             هذا المنفذ حالياً قيد الافتتاح، ولم تُحدَّد ساعات عمل رسمية بعد. يُنصح بمتابعة الإعلانات الرسمية أو التواصل عبر رقم الواتساب المعتمد.
                                         </p>
+                                    ) : crossing.windows.length === 0 ? (
+                                        <p className="text-sm font-semibold text-foreground">
+                                            {crossing.hours_ar ?? 'ساعات العمل غير محددة.'}
+                                        </p>
                                     ) : (
                                         <div className="divide-y divide-border">
                                             {crossing.windows.map((win, idx) => {
-                                                const open = nowMin === null ? null : isWindowOpen(win, nowMin);
+                                                const open = windowOpen(crossing, win, nowMin);
                                                 return (
                                                     <div key={idx} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0 text-sm">
                                                         <div className="flex items-center gap-2.5">
@@ -289,14 +293,16 @@ export default function CrossingShow({ slug, governorate = null }: CrossingShowP
                                 </CardHeader>
                                 <CardContent className="space-y-3 text-xs">
                                     <dl className="space-y-2.5">
-                                        <div className="flex items-center justify-between gap-2 border-b border-border/50 py-1.5">
-                                            <dt className="text-muted-foreground">رقم الواتساب</dt>
-                                            <dd className="font-mono font-semibold text-foreground" dir="ltr">
-                                                <a href={`https://wa.me/${crossing.intl}`} target="_blank" rel="noopener noreferrer" className="hover:text-primary">
-                                                    {formatIntl(crossing.intl)}
-                                                </a>
-                                            </dd>
-                                        </div>
+                                        {crossing.intl && (
+                                            <div className="flex items-center justify-between gap-2 border-b border-border/50 py-1.5">
+                                                <dt className="text-muted-foreground">رقم الواتساب</dt>
+                                                <dd className="font-mono font-semibold text-foreground" dir="ltr">
+                                                    <a href={`https://wa.me/${crossing.intl}`} target="_blank" rel="noopener noreferrer" className="hover:text-primary">
+                                                        {formatIntl(crossing.intl)}
+                                                    </a>
+                                                </dd>
+                                            </div>
+                                        )}
                                         <div className="flex items-center justify-between gap-2 border-b border-border/50 py-1.5">
                                             <dt className="text-muted-foreground">التصنيف</dt>
                                             <dd className="font-semibold text-foreground">{isPort ? 'مرفأ بحري' : 'منفذ حدودي برّي'}</dd>
@@ -317,12 +323,20 @@ export default function CrossingShow({ slug, governorate = null }: CrossingShowP
                                                 </dd>
                                             </div>
                                         )}
-                                        <div className="flex items-center justify-between gap-2 border-b border-border/50 py-1.5">
-                                            <dt className="text-muted-foreground">الإحداثيات</dt>
-                                            <dd className="font-mono text-[11px] text-foreground" dir="ltr">
-                                                {crossing.lat.toFixed(4)}, {crossing.lon.toFixed(4)}
-                                            </dd>
-                                        </div>
+                                        {crossing.lat !== null && crossing.lon !== null && (
+                                            <div className="flex items-center justify-between gap-2 border-b border-border/50 py-1.5">
+                                                <dt className="text-muted-foreground">الإحداثيات</dt>
+                                                <dd className="font-mono text-foreground" dir="ltr">
+                                                    {crossing.lat.toFixed(4)}, {crossing.lon.toFixed(4)}
+                                                </dd>
+                                            </div>
+                                        )}
+                                        {crossing.asOf && (
+                                            <div className="flex items-center justify-between gap-2 border-b border-border/50 py-1.5">
+                                                <dt className="text-muted-foreground">آخر تحديث للبيانات</dt>
+                                                <dd className="font-semibold text-foreground">{formatGregorianSyrianShort(crossing.asOf)}</dd>
+                                            </div>
+                                        )}
                                         <div className="flex items-center justify-between gap-2 pt-1">
                                             <dt className="text-muted-foreground">المصدر</dt>
                                             <dd className="text-end font-medium text-foreground">
@@ -353,7 +367,7 @@ export default function CrossingShow({ slug, governorate = null }: CrossingShowP
                                                     <span className="truncate font-semibold text-foreground">{other.name}</span>
                                                 </div>
                                                 {other.country && (
-                                                    <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                                                    <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
                                                         {other.country}
                                                     </span>
                                                 )}

@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CROSSINGS_MAP as geometry, projectPoint } from '@/Pages/Crossings/_lib/map';
-import { crossings } from '@/Domain/crossings/crossings';
+import type { Crossing } from '@/Domain/crossings/crossings';
 // @ts-expect-error plain ES module, shared with `node scripts/export-crossings-map.mjs`
 import { buildCrossingsMap, GOVERNORATE_LABEL } from './export-crossings-map.mjs';
 // @ts-expect-error plain ES module, shared with the map scripts
@@ -20,6 +20,7 @@ import { init as initFonts, inkWidth } from './og/lib/engine.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'resources', 'data', 'crossings-map.json');
 const readJson = (...path: string[]) => JSON.parse(readFileSync(join(ROOT, ...path), 'utf8'));
+const crossings: (Crossing & { lat: number; lon: number })[] = readJson('resources', 'data', 'crossings.json').crossings;
 
 type Point = [number, number];
 

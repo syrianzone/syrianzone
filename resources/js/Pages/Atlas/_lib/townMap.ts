@@ -84,7 +84,7 @@ function mapStyle(color: ReturnType<typeof stageColors>, towns: Town[]): StyleSp
           features: towns.map((town, i) => ({
             type: 'Feature',
             id: i,
-            properties: { name: town.name, weight: town.population + (CITIES.has(town.code) ? CITY : 0), back: town.relit !== null },
+            properties: { name: town.name, weight: town.population + (CITIES.has(town.code) ? CITY : 0) },
             geometry: { type: 'Point', coordinates: unproject(town.x, town.y) },
           })),
         },
@@ -107,7 +107,7 @@ function mapStyle(color: ReturnType<typeof stageColors>, towns: Town[]): StyleSp
         source: 'towns',
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 8.5, 1, 12, 3],
-          'circle-color': ['case', ['get', 'back'], color('accent'), color('ink')],
+          'circle-color': ['case', ['boolean', ['feature-state', 'back'], false], color('accent'), color('ink')],
           'circle-opacity': ['interpolate', ['linear'], ['zoom'], 8.2, 0, 9.4, 0.75],
           'circle-pitch-alignment': 'map',
         },
@@ -143,6 +143,8 @@ export interface TownMap {
   isHome(): boolean;
   zoomBy(levels: number): void;
   flyTo(town: Town, duration: number): void;
+  /** Colours the dots of the towns whose light was back by a month since the first returns; until then, of all that came back. */
+  markBack(month: number): void;
   /** Outlines a governorate and brings it into view, where it stays when the map is resized. */
   frame(governorate: string, animate: boolean): void;
 }
@@ -217,7 +219,7 @@ export function createTownMap(container: HTMLElement, towns: Town[]): Promise<To
   map.on('movestart', ({ originalEvent }) => {
     if (originalEvent) letGo();
   });
-  // A map that lost its graphics resizes once more while its style is gone; `useTownMap` then replaces it.
+  // A map that lost its graphics resizes once more while its style is gone; `openTownMap()` then has it replaced.
   let lost = false;
   map.on('webglcontextlost', () => {
     lost = true;
@@ -242,6 +244,13 @@ export function createTownMap(container: HTMLElement, towns: Town[]): Promise<To
     return found.map(({ id }) => towns[Number(id)]).filter(answers).reduce<Town | null>((best, town) => (!best || score(town) < score(best) ? town : best), null);
   };
 
+  const markBack = (month: number) => {
+    if (lost) return;
+    towns.forEach(({ relit }, id) => {
+      if (relit) map.setFeatureState({ source: 'towns', id }, { back: relit.monthsAfter <= month });
+    });
+  };
+
   const flyTo = (town: Town, duration: number) => {
     name(town);
     letGo();
@@ -258,8 +267,9 @@ export function createTownMap(container: HTMLElement, towns: Town[]): Promise<To
         reject(error);
         return;
       }
+      markBack(Infinity);
       home(false);
-      resolve({ map, light, pick, home, zoomBy, flyTo, frame, isHome: () => atHome });
+      resolve({ map, light, pick, home, zoomBy, flyTo, frame, markBack, isHome: () => atHome });
     });
   });
 }

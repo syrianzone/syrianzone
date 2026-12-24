@@ -59,12 +59,14 @@ describe('the words', () => {
   it('names the largest town a month brought', () => {
     expect(returnedNews(relit, 5)).toBe('عاد الضوء إلى معرة النعمان و104 غيرها');
     expect(returnedNews(relit, 2)).toBe('عاد الضوء إلى معدان');
+    expect(returnedNews(relit.filter((town) => town.relit?.monthsAfter === 5).slice(0, 3), 5)).toBe('عاد الضوء إلى معرة النعمان وبلدتين غيرها');
     expect(returnedNews(relit.filter((town) => town.relit?.monthsAfter === 5).slice(0, 2), 5)).toBe('عاد الضوء إلى معرة النعمان وقلعة المضيق');
     expect(returnedNews(relit, NEWEST_RETURN)).toBeUndefined();
   });
 
   it('gives each month its count', () => {
     expect(returnedMonth(5, 175)).toBe('أيار 2025، 175 بلدة وقرية');
+    expect(returnedMonth(6, 2)).toBe('حزيران 2025، بلدتان');
     expect(returnedMonth(0, 0)).toBe('كانون الأول 2024');
   });
 });

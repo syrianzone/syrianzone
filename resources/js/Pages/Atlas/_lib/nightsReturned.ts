@@ -23,7 +23,7 @@ export const relitTowns = (towns: readonly Town[]): Town[] =>
 export const backAt = (relit: readonly Town[], step: number, gov?: string): Town[] =>
   relit.filter((town) => town.relit && town.relit.monthsAfter <= step && (!gov || town.governorateId === gov));
 
-const townsText = (count: number) => formatArabicCount(count, { one: 'بلدة واحدة', two: 'بلدتين', few: 'بلدات وقرى', many: 'بلدة وقرية' });
+const townsText = (count: number, two = 'بلدتين') => formatArabicCount(count, { one: 'بلدة واحدة', two, few: 'بلدات وقرى', many: 'بلدة وقرية' });
 
 export function returnedHeadline(count: number, step: number, place?: string): string {
   const template = count === 0 ? nightsCopy.returnedNone : place ? nightsCopy.returnedHeadlineIn : nightsCopy.returnedHeadline;
@@ -43,13 +43,13 @@ export function returnedPeople(towns: readonly Town[]): string {
 export function returnedNews(back: readonly Town[], step: number): string | undefined {
   const [first, second, ...more] = back.filter((town) => town.relit?.monthsAfter === step);
   if (!first) return undefined;
-  if (more.length > 0) return fillNightsCopy(nightsCopy.returnedNewsMore, { town: first.name, count: more.length + 1 });
+  if (more.length > 0) return fillNightsCopy(nightsCopy.returnedNewsMore, { town: first.name, count: more.length === 1 ? 'بلدتين' : more.length + 1 });
   return fillNightsCopy(second ? nightsCopy.returnedNewsTwo : nightsCopy.returnedNews, { town: first.name, other: second?.name });
 }
 
 /** What a month's bar says: the month, and how many towns were back by then. */
 export const returnedMonth = (step: number, count: number): string =>
-  count === 0 ? periodAr(RETURN_MONTHS[step]) : fillNightsCopy(nightsCopy.returnedMonth, { month: periodAr(RETURN_MONTHS[step]), towns: townsText(count) });
+  count === 0 ? periodAr(RETURN_MONTHS[step]) : fillNightsCopy(nightsCopy.returnedMonth, { month: periodAr(RETURN_MONTHS[step]), towns: townsText(count, 'بلدتان') });
 
 export const isReturnedLink = (params: URLSearchParams): boolean => params.get('view') === 'returned';
 

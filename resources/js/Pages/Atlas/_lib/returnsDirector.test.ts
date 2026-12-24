@@ -12,10 +12,11 @@ function direct(reducedMotion: boolean) {
   vi.stubGlobal('window', { matchMedia: () => ({ matches: reducedMotion }) });
   const seen: { step: number; playing: boolean }[] = [];
   const setGlows = vi.fn<(glows: Glow[]) => void>();
-  const scene = { light: { show: vi.fn(), setGlows } } as unknown as TownMap;
+  const markBack = vi.fn<(month: number) => void>();
+  const scene = { light: { show: vi.fn(), setGlows }, markBack } as unknown as TownMap;
   const director = new ReturnsDirector(scene, towns, (step, playing) => seen.push({ step, playing }));
   const shown = () => (setGlows.mock.lastCall?.[0] ?? []).filter((glow) => glow.shown === 1).length;
-  return { director, seen, shown };
+  return { director, seen, shown, marked: () => markBack.mock.calls.map(([month]) => month) };
 }
 
 beforeEach(() => {
@@ -38,6 +39,15 @@ describe('a month', () => {
     director.goTo(NEWEST_RETURN);
     expect(shown()).toBe(TOWNS_PAGE.relit);
   });
+});
+
+it('colours the dots of the towns by the month that is shown', async () => {
+  const { director, marked } = direct(false);
+  director.goTo(4);
+  expect(marked()).toEqual([4]);
+  director.play(4);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect([...new Set(marked())]).toEqual([4, ...Array.from({ length: NEWEST_RETURN - 4 }, (_, i) => i + 5)]);
 });
 
 describe.each([['moving', false], ['with reduced motion', true]])('playing, %s', (_, still) => {

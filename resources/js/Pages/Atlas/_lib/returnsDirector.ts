@@ -25,6 +25,7 @@ export class ReturnsDirector {
   goTo(step: number) {
     this.close();
     this.step = step;
+    this.scene.markBack(step);
     this.paint(step, false);
     this.onStep(step, false);
   }
@@ -63,6 +64,7 @@ export class ReturnsDirector {
 
   private reach(step: number) {
     this.step = step;
+    this.scene.markBack(step);
     this.onStep(step, true);
   }
 

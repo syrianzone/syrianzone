@@ -33,7 +33,7 @@ export default function PrioritiesRadar({
       {/* Left to right, or the labels beside the web are drawn back over it. */}
       <div dir="ltr" className="min-h-0 flex-1">
         <ResponsiveContainer width="100%" height="100%">
-          <RadarChart cx="50%" cy="50%" outerRadius="70%" data={data} accessibilityLayer={false}>
+          <RadarChart cx="50%" cy="50%" outerRadius="66%" data={data} accessibilityLayer={false}>
             <PolarGrid stroke="hsl(var(--muted-foreground) / 0.25)" />
             <PolarAngleAxis
               dataKey="topic"

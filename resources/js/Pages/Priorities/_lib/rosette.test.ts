@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PETALS, PIECES, PIECES_PER_PETAL, assignPieces } from './rosette';
+import { PETALS, PIECES, PIECES_PER_PETAL, assignPieces, markPlaces } from './rosette';
 
 const corners = (path: string) => [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
 
@@ -34,5 +34,21 @@ describe('the rosette', () => {
     expect(owners.slice(0, 35).every((id) => id === 'economy')).toBe(true);
     expect(owners.slice(35, 42).every((id) => id === 'housing')).toBe(true);
     expect(owners.slice(42).every((id) => id === null)).toBe(true);
+  });
+
+  it('marks a file on its own pieces, wherever they start, unless they are too few to hold it', () => {
+    const middles = PIECES.map(({ path }) => {
+      const around = corners(path);
+      return [0, 1].map((axis) => around.reduce((sum, corner) => sum + corner[axis] / 4, 0));
+    });
+    for (let before = 0; before <= 95; before++) {
+      for (let count = 5; count <= 100 - before; count++) {
+        const points = [['economy', before], ['justice', count]] as const;
+        const mark = markPlaces(points).find(({ id }) => id === 'justice')!;
+        const distances = middles.map(([x, y]) => Math.hypot(x - mark.x, y - mark.y));
+        expect(assignPieces(points)[distances.indexOf(Math.min(...distances))], `${count} after ${before}`).toBe('justice');
+      }
+    }
+    expect(markPlaces([['economy', 4], ['justice', 5]]).map(({ id }) => id)).toEqual(['justice']);
   });
 });

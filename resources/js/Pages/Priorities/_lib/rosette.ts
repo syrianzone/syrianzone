@@ -18,17 +18,19 @@ const FIRST_RING = 3;
 const LAST_RING = FIRST_RING + PIECES_PER_PETAL - 1;
 const TURN = (2 * Math.PI) / PETALS;
 const CENTRE = ROSETTE_SIZE / 2;
+const MARK_REACH = CENTRE * 0.7;
+
+type Point = readonly [number, number];
 
 export interface Piece {
   /** The rhombus. */
   path: string;
   /** Its half on the far side of the light, drawn over it to give the piece an edge. */
   shade: string;
+  middle: Point;
   /** 0 for the ring next to the heart, 4 for the outer one. */
   ring: number;
 }
-
-type Point = readonly [number, number];
 
 function vertex(level: number, index: number): Point {
   let x = 0;
@@ -45,12 +47,15 @@ const reach = Math.hypot(...vertex(LAST_RING + 1, 0));
 const scale = (CENTRE - 1) / reach;
 
 /** Turned so the first petal starts at twelve o'clock and the rest follow the clock. */
-function place([x, y]: Point): string {
+function place([x, y]: Point): Point {
   const turn = -Math.PI / 2 + TURN / 2;
-  const px = CENTRE + scale * (x * Math.cos(turn) - y * Math.sin(turn));
-  const py = CENTRE + scale * (x * Math.sin(turn) + y * Math.cos(turn));
-  return `${px.toFixed(2)} ${py.toFixed(2)}`;
+  return [
+    CENTRE + scale * (x * Math.cos(turn) - y * Math.sin(turn)),
+    CENTRE + scale * (x * Math.sin(turn) + y * Math.cos(turn)),
+  ];
 }
+
+const closed = (points: Point[]): string => `M${points.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(' L')} Z`;
 
 function piece(petal: number, ring: number): Piece {
   const level = FIRST_RING + ring;
@@ -60,8 +65,9 @@ function piece(petal: number, ring: number): Piece {
   const outer = place(vertex(level + 1, index));
   const right = place(vertex(level, index + 1));
   return {
-    path: `M${inner} L${left} L${outer} L${right} Z`,
-    shade: `M${inner} L${outer} L${right} Z`,
+    path: closed([inner, left, outer, right]),
+    shade: closed([inner, outer, right]),
+    middle: [(inner[0] + outer[0]) / 2, (inner[1] + outer[1]) / 2],
     ring,
   };
 }
@@ -69,6 +75,24 @@ function piece(petal: number, ring: number): Piece {
 export const PIECES: readonly Piece[] = Array.from({ length: PETALS }, (_, petal) =>
   Array.from({ length: PIECES_PER_PETAL }, (_, ring) => piece(petal, ring)),
 ).flat();
+
+/** Below this many points a file has no room for its mark. */
+const MARK_NEEDS = 5;
+
+/** Where each file's mark sits: on the one of its pieces nearest to half way round them and well out from the heart. */
+export function markPlaces(points: ReadonlyArray<readonly [id: string, points: number]>): Array<{ id: string; x: number; y: number }> {
+  let before = 0;
+  return points.flatMap(([id, count]) => {
+    const own = PIECES.slice(before, before + count);
+    const angle = ((before + count / 2) / PIECES.length) * 2 * Math.PI;
+    before += count;
+    if (count < MARK_NEEDS) return [];
+    const away = ({ middle: [x, y] }: Piece) =>
+      Math.hypot(x - CENTRE - MARK_REACH * Math.sin(angle), y - CENTRE + MARK_REACH * Math.cos(angle));
+    const [x, y] = own.toSorted((a, b) => away(a) - away(b))[0].middle;
+    return [{ id, x, y }];
+  });
+}
 
 /** Who owns each piece: every file takes as many neighbouring pieces as it has points. */
 export function assignPieces(points: ReadonlyArray<readonly [id: string, points: number]>): Array<string | null> {

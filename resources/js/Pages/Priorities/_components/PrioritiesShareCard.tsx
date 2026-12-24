@@ -2,109 +2,94 @@ import { forwardRef } from 'react';
 import BrandShareFrame, { MADAR_DISPLAY_FONT, MADAR_DISPLAY_WEIGHT } from '@/Components/share/BrandShareFrame';
 import type { ShareFormatChoice } from '@/Components/share/ShareImageDialog';
 import type { ShareBrandTokens } from '@/Lib/theme';
-import type { Topic } from '../data';
+import { INITIAL_TOPICS, type Topic } from '../data';
+import { personaOf, pointsOf, type Plan } from '../_lib/plan';
+import { pictureTile } from '../_lib/tiles';
+import { PictureRosette } from './Rosette';
+import { TOPIC_ICONS } from './topicIcons';
 
 interface Props {
-  topics: Topic[];
-  persona: { title: string; desc?: string } | null;
+  plan: Plan;
   themeId: string;
   format: ShareFormatChoice;
 }
 
-const RADAR_ORDER = ['economy', 'justice', 'housing', 'security', 'politics', 'digital'];
+function FileIcon({ topic, size, tokens }: { topic: Topic; size: number; tokens: ShareBrandTokens }) {
+  const Icon = TOPIC_ICONS[topic.id];
+  return <Icon width={size} height={size} color={pictureTile(topic.id, tokens.isDark)} style={{ flexShrink: 0 }} />;
+}
 
-/** The six-way allocation as a radar, labelled, in the card's own colours. */
-function Radar({ topics, size, tokens }: { topics: Topic[]; size: number; tokens: ShareBrandTokens }) {
-  const pad = 34; // room for the labels
-  const R = size / 2 - pad;
-  const c = size / 2;
-  const points: Record<string, number> = Object.fromEntries(topics.map((t) => [t.id, t.points]));
-  const labels = Object.fromEntries(topics.map((t) => [t.id, t.shortName]));
-  // The largest share reaches the rim, so a spread allocation is still readable.
-  const max = Math.max(1, ...RADAR_ORDER.map((id) => points[id] ?? 0));
-  const angle = (i: number) => (Math.PI * 2 * i) / RADAR_ORDER.length - Math.PI / 2;
-  const at = (i: number, r: number) => [c + r * Math.cos(angle(i)), c + r * Math.sin(angle(i))] as const;
-  const ring = (ratio: number) => RADAR_ORDER.map((_, i) => at(i, R * ratio).join(' ')).join(' L ');
-  const data = RADAR_ORDER.map((id, i) => at(i, (R * (points[id] ?? 0)) / max).join(' ')).join(' L ');
-  const grid = tokens.isDark ? 'rgba(238,240,255,0.16)' : 'rgba(23,26,46,0.12)';
-
+/** One of the three leading files: its icon, full name, points and bar. */
+function LeadingFile({ topic, points, tokens }: { topic: Topic; points: number; tokens: ShareBrandTokens }) {
+  const track = tokens.isDark ? 'rgba(238,240,255,0.12)' : 'rgba(23,26,46,0.08)';
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', direction: 'ltr' }}>
-      {[0.5, 1].map((ratio) => (
-        <path key={ratio} d={`M ${ring(ratio)} Z`} fill="none" stroke={grid} strokeWidth={1} />
-      ))}
-      {RADAR_ORDER.map((_, i) => {
-        const [x, y] = at(i, R);
-        return <line key={i} x1={c} y1={c} x2={x} y2={y} stroke={grid} strokeWidth={1} />;
-      })}
-      <path d={`M ${data} Z`} fill={tokens.primary} fillOpacity={0.16} stroke={tokens.primary} strokeWidth={2} strokeLinejoin="round" />
-      {RADAR_ORDER.map((id, i) => {
-        const [x, y] = at(i, (R * (points[id] ?? 0)) / max);
-        return <rect key={id} x={x - 3.5} y={y - 3.5} width={7} height={7} rx={2} fill={tokens.node} />;
-      })}
-      {RADAR_ORDER.map((id, i) => {
-        const [x, y] = at(i, R + 18);
-        return (
-          <text key={id} x={x} y={y + 4} textAnchor="middle" fontSize={11} fontWeight={600} fill={tokens.muted} fontFamily='"IBM Plex Sans Arabic", sans-serif'>
-            {labels[id]}
-          </text>
-        );
-      })}
-    </svg>
+    <div style={{ padding: '8px 0', borderTop: `1px solid ${tokens.border}` }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 6 }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, lineHeight: 1.35, color: tokens.ink }}>
+          <FileIcon topic={topic} size={16} tokens={tokens} />
+          {topic.name}
+        </span>
+        <span style={{ fontFamily: MADAR_DISPLAY_FONT, fontWeight: MADAR_DISPLAY_WEIGHT, fontSize: 18, lineHeight: '22px', color: tokens.ink, flexShrink: 0 }} dir="ltr">
+          {points}%
+        </span>
+      </div>
+      <div style={{ position: 'relative', height: 6, borderRadius: 999, backgroundColor: track }}>
+        <div style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: `${points}%`, borderRadius: 999, backgroundColor: pictureTile(topic.id, tokens.isDark) }} />
+      </div>
+    </div>
   );
 }
 
-/** The «أولويات سوريا» share card: the persona, the allocation radar and the top three priorities. */
-const PrioritiesShareCard = forwardRef<HTMLDivElement, Props>(function PrioritiesShareCard({ topics, persona, themeId, format }, ref) {
+/** The «أولويات سوريا» share card: the persona, the rosette and every file it was given to, the first three in full. */
+const PrioritiesShareCard = forwardRef<HTMLDivElement, Props>(function PrioritiesShareCard({ plan, themeId, format }, ref) {
   const isStory = format === 'story';
-  const top = topics.filter((t) => t.points > 0).toSorted((a, b) => b.points - a.points).slice(0, 3);
+  const ranked = INITIAL_TOPICS.filter((topic) => pointsOf(plan, topic.id) > 0)
+    .toSorted((a, b) => pointsOf(plan, b.id) - pointsOf(plan, a.id));
+  const others = ranked.slice(3);
 
   return (
     <BrandShareFrame ref={ref} id="story-card-canvas" themeId={themeId} moduleLabel="أولويات سوريا" shareUrl="syrian.zone/priorities" format={format}>
       {(tokens) => {
-        const track = tokens.isDark ? 'rgba(238,240,255,0.12)' : 'rgba(23,26,46,0.08)';
         const title = (
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: tokens.primary }}>أولوياتي لسوريا</div>
             <div style={{ fontFamily: MADAR_DISPLAY_FONT, fontWeight: MADAR_DISPLAY_WEIGHT, fontSize: isStory ? 28 : 26, lineHeight: 1.2, marginTop: 6, color: tokens.ink }}>
-              {persona?.title ?? 'أولوياتي لمستقبل سوريا'}
+              {personaOf(plan)?.title ?? 'أولوياتي لمستقبل سوريا'}
             </div>
           </div>
         );
 
         return (
-          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: isStory ? 'space-between' : 'flex-start', gap: isStory ? 18 : 16, flex: isStory ? '1 1 auto' : undefined }}>
+          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: isStory ? 'space-between' : 'flex-start', gap: 14, flex: isStory ? '1 1 auto' : undefined }}>
             {isStory ? (
               <>
                 {title}
                 <div style={{ display: 'flex', justifyContent: 'center' }}>
-                  <Radar topics={topics} size={184} tokens={tokens} />
+                  <PictureRosette plan={plan} size={176} tokens={tokens} />
                 </div>
               </>
             ) : (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                 <div style={{ flex: '1 1 auto', minWidth: 0 }}>{title}</div>
-                <Radar topics={topics} size={184} tokens={tokens} />
+                <PictureRosette plan={plan} size={176} tokens={tokens} />
               </div>
             )}
 
             <div>
-              {top.map((topic, i) => (
-                <div key={topic.id} style={{ padding: isStory ? '8px 0' : '10px 0', borderTop: `1px solid ${tokens.border}` }}>
-                  <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginBottom: 7 }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, lineHeight: 1.35, color: tokens.ink }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: tokens.muted, width: 12 }}>{i + 1}</span>
-                      {topic.name}
-                    </span>
-                    <span style={{ fontFamily: MADAR_DISPLAY_FONT, fontWeight: MADAR_DISPLAY_WEIGHT, fontSize: 18, color: tokens.primary, flexShrink: 0 }} dir="ltr">
-                      {topic.points}%
-                    </span>
-                  </div>
-                  <div style={{ position: 'relative', height: 6, borderRadius: 999, backgroundColor: track }}>
-                    <div style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: `${topic.points}%`, borderRadius: 999, backgroundColor: tokens.primary }} />
-                  </div>
-                </div>
+              {ranked.slice(0, 3).map((topic) => (
+                <LeadingFile key={topic.id} topic={topic} points={pointsOf(plan, topic.id)} tokens={tokens} />
               ))}
+              {others.length > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 10, borderTop: `1px solid ${tokens.border}`, fontSize: 13, fontWeight: 600, lineHeight: '20px', color: tokens.ink }}>
+                  {others.map((topic) => (
+                    <span key={topic.id} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <FileIcon topic={topic} size={15} tokens={tokens} />
+                      {topic.shortName}
+                      <span dir="ltr">{pointsOf(plan, topic.id)}%</span>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         );

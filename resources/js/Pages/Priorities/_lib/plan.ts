@@ -28,9 +28,13 @@ export const pointsOf = (plan: Plan, id: string): number => plan.points[id] ?? 0
 export const remaining = (plan: Plan): number =>
   BUDGET_LIMIT - INITIAL_TOPICS.reduce((sum, topic) => sum + pointsOf(plan, topic.id), 0);
 
-const isComplete = (plan: Plan): boolean => remaining(plan) === 0;
+export const isComplete = (plan: Plan): boolean => remaining(plan) === 0;
 
 export const isEmpty = (plan: Plan): boolean => remaining(plan) === BUDGET_LIMIT && plan.subFiles.length === 0;
+
+/** The points two plans gave to the same files, out of 100. */
+export const agreement = (a: Plan, b: Plan): number =>
+  INITIAL_TOPICS.reduce((sum, topic) => sum + Math.min(pointsOf(a, topic.id), pointsOf(b, topic.id)), 0);
 
 /** Sets a file's points, stopping at what the other files left. */
 export function withPoints(plan: Plan, id: string, value: number): Plan {
@@ -53,7 +57,7 @@ export function toggledSubFile(plan: Plan, id: string): Plan {
 }
 
 /** The file with the most points, or every file that shares the lead. */
-function leaders(plan: Plan): Topic[] {
+export function leaders(plan: Plan): Topic[] {
   const most = Math.max(...INITIAL_TOPICS.map((topic) => pointsOf(plan, topic.id)));
   return most === 0 ? [] : INITIAL_TOPICS.filter((topic) => pointsOf(plan, topic.id) === most);
 }

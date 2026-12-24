@@ -3,6 +3,7 @@ import { notify } from '@/Lib/notify';
 import { copyText } from '@/Lib/copy';
 import ShareImageDialog from '@/Components/share/ShareImageDialog';
 import PrioritiesShareCard from './_components/PrioritiesShareCard';
+import TwoPlansShareCard from './_components/TwoPlansShareCard';
 
 // recharts draws nothing on the server (ResponsiveContainer has no size there)
 // and is the page's heaviest dependency, so the radar loads on demand inside
@@ -28,7 +29,7 @@ import { Card } from "@/Components/ui/card";
 import { Button } from "@/Components/ui/button";
 
 import { INITIAL_TOPICS, COMPARISONS, MAX_SUBFILES_CHECKED } from './data';
-import { encodePlan, needs, personaOf, pointsOf, remaining, stepped, tangle, toggledSubFile, withPoints } from './_lib/plan';
+import { agreement, encodePlan, isComplete, needs, personaOf, pointsOf, remaining, stepped, tangle, toggledSubFile, withPoints } from './_lib/plan';
 import { tileColor } from './_lib/tiles';
 import { usePlan } from './_lib/usePlan';
 import { shareStateUrl } from './shareState';
@@ -44,10 +45,11 @@ export default function PrioritiesApp() {
   const { plan, shared, viewingShared, canRestore, change, reset, restore, startOwn } = usePlan();
   const [comparisonKey, setComparisonKey] = useState('average');
   const [isStoryModalOpen, setIsStoryModalOpen] = useState(false);
+  const [pictureOfBoth, setPictureOfBoth] = useState(false);
   const planHeading = useRef<HTMLHeadingElement>(null);
 
   const topics = INITIAL_TOPICS.map((topic) => ({ ...topic, points: pointsOf(plan, topic.id) }));
-  const isBalanced = remaining(plan) === 0;
+  const isBalanced = isComplete(plan);
   const persona = personaOf(plan);
   const PersonaIcon = persona && TOPIC_ICONS[persona.id];
   const complexity = tangle(plan);
@@ -58,6 +60,8 @@ export default function PrioritiesApp() {
     ? { shared: { title: SENDER_TITLE, points: shared.points }, ...COMPARISONS }
     : COMPARISONS;
   const comparison = comparisons[comparisonKey];
+  const other = { points: comparison.points, subFiles: [] };
+  const agreed = isBalanced && isComplete(other) ? agreement(plan, other) : null;
   const currentTitle = viewingShared ? SENDER_TITLE : 'نقاط موازنتك الحالية';
   const chartData = topics.map((topic) => ({
     topic: topic.shortName,
@@ -145,11 +149,12 @@ export default function PrioritiesApp() {
     });
   };
 
-  const openStoryModal = () => {
+  const openStoryModal = (ofBoth = false) => {
     if (!isBalanced) {
       notify.warning("⚠️ الرجاء موازنة الـ 100 نقطة كاملة أولاً لتتمكن من إنشاء بطاقة قصة إنستغرام جميلة ومكتملة!");
       return;
     }
+    setPictureOfBoth(ofBoth);
     setIsStoryModalOpen(true);
   };
 
@@ -199,7 +204,7 @@ export default function PrioritiesApp() {
           {/* On a phone the count and, once it is spent, the way to the picture stay in sight. */}
           <PointsCounter plan={plan} className="sticky top-[calc(var(--sz-navbar-h)+0.5rem)] z-20 mb-4 flex border border-border bg-card/95 shadow-sm backdrop-blur lg:hidden">
             {isBalanced && !viewingShared && (
-              <Button size="lg" className="flex-1 font-bold" onClick={openStoryModal}>
+              <Button size="lg" className="flex-1 font-bold" onClick={() => openStoryModal()}>
                 <ImageDown aria-hidden="true" />
                 احفظ الصورة
               </Button>
@@ -287,7 +292,7 @@ export default function PrioritiesApp() {
                 ))}
               </tbody>
             </table></div>
-            <div aria-hidden="true" className="relative w-full h-[320px] bg-muted/35 rounded-xl p-3 mb-4">
+            <div aria-hidden="true" className="relative w-full h-[320px] bg-muted/35 rounded-xl py-3 sm:px-3 mb-4">
               <React.Suspense fallback={null}>
                 <PrioritiesRadar
                   data={chartData}
@@ -296,6 +301,20 @@ export default function PrioritiesApp() {
                 />
               </React.Suspense>
             </div>
+
+            {agreed !== null && (
+              <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <p className="flex items-baseline gap-2 text-sm font-bold text-foreground">
+                  نسبة التطابق <span dir="ltr" className="sz-display text-2xl leading-none tabular-nums">{agreed}%</span>
+                </p>
+                {comparisonKey === 'shared' && (
+                  <Button variant="outline" size="lg" className="grow font-bold" onClick={() => openStoryModal(true)}>
+                    <ImageDown aria-hidden="true" />
+                    احفظ أولوياتكما في صورة
+                  </Button>
+                )}
+              </div>
+            )}
 
             <div className="p-4 bg-muted/35 rounded-xl flex items-start gap-3.5 mb-4">
               <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center flex-shrink-0 p-2.5" style={persona ? { color: tileColor(persona.id) } : undefined}>
@@ -396,7 +415,7 @@ export default function PrioritiesApp() {
 
               <div className="space-y-2">
                 <Button
-                  onClick={openStoryModal}
+                  onClick={() => openStoryModal()}
                   className="w-full font-bold text-sm sm:text-base h-auto min-h-12 whitespace-normal px-3 py-2 shadow-md shadow-primary/10"
                 >
                   <Instagram className="w-5 h-5" />
@@ -436,12 +455,14 @@ export default function PrioritiesApp() {
         description="معاينة بطاقة أولوياتك الوطنية بصيغة قصة أو منشور."
         filename={`syrian-priorities-${Date.now()}.png`}
         shareTitle={persona?.title ?? 'أولوياتي لمستقبل سوريا'}
-        shareText={isStoryModalOpen ? `أولوياتي لسوريا: ${persona?.title}\nرتّب أولوياتك وقارنها بأولوياتي:\n${shareUrl()}` : undefined}
+        shareText={isStoryModalOpen ? `${pictureOfBoth ? `اتفقنا على ${agreed}% في أولوياتنا لسوريا` : `أولوياتي لسوريا: ${persona?.title}`}\nرتّب أولوياتك وقارنها بأولوياتي:\n${shareUrl()}` : undefined}
         allowPostOnX
         allowFormatToggle
         defaultFormat="story"
-        renderCard={({ themeId, format, cardRef }) => (
-          <PrioritiesShareCard ref={cardRef} topics={topics} persona={persona} themeId={themeId} format={format} />
+        renderCard={({ themeId, format, cardRef }) => pictureOfBoth ? (
+          <TwoPlansShareCard ref={cardRef} mine={plan} theirs={other} themeId={themeId} format={format} />
+        ) : (
+          <PrioritiesShareCard ref={cardRef} plan={plan} themeId={themeId} format={format} />
         )}
       />
     </div>

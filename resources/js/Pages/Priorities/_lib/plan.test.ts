@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EMPTY_PLAN, decodePlan, needs, personaOf, remaining, stepped, tangle, toggledSubFile,
+  EMPTY_PLAN, agreement, decodePlan, needs, personaOf, remaining, stepped, tangle, toggledSubFile,
   withPoints, type Plan,
 } from './plan';
 import { INITIAL_TOPICS } from '../data';
@@ -23,6 +23,15 @@ describe('spending the hundred points', () => {
     expect(stepped(plan({ economy: 33 }), 'economy', -1).points.economy).toBe(30);
     expect(stepped(plan({ economy: 97 }), 'justice', 1).points.justice).toBe(3);
     expect(stepped(plan({ economy: 0 }), 'economy', -1).points.economy).toBe(0);
+  });
+});
+
+describe('two plans side by side', () => {
+  it('agree on the points both gave to the same files', () => {
+    const mine = plan({ economy: 60, justice: 40 });
+    expect(agreement(mine, mine)).toBe(100);
+    expect(agreement(mine, plan({ economy: 35, justice: 45, housing: 20 }))).toBe(75);
+    expect(agreement(plan({ economy: 100 }), plan({ justice: 100 }))).toBe(0);
   });
 });
 

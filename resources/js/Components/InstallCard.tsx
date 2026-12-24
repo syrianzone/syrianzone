@@ -147,7 +147,7 @@ const THEN_CHOOSE = 'أضف الموقع إلى شاشتك الرئيسية، ث
 
 /** The first words of the card, about the section the visitor is in. */
 const PITCHES: Record<string, { title: string; text: string }> = {
-    govapps: { title: 'كل التطبيقات الحكومية بلمسة واحدة', text: 'أضف الدليل إلى شاشتك الرئيسية، وعُد إليه متى احتجت.' },
+    govapps: { title: 'دليل التطبيقات الحكومية بلمسة واحدة', text: 'أضف الدليل إلى شاشتك الرئيسية، وعُد إليه متى احتجت.' },
     muslim: { title: 'تنبيه عند كل صلاة في محافظتك', text: THEN_CHOOSE },
     jobs: { title: 'الوظائف الجديدة تصلك كل يوم', text: THEN_CHOOSE },
     promises: { title: 'جديد الوعود يصلك كل يوم', text: THEN_CHOOSE },
@@ -247,7 +247,7 @@ export default function InstallCard({
 
 const PLACES: Record<Exclude<InstallSurface, 'card'>, { title: string; text: string }> = {
     home: { title: 'ضع المساحة السورية على شاشتك', text: 'إشعارات الصلاة والوظائف، وصفحاتك بلا إنترنت.' },
-    govapps: { title: 'أبقِ هذا الدليل على شاشتك', text: 'تعود إلى أي تطبيق حكومي بلمسة واحدة، حتى بلا إنترنت.' },
+    govapps: { title: 'أبقِ هذا الدليل على شاشتك', text: 'تصل إلى التطبيقات الحكومية بلمسة واحدة متى احتجت.' },
     menu: { title: 'أضف الموقع إلى شاشتك', text: 'إشعارات الصلاة والوظائف، وصفحاتك بلا إنترنت.' },
 };
 

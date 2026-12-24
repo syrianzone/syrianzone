@@ -133,7 +133,8 @@ const unsaved = new Map<CardKey, string>();
 /** The answer a card got. Blocked storage reads as 'done': a card that cannot remember a no must not open. */
 function answer(card: CardKey): string | null {
     try {
-        return unsaved.get(card) ?? localStorage.getItem(card);
+        const saved = localStorage.getItem(card);
+        return saved === 'done' ? saved : (unsaved.get(card) ?? saved);
     } catch {
         return 'done';
     }

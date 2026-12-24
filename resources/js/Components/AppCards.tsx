@@ -42,9 +42,6 @@ export default function AppCards({ path, allowed }: { path: string; allowed: boo
     }, [path]);
 
     useEffect(() => {
-        // Closed and not only hidden: the visitor can follow the card's advice on
-        // such a page (/notifications), and it must not come back after that.
-        if (!allowed) setCard(null);
         if (!allowed || consentBannerPending) return;
 
         let timer: ReturnType<typeof setTimeout> | undefined;
@@ -89,8 +86,14 @@ export default function AppCards({ path, allowed }: { path: string; allowed: boo
         return () => window.removeEventListener('appinstalled', close);
     }, [close]);
 
-    // The visitor can also answer inside a page or in another tab while the card is open.
-    if (card === null || !allowed || !(card.kind === 'install' ? installDue : notifyDue)) return null;
+    // The visitor can answer on /notifications, inside a page or in another tab while
+    // the card is open. Then it closes, so that only the wait above opens it again.
+    const applies = card !== null && allowed && (card.kind === 'install' ? installDue : notifyDue);
+    useEffect(() => {
+        if (!applies) setCard(null);
+    }, [applies]);
+
+    if (!applies) return null;
 
     // A card that cannot load, on a lost connection, must not take the page with it.
     return (

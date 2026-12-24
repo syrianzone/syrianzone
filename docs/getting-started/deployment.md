@@ -220,8 +220,9 @@ Manual dump: `docker exec "$(cat /opt/syrianzone/active-container)" php artisan 
 
 Repo secrets: `VPS_HOST`, `VPS_SSH_KEY`, `VPS_HOST_FINGERPRINT` (ecdsa),
 `SENTRY_AUTH_TOKEN`, `CLOUDFLARE_API_TOKEN` (scoped to `Zone → Cache Purge` on
-`syrian.zone`), `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, and
-`X_ACCESS_TOKEN_SECRET`. Repo variables: `CLOUDFLARE_ZONE_ID`, `VITE_SENTRY_DSN`,
+`syrian.zone`), `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`,
+`X_ACCESS_TOKEN_SECRET`, `WEB_PUSH_PUBLIC_KEY` and `WEB_PUSH_PRIVATE_KEY`
+([modules/pwa.md](../modules/pwa.md#the-key-pair)). Repo variables: `CLOUDFLARE_ZONE_ID`, `VITE_SENTRY_DSN`,
 `VITE_SENTRY_TRACES_SAMPLE_RATE`, `SENTRY_ORG`, `SENTRY_PROJECT`,
 `X_TIERLIST_ENABLED`, and `X_EXPECTED_USER_ID`. GHCR push uses the workflow's
 `GITHUB_TOKEN`; no other build credentials.

@@ -48,7 +48,7 @@ const PrioritiesShareCard = forwardRef<HTMLDivElement, Props>(function Prioritie
   const others = ranked.slice(3);
 
   return (
-    <BrandShareFrame ref={ref} id="story-card-canvas" themeId={themeId} moduleLabel="أولويات سوريا" shareUrl="syrian.zone/priorities" format={format}>
+    <BrandShareFrame ref={ref} id="story-card-canvas" themeId={themeId} moduleLabel="أولويات سوريا" shareUrl="syrian.zone/priorities" question="وأنت، كيف توزّع 100 نقطة؟" format={format}>
       {(tokens) => {
         const title = (
           <div>

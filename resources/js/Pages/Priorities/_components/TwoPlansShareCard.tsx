@@ -64,7 +64,7 @@ const TwoPlansShareCard = forwardRef<HTMLDivElement, Props>(function TwoPlansSha
   const display = { fontFamily: MADAR_DISPLAY_FONT, fontWeight: MADAR_DISPLAY_WEIGHT, lineHeight: 1.2 };
 
   return (
-    <BrandShareFrame ref={ref} id="story-card-canvas" themeId={themeId} moduleLabel="أولويات سوريا" shareUrl="syrian.zone/priorities" format={format}>
+    <BrandShareFrame ref={ref} id="story-card-canvas" themeId={themeId} moduleLabel="أولويات سوريا" shareUrl="syrian.zone/priorities" question="وأنت، كم تتفق معنا؟" format={format}>
       {(tokens) => {
         const size = isStory ? 146 : 134;
         const [own, other] = [{ owner: 'أنا', plan: mine }, { owner: 'من أرسل لي الرابط', plan: theirs }]
@@ -72,7 +72,7 @@ const TwoPlansShareCard = forwardRef<HTMLDivElement, Props>(function TwoPlansSha
         const heading = <div style={{ fontSize: 13, fontWeight: 700, color: tokens.primary }}>أولوياتنا لسوريا</div>;
 
         return (
-          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14, flex: '1 1 auto' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: isStory ? 14 : 10, flex: '1 1 auto' }}>
             {isStory && (
               <div>
                 {heading}

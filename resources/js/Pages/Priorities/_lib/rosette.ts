@@ -76,10 +76,13 @@ export const PIECES: readonly Piece[] = Array.from({ length: PETALS }, (_, petal
   Array.from({ length: PIECES_PER_PETAL }, (_, ring) => piece(petal, ring)),
 ).flat();
 
-/** Below this many points a file has no room for its mark. */
-const MARK_NEEDS = 5;
+/** Below this many points a file's mark would touch the one beside it. */
+const MARK_NEEDS = 7;
 
-/** Where each file's mark sits: on the one of its pieces nearest to half way round them and well out from the heart. */
+const nearestTo = ([x, y]: Point, pieces: readonly Piece[]): Piece =>
+  pieces.toSorted((a, b) => Math.hypot(a.middle[0] - x, a.middle[1] - y) - Math.hypot(b.middle[0] - x, b.middle[1] - y))[0];
+
+/** Where each file's mark sits: half way round its pieces, or on the nearest of them when a neighbour's piece is there. */
 export function markPlaces(points: ReadonlyArray<readonly [id: string, points: number]>): Array<{ id: string; x: number; y: number }> {
   let before = 0;
   return points.flatMap(([id, count]) => {
@@ -87,9 +90,8 @@ export function markPlaces(points: ReadonlyArray<readonly [id: string, points: n
     const angle = ((before + count / 2) / PIECES.length) * 2 * Math.PI;
     before += count;
     if (count < MARK_NEEDS) return [];
-    const away = ({ middle: [x, y] }: Piece) =>
-      Math.hypot(x - CENTRE - MARK_REACH * Math.sin(angle), y - CENTRE + MARK_REACH * Math.cos(angle));
-    const [x, y] = own.toSorted((a, b) => away(a) - away(b))[0].middle;
+    const half: Point = [CENTRE + MARK_REACH * Math.sin(angle), CENTRE - MARK_REACH * Math.cos(angle)];
+    const [x, y] = own.includes(nearestTo(half, PIECES)) ? half : nearestTo(half, own).middle;
     return [{ id, x, y }];
   });
 }

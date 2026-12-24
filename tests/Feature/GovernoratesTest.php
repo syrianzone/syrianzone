@@ -194,6 +194,7 @@ test('governorate page populates all sections and Person JSON-LD when backed by 
     fakeAladhanSuccess();
 
     importAtlasPopulation();
+    $this->seed(CrossingSeeder::class);
 
     $official = GovtOfficial::create([
         'slug' => 'azzam-al-gharib',

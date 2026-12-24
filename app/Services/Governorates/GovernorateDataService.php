@@ -4,6 +4,7 @@ namespace App\Services\Governorates;
 
 use App\Http\Controllers\PrayerController;
 use App\Models\City;
+use App\Models\Crossing;
 use App\Models\GovtOfficial;
 use App\Models\GovtTenure;
 use App\Models\GovWebSite;
@@ -875,10 +876,9 @@ final class GovernorateDataService
      */
     private function crossingsFor(string $governorateId): array
     {
-        $data = Facts::json('crossings');
         $matched = [];
 
-        foreach ($data['crossings'] ?? [] as $crossing) {
+        foreach (Crossing::publicDataset()['crossings'] as $crossing) {
             if (! isset($crossing['lat'], $crossing['lon'], $crossing['slug'])) {
                 continue;
             }

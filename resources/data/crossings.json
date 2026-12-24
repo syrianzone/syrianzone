@@ -164,13 +164,15 @@
       "opType": "مسافرين وتجاري",
       "windows": [
         {
-          "h24": true
+          "start": "07:00",
+          "end": "00:00"
         }
       ],
       "mapsUrl": "https://maps.google.com/?q=33.65850713,35.97769437",
       "openingSoon": false,
       "override": null,
-      "slug": "jdaydet-yabous"
+      "slug": "jdaydet-yabous",
+      "asOf": "2026-12-24"
     },
     {
       "n": 9,
@@ -181,12 +183,17 @@
       "direction": "west",
       "lat": 34.64082113,
       "lon": 36.11885228,
-      "opType": null,
-      "windows": [],
+      "opType": "مسافرين وتجاري",
+      "windows": [
+        {
+          "h24": true
+        }
+      ],
       "mapsUrl": "https://maps.google.com/?q=34.64082113,36.11885228",
-      "openingSoon": true,
+      "openingSoon": false,
       "override": null,
-      "slug": "dabbousieh"
+      "slug": "dabbousieh",
+      "asOf": "2026-12-24"
     },
     {
       "n": 10,
@@ -197,7 +204,7 @@
       "direction": "west",
       "lat": 34.63558479,
       "lon": 35.97584249,
-      "opType": "عودة السوريين من لبنان فقط",
+      "opType": "مسافرين وتجاري",
       "windows": [
         {
           "start": "06:00",
@@ -207,7 +214,8 @@
       "mapsUrl": "https://maps.google.com/?q=34.63558479,35.97584249",
       "openingSoon": false,
       "override": null,
-      "slug": "arida"
+      "slug": "arida",
+      "asOf": "2026-12-24"
     },
     {
       "n": 11,

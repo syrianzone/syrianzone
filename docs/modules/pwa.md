@@ -90,6 +90,10 @@ Design decisions:
   Browsers drop subscriptions without notice. `repairPushSubscription()` makes a
   new one on the next visit and deletes the old one from the server. Changes in
   two tabs wait for each other through `navigator.locks`.
+- **The image needs `bcmath`** (or `gmp`). Without both, the library raises a
+  notice, Laravel turns it into an error, and every `SendPush` job fails. Signing
+  up still works, so nothing looks wrong. `composer.json` requires the extension,
+  so an image without it does not build.
 - **A message has an end time**, counted from when it is made. A prayer alert
   that waits in the queue for 10 minutes is not sent.
 

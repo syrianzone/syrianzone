@@ -107,14 +107,20 @@ export interface AnalyticsEventMap {
     pwa_install_action: {
         action:
             | 'card_shown'
+            | 'steps_opened'
             | 'prompt_clicked'
             | 'prompt_accepted'
             | 'prompt_dismissed'
             | 'manual_confirmed'
             | 'snoozed'
-            | 'installed';
+            | 'installed'
+            | 'first_open';
         guide?: 'ios' | 'android' | 'in-app' | 'desktop';
         can_prompt?: boolean;
+        /** Where the visitor saw the offer. */
+        surface?: 'card' | 'home' | 'govapps' | 'menu';
+        /** Why the card opened. */
+        trigger?: 'return_visit' | 'pages' | 'came_back' | 'time';
     };
 }
 

@@ -413,10 +413,10 @@ describe('prayer alerts', function () {
 });
 
 it('gives the page the public key only, and none when push is off', function () {
-    $this->get('/notifications')->assertInertia(fn ($page) => $page->component('Notifications/Index', false)->where('publicKey', null));
+    $this->get('/notifications')->assertInertia(fn ($page) => $page->component('Notifications/Index', false)->where('publicKey', null)->where('pushEnabled', false));
 
     configurePush();
     $response = $this->get('/notifications');
-    $response->assertInertia(fn ($page) => $page->where('publicKey', config('services.web_push.public_key')));
+    $response->assertInertia(fn ($page) => $page->where('publicKey', config('services.web_push.public_key'))->where('pushEnabled', true));
     expect($response->getContent())->not->toContain(config('services.web_push.private_key'));
 });

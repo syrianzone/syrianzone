@@ -41,6 +41,7 @@ import { Separator } from '@/Components/ui/separator';
 
 import UserNav from './UserNav';
 import AppearanceMenu from './AppearanceMenu';
+import InstallBand from './InstallBand';
 import { DesktopSearchTrigger } from './DesktopSearchTrigger';
 import { Logo } from '@/Components/brand/Logo';
 import { Node } from '@/Components/brand/Node';
@@ -801,6 +802,7 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
 
               <div className="flex flex-1 flex-col justify-between gap-4 px-4 pt-3 pb-6">
                 <div className="flex flex-col gap-4">
+                  <InstallBand surface="menu" />
                   {isTransitPage && (
                     <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border/60 bg-muted/20 px-3 py-2">
                       <Link
@@ -884,6 +886,7 @@ const Navbar = React.memo(function Navbar({ sticky = true }: { sticky?: boolean 
 
                 {/* Always-visible Footer Links (About / Stats / Privacy / Terms) */}
                 <div>
+                  <InstallBand surface="menu" when="put-off" className="mb-4" />
                   <Separator className="my-2" />
                   <div className="grid grid-cols-2 gap-x-4 gap-y-3 px-2 pt-2 pb-2 text-xs text-muted-foreground">
                     {FOOTER_LINKS.map((link) => (

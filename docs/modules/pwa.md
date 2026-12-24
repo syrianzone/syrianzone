@@ -6,19 +6,55 @@ account. On an iPhone, notifications work only after the install.
 
 | Part | Where |
 |---|---|
-| Manifest and icons | `public/manifest.json`, `public/assets/icon-*`, `public/assets/apple-touch-icon-v3.png` |
+| Manifest, icons and install screenshots | `public/manifest.json`, `public/assets/icon-*`, `public/assets/apple-touch-icon-v3.png`, `public/assets/install/` |
 | Offline cache | `public/sw.js` |
 | Which steps to show, and when | `resources/js/Lib/installApp.ts` |
-| The card | `resources/js/Components/InstallCard.tsx`, loaded by `Components/ConditionalLayout.tsx` |
+| When a card opens by itself | `resources/js/Components/AppCards.tsx`, in `Components/ConditionalLayout.tsx` |
+| The install card, and the offer inside pages | `resources/js/Components/InstallCard.tsx`, `InstallBand.tsx` |
+| The card after the install | `resources/js/Components/NotifyCard.tsx` |
 | Notification topics | `resources/data/push-topics.json`, read by PHP and TypeScript |
 | The page where a visitor picks topics | `/notifications`, `resources/js/Pages/Notifications/Index.tsx` |
 | The browser's subscription | `resources/js/Domain/push/push.ts` |
 | Rules, sending, digest, prayer alerts | `app/Services/Push/` |
 | What the phone shows, and the tap | the `push` and `notificationclick` handlers in `public/sw.js` |
 
-## The install card
+## Where the site offers the install
 
-The card opens by itself on a phone or tablet, 3 seconds after the page loads.
+In the 30 days to 2026-12-23, 96% of visitors used a phone, two thirds of all
+page views were `/govapps`, and a visit had 2.6 page views (`/stats`). So the
+offer is on the pages people open, and it comes at a moment when the site was
+already useful to them.
+
+| Place | When |
+|---|---|
+| The card | By itself. See the table below |
+| `/govapps`, after the 4th app; the homepage, after the 3rd group | Until «ليس الآن» or the install. Both are below the first screen, so nothing moves while the visitor reads |
+| The top of the phone menu | Until the install. After «ليس الآن» it moves to the bottom of the menu, so the offer can still be found |
+| `/notifications` on an iPhone | Always, because notifications need the install there |
+| Chrome's own install dialog | It shows the `description` and `screenshots` of the manifest, like a store page |
+
+The card waits for one of these signs. `InstallTrigger` names them, and the
+`pwa_install_action` event reports which one opened the card:
+
+| Sign | The card opens |
+|---|---|
+| `return_visit`: the last visit was more than 30 minutes ago | 5 seconds after the page loads |
+| `pages`: the third page of a visit | 3 seconds after it opens |
+| `came_back`: the visitor left for a store, a call or another site and came back | 2 seconds later |
+| `time`: none of these | After 45 seconds on one page |
+
+It does not open while the visitor types, has a dialog, the site popup or the
+steps inside a page open, or is in another tab. It tries again every 5 seconds.
+
+The card first says why, with a title about the section the visitor is in
+(`PITCHES`). The steps come after a tap on «أضفها إلى شاشتي».
+
+Keep to what is true. The offer does not promise a notification without the
+choice on `/notifications`, and does not compare the site with an app store,
+because native apps are on the way.
+
+## The steps
+
 The user agent selects the steps:
 
 | Browser | The card shows |
@@ -39,14 +75,38 @@ The card does not open:
 - on transit and full-viewport pages, or in a game's focus mode;
 - on `/notifications`, which shows the same steps itself;
 - while the analytics consent card waits for an answer;
-- for 14 days after «ليس الآن», and never again after an install or «أضفتها».
+- after «ليس الآن», for 14 days, then 30, then 90 each time;
+- after an install or «أضفتها».
 
 The answer is in `localStorage['sz-install-card']`: `done`, or the time in
-milliseconds until which the card stays away. The site popup does not open on a
-page load that has the install card.
+milliseconds until which the card stays away and the number of refusals
+(`1766500000000,2`). The offers inside pages follow the same answer.
+
+A returning visitor gets the install card and not the site popup on that page
+load. A new visitor gets the popup first.
 
 Safari and the home screen app do not share storage. A visitor who installs on
 iOS but does not press «أضفتها» sees the card in Safari again.
+
+## After the install
+
+The first launch from the home screen opens a card that invites the visitor to
+`/notifications`. On an iPhone this is the first moment when notifications are
+possible. The card needs a server with a key pair, a browser that can notify and
+a visitor who was not asked yet. Its answer is in `localStorage['sz-notify-card']`, with the same quiet
+periods.
+
+iOS does not report an install. The event `first_open` with the guide `ios`
+counts the first launch instead, once for each device
+(`localStorage['sz-first-open']`).
+
+## Install screenshots
+
+Chrome on Android shows up to 5 screenshots, all of one size and no taller than
+2.3 times their width. `tests/Feature/Pwa/ManifestTest.php` checks this. They are
+real pages at 400x860 with a device scale of 2.5, saved as JPEG. Give a new one a
+new file name. Do not use `/govapps`: its state emblems would make the dialog
+look like an official app.
 
 ## Icons
 

@@ -9,6 +9,7 @@ import { applyTheme as persistTheme, getThemePreference } from '@/Lib/theme';
 import { applyFont, getFontPreference } from '@/Lib/font';
 import UserNav from '@/Components/UserNav';
 import AppearanceMenu from '@/Components/AppearanceMenu';
+import InstallBand from '@/Components/InstallBand';
 import { Logo } from '@/Components/brand/Logo';
 import { Node } from '@/Components/brand/Node';
 import type { CustomLink } from '@/Pages/Home/_lib/links';
@@ -499,31 +500,33 @@ export default function Home() {
 
                     {/* Borderless Startpage Grid: all 6 groups separated by crisp hairlines */}
                     <div className="space-y-5 sm:space-y-6">
-                        {groupedLinks.map((group) => (
-                            <section
-                                key={group.id}
-                                id={`home-group-${group.id}`}
-                                aria-labelledby={`home-group-heading-${group.id}`}
-                                className="scroll-mt-16"
-                            >
-                                <div className="mb-2 flex items-center gap-2.5">
-                                    <h2
-                                        id={`home-group-heading-${group.id}`}
-                                        className="flex shrink-0 items-center gap-1.5 font-display text-sm font-bold tracking-tight text-foreground"
-                                    >
-                                        <Node size="xs" />
-                                        {group.title}
-                                    </h2>
-                                    <div className="h-px flex-1 border-t border-border/60" aria-hidden="true" />
-                                </div>
-
-                                <ul
-                                    role="list"
-                                    className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-9 gap-1.5 sm:gap-2"
+                        {groupedLinks.map((group, index) => (
+                            <React.Fragment key={group.id}>
+                                <section
+                                    id={`home-group-${group.id}`}
+                                    aria-labelledby={`home-group-heading-${group.id}`}
+                                    className="scroll-mt-16"
                                 >
-                                    {group.links.map(renderTile)}
-                                </ul>
-                            </section>
+                                    <div className="mb-2 flex items-center gap-2.5">
+                                        <h2
+                                            id={`home-group-heading-${group.id}`}
+                                            className="flex shrink-0 items-center gap-1.5 font-display text-sm font-bold tracking-tight text-foreground"
+                                        >
+                                            <Node size="xs" />
+                                            {group.title}
+                                        </h2>
+                                        <div className="h-px flex-1 border-t border-border/60" aria-hidden="true" />
+                                    </div>
+
+                                    <ul
+                                        role="list"
+                                        className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-9 gap-1.5 sm:gap-2"
+                                    >
+                                        {group.links.map(renderTile)}
+                                    </ul>
+                                </section>
+                                {index === 2 && <InstallBand surface="home" />}
+                            </React.Fragment>
                         ))}
                     </div>
 

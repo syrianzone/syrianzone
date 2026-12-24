@@ -216,7 +216,7 @@
  "comparisons": [
   {
    "id": "average",
-   "title": "متوسط المجتمع العام",
+   "title": "توزيع متوازن",
    "points": {
     "economy": 20,
     "justice": 20,

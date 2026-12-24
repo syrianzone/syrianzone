@@ -19,6 +19,8 @@ export interface BrandShareFrameProps {
   shareUrl: string;
   /** One optional fact on the footer's start side (a date, a count). The logo already names the site. */
   footerLabel?: string;
+  /** A question to whoever sees the picture, set large beside the address in place of `footerLabel`. */
+  question?: string;
   /** Layout preset controlling dimensions and safe-zone padding. */
   format?: ShareFrameFormat;
   /** Lock `square` format to an exact 1:1 viewport (`height === width`) with compact chrome. */
@@ -77,7 +79,7 @@ export function ShareFacts({ items, tokens, fontSize = 12.5 }: { items: React.Re
  * All colours are inline hex/rgb so `html2canvas-pro` reproduces them faithfully.
  */
 const BrandShareFrame = forwardRef<HTMLDivElement, BrandShareFrameProps>(function BrandShareFrame(
-  { themeId, moduleLabel, shareUrl, footerLabel, format = 'square', fixedSquare = false, width, id, children },
+  { themeId, moduleLabel, shareUrl, footerLabel, question, format = 'square', fixedSquare = false, width, id, children },
   ref,
 ) {
   const tokens = resolveShareBrandTokens(themeId);
@@ -147,7 +149,11 @@ const BrandShareFrame = forwardRef<HTMLDivElement, BrandShareFrameProps>(functio
           color: tokens.muted,
         }}
       >
-        <span style={{ fontWeight: 600 }}>{footerLabel}</span>
+        {question ? (
+          <span style={{ fontFamily: MADAR_DISPLAY_FONT, fontWeight: MADAR_DISPLAY_WEIGHT, fontSize: 19, lineHeight: '24px', color: tokens.ink }}>{question}</span>
+        ) : (
+          <span style={{ fontWeight: 600 }}>{footerLabel}</span>
+        )}
         <span dir="ltr" style={{ fontWeight: 600, letterSpacing: 0.2 }}>
           {shareUrl}
         </span>

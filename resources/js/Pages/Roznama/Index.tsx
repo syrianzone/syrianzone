@@ -422,7 +422,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                         <div className="min-w-0 space-y-0.5">
                                             <div className="flex items-start gap-1.5 font-bold text-primary">
                                                 <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                                <span>الفعالية القادمة: {nextEvent.name}</span>
+                                                <span className="min-w-0 wrap-anywhere">الفعالية القادمة: {nextEvent.name}</span>
                                             </div>
                                             <p className="text-[11px] leading-relaxed text-muted-foreground">
                                                 <span className="font-semibold text-foreground/80">
@@ -636,7 +636,7 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
                                             >
                                                 <div className="min-w-0 space-y-1">
                                                     <div className="flex flex-wrap items-center gap-1.5">
-                                                        <span className="text-sm font-bold text-foreground">{event.name}</span>
+                                                        <span className="min-w-0 text-sm font-bold text-foreground wrap-anywhere">{event.name}</span>
                                                         {event.category && (
                                                             <Badge
                                                                 variant="outline"

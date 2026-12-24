@@ -73,8 +73,7 @@ export default function CurrencyIndex({ currency }: CurrencyPageProps) {
                         </div>
                     </Alert>
 
-                    {/* scroll-mt clears the sticky site header when a table row scrolls here. */}
-                    <div ref={converterRef} className="scroll-mt-24">
+                    <div ref={converterRef}>
                         <ConverterCard
                             amountInput={amountInput}
                             direction={direction}

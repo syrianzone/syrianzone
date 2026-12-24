@@ -10,18 +10,18 @@ function stubMotion(reduce: boolean) {
 describe('scrollToConverter', () => {
     afterEach(() => vi.unstubAllGlobals());
 
-    it('glides the converter to the top of the screen', () => {
+    it('glides the converter to the middle of the screen', () => {
         stubMotion(false);
         const element = { scrollIntoView: vi.fn() };
         scrollToConverter(element as unknown as Element);
-        expect(element.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+        expect(element.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
     });
 
     it('jumps without animation when the visitor asked for less motion', () => {
         stubMotion(true);
         const element = { scrollIntoView: vi.fn() };
         scrollToConverter(element as unknown as Element);
-        expect(element.scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' });
+        expect(element.scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'center' });
     });
 
     it('does nothing before the converter is on the page', () => {

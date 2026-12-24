@@ -10,6 +10,7 @@ import {
     convert,
     formatCurrencyNumber,
     parseAmount,
+    toAmountInput,
     type ConvertDirection,
 } from '@/Domain/currency/converter';
 import { CURRENCY_FACTS } from '@/Domain/currency/facts';
@@ -55,7 +56,7 @@ export function ConverterCard({
         const nextDirection: ConvertDirection =
             direction === 'old-to-new' ? 'new-to-old' : 'old-to-new';
         if (parsedAmount !== null) {
-            onAmountChange(String(converted));
+            onAmountChange(toAmountInput(converted));
         }
         onDirectionChange(nextDirection);
     };

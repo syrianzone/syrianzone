@@ -114,6 +114,12 @@ object Holidays {
                     "ذكرى انطلاق الثورة السورية عام 2011، اعتمد كعيد وطني رسمي بموجب المرسوم 188 لعام 2025.",
                     isNew = true,
                 ),
+                Holiday(
+                    "عيد النوروز",
+                    on(3, 21),
+                    "عيد وطني للربيع والتآخي، اعتمد كعطلة رسمية بموجب المرسوم 13 لعام 2026.",
+                    isNew = true,
+                ),
                 Holiday("عيد الأم", on(3, 21), "تكريم للأم ودورها في المجتمع."),
                 Holiday("عيد الجلاء", on(4, 17), "ذكرى جلاء آخر جندي فرنسي عن الأراضي السورية عام 1946."),
                 Holiday("عيد العمال العالمي", on(5, 1), "تكريم للعمال وجهودهم."),
@@ -132,11 +138,19 @@ object Holidays {
         return list.sortedBy { it.date }
     }
 
-    /** The first holiday on or after [today], looking into next year once this year's are over. */
+    /**
+     * The next holiday on or after [today], looking into next year once this year's are over.
+     * Holidays that share its day are named together, as on the web.
+     */
     fun next(
         today: LocalDate,
         data: RoznamaData,
-    ): Holiday? = forYear(today.year, data).firstOrNull { it.date >= today } ?: forYear(today.year + 1, data).firstOrNull()
+    ): Holiday? {
+        val upcoming = (forYear(today.year, data) + forYear(today.year + 1, data)).filter { it.date >= today }
+        val first = upcoming.firstOrNull() ?: return null
+        val same = upcoming.filter { it.date == first.date }
+        return first.copy(name = same.joinToString(" و") { it.name }, detail = same.joinToString(" ") { it.detail })
+    }
 }
 
 // MARK: Ramadan

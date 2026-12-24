@@ -52,32 +52,45 @@ export function normalizeDigits(input: string): string {
     return toWesternDigits(input);
 }
 
+const GROUPED = /^\d{1,3}(?:([.,])\d{3})(?:\1\d{3})*$/;
+
+/** A lone separator before three digits groups thousands, except after a leading zero: `10.000` is ten thousand, `0.500` is half. */
+function readWhole(text: string): string | null {
+    if (/^\d+$/.test(text)) return text;
+    return GROUPED.test(text) && !/^0/.test(text) ? text.replace(/[.,]/g, '') : null;
+}
+
 /**
- * Parse a user-entered monetary amount supporting Arabic-Indic and Western
- * digits, thousands separators (`,`, `٬`, `_`, spaces) and decimal points (`.`, `٫`).
+ * Parse a user-entered monetary amount: Arabic-Indic or Western digits, with a
+ * dot or a comma for either job, as people type both. `10.000` and `10,000` are
+ * ten thousand; `1,5` and `1.5` are one and a half; `1.000,50` ends in a decimal.
  *
- * Returns `null` for empty, negative, non-numeric, or unsafe/non-finite inputs.
+ * Returns `null` for empty, negative, non-numeric, ambiguous or unsafe inputs.
  */
 export function parseAmount(raw: string): number | null {
     if (typeof raw !== 'string') return null;
 
-    const normalized = normalizeDigits(raw)
-        .trim()
-        // Strip thousands separators and whitespace: spaces, NBSP, thin space, ASCII comma, Arabic thousands sep, underscore.
-        .replace(/[\s\u00A0\u2009,\u066C_]+/g, '')
-        // Normalize Arabic decimal separator (٫) to ASCII dot.
-        .replace(/\u066B/g, '.');
+    const text = normalizeDigits(raw)
+        .replace(/[\s\u00A0\u2009\u066C_]+/g, '')
+        .replace(/\u060C/g, ',')
+        // A separator just typed, with its digits still to come.
+        .replace(/(\d)[.,\u066B]$/, '$1');
 
-    if (normalized === '' || !/^\d+(?:\.\d+)?$/.test(normalized)) {
-        return null;
-    }
+    const whole = readWhole(text);
+    // Not a whole number: the last separator is the decimal point (a comma takes one or two digits, for piastres).
+    const split = whole === null ? /^(.+)(?:[.\u066B](\d+)|,(\d{1,2}))$/.exec(text) : null;
+    const integer = split ? readWhole(split[1]) : whole;
+    if (integer === null) return null;
+    // `1.00.000`: one separator cannot both group and mark the decimals.
+    if (split && split[1].includes(text[split[1].length])) return null;
 
-    const parsed = Number(normalized);
-    if (!Number.isFinite(parsed) || parsed < 0 || parsed > Number.MAX_SAFE_INTEGER) {
-        return null;
-    }
+    const parsed = Number(split ? `${integer}.${split[2] ?? split[3]}` : integer);
+    return parsed > Number.MAX_SAFE_INTEGER ? null : parsed;
+}
 
-    return parsed;
+/** Write `value` so that `parseAmount` reads it back: `12.345` alone would mean twelve thousand. */
+export function toAmountInput(value: number): string {
+    return String(value).replace(/\.\d{3}$/, '$&0');
 }
 
 /**

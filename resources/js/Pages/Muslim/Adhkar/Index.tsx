@@ -164,8 +164,16 @@ export default function Index() {
 
     const stickyTop = Number.parseFloat(window.getComputedStyle(controls).top) || 0;
     const stickyBottom = stickyTop + controls.getBoundingClientRect().height;
+    const cardRect = card.getBoundingClientRect();
+
+    // Since the focus card has a stable height, only scroll if it was pushed off-screen
+    // so the counter button never jumps under the user's thumb or pointer.
+    const isOffScreenAbove = cardRect.bottom < stickyBottom + 48;
+    const isOffScreenBelow = cardRect.top > window.innerHeight - 80;
+    if (!isOffScreenAbove && !isOffScreenBelow) return;
+
     window.scrollBy({
-      top: card.getBoundingClientRect().top - stickyBottom - 8,
+      top: cardRect.top - stickyBottom - 8,
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     });
   }, [focusIndex]);

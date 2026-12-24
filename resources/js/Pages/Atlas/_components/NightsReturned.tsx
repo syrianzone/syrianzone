@@ -82,7 +82,7 @@ export function NightsReturned({ gov, onGov, ...stage }: Pick<NightsStageProps, 
               <h2 id="nights-returned-answer" ref={headingRef} tabIndex={-1} className="scroll-mt-24 text-balance font-display text-2xl font-bold leading-snug text-foreground focus-visible:outline-none">
                 {headline}
               </h2>
-              {back.length > 0 && <p className="mt-1.5 text-muted-foreground">{returnedPeople(back)}</p>}
+              {(back.length > 0 || !gov) && <p className={`mt-1.5 text-muted-foreground ${back.length > 0 ? '' : 'invisible'}`}>{returnedPeople(back)}</p>}
               <p role="status" className="sr-only">{told === step && headline}</p>
             </section>
             {gov

@@ -38,7 +38,7 @@ export class ReturnsDirector {
     const move = (now: number) => {
       const clock = Math.max(from, (now - start) / MONTH);
       if (clock >= NEWEST_RETURN + 1) return this.goTo(NEWEST_RETURN);
-      this.paint(clock, true);
+      this.paint(clock, true, from);
       if (Math.floor(clock) !== this.step) this.reach(Math.floor(clock));
       this.frame = requestAnimationFrame(move);
     };
@@ -68,8 +68,8 @@ export class ReturnsDirector {
     this.onStep(step, true);
   }
 
-  private paint(clock: number, film: boolean) {
-    this.scene.light.setGlows(glowsAt(this.returned, clock, film));
+  private paint(clock: number, film: boolean, from?: number) {
+    this.scene.light.setGlows(glowsAt(this.returned, clock, film, from));
     this.scene.light.show({ night: LAST_DARK, film: { from: LAST_DARK, progress: Math.min(1, clock / NEWEST_RETURN) } });
   }
 }

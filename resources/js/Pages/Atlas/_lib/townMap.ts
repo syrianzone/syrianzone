@@ -2,7 +2,7 @@ import maplibregl, { type ExpressionSpecification, type FilterSpecification, typ
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { ensureRtlTextPlugin } from '@/Components/map/rtlText';
 import type { Town } from '@/Domain/atlas/towns';
-import { ATLAS_MAP, pathCoordinates, unproject } from './geometry';
+import { ATLAS_MAP, GOVERNORATE_SHAPES, pathCoordinates, unproject } from './geometry';
 import { LightLayer } from './lightLayer';
 import { lightRamp } from './lightPalette';
 import { FINE } from './townLights';
@@ -16,12 +16,13 @@ const CITIES = new Set(['C1001', 'C1007', 'C2528', 'C2987', 'C3480', 'C3871', 'C
 const CITY = 10_000_000;
 
 const line = (coordinates: [number, number][][]) => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'MultiLineString' as const, coordinates } });
+const closed = (rings: [number, number][][]) => rings.map((ring) => [...ring, ring[0]]);
 const country = pathCoordinates(ATLAS_MAP.outline);
 /** Everything that is not Syria. */
 const OUTSIDE = {
   type: 'Feature' as const,
   properties: {},
-  geometry: { type: 'Polygon' as const, coordinates: [[[-20, 0], [90, 0], [90, 65], [-20, 65], [-20, 0]], ...country.map((ring) => [...ring, ring[0]])] },
+  geometry: { type: 'Polygon' as const, coordinates: [[[-20, 0], [90, 0], [90, 65], [-20, 65], [-20, 0]], ...closed(country)] },
 };
 
 const { left, right, top, bottom } = ATLAS_MAP.outlineBounds;
@@ -73,8 +74,9 @@ function mapStyle(color: ReturnType<typeof stageColors>, towns: Town[]): StyleSp
     sources: {
       streets: { type: 'vector', url: 'https://tiles.basemaps.cartocdn.com/vector/carto.streets/v1/tiles.json' },
       outside: { type: 'geojson', data: OUTSIDE },
-      border: { type: 'geojson', data: line(country.map((ring) => [...ring, ring[0]])) },
+      border: { type: 'geojson', data: line(closed(country)) },
       governorates: { type: 'geojson', data: line(pathCoordinates(ATLAS_MAP.governorateLines)) },
+      chosen: { type: 'geojson', data: line([]) },
       towns: {
         type: 'geojson',
         data: {
@@ -82,7 +84,7 @@ function mapStyle(color: ReturnType<typeof stageColors>, towns: Town[]): StyleSp
           features: towns.map((town, i) => ({
             type: 'Feature',
             id: i,
-            properties: { name: town.name, weight: town.population + (CITIES.has(town.code) ? CITY : 0), back: town.relit !== null },
+            properties: { name: town.name, weight: town.population + (CITIES.has(town.code) ? CITY : 0) },
             geometry: { type: 'Point', coordinates: unproject(town.x, town.y) },
           })),
         },
@@ -98,13 +100,14 @@ function mapStyle(color: ReturnType<typeof stageColors>, towns: Town[]): StyleSp
       { id: 'outside', type: 'fill', source: 'outside', paint: { 'fill-color': color('bg'), 'fill-antialias': false } },
       { id: 'governorates', type: 'line', source: 'governorates', paint: { 'line-color': color('land-line', 0.55), 'line-width': 0.8, 'line-dasharray': [3, 3] } },
       { id: 'border', type: 'line', source: 'border', paint: { 'line-color': color('outline', 0.75), 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.1, 11, 2] } },
+      { id: 'chosen', type: 'line', source: 'chosen', layout: { 'line-join': 'round' }, paint: { 'line-color': color('ink'), 'line-width': 2 } },
       {
         id: 'towns',
         type: 'circle',
         source: 'towns',
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 8.5, 1, 12, 3],
-          'circle-color': ['case', ['get', 'back'], color('accent'), color('ink')],
+          'circle-color': ['case', ['boolean', ['feature-state', 'back'], false], color('accent'), color('ink')],
           'circle-opacity': ['interpolate', ['linear'], ['zoom'], 8.2, 0, 9.4, 0.75],
           'circle-pitch-alignment': 'map',
         },
@@ -132,17 +135,21 @@ function mapStyle(color: ReturnType<typeof stageColors>, towns: Town[]): StyleSp
 export interface TownMap {
   readonly map: maplibregl.Map;
   readonly light: LightLayer;
-  /** The town under a point of the canvas. */
-  pick(point: maplibregl.Point, touch: boolean): Town | null;
+  /** The town under a point of the canvas, of those that answer. */
+  pick(point: maplibregl.Point, touch: boolean, answers?: (town: Town) => boolean): Town | null;
   /** The whole country, as far out as the map goes. */
   home(animate: boolean): void;
   /** Whether the whole country is shown as `home` leaves it. */
   isHome(): boolean;
   zoomBy(levels: number): void;
   flyTo(town: Town, duration: number): void;
+  /** Colours the dots of the towns whose light was back by a month since the first returns; until then, of all that came back. */
+  markBack(month: number): void;
+  /** Outlines a governorate and brings it into view, where it stays when the map is resized. */
+  frame(governorate: string, animate: boolean): void;
 }
 
-/** The dark map of `/atlas/my-town`: real roads and Arabic names under NASA's light. Resolves once it is drawn. */
+/** The dark map of `/atlas/my-town` and of the returned lights on `/atlas/nights`: real roads and Arabic names under NASA's light. Resolves once it is drawn. */
 export function createTownMap(container: HTMLElement, towns: Town[]): Promise<TownMap> {
   ensureRtlTextPlugin();
   const css = getComputedStyle(container);
@@ -175,47 +182,78 @@ export function createTownMap(container: HTMLElement, towns: Town[]): Promise<To
   };
 
   // The date and the legend stand in the empty corner south-east of the border; a phone's map is too narrow for that, so they stand under it.
-  const homeCamera = () => map.cameraForBounds(BOUNDS, { padding: { top: 22, left: 22, right: 22, bottom: container.clientWidth < 500 ? 84 : 22 } });
+  const cameraFor = (bounds: maplibregl.LngLatBoundsLike, bottom: number) =>
+    map.cameraForBounds(bounds, { padding: { top: 22, left: 22, right: 22, bottom } });
+  const homeCamera = () => cameraFor(BOUNDS, container.clientWidth < 500 ? 84 : 22);
   let atHome = true;
+  /** The governorate that is kept in view, until somebody moves the map. */
+  let framed: string | null = null;
+  const outline = (governorate: string | null) => {
+    const shape = governorate && GOVERNORATE_SHAPES.get(governorate);
+    map.getSource<maplibregl.GeoJSONSource>('chosen')?.setData(line(shape ? closed(pathCoordinates(shape.d)) : []));
+  };
 
   const home = (animate: boolean) => {
     const camera = homeCamera();
     if (!camera) return;
     name(null);
     atHome = true;
+    framed = null;
+    outline(null);
     map.setMinZoom((camera.zoom ?? 5) - 0.2);
     map.flyTo({ ...camera, pitch: 0, bearing: 0, duration: animate ? 1800 : 0 });
   };
+  const frame = (governorate: string, animate: boolean) => {
+    const box = GOVERNORATE_SHAPES.get(governorate)?.focus;
+    const camera = box && cameraFor([unproject(box.x, box.y + box.h), unproject(box.x + box.w, box.y)], 110);
+    if (!camera) return;
+    outline(governorate);
+    atHome = false;
+    framed = governorate;
+    map.flyTo({ ...camera, pitch: 0, bearing: 0, duration: animate ? 1400 : 0 });
+  };
+  const letGo = () => {
+    atHome = false;
+    framed = null;
+  };
   map.on('movestart', ({ originalEvent }) => {
-    if (originalEvent) atHome = false;
+    if (originalEvent) letGo();
   });
-  // A map that lost its graphics resizes once more while its style is gone; `useTownMap` then replaces it.
+  // A map that lost its graphics resizes once more while its style is gone; `openTownMap()` then has it replaced.
   let lost = false;
   map.on('webglcontextlost', () => {
     lost = true;
   });
   map.on('resize', () => {
     if (lost) return;
-    if (atHome) home(false);
-    else map.setMinZoom((homeCamera()?.zoom ?? 5) - 0.2);
+    if (atHome) return home(false);
+    map.setMinZoom((homeCamera()?.zoom ?? 5) - 0.2);
+    if (framed) frame(framed, false);
   });
   const zoomBy = (levels: number) => {
-    atHome = false;
+    letGo();
     map.zoomTo(map.getZoom() + levels);
   };
 
-  const pick = (point: maplibregl.Point, byTouch: boolean) => {
+  const pick = (point: maplibregl.Point, byTouch: boolean, answers: (town: Town) => boolean = () => true) => {
     const reach = byTouch ? NEAR.touch : NEAR.mouse;
     const found = map.queryRenderedFeatures([[point.x - reach, point.y - reach], [point.x + reach, point.y + reach]], { layers: ['names', 'towns'] });
     // Far out many places share a few pixels: the largest answers. Close in, the nearest does.
     const far = map.getZoom() < 9;
     const score = (town: Town) => (far ? -town.population : map.project(unproject(town.x, town.y)).dist(point));
-    return found.map(({ id }) => towns[Number(id)]).reduce<Town | null>((best, town) => (!best || score(town) < score(best) ? town : best), null);
+    return found.map(({ id }) => towns[Number(id)]).filter(answers).reduce<Town | null>((best, town) => (!best || score(town) < score(best) ? town : best), null);
+  };
+
+  const markBack = (month: number) => {
+    if (lost) return;
+    towns.forEach(({ relit }, id) => {
+      if (relit) map.setFeatureState({ source: 'towns', id }, { back: relit.monthsAfter <= month });
+    });
   };
 
   const flyTo = (town: Town, duration: number) => {
     name(town);
-    atHome = false;
+    letGo();
     map.flyTo({ center: unproject(town.x, town.y), zoom: container.clientWidth < 500 ? 9.6 : 10, pitch: TILT, duration, curve: 1.3 });
   };
 
@@ -229,8 +267,9 @@ export function createTownMap(container: HTMLElement, towns: Town[]): Promise<To
         reject(error);
         return;
       }
+      markBack(Infinity);
       home(false);
-      resolve({ map, light, pick, home, zoomBy, flyTo, isHome: () => atHome });
+      resolve({ map, light, pick, home, zoomBy, flyTo, frame, markBack, isHome: () => atHome });
     });
   });
 }

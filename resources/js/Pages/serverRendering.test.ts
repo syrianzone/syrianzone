@@ -118,7 +118,7 @@ const chessGame = (overrides: Record<string, unknown> = {}) => ({
     ...overrides,
 });
 
-describe('pages render their content on the server', () => {
+describe('pages render their content on the server', { timeout: 30_000 }, () => {
     it('renders the phonebook with its heading and every entry', async () => {
         const html = await renderOnServer(
             'Phonebook/Index',

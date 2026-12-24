@@ -2,7 +2,7 @@ import { unzlibSync } from 'fflate';
 import detail from '../../../../data/atlas-nights-detail.json';
 import { TOWNS_PAGE, type Town } from '@/Domain/atlas/towns';
 import { unproject } from './geometry';
-import type { LightArea } from './lightLayer';
+import type { Glow, LightArea } from './lightLayer';
 import { logPosition } from './nights';
 import { detailCodeAt, fetchNightsDetail, nightsDetailGeometry, type NightsDetailManifest, type NightsDetailPlane } from './nightsDetail';
 
@@ -22,6 +22,8 @@ export const FINE: LightArea = {
 export const WIDE: LightArea = { cols: grid.cols, rows: grid.rows, west: grid.west, north: grid.north, across: grid.cols * grid.cell_lon, down: -grid.rows * grid.cell_lat };
 /** The nights the map shows: one October a year. */
 export const TOWN_NIGHTS = lights.nights.map(({ ym }) => ym);
+/** The last of them before the returns. */
+export const LAST_DARK = TOWN_NIGHTS.findLastIndex((ym) => ym < TOWNS_PAGE.since);
 /** The part of the 500 m grid around a town that its picture shows, about 68 km by 61 km. */
 export const WINDOW = { cols: 176, rows: 132 };
 
@@ -39,6 +41,19 @@ export function cellOf(town: Pick<Town, 'x' | 'y'>) {
 export const returnedLights = (towns: Town[]) => towns.flatMap((town) => (town.relit && town.population > 0
   ? [{ ...cellOf(town), reach: 5 + Math.min(9, Math.sqrt(town.population) / 22), month: town.relit.monthsAfter }]
   : []));
+
+const clamp = (value: number) => Math.max(0, Math.min(1, value));
+
+/** The gold of the lights that were back by a month; while it plays each one after the month it starts from flares as it comes on. */
+export const glowsAt = (returned: ReturnType<typeof returnedLights>, clock: number, playing: boolean, from = -1): Glow[] =>
+  returned.map(({ month, ...place }) => {
+    const arriving = playing && month > from;
+    return {
+      ...place,
+      shown: clamp((clock - month) * 2.5 + (arriving ? 0 : 1)),
+      flash: arriving && clock >= month ? Math.max(0, 1 - (clock - month) / 1.8) : 0,
+    };
+  });
 
 /** How gold a cell is at a distance from a returned light, 0..1. */
 export const goldAt = (distance: number, reach: number) => Math.min(1, 1.5 * Math.exp(-((distance / reach) ** 2)));

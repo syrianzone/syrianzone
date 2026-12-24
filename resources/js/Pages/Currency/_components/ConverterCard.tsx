@@ -10,9 +10,11 @@ import {
     convert,
     formatCurrencyNumber,
     parseAmount,
+    toAmountInput,
     type ConvertDirection,
 } from '@/Domain/currency/converter';
 import { CURRENCY_FACTS } from '@/Domain/currency/facts';
+import { liraNoun } from '@/Domain/currency/wording';
 import { copyText } from '@/Lib/copy';
 
 const PRESETS: Record<ConvertDirection, readonly number[]> = {
@@ -41,14 +43,13 @@ export function ConverterCard({
     const trimmed = amountInput.trim();
     const parsedAmount = useMemo(() => parseAmount(amountInput), [amountInput]);
     const hasError = trimmed !== '' && parsedAmount === null;
-    const validAmount = parsedAmount ?? 0;
     const converted = useMemo(
         () => (parsedAmount === null ? 0 : convert(parsedAmount, direction)),
         [parsedAmount, direction],
     );
 
-    const sourceUnit = direction === 'old-to-new' ? 'ليرة سورية قديمة' : 'ليرة سورية جديدة';
-    const targetUnit = direction === 'old-to-new' ? 'ليرة سورية جديدة' : 'ليرة سورية قديمة';
+    const targetUnit = `${liraNoun(converted)} سورية ${direction === 'old-to-new' ? 'جديدة' : 'قديمة'}`;
+    const sourceCurrency = direction === 'old-to-new' ? 'الليرة السورية القديمة' : 'الليرة السورية الجديدة';
     const hasFractionInNew =
         direction === 'old-to-new' && parsedAmount !== null && !Number.isInteger(converted);
 
@@ -56,7 +57,7 @@ export function ConverterCard({
         const nextDirection: ConvertDirection =
             direction === 'old-to-new' ? 'new-to-old' : 'old-to-new';
         if (parsedAmount !== null) {
-            onAmountChange(String(converted));
+            onAmountChange(toAmountInput(converted));
         }
         onDirectionChange(nextDirection);
     };
@@ -109,19 +110,23 @@ export function ConverterCard({
                         </Button>
                     </div>
 
+                    {/* The selected direction is tinted and outlined in the theme
+                        colour: the card colour it used to take is the colour of the
+                        card around it, so in dark themes nothing showed which side
+                        was on. */}
                     <TabsList
                         aria-label="اتجاه التحويل"
                         className="grid h-auto w-full grid-cols-2 gap-1.5 rounded-xl bg-muted/45 p-1"
                     >
                         <TabsTrigger
                             value="old-to-new"
-                            className="min-h-11 rounded-lg px-2.5 py-2 text-xs font-semibold data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs sm:min-h-10 sm:text-sm"
+                            className="min-h-11 rounded-lg border border-transparent px-2.5 py-2 text-xs font-semibold data-[state=active]:border-primary/50 data-[state=active]:bg-primary/15 data-[state=active]:text-foreground data-[state=active]:shadow-xs sm:min-h-10 sm:text-sm"
                         >
                             قديمة ← جديدة (÷ 100)
                         </TabsTrigger>
                         <TabsTrigger
                             value="new-to-old"
-                            className="min-h-11 rounded-lg px-2.5 py-2 text-xs font-semibold data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs sm:min-h-10 sm:text-sm"
+                            className="min-h-11 rounded-lg border border-transparent px-2.5 py-2 text-xs font-semibold data-[state=active]:border-primary/50 data-[state=active]:bg-primary/15 data-[state=active]:text-foreground data-[state=active]:shadow-xs sm:min-h-10 sm:text-sm"
                         >
                             جديدة ← قديمة (× 100)
                         </TabsTrigger>
@@ -133,7 +138,7 @@ export function ConverterCard({
                         <div className="space-y-2.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <Label htmlFor={inputId} className="text-sm font-semibold">
-                                    المبلغ بالـ{sourceUnit}
+                                    المبلغ ب{sourceCurrency}
                                 </Label>
                                 <span id={hintId} className="text-xs text-muted-foreground">
                                     يقبل الأرقام العربية والمشرقية والإنجليزية (0-9)
@@ -176,25 +181,18 @@ export function ConverterCard({
                         <div
                             role="status"
                             aria-live="polite"
-                            className="rounded-xl bg-muted/35 p-4 sm:p-5"
+                            className="rounded-xl bg-muted/35 p-4 text-center sm:p-5"
                         >
-                            <div className="flex flex-wrap items-center justify-between gap-3">
+                            {/* Only the result, centred: the amount is already in the field above. */}
+                            <div className="flex flex-col items-center gap-3">
                                 <div className="min-w-0 space-y-1">
-                                    <p className="text-xs font-medium text-foreground/80">
-                                        النتيجة بالـ{targetUnit}
-                                    </p>
+                                    <p className="text-xs font-medium text-foreground/80">النتيجة</p>
                                     <p className="text-2xl font-bold text-primary tabular-nums sm:text-3xl">
                                         {parsedAmount === null ? '—' : formatCurrencyNumber(converted)}{' '}
                                         <span className="text-sm font-semibold text-foreground sm:text-base">
                                             {targetUnit}
                                         </span>
                                     </p>
-                                    {parsedAmount !== null && (
-                                        <p className="text-xs text-foreground/80 tabular-nums">
-                                            {formatCurrencyNumber(validAmount)} {sourceUnit} ={' '}
-                                            {formatCurrencyNumber(converted)} {targetUnit}
-                                        </p>
-                                    )}
                                 </div>
 
                                 <Button
@@ -215,7 +213,7 @@ export function ConverterCard({
                             </div>
 
                             {hasFractionInNew && (
-                                <Alert className="mt-4 border-0 bg-background/75">
+                                <Alert className="mt-4 border-0 bg-background/75 text-start">
                                     <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                                     <AlertDescription className="text-xs leading-relaxed">
                                         النتيجة تحتوي على كسور عشرية؛ يحدد المرسوم رقم 293 لعام 2025 القرش وحدةً

@@ -852,7 +852,7 @@ All endpoints below are public and throttled at `60/min` (except `/api/v1/metric
 | `GET /api/v1/contributors/{contributor}` | `api.v1.contributors.show` | Single contributor profile & approved contributions |
 | `GET /api/v1/weather` | `api.v1.weather.show` | Weather forecast for a governorate or custom `lat`/`lon` |
 | `GET /api/v1/prayer-times` | `api.v1.prayer-times.show` | Daily Islamic prayer times (`city`, `method`, or `lat`/`lon`) |
-| `GET /api/v1/events/today` | `api.v1.events.today` | Roznama events occurring today |
+| `GET /api/v1/events/today` | `api.v1.events.today` | Roznama events for `governorate` on the current day in Syria; `scope=upcoming` returns the next ones, soonest first |
 | `GET /api/v1/recipes/today` | `api.v1.recipes.today` | Daily Syrian recipe from Syriana (deterministic by date) |
 | `GET /api/v1/feed` | `api.v1.feed.show` | Aggregated news/community feed |
 | `GET /api/v1/answers` | `api.v1.answers.index` | Quick answers / FAQ widget items |

@@ -21,8 +21,8 @@ export interface MonthDay {
   day: number;
 }
 
-/** Reviewed dates (announced, moon-sighted). Wins over the computed ones. */
-export const VARIABLE_HOLIDAYS_MAP: Record<number, Record<VariableHolidayId, MonthDay>> = {
+/** Reviewed dates (announced, moon-sighted). Each wins over the computed one; add a date once it is announced. */
+export const VARIABLE_HOLIDAYS_MAP: Record<number, Partial<Record<VariableHolidayId, MonthDay>>> = {
   2026: {
     'eid-fitr': { month: 3, day: 20 },
     'eid-adha': { month: 5, day: 27 },
@@ -30,14 +30,6 @@ export const VARIABLE_HOLIDAYS_MAP: Record<number, Record<VariableHolidayId, Mon
     'mawlid': { month: 8, day: 26 },
     'western-easter': { month: 4, day: 5 },
     'eastern-easter': { month: 4, day: 12 },
-  },
-  2027: {
-    'eid-fitr': { month: 3, day: 10 },
-    'eid-adha': { month: 5, day: 16 },
-    'hijri-new-year': { month: 6, day: 6 },
-    'mawlid': { month: 8, day: 15 },
-    'western-easter': { month: 3, day: 28 },
-    'eastern-easter': { month: 5, day: 2 },
   },
 };
 
@@ -131,20 +123,21 @@ export function easternEaster(year: number): MonthDay {
   return { month: at.getUTCMonth() + 1, day: at.getUTCDate() };
 }
 
+/** Whether a holiday's date still waits for the moon sighting: lunar, and not in the reviewed table. */
+export function isExpectedDate(year: number, id: VariableHolidayId): boolean {
+  return id in LUNAR && !VARIABLE_HOLIDAYS_MAP[year]?.[id];
+}
+
 /**
  * The variable holidays of `year`, each with every date it falls on: the
- * reviewed table when it covers the year, otherwise the computed dates.
+ * reviewed date where the table has it, otherwise the computed ones.
  */
 export function variableHolidays(year: number): Partial<Record<VariableHolidayId, MonthDay[]>> {
-  const reviewed = VARIABLE_HOLIDAYS_MAP[year];
-  if (reviewed) {
-    const out: Partial<Record<VariableHolidayId, MonthDay[]>> = {};
-    for (const [id, date] of Object.entries(reviewed) as [VariableHolidayId, MonthDay][]) out[id] = [date];
-    return out;
-  }
-  return {
+  const out: Partial<Record<VariableHolidayId, MonthDay[]>> = {
     ...lunarHolidayDates(year),
     'western-easter': [westernEaster(year)],
     'eastern-easter': [easternEaster(year)],
   };
+  for (const [id, date] of Object.entries(VARIABLE_HOLIDAYS_MAP[year] ?? {}) as [VariableHolidayId, MonthDay][]) out[id] = [date];
+  return out;
 }

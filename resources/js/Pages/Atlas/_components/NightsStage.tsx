@@ -11,6 +11,7 @@ const LABELS: Record<NightsMode, string> = {
   sky: nightsCopy.modeSky,
   light: nightsCopy.modeLight,
   change: nightsCopy.modeChange,
+  returned: nightsCopy.modeReturned,
 };
 const TAB =
   'min-h-11 shrink-0 rounded-md px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-card aria-selected:text-foreground aria-selected:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:min-h-9';
@@ -29,7 +30,8 @@ export interface NightsStageProps {
   govRef?: Ref<HTMLButtonElement>;
   tools?: ReactNode;
   map: ReactNode;
-  side: ReactNode;
+  /** The readout beside the map; without one the map takes the whole width. */
+  side?: ReactNode;
   /** Controls directly driving the dark map viewport (timeline, comparison, cell history). */
   children?: ReactNode;
   /** Themed below-the-fold sections rendered outside the dark observatory viewport. */
@@ -37,7 +39,7 @@ export interface NightsStageProps {
 }
 
 /**
- * Hybrid Observatory stage shared by all three tabs:
+ * Hybrid Observatory stage shared by all four tabs:
  * - Themed Atlas toolbar above (mode tabs, governorate scope, satellite selector).
  * - Split grid matching `/atlas` & `/atlas/telecom`: themed side readout card + calibrated dark map viewport.
  * - Full-width themed `below` slot for secondary content (places, methodology, data tables).
@@ -55,7 +57,7 @@ export function NightsStage({ mode, modes = NIGHTS_MODES, onMode, focusTab, gov,
           ref={list}
           {...tabs.tabListProps}
           aria-label={nightsCopy.modeGroup}
-          className="inline-flex max-w-full flex-wrap gap-1 rounded-lg bg-muted p-1"
+          className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 max-sm:w-full sm:inline-flex sm:max-w-full sm:flex-wrap"
         >
           {modes.map((id) => (
             <button key={id} type="button" {...tabs.tabProps(id)} className={TAB}>{LABELS[id]}</button>
@@ -85,13 +87,15 @@ export function NightsStage({ mode, modes = NIGHTS_MODES, onMode, focusTab, gov,
         className="mt-4 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(19rem,1fr)_minmax(0,2.4fr)] lg:gap-5">
-          <div className="sz-nights-stage min-w-0 space-y-3 overflow-hidden rounded-xl border border-border bg-nights-bg p-3 text-nights-ink sm:p-4 lg:col-start-2 lg:row-start-1">
+          <div className={`sz-nights-stage min-w-0 space-y-3 overflow-hidden rounded-xl border border-border bg-nights-bg p-3 text-nights-ink sm:p-4 ${side ? 'lg:col-start-2 lg:row-start-1' : 'lg:col-span-2'}`}>
             {map}
             {children}
           </div>
-          <aside className="min-w-0 space-y-4 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-5 lg:col-start-1 lg:row-start-1">
-            {side}
-          </aside>
+          {side && (
+            <aside className="min-w-0 space-y-4 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-5 lg:col-start-1 lg:row-start-1">
+              {side}
+            </aside>
+          )}
         </div>
         {below}
       </div>

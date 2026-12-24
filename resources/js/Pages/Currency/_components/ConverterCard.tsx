@@ -14,6 +14,7 @@ import {
     type ConvertDirection,
 } from '@/Domain/currency/converter';
 import { CURRENCY_FACTS } from '@/Domain/currency/facts';
+import { liraNoun } from '@/Domain/currency/wording';
 import { copyText } from '@/Lib/copy';
 
 const PRESETS: Record<ConvertDirection, readonly number[]> = {
@@ -47,7 +48,7 @@ export function ConverterCard({
         [parsedAmount, direction],
     );
 
-    const targetUnit = direction === 'old-to-new' ? 'ليرة سورية جديدة' : 'ليرة سورية قديمة';
+    const targetUnit = `${liraNoun(converted)} سورية ${direction === 'old-to-new' ? 'جديدة' : 'قديمة'}`;
     const sourceCurrency = direction === 'old-to-new' ? 'الليرة السورية القديمة' : 'الليرة السورية الجديدة';
     const hasFractionInNew =
         direction === 'old-to-new' && parsedAmount !== null && !Number.isInteger(converted);

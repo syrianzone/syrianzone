@@ -70,6 +70,15 @@ describe('note counts', () => {
         expect(pay(30)).toContain('إجمالي الأوراق المطلوبة: 3 أوراق (3 × فئة 10 ليرات).');
         expect(pay(10000)).toContain('20 ورقة نقدية');
     });
+
+    it('words what cannot be paid in notes the same way', () => {
+        const pay = (amount: number) => renderToStaticMarkup(<PaymentBreakdown newAmount={amount} />);
+        expect(pay(15)).toContain('10 ليرات جديدة');
+        expect(pay(15)).toContain('5 ليرات جديدة');
+        expect(pay(5)).toContain('لا يمكن دفع 5 ليرات جديدة بالأوراق');
+        expect(pay(5)).not.toContain('5 ليرة');
+        expect(pay(12.5)).toContain('2.5 ليرة جديدة');
+    });
 });
 
 function gallery(): string {
@@ -91,6 +100,7 @@ describe('banknote gallery', () => {
         expect(html).toContain('تعادل 50 قرشاً');
         expect(html).toContain('تعادل ليرة جديدة واحدة');
         expect(html).not.toMatch(/تعادل (1|2|5|10) ليرة/);
+        expect(html).toContain('>10 ليرات سورية جديدة<');
     });
 
     it('lines the cards of a row up on shared rows, with no empty strip under notes with one face', () => {
@@ -130,6 +140,12 @@ describe('result box', () => {
         expect(html).not.toContain('النتيجة ب');
         expect(html).toMatch(/10,000 <span[^>]*>ليرة سورية قديمة<\/span>/);
         expect(html).toContain('10,000 <span');
+    });
+
+    it('says ليرات after 3 to 10 and keeps the digits of any amount', () => {
+        expect(result('1000', 'old-to-new')).toMatch(/>10 <span[^>]*>ليرات سورية جديدة<\/span>/);
+        expect(result('200', 'old-to-new')).toMatch(/>2 <span[^>]*>ليرة سورية جديدة<\/span>/);
+        expect(result('1100', 'old-to-new')).toMatch(/>11 <span[^>]*>ليرة سورية جديدة<\/span>/);
     });
 
     it('shows a dash for input it cannot read', () => {

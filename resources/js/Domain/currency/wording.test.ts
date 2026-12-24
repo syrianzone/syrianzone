@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CASH_NOTE_FORMS, LIRA_FORMS, NOTE_FORMS, countPhrase, newLiraEquivalent } from './wording';
+import { CASH_NOTE_FORMS, LIRA_FORMS, NOTE_FORMS, countPhrase, liraNoun, newLiraEquivalent } from './wording';
 
 describe('countPhrase', () => {
     it('follows Arabic number agreement for notes', () => {
@@ -26,6 +26,15 @@ describe('countPhrase', () => {
     it('keeps the digit for 100 and for fractions, which take the singular', () => {
         expect(countPhrase(100, LIRA_FORMS)).toBe('100 ليرة');
         expect(countPhrase(1.5, LIRA_FORMS)).toBe('1.5 ليرة');
+    });
+});
+
+describe('liraNoun', () => {
+    it.each([
+        [0, 'ليرة'], [1, 'ليرة'], [2, 'ليرة'], [3, 'ليرات'], [10, 'ليرات'], [11, 'ليرة'], [100, 'ليرة'],
+        [102, 'ليرة'], [103, 'ليرات'], [1200, 'ليرة'], [5.5, 'ليرة'],
+    ])('follows a figure of %d with %s', (amount, noun) => {
+        expect(liraNoun(amount)).toBe(noun);
     });
 });
 

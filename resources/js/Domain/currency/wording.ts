@@ -1,53 +1,45 @@
+import { formatArabicCount, type ArabicCountForms } from '@/Lib/arabicCount';
 import { formatCurrencyNumber } from './converter';
 
-/**
- * The noun forms Arabic needs after a number: exactly 1 → single and 2 → two
- * (both said without the digit), 3–10 → few, 11–99 → many; 100, 1,000 and
- * fractions take the singular noun `one` after the digit.
- * Intl.PluralRules('ar') picks the form.
- */
-export interface CountForms {
-    single: string;
-    one: string;
-    two: string;
-    few: string;
-    many: string;
-}
+export const NOTE_FORMS: ArabicCountForms = { one: 'ورقة واحدة', two: 'ورقتان', few: 'أوراق', many: 'ورقة' };
 
-const AR_PLURAL = new Intl.PluralRules('ar');
-
-export const NOTE_FORMS: CountForms = { single: 'ورقة واحدة', one: 'ورقة', two: 'ورقتان', few: 'أوراق', many: 'ورقة' };
-
-export const CASH_NOTE_FORMS: CountForms = {
-    single: 'ورقة نقدية واحدة',
-    one: 'ورقة نقدية',
+export const CASH_NOTE_FORMS: ArabicCountForms = {
+    one: 'ورقة نقدية واحدة',
     two: 'ورقتان نقديتان',
     few: 'أوراق نقدية',
     many: 'ورقة نقدية',
 };
 
-export const LIRA_FORMS: CountForms = { single: 'ليرة واحدة', one: 'ليرة', two: 'ليرتان', few: 'ليرات', many: 'ليرة' };
+export const LIRA_FORMS: ArabicCountForms = { one: 'ليرة واحدة', two: 'ليرتان', few: 'ليرات', many: 'ليرة' };
 
 // After «تعادل» the noun is the object, so the dual reads «ليرتين» and
 // one piastre and 11–99 piastres read «قرشاً».
-const NEW_LIRA_OBJECT_FORMS: CountForms = {
-    single: 'ليرة جديدة واحدة',
-    one: 'ليرة جديدة',
+const NEW_LIRA_OBJECT_FORMS: ArabicCountForms = {
+    one: 'ليرة جديدة واحدة',
     two: 'ليرتين جديدتين',
     few: 'ليرات جديدة',
     many: 'ليرة جديدة',
 };
 
-const PIASTRE_OBJECT_FORMS: CountForms = { single: 'قرشاً واحداً', one: 'قرش', two: 'قرشين', few: 'قروش', many: 'قرشاً' };
+const PIASTRE_OBJECT_FORMS: ArabicCountForms = { one: 'قرشاً واحداً', two: 'قرشين', few: 'قروش', many: 'قرشاً', hundred: 'قرش' };
 
 const PIASTRES_PER_LIRA = 100;
 
-export function countPhrase(count: number, forms: CountForms): string {
-    const category = AR_PLURAL.select(count);
-    if (category === 'one') return forms.single;
-    if (category === 'two') return forms.two;
-    const noun = category === 'few' ? forms.few : category === 'many' ? forms.many : forms.one;
-    return `${formatCurrencyNumber(count)} ${noun}`;
+/** `formatArabicCount` for money: thousands are grouped, and a fraction takes the singular. */
+export function countPhrase(count: number, forms: ArabicCountForms): string {
+    const digits = formatCurrencyNumber(count);
+    if (!Number.isInteger(count)) return `${digits} ${forms.hundred ?? forms.many}`;
+    return formatArabicCount(count, forms).replace(/^\d+/, digits);
+}
+
+/** The noun after a figure that always keeps its digits, such as the converter's result: «10 ليرات», «2 ليرة». */
+export function liraNoun(amount: number): string {
+    return countPhrase(amount, { ...LIRA_FORMS, one: '1 ليرة', two: '2 ليرة' }).split(' ')[1];
+}
+
+/** An amount in a sentence, with its digits: «5 ليرات جديدة». */
+export function liraAmount(amount: number, kind: 'جديدة' | 'قديمة'): string {
+    return `${formatCurrencyNumber(amount)} ${liraNoun(amount)} ${kind}`;
 }
 
 /** What an amount in new lira reads as after «تعادل»; under one lira it is given in piastres. */

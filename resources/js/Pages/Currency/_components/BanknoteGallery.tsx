@@ -6,7 +6,7 @@ import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 import { formatCurrencyNumber } from '@/Domain/currency/converter';
 import type { CurrencyImage, NewDenomination, OldDenomination } from '@/Domain/currency/facts';
-import { newLiraEquivalent } from '@/Domain/currency/wording';
+import { liraNoun, newLiraEquivalent } from '@/Domain/currency/wording';
 
 interface NoteCardProps {
     title: string;
@@ -165,7 +165,7 @@ export function BanknoteGallery({
                     {newDenominations.map((note) => (
                         <BanknoteCard
                             key={`new-${note.value}`}
-                            title={`${formatCurrencyNumber(note.value, 0)} ليرة سورية جديدة`}
+                            title={`${formatCurrencyNumber(note.value, 0)} ${liraNoun(note.value)} سورية جديدة`}
                             equivalentLabel={`تعادل ${formatCurrencyNumber(note.old_equivalent, 0)} ليرة قديمة`}
                             typeLabel={note.type_ar}
                             colorLabel={note.color_ar}

@@ -9,6 +9,10 @@ const WIDTH = 1080;
 const HEIGHT = 1350;
 const MAP_HEIGHT = 720;
 const GAP = 6;
+const PANE_WIDTH = (WIDTH - 2 * GAP) / 3;
+/** The part of a night's window that a pane shows, in cells. */
+const SHOWN_ROWS = 130;
+const SHOWN_COLS = (SHOWN_ROWS * PANE_WIDTH) / MAP_HEIGHT;
 const EDGE = 64;
 const DISPLAY = '"Beiruti", sans-serif';
 const TEXT = '"IBM Plex Sans Arabic", sans-serif';
@@ -22,16 +26,21 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** A night's window on a clear canvas: the darker the cell, the more of the ground shows. */
+/** How much of the ground a cell's light covers, 0..1: the darker the cell, the more of the ground shows. */
+function cover(level: number): number {
+  const lit = Math.max(0, Math.min(1, (level / 255 - 0.12) / 0.4));
+  return lit * lit * (3 - 2 * lit);
+}
+
+/** A night's window on a clear canvas. */
 function nightCanvas(night: Uint8Array, colorAt: (level: number, cell: number) => number[]): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = WINDOW.cols;
   canvas.height = WINDOW.rows;
   const image = new ImageData(WINDOW.cols, WINDOW.rows);
   night.forEach((level, i) => {
-    const lit = Math.max(0, Math.min(1, (level / 255 - 0.12) / 0.4));
     image.data.set(colorAt(level, i), i * 4);
-    image.data[i * 4 + 3] = 255 * lit * lit * (3 - 2 * lit);
+    image.data[i * 4 + 3] = 255 * cover(level);
   });
   canvas.getContext('2d')?.putImageData(image, 0, 0);
   return canvas;
@@ -51,6 +60,14 @@ function goldAround(town: Town, towns: Town[]): Float32Array {
     }
   }
   return gold;
+}
+
+/** Whether gold can be seen on the picture: a cell in the part that is shown, painted more gold than not. */
+export function showsGold(night: Uint8Array, gold: Float32Array): boolean {
+  return gold.some((share, i) =>
+    share * cover(night[i]) > 0.5
+    && Math.abs((i % WINDOW.cols) + 0.5 - WINDOW.cols / 2) < SHOWN_COLS / 2
+    && Math.abs(Math.floor(i / WINDOW.cols) + 0.5 - WINDOW.rows / 2) < SHOWN_ROWS / 2);
 }
 
 /** Splits a line where it still reads as two: before «بعد», else at the word nearest the middle. */
@@ -110,18 +127,15 @@ export async function drawTownPicture(town: Town, towns: Town[], light: { before
   context.fillRect(0, 0, WIDTH, HEIGHT);
 
   // Three nights, the oldest on the right.
-  const paneWidth = (WIDTH - 2 * GAP) / 3;
-  const shownRows = 130;
-  const shownCols = (shownRows * paneWidth) / MAP_HEIGHT;
   nights.forEach((night, i) => {
-    const x = WIDTH - paneWidth - i * (paneWidth + GAP);
+    const x = WIDTH - PANE_WIDTH - i * (PANE_WIDTH + GAP);
     context.fillStyle = color('surface');
-    context.fillRect(x, 0, paneWidth, MAP_HEIGHT);
-    context.drawImage(nightCanvas(night, colorOf(i)), (WINDOW.cols - shownCols) / 2, (WINDOW.rows - shownRows) / 2, shownCols, shownRows, x, 0, paneWidth, MAP_HEIGHT);
+    context.fillRect(x, 0, PANE_WIDTH, MAP_HEIGHT);
+    context.drawImage(nightCanvas(night, colorOf(i)), (WINDOW.cols - SHOWN_COLS) / 2, (WINDOW.rows - SHOWN_ROWS) / 2, SHOWN_COLS, SHOWN_ROWS, x, 0, PANE_WIDTH, MAP_HEIGHT);
     context.strokeStyle = color('ink');
     context.lineWidth = 4;
     context.beginPath();
-    context.arc(x + paneWidth / 2, MAP_HEIGHT / 2, 28, 0, 2 * Math.PI);
+    context.arc(x + PANE_WIDTH / 2, MAP_HEIGHT / 2, 28, 0, 2 * Math.PI);
     context.stroke();
     context.save();
     context.textAlign = 'center';
@@ -129,7 +143,7 @@ export async function drawTownPicture(town: Town, towns: Town[], light: { before
     context.fillStyle = color('ink');
     context.shadowColor = color('bg');
     context.shadowBlur = 12;
-    context.fillText(periodAr(NIGHTS[i]), x + paneWidth / 2, MAP_HEIGHT - 34);
+    context.fillText(periodAr(NIGHTS[i]), x + PANE_WIDTH / 2, MAP_HEIGHT - 34);
     context.restore();
   });
 
@@ -189,7 +203,7 @@ export async function drawTownPicture(town: Town, towns: Town[], light: { before
   context.fillStyle = color('muted');
   const sourceRight = drawSources(context, [`العائدون من ${periodAr(TOWNS_PAGE.since)} إلى ${periodAr(TOWNS_PAGE.reference_period)}: المنظمة الدولية للهجرة`, 'الضوء: NASA Black Marble'], right - logoWidth);
   // The gold is explained by the line above when it is this town's; else it needs its key.
-  if (!town.relit && gold.some((share) => share > 0.5)) {
+  if (!town.relit && showsGold(nights[nights.length - 1], gold)) {
     context.fillStyle = color('accent');
     context.beginPath();
     context.arc(sourceRight - 9, HEIGHT - 161, 9, 0, 2 * Math.PI);

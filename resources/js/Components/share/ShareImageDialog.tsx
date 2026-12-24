@@ -289,9 +289,10 @@ export default function ShareImageDialog({
         }
       } else if (action === 'x') {
         const { copyElementAsPng, exportElementAsPng } = await import('@/Lib/exportElementAsPng');
-        const copied = await copyElementAsPng(file).catch(() => false);
-        if (!copied) await exportElementAsPng(file, file.name || filename);
         if (!isCurrent()) return;
+        const copied = await copyElementAsPng(file).catch(() => false);
+        if (!isCurrent()) return;
+        if (!copied) await exportElementAsPng(file, file.name || filename);
         const url = postOnXUrl(shareText ?? '');
         const post = window.open(url, '_blank');
         // Safari may block a window that opens after the picture was copied.

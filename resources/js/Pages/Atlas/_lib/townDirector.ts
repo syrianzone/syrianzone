@@ -63,20 +63,15 @@ export class TownDirector {
     this.tell(restingStatus());
   }
 
-  /** Flies to the town, then plays its nights. */
-  async visit(town: Town) {
-    const run = this.begin();
+  /** Flies to the town and shows it as it is today. True once there, unless something else began on the way. */
+  async visit(town: Town): Promise<boolean> {
+    const run = this.begin(false);
     const from = this.night;
     this.town = town;
     this.rest();
     this.scene.flyTo(town, this.still ? 0 : FLIGHT);
-    if (this.still) {
-      this.showNight(NOW);
-      return this.tell(restingStatus());
-    }
-    await this.tween(run, FLIGHT, (t) => this.showNight(from * (1 - clamp(t * 1.4))));
-    await this.wait(run, 900);
-    return this.playNights(run, NOW);
+    await this.tween(run, FLIGHT, (t) => this.showNight(from + (NOW - from) * clamp(t * 1.4)));
+    return run === this.run;
   }
 
   async play() {

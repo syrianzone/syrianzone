@@ -31,6 +31,9 @@ export function useTownMap() {
   const [failed, setFailed] = useState<'towns' | 'map' | null>(null);
   const [status, setStatus] = useState(restingStatus);
   const [attempt, setAttempt] = useState(0);
+  /** Whether the page asks to play the open town's years. */
+  const [asking, setAsking] = useState(false);
+  const declined = useRef(false);
   /** The town the map shows. */
   const followed = useRef<Town | null>(null);
 
@@ -102,7 +105,8 @@ export function useTownMap() {
   useEffect(() => {
     if (!years || followed.current === town) return;
     followed.current = town;
-    if (town) void director.current?.visit(town);
+    setAsking(false);
+    if (town) void director.current?.visit(town).then((landed) => landed && setAsking(!declined.current));
     else director.current?.showCountry();
   }, [town, years]);
 
@@ -112,14 +116,23 @@ export function useTownMap() {
   }, []);
   const light = useMemo(() => (town && years ? townYears(town, years) : null), [town, years]);
 
+  /** Whoever plays or moves through the years has answered. */
+  const answered = (act: () => void) => {
+    setAsking(false);
+    act();
+  };
+
   return {
-    containerRef, towns, town, light, scene, status, failed, open,
+    containerRef, towns, town, light, scene, status, failed, asking, open,
     ready: years !== null,
     retry: rebuild,
     home: () => (town ? open(null) : director.current?.showCountry()),
-    play: () => void director.current?.play(),
+    play: () => answered(() => void director.current?.play()),
+    decline: () => answered(() => {
+      declined.current = true;
+    }),
     pause: () => director.current?.stop(),
-    goTo: (step: number) => void director.current?.goTo(step),
+    goTo: (step: number) => answered(() => void director.current?.goTo(step)),
   };
 }
 

@@ -9,6 +9,7 @@ import { TownFigures } from './_components/towns/TownFigures';
 import { TownSearch } from './_components/towns/TownSearch';
 import { TownMapPane } from './_components/towns/TownMapPane';
 import { TownTimeline } from './_components/towns/TownTimeline';
+import { YearsPrompt } from './_components/towns/YearsPrompt';
 import { useTownMap } from './_lib/useTownMap';
 
 const ShareImageDialog = lazy(() => import('@/Components/share/ShareImageDialog'));
@@ -20,7 +21,7 @@ const NAME = 'بلدتي اليوم';
  * (docs/modules/atlas-my-town.md).
  */
 export default function AtlasMyTownPage() {
-  const { containerRef, towns, town, light: years, scene, status, failed, open, ready, retry, home, play, pause, goTo } = useTownMap();
+  const { containerRef, towns, town, light: years, scene, status, failed, asking, open, ready, retry, home, play, decline, pause, goTo } = useTownMap();
   const stageRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [sharing, setSharing] = useState(false);
@@ -81,6 +82,7 @@ export default function AtlasMyTownPage() {
                   <Button size="sm" variant="secondary" onClick={retry}>إعادة المحاولة</Button>
                 </div>
               )}
+              {town && asking && <YearsPrompt from={bars[0].label} onPlay={play} onClose={decline} />}
             </TownMapPane>
             <TownTimeline bars={bars} step={status.step} playing={status.playing} disabled={!ready} onPlay={play} onPause={pause} onStep={goTo} />
           </div>

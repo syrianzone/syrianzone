@@ -55,6 +55,9 @@ and joins the parts.
 
 - The search and the figures work without the map, without WebGL, and when a
   night fails to load.
+- A chosen town is shown as it is today. The map then asks whether to play its
+  years (`YearsPrompt`); closing the question ends it for the visit, and the
+  play button stays.
 - With reduced motion the map jumps instead of flying, and the film cuts from
   night to night.
 - When a phone drops the page's graphics, the map is built again.

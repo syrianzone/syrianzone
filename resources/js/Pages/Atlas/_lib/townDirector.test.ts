@@ -23,6 +23,28 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe('a chosen town', () => {
+  it('is shown as it is today, and its years wait to be asked for', async () => {
+    const { director, seen, show } = direct(false);
+    void director.goTo(0);
+    await vi.advanceTimersByTimeAsync(1000);
+    const landed = director.visit(towns[0]);
+    await vi.advanceTimersByTimeAsync(20000);
+    expect(await landed).toBe(true);
+    expect(seen.at(-1)).toMatchObject({ playing: false, step: TOWNS_PAGE.lights.nights.length - 1 });
+    expect(show.mock.lastCall?.[0]).toEqual({ night: TOWNS_PAGE.lights.nights.length - 1, film: null });
+  });
+
+  it('is not landed on when another is chosen on the way', async () => {
+    const { director } = direct(false);
+    const first = director.visit(towns[0]);
+    await vi.advanceTimersByTimeAsync(500);
+    const second = director.visit(towns[1]);
+    await vi.advanceTimersByTimeAsync(20000);
+    expect([await first, await second]).toEqual([false, true]);
+  });
+});
+
 describe('the film', () => {
   it('stays on every night with reduced motion, instead of jumping to the end', async () => {
     const { director, seen } = direct(true);

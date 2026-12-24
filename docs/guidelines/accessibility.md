@@ -47,8 +47,8 @@ role (`role="region"` + `aria-label`) or it counts as "content outside landmarks
 - **Outcomes** (saved, deleted, copied, failed) → `notify.success/error/info/warning/copy`.
   The `<Toaster>` is mounted once in `Layouts/MainLayout.tsx`; never mount another.
 - **Confirmations** → `await confirmDialog({ title, description, destructive })`
-  from `Lib/confirm.ts` (renders `Components/ConfirmHost.tsx`). Never
-  `window.confirm`.
+  from `Lib/confirm.ts` (renders `Components/ConfirmHost.tsx`, which gives the
+  focus back to the control that asked). Never `window.confirm`.
 - **Contextual messages** (form errors, disclaimers) → inline `<Alert>` from
   `Components/ui/alert.tsx` (`default | destructive | success | warning`).
   Errors that belong to a field get `role="alert"`.

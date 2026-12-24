@@ -32,6 +32,7 @@ export const nightsCopy = {
   modeSky: 'السماء المظلمة',
   modeLight: 'الضوء عبر الزمن',
   modeChange: 'مقارنة شهرين',
+  modeReturned: 'أضواء عادت',
   recurrenceTitle: 'أين يتكرّر الضوء؟',
 
   // Comparison
@@ -324,6 +325,29 @@ export const nightsCopy = {
   skyMethodModel: 'ثم جمعنا أثر الأضواء حتى 300 كم حول كل مكان، وكلما بعد الضوء قلّ أثره. أهملنا الضوء الأضعف من 0.5 كما تفعل الدراسة. المعادلة وحدود الدرجات من دراسة',
   skyMethodSplit: 'قسمنا الدرجة الأفضل في الدراسة إلى «مظلمة جدًا» و«مظلمة».',
   skyMethodLimits: 'هذا تقدير لليلة صافية قليلة الغبار، ولم نقارنه بقياسات من الأرض في سوريا. لا يحسب الجبال التي تحجب الوهج، ولا الأضواء القريبة منك مباشرة. ولا تشمل البيانات أضواء تبعد أكثر من 255 كم جنوب درعا تقريبًا.',
+
+  // Lights that came back
+  returnedHeadline: 'عاد الضوء إلى {towns} حتى {month}',
+  returnedHeadlineIn: 'عاد الضوء إلى {towns} في {place} حتى {month}',
+  returnedNone: 'لم نرصد في {place} بلدة عاد إليها الضوء حتى {month}',
+  returnedPeople: 'يعيش فيها نحو {people}',
+  returnedPeopleTwo: 'يعيش فيهما نحو {people}',
+  returnedMonth: '{month}، {towns}',
+  returnedNews: 'عاد الضوء إلى {town}',
+  returnedNewsTwo: 'عاد الضوء إلى {town} و{other}',
+  returnedNewsMore: 'عاد الضوء إلى {town} و{count} غيرها',
+  returnedGovernorates: 'المحافظات',
+  returnedTowns: 'البلدات والقرى، من الأكبر سكانًا',
+  returnedAll: 'كل البلدات والقرى ({count})',
+  returnedPlay: 'شغّل الأشهر',
+  returnedLoading: 'جارٍ تحميل البلدات…',
+  returnedTownsError: 'تعذّر تحميل البلدات. تحقّق من الاتصال وأعد المحاولة.',
+  returnedMapError: 'تعذّر عرض الخريطة. الأرقام والقوائم تعمل.',
+  returnedMethodTitle: 'كيف نعرف أن الضوء عاد؟',
+  returnedMethodRule: 'نبحث عن بلدة كانت مضيئة عام 2012، ثم بقيت معتمة سنتين على الأقل، ثم عاد إليها الضوء بعد {since} وبقي حتى آخر شهر لدينا. ولا نعدّها إلا إذا بلغ ضوؤها في الأشهر الستة الأخيرة ربع ما كان عليه عام 2012 على الأقل.',
+  returnedMethodMonth: 'قد يختلف الشهر الذي نذكره بضعة أشهر عن الواقع، لأن الغيوم والغبار يؤثران في القياس. ولا نعدّ ضوءًا عاد في الشهرين الأخيرين إلى أن يستمر ثلاثة أشهر على الأقل.',
+  returnedMethodCell: 'يغطي كل قياس مربّعًا عرضه نحو 4 كم، فقد يكون الضوء المنسوب إلى قرية ملاصقة لمدينة هو ضوء المدينة.',
+  returnedMethodMap: 'عند تشغيل الأشهر يظهر كل ضوء عائد في شهره. أما بقية الخريطة فتتدرّج من {from} إلى {to}، وليست قياسًا لكل شهر.',
 
   // More data
   moreTitle: 'بيانات أكثر',

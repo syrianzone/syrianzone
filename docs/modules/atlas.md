@@ -8,7 +8,8 @@ return, rainfall and the weather now, and the official administrative units.
 Every figure on the page names its source, its date and its licence.
 
 The night-lights map at `/atlas/nights` lets readers browse and compare months
-in the NASA Black Marble radiance record (2012-01 .. 2026-10).
+in the NASA Black Marble radiance record (2012-01 .. 2026-10), and see where the
+lights came back.
 
 The plan it was built from, with the decisions and the measurements behind
 them, is [plans/atlas-revamp/](../plans/atlas-revamp/README.md).
@@ -159,10 +160,11 @@ reach 3:1 against the card, and that the selection outline shows on every class.
 
 ## Nights (`/atlas/nights`)
 
-Three tabs on one dark stage. «السماء المظلمة» (the bare address) estimates where
+Four tabs on one dark stage. «السماء المظلمة» (the bare address) estimates where
 the sky is dark enough to photograph and when the Moon is down. «الضوء عبر الزمن»
-shows the measured monthly lights. «مقارنة شهرين» compares two months. A link
-that names a month, base, view, split or series opens the lights tabs.
+shows the measured monthly lights. «مقارنة شهرين» compares two months. «أضواء عادت»
+shows the towns whose light came back. A link that names a month, base, view,
+split or series opens the lights tabs; `?view=returned` opens the last one.
 
 | Part | Where |
 |---|---|
@@ -173,6 +175,7 @@ that names a month, base, view, split or series opens the lights tabs.
 | Dark-sky estimate, class limits and named cities | `resources/data/atlas-nights-sky.json`, `atlas-nights-sky-settings.json`, `public/assets/atlas/nights/sky-<sha256>.bin` |
 | Dark-sky generator | `scripts/atlas/build-nights-sky.py`, `nightlights_sky.py` |
 | Lights and comparison tabs: selection, playback and readout | `Pages/Atlas/_components/NightsLights.tsx` |
+| «أضواء عادت»: the towns whose light came back, their lists and months | `Pages/Atlas/_components/NightsReturned.tsx`, `_lib/nightsReturned.ts`, `_lib/useReturnedLights.ts`, `_lib/returnsDirector.ts` |
 | «بيانات أكثر»: recurrence entry, gallery, quality, monthly table, source | `Pages/Atlas/_components/NightsMore.tsx` |
 | Reader-facing copy (single source) and methodology disclosure | `Pages/Atlas/_lib/nightsCopy.ts`, `_lib/nightsMethodology.ts` |
 | Hover/tap readout helpers, top governorates | `Pages/Atlas/_components/NightsReadout.tsx`, `_lib/nightsHover.ts`, `_lib/nightsTop.ts` |
@@ -278,6 +281,16 @@ available, the switch keeps the selected month where available and reports
 when it falls back to the latest month. Comparisons and recurrence use the
 active record. The browser requests one active grid and aborts its request
 when leaving the record.
+
+**Returned lights.** «أضواء عادت» counts the towns of
+[«بلدتي اليوم»](atlas-my-town.md) that have a `relit` month, and uses its rule,
+its data and its map (`openTownMap()`, `TownMapPane`, `TownTimeline`). The months
+run from `TOWNS_PAGE.since` to the newest one. Each gold light appears in its own
+month; the lights around it fade from the last night before that date to the
+newest night and are not a reading of every month, which the method says. No town
+can come back in the last two months yet: `relight()` asks for three lit months of
+the last six. The figures, the lists and the choice of a month do not need the
+map. The address keeps `gov` and `month`; the newest month is left out of it.
 
 **Render.** Every tab uses `NightsStage`: tabs and governorate picker, then map,
 answer and controls. On phones they read in that order; from `lg` the answer sits

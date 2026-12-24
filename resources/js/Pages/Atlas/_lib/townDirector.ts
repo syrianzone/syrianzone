@@ -1,6 +1,6 @@
 import { periodAr } from '@/Domain/atlas/datasets';
 import { monthAfter, monthsBetween, TOWNS_PAGE, type Town } from '@/Domain/atlas/towns';
-import { returnedLights, TOWN_NIGHTS } from './townLights';
+import { glowsAt, LAST_DARK as DARK, returnedLights, TOWN_NIGHTS } from './townLights';
 import type { TownMap } from './townMap';
 
 /** What the page shows beside the map; it changes a few times a second at most. */
@@ -15,8 +15,6 @@ export interface MapStatus {
 }
 
 const NOW = TOWN_NIGHTS.length - 1;
-/** The last night before the returns. */
-const DARK = TOWN_NIGHTS.findLastIndex((ym) => ym < TOWNS_PAGE.since);
 const FLIGHT = 2800;
 const FILM = 9000;
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -133,11 +131,7 @@ export class TownDirector {
   private paint(clock: number, film = false) {
     if (!film && clock === this.painted) return;
     this.painted = film ? NaN : clock;
-    this.scene.light.setGlows(this.returned.map(({ month, ...place }) => ({
-      ...place,
-      shown: clamp((clock - month) * 2.5 + (film ? 0 : 1)),
-      flash: film && clock >= month ? Math.max(0, 1 - (clock - month) / 1.8) : 0,
-    })));
+    this.scene.light.setGlows(glowsAt(this.returned, clock, film));
   }
 
   private showNight(night: number) {

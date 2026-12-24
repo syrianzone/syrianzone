@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from '@inertiajs/react';
 import { PageBreadcrumbs, PageShell } from '@/Components/layout';
 import { Button } from '@/Components/ui/button';
 import { periodAr } from '@/Domain/atlas/datasets';
@@ -7,6 +8,7 @@ import MainLayout from '@/Layouts/MainLayout';
 import { TownBelow } from './_components/towns/TownBelow';
 import { TownFigures } from './_components/towns/TownFigures';
 import { TownSearch } from './_components/towns/TownSearch';
+import { TownSources } from './_components/towns/TownSources';
 import { TownMapPane } from './_components/towns/TownMapPane';
 import { TownTimeline } from './_components/towns/TownTimeline';
 import { YearsPrompt } from './_components/towns/YearsPrompt';
@@ -68,7 +70,7 @@ export default function AtlasMyTownPage() {
               ) : (
                 <div className="mt-auto space-y-1 text-[17px] leading-[1.75] text-pretty lg:text-lg">
                   <p>عاد نحو <b className="text-nights-accent">{(TOWNS_PAGE.returned / 1e6).toFixed(1)} مليون</b> إلى بلداتهم منذ {periodAr(TOWNS_PAGE.since)}.</p>
-                  <p className={status.relit < 10 ? 'invisible' : undefined}>وعاد الضوء إلى نحو <b className="tabular-nums text-nights-accent">{Math.floor(status.relit / 10) * 10}</b> بلدة وقرية بعد سنوات من العتمة.</p>
+                  <p className={status.relit < 10 ? 'invisible' : undefined}>وعاد الضوء إلى <Link href="/atlas/nights?view=returned" className="underline decoration-nights-land-line underline-offset-[6px] hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nights-accent">نحو <b className="tabular-nums text-nights-accent">{Math.floor(status.relit / 10) * 10}</b> بلدة وقرية</Link> بعد سنوات من العتمة.</p>
                 </div>
               )}
             </div>
@@ -89,9 +91,7 @@ export default function AtlasMyTownPage() {
         </section>
 
         {town && towns && <TownBelow town={town} towns={towns} light={compared} onPick={openAbove} />}
-        <p className="mt-7 text-sm leading-[1.8] text-muted-foreground [&_a]:underline [&_a]:underline-offset-[3px]">
-          العائدون: تقديرات <a href="https://data.humdata.org/dataset/syrian-arab-republic-displacement-data-iom-dtm">المنظمة الدولية للهجرة</a>، {periodAr(TOWNS_PAGE.reference_period)}. الضوء: <a href="https://doi.org/10.5067/VIIRS/VNP46A3.002">NASA Black Marble</a>. أسماء البلدات: <a href="https://data.humdata.org/dataset/syrian-arab-republic-pop-places">أوتشا</a>. الطرق: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> و<a href="https://carto.com/attributions">CARTO</a>.
-        </p>
+        <TownSources people="العائدون" />
       </PageShell>
 
       {town && compared && sharing && (

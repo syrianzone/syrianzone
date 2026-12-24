@@ -55,12 +55,13 @@ export interface NightsLightsProps {
   seriesOptions?: { id: NightsSeries; satellite: string }[];
   unavailableSeries?: boolean;
   focusTab?: boolean;
-  onSky?: (gov?: string) => void;
+  /** Opens one of the views that are not part of this record. */
+  onLeave?: (mode: 'sky' | 'returned', gov?: string) => void;
   onGovChange?: (gov?: string) => void;
 }
 
 /** Light over time, two months compared, and the recurring-light study. One satellite record at a time. */
-export default function NightsLights({ nights, detail, seriesOptions = [], unavailableSeries, focusTab, onSky, onGovChange }: NightsLightsProps) {
+export default function NightsLights({ nights, detail, seriesOptions = [], unavailableSeries, focusTab, onLeave, onGovChange }: NightsLightsProps) {
   const series = nights.series === 'vj146a3' ? 'vj146a3' : 'vnp46a3';
   const single = useMemo(() => ({ ...SINGLE_VIEW, series } as const), [series]);
   const entries = useMemo(() => nightsTimeline(nights.months), [nights.months]);
@@ -516,8 +517,8 @@ export default function NightsLights({ nights, detail, seriesOptions = [], unava
   }
 
   function changeMode(next: NightsMode) {
-    if (next === 'sky') {
-      onSky?.(gov);
+    if (next === 'sky' || next === 'returned') {
+      onLeave?.(next, gov);
       return;
     }
     if (next === mode && !recurring) return;
@@ -721,7 +722,7 @@ export default function NightsLights({ nights, detail, seriesOptions = [], unava
 
   return (
     <>
-      <NightsStage mode={mode} modes={NIGHTS_MODES.filter((id) => (id !== 'sky' || onSky) && (id !== 'change' || entries.length > 1))}
+      <NightsStage mode={mode} modes={NIGHTS_MODES.filter((id) => id === 'light' || (id === 'change' ? entries.length > 1 : onLeave))}
         onMode={changeMode} focusTab={focusTab && urlRead} gov={gov} onGov={selectPlace} govRef={placePickerRef} map={map} side={side}
         tools={seriesOptions.length > 1 && (
           <nav aria-label={nightsCopy.seriesGroup} className="flex flex-wrap gap-1.5">

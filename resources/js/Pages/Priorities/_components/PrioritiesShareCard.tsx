@@ -12,14 +12,6 @@ interface Props {
 }
 
 const RADAR_ORDER = ['economy', 'justice', 'housing', 'security', 'politics', 'digital'];
-const RADAR_LABELS: Record<string, string> = {
-  economy: 'الاقتصاد',
-  justice: 'العدالة',
-  housing: 'الإعمار',
-  security: 'الأمن',
-  politics: 'السياسة',
-  digital: 'الرقمنة',
-};
 
 /** The six-way allocation as a radar, labelled, in the card's own colours. */
 function Radar({ topics, size, tokens }: { topics: Topic[]; size: number; tokens: ShareBrandTokens }) {
@@ -27,6 +19,7 @@ function Radar({ topics, size, tokens }: { topics: Topic[]; size: number; tokens
   const R = size / 2 - pad;
   const c = size / 2;
   const points: Record<string, number> = Object.fromEntries(topics.map((t) => [t.id, t.points]));
+  const labels = Object.fromEntries(topics.map((t) => [t.id, t.shortName]));
   // The largest share reaches the rim, so a spread allocation is still readable.
   const max = Math.max(1, ...RADAR_ORDER.map((id) => points[id] ?? 0));
   const angle = (i: number) => (Math.PI * 2 * i) / RADAR_ORDER.length - Math.PI / 2;
@@ -53,7 +46,7 @@ function Radar({ topics, size, tokens }: { topics: Topic[]; size: number; tokens
         const [x, y] = at(i, R + 18);
         return (
           <text key={id} x={x} y={y + 4} textAnchor="middle" fontSize={11} fontWeight={600} fill={tokens.muted} fontFamily='"IBM Plex Sans Arabic", sans-serif'>
-            {RADAR_LABELS[id]}
+            {labels[id]}
           </text>
         );
       })}
@@ -64,7 +57,7 @@ function Radar({ topics, size, tokens }: { topics: Topic[]; size: number; tokens
 /** The «أولويات سوريا» share card: the persona, the allocation radar and the top three priorities. */
 const PrioritiesShareCard = forwardRef<HTMLDivElement, Props>(function PrioritiesShareCard({ topics, persona, themeId, format }, ref) {
   const isStory = format === 'story';
-  const top = topics.toSorted((a, b) => b.points - a.points).slice(0, 3);
+  const top = topics.filter((t) => t.points > 0).toSorted((a, b) => b.points - a.points).slice(0, 3);
 
   return (
     <BrandShareFrame ref={ref} id="story-card-canvas" themeId={themeId} moduleLabel="أولويات سوريا" shareUrl="syrian.zone/priorities" format={format}>
@@ -73,7 +66,7 @@ const PrioritiesShareCard = forwardRef<HTMLDivElement, Props>(function Prioritie
         const title = (
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: tokens.primary }}>أولوياتي لسوريا</div>
-            <div style={{ fontFamily: MADAR_DISPLAY_FONT, fontWeight: MADAR_DISPLAY_WEIGHT, fontSize: isStory ? 30 : 26, lineHeight: 1.2, marginTop: 6, color: tokens.ink }}>
+            <div style={{ fontFamily: MADAR_DISPLAY_FONT, fontWeight: MADAR_DISPLAY_WEIGHT, fontSize: isStory ? 28 : 26, lineHeight: 1.2, marginTop: 6, color: tokens.ink }}>
               {persona?.title ?? 'أولوياتي لمستقبل سوريا'}
             </div>
           </div>

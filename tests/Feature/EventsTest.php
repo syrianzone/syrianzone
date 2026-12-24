@@ -1,10 +1,13 @@
 <?php
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 beforeEach(function () {
   Cache::flush();
+  // Noon: the rows below name their days in UTC, the endpoint in Damascus time.
+  $this->travelTo(now()->setTime(12, 0));
 });
 
 function eventRow(array $overrides = []): array {
@@ -119,6 +122,35 @@ test('scope=upcoming returns future events that the default today scope drops', 
   $this->getJson('/api/v1/events/today?governorate=damascus')
     ->assertOk()
     ->assertJsonCount(0, 'data.events');
+});
+
+test('scope=upcoming lists the nearest event first', function () {
+  $on = fn (string $id, int $days, ?string $time) => eventRow([
+    'id' => $id,
+    'eventDate' => now()->addDays($days)->toDateString(),
+    'endDate' => now()->addDays($days)->toDateString(),
+    'eventTime' => $time,
+  ]);
+  Http::fake(['*' => Http::response(eventsPayload([
+    $on('week', 7, '16:00:00'), $on('evening', 1, '18:00:00'), $on('morning', 1, '09:00:00'), $on('no-time', 1, null),
+  ]), 200)]);
+
+  $ids = $this->getJson('/api/v1/events/today?governorate=damascus&scope=upcoming')->assertOk()->json('data.events.*.id');
+
+  expect($ids)->toBe(['no-time', 'morning', 'evening', 'week']);
+});
+
+// 22:30 UTC on the 23rd is already 01:30 on the 24th in Damascus.
+test('the day turns at midnight in Damascus, not in UTC', function () {
+  $this->travelTo(Carbon::parse('2026-12-23 22:30:00', 'UTC'));
+  Http::fake(['*' => Http::response(eventsPayload([
+    eventRow(['id' => 'yesterday', 'eventDate' => '2026-12-23', 'endDate' => '2026-12-23']),
+    eventRow(['id' => 'today', 'eventDate' => '2026-12-24', 'endDate' => '2026-12-24']),
+  ]), 200)]);
+
+  $ids = $this->getJson('/api/v1/events/today?governorate=damascus')->assertOk()->json('data.events.*.id');
+
+  expect($ids)->toBe(['today']);
 });
 
 test('scope=upcoming keeps the all-syria fallback', function () {
@@ -252,10 +284,10 @@ test('the cache key rolls over at midnight', function () {
   // generated per request so the row is dated whatever "today" is at the time of
   // the call, otherwise the pre-midnight call sees a future event and falls back
   Http::fake(fn () => Http::response(eventsPayload([
-    eventRow(['eventDate' => now()->toDateString(), 'endDate' => now()->toDateString()]),
+    eventRow(['eventDate' => now('Asia/Damascus')->toDateString(), 'endDate' => now('Asia/Damascus')->toDateString()]),
   ]), 200));
 
-  $this->travelTo(now()->startOfDay()->subMinutes(5));
+  $this->travelTo(now('Asia/Damascus')->startOfDay()->subMinutes(5));
   $this->getJson('/api/v1/events/today?governorate=homs')->assertOk();
 
   $this->travelTo(now()->addMinutes(10));

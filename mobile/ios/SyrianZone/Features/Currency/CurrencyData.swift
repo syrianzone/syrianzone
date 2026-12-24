@@ -116,29 +116,84 @@ enum PoundConverter {
     case newToOld
   }
 
-  /// A typed amount: Western or Arabic-Indic digits, thousands separators
-  /// (`,` `٬` `_` spaces) and a decimal point (`.` `٫`); nil for anything else.
+  /// A typed amount, with a dot or a comma for either job, as people type
+  /// both: `10.000` is ten thousand and `1,5` is one and a half. Nil for
+  /// anything that could only be guessed.
   static func parse(_ raw: String) -> Double? {
     var text = ""
     for scalar in raw.unicodeScalars {
       switch scalar.value {
       case 0x0660...0x0669: text.unicodeScalars.append(Unicode.Scalar(scalar.value - 0x0660 + 48)!)
       case 0x06F0...0x06F9: text.unicodeScalars.append(Unicode.Scalar(scalar.value - 0x06F0 + 48)!)
-      case 0x066B: text.append(".")
-      case 0x20, 0xA0, 0x2009, 0x2C, 0x066C, 0x5F: continue
+      case 0x060C: text.append(",")
+      case 0x20, 0xA0, 0x2009, 0x066C, 0x5F: continue
       default:
         if !CharacterSet.whitespacesAndNewlines.contains(scalar) {
           text.unicodeScalars.append(scalar)
         }
       }
     }
-    // Digits, optionally one point with digits on both sides.
-    let parts = text.split(separator: ".", omittingEmptySubsequences: false)
-    let wellFormed = !text.isEmpty && parts.count <= 2 && parts.allSatisfy { !$0.isEmpty && $0.allSatisfy(\.isASCII) && $0.allSatisfy(\.isNumber) }
-    guard wellFormed, let value = Double(text), value.isFinite, value <= 9_007_199_254_740_991 else {
+    // A separator just typed, with its digits still to come.
+    if text.count > 1, let last = text.last, separators.contains(last) {
+      text.removeLast()
+    }
+    guard let number = plainNumber(text[...]), let value = Double(number), value <= 9_007_199_254_740_991 else {
       return nil
     }
     return value
+  }
+
+  /// `value` written so that `parse` reads it back: `12.345` alone would mean
+  /// twelve thousand.
+  static func typed(_ value: Double) -> String {
+    let text = format(value, fraction: 6).replacingOccurrences(of: ",", with: "")
+    let parts = text.split(separator: ".")
+    return parts.count == 2 && parts[1].count == 3 ? text + "0" : text
+  }
+
+  /// `.`, `,` and the Arabic decimal point.
+  private static let separators = ".,\u{066B}"
+
+  /// `text` with nothing but its decimal point: `1000.5` for `1.000,5`.
+  private static func plainNumber(_ text: Substring) -> String? {
+    if let whole = wholeNumber(text) {
+      return whole
+    }
+    // Not a whole number: the last separator is the decimal point (a comma
+    // takes one or two digits, for piastres).
+    guard let index = text.lastIndex(where: { separators.contains($0) }) else {
+      return nil
+    }
+    let mark = text[index]
+    let decimals = text[text.index(after: index)...]
+    guard isDigits(decimals), mark != "," || decimals.count <= 2 else {
+      return nil
+    }
+    // `1.00.000`: one separator cannot both group and mark the decimals.
+    guard !text[..<index].contains(mark), let integer = wholeNumber(text[..<index]) else {
+      return nil
+    }
+    return "\(integer).\(decimals)"
+  }
+
+  /// A lone separator before three digits groups thousands, except after a
+  /// leading zero: `10.000` is ten thousand, `0.500` is half.
+  private static func wholeNumber(_ text: Substring) -> String? {
+    if isDigits(text) {
+      return String(text)
+    }
+    guard !text.hasPrefix("0"), let mark = text.first(where: { $0 == "." || $0 == "," }) else {
+      return nil
+    }
+    let groups = text.split(separator: mark, omittingEmptySubsequences: false)
+    guard groups.allSatisfy({ isDigits($0) }), groups[0].count <= 3, groups.dropFirst().allSatisfy({ $0.count == 3 }) else {
+      return nil
+    }
+    return groups.joined()
+  }
+
+  private static func isDigits(_ text: Substring) -> Bool {
+    !text.isEmpty && text.allSatisfy { $0.isASCII && $0.isNumber }
   }
 
   static func convert(_ amount: Double, _ direction: Direction, ratio: Int) -> Double {

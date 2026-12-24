@@ -75,9 +75,10 @@ export function placeName(published, areas) {
 /**
  * When a place's light came back, from its monthly radiance (null = no
  * reading): lit in 2012, then dark for at least two years, never dark again
- * since, and today lit and at least a quarter of what it was in 2012. The six-month windows only settle the state: the month it came
- * back is the first one that is itself lit. Returns that month's index and the
- * number of dark months before it.
+ * since, lit in the newest reading, and over the last six months at least a
+ * quarter of what it was in 2012. The six-month windows only settle the state:
+ * the month it came back is the first one that is itself lit. Returns that
+ * month's index and the number of dark months before it.
  */
 export function relight(monthly, threshold) {
   if (monthly.filter((value) => value !== null).length < monthly.length * 0.9) return null
@@ -121,9 +122,14 @@ export function buildTowns() {
   const cells = grid.cols * grid.rows
   const since = months.findIndex((month) => month.ym === SINCE)
 
+  const colOf = (lon) => Math.floor((lon - grid.west) / grid.cell_lon)
+  const rowOf = (lat) => Math.floor((grid.north - lat) / grid.cell_lat)
+  /** A position in tenths, rounded to the side that keeps the town in its own cell: the page reads its light from there. */
+  const inTenths = (value, staysInCell) => [Math.round, Math.floor, Math.ceil].map((round) => round(value * 10)).find((tenths) => staysInCell(tenths / 10))
+
   const lightAt = (lon, lat) => {
-    const col = Math.floor((lon - grid.west) / grid.cell_lon)
-    const row = Math.floor((grid.north - lat) / grid.cell_lat)
+    const col = colOf(lon)
+    const row = rowOf(lat)
     if (col < 0 || col >= grid.cols || row < 0 || row >= grid.rows) return null
     const monthly = months.map((_, i) => codes[i * cells + row * grid.cols + col]).map((code) => (code === lut.nodata ? null : lut.values[code]))
     const light = relight(monthly, threshold)
@@ -147,8 +153,8 @@ export function buildTowns() {
       RENAMED[code] ?? (place ? placeName(place.name_ar, areas) : parts[0].name_en),
       subdistricts.findIndex((area) => area.pcode === parts[0].admin3_pcode),
       districts.findIndex((district) => district.id === parts[0].district_id),
-      Math.round((lon - minLon) * kx * scale * 10),
-      Math.round((maxLat - lat) * scale * 10),
+      inTenths((lon - minLon) * kx * scale, (x) => colOf(x / (kx * scale) + minLon) === colOf(lon)),
+      inTenths((maxLat - lat) * scale, (y) => rowOf(maxLat - y / scale) === rowOf(lat)),
       total('idp_returnees'),
       total('arrivals_origin'),
       total('total_population'),
@@ -208,10 +214,11 @@ export const serialise = (value) => `${JSON.stringify(value)}\n`
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { page, towns, top, packed } = buildTowns()
-  for (const old of readdirSync(NIGHTS).filter((name) => /^octobers-.*\.bin$/.test(name))) rmSync(join(NIGHTS, old))
   writeFileSync(join(ROOT, 'public', page.lights.asset), packed)
   writeFileSync(PATHS.page, serialise(page))
   writeFileSync(PATHS.towns, serialise(towns))
   writeFileSync(PATHS.top, serialise(top))
+  const old = readdirSync(NIGHTS).filter((name) => /^octobers-.*\.bin$/.test(name) && !page.lights.asset.endsWith(name))
+  for (const name of old) rmSync(join(NIGHTS, name))
   console.log(`${towns.towns.length} towns, ${page.returned} returned, light back in ${page.relit}, nights ${packed.length} bytes`)
 }

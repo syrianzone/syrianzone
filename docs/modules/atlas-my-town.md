@@ -37,16 +37,16 @@ they are stale. Refresh: [runbooks/atlas-data-refresh.md](../runbooks/atlas-data
 
 - lit in 2012, by the lit threshold of `/atlas/nights`;
 - then dark for at least 24 months in a row, and not dark again since;
-- lit in the newest month, and the middle of the last six months is at least a
-  quarter of 2012's;
+- lit in the newest month that has a reading, and the middle of the last six
+  months, a missing one counted as dark, is at least a quarter of 2012's;
 - the first lit month is December 2024 or later, and at least 90% of the
   months have a reading.
 
 Lit and dark are read from the middle of six months, because one cloudy month
-proves nothing. A town reads one 4 km cell, so a village beside a city can
-read the city's light. Every other town gets a comparison of October 2012 and
-October 2026, or a line saying its light is too faint to compare
-(`lightLine()`).
+proves nothing. A town reads the one 4 km cell it stands in, so a village
+beside a city can read the city's light. Every other town gets a comparison
+of October 2012 and October 2026, or a line saying its light is too faint to
+compare (`lightLine()`).
 
 ## The map
 
@@ -54,8 +54,9 @@ MapLibre with one custom WebGL2 layer (`_lib/lightLayer.ts`), loaded after the
 search. `_lib/townDirector.ts` plays the film; `_lib/useTownMap.ts` loads
 and joins the parts.
 
-- The search and the figures work without the map, without WebGL, and when a
-  night fails to load.
+- The search, the figures, a town's light over the years and its picture work
+  without the map and without WebGL. When the nights fail to load, the search
+  and the figures still work.
 - A chosen town is shown as it is today. The map then asks whether to play its
   years (`YearsPrompt`); closing the question ends it for the visit, and the
   play button stays.

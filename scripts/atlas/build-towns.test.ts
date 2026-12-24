@@ -1,13 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
+import mapData from '../../resources/data/atlas-map.json';
 import detail from '../../resources/data/atlas-nights-detail.json';
 // @ts-expect-error plain ES module, shared with `node scripts/atlas/build-towns.mjs`
 import { buildTowns, PATHS, placeName, relight, serialise } from './build-towns.mjs';
+// @ts-expect-error plain ES module, shared with the build scripts
+import { parseCsv } from './lib/text.mjs';
 
 /** The figures of /atlas/my-town are generated: the committed files must match the committed sources. */
 type Town = [code: string, name: string, subdistrict: number, district: number, x: number, y: number, displaced: number, abroad: number, total: number, thisYear: number, displacedHere: number, month?: number, dark?: number];
 type Built = {
-    page: { returned: number; year: number; km_per_unit: number; relit: number; reference_period: string; lights: { asset: string; nights: { ym: string; mean: number }[] } };
+    page: { returned: number; year: number; km_per_unit: number; relit: number; reference_period: string; lights: { asset: string; grid: { west: number; north: number; cell_lon: number; cell_lat: number }; nights: { ym: string; mean: number }[] } };
     packed: Uint8Array;
     top: { units: Record<string, [string, string, number][]> };
     towns: { subdistricts: string[]; districts: [string, string, string][]; towns: Town[] };
@@ -72,6 +75,18 @@ describe('the towns data', () => {
             expect(built.towns.districts[district], code).toBeTruthy();
             expect(x > 0 && x < 10000 && y > 0 && y < 8310, `${code} ${x},${y}`).toBe(true);
         }
+    });
+
+    it('draws every town inside the 4 km cell of light it stands in: the page reads its light from its place on the drawing', () => {
+        const { west, north, cell_lon, cell_lat } = built.page.lights.grid;
+        const { minLon, maxLat, kx, scale } = mapData.projection;
+        const cell = (lon: number, lat: number) => `${Math.floor((lon - west) / cell_lon)},${Math.floor((north - lat) / cell_lat)}`;
+        const places = parseCsv(readFileSync('storage/app/seed_data/atlas/place-names/names.csv', 'utf8')) as { pcode: string; lon: string; lat: string }[];
+        const strays = places.filter(({ pcode, lon, lat }) => {
+            const town = towns.get(pcode);
+            return town && cell(town[4] / 10 / (kx * scale) + minLon, maxLat - town[5] / 10 / scale) !== cell(Number(lon), Number(lat));
+        });
+        expect(strays.map(({ pcode }) => pcode)).toEqual([]);
     });
 
     it('never lists two towns a reader could not tell apart', () => {

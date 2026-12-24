@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
+import { notify } from '@/Lib/notify';
 import { EMPTY_PLAN, decodePlan, encodePlan, isEmpty, type Plan } from './plan';
 
 const SAVED_PLAN_KEY = 'sz-priorities-plan';
+const RESET_TOAST = { id: 'sz-priorities-reset' };
 
 function readSaved(): Plan | null {
   try {
@@ -74,9 +76,12 @@ export function usePlan(): PlanState {
       if (isEmpty(own)) return;
       change(() => EMPTY_PLAN);
       setCleared(own);
+      notify.success('أُعيد تعيين كل النقاط والخيارات.', RESET_TOAST);
     },
     restore: () => {
-      if (cleared) change(() => cleared);
+      if (!cleared) return;
+      change(() => cleared);
+      notify.success('عادت نقاطك وخياراتك كما كانت.', RESET_TOAST);
     },
     startOwn: () => setViewingShared(false),
   };

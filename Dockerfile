@@ -54,6 +54,9 @@ COPY --chmod=755 docker/s6/post-boot-run /etc/syrianzone/services/post-boot-run
 COPY --chmod=755 docker/s6/inertia-ssr-run /etc/syrianzone/services/inertia-ssr-run
 COPY docker/s6/ssr-cluster.mjs /etc/syrianzone/services/ssr-cluster.mjs
 
+# In Dockerfile.base too, and quick once the base image has it.
+RUN install-php-extensions bcmath
+
 WORKDIR /var/www/html
 
 # Install PHP and SSR Node dependencies BEFORE copying application code so the

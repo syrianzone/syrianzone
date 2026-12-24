@@ -78,7 +78,8 @@ and joins the parts.
 
 The `/atlas`, `/atlas/nights` and `/atlas/telecom` headers; the unit card on
 `/atlas` and the «العائدون» section of `/governorates/{id}`, both through
-`Domain/atlas/topTowns.ts`.
+`Domain/atlas/topTowns.ts`; «لكل السوريين في الخارج» on `/abroad`, which a town
+links back to beside `/crossings`.
 
 ## Tests
 

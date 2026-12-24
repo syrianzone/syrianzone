@@ -25,6 +25,9 @@ export function TownBelow({ town, towns, light, onPick }: {
     { href: `/governorates/${town.governorateId}`, label: `محافظة ${governorate.nameAr}` },
     { href: `/governorates/${town.governorateId}#phonebook`, label: 'أرقام الطوارئ' },
     { href: `/atlas/telecom?u=gov:${town.governorateId}`, label: 'سرعة الإنترنت' },
+    // For whoever is thinking of coming back.
+    { href: '/abroad', label: 'السوريون في الخارج' },
+    { href: '/crossings', label: 'المنافذ الحدودية' },
   ];
 
   return (
@@ -43,7 +46,7 @@ export function TownBelow({ town, towns, light, onPick }: {
       </section>
       <NearbyTowns town={town} towns={towns} onPick={onPick} />
       <nav aria-label="صفحات أخرى" className="lg:col-span-2">
-        <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
           {links.map(({ href, label }) => (
             <li key={href} className="border-b border-border">
               <Link href={href} className="flex min-h-12 items-center justify-between gap-2 font-semibold hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

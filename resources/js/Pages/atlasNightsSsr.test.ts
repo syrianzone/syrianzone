@@ -114,7 +114,7 @@ function nightsFixture() {
 const clean = (html: string) => html.replace(/<!-- -->/g, '');
 /** The bare address renders the dark-sky view, so the lights record is rendered on its own. */
 const renderLights = async (props: Record<string, unknown>) =>
-    clean(await renderOnServer('Atlas/_components/NightsLights', { onSky: () => undefined, ...props }, '/atlas/nights'));
+    clean(await renderOnServer('Atlas/_components/NightsLights', { onLeave: () => undefined, ...props }, '/atlas/nights'));
 
 describe('/atlas/nights SSR content & accessibility', () => {
     // The first import compiles the whole layout, which can outlast one test's timeout in a full run.

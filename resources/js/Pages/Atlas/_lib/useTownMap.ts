@@ -1,20 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { loadTowns, type Town } from '@/Domain/atlas/towns';
 import { restingStatus, TownDirector } from './townDirector';
-import { FINE, loadNight, loadYears, planeBrightness, TOWN_NIGHTS, townYears, WIDE, yearBrightness, type Years } from './townLights';
+import { townYears, type Years } from './townLights';
 import type { TownMap } from './townMap';
-
-const NEWEST = TOWN_NIGHTS.length - 1;
-
-/** Puts a night's sharp reading in place of the wide one. Without it the map is only softer. */
-async function sharpen(scene: TownMap, index: number, alive: () => boolean) {
-  try {
-    const plane = await loadNight(TOWN_NIGHTS[index]);
-    if (alive()) scene.light.setNight(index, planeBrightness(plane), FINE);
-  } catch (error) {
-    console.error('[my-town] A sharp night could not be loaded.', error);
-  }
-}
+import { openTownMap, sharpen } from './townScene';
 
 /**
  * Everything `/atlas/my-town` loads and plays. The towns and their yearly
@@ -63,20 +52,10 @@ export function useTownMap() {
     let made: TownMap | null = null;
     void (async () => {
       try {
-        // Asked for early, so that it is usually here before the map is.
-        loadNight(TOWN_NIGHTS[NEWEST]).catch(() => undefined);
-        const nights = loadYears().then((wide) => {
-          if (live) setYears(wide);
-          return wide;
-        });
-        const [{ createTownMap }, wide] = await Promise.all([import('./townMap'), nights]);
-        if (!live) return;
-        made = await createTownMap(container, towns);
-        if (!live) return made.map.remove();
-        // A phone may drop the graphics of a page in the background; MapLibre brings back its own layers, not the light.
-        made.map.once('webglcontextrestored', rebuild);
-        for (const i of TOWN_NIGHTS.keys()) made.light.setNight(i, yearBrightness(wide, i), WIDE);
-        void sharpen(made, NEWEST, () => live);
+        const opened = await openTownMap(container, towns, { live: () => live, onYears: setYears, onLost: rebuild });
+        if (!opened) return;
+        if (!live) return opened.map.remove();
+        made = opened;
         director.current = new TownDirector(made, towns, setStatus);
         setScene(made);
       } catch (error) {

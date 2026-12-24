@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/react';
 import { AlertTriangle, Download, ExternalLink, Flame, Info, Sprout } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { buildVegetationCsv } from '@/Domain/atlas/vegetation/csv';
+import { NDVI_MANIFEST } from '@/Domain/atlas/vegetation/ndvi';
 import {
   UNITS,
   VEGETATION,
@@ -408,6 +409,20 @@ export const VegetationSources = memo(function VegetationSources() {
                 </a>
               </li>
             ))}
+            <li>
+              <a
+                href={NDVI_MANIFEST.source.catalogUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-primary underline underline-offset-2 hover:no-underline"
+              >
+                <span>
+                  NASA {NDVI_MANIFEST.source.product} ({NDVI_MANIFEST.source.resolutionMeters}m NDVI — DOI {NDVI_MANIFEST.source.doi})
+                </span>
+                <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span className="sr-only"> (يفتح في نافذة جديدة)</span>
+              </a>
+            </li>
           </ul>
         </div>
       </div>

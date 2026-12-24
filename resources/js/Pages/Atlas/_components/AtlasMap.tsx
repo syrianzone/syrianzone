@@ -38,6 +38,12 @@ export interface OverlayScale {
   zoom: number;
 }
 
+/** Coordinates helper passed to function underlays (e.g. zoom-locked swipe clipping). */
+export interface UnderlayFrame {
+  /** Converts a horizontal percentage (0..100) of the visible pane into SVG map X units. */
+  splitX: (pct: number) => number;
+}
+
 interface Shape {
   unitId: string;
   governorate: string;
@@ -103,7 +109,7 @@ export const AtlasMap = memo(function AtlasMap({
   onHover: (unitId: string | null) => void;
   onUnfocus: () => void;
   /** Raster or vector layer clipped to Syria's outline, drawn under borders and fills. */
-  underlay?: ReactNode;
+  underlay?: ReactNode | ((frame: UnderlayFrame) => ReactNode);
   /** Keep fill paths transparent so `underlay` remains visible while clicks/hovers still work. */
   transparentFills?: boolean;
   /**
@@ -191,6 +197,13 @@ export const AtlasMap = memo(function AtlasMap({
     ? districts.districts.filter((shape) => shape.governorate === focused)
     : [];
 
+  const splitX = (pct: number): number => {
+    if (pane.width <= 0) return (pct / 100) * width;
+    const screenX = (pct / 100) * pane.width;
+    return ((screenX - t.x) / t.k - fit.dx) / fit.s;
+  };
+  const renderedUnderlay = typeof underlay === 'function' ? underlay({ splitX }) : underlay;
+
   const handleFillClick = (unitId: string, event: MouseEvent<SVGGElement>) => {
     onSelect(unitId);
     if (!onSelectPoint || !svgRef.current) return;
@@ -227,7 +240,7 @@ export const AtlasMap = memo(function AtlasMap({
             <pattern id={HATCH_ID} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <line x1={0} y1={0} x2={0} y2={6} strokeWidth={2} className="stroke-muted-foreground/35" />
             </pattern>
-            {underlay && (
+            {renderedUnderlay && (
               <clipPath id={OUTLINE_CLIP_ID}>
                 <path d={outline} />
               </clipPath>
@@ -240,9 +253,9 @@ export const AtlasMap = memo(function AtlasMap({
           <g>
             <path d={sea} className="fill-background" onClick={onUnfocus} />
             <path d={outline} className="fill-card" />
-            {underlay && (
+            {renderedUnderlay && (
               <g clipPath={`url(#${OUTLINE_CLIP_ID})`} className="pointer-events-none">
-                {underlay}
+                {renderedUnderlay}
               </g>
             )}
 

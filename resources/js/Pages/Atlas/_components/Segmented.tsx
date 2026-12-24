@@ -15,9 +15,9 @@ export function Segmented<T extends string>({
 }) {
   const labelId = useId();
   return (
-    <div role="group" aria-labelledby={labelId}>
+    <div role="group" aria-labelledby={labelId} className="min-w-0 max-w-full">
       <p id={labelId} className="mb-1.5 text-sm font-medium text-foreground">{label}</p>
-      <div className="flex gap-1 rounded-lg bg-muted p-1">
+      <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-1">
         {options.map((option) => (
           <Button
             key={option.id}

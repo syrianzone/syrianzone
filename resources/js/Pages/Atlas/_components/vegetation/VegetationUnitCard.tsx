@@ -37,6 +37,7 @@ export function VegetationUnitCard({
   const lc = VEGETATION.landCover.governorates[unit.governorate_id];
   const cond = VEGETATION.currentCondition.governorates[unit.governorate_id];
   const condMeta = cond ? VEGETATION_CONDITION_META[cond.level] : null;
+  const history = VEGETATION.currentCondition.annualHistory?.governorates[unit.governorate_id] ?? [];
   const unitText = unitOf(indicator);
 
   const visibleClasses = lc
@@ -143,6 +144,35 @@ export function VegetationUnitCard({
               </dd>
             </div>
           </dl>
+
+          {history.length >= 2 && (
+            <div className="mt-3 space-y-1">
+              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                <span>المسار السنوي للصحة النباتية (MVHI)</span>
+                <span dir="ltr" className="tabular-nums">
+                  {history[0].year}–{history[history.length - 1].year}
+                </span>
+              </div>
+              <div className="flex h-10 items-end gap-[3px]" aria-hidden="true">
+                {history.map((pt) => {
+                  const val = pt.mvhi ?? 0;
+                  const pct = Math.max(8, Math.round(Math.min(1, val / 0.85) * 100));
+                  const low = val > 0 && val < 0.35;
+                  return (
+                    <span
+                      key={pt.year}
+                      title={`${pt.year}: MVHI ${pt.mvhi !== null ? formatNumber(pt.mvhi, 2) : '—'}${pt.asi !== null ? ` · ASI ${formatNumber(pt.asi, 0)}%` : ''}`}
+                      className={cn(
+                        'block flex-1 rounded-t-sm',
+                        pt.mvhi === null ? 'bg-muted' : low ? 'bg-destructive/80' : 'bg-atlas-veg-4',
+                      )}
+                      style={{ height: `${pct}%` }}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

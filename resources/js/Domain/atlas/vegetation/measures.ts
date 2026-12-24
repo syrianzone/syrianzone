@@ -16,11 +16,12 @@ import {
  * - `metrics`: governorate choropleth by FAO 2024 land cover figures.
  * - `condition`: governorate choropleth by FAO GIEWS / ASIS dekadal condition.
  */
-export type VegetationView = 'landcover' | 'metrics' | 'condition';
+export type VegetationView = 'landcover' | 'ndvi' | 'compare' | 'condition';
 
 export const VIEWS: readonly { id: VegetationView; label: string }[] = [
   { id: 'landcover', label: 'الغطاء الأرضي (2024)' },
-  { id: 'metrics', label: 'توزيع المحافظات' },
+  { id: 'ndvi', label: 'الاخضرار عبر الزمن' },
+  { id: 'compare', label: 'مقارنة قبل وبعد' },
   { id: 'condition', label: 'الحالة الراهنة' },
 ];
 
@@ -195,6 +196,30 @@ export const MEASURES: Record<VegetationMeasure, AtlasIndicator> = {
     breaks: [0.35, 0.45, 0.55, 0.65],
     decimals: 2,
   }),
+};
+
+export const NDVI_FRAME_INDICATOR: AtlasIndicator = {
+  key: 'ndvi_frame',
+  group: 'vegetation',
+  source: 'nasa-modis-mod13a1',
+  label_ar: 'متوسط الاخضرار (MODIS NDVI)',
+  unit_ar: '',
+  kind: 'index',
+  scale: 'sequential',
+  breaks: { governorate: [0.14, 0.22, 0.32, 0.45], district: [] },
+  decimals: 2,
+};
+
+export const NDVI_DELTA_INDICATOR: AtlasIndicator = {
+  key: 'ndvi_delta',
+  group: 'vegetation',
+  source: 'nasa-modis-mod13a1',
+  label_ar: 'التغيّر في الاخضرار (NDVI)',
+  unit_ar: '',
+  kind: 'index',
+  scale: 'vegetation',
+  breaks: { governorate: [-0.10, -0.03, 0.03, 0.10], district: [] },
+  decimals: 2,
 };
 
 type Values = Readonly<Record<string, number>>;

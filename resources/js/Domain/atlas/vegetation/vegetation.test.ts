@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { legendOf, figureText } from '../indicators';
 import { buildVegetationCsv } from './csv';
 import {
@@ -11,6 +13,15 @@ import {
   vegetationConditionLevel,
 } from './data';
 import { MEASURES, VALUES, compareUnits, placeOf } from './measures';
+import {
+  NDVI_COMPARE_PRESETS,
+  NDVI_FRAMES,
+  NDVI_MANIFEST,
+  decodeNdviCode,
+  deltaNdviColorRgb,
+  formatNdviMonthAr,
+  ndviColorRgb,
+} from './ndvi';
 
 describe('Atlas vegetation domain', () => {
   it('derives every governorate condition level from its stored VHI and ASI indicators', () => {
@@ -68,5 +79,21 @@ describe('Atlas vegetation domain', () => {
     expect(csv).toContain('اللاذقية');
     expect(csv).toContain('FAO Land Cover Syria 2024');
     expect(csv).toContain('CC BY 4.0');
+  });
+
+  it('ships a valid NASA MODIS NDVI manifest, binary asset, decoder, and curated comparison presets', () => {
+    expect(NDVI_FRAMES.length).toBeGreaterThanOrEqual(20);
+    expect(NDVI_COMPARE_PRESETS.length).toBeGreaterThanOrEqual(3);
+    const binPath = resolve(process.cwd(), 'public', NDVI_MANIFEST.grid.url.replace(/^\//, ''));
+    expect(existsSync(binPath), binPath).toBe(true);
+
+    expect(decodeNdviCode(0)).toBeNull();
+    expect(decodeNdviCode(255)).toBeNull();
+    expect(decodeNdviCode(1)).toBeCloseTo(NDVI_MANIFEST.grid.ndviMin, 3);
+    expect(decodeNdviCode(NDVI_MANIFEST.grid.codes)).toBeCloseTo(NDVI_MANIFEST.grid.ndviMax, 3);
+
+    expect(formatNdviMonthAr('2026-04')).toBe('نيسان 2026');
+    expect(ndviColorRgb(0.0)[0]).toBeGreaterThan(ndviColorRgb(0.75)[0]);
+    expect(deltaNdviColorRgb(-0.2)[0]).toBeGreaterThan(deltaNdviColorRgb(0.2)[0]);
   });
 });

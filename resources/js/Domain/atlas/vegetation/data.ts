@@ -118,6 +118,12 @@ export interface GovernorateCondition {
   level: VegetationConditionLevel;
 }
 
+export interface AnnualConditionPoint {
+  year: number;
+  mvhi: number | null;
+  asi: number | null;
+}
+
 export interface VegetationData {
   meta: {
     lastReviewed: string;
@@ -142,6 +148,11 @@ export interface VegetationData {
     dekadLabelAr: string;
     disclaimerAr: string;
     governorates: Record<string, GovernorateCondition>;
+    annualHistory?: {
+      years: number[];
+      national: AnnualConditionPoint[];
+      governorates: Record<string, AnnualConditionPoint[]>;
+    };
     sources: VegetationSource[];
   };
   historical: {

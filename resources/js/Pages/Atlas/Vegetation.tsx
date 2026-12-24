@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { ArrowRight, ArrowUpDown, ChevronDown } from 'lucide-react';
-import { PageShell } from '@/Components/layout';
+import { PageHeader, PageShell } from '@/Components/layout';
 import { Alert } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import { governorateOptions } from '@/Domain/geography/governorates';
 import MainLayout from '@/Layouts/MainLayout';
 import { copyText } from '@/Lib/copy';
-import { ProjectIcon } from '@/Lib/projectIcons';
 import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
+import { useTabList } from '@/Lib/useTabList';
 import { COMPARE_LIMIT, parseCompared, toggleCompared } from '@/Domain/atlas/compare';
 import { drawingId } from '@/Domain/atlas/units';
 import {
@@ -28,6 +29,8 @@ import {
   DEFAULT_VIEW,
   LANDCOVER_MEASURES,
   MEASURES,
+  NDVI_DELTA_INDICATOR,
+  NDVI_FRAME_INDICATOR,
   VALUES,
   VIEWS,
   compareUnits,
@@ -39,11 +42,24 @@ import {
   type VegetationMeasure,
   type VegetationView,
 } from '@/Domain/atlas/vegetation/measures';
+import {
+  NDVI_COMPARE_PRESETS,
+  NDVI_FRAMES,
+  NDVI_MANIFEST,
+  findFrameIndex,
+  formatNdviMonthAr,
+  type NdviCompareMode,
+} from '@/Domain/atlas/vegetation/ndvi';
 import { AtlasLegend } from './_components/AtlasLegend';
-import { AtlasMap } from './_components/AtlasMap';
-import { Segmented } from './_components/Segmented';
+import { AtlasMap, type UnderlayFrame } from './_components/AtlasMap';
 import { UnitList, type UnitGroup } from './_components/UnitList';
 import { LandCoverLegend } from './_components/vegetation/LandCoverLegend';
+import {
+  NdviComparePanel,
+  NdviTimelinePanel,
+  type TimelineScope,
+} from './_components/vegetation/NdviControls';
+import { SwipeOverlay } from './_components/vegetation/SwipeOverlay';
 import { VegetationCompareTray } from './_components/vegetation/VegetationCompareTray';
 import {
   VegetationHistorical,
@@ -57,23 +73,45 @@ import {
   useLandCoverRaster,
   type PixelInspection,
 } from './_components/vegetation/useLandCoverRaster';
+import { useNdviGrid, type NdviInspection } from './_components/vegetation/useNdviGrid';
 import { focusFromParam, focusParam } from './_lib/focusParam';
 import { useDistricts } from './_lib/geometry';
 import { useUnitSelection } from './_lib/useUnitSelection';
 
+const DEFAULT_PRESET = NDVI_COMPARE_PRESETS[0];
+const DEFAULT_BEFORE_IDX = findFrameIndex(DEFAULT_PRESET?.beforeYm, Math.max(0, NDVI_FRAMES.length - 12));
+const DEFAULT_AFTER_IDX = findFrameIndex(DEFAULT_PRESET?.afterYm, Math.max(0, NDVI_FRAMES.length - 1));
+const DEFAULT_NDVI_IDX = Math.max(0, NDVI_FRAMES.length - 1);
+const ALL_GOV = '__all__';
+const GOVERNORATE_OPTIONS = governorateOptions();
+const VIEW_IDS = VIEWS.map((v) => v.id);
+const STAGE_TAB =
+  'min-h-11 shrink-0 rounded-md px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-card aria-selected:text-foreground aria-selected:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:min-h-9';
+
 /**
  * `/atlas/vegetation`: Syria's vegetation cover and monitoring on the Atlas
- * drawing — FAO 2024 10m-derived land cover raster, governorate land cover
- * choropleths, FAO GIEWS / ASIS dekadal condition indicators, and 2001–2025
- * historical change (docs/modules/atlas-vegetation.md).
+ * drawing — FAO 2024 10m-derived land cover raster, NASA MODIS 2012–2026 NDVI
+ * timeline and Before/After swipe comparison, FAO GIEWS / ASIS dekadal
+ * condition indicators, and 2001–2025 historical trends (docs/modules/atlas-vegetation.md).
  */
 export default function AtlasVegetationPage() {
   const [view, setView] = useState<VegetationView>(DEFAULT_VIEW);
+  const [landCoverStyle, setLandCoverStyle] = useState<'raster' | 'choropleth'>('raster');
   const [landCoverMeasure, setLandCoverMeasure] = useState<LandCoverMeasure>(DEFAULT_LANDCOVER_MEASURE);
   const [conditionMeasure, setConditionMeasure] = useState<ConditionMeasure>(DEFAULT_CONDITION_MEASURE);
   const [activeClasses, setActiveClasses] = useState<Set<number>>(() => new Set(ALL_CLASS_IDS));
   const [inspected, setInspected] = useState<PixelInspection | null>(null);
+  const [ndviInspected, setNdviInspected] = useState<NdviInspection | null>(null);
   const [compared, setCompared] = useState<string[]>([]);
+
+  // NASA MODIS NDVI timeline & Before/After compare state
+  const [timelineScope, setTimelineScope] = useState<TimelineScope>('all');
+  const [ndviIdx, setNdviIdx] = useState<number>(DEFAULT_NDVI_IDX);
+  const [playing, setPlaying] = useState(false);
+  const [beforeIdx, setBeforeIdx] = useState<number>(DEFAULT_BEFORE_IDX);
+  const [afterIdx, setAfterIdx] = useState<number>(DEFAULT_AFTER_IDX);
+  const [compareMode, setCompareMode] = useState<NdviCompareMode>('swipe');
+  const [split, setSplit] = useState<number>(50);
 
   const {
     selectedId,
@@ -89,20 +127,68 @@ export default function AtlasVegetationPage() {
     unfocus,
   } = useUnitSelection(BY_ID);
 
+  const isRasterLandCover = view === 'landcover' && landCoverStyle === 'raster';
+  const isNdviView = view === 'ndvi' || view === 'compare';
   const activeMeasure: VegetationMeasure = view === 'condition' ? conditionMeasure : landCoverMeasure;
-  const indicator = MEASURES[activeMeasure];
   const selected = selectedId === null ? null : (BY_ID.get(selectedId) ?? null);
   const districts = useDistricts(focused !== null);
-  const raster = useLandCoverRaster(view === 'landcover', activeClasses);
-  const { inspectPoint } = raster;
+  const raster = useLandCoverRaster(isRasterLandCover, activeClasses);
+  const ndviGrid = useNdviGrid(isNdviView);
+  const { inspectPoint: inspectLandCover } = raster;
+  const { inspectPoint: inspectNdvi, getFrameHref, getDeltaHref } = ndviGrid;
 
-  // Restore deep link state once after mount: ?v=&m=&u=&f=&c=&cls=
+  const activeNdviFrame = NDVI_FRAMES[ndviIdx] ?? NDVI_FRAMES[DEFAULT_NDVI_IDX];
+  const beforeFrame = NDVI_FRAMES[beforeIdx] ?? NDVI_FRAMES[DEFAULT_BEFORE_IDX];
+  const afterFrame = NDVI_FRAMES[afterIdx] ?? NDVI_FRAMES[DEFAULT_AFTER_IDX];
+
+  // Auto-advance timeline while playing; pause on tab hide or view switch.
+  const scopedIndices = useMemo(
+    () =>
+      NDVI_FRAMES.map((frame, index) => ({ frame, index }))
+        .filter(({ frame }) =>
+          timelineScope === 'spring'
+            ? frame.month === 4
+            : timelineScope === 'recent'
+              ? frame.year >= 2025
+              : true,
+        )
+        .map(({ index }) => index),
+    [timelineScope],
+  );
+
+  useEffect(() => {
+    if (!playing || view !== 'ndvi' || !ndviGrid.ready) return;
+    const onVisibility = () => {
+      if (document.hidden) setPlaying(false);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    const timer = window.setInterval(() => {
+      setNdviIdx((current) => {
+        const pos = scopedIndices.indexOf(current);
+        if (pos < 0 || pos >= scopedIndices.length - 1) {
+          setPlaying(false);
+          return scopedIndices[scopedIndices.length - 1] ?? current;
+        }
+        return scopedIndices[pos + 1];
+      });
+    }, 520);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [playing, view, ndviGrid.ready, scopedIndices]);
+
+  // Restore deep link state once after mount: ?v=&m=&u=&f=&c=&cls=&ym=&b=&a=&cm=&sp=
   const [urlRead, setUrlRead] = useState(false);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const v = params.get('v');
-    const nextView = isView(v) ? v : DEFAULT_VIEW;
-    setView(nextView);
+    if (v === 'metrics') {
+      setView('landcover');
+      setLandCoverStyle('choropleth');
+    } else if (isView(v)) {
+      setView(v);
+    }
 
     const m = params.get('m');
     if (isConditionMeasure(m)) {
@@ -112,8 +198,20 @@ export default function AtlasVegetationPage() {
       setLandCoverMeasure(m);
     }
 
+    if (params.get('style') === 'choropleth') setLandCoverStyle('choropleth');
+
     const clsParam = params.get('cls');
     if (clsParam) setActiveClasses(parseClassFilter(clsParam));
+
+    const ym = params.get('ym');
+    if (ym) setNdviIdx(findFrameIndex(ym, DEFAULT_NDVI_IDX));
+    const b = params.get('b');
+    if (b) setBeforeIdx(findFrameIndex(b, DEFAULT_BEFORE_IDX));
+    const a = params.get('a');
+    if (a) setAfterIdx(findFrameIndex(a, DEFAULT_AFTER_IDX));
+    if (params.get('cm') === 'delta') setCompareMode('delta');
+    const sp = Number(params.get('sp'));
+    if (Number.isFinite(sp) && sp >= 2 && sp <= 98) setSplit(Math.round(sp));
 
     const unit = BY_ID.get(params.get('u') ?? '');
     if (unit) setSelectedId(unit.id);
@@ -131,27 +229,88 @@ export default function AtlasVegetationPage() {
 
     const defaultMeasureForView = view === 'condition' ? DEFAULT_CONDITION_MEASURE : DEFAULT_LANDCOVER_MEASURE;
     set('v', view === DEFAULT_VIEW ? null : view);
-    set('m', activeMeasure === defaultMeasureForView ? null : activeMeasure);
+    set('style', view === 'landcover' && landCoverStyle === 'choropleth' ? 'choropleth' : null);
+    set('m', !isNdviView && activeMeasure !== defaultMeasureForView ? activeMeasure : null);
     set('u', selectedId);
     set('f', focusParam(focused, selectedId));
     set('c', compared.length === 0 ? null : compared.join(','));
-    set('cls', view === 'landcover' ? serializeClassFilter(activeClasses) : null);
+    set('cls', isRasterLandCover ? serializeClassFilter(activeClasses) : null);
+    set('ym', view === 'ndvi' && ndviIdx !== DEFAULT_NDVI_IDX ? activeNdviFrame.ym : null);
+    set('b', view === 'compare' && beforeIdx !== DEFAULT_BEFORE_IDX ? beforeFrame.ym : null);
+    set('a', view === 'compare' && afterIdx !== DEFAULT_AFTER_IDX ? afterFrame.ym : null);
+    set('cm', view === 'compare' && compareMode !== 'swipe' ? compareMode : null);
+    set('sp', view === 'compare' && compareMode === 'swipe' && split !== 50 ? String(split) : null);
 
     const next = url.toString();
     if (next !== window.location.href) window.history.replaceState(window.history.state, '', next);
-  }, [urlRead, view, activeMeasure, selectedId, focused, compared, activeClasses]);
+  }, [
+    urlRead,
+    view,
+    landCoverStyle,
+    isNdviView,
+    isRasterLandCover,
+    activeMeasure,
+    selectedId,
+    focused,
+    compared,
+    activeClasses,
+    ndviIdx,
+    activeNdviFrame.ym,
+    beforeIdx,
+    beforeFrame.ym,
+    afterIdx,
+    afterFrame.ym,
+    compareMode,
+    split,
+  ]);
 
-  const listGroups = useMemo<UnitGroup[]>(() => {
+  // Dynamic values & indicator for sidebar UnitList in every view
+  const sidebarData = useMemo(() => {
+    if (view === 'ndvi') {
+      const vals: Record<string, number> = {};
+      for (const u of UNITS) {
+        const v = activeNdviFrame.governorates[u.governorate_id];
+        if (v !== null && v !== undefined) vals[u.id] = v;
+      }
+      const rows = [...UNITS]
+        .sort((a, b) => (vals[b.id] ?? -Infinity) - (vals[a.id] ?? -Infinity))
+        .map((unit) => ({ unit, value: vals[unit.id] }));
+      return {
+        indicator: NDVI_FRAME_INDICATOR,
+        groups: [{ id: 'all', rows }] as UnitGroup[],
+        max: Math.max(0.5, ...Object.values(vals)),
+      };
+    }
+
+    if (view === 'compare') {
+      const vals: Record<string, number> = {};
+      for (const u of UNITS) {
+        const va = beforeFrame.governorates[u.governorate_id];
+        const vb = afterFrame.governorates[u.governorate_id];
+        if (va !== null && va !== undefined && vb !== null && vb !== undefined) {
+          vals[u.id] = Number((vb - va).toFixed(3));
+        }
+      }
+      const rows = [...UNITS]
+        .sort((a, b) => (vals[b.id] ?? -Infinity) - (vals[a.id] ?? -Infinity))
+        .map((unit) => ({ unit, value: vals[unit.id] }));
+      return {
+        indicator: NDVI_DELTA_INDICATOR,
+        groups: [{ id: 'all', rows }] as UnitGroup[],
+        max: Math.max(0.25, ...Object.values(vals).map((v) => Math.abs(v))),
+      };
+    }
+
+    const indicator = MEASURES[activeMeasure];
     const rows = [...UNITS]
       .sort((a, b) => compareUnits(activeMeasure, a.id, b.id))
       .map((unit) => ({ unit, value: VALUES[activeMeasure][unit.id] }));
-    return [{ id: 'all', rows }];
-  }, [activeMeasure]);
-
-  const max = useMemo(() => {
-    if (activeMeasure === 'condition_level') return 4;
-    return Math.max(0, ...UNITS.map((unit) => VALUES[activeMeasure][unit.id] ?? 0));
-  }, [activeMeasure]);
+    const max =
+      activeMeasure === 'condition_level'
+        ? 4
+        : Math.max(0, ...UNITS.map((unit) => VALUES[activeMeasure][unit.id] ?? 0));
+    return { indicator, groups: [{ id: 'all', rows }] as UnitGroup[], max };
+  }, [view, activeNdviFrame, beforeFrame, afterFrame, activeMeasure]);
 
   const comparedUnits = useMemo(
     () => compared.map((id) => BY_ID.get(id)).filter((unit): unit is VegetationUnit => unit !== undefined),
@@ -175,15 +334,22 @@ export default function AtlasVegetationPage() {
 
   const handleSelectPoint = useCallback(
     ({ unitId, x, y }: { unitId: string; x: number; y: number }) => {
-      if (view !== 'landcover') return;
-      setInspected(inspectPoint(x, y, drawingId(unitId)));
+      const govId = drawingId(unitId);
+      if (isRasterLandCover) {
+        setInspected(inspectLandCover(x, y, govId));
+      } else if (view === 'ndvi') {
+        setNdviInspected(inspectNdvi(x, y, govId, ndviIdx));
+      } else if (view === 'compare') {
+        setNdviInspected(inspectNdvi(x, y, govId, afterIdx, beforeIdx));
+      }
     },
-    [view, inspectPoint],
+    [isRasterLandCover, view, inspectLandCover, inspectNdvi, ndviIdx, afterIdx, beforeIdx],
   );
 
   const handleUnfocus = useCallback(() => {
     unfocus();
     setInspected(null);
+    setNdviInspected(null);
   }, [unfocus]);
 
   const handleTableSelect = useCallback(
@@ -200,9 +366,14 @@ export default function AtlasVegetationPage() {
   const copyLink = useCallback(() => void copyText(window.location.href, { successMessage: 'تم نسخ الرابط' }), []);
   const focusedName = focused === null ? null : NAMES.get(`gov:${focused}`);
 
-  const rasterUnderlay = useMemo(
-    () =>
-      view === 'landcover' ? (
+  const ndviHref = view === 'ndvi' ? getFrameHref(ndviIdx) : null;
+  const beforeHref = view === 'compare' && compareMode === 'swipe' ? getFrameHref(beforeIdx) : null;
+  const afterHref = view === 'compare' && compareMode === 'swipe' ? getFrameHref(afterIdx) : null;
+  const deltaHref = view === 'compare' && compareMode === 'delta' ? getDeltaHref(beforeIdx, afterIdx) : null;
+
+  const mapUnderlay = useMemo(() => {
+    if (isRasterLandCover) {
+      return (
         <image
           href={raster.href}
           x={LANDCOVER_RASTER_BOX.x}
@@ -211,33 +382,107 @@ export default function AtlasVegetationPage() {
           height={LANDCOVER_RASTER_BOX.height}
           preserveAspectRatio="none"
         />
-      ) : undefined,
-    [view, raster.href],
+      );
+    }
+    if (view === 'ndvi' && ndviHref) {
+      return (
+        <image
+          href={ndviHref}
+          x={LANDCOVER_RASTER_BOX.x}
+          y={LANDCOVER_RASTER_BOX.y}
+          width={LANDCOVER_RASTER_BOX.width}
+          height={LANDCOVER_RASTER_BOX.height}
+          preserveAspectRatio="none"
+        />
+      );
+    }
+    if (view === 'compare' && compareMode === 'delta' && deltaHref) {
+      return (
+        <image
+          href={deltaHref}
+          x={LANDCOVER_RASTER_BOX.x}
+          y={LANDCOVER_RASTER_BOX.y}
+          width={LANDCOVER_RASTER_BOX.width}
+          height={LANDCOVER_RASTER_BOX.height}
+          preserveAspectRatio="none"
+        />
+      );
+    }
+    if (view === 'compare' && compareMode === 'swipe' && beforeHref && afterHref) {
+      return ({ splitX }: UnderlayFrame) => {
+        const sx = Math.max(0, Math.min(1000, splitX(split)));
+        return (
+          <g>
+            <defs>
+              <clipPath id="ndvi-swipe-after">
+                <rect x={0} y={0} width={sx} height={831} />
+              </clipPath>
+              <clipPath id="ndvi-swipe-before">
+                <rect x={sx} y={0} width={1000 - sx} height={831} />
+              </clipPath>
+            </defs>
+            <image
+              href={afterHref}
+              clipPath="url(#ndvi-swipe-after)"
+              x={LANDCOVER_RASTER_BOX.x}
+              y={LANDCOVER_RASTER_BOX.y}
+              width={LANDCOVER_RASTER_BOX.width}
+              height={LANDCOVER_RASTER_BOX.height}
+              preserveAspectRatio="none"
+            />
+            <image
+              href={beforeHref}
+              clipPath="url(#ndvi-swipe-before)"
+              x={LANDCOVER_RASTER_BOX.x}
+              y={LANDCOVER_RASTER_BOX.y}
+              width={LANDCOVER_RASTER_BOX.width}
+              height={LANDCOVER_RASTER_BOX.height}
+              preserveAspectRatio="none"
+            />
+          </g>
+        );
+      };
+    }
+    return undefined;
+  }, [isRasterLandCover, raster.href, view, ndviHref, compareMode, deltaHref, beforeHref, afterHref, split]);
+
+  const usesTransparentFills = isRasterLandCover || isNdviView;
+
+  const handleViewChange = useCallback((next: VegetationView) => {
+    setView(next);
+    setPlaying(false);
+    setInspected(null);
+    setNdviInspected(null);
+  }, []);
+
+  const tabs = useTabList({ ids: VIEW_IDS, active: view, onChange: handleViewChange });
+
+  const handleScopeChange = useCallback(
+    (value: string) => {
+      if (value === ALL_GOV) {
+        setSelectedId(null);
+        handleUnfocus();
+        return;
+      }
+      select(`gov:${value}`);
+    },
+    [setSelectedId, handleUnfocus, select],
   );
 
   return (
     <MainLayout>
-      <PageShell className="pb-2 pt-5 sm:pt-8">
-        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-          <div className="flex items-start gap-2.5">
-            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <ProjectIcon name="ghars" className="h-5 w-5" />
-            </span>
-            <div>
-              <h1 className="font-display text-2xl font-bold leading-tight text-foreground sm:text-3xl">
-                الغطاء النباتي في سوريا
-              </h1>
-              <p className="text-sm leading-snug text-muted-foreground">
-                خريطة الغطاء الأرضي بدقة 10 أمتار (FAO 2024)، ورصد الجفاف والاخضرار (GIEWS)، والتغير التاريخي
-              </p>
-              <p className="mt-1 text-xs leading-snug text-muted-foreground">
-                آخر مراجعة للبيانات: {formatGregorianSyrianShort(VEGETATION.meta.lastReviewed)}
-                {' · '}
-                آخر رصد عشري: {VEGETATION.currentCondition.dekadLabelAr}
-              </p>
-            </div>
-          </div>
-
+      <PageHeader
+        title="الغطاء النباتي في سوريا"
+        description="خريطة الغطاء الأرضي بدقة 10 أمتار (FAO 2024)، والاخضرار عبر الزمن والمقارنة قبل وبعد (NASA MODIS)، ورصد الجفاف (GIEWS)"
+        subtitle={
+          <>
+            آخر مراجعة للبيانات: {formatGregorianSyrianShort(VEGETATION.meta.lastReviewed)}
+            {' · '}
+            آخر رصد عشري: {VEGETATION.currentCondition.dekadLabelAr}
+          </>
+        }
+        breadcrumbs={[{ label: 'أطلس سوريا', href: '/atlas' }, { label: 'الغطاء النباتي في سوريا' }]}
+        actions={
           <nav aria-label="أقسام الأطلس" className="flex flex-wrap gap-x-1">
             <Button asChild variant="ghost" size="sm">
               <Link href={focused ? `/atlas?u=gov%3A${focused}&f=${focused}` : '/atlas'}>أطلس سوريا</Link>
@@ -252,25 +497,79 @@ export default function AtlasVegetationPage() {
               <Link href={focused ? `/atlas/telecom?f=${focused}` : '/atlas/telecom'}>خريطة الاتصالات</Link>
             </Button>
           </nav>
+        }
+      />
+
+      <PageShell className="pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-y border-border py-3">
+          <div
+            {...tabs.tabListProps}
+            aria-label="أوضاع خريطة الغطاء النباتي"
+            className="inline-flex max-w-full flex-wrap gap-1 rounded-lg bg-muted p-1"
+          >
+            {VIEWS.map((opt) => (
+              <button key={opt.id} type="button" {...tabs.tabProps(opt.id)} className={STAGE_TAB}>
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {view === 'landcover' && (
+              <div className="flex gap-1 rounded-lg bg-muted p-1" role="group" aria-label="أسلوب عرض الغطاء الأرضي">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={landCoverStyle === 'raster' ? 'outline' : 'ghost'}
+                  aria-pressed={landCoverStyle === 'raster'}
+                  className="h-9 px-2.5 text-xs sm:h-7"
+                  onClick={() => setLandCoverStyle('raster')}
+                >
+                  تفصيلي 10م
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={landCoverStyle === 'choropleth' ? 'outline' : 'ghost'}
+                  aria-pressed={landCoverStyle === 'choropleth'}
+                  className="h-9 px-2.5 text-xs sm:h-7"
+                  onClick={() => {
+                    setLandCoverStyle('choropleth');
+                    setInspected(null);
+                  }}
+                >
+                  تلوين المحافظات
+                </Button>
+              </div>
+            )}
+
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <label htmlFor="veg-scope" className="sr-only">نطاق العرض الجغرافي</label>
+              <Select value={focused ?? ALL_GOV} onValueChange={handleScopeChange}>
+                <SelectTrigger id="veg-scope" className="h-11 min-w-[11rem] bg-card sm:h-9">
+                  <SelectValue placeholder="كل سوريا" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL_GOV}>كل سوريا</SelectItem>
+                  {GOVERNORATE_OPTIONS.map(({ value, label }) => (
+                    <SelectItem key={value} value={value}>
+                      محافظة {label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Button variant="link" size="sm" className="h-11 px-0 sm:px-2 lg:hidden" asChild>
+              <a href="#veg-results">{selected ? 'عرض التفاصيل' : 'قائمة المحافظات'}</a>
+            </Button>
+          </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-3 border-y border-border py-3">
-          <Segmented
-            label="العرض"
-            options={VIEWS}
-            value={view}
-            onChange={(next) => {
-              setView(next);
-              if (next !== 'landcover') setInspected(null);
-            }}
-          />
-
-          <Button variant="link" size="sm" className="ms-auto h-11 px-0 sm:px-2 lg:hidden" asChild>
-            <a href="#veg-results">{selected ? 'عرض التفاصيل' : 'قائمة المحافظات'}</a>
-          </Button>
-        </div>
-
-        <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-[minmax(19rem,1fr)_minmax(0,2.4fr)] lg:gap-5">
+        <div
+          {...tabs.panelProps(view)}
+          className="mt-4 grid min-w-0 gap-4 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:grid-cols-[minmax(19rem,1fr)_minmax(0,2.4fr)] lg:gap-5"
+        >
           <section
             aria-labelledby="veg-map-heading"
             className="min-w-0 self-start overflow-hidden rounded-xl border border-border bg-card lg:col-start-2 lg:row-start-1"
@@ -279,56 +578,77 @@ export default function AtlasVegetationPage() {
               <h2 id="veg-map-heading" tabIndex={-1} ref={mapHeadingRef} className="scroll-mt-24 font-display text-lg font-bold">
                 {focusedName ? `محافظة ${focusedName}` : 'خريطة الغطاء النباتي في سوريا'}
               </h2>
-              {focusedName ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-11 sm:h-9"
-                  onClick={() => {
-                    handleUnfocus();
-                    mapHeadingRef.current?.focus({ preventScroll: true });
-                  }}
-                >
-                  <ArrowRight aria-hidden="true" />
-                  كل سوريا
-                </Button>
-              ) : (
-                <p className="text-xs text-muted-foreground">
-                  {view === 'condition'
-                    ? `رصد FAO GIEWS: ${VEGETATION.currentCondition.dekadLabelAr}`
-                    : `خريطة FAO ${VEGETATION.landCover.year} · دقة التصنيف ${VEGETATION.landCover.overallAccuracyPct}%`}
-                </p>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {focusedName ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-11 sm:h-9"
+                    onClick={() => {
+                      handleUnfocus();
+                      mapHeadingRef.current?.focus({ preventScroll: true });
+                    }}
+                  >
+                    <ArrowRight aria-hidden="true" />
+                    كل سوريا
+                  </Button>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    {view === 'condition'
+                      ? `رصد FAO GIEWS: ${VEGETATION.currentCondition.dekadLabelAr}`
+                      : view === 'ndvi'
+                        ? `NASA MODIS · ${formatNdviMonthAr(activeNdviFrame.ym)}`
+                        : view === 'compare'
+                          ? `${formatNdviMonthAr(beforeFrame.ym)} ← ${formatNdviMonthAr(afterFrame.ym)}`
+                          : `FAO ${VEGETATION.landCover.year} · دقة التصنيف ${VEGETATION.landCover.overallAccuracyPct}%`}
+                  </p>
+                )}
+              </div>
             </div>
 
             <div className="relative mx-auto aspect-[1000/831] max-h-[34rem] w-full overflow-hidden border-y border-border bg-muted lg:aspect-auto lg:h-[clamp(23rem,48svh,34rem)] [container-type:size]">
-              <div className="mx-auto h-full w-[min(100%,calc(100cqh*1000/665))]">
+              <div className="relative mx-auto h-full w-[min(100%,calc(100cqh*1000/665))]">
                 <AtlasMap
                   level="governorate"
-                  indicator={indicator}
-                  values={view === 'landcover' ? null : VALUES[activeMeasure]}
+                  indicator={sidebarData.indicator}
+                  values={usesTransparentFills ? null : VALUES[activeMeasure]}
                   districts={districts.data}
                   focused={focused}
                   selectedId={selectedId}
                   hoveredId={hoveredId}
                   names={NAMES}
                   onSelect={select}
-                  onSelectPoint={view === 'landcover' ? handleSelectPoint : undefined}
+                  onSelectPoint={usesTransparentFills ? handleSelectPoint : undefined}
                   onHover={preview}
                   onUnfocus={handleUnfocus}
-                  underlay={rasterUnderlay}
-                  transparentFills={view === 'landcover'}
+                  underlay={mapUnderlay}
+                  transparentFills={usesTransparentFills}
                 />
+
+                {view === 'compare' && compareMode === 'swipe' && ndviGrid.ready && (
+                  <SwipeOverlay
+                    split={split}
+                    beforeLabel={formatNdviMonthAr(beforeFrame.ym)}
+                    afterLabel={formatNdviMonthAr(afterFrame.ym)}
+                    onSplit={setSplit}
+                  />
+                )}
               </div>
 
-              {view === 'landcover' && raster.status === 'loading' && (
+              {isRasterLandCover && raster.status === 'loading' && (
                 <p role="status" className="absolute start-2 top-2 rounded-md bg-card px-2.5 py-1 text-xs text-muted-foreground">
                   جارٍ تجهيز التصفية التفاعلية للخريطة…
                 </p>
               )}
+
+              {isNdviView && ndviGrid.status === 'loading' && (
+                <p role="status" className="absolute start-2 top-2 rounded-md bg-card px-2.5 py-1 text-xs text-muted-foreground">
+                  جارٍ تحميل خرائط NASA MODIS ({Math.round(NDVI_MANIFEST.grid.packedBytes / 1024)} كيلوبايت)…
+                </p>
+              )}
             </div>
 
-            {view === 'landcover' && raster.status === 'error' && (
+            {isRasterLandCover && raster.status === 'error' && (
               <Alert variant="destructive" className="m-3 w-auto flex-wrap items-center text-xs">
                 <span className="flex-1">
                   تعذّر تحميل شبكة التصفية التفاعلية؛ تُعرض الخريطة كنظرة عامة غير مفلترة دون فحص النقاط.
@@ -339,7 +659,18 @@ export default function AtlasVegetationPage() {
               </Alert>
             )}
 
-            {view === 'landcover' ? (
+            {isNdviView && ndviGrid.status === 'error' && (
+              <Alert variant="destructive" className="m-3 w-auto flex-wrap items-center text-xs">
+                <span className="flex-1">
+                  تعذّر تحميل بيانات خرائط الاخضرار (NASA MODIS). تحقّق من الاتصال وأعد المحاولة.
+                </span>
+                <Button variant="outline" size="sm" onClick={ndviGrid.retry}>
+                  إعادة المحاولة
+                </Button>
+              </Alert>
+            )}
+
+            {isRasterLandCover ? (
               <LandCoverLegend
                 activeClasses={activeClasses}
                 gridReady={raster.ready}
@@ -348,8 +679,52 @@ export default function AtlasVegetationPage() {
                 onSelectPreset={selectPreset}
                 onDismissInspection={() => setInspected(null)}
               />
+            ) : view === 'ndvi' ? (
+              <NdviTimelinePanel
+                scope={timelineScope}
+                onScopeChange={(nextScope) => {
+                  setTimelineScope(nextScope);
+                  setPlaying(false);
+                }}
+                frameIdx={ndviIdx}
+                playing={playing}
+                focusedGovId={focused}
+                inspected={ndviInspected}
+                onFrameChange={(idx) => {
+                  setPlaying(false);
+                  setNdviIdx(idx);
+                }}
+                onTogglePlay={() => {
+                  if (!playing) {
+                    const pos = scopedIndices.indexOf(ndviIdx);
+                    if (pos < 0 || pos >= scopedIndices.length - 1) {
+                      setNdviIdx(scopedIndices[0] ?? 0);
+                    }
+                  }
+                  setPlaying((p) => !p);
+                }}
+                onDismissInspection={() => setNdviInspected(null)}
+              />
+            ) : view === 'compare' ? (
+              <NdviComparePanel
+                beforeIdx={beforeIdx}
+                afterIdx={afterIdx}
+                compareMode={compareMode}
+                split={split}
+                focusedGovId={focused}
+                inspected={ndviInspected}
+                onBeforeChange={setBeforeIdx}
+                onAfterChange={setAfterIdx}
+                onSwap={() => {
+                  setBeforeIdx(afterIdx);
+                  setAfterIdx(beforeIdx);
+                }}
+                onCompareModeChange={setCompareMode}
+                onSplitChange={setSplit}
+                onDismissInspection={() => setNdviInspected(null)}
+              />
             ) : (
-              <AtlasLegend indicator={indicator} level="governorate" estimate={false} />
+              <AtlasLegend indicator={sidebarData.indicator} level="governorate" estimate={false} />
             )}
 
             <details className="group border-t border-border px-3 sm:px-4">
@@ -366,6 +741,15 @@ export default function AtlasVegetationPage() {
                     </p>
                     <p>{VEGETATION.currentCondition.disclaimerAr}</p>
                   </>
+                ) : isNdviView ? (
+                  <p>
+                    صور الأقمار الصناعية NASA {NDVI_MANIFEST.source.product} ({NDVI_MANIFEST.source.satellite}، دقة أصلية{' '}
+                    {NDVI_MANIFEST.source.resolutionMeters}م، رخصة مفتوحة للملكية العامة) مجمّعة على شبكة{' '}
+                    <span dir="ltr" className="tabular-nums">
+                      {NDVI_MANIFEST.grid.width}×{NDVI_MANIFEST.grid.height}
+                    </span>{' '}
+                    لمتابعة تذبذب الاخضرار بين مواسم المطر والجفاف من 2012 حتى 2026.
+                  </p>
                 ) : (
                   <p>
                     خريطة الغطاء الأرضي لسوريا لعام {VEGETATION.landCover.year} من منظمة الأغذية والزراعة (FAO) برخصة{' '}
@@ -395,63 +779,71 @@ export default function AtlasVegetationPage() {
               <div className="flex h-full flex-col">
                 <div className="space-y-3 border-b border-border p-3 sm:p-4">
                   <h2 className="font-display text-xl font-bold">المحافظات</h2>
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="veg-measure"
-                      className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
-                    >
-                      <ArrowUpDown className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                      <span>{view === 'landcover' ? 'ترتيب المحافظات حسب' : 'المؤشر وترتيب المحافظات'}</span>
-                    </label>
-                    {view === 'condition' ? (
-                      <Select
-                        value={conditionMeasure}
-                        onValueChange={(val) => isConditionMeasure(val) && setConditionMeasure(val)}
+                  {isNdviView ? (
+                    <p className="text-xs text-muted-foreground">
+                      {view === 'ndvi'
+                        ? `متوسط الاخضرار (NDVI) — ${formatNdviMonthAr(activeNdviFrame.ym)}`
+                        : `التغيّر في الاخضرار: ${formatNdviMonthAr(beforeFrame.ym)} ← ${formatNdviMonthAr(afterFrame.ym)}`}
+                    </p>
+                  ) : (
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="veg-measure"
+                        className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
                       >
-                        <SelectTrigger
-                          id="veg-measure"
-                          className="h-10 w-full rounded-lg border-border/80 bg-muted/40 text-sm font-medium transition-colors hover:bg-muted/70"
+                        <ArrowUpDown className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                        <span>{isRasterLandCover ? 'ترتيب المحافظات حسب' : 'المؤشر وترتيب المحافظات'}</span>
+                      </label>
+                      {view === 'condition' ? (
+                        <Select
+                          value={conditionMeasure}
+                          onValueChange={(val) => isConditionMeasure(val) && setConditionMeasure(val)}
                         >
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {CONDITION_MEASURES.map((opt) => (
-                            <SelectItem key={opt.id} value={opt.id}>
-                              {opt.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <Select
-                        value={landCoverMeasure}
-                        onValueChange={(val) => isLandCoverMeasure(val) && setLandCoverMeasure(val)}
-                      >
-                        <SelectTrigger
-                          id="veg-measure"
-                          className="h-10 w-full rounded-lg border-border/80 bg-muted/40 text-sm font-medium transition-colors hover:bg-muted/70"
+                          <SelectTrigger
+                            id="veg-measure"
+                            className="h-10 w-full rounded-lg border-border/80 bg-muted/40 text-sm font-medium transition-colors hover:bg-muted/70"
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {CONDITION_MEASURES.map((opt) => (
+                              <SelectItem key={opt.id} value={opt.id}>
+                                {opt.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <Select
+                          value={landCoverMeasure}
+                          onValueChange={(val) => isLandCoverMeasure(val) && setLandCoverMeasure(val)}
                         >
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {LANDCOVER_MEASURES.map((opt) => (
-                            <SelectItem key={opt.id} value={opt.id}>
-                              {opt.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  </div>
+                          <SelectTrigger
+                            id="veg-measure"
+                            className="h-10 w-full rounded-lg border-border/80 bg-muted/40 text-sm font-medium transition-colors hover:bg-muted/70"
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {LANDCOVER_MEASURES.map((opt) => (
+                              <SelectItem key={opt.id} value={opt.id}>
+                                {opt.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <UnitList
-                  groups={listGroups}
-                  indicator={indicator}
+                  groups={sidebarData.groups}
+                  indicator={sidebarData.indicator}
                   level="governorate"
                   loading={false}
                   selectedId={selectedId}
-                  max={max}
+                  max={sidebarData.max}
                   onSelect={select}
                   onHover={preview}
                 />
@@ -475,6 +867,9 @@ export default function AtlasVegetationPage() {
             )}
           </section>
         </div>
+        {VIEWS.filter((opt) => opt.id !== view).map((opt) => (
+          <div key={opt.id} {...tabs.panelProps(opt.id)} hidden />
+        ))}
       </PageShell>
 
       {comparedUnits.length > 0 && (

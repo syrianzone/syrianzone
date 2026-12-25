@@ -165,12 +165,14 @@ export default function Index() {
     const stickyTop = Number.parseFloat(window.getComputedStyle(controls).top) || 0;
     const stickyBottom = stickyTop + controls.getBoundingClientRect().height;
     const cardRect = card.getBoundingClientRect();
+    const readingPane = card.querySelector<HTMLElement>('[data-adhkar-reading-pane]');
+    const readingTop = readingPane ? readingPane.getBoundingClientRect().top : cardRect.top;
 
-    // Since the focus card has a stable height, only scroll if it was pushed off-screen
-    // so the counter button never jumps under the user's thumb or pointer.
-    const isOffScreenAbove = cardRect.bottom < stickyBottom + 48;
-    const isOffScreenBelow = cardRect.top > window.innerHeight - 80;
-    if (!isOffScreenAbove && !isOffScreenBelow) return;
+    // Keep the counter button anchored when the reading start is already visible,
+    // and only scroll the page if it was obscured behind the sticky bar or pushed below view.
+    const isReadingObscuredAbove = readingTop < stickyBottom;
+    const isReadingOffScreenBelow = readingTop > window.innerHeight - 80;
+    if (!isReadingObscuredAbove && !isReadingOffScreenBelow) return;
 
     window.scrollBy({
       top: cardRect.top - stickyBottom - 8,

@@ -20,6 +20,7 @@ interface Props {
 const RING_RADIUS = 56;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 const SCROLL_EDGE_EPSILON = 4;
+const OVERFLOW_THRESHOLD = 12;
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export default function DhikrFocusView({
@@ -37,44 +38,50 @@ export default function DhikrFocusView({
   const entry = entries[safeIndex];
   const hasEntry = Boolean(entry);
   const viewportRef = useRef<HTMLDivElement>(null);
-  const [scrollEdges, setScrollEdges] = useState({ up: false, down: false });
+  const [scrollState, setScrollState] = useState({ overflowing: false, up: false, down: false });
 
-  const updateScrollEdges = useCallback(() => {
+  const updateScrollState = useCallback(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
-    const up = viewport.scrollTop > SCROLL_EDGE_EPSILON;
+    const overflowing = viewport.scrollHeight - viewport.clientHeight > OVERFLOW_THRESHOLD;
+    const up = overflowing && viewport.scrollTop > SCROLL_EDGE_EPSILON;
     const down =
+      overflowing &&
       viewport.scrollTop + viewport.clientHeight < viewport.scrollHeight - SCROLL_EDGE_EPSILON;
-    setScrollEdges((prev) => (prev.up === up && prev.down === down ? prev : { up, down }));
+    setScrollState((prev) =>
+      prev.overflowing === overflowing && prev.up === up && prev.down === down
+        ? prev
+        : { overflowing, up, down },
+    );
   }, []);
 
   useIsomorphicLayoutEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
     viewport.scrollTop = 0;
-    updateScrollEdges();
-  }, [period, safeIndex, hasEntry, updateScrollEdges]);
+    updateScrollState();
+  }, [period, safeIndex, hasEntry, updateScrollState]);
 
   useEffect(() => {
     if (!hasEntry) return;
     const viewport = viewportRef.current;
     if (!viewport) return;
 
-    viewport.addEventListener('scroll', updateScrollEdges, { passive: true });
+    viewport.addEventListener('scroll', updateScrollState, { passive: true });
 
     let observer: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(updateScrollEdges);
+      observer = new ResizeObserver(updateScrollState);
       observer.observe(viewport);
       const inner = viewport.firstElementChild;
       if (inner) observer.observe(inner);
     }
 
     return () => {
-      viewport.removeEventListener('scroll', updateScrollEdges);
+      viewport.removeEventListener('scroll', updateScrollState);
       observer?.disconnect();
     };
-  }, [hasEntry, updateScrollEdges]);
+  }, [hasEntry, updateScrollState]);
 
   if (!entry) return null;
 
@@ -85,7 +92,7 @@ export default function DhikrFocusView({
   const ratio = entry.count > 0 ? Math.min(1, count / entry.count) : 0;
   const dashOffset = RING_CIRCUMFERENCE * (1 - ratio);
   const hasInfo = Boolean(entry.source || entry.fadl || entry.hadith_text || entry.explanation);
-  const isOverflowing = scrollEdges.up || scrollEdges.down;
+  const isOverflowing = scrollState.overflowing;
 
   const canPrev = safeIndex > 0;
   const canNext = safeIndex < entries.length - 1;
@@ -173,25 +180,26 @@ export default function DhikrFocusView({
         {/* Fixed-height reading pane keeps the counter ring anchored at a stable position */}
         <ScrollArea
           dir="ltr"
+          data-adhkar-reading-pane=""
           type={isOverflowing ? 'always' : 'auto'}
           viewportRef={viewportRef}
           className="h-[clamp(12.5rem,34svh,16rem)] sm:h-[clamp(14.5rem,36svh,18.5rem)]"
           viewportClassName={cn(
             'focus-visible:ring-inset [&>div]:!flex [&>div]:min-h-full [&>div]:flex-col',
-            scrollEdges.up &&
-              scrollEdges.down &&
+            scrollState.up &&
+              scrollState.down &&
               '[mask-image:linear-gradient(to_bottom,transparent,black_20px,black_calc(100%-24px),transparent)]',
-            !scrollEdges.up &&
-              scrollEdges.down &&
+            !scrollState.up &&
+              scrollState.down &&
               '[mask-image:linear-gradient(to_bottom,black,black_calc(100%-28px),transparent)]',
-            scrollEdges.up &&
-              !scrollEdges.down &&
+            scrollState.up &&
+              !scrollState.down &&
               '[mask-image:linear-gradient(to_bottom,transparent,black_20px,black)]',
           )}
-          scrollbarClassName="w-2 border-0 p-0.5"
+          scrollbarClassName={cn('w-2 border-0 p-0.5', !isOverflowing && 'hidden')}
           thumbClassName="bg-muted-foreground/35 transition-colors hover:bg-muted-foreground/60"
         >
-          <div dir="rtl" className="my-auto w-full px-2 py-2 sm:px-3">
+          <div dir="rtl" className="my-auto w-full px-2 py-1 sm:px-3">
             <p className="whitespace-pre-line text-center text-xl font-medium leading-[2.3] text-foreground sm:text-2xl sm:leading-[2.35]">
               {entry.content}
             </p>

@@ -455,7 +455,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                                         onClick={() => copyToClipboard(color.hex, hexKey, { format: 'hex', slug: color.hex })}
                                                         className="flex items-center justify-between w-full font-mono text-xs font-bold p-1 rounded bg-black/20 hover:bg-black/30 transition-colors"
                                                     >
-                                                        <span>{color.hex}</span>
+                                                        <span dir="ltr">{color.hex}</span>
                                                         {copiedKey === hexKey ? <Check className="h-3 w-3 text-green-400" /> : <Copy className="h-3 w-3 opacity-70" />}
                                                     </button>
 

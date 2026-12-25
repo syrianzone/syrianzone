@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useId, useMemo, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/Components/ui/card"
 import { Button } from "@/Components/ui/button"
+import { formatGregorianSyrianShort } from "@/Lib/syrian-date"
 import { cn } from "@/Lib/utils"
 import { Share2 } from "lucide-react"
 import ShareImageDialog from "@/Components/share/ShareImageDialog"
@@ -174,7 +175,7 @@ export function TimeseriesChart({ history, candidates, title }: TimeseriesChartP
         if (timeframe === "day") {
             return dailyData.map(d => ({
                 ...d,
-                displayDate: localDate(d.date).toLocaleDateString('ar-SY-u-nu-latn')
+                displayDate: formatGregorianSyrianShort(d.date)
             }))
         }
 
@@ -213,7 +214,7 @@ export function TimeseriesChart({ history, candidates, title }: TimeseriesChartP
             } else if (timeframe === "year") {
                 aggregatedMap[key].displayDate = dateObj.toLocaleDateString('ar-SY-u-nu-latn', { year: 'numeric' })
             } else if (timeframe === "week") {
-                aggregatedMap[key].displayDate = localDate(key).toLocaleDateString('ar-SY-u-nu-latn', { day: 'numeric', month: 'numeric' })
+                aggregatedMap[key].displayDate = formatGregorianSyrianShort(key)
             }
         })
 

@@ -1,6 +1,8 @@
 import { useRef, type PointerEvent } from 'react';
 import { MoveHorizontal } from 'lucide-react';
 
+export const SWIPE_EDGE_INSET = 2;
+
 /**
  * Interactive vertical swipe divider rendered over the AtlasMap stage in
  * Before/After comparison mode: right side shows the reference ("قبل") frame,
@@ -12,7 +14,7 @@ export function SwipeOverlay({
   afterLabel,
   onSplit,
 }: {
-  /** Percentage (0..100) from the left edge where the divider sits. */
+  /** Visual position as a percentage from the left edge of the map. */
   split: number;
   beforeLabel: string;
   afterLabel: string;
@@ -25,8 +27,8 @@ export function SwipeOverlay({
     if (!el) return;
     const rect = el.getBoundingClientRect();
     if (rect.width <= 0) return;
-    const pct = Math.round(Math.max(2, Math.min(98, ((clientX - rect.left) / rect.width) * 100)));
-    onSplit(pct);
+    const pct = ((clientX - rect.left) / rect.width) * 100;
+    onSplit(Math.round(Math.max(SWIPE_EDGE_INSET, Math.min(100 - SWIPE_EDGE_INSET, pct))));
   };
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {

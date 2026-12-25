@@ -361,8 +361,8 @@ class CivicDirectory
     }
 
     /**
-     * One member's page from the table: the member and the other members of
-     * their governorate. Either is null when the table has no such member or
+     * One member's page from the table: the member and the other sitting members
+     * of their governorate. Either is null when the table has no such member or
      * the read failed (logged), and the page falls back to the snapshot.
      *
      * @return array{0: array<string, mixed>|null, 1: list<array<string, string>>|null}
@@ -422,6 +422,7 @@ class CivicDirectory
                 ];
 
                 $sameGovernorateQuery = HouseMember2026::query()
+                    ->where('status', 'active')
                     ->where('member_number', '!=', $memberNumber);
 
                 if ($govId !== null) {

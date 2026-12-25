@@ -39,7 +39,7 @@ vi.mock('@/Lib/useCan', () => ({
 }));
 
 import PromisesIndex from '@/Pages/Promises/Index';
-import MemberTable2026 from '@/Pages/House/MemberTable2026';
+import { NamesByGovernorate } from '@/Pages/House/NamesByGovernorate';
 import PhonebookIndex from '@/Pages/Phonebook/Index';
 import SyOfficialIndex from '@/Pages/SyOfficial/Index';
 
@@ -165,35 +165,16 @@ describe('SSR crawlability for progressive directory hubs', () => {
         expect(html).toMatch(/<details class=[^>]*><summary[^>]*><div[^>]*><h2 id="all-promises-index-heading"/);
     });
 
-    it('renders all /house member links (#1 and #40+) in SSR HTML despite useProgressiveList', () => {
-        const members = makeMembers(45);
-        const noop = () => {};
-        const html = renderToString(
-            <MemberTable2026
-                members={members}
-                filters={{
-                    gov: 'all',
-                    gender: 'all',
-                    selection: 'all',
-                    age: 'all',
-                    social: 'all',
-                    onGov: noop,
-                    onGender: noop,
-                    onSelection: noop,
-                    onAge: noop,
-                    onSocial: noop,
-                }}
-            />,
-        );
+    it('renders all /house member links (#1 and #40+) in the folded names list of the SSR HTML', () => {
+        const html = renderToString(<NamesByGovernorate members={makeMembers(45)} />);
 
-        expect(html).toContain('all-house-members-index-heading');
+        expect(html).toContain('id="house-by-governorate"');
         expect(html).toContain('href="/house/members/1"');
         expect(html).toContain('العضو رقم 1');
         expect(html).toContain('href="/house/members/40"');
         expect(html).toContain('العضو رقم 40');
         expect(html).toContain('href="/house/members/45"');
         expect(html).toContain('العضو رقم 45');
-        expect(html).toMatch(/<details class=[^>]*><summary[^>]*><div[^>]*><h2 id="all-house-members-index-heading"/);
     });
 
     it('renders all /phonebook entities and numbers (#1 and #40+) in SSR HTML despite useProgressiveList', () => {

@@ -5,6 +5,7 @@ import { cn } from "@/Lib/utils"
 
 interface ScrollAreaProps extends React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root> {
     viewportClassName?: string
+    viewportRef?: React.Ref<HTMLDivElement>
     scrollbarClassName?: string
     thumbClassName?: string
 }
@@ -12,13 +13,14 @@ interface ScrollAreaProps extends React.ComponentPropsWithoutRef<typeof ScrollAr
 const ScrollArea = React.forwardRef<
     React.ElementRef<typeof ScrollAreaPrimitive.Root>,
     ScrollAreaProps
->(({ className, viewportClassName, scrollbarClassName, thumbClassName, children, ...props }, ref) => (
+>(({ className, viewportClassName, viewportRef, scrollbarClassName, thumbClassName, children, ...props }, ref) => (
     <ScrollAreaPrimitive.Root
         ref={ref}
         className={cn("relative overflow-hidden", className)}
         {...props}
     >
         <ScrollAreaPrimitive.Viewport
+            ref={viewportRef}
             tabIndex={0}
             className={cn("h-full w-full rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring [&>div]:!block", viewportClassName)}
         >

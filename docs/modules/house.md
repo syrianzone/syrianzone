@@ -36,7 +36,8 @@ it and finds it again from a member's page. The change
 goes through Inertia's router: a bare `history.replaceState` is lost on Back.
 Inertia mounts the page anew on Back, so the colour, the legend's group, the
 search and the reader's birth year are kept with `useRemember`. The birth year
-stays in the browser: it is not in the address and is not sent anywhere.
+stays in the browser: it is not in the address and is not sent anywhere, unless
+the reader shares their picture, whose words name it.
 
 ## The pictures
 

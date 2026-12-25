@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { crossed, mapLabels, overlap } from './labels';
+import { landLayout } from './land';
 import { buildRoster, governorateIdOf, memberKey, type HouseMember } from './roster';
 import { mapLayout, tileBox, type Spot } from './tiles';
 
@@ -33,6 +34,19 @@ describe('the names on the map', () => {
     it('stay clear when a governorate gains or loses a member', () => {
         const governorates = Object.keys(mapLayout(members).areas);
         expect(governorates.flatMap((id) => [...clashes(without(id)).map((clash) => `−1 ${id}: ${clash}`), ...clashes(plus(id)).map((clash) => `+1 ${id}: ${clash}`)])).toEqual([]);
+    });
+
+    it('are all there, on the map and on the land, after many members left', () => {
+        const nameless = Array.from({ length: 12 }, (_, round) => {
+            const order = members.map((member, i) => ({ member, at: Math.abs(Math.sin((i + 1) * 97.13 * (round + 1)) * 1e4) % 1 })).sort((a, b) => a.at - b.at);
+            const sitting = order.slice(0, 203 - round).map(({ member }) => member);
+            const map = mapLayout(sitting);
+            return [map, landLayout(sitting, map)].flatMap((layout) => {
+                const labels = mapLabels(layout, sitting);
+                return Object.keys(map.areas).filter((id) => !labels[id]).map((id) => `${sitting.length} members: ${id}`);
+            });
+        });
+        expect(nameless.flat()).toEqual([]);
     });
 
     it('gives a line only to Hama and Raqqa, and neither passes behind a tile', () => {

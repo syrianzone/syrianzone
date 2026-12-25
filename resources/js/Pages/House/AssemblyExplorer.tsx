@@ -69,7 +69,7 @@ export function AssemblyExplorer({ title, members }: { title: string; members: r
     const [place, setPlace] = useState<Place>(() => PLACES.find(({ id }) => id === asked.get(PARAM.place))?.id ?? 'map');
     const [open, setOpen] = useState<string | null>(() => {
         const governorate = asked.get(PARAM.governorate);
-        return governorate && map.areas[governorate] ? governorate : null;
+        return governorate && Object.hasOwn(map.areas, governorate) ? governorate : null;
     });
     const [shared, setShared] = useState<Shared | null>(null);
     const onPicture = useMemo(() => (shared && 'governorate' in shared
@@ -239,7 +239,8 @@ export function AssemblyExplorer({ title, members }: { title: string; members: r
                         {group && !directory.isFiltered && <Names members={found} photo={photos.card && 'small'} onPoint={setPointed} />}
                     </div>
 
-                    <ul aria-label="المحافظات" className="flex flex-wrap gap-2 px-4 pb-6 md:hidden">
+                    {/* On a wide screen the map and the land carry these names themselves. */}
+                    <ul aria-label="المحافظات" className={cn('flex flex-wrap gap-2 px-4 pb-6 lg:col-span-2 lg:row-start-5 lg:px-7 lg:pb-7', !inHall && !byAge && 'md:hidden')}>
                         {counts.map(({ id, count }) => (
                             <li key={id}><GovernorateButton id={id} count={count} onOpen={show} className="h-11 border border-border bg-card px-3.5 text-[15px]" /></li>
                         ))}

@@ -26,6 +26,9 @@ const SIDES: Record<string, Side> = {
 /** On its real land, Idlib's free side is the west. */
 const SIDES_ON_LAND: Record<string, Side> = { ...SIDES, idlib: 'left' };
 
+/** Where a name goes when its own side has no room left, as when a map with fewer members is narrower. */
+const ELSEWHERE: readonly Side[] = ['bottom', 'top', 'left', 'right'];
+
 /** The size of a name in the drawing's units where the map is smallest. */
 const LETTER = 10;
 const LINE_HEIGHT = 23;
@@ -95,7 +98,7 @@ export function crossed({ from, to }: NonNullable<Label['line']>, own: readonly 
     return taken.filter((other) => !own.includes(other) && overlap(path, other)).length;
 }
 
-/** Where every governorate's name stands: on its own side of the tiles, over no tile, no land and no other name. */
+/** Where every governorate's name stands: on its own side of the tiles where it can, over no tile, no land and no other name. */
 export function mapLabels(map: MapLayout | LandLayout, members: readonly HouseMember[]): Record<string, Label> {
     const tiles = members.flatMap((member) => {
         const spot = map.spots.get(memberKey(member));
@@ -109,7 +112,8 @@ export function mapLabels(map: MapLayout | LandLayout, members: readonly HouseMe
         const taken = [...tiles.map(({ box }) => box), ...Object.values(labels).map(({ box }) => box)];
         // The beam ends at the enlarged city, and so carries only that city's name.
         const off = 'beam' in map && id !== INSET.id ? [...land, ...map.beam] : land;
-        const label = place(side, (getGovernorateNameAr(id).length + 3) * LETTER, map.areas[id], own, taken, off, map);
+        const width = (getGovernorateNameAr(id).length + 3) * LETTER;
+        const label = [side, ...ELSEWHERE].reduce<Label | null>((found, next) => found ?? place(next, width, map.areas[id], own, taken, off, map), null);
         return label ? { ...labels, [id]: label } : labels;
     }, {});
 }

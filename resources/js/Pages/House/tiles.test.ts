@@ -117,6 +117,16 @@ describe('the hall', () => {
         expect(hallLayout([[...members, lost]], map).spots.size).toBe(members.length + 1);
     });
 
+    it('has seats and a frame when no governorate is known', () => {
+        const nowhere = members.map((member) => ({ ...member, governorate_ar: '', governorate_id: null }));
+        const map = mapLayout(nowhere);
+        expect(map.width).toBeGreaterThan(0);
+        expect(map.height).toBeGreaterThan(0);
+        const { spots } = hallLayout([nowhere], map);
+        expect(spots.size).toBe(members.length);
+        [...spots.values()].forEach(({ x, y }) => expect(Number.isFinite(x + y)).toBe(true));
+    });
+
     it('gives each group its own block of seats', () => {
         const map = mapLayout(members);
         const elected = members.filter((member) => member.selection_method === 'انتخابات');

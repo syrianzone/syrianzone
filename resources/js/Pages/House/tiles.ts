@@ -186,6 +186,9 @@ export function areaOf(spots: readonly Spot[]): Area {
     };
 }
 
+/** The frame when no member's governorate is known: about as large as the full map. */
+const EMPTY: MapLayout = { spots: new Map(), areas: {}, width: 800, height: 690 };
+
 /** Syria with one tile per member. In a governorate, names in order meet tiles read from the top right. */
 export function mapLayout(members: readonly HouseMember[]): MapLayout {
     const byGovernorate = new Map<string, HouseMember[]>();
@@ -193,6 +196,7 @@ export function mapLayout(members: readonly HouseMember[]): MapLayout {
         const id = governorateIdOf(member.governorate_ar);
         if (id) byGovernorate.set(id, [...(byGovernorate.get(id) ?? []), member]);
     });
+    if (!byGovernorate.size) return EMPTY;
     const shares = shareCells(Object.fromEntries([...byGovernorate].map(([id, list]) => [id, list.length])));
     const moves = moveApart([...byGovernorate.keys()].map((id) => shares[id]));
 

@@ -52,13 +52,16 @@ interface Sheet {
     logo: HTMLImageElement;
 }
 
+/** A font that does not arrive leaves its words to the next one in the list: the picture says the same. */
+const font = (face: string, words: string): Promise<unknown> => document.fonts.load(face, words).catch(() => null);
+
 /** An empty sheet in the stage's colours, its fonts and the logo ready. */
 async function openSheet(stage: HTMLElement, words: string): Promise<Sheet> {
     const [logo] = await Promise.all([
         loadImage('/assets/logo-darkmode-v2.svg'),
-        document.fonts.load(`800 140px ${DISPLAY}`, words),
-        document.fonts.load(`700 58px ${TEXT}`, words),
-        document.fonts.load(`400 28px ${TEXT}`, words),
+        font(`800 140px ${DISPLAY}`, words),
+        font(`700 58px ${TEXT}`, words),
+        font(`400 28px ${TEXT}`, words),
     ]);
     const style = getComputedStyle(stage);
     const color: ColorOf = (token) => `hsl(${style.getPropertyValue(`--${token}`)})`;

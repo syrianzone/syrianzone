@@ -105,7 +105,8 @@ export function useSeatFlights(stage: RefObject<HTMLElement | null>, scene: stri
 
     return useCallback((small = false) => {
         // Several small steps can come before the picture follows: they start where the first one did.
-        if (small && before.current) return;
+        // Anything else still waiting is left from a change that moved no seat, such as another colour.
+        if (small && before.current?.small) return;
         before.current = stage.current && !wantsStill()
             ? { seats: placesIn(stage.current), small }
             : null;

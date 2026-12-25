@@ -100,6 +100,6 @@ function MemberCard({ member, picked, photo }: { member: HouseMember; picked: bo
 export function MemberLink({ member, className }: { member: HouseMember; className?: string }) {
     if (!member.member_number) return <span className={className}>{member.name_ar}</span>;
     return (
-        <Link href={`/house/members/${member.member_number}`} className={cn('focus-visible:outline-none', className)}>{member.name_ar}</Link>
+        <Link href={`/house/members/${member.member_number}`} prefetch className={cn('focus-visible:outline-none', className)}>{member.name_ar}</Link>
     );
 }

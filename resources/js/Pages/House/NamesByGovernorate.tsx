@@ -44,7 +44,7 @@ export function NamesByGovernorate({ members }: { members: readonly HouseMember[
                                     {group.members.map((member) => (
                                         <li key={memberKey(member)} className="flex items-baseline justify-between gap-3">
                                             {member.member_number ? (
-                                                <Link href={`/house/members/${member.member_number}`} className="inline-block py-1 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                                                <Link href={`/house/members/${member.member_number}`} prefetch className="inline-block py-1 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                                                     {member.name_ar}
                                                 </Link>
                                             ) : <span className="inline-block py-1">{member.name_ar}</span>}

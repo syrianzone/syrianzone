@@ -226,6 +226,7 @@ export default function HouseMemberShow({
                                     <li key={peer.member_number}>
                                         <Link
                                             href={`/house/members/${peer.member_number}`}
+                                            prefetch
                                             className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2 text-sm transition-colors hover:border-primary/40 hover:text-primary"
                                         >
                                             <MemberFace member={peer} photo={portrait && 'small'} className="w-9" />

@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import MainLayout from '@/Layouts/MainLayout';
-import { PageBody } from '@/Components/layout';
+import { PageShell } from '@/Components/layout';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
 import { AssemblyExplorer } from './AssemblyExplorer';
-import Hero2026 from './Hero2026';
 import { OMran_SOURCE_URL } from './members2026';
 import { NamesByGovernorate } from './NamesByGovernorate';
 import { buildRoster, type HouseMember } from './roster';
@@ -30,17 +29,20 @@ export default function HousePage({ members2026 }: Props) {
     }, []);
 
     const members = useMemo(() => buildRoster(members2026), [members2026]);
-    const sitting = useMemo(() => members.filter((m) => (m.status || 'active') === 'active'), [members]);
-    const female = sitting.filter((m) => m.gender === 'F').length;
-
     return (
         <MainLayout>
             <div className="min-h-dvh bg-background">
-                <Hero2026 total={sitting.length} female={female} male={sitting.length - female} />
-                <PageBody className="space-y-3">
-                    <AssemblyExplorer members={members} />
+                <PageShell className="space-y-3 pb-14 pt-4 max-md:px-3">
+                    <AssemblyExplorer title="أعضاء مجلس الشعب السوري 2026: الأسماء حسب المحافظة" members={members} />
 
-                    <NamesByGovernorate members={sitting} />
+                    <p className="pt-1 text-xs leading-relaxed text-muted-foreground">
+                        المصدر:{' '}
+                        <a href={OMran_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">
+                            مركز عمران: المخطط التفاعلي لمجلس الشعب السوري 2026
+                        </a>
+                    </p>
+
+                    <NamesByGovernorate members={members} />
 
                     <div id="historical-archive" className="scroll-mt-24">
                         <Accordion type="single" value={archiveOpen ? 'archive' : ''} onValueChange={(v) => setArchiveOpen(v === 'archive')}>
@@ -60,14 +62,7 @@ export default function HousePage({ members2026 }: Props) {
                             </AccordionItem>
                         </Accordion>
                     </div>
-
-                    <p className="pt-1 text-xs leading-relaxed text-muted-foreground">
-                        المصدر:{' '}
-                        <a href={OMran_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">
-                            مركز عمران: المخطط التفاعلي لمجلس الشعب السوري 2026
-                        </a>
-                    </p>
-                </PageBody>
+                </PageShell>
             </div>
         </MainLayout>
     );

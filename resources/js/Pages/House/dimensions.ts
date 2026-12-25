@@ -1,39 +1,36 @@
+import type { CSSProperties } from 'react';
 import type { Member2026 } from './members2026';
 
-/** What a seat's colour says. */
 export type Dim = 'governorate' | 'gender' | 'selection' | 'age' | 'social';
 
-export const DIMENSIONS: ReadonlyArray<{ dim: Dim; label: string }> = [
-    { dim: 'selection', label: 'طريقة التعيين' },
-    { dim: 'governorate', label: 'المحافظة' },
-    { dim: 'gender', label: 'الجنس' },
-    { dim: 'age', label: 'الفئة العمرية' },
-    { dim: 'social', label: 'التواصل الاجتماعي' },
-];
+export const DIM_LABEL: Record<Dim, string> = {
+    selection: 'طريقة الاختيار',
+    governorate: 'المحافظة',
+    gender: 'الجنس',
+    age: 'الفئة العمرية',
+    social: 'التواصل الاجتماعي',
+};
+
+/** What a seat's colour can say. The governorate is where the seat is, not a colour. */
+export const COLOR_DIMS: readonly Dim[] = ['selection', 'gender', 'age', 'social'];
 
 const UNKNOWN = 'غير محدد';
-/**
- * The theme's own chart colours. Eight of the 14 themes name none, so each falls
- * back to a colour every theme has. Blue and saffron stay apart for a
- * colour-blind reader in all of them.
- */
-const BLUE = 'hsl(var(--chart-1, var(--info)))';
-const SAFFRON = 'hsl(var(--chart-2, var(--sz-node)))';
-export const OTHER_COLOR = 'hsl(var(--chart-5, var(--muted-foreground)))';
 
-const SELECTION_COLOR: Record<string, string> = { انتخابات: BLUE, تعيين: SAFFRON };
-const GENDER_COLOR: Record<string, string> = { M: 'hsl(var(--chart-3, var(--info)))', F: 'hsl(var(--chart-4, var(--sz-node)))' };
-const SOCIAL_COLOR: Record<string, string> = { has_social: BLUE, no_social: OTHER_COLOR };
-/** Ages have an order, so they take the atlas ramp from light to dark. */
-const AGE_COLOR: Record<string, string> = {
-    lt30: 'var(--atlas-seq-2)',
-    '30s': 'var(--atlas-seq-3)',
-    '40s': 'var(--atlas-seq-4)',
-    '50s': 'var(--atlas-seq-5)',
-    '60p': 'hsl(var(--foreground))',
+/** A pair of `--seat-*` colours in app.css: the tile, and what is drawn on it. */
+type Tone = 'elected' | 'appointed' | 'quiet' | 'women' | 'online' | 'age-1' | 'age-2' | 'age-3' | 'age-4' | 'age-5';
+
+export const seatColor = (tone: Tone): CSSProperties =>
+    ({ '--seat': `hsl(var(--seat-${tone}))`, '--seat-ink': `hsl(var(--seat-${tone}-ink))` }) as CSSProperties;
+
+/** Two groups that need each other take two colours; a group among many stands out from quiet ones; ages run from light to dark. */
+const TONES: Record<string, Tone> = {
+    انتخابات: 'elected', تعيين: 'appointed',
+    F: 'women', M: 'quiet',
+    has_social: 'online', no_social: 'quiet',
+    lt30: 'age-1', '30s': 'age-2', '40s': 'age-3', '50s': 'age-4', '60p': 'age-5',
 };
-/** Fourteen names need fourteen hues, more than a theme has. */
-const GOVERNORATE_COLORS = ['#cb6d62', '#8a5100', '#8b902d', '#10703a', '#00a5a9', '#005d95', '#a482d2', '#854079', '#556A4E', '#A73F46', '#b5892e', '#5b7fa6', '#7a5c3e', '#4e8a7a'];
+
+export const toneOf = (group: string): Tone => TONES[group] ?? 'quiet';
 
 export const SOCIAL_LABEL: Record<string, string> = {
     has_social: 'لديه حساب',
@@ -83,7 +80,6 @@ export interface SeatGroup {
     key: string;
     label: string;
     count: number;
-    color: string;
 }
 
 /** The groups of a dimension: ages from young to old, everything else from the largest. */
@@ -91,15 +87,7 @@ export function seatGroups(members: readonly Member2026[], dim: Dim): SeatGroup[
     const counts = new Map<string, number>();
     members.forEach((m) => counts.set(groupOf(m, dim), (counts.get(groupOf(m, dim)) ?? 0) + 1));
     const ages = Object.keys(AGE_LABEL);
-    const alphabetical = [...counts.keys()].sort();
-    const colorOf = (key: string): string => {
-        if (dim === 'gender') return GENDER_COLOR[key];
-        if (dim === 'selection') return SELECTION_COLOR[key] ?? OTHER_COLOR;
-        if (dim === 'age') return AGE_COLOR[key] ?? OTHER_COLOR;
-        if (dim === 'social') return SOCIAL_COLOR[key];
-        return GOVERNORATE_COLORS[alphabetical.indexOf(key) % GOVERNORATE_COLORS.length];
-    };
     return [...counts]
         .sort(([a, countA], [b, countB]) => (dim === 'age' ? ages.indexOf(a) - ages.indexOf(b) : countB - countA))
-        .map(([key, count]) => ({ key, label: groupLabel(dim, key), count, color: colorOf(key) }));
+        .map(([key, count]) => ({ key, label: groupLabel(dim, key), count }));
 }

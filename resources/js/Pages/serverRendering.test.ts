@@ -709,6 +709,34 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(cleanHtml).toContain('25 ل.س');
     });
 
+    it('renders the shared address of one governorate with its members, the elected and the appointed apart', async () => {
+        const html = (await renderOnServer('House/Index', { members2026: [] }, '/house?governorate=latakia#members')).replace(/<!-- -->/g, '');
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(html).toMatch(/<h2[^>]*>اللاذقية<\/h2>/);
+        expect(html).toContain('10 أعضاء');
+        expect(html).toMatch(/aria-label="انتخابات"[^]*aria-label="تعيين"[^]*مادونا سهيل بشارة[^]*aria-label="أعضاء سابقون"[^]*مضر وفيق حمدان[^]*مستقيل/);
+        expect(await renderOnServer('House/Index', { members2026: [] }, '/house?governorate=nowhere')).toContain('القاعة');
+    });
+
+    it('says beside every name on /house how the member came to the seat, or why they left it', async () => {
+        const html = (await renderOnServer('House/Index', { members2026: [] }, '/house')).replace(/<!-- -->/g, '');
+        const lineOf = (number: string): string => html.match(new RegExp(`<li[^>]*><a[^>]*href="/house/members/${number}"[^]*?</li>`))?.[0].replace(/<[^>]+>/g, '|') ?? '';
+        expect(lineOf('197')).toMatch(/مضر وفيق حمدان\|+مستقيل/);
+        const lines = [...html.matchAll(/<li[^>]*><a[^>]*href="\/house\/members\/\d+"[^]*?<\/li>/g)].map(([line]) => line);
+        expect(lines).toHaveLength(207);
+        expect(lines.filter((line) => line.includes('انتخابات'))).toHaveLength(136);
+        expect(lines.filter((line) => line.includes('تعيين'))).toHaveLength(70);
+    });
+
+    it('does not put a member with no recorded selection method under the elected or the appointed', async () => {
+        const row = { governorate_ar: 'إدلب', district: 'حارم', town: '', gender: 'M', birth_year: '', age: '', category: '', status: 'active' };
+        const html = await renderOnServer('House/Index', { members2026: [
+            { ...row, member_number: '1', name_ar: 'أول', selection_method: 'انتخابات' },
+            { ...row, member_number: '2', name_ar: 'ثان', selection_method: null },
+        ] }, '/house?governorate=idlib');
+        expect(html).toMatch(/aria-label="غير محدد"[^]*ثان/);
+    });
+
     it('renders house members grouped by governorate with member page links and member detail page without raw gender codes', async () => {
         const houseHtml = await renderOnServer('House/Index', { members2026: [] }, '/house');
         const cleanHouse = houseHtml.replace(/<!-- -->/g, '');
@@ -722,10 +750,9 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(cleanHouse).toContain('إدلب');
         expect(cleanHouse).not.toContain('ادلب');
         expect(cleanHouse).not.toContain('حماه');
-        // A member who resigned is neither counted nor listed among the sitting ones.
+        // A member who resigned is not counted.
         expect(cleanHouse).toContain('206 أعضاء');
         expect(cleanHouse).not.toContain('207 أعضاء');
-        expect(cleanHouse).not.toContain('مضر وفيق حمدان');
 
         const memberHtml = await renderOnServer(
             'House/Show',

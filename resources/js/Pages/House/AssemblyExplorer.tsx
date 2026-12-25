@@ -174,6 +174,7 @@ export function AssemblyExplorer({ title, members }: { title: string; members: r
                             placeholder="ابحث بالاسم أو المحافظة"
                             ariaLabel="ابحث في أعضاء المجلس"
                             className="mt-4"
+                            menuClassName="sz-assembly-stage bg-none! bg-popover supports-[backdrop-filter]:bg-popover [color-scheme:dark]"
                         />
                         {directory.isFiltered && (
                             <>

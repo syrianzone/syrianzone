@@ -186,7 +186,7 @@ export function useNdviGrid(enabled: boolean) {
 
       const cell = py * GRID_W + px;
       const afterCode = cachedBytes[afterIdx * FRAME_SIZE + cell];
-      if (afterCode === 0) return null;
+      // A clicked map shape can include boundary cells outside the raster mask.
       const ndvi = decodeNdviCode(afterCode);
 
       if (beforeIdx !== undefined) {

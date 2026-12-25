@@ -76,6 +76,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | [modules/transit.md](modules/transit.md) | Transit maps, community Transit Studio, and moderation workflow |
 | [modules/wildlife.md](modules/wildlife.md) | Syrian wildlife guide (`/wild`) — data model, sourcing rules, verification |
 | [modules/ghars.md](modules/ghars.md) | Ghars Syrian plants guide & home-planting advisor (`/ghars`, `/ghars/advisor`) — open data sources, attribution, scoring engine |
+| [modules/codex.md](modules/codex.md) | Syrian Codex open-source community hub, projects directory, and GitHub contributors (`/codex`, `/codex/projects`, `/codex/explore`, `/admin/codex`) |
 
 ### Implementation plans
 

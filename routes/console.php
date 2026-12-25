@@ -34,6 +34,14 @@ if (app()->environment('production')) {
         ->withoutOverlapping(60)
         ->onOneServer();
 
+    // Refresh Codex open-source project metadata (stars, forks, issues, last
+    // push) via GitHub REST with ETag caching so unchanged repos return 304
+    // and stay well inside the unauthenticated 60 req/hr quota.
+    Schedule::command('codex:sync-projects')
+        ->dailyAt('04:15')
+        ->withoutOverlapping(30)
+        ->onOneServer();
+
     // Note: `gov-web:scan` requires Python + Playwright/Chromium which are not
     // shipped in the lean PHP production container; monthly scans run externally
     // and publish snapshots via the `record-gov-web-audit` MCP tool.

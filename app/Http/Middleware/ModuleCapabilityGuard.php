@@ -76,6 +76,7 @@ final class ModuleCapabilityGuard
         'syofficial_admin' => 'syofficial',
         'abroad_admin' => 'abroad',
         'jobs_admin' => 'jobs',
+        'codex_admin' => 'codex',
         'phonebook_admin' => 'phonebook',
         'places_admin' => 'places',
         'polls_admin' => 'polls',

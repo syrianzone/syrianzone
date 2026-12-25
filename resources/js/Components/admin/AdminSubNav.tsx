@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import {
     AbroadIcon,
+    CodexCommunityIcon,
     CompassIcon,
     CrossingsIcon,
     GovAppsIcon,
@@ -69,6 +70,7 @@ export const ADMIN_SECTION_ICONS: Record<string, React.ComponentType<{ className
     phonebook: PhonebookIcon,
     abroad: AbroadIcon,
     jobs: JobsIcon,
+    codex: CodexCommunityIcon,
     crossings: CrossingsIcon,
     sites: SitesIcon,
     house: HouseIcon,

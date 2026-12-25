@@ -48,7 +48,8 @@ const FOOTER_COLUMNS = [
             { href: '/tierlist', label: 'التقييم والاستبيانات' },
             { href: '/games', label: 'الألعاب' },
             { href: '/sites', label: 'دليل المواقع' },
-            { href: '/syrian-contributors', label: 'المساهمون السوريون' },
+            { href: '/codex', label: 'مجتمع كوديكس' },
+            { href: '/codex/explore', label: 'المساهمون السوريون' },
         ],
     },
     {

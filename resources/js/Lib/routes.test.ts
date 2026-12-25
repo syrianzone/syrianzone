@@ -125,6 +125,7 @@ describe('routeSegment', () => {
 describe('siteModuleOf', () => {
     it('picks the longest catalogue match', () => {
         expect(siteModuleOf('/muslim/quran')?.id).toBe('muslim');
-        expect(siteModuleOf('/syrian-contributors')?.id).toBe('contributors');
+        expect(siteModuleOf('/codex')?.id).toBe('codex');
+        expect(siteModuleOf('/codex/explore')?.id).toBe('contributors');
     });
 });

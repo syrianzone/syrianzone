@@ -6,6 +6,7 @@ use App\Support\Seo\Og\CardSource;
 use App\Support\Seo\Preview\Resolvers\AbroadCountryPreview;
 use App\Support\Seo\Preview\Resolvers\AmanPreview;
 use App\Support\Seo\Preview\Resolvers\AtlasPreview;
+use App\Support\Seo\Preview\Resolvers\CodexProjectPreview;
 use App\Support\Seo\Preview\Resolvers\CompassSharePreview;
 use App\Support\Seo\Preview\Resolvers\CrossingPreview;
 use App\Support\Seo\Preview\Resolvers\CurrencyPreview;
@@ -64,6 +65,7 @@ final class Previews
         CrossingPreview::class,
         WildSpeciesPreview::class,
         GharsPlantPreview::class,
+        CodexProjectPreview::class,
         GovernoratePreview::class,
         AtlasPreview::class,
         TownPreview::class,

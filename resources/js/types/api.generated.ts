@@ -1235,6 +1235,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/codex/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.codex.projects.index"];
+        put?: never;
+        post: operations["v1.admin.codex.projects.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/codex/projects/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["v1.admin.codex.projects.update"];
+        post?: never;
+        delete: operations["v1.admin.codex.projects.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/codex/projects/{id}/toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1.admin.codex.projects.toggle"];
+        trace?: never;
+    };
+    "/v1/codex/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Published Syrian open-source projects in Codex, filterable by query,
+         *     category, language, status, and contributor availability
+         */
+        get: operations["v1.codex.projects.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/codex/projects/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A single published Syrian open-source project and related projects */
+        get: operations["v1.codex.projects.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/codex/developers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Syrian GitHub open-source contributors directory, enriched with maintained Codex projects */
+        get: operations["v1.codex.developers.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/compass/figures": {
         parameters: {
             query?: never;
@@ -1996,6 +2098,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["v1.admin.jobs.suggestions.dismiss"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/codex/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.codex.suggestions.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/codex/suggestions/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.codex.suggestions.accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/codex/suggestions/{id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.codex.suggestions.dismiss"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7547,7 +7697,7 @@ export interface operations {
                     name: string;
                     /** @enum {string} */
                     ttl: "7d" | "30d" | "90d" | "180d";
-                    permissions: ("syofficial.create" | "syofficial.edit" | "syofficial.toggle" | "syofficial.delete" | "syofficial.reorder" | "govapps.create" | "govapps.edit" | "govapps.toggle" | "govapps.delete" | "govapps.reorder" | "govweb.edit" | "govweb.scan" | "abroad.create" | "abroad.edit" | "abroad.toggle" | "jobs.create" | "jobs.edit" | "jobs.toggle" | "transit.review_drafts" | "transit.approve" | "transit.reject" | "transit.edit_routes" | "transit.delete_routes" | "places.review" | "places.approve" | "places.edit" | "places.moderate_photos" | "places.delete" | "phonebook.create" | "phonebook.edit" | "phonebook.toggle" | "phonebook.delete" | "phonebook.reorder" | "polls.create" | "polls.edit" | "polls.delete" | "compass.stats" | "compass.figures" | "compass.personas" | "promises.create" | "promises.edit" | "promises.rule" | "promises.review" | "promises.speakers" | "promises.delete" | "govtcvs.view" | "govtcvs.create" | "govtcvs.edit" | "govtcvs.publish" | "govtcvs.slots" | "govtcvs.delete" | "wildlife.edit" | "wildlife.publish" | "wildlife.delete" | "recipes.review" | "recipes.approve" | "recipes.edit" | "recipes.delete" | "recipes.ai" | "recipes.import" | "users.ban" | "guesswho.manage" | "assets.manage" | "site.popup" | "site.navigation" | "civic.crossings" | "civic.sites" | "civic.house")[];
+                    permissions: ("syofficial.create" | "syofficial.edit" | "syofficial.toggle" | "syofficial.delete" | "syofficial.reorder" | "govapps.create" | "govapps.edit" | "govapps.toggle" | "govapps.delete" | "govapps.reorder" | "govweb.edit" | "govweb.scan" | "abroad.create" | "abroad.edit" | "abroad.toggle" | "jobs.create" | "jobs.edit" | "jobs.toggle" | "codex.create" | "codex.edit" | "codex.toggle" | "codex.delete" | "transit.review_drafts" | "transit.approve" | "transit.reject" | "transit.edit_routes" | "transit.delete_routes" | "places.review" | "places.approve" | "places.edit" | "places.moderate_photos" | "places.delete" | "phonebook.create" | "phonebook.edit" | "phonebook.toggle" | "phonebook.delete" | "phonebook.reorder" | "polls.create" | "polls.edit" | "polls.delete" | "compass.stats" | "compass.figures" | "compass.personas" | "promises.create" | "promises.edit" | "promises.rule" | "promises.review" | "promises.speakers" | "promises.delete" | "govtcvs.view" | "govtcvs.create" | "govtcvs.edit" | "govtcvs.publish" | "govtcvs.slots" | "govtcvs.delete" | "wildlife.edit" | "wildlife.publish" | "wildlife.delete" | "recipes.review" | "recipes.approve" | "recipes.edit" | "recipes.delete" | "recipes.ai" | "recipes.import" | "users.ban" | "guesswho.manage" | "assets.manage" | "site.popup" | "site.navigation" | "civic.crossings" | "civic.sites" | "civic.house")[];
                 };
             };
         };
@@ -14227,6 +14377,731 @@ export interface operations {
             };
         };
     };
+    "v1.admin.codex.projects.index": {
+        parameters: {
+            query?: {
+                q?: string | null;
+                category?: "civic" | "web-apps" | "mobile-apps" | "desktop-apps" | "dev-tools" | "libraries" | "ai-data" | "bots-extensions" | "security-infra" | "islamic" | "education" | "design-fonts" | "games" | "other" | null;
+                status?: "active" | "maintaining" | "seeking_maintainers" | "archived" | null;
+                include_hidden?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            slug: string;
+                            name: string;
+                            name_ar: string;
+                            tagline_ar: string;
+                            description_ar: string;
+                            category: string;
+                            status: string;
+                            github_repo: string | null;
+                            github_url: string | null;
+                            homepage_url: string | null;
+                            docs_url: string | null;
+                            license: string | null;
+                            primary_language: string | null;
+                            languages: string[];
+                            topics: string[];
+                            maintainers: {
+                                github: string;
+                                name: string;
+                                role_ar: string | null;
+                            }[];
+                            stars_count: number;
+                            forks_count: number;
+                            open_issues_count: number;
+                            repo_pushed_at: string | null;
+                            github_synced_at: string | null;
+                            looking_for_contributors: boolean;
+                            contribution_guide_ar: string | null;
+                            is_featured: boolean;
+                            is_own_repo: boolean;
+                            is_hidden: boolean;
+                            sort_order: number;
+                            version: number;
+                            updated_at: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.codex.projects.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    slug: string;
+                    name: string;
+                    name_ar: string;
+                    tagline_ar: string;
+                    description_ar: string;
+                    /** @enum {string} */
+                    category: "civic" | "web-apps" | "mobile-apps" | "desktop-apps" | "dev-tools" | "libraries" | "ai-data" | "bots-extensions" | "security-infra" | "islamic" | "education" | "design-fonts" | "games" | "other";
+                    /** @enum {string} */
+                    status?: "active" | "maintaining" | "seeking_maintainers" | "archived";
+                    github_repo?: string | null;
+                    /** Format: uri */
+                    github_url?: string | null;
+                    /** Format: uri */
+                    homepage_url?: string | null;
+                    /** Format: uri */
+                    docs_url?: string | null;
+                    license?: string | null;
+                    primary_language?: string | null;
+                    languages?: string[] | null;
+                    topics?: string[] | null;
+                    maintainers?: {
+                        github?: string;
+                        name?: string;
+                        role_ar?: string | null;
+                    }[] | null;
+                    stars_count?: number;
+                    forks_count?: number;
+                    open_issues_count?: number;
+                    /** Format: date-time */
+                    repo_pushed_at?: string | null;
+                    looking_for_contributors?: boolean;
+                    contribution_guide_ar?: string | null;
+                    is_featured?: boolean;
+                    is_own_repo?: boolean;
+                    is_hidden?: boolean;
+                    sort_order?: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            slug: string;
+                            name: string;
+                            name_ar: string;
+                            tagline_ar: string;
+                            description_ar: string;
+                            category: string;
+                            status: string;
+                            github_repo: string | null;
+                            github_url: string | null;
+                            homepage_url: string | null;
+                            docs_url: string | null;
+                            license: string | null;
+                            primary_language: string | null;
+                            languages: string[];
+                            topics: string[];
+                            maintainers: {
+                                github: string;
+                                name: string;
+                                role_ar: string | null;
+                            }[];
+                            stars_count: number;
+                            forks_count: number;
+                            open_issues_count: number;
+                            repo_pushed_at: string | null;
+                            github_synced_at: string | null;
+                            looking_for_contributors: boolean;
+                            contribution_guide_ar: string | null;
+                            is_featured: boolean;
+                            is_own_repo: boolean;
+                            is_hidden: boolean;
+                            sort_order: number;
+                            version: number;
+                            updated_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تمت إضافة المشروع إلى دليل كوديكس بنجاح";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.codex.projects.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    slug?: string;
+                    name?: string;
+                    name_ar?: string;
+                    tagline_ar?: string;
+                    description_ar?: string;
+                    /** @enum {string} */
+                    category?: "civic" | "web-apps" | "mobile-apps" | "desktop-apps" | "dev-tools" | "libraries" | "ai-data" | "bots-extensions" | "security-infra" | "islamic" | "education" | "design-fonts" | "games" | "other";
+                    /** @enum {string} */
+                    status?: "active" | "maintaining" | "seeking_maintainers" | "archived";
+                    github_repo?: string | null;
+                    /** Format: uri */
+                    github_url?: string | null;
+                    /** Format: uri */
+                    homepage_url?: string | null;
+                    /** Format: uri */
+                    docs_url?: string | null;
+                    license?: string | null;
+                    primary_language?: string | null;
+                    languages?: string[] | null;
+                    topics?: string[] | null;
+                    maintainers?: {
+                        github?: string;
+                        name?: string;
+                        role_ar?: string | null;
+                    }[] | null;
+                    stars_count?: number;
+                    forks_count?: number;
+                    open_issues_count?: number;
+                    /** Format: date-time */
+                    repo_pushed_at?: string | null;
+                    looking_for_contributors?: boolean;
+                    contribution_guide_ar?: string | null;
+                    is_featured?: boolean;
+                    is_own_repo?: boolean;
+                    is_hidden?: boolean;
+                    sort_order?: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            slug: string;
+                            name: string;
+                            name_ar: string;
+                            tagline_ar: string;
+                            description_ar: string;
+                            category: string;
+                            status: string;
+                            github_repo: string | null;
+                            github_url: string | null;
+                            homepage_url: string | null;
+                            docs_url: string | null;
+                            license: string | null;
+                            primary_language: string | null;
+                            languages: string[];
+                            topics: string[];
+                            maintainers: {
+                                github: string;
+                                name: string;
+                                role_ar: string | null;
+                            }[];
+                            stars_count: number;
+                            forks_count: number;
+                            open_issues_count: number;
+                            repo_pushed_at: string | null;
+                            github_synced_at: string | null;
+                            looking_for_contributors: boolean;
+                            contribution_guide_ar: string | null;
+                            is_featured: boolean;
+                            is_own_repo: boolean;
+                            is_hidden: boolean;
+                            sort_order: number;
+                            version: number;
+                            updated_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث بيانات المشروع بنجاح";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.codex.projects.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف المشروع بنجاح";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.codex.projects.toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            slug: string;
+                            name: string;
+                            name_ar: string;
+                            tagline_ar: string;
+                            description_ar: string;
+                            category: string;
+                            status: string;
+                            github_repo: string | null;
+                            github_url: string | null;
+                            homepage_url: string | null;
+                            docs_url: string | null;
+                            license: string | null;
+                            primary_language: string | null;
+                            languages: string[];
+                            topics: string[];
+                            maintainers: {
+                                github: string;
+                                name: string;
+                                role_ar: string | null;
+                            }[];
+                            stars_count: number;
+                            forks_count: number;
+                            open_issues_count: number;
+                            repo_pushed_at: string | null;
+                            github_synced_at: string | null;
+                            looking_for_contributors: boolean;
+                            contribution_guide_ar: string | null;
+                            is_featured: boolean;
+                            is_own_repo: boolean;
+                            is_hidden: boolean;
+                            sort_order: number;
+                            version: number;
+                            updated_at: string | null;
+                        };
+                        meta?: {
+                            /** @enum {string} */
+                            message: "تم إخفاء المشروع من الدليل العام" | "تم إظهار المشروع في الدليل العام";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.codex.projects.index": {
+        parameters: {
+            query?: {
+                q?: string | null;
+                category?: "civic" | "web-apps" | "mobile-apps" | "desktop-apps" | "dev-tools" | "libraries" | "ai-data" | "bots-extensions" | "security-infra" | "islamic" | "education" | "design-fonts" | "games" | "other" | null;
+                language?: string | null;
+                status?: "active" | "maintaining" | "seeking_maintainers" | "archived" | null;
+                looking_for_contributors?: boolean | null;
+                featured?: boolean | null;
+                sort?: "featured" | "stars" | "recent" | "name" | null;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            slug: string;
+                            name: string;
+                            name_ar: string;
+                            tagline_ar: string;
+                            description_ar: string;
+                            category: string;
+                            status: string;
+                            github_repo: string | null;
+                            github_url: string | null;
+                            homepage_url: string | null;
+                            docs_url: string | null;
+                            license: string | null;
+                            primary_language: string | null;
+                            languages: string[];
+                            topics: string[];
+                            maintainers: {
+                                github: string;
+                                name: string;
+                                role_ar: string | null;
+                            }[];
+                            stars_count: number;
+                            forks_count: number;
+                            open_issues_count: number;
+                            repo_pushed_at: string | null;
+                            github_synced_at: string | null;
+                            looking_for_contributors: boolean;
+                            contribution_guide_ar: string | null;
+                            is_featured: boolean;
+                            is_own_repo: boolean;
+                            is_hidden: boolean;
+                            sort_order: number;
+                            version: number;
+                            updated_at: string | null;
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.codex.projects.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            slug: string;
+                            name: string;
+                            name_ar: string;
+                            tagline_ar: string;
+                            description_ar: string;
+                            category: string;
+                            status: string;
+                            github_repo: string | null;
+                            github_url: string | null;
+                            homepage_url: string | null;
+                            docs_url: string | null;
+                            license: string | null;
+                            primary_language: string | null;
+                            languages: string[];
+                            topics: string[];
+                            maintainers: {
+                                github: string;
+                                name: string;
+                                role_ar: string | null;
+                            }[];
+                            stars_count: number;
+                            forks_count: number;
+                            open_issues_count: number;
+                            repo_pushed_at: string | null;
+                            github_synced_at: string | null;
+                            looking_for_contributors: boolean;
+                            contribution_guide_ar: string | null;
+                            is_featured: boolean;
+                            is_own_repo: boolean;
+                            is_hidden: boolean;
+                            sort_order: number;
+                            version: number;
+                            updated_at: string | null;
+                        } | null;
+                        meta?: {
+                            related: {
+                                id: number;
+                                slug: string;
+                                name: string;
+                                name_ar: string;
+                                tagline_ar: string;
+                                description_ar: string;
+                                category: string;
+                                status: string;
+                                github_repo: string | null;
+                                github_url: string | null;
+                                homepage_url: string | null;
+                                docs_url: string | null;
+                                license: string | null;
+                                primary_language: string | null;
+                                languages: string[];
+                                topics: string[];
+                                maintainers: {
+                                    github: string;
+                                    name: string;
+                                    role_ar: string | null;
+                                }[];
+                                stars_count: number;
+                                forks_count: number;
+                                open_issues_count: number;
+                                repo_pushed_at: string | null;
+                                github_synced_at: string | null;
+                                looking_for_contributors: boolean;
+                                contribution_guide_ar: string | null;
+                                is_featured: boolean;
+                                is_own_repo: boolean;
+                                is_hidden: boolean;
+                                sort_order: number;
+                                version: number;
+                                updated_at: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.codex.developers.index": {
+        parameters: {
+            query?: {
+                q?: string | null;
+                metric?: "total" | "yearly" | "monthly" | "weekly" | null;
+                maintainers_only?: boolean | null;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            username: string;
+                            display_name: string | null;
+                            avatar_url: string;
+                            github_url: string;
+                            weekly_contributions: number;
+                            monthly_contributions: number;
+                            yearly_contributions: number;
+                            total_contributions: number;
+                            is_maintainer: boolean;
+                            projects: {
+                                slug: string;
+                                name_ar: string;
+                                commits: number;
+                                role_ar: string | null;
+                            }[];
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
     "v1.admin.compass.figures.index": {
         parameters: {
             query?: never;
@@ -18398,6 +19273,248 @@ export interface operations {
         };
     };
     "v1.admin.jobs.suggestions.dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    resolution_note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم إهمال الاقتراح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.codex.suggestions.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        }[];
+                        meta?: {
+                            counts: {
+                                pending: number;
+                                accepted: number;
+                                dismissed: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.codex.suggestions.accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    resolution_note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.codex.suggestions.dismiss": {
         parameters: {
             query?: never;
             header?: never;

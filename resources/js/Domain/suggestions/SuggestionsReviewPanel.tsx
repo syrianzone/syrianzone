@@ -52,6 +52,10 @@ const PAYLOAD_LABELS: Record<string, string> = {
     place: 'مكان العمل',
     deadline: 'آخر موعد للتقديم',
     category: 'التصنيف',
+    github_url: 'رابط المستودع',
+    homepage_url: 'الموقع الرسمي',
+    primary_language: 'لغة البرمجة',
+    license: 'الترخيص',
 };
 
 function safeExternalUrl(url: string | null | undefined): string | null {

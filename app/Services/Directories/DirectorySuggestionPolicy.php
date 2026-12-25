@@ -23,6 +23,7 @@ final class DirectorySuggestionPolicy
         'abroad' => PermissionCatalogue::ABROAD_EDIT,
         'sites' => PermissionCatalogue::CIVIC_SITES,
         'jobs' => PermissionCatalogue::JOBS_EDIT,
+        'codex' => PermissionCatalogue::CODEX_EDIT,
     ];
 
     /**

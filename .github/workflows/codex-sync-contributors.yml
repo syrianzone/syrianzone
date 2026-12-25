@@ -1,0 +1,60 @@
+name: codex contributors sync
+
+# Refreshes resources/data/codex-contributors.json once a week by aggregating
+# real public commits across the non-fork Syrian open-source repositories listed
+# in resources/data/codex-projects.json. Uses GitHub's built-in GITHUB_TOKEN
+# (zero custom secrets, zero load on the production server).
+
+on:
+  schedule:
+    - cron: '0 3 * * 0' # Weekly on Sunday at 03:00 UTC (06:00 Damascus)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: codex-contributors-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: sync Codex project contributors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: refresh real Codex repository contributors
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/codex/sync_contributors.py --write
+          python3 scripts/codex/sync_contributors.py --check
+
+      - name: open or update sync PR when snapshot changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- resources/data/codex-contributors.json; then
+            echo "No changes to Codex contributors snapshot."
+            exit 0
+          fi
+
+          branch="chore/codex-contributors-sync"
+          git fetch origin "$branch" || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add resources/data/codex-contributors.json
+          git commit -m "chore(codex): refresh Syrian open-source project contributors"
+          git push --force-with-lease origin "$branch"
+
+          if ! gh pr list --head "$branch" --state open --json number --jq '.[0].number' | grep -q .; then
+            gh pr create \
+              --base main \
+              --head "$branch" \
+              --title "chore(codex): refresh Syrian open-source project contributors" \
+              --body "Automated weekly refresh of \`resources/data/codex-contributors.json\` (real public commits across Codex directory repositories) via \`scripts/codex/sync_contributors.py\`."
+          fi

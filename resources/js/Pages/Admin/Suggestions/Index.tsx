@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import {
     AbroadIcon,
+    CodexCommunityIcon,
     JobsIcon,
     GovAppsIcon,
     GovtCvsIcon,
@@ -73,6 +74,7 @@ const SECTION_ICONS: Record<IncomingSectionId, React.ComponentType<{ className?:
     abroad: AbroadIcon,
     sites: SitesIcon,
     jobs: JobsIcon,
+    codex: CodexCommunityIcon,
     promises: PromisesIcon,
     places: MishwarIcon,
     transit: TransitIcon,
@@ -87,6 +89,7 @@ const DIRECTORY_SECTION_CAPABILITY: Record<SuggestionModule, Capability> = {
     abroad: 'abroad.edit',
     sites: 'civic.sites',
     jobs: 'jobs.edit',
+    codex: 'codex.edit',
 };
 
 const ITEM_TYPE_META: Record<

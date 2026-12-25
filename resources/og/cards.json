@@ -116,7 +116,9 @@
     { "slug": "priorities-share", "url": "syrian.zone/priorities", "title": "أولوياتي لسوريا", "subtitle": "شاهد ترتيبي لأولويات سوريا المستقبل وقارنه بترتيبك", "icon": "priorities", "cta": "رتّب أولوياتك" },
     { "slug": "compass-share", "url": "syrian.zone/compass", "title": "نتيجتي في بوصلة سوريا", "subtitle": "شاهد النتيجة ثم اكتشف موقعك أنت على المحاور", "icon": "compass", "cta": "ابدأ الاختبار" },
 
-    { "slug": "syrian-contributors", "title": "المساهمون السوريون", "subtitle": "أكثر المطورين السوريين مساهمةً على GitHub", "icon": "contributors" },
+    { "slug": "codex", "title": "مجتمع كوديكس سوريا", "subtitle": "مساحة المشاريع السورية مفتوحة المصدر ومجتمع ديسكورد", "icon": "codex" },
+    { "slug": "codex-projects", "title": "دليل المشاريع المفتوحة", "subtitle": "استكشف المشاريع السورية مفتوحة المصدر على GitHub وساهم فيها", "icon": "codex" },
+    { "slug": "codex-explore", "title": "المساهمون في المشاريع السورية", "subtitle": "تعرّف على المشاركين في تطوير المشاريع السورية مفتوحة المصدر", "icon": "contributors" },
     { "slug": "shawarma", "title": "تير ليست الشاورما", "subtitle": "تقييم محلات الشاورما السورية الشهيرة", "icon": "recipes" },
     { "slug": "stats", "title": "إحصائيات المنصة", "subtitle": "أرقام الزيارات والنشاط العام في المساحة السورية", "icon": "stats" },
     { "slug": "about", "title": "عن المنصة", "subtitle": "مشروع غير تجاري ومفتوح المصدر للشأن السوري", "emblem": true },

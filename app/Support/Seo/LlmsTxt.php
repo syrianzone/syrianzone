@@ -25,7 +25,7 @@ class LlmsTxt
             '/promises', '/promises/suggest', '/govtcvs', '/govtcvs/movements', '/ministries', '/gov-web',
             '/syofficial', '/phonebook', '/govapps', '/sites', '/house', '/justice', '/crossings',
             '/atlas', '/atlas/telecom', '/atlas/nights', '/atlas/my-town', '/atlas/vegetation', '/governorates', '/wild', '/ghars', '/ghars/advisor', '/ghars/campaigns',
-            '/abroad', '/jobs',
+            '/abroad', '/jobs', '/codex', '/codex/projects', '/codex/explore',
         ],
         'خدمات يومية' => [
             '/recipes', '/recipes/cities', '/recipes/lists', '/recipes/meal-plans', '/recipes/randomizer',
@@ -39,7 +39,7 @@ class LlmsTxt
         ],
         'عن المنصة' => ['/about', '/notifications', '/changelog', '/stats', '/privacy', '/terms'],
         'Optional' => [
-            '/syid', '/syid/logo', '/syid/flag', '/syrian-contributors', '/muslim/quran', '/muslim/radio',
+            '/syid', '/syid/logo', '/syid/flag', '/muslim/quran', '/muslim/radio',
             '/recipes/about', '/shawarma', '/board', '/games',
         ],
     ];
@@ -89,6 +89,11 @@ class LlmsTxt
             'title' => 'الدليل الكامل للوصفات السورية (Markdown)',
             'path' => '/recipes/llms-full.txt',
             'description' => 'ملف Markdown شامل يضم وصفات المطبخ السوري من وصفاتنا مع المكونات والخطوات.',
+        ],
+        [
+            'title' => 'واجهة مجتمع كوديكس سوريا (Codex API)',
+            'path' => '/api/v1/codex/projects',
+            'description' => 'دليل المشاريع السورية مفتوحة المصدر (/api/v1/codex/projects) والدليل الموحّد للمطورين والمساهمين السوريين (/api/v1/codex/developers).',
         ],
         [
             'title' => 'خريطة الموقع (sitemap.xml)',

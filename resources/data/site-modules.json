@@ -617,15 +617,15 @@
    "id": "contributors",
    "title": "المساهمون",
    "subtitle": "لوحة المساهمين والمطورين في المشاريع السورية مفتوحة المصدر",
-   "href": "/syrian-contributors",
+   "href": "/codex/explore",
    "type": "web",
-   "target": "/syrian-contributors",
+   "target": "/codex/explore",
    "iconKey": "contributors",
    "iconUrl": null,
    "isInternal": true,
    "subCategories": [],
    "description": "لوحة المساهمين والمطورين في المشاريع السورية مفتوحة المصدر",
-   "keywords": ["github","developers","open source","contributors"],
+   "keywords": ["github","developers","open source","contributors","codex"],
    "group": "community",
    "groupOrder": 6
   },
@@ -743,16 +743,37 @@
   {
    "id": "codex",
    "title": "مجتمع كوديكس",
-   "subtitle": "مجتمع المبرمجين والمصممين السوريين على ديسكورد",
-   "href": "https://discord.gg/NqE8849VzA",
-   "type": "external",
-   "target": "https://discord.gg/NqE8849VzA",
+   "subtitle": "مساحة المشاريع السورية مفتوحة المصدر ومجتمع ديسكورد",
+   "href": "/codex",
+   "type": "web",
+   "target": "/codex",
    "iconKey": "codex",
    "iconUrl": null,
    "isInternal": true,
-   "subCategories": [],
-   "description": "مجتمع المبرمجين والمصممين السوريين على ديسكورد",
-   "keywords": ["developers","programmers","discord","community","designers"],
+   "subCategories": [
+    {
+     "id": "codex_projects",
+     "title": "دليل المشاريع المفتوحة",
+     "subtitle": "تصفّح المشاريع السورية مفتوحة المصدر على GitHub",
+     "href": "/codex/projects",
+     "type": "web",
+     "target": "/codex/projects",
+     "iconKey": "codex",
+     "iconUrl": null
+    },
+    {
+     "id": "codex_explore",
+     "title": "المساهمون على GitHub",
+     "subtitle": "دليل المطورين والمساهمين السوريين على GitHub",
+     "href": "/codex/explore",
+     "type": "web",
+     "target": "/codex/explore",
+     "iconKey": "contributors",
+     "iconUrl": null
+    }
+   ],
+   "description": "مساحة المشاريع السورية مفتوحة المصدر: التعريف بالبرمجيات المفتوحة، دليل المشاريع السورية على GitHub، وميثاق وقنوات مجتمع كوديكس على ديسكورد",
+   "keywords": ["codex","developers","programmers","open source","github","discord","community","designers","projects"],
    "group": "community",
    "groupOrder": 5
   },
@@ -1062,6 +1083,15 @@
    "group": "directories",
    "gate": {
     "module": "jobs"
+   }
+  },
+  {
+   "id": "codex",
+   "label": "مجتمع كوديكس",
+   "href": "/admin/codex",
+   "group": "directories",
+   "gate": {
+    "module": "codex"
    }
   },
   {

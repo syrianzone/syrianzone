@@ -4,6 +4,7 @@ namespace App\Services\Directories;
 
 use App\Exceptions\ActionNotAllowed;
 use App\Models\AbroadResource;
+use App\Models\CodexProject;
 use App\Models\DirectorySuggestion;
 use App\Models\GovApp;
 use App\Models\GovtOfficial;
@@ -216,6 +217,7 @@ final class DirectorySuggestionService
             'abroad' => $this->resolveAbroad($targetId),
             'sites' => $this->resolveSite($targetId),
             'jobs' => $this->resolveJob($targetId),
+            'codex' => $this->resolveCodex($targetId),
             default => null,
         };
     }
@@ -363,6 +365,30 @@ final class DirectorySuggestionService
         ];
     }
 
+    /**
+     * @return array{id: string, label: string}|null
+     */
+    private function resolveCodex(string $targetId): ?array
+    {
+        $project = CodexProject::published()
+            ->where(function ($q) use ($targetId) {
+                $q->where('slug', $targetId);
+                if (ctype_digit($targetId)) {
+                    $q->orWhere('id', (int) $targetId);
+                }
+            })
+            ->first(['id', 'slug', 'name_ar', 'name']);
+
+        if (! $project) {
+            return null;
+        }
+
+        return [
+            'id' => (string) $project->slug,
+            'label' => $project->name_ar ?: ($project->name ?: $project->slug),
+        ];
+    }
+
     private function targetEditUrl(string $module, ?string $targetId): ?string
     {
         if (! $targetId) {
@@ -377,6 +403,7 @@ final class DirectorySuggestionService
             'abroad' => '/admin/abroad?edit='.rawurlencode($targetId),
             'sites' => '/admin/sites?edit='.rawurlencode($targetId),
             'jobs' => '/admin/jobs?edit='.rawurlencode($targetId),
+            'codex' => '/admin/codex?edit='.rawurlencode($targetId),
             default => null,
         };
     }
@@ -397,6 +424,7 @@ final class DirectorySuggestionService
             'abroad' => ['country', 'url', 'publisher'],
             'sites' => ['url', 'category'],
             'jobs' => ['organization', 'url', 'place', 'deadline'],
+            'codex' => ['github_url', 'homepage_url', 'category', 'primary_language', 'license'],
             default => [],
         };
 

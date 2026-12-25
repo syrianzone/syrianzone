@@ -24,6 +24,7 @@ use App\Models\Route as TransitRoute;
 use App\Models\SyrianSite;
 use App\Models\User;
 use App\Services\Abroad\AbroadDirectory;
+use App\Services\Codex\CodexData;
 use App\Services\ExternalData\ExternalSheetCache;
 use App\Services\Ghars\GharsData;
 use App\Services\Jobs\JobDirectory;
@@ -59,6 +60,7 @@ class SitemapBuilder
             $this->abroadUrls(),
             $this->wildlifeUrls(),
             $this->gharsUrls(),
+            $this->codexUrls(),
             $this->governorateUrls(),
             $this->prayerCityUrls(),
             $this->ramadanCityUrls(),
@@ -281,6 +283,28 @@ class SitemapBuilder
             }
             $reviewed = ! empty($plant['lastReviewed']) ? Carbon::parse((string) $plant['lastReviewed']) : null;
             $urls[] = new SitemapUrl('/ghars/'.$slug, 0.6, 'monthly', $reviewed);
+        }
+
+        return $urls;
+    }
+
+    /**
+     * Codex open-source project pages (`/codex/projects/{slug}`).
+     *
+     * @return SitemapUrl[]
+     */
+    private function codexUrls(): array
+    {
+        $urls = [];
+        foreach (app(CodexData::class)->allProjects() as $project) {
+            $slug = trim((string) ($project['slug'] ?? ''));
+            if ($slug === '') {
+                continue;
+            }
+            $updated = ! empty($project['repo_pushed_at'])
+                ? Carbon::parse((string) $project['repo_pushed_at'])
+                : (! empty($project['updated_at']) ? Carbon::parse((string) $project['updated_at']) : null);
+            $urls[] = new SitemapUrl('/codex/projects/'.$slug, 0.7, 'weekly', $updated);
         }
 
         return $urls;

@@ -51,7 +51,10 @@ export default function HouseMemberShow({
     // A district can carry a governorate's name, and then takes the same spelling.
     const district = getGovernorateNameAr(member.district);
     const isFemale = member.gender === 'F';
-    const roleLabel = isFemale ? 'عضوة مجلس الشعب السوري' : 'عضو مجلس الشعب السوري';
+    // Someone who left the Assembly is not called its member.
+    const roleLabel = member.status === 'active'
+        ? (isFemale ? 'عضوة مجلس الشعب السوري' : 'عضو مجلس الشعب السوري')
+        : (isFemale ? 'عضوة سابقة في مجلس الشعب السوري' : 'عضو سابق في مجلس الشعب السوري');
     const genderLabel = isFemale ? 'أنثى' : member.gender === 'M' ? 'ذكر' : '';
     const statusLabel = STATUS_LABEL[member.status] ?? member.status;
 

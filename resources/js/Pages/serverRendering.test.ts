@@ -722,6 +722,10 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(cleanHouse).toContain('إدلب');
         expect(cleanHouse).not.toContain('ادلب');
         expect(cleanHouse).not.toContain('حماه');
+        // A member who resigned is neither counted nor listed among the sitting ones.
+        expect(cleanHouse).toContain('206 أعضاء');
+        expect(cleanHouse).not.toContain('207 أعضاء');
+        expect(cleanHouse).not.toContain('مضر وفيق حمدان');
 
         const memberHtml = await renderOnServer(
             'House/Show',

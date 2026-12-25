@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\HouseMember2026;
 use App\Services\Sitemap\SitemapBuilder;
+use App\Services\Stats\PlatformStatsService;
 use App\Support\Facts;
 use App\Support\HouseMembers;
 use App\Support\Seo\Preview\Previews;
@@ -107,4 +109,39 @@ test('sitemap includes every house member matching the seeder csv count', functi
     foreach ($csvNumbers as $number) {
         expect($memberPaths)->toContain('/house/members/'.$number);
     }
+});
+
+test('a member who left the Assembly is shown as a former member, not among the sitting ones', function () {
+    // The Assembly accepted Mudar Hamdan's resignation on 13 September 2026.
+    $member = HouseMembers::find('197');
+    expect($member['status'])->toBe('resigned')
+        ->and(collect(HouseMembers::all())->where('status', 'active'))->toHaveCount(206)
+        ->and(array_column(HouseMembers::sameGovernorate('178', $member['governorate_ar']), 'member_number'))
+        ->not->toContain('197');
+
+    $meta = seoMetaFor('/house/members/197');
+    expect($meta['title'])->toContain('عضو سابق في مجلس الشعب السوري عن محافظة اللاذقية');
+    $this->get('/house/members/197')->assertOk()->assertDontSee('"memberOf"', false);
+
+    // The same, when the page reads the table.
+    foreach ([['901', 'active'], ['902', 'active'], ['903', 'resigned']] as [$number, $status]) {
+        HouseMember2026::create(['name_ar' => "عضو {$number}", 'member_number' => $number, 'governorate_ar' => 'حمص', 'status' => $status]);
+    }
+    $this->get('/house/members/901')->assertInertia(fn ($page) => $page
+        ->has('sameGovernorateMembers', 1)
+        ->where('sameGovernorateMembers.0.member_number', '902'));
+    expect(app(PlatformStatsService::class)->compute()['civic']['representation']['house'])->toBe([
+        'total' => 2,
+        'top_governorates' => [['name' => 'حمص', 'count' => 2]],
+    ]);
+});
+
+test('the resignation reaches a table that was already filled', function () {
+    $hamdan = HouseMember2026::create(['name_ar' => 'مضر وفيق حمدان', 'member_number' => '197', 'governorate_ar' => 'اللاذقية', 'status' => 'active']);
+    $peer = HouseMember2026::create(['name_ar' => 'عضو', 'member_number' => '198', 'governorate_ar' => 'اللاذقية', 'status' => 'active']);
+
+    (require database_path('migrations/2026_12_25_100000_mark_mudar_hamdan_resigned_in_house_members_2026.php'))->up();
+
+    expect($hamdan->fresh()->status)->toBe('resigned')
+        ->and($peer->fresh()->status)->toBe('active');
 });

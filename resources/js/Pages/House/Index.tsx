@@ -60,14 +60,8 @@ export default function HousePage({ members2026 }: Props) {
         governorate_ar: getGovernorateNameAr(m.governorate_ar),
         district: getGovernorateNameAr(m.district),
     })), [roster]);
-    const counts = useMemo(() => {
-        const active = members.filter((m) => (m.status || 'active') === 'active');
-        return {
-            total: members.length,
-            female: active.filter((m) => m.gender === 'F').length,
-            male: active.filter((m) => m.gender !== 'F').length,
-        };
-    }, [members]);
+    const sitting = useMemo(() => members.filter((m) => (m.status || 'active') === 'active'), [members]);
+    const female = sitting.filter((m) => m.gender === 'F').length;
 
     const handleLegendClick = (d: Dim, key: string) => {
         if (d === 'governorate') setGov((v) => (v === key ? 'all' : key));
@@ -80,7 +74,7 @@ export default function HousePage({ members2026 }: Props) {
 
     const groupedByGovernorate = useMemo(() => {
         const groups = new Map<string, { label: string; sortOrder: number; items: Member2026[] }>();
-        for (const m of members) {
+        for (const m of sitting) {
             const govInfo = governorateByAnyName(m.governorate_ar || '');
             const label = govInfo?.nameAr ?? (m.governorate_ar || 'غير محدد');
             const sortOrder = govInfo?.sortOrder ?? 999;
@@ -97,12 +91,12 @@ export default function HousePage({ members2026 }: Props) {
                 items: [...group.items].sort((a, b) => a.name_ar.localeCompare(b.name_ar, 'ar')),
             }))
             .sort((a, b) => a.sortOrder - b.sortOrder || a.label.localeCompare(b.label, 'ar'));
-    }, [members]);
+    }, [sitting]);
 
     return (
         <MainLayout>
             <div className="min-h-dvh bg-background">
-                <Hero2026 total={counts.total} female={counts.female} male={counts.male} onOpenArchive={() => setArchiveOpen(true)} />
+                <Hero2026 total={sitting.length} female={female} male={sitting.length - female} onOpenArchive={() => setArchiveOpen(true)} />
                 <PageBody className="space-y-6">
                     <ParliamentChart2026
                         members={members}

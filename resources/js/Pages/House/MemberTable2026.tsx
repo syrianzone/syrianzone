@@ -76,6 +76,7 @@ export default function MemberTable2026({ members, filters }: { members: Member2
         [directory.results, status],
     );
 
+    const sitting = useMemo(() => members.filter((m) => (m.status || 'active') === 'active'), [members]);
     const counts = useMemo(() => {
         const c: Record<string, number> = { active: 0, resigned: 0, dead: 0, inactive: 0 };
         members.forEach((m) => { c[m.status || 'active'] = (c[m.status || 'active'] || 0) + 1; });
@@ -242,7 +243,7 @@ export default function MemberTable2026({ members, filters }: { members: Member2
                 </CardContent>
             </Card>
 
-            {members.length > 0 && (
+            {sitting.length > 0 && (
                 <Accordion type="single">
                     <AccordionItem value="index">
                         <AccordionTrigger>
@@ -250,12 +251,12 @@ export default function MemberTable2026({ members, filters }: { members: Member2
                                 فهرس جميع أعضاء مجلس الشعب 2026
                             </h2>
                             <span className="shrink-0 text-xs font-normal tabular-nums text-muted-foreground">
-                                {memberCount(members.length)}
+                                {memberCount(sitting.length)}
                             </span>
                         </AccordionTrigger>
                         <AccordionContent>
                             <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 lg:grid-cols-3 [&_a]:inline-block [&_a]:py-0.5 [&_a]:font-medium [&_a]:text-foreground [&_a]:underline-offset-4 [&_a:hover]:text-primary [&_a:hover]:underline [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring">
-                                {members.map((m) => {
+                                {sitting.map((m) => {
                                     const label = m.governorate_ar ? `${m.name_ar} — ${m.governorate_ar}` : m.name_ar;
                                     return (
                                         <li key={m.member_number || m.name_ar}>

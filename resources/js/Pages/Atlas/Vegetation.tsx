@@ -82,6 +82,7 @@ const DEFAULT_PRESET = NDVI_COMPARE_PRESETS[0];
 const DEFAULT_BEFORE_IDX = findFrameIndex(DEFAULT_PRESET?.beforeYm, Math.max(0, NDVI_FRAMES.length - 12));
 const DEFAULT_AFTER_IDX = findFrameIndex(DEFAULT_PRESET?.afterYm, Math.max(0, NDVI_FRAMES.length - 1));
 const DEFAULT_NDVI_IDX = Math.max(0, NDVI_FRAMES.length - 1);
+const URL_SETTLE_MS = 160;
 const ALL_GOV = '__all__';
 const GOVERNORATE_OPTIONS = governorateOptions();
 const VIEW_IDS = VIEWS.map((v) => v.id);
@@ -124,6 +125,7 @@ export default function AtlasVegetationPage() {
   const [afterIdx, setAfterIdx] = useState<number>(DEFAULT_AFTER_IDX);
   const [compareMode, setCompareMode] = useState<NdviCompareMode>('swipe');
   const [split, setSplit] = useState<number>(50);
+  const [timelineDragging, setTimelineDragging] = useState(false);
 
   const {
     selectedId,
@@ -186,7 +188,7 @@ export default function AtlasVegetationPage() {
     };
   }, [playing, view, ndviGrid.ready, scopedIndices]);
 
-  // Restore deep link state once after mount: ?v=&m=&u=&f=&c=&cls=&ym=&b=&a=&cm=&sp=
+  // Restore deep link state once after mount.
   const [urlRead, setUrlRead] = useState(false);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -218,8 +220,6 @@ export default function AtlasVegetationPage() {
     const a = params.get('a');
     if (a) setAfterIdx(findFrameIndex(a, DEFAULT_AFTER_IDX));
     if (params.get('cm') === 'delta') setCompareMode('delta');
-    const sp = Number(params.get('sp'));
-    if (Number.isFinite(sp) && sp >= 2 && sp <= 98) setSplit(Math.round(sp));
 
     const unit = BY_ID.get(params.get('u') ?? '');
     if (unit) setSelectedId(unit.id);
@@ -229,9 +229,8 @@ export default function AtlasVegetationPage() {
     // Read once on mount.
   }, []);
 
-  useEffect(() => {
-    if (!urlRead) return;
-    const url = new URL(window.location.href);
+  const viewUrl = useCallback((href: string) => {
+    const url = new URL(href);
     const set = (key: string, value: string | null) =>
       value === null ? url.searchParams.delete(key) : url.searchParams.set(key, value);
 
@@ -244,15 +243,13 @@ export default function AtlasVegetationPage() {
     set('c', compared.length === 0 ? null : compared.join(','));
     set('cls', isRasterLandCover ? serializeClassFilter(activeClasses) : null);
     set('ym', view === 'ndvi' && ndviIdx !== DEFAULT_NDVI_IDX ? activeNdviFrame.ym : null);
-    set('b', view === 'compare' && beforeIdx !== DEFAULT_BEFORE_IDX ? beforeFrame.ym : null);
-    set('a', view === 'compare' && afterIdx !== DEFAULT_AFTER_IDX ? afterFrame.ym : null);
+    set('b', view === 'compare' ? beforeFrame.ym : null);
+    set('a', view === 'compare' ? afterFrame.ym : null);
     set('cm', view === 'compare' && compareMode !== 'swipe' ? compareMode : null);
-    set('sp', view === 'compare' && compareMode === 'swipe' && split !== 50 ? String(split) : null);
+    url.searchParams.delete('sp'); // Remove the divider position from older links.
 
-    const next = url.toString();
-    if (next !== window.location.href) window.history.replaceState(window.history.state, '', next);
+    return url.toString();
   }, [
-    urlRead,
     view,
     landCoverStyle,
     isNdviView,
@@ -264,13 +261,21 @@ export default function AtlasVegetationPage() {
     activeClasses,
     ndviIdx,
     activeNdviFrame.ym,
-    beforeIdx,
     beforeFrame.ym,
-    afterIdx,
     afterFrame.ym,
     compareMode,
-    split,
   ]);
+
+  useEffect(() => {
+    if (!urlRead || timelineDragging || playing) return;
+    // Coalesce repeated inputs before writing to WebKit's rate-limited history.
+    const timer = window.setTimeout(() => {
+      const current = window.location.href;
+      const next = viewUrl(current);
+      if (next !== current) window.history.replaceState(window.history.state, '', next);
+    }, URL_SETTLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [urlRead, timelineDragging, playing, viewUrl]);
 
   // Dynamic values & indicator for sidebar UnitList in every view
   const sidebarData = useMemo(() => {
@@ -369,7 +374,10 @@ export default function AtlasVegetationPage() {
     [select, mapHeadingRef],
   );
 
-  const copyLink = useCallback(() => void copyText(window.location.href, { successMessage: 'تم نسخ الرابط' }), []);
+  const copyLink = useCallback(
+    () => void copyText(viewUrl(window.location.href), { successMessage: 'تم نسخ الرابط' }),
+    [viewUrl],
+  );
   const focusedName = focused === null ? null : NAMES.get(`gov:${focused}`);
 
   const ndviHref = view === 'ndvi' ? getFrameHref(ndviIdx) : null;
@@ -457,6 +465,7 @@ export default function AtlasVegetationPage() {
   const handleViewChange = useCallback((next: VegetationView) => {
     setView(next);
     setPlaying(false);
+    setTimelineDragging(false);
     setInspected(null);
     setNdviPoint(null);
   }, []);
@@ -628,6 +637,7 @@ export default function AtlasVegetationPage() {
                   onHover={preview}
                   onUnfocus={handleUnfocus}
                   underlay={mapUnderlay}
+                  hatchUnderlayGaps={isNdviView}
                   transparentFills={usesTransparentFills}
                 />
 
@@ -704,6 +714,7 @@ export default function AtlasVegetationPage() {
                   setPlaying(false);
                   setNdviIdx(idx);
                 }}
+                onDragging={setTimelineDragging}
                 onTogglePlay={() => {
                   if (!playing) {
                     const pos = scopedIndices.indexOf(ndviIdx);

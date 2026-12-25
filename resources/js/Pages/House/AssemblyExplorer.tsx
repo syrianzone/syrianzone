@@ -75,7 +75,7 @@ export function AssemblyExplorer({ title, members }: { title: string; members: r
     const onPicture = useMemo(() => (shared && 'governorate' in shared
         ? sitting.filter((member) => governorateIdOf(member.governorate_ar) === shared.governorate)
         : sitting), [shared, sitting]);
-    const photos = usePortraitSizes(dawn);
+    const photos = usePortraitSizes(true);
     const phone = useIsMobile();
 
     const groups = useMemo(() => seatGroups(sitting, dim), [sitting, dim]);

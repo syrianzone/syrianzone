@@ -92,6 +92,10 @@ the middle, its top 7% below the edge.
   file, so it never stands on someone else after a seat changes hands.
 - A member without a photo keeps the figure. Add one only when its source names
   the person: a likeness is not a source.
-- The page stands before it asks for photos. The pictures take the small ones, a
-  governorate's cards the large ones. With the browser's data saver on the
-  pictures get none, the cards and the lists of names the small ones.
+- `/house` gets every small photo in one request: `resources/data/house-faces.bin`
+  is the `-s.webp` files one after another, and `loadFaces()` hands them out. Run
+  `npm run faces:house` after a photo changes; a test compares the two. If the
+  file does not load, each seat asks for its own photo.
+- The pictures take the small ones, a governorate's cards the large ones. With
+  the browser's data saver on the pictures get none, the cards and the lists of
+  names the small ones.

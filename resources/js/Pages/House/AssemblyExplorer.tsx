@@ -221,7 +221,7 @@ export function AssemblyExplorer({ title, members }: { title: string; members: r
                                 </FilterChip>
                             ))}
                         </div>
-                        <div role="group" aria-label={DIM_LABEL[dim]} className="mt-3 grid grid-cols-2 gap-x-2">
+                        <div role="group" aria-label={DIM_LABEL[dim]} className="mt-3 grid grid-cols-[auto_auto] gap-x-2 min-[350px]:grid-cols-2 min-[390px]:grid-cols-[auto_auto]">
                             {groups.map(({ key, label, count }) => (
                                 <button
                                     key={key}

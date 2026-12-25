@@ -34,7 +34,8 @@ export const toneOf = (group: string): Tone => TONES[group] ?? 'quiet';
 
 export const SOCIAL_LABEL: Record<string, string> = {
     has_social: 'لديه حساب',
-    no_social: 'بدون حساب',
+    // Not "has none": an account nobody listed may still exist.
+    no_social: 'لا حساب معروف',
 };
 
 export const AGE_LABEL: Record<string, string> = {

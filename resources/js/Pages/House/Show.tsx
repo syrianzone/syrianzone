@@ -76,7 +76,7 @@ export default function HouseMemberShow({
         { label: 'رقم العضوية', value: member.member_number },
         statusLabel ? { label: 'الحالة', value: statusLabel } : null,
         genderLabel ? { label: 'الجنس', value: genderLabel } : null,
-        member.birth_year ? { label: 'سنة الميلاد (بحسب المصدر)', value: member.birth_year } : null,
+        member.birth_year ? { label: 'سنة الميلاد', value: member.birth_year } : null,
         member.age ? { label: 'العمر عند النشر', value: `${member.age} عاماً` } : null,
     ].filter((item): item is { label: string; value: string; href?: string | null } => item !== null && item.value !== '');
 

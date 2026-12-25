@@ -22,7 +22,7 @@ describe('the words that go with a picture', () => {
 
     it('say where the reader stands, and lead to the generations', () => {
         const { text, link } = postOf({ year: 1986 }, members);
-        expect(text).toBe('أنا من مواليد 1986: أصغر من 174 عضواً وأكبر من 20 عضواً في مجلس الشعب.\n\nوأنت، من أي جيل؟');
+        expect(text).toBe('أنا من مواليد 1986: أصغر من 175 عضواً وأكبر من 20 عضواً في مجلس الشعب.\n\nوأنت، من أي جيل؟');
         expect(link).toBe('https://syrian.zone/house?view=ages');
     });
 });

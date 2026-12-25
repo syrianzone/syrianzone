@@ -145,3 +145,37 @@ test('the resignation reaches a table that was already filled', function () {
     expect($hamdan->fresh()->status)->toBe('resigned')
         ->and($peer->fresh()->status)->toBe('active');
 });
+
+test('the known accounts and a corrected birth year reach a table that was already filled', function () {
+    $row = fn (string $number, string $name, array $rest = []) => HouseMember2026::create([
+        'name_ar' => $name, 'member_number' => $number, 'governorate_ar' => 'حلب', 'status' => 'active', ...$rest,
+    ]);
+    $both = $row('149', 'حسن محمد سليم صوفان');
+    $edited = $row('18', 'مؤيد محمد حبيب', ['facebook_url' => 'https://www.facebook.com/set-in-the-admin']);
+    $someoneElse = $row('182', 'عضو آخر');
+    $born = $row('133', 'محمود ماضي العلي', ['birth_year' => 1986, 'age' => 40]);
+
+    (require database_path('migrations/2026_12_25_110000_add_known_accounts_to_house_members_2026.php'))->up();
+
+    expect($both->fresh()->only(['facebook_url', 'twitter_url']))->toBe([
+        'facebook_url' => 'https://www.facebook.com/HasanMSoufan/', 'twitter_url' => 'https://x.com/hasan0soufan',
+    ])
+        ->and($edited->fresh()->facebook_url)->toBe('https://www.facebook.com/set-in-the-admin')
+        ->and($someoneElse->fresh()->twitter_url)->toBeNull()
+        ->and((int) $born->fresh()->birth_year)->toBe(1966)
+        ->and((int) $born->fresh()->age)->toBe(60);
+});
+
+test('the migration and the file a new table is filled from give the same accounts', function () {
+    $migration = require database_path('migrations/2026_12_25_110000_add_known_accounts_to_house_members_2026.php');
+    foreach ((new ReflectionClassConstant($migration, 'ACCOUNTS'))->getValue() as [$number, $name, $facebook, $x]) {
+        $member = HouseMembers::find($number);
+        expect($member['name_ar'])->toBe($name);
+        if ($facebook !== null) {
+            expect($member['facebook_url'])->toBe($facebook);
+        }
+        if ($x !== null) {
+            expect($member['twitter_url'])->toBe($x);
+        }
+    }
+});

@@ -38,7 +38,7 @@ describe('the generations', () => {
 
     it('put the members of 2026 into their decades', () => {
         const { generations } = generationsLayout(buildRoster(undefined).filter(isSitting), frame, null);
-        expect(generations.map(({ label, count }) => `${label} ${count}`)).toEqual(['الخمسينيات 9', 'الستينيات 40', 'السبعينيات 74', 'الثمانينيات 73', 'التسعينيات 10']);
+        expect(generations.map(({ label, count }) => `${label} ${count}`)).toEqual(['الخمسينيات 9', 'الستينيات 41', 'السبعينيات 74', 'الثمانينيات 72', 'التسعينيات 10']);
     });
 
     it('seat the reader without counting them, and a member without a year at the end', () => {

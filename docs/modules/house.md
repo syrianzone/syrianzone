@@ -83,6 +83,23 @@ the reader shares their picture, whose words name it.
   equally tall: one that starts where words or buttons are now appears on its way.
 - With `prefers-reduced-motion` the pictures change without any movement.
 
+## Corrections to the source
+
+The CSV starts from Omran's list. What was changed since, and why:
+
+| Member | Now | Source |
+|--------|-----|--------|
+| 133 | Born 1966, Omran says 1986 | [Syrian Memory](https://syrianmemory.org/archive/figures/6a1f047dc82a607529fb8c98), syrianassembly.com |
+| 197 | Resigned on 13 September 2026 | [The Assembly's channel](https://t.me/syriapam/9025) |
+| 208 | Added: appointed in November 2026 | [SANA](https://sana.sy/presidency/2645630) |
+| 22 members | A Facebook or X account Omran does not list | The account itself: its name, its town or its posts from the Assembly |
+
+- An account is added only after opening it. Lists elsewhere also hold accounts of
+  people with the same name, news posts and accounts that no longer exist.
+- «لا حساب معروف» means no account is listed here, not that the member has none.
+- Change the CSV, run `node scripts/export-house-members.mjs`, and add a migration
+  for tables that are already filled. It changes only what still has the old value.
+
 ## Photos
 
 `resources/data/house-portraits.json` lists the members who have a photo, by

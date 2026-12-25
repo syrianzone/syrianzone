@@ -83,13 +83,16 @@ stays in the browser: it is not in the address and is not sent anywhere.
 
 ## Photos
 
-`resources/data/house-portraits.json` names the members who have a photo, by
-member number. The files are `public/images/house/{number}.webp` (320 px) and
-`{number}-s.webp` (96 px): a square cut-out without its background, the head in
-the middle, its top 7% below the edge.
+`resources/data/house-portraits.json` lists the members who have a photo, by
+member number: whose photo it is and the name of its file. The files are
+`public/images/house/{file}.webp` (320 px) and `{file}-s.webp` (96 px): a square
+cut-out without its background, the head in the middle, its top 7% below the
+edge.
 
 - A photo shows only while the member with that number still has the name in the
   file, so it never stands on someone else after a seat changes hands.
+- A new photo gets a new file name, for example `12-2`. Browsers keep a picture
+  for a year, so the old name would go on showing the old one.
 - A member without a photo keeps the figure. Add one only when its source names
   the person: a likeness is not a source.
 - `/house` gets every small photo in one request: `resources/data/house-faces.bin`

@@ -8,17 +8,18 @@ export type PortraitSize = 'small' | 'large';
 
 type Named = Pick<Member2026, 'member_number' | 'name_ar'>;
 
-const NAMES: Readonly<Record<string, string>> = portraits;
+/** Who has a photo, by member number: whose it is, and what the file is called. */
+const PHOTOS: Readonly<Record<string, { name: string; file: string }>> = portraits;
 
 /** The small photos that came together, by member number. */
 const packed = new Map<string, string>();
 
 /** A member's photo, or null: none was found, or the number now belongs to someone else. */
 export function portraitUrl(member: Named, size: PortraitSize): string | null {
-    const name = NAMES[member.member_number];
-    if (!name || normalizeArabic(name) !== normalizeArabic(member.name_ar)) return null;
-    const file = `/images/house/${member.member_number}${size === 'small' ? '-s' : ''}.webp`;
-    return size === 'small' ? packed.get(member.member_number) ?? file : file;
+    const photo = PHOTOS[member.member_number];
+    if (!photo || normalizeArabic(photo.name) !== normalizeArabic(member.name_ar)) return null;
+    if (size === 'large') return `/images/house/${photo.file}.webp`;
+    return packed.get(member.member_number) ?? `/images/house/${photo.file}-s.webp`;
 }
 
 /** Photos the browser already has, so a picture drawn again needs no figures first. */
@@ -65,7 +66,7 @@ function loadFaces(): Promise<void> {
         const response = await fetch(facesUrl);
         if (!response.ok) throw new Error(`Could not load ${facesUrl}.`);
         const photos = unpack(await response.arrayBuffer());
-        await Promise.all(Object.keys(NAMES).map(async (number, i) => {
+        await Promise.all(Object.keys(PHOTOS).map(async (number, i) => {
             const url = URL.createObjectURL(photos[i]);
             await loadImage(url);
             packed.set(number, url);

@@ -14,6 +14,6 @@ import { fileURLToPath } from 'node:url'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DATA = join(ROOT, 'resources', 'data')
 
-const numbers = Object.keys(JSON.parse(readFileSync(join(DATA, 'house-portraits.json'), 'utf8')))
-writeFileSync(join(DATA, 'house-faces.bin'), Buffer.concat(numbers.map((number) => readFileSync(join(ROOT, 'public', 'images', 'house', `${number}-s.webp`)))))
-console.log(`${numbers.length} photos`)
+const photos = Object.values(JSON.parse(readFileSync(join(DATA, 'house-portraits.json'), 'utf8')))
+writeFileSync(join(DATA, 'house-faces.bin'), Buffer.concat(photos.map(({ file }) => readFileSync(join(ROOT, 'public', 'images', 'house', `${file}-s.webp`)))))
+console.log(`${photos.length} photos`)

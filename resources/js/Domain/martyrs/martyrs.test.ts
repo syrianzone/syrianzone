@@ -62,6 +62,7 @@ describe('the martyrs memorial data', () => {
     it('reads the year out of a visitor\'s free-text date', () => {
         const added = { slug: 'added-x', name: 'اسم', role: null, governorate: null, bio: null, source_url: null };
         expect(registerEntries([{ ...added, died_on: '15 آذار 2012' }]).at(-1)?.year).toBe(2012);
+        expect(registerEntries([{ ...added, died_on: '15 آذار ٢٠١٢' }]).at(-1)?.year).toBe(2012);
         expect(registerEntries([{ ...added, died_on: 'غير معروف' }]).at(-1)?.year).toBeNull();
     });
 

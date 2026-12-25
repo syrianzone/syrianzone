@@ -23,7 +23,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 #[Title('Review Directory Suggestion')]
 #[Description(
     'Mark a pending visitor directory suggestion (govtcvs, syofficial, govapps, phonebook, abroad, sites, jobs, or martyrs) as accepted '
-    .'or dismissed after reviewing or applying it. Requires the corresponding module edit capability.'
+    .'or dismissed after reviewing or applying it. Accepting a martyrs addition publishes it on the memorial at once. Requires the corresponding module edit capability.'
 )]
 #[IsDestructive]
 class ReviewDirectorySuggestionTool extends AuditedTool

@@ -34,14 +34,15 @@ export function HallBlock({ children }: { children: ReactNode }) {
     );
 }
 
-/** The wall nearest the middle of the screen; the arrow keys move that one. */
-function nearestStage() {
+/** The wall the arrow keys move: the one the Tab key is in, else the one nearest the middle of the screen. */
+function arrowStage() {
     const middle = window.innerHeight / 2;
     const away = (stage: Element) => {
         const { top, bottom } = stage.getBoundingClientRect();
         return Math.abs((top + bottom) / 2 - middle);
     };
-    return [...document.querySelectorAll('.hall-stage')].sort((a, b) => away(a) - away(b))[0];
+    const [nearest, ...others] = [...document.querySelectorAll('.hall-stage')].sort((a, b) => away(a) - away(b));
+    return others.find((stage) => away(stage) < middle && stage.matches(':focus-visible, :has(:focus-visible)')) ?? nearest;
 }
 
 /**
@@ -112,6 +113,7 @@ export function Hall({
             cancelAnimationFrame(motion.current.frame);
             motion.current.goal = goal;
             if (prefersStill()) {
+                halt();
                 place(goal);
                 return;
             }
@@ -233,7 +235,7 @@ export function Hall({
             const by = { ArrowLeft: 1, ArrowRight: -1 }[event.key];
             if (!by || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
             if (event.target instanceof Element && event.target.closest(KEYS_TAKEN)) return;
-            if (nearestStage() !== stageRef.current) return;
+            if (arrowStage() !== stageRef.current) return;
             event.preventDefault();
             step(by);
         };

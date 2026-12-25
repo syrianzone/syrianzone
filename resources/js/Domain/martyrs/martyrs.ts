@@ -1,4 +1,5 @@
 import { GOVERNORATES_BY_ID } from '@/Domain/geography/governorates';
+import { toWesternDigits } from '@/Lib/arabic';
 import { formatArabicCount } from '@/Lib/arabicCount';
 import raw from '../../../data/martyrs.json';
 
@@ -22,6 +23,8 @@ export interface Martyr {
     female?: boolean;
     /** A family lost together, with one card and one wide photo. */
     family?: boolean;
+    /** What the card's title and year leave open, in small print on the card. */
+    note?: string;
     /** File name in `public/images/martyrs`, without the extension. */
     portrait: string | null;
     sources: MartyrSource[];
@@ -81,11 +84,12 @@ export interface RegisterEntry {
     place: string | null;
     bio: string | null;
     family?: boolean;
+    note?: string;
     portrait: string | null;
     sources: MartyrSource[];
 }
 
-const yearIn = (text: string | null) => Number(text?.match(/\b20[1-2]\d\b/)?.[0]) || null;
+const yearIn = (text: string | null) => Number(toWesternDigits(text ?? '').match(/\b20[1-2]\d\b/)?.[0]) || null;
 
 export function registerEntries(added: readonly AddedMartyr[]): RegisterEntry[] {
     return [

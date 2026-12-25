@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { ExternalLink, PencilLine } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
@@ -15,6 +16,7 @@ export function MartyrDialog({
     onClose: () => void;
     onCorrect: (entry: RegisterEntry) => void;
 }) {
+    const openedFrom = useRef<Element | null>(null);
     if (!entry) return null;
 
     const facts = [
@@ -25,7 +27,18 @@ export function MartyrDialog({
 
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg" dir="rtl">
+            <DialogContent
+                className="max-h-[90dvh] overflow-y-auto sm:max-w-lg"
+                dir="rtl"
+                onOpenAutoFocus={() => {
+                    openedFrom.current = document.activeElement;
+                }}
+                onCloseAutoFocus={() => {
+                    // Without a trigger Radix leaves the focus on the page; the correction form keeps its own.
+                    if (document.activeElement !== document.body) return;
+                    if (openedFrom.current instanceof HTMLElement) openedFrom.current.focus({ preventScroll: true });
+                }}
+            >
                 <DialogHeader className="items-center text-center sm:text-center">
                     <div data-theme="limestone" data-scheme="light" className="martyr-stone martyr-card mt-5 w-full rounded-lg">
                         <Portrait name={entry.name} portrait={entry.portrait} family={entry.family} className={entry.family ? 'mx-auto aspect-auto w-full max-w-96' : 'mx-auto w-48'} />

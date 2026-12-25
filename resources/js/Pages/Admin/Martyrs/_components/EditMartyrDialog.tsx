@@ -63,7 +63,7 @@ export default function EditMartyrDialog({ martyr, onClose }: { martyr: AdminMar
     };
 
     return (
-        <Dialog open onOpenChange={(open) => !open && onClose()}>
+        <Dialog open onOpenChange={(open) => !open && !saving && onClose()}>
             <DialogContent className="max-h-[90dvh] overflow-y-auto" dir="rtl">
                 <DialogHeader>
                     <DialogTitle>تعديل: {martyr.name}</DialogTitle>

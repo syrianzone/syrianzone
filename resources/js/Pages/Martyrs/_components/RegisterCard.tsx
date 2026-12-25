@@ -14,6 +14,7 @@ export function RegisterCard({ entry, onOpen }: { entry: RegisterEntry; onOpen: 
                 </button>
             </h3>
             {entry.role && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{entry.role}</p>}
+            {entry.note && <p className="text-balance text-xs leading-relaxed text-muted-foreground">{entry.note}</p>}
             {entry.year && <p className="mt-auto pt-2 font-display text-lg font-extrabold leading-none tabular-nums text-muted-foreground">{entry.year}</p>}
         </li>
     );

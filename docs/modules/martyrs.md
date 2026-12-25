@@ -21,7 +21,8 @@ martyrs' corner of the 2025 military exhibition in Damascus. In page order:
 | People visitors added | the `martyrs` table |
 
 - **A record states only what its sources state.** Each has at least one source.
-  A person whose death could not be confirmed is left out.
+  A person whose death could not be confirmed is left out. A family shares one card,
+  and its `note` says there, in small print, what is not confirmed.
 - **The 432 names stay as received.** Equal names may be different people, so none
   is removed. The defence ministry announced 434; two names are missing.
 - **Figures are never merged.** Each source counts different people over a

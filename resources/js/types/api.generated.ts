@@ -2152,6 +2152,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/martyrs/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.martyrs.suggestions.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/martyrs/suggestions/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.martyrs.suggestions.accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/martyrs/suggestions/{id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.martyrs.suggestions.dismiss"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/events/today": {
         parameters: {
             query?: never;
@@ -3203,6 +3251,22 @@ export interface paths {
          */
         get: operations["v1.jobs.index"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/martyrs/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["v1.admin.martyrs.update"];
         post?: never;
         delete?: never;
         options?: never;
@@ -7697,7 +7761,7 @@ export interface operations {
                     name: string;
                     /** @enum {string} */
                     ttl: "7d" | "30d" | "90d" | "180d";
-                    permissions: ("syofficial.create" | "syofficial.edit" | "syofficial.toggle" | "syofficial.delete" | "syofficial.reorder" | "govapps.create" | "govapps.edit" | "govapps.toggle" | "govapps.delete" | "govapps.reorder" | "govweb.edit" | "govweb.scan" | "abroad.create" | "abroad.edit" | "abroad.toggle" | "jobs.create" | "jobs.edit" | "jobs.toggle" | "codex.create" | "codex.edit" | "codex.toggle" | "codex.delete" | "transit.review_drafts" | "transit.approve" | "transit.reject" | "transit.edit_routes" | "transit.delete_routes" | "places.review" | "places.approve" | "places.edit" | "places.moderate_photos" | "places.delete" | "phonebook.create" | "phonebook.edit" | "phonebook.toggle" | "phonebook.delete" | "phonebook.reorder" | "polls.create" | "polls.edit" | "polls.delete" | "compass.stats" | "compass.figures" | "compass.personas" | "promises.create" | "promises.edit" | "promises.rule" | "promises.review" | "promises.speakers" | "promises.delete" | "govtcvs.view" | "govtcvs.create" | "govtcvs.edit" | "govtcvs.publish" | "govtcvs.slots" | "govtcvs.delete" | "wildlife.edit" | "wildlife.publish" | "wildlife.delete" | "recipes.review" | "recipes.approve" | "recipes.edit" | "recipes.delete" | "recipes.ai" | "recipes.import" | "users.ban" | "guesswho.manage" | "assets.manage" | "site.popup" | "site.navigation" | "civic.crossings" | "civic.sites" | "civic.house")[];
+                    permissions: ("syofficial.create" | "syofficial.edit" | "syofficial.toggle" | "syofficial.delete" | "syofficial.reorder" | "govapps.create" | "govapps.edit" | "govapps.toggle" | "govapps.delete" | "govapps.reorder" | "govweb.edit" | "govweb.scan" | "abroad.create" | "abroad.edit" | "abroad.toggle" | "jobs.create" | "jobs.edit" | "jobs.toggle" | "codex.create" | "codex.edit" | "codex.toggle" | "codex.delete" | "martyrs.edit" | "transit.review_drafts" | "transit.approve" | "transit.reject" | "transit.edit_routes" | "transit.delete_routes" | "places.review" | "places.approve" | "places.edit" | "places.moderate_photos" | "places.delete" | "phonebook.create" | "phonebook.edit" | "phonebook.toggle" | "phonebook.delete" | "phonebook.reorder" | "polls.create" | "polls.edit" | "polls.delete" | "compass.stats" | "compass.figures" | "compass.personas" | "promises.create" | "promises.edit" | "promises.rule" | "promises.review" | "promises.speakers" | "promises.delete" | "govtcvs.view" | "govtcvs.create" | "govtcvs.edit" | "govtcvs.publish" | "govtcvs.slots" | "govtcvs.delete" | "wildlife.edit" | "wildlife.publish" | "wildlife.delete" | "recipes.review" | "recipes.approve" | "recipes.edit" | "recipes.delete" | "recipes.ai" | "recipes.import" | "users.ban" | "guesswho.manage" | "assets.manage" | "site.popup" | "site.navigation" | "civic.crossings" | "civic.sites" | "civic.house")[];
                 };
             };
         };
@@ -19515,6 +19579,248 @@ export interface operations {
         };
     };
     "v1.admin.codex.suggestions.dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    resolution_note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم إهمال الاقتراح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.martyrs.suggestions.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        }[];
+                        meta?: {
+                            counts: {
+                                pending: number;
+                                accepted: number;
+                                dismissed: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.martyrs.suggestions.accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    resolution_note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.martyrs.suggestions.dismiss": {
         parameters: {
             query?: never;
             header?: never;
@@ -32905,6 +33211,92 @@ export interface operations {
                             total: number;
                             checked_at: string | null;
                         };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.martyrs.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    role?: string | null;
+                    /** @enum {string|null} */
+                    governorate?: "damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "deir-ez-zor" | "idlib" | "daraa" | "quneitra" | "sweida" | "rural-damascus" | "hasakah" | "raqqa" | null;
+                    died_on?: string | null;
+                    bio?: string | null;
+                    /** Format: uri */
+                    source_url?: string | null;
+                    is_active?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            name: string;
+                            role: string | null;
+                            governorate: string | null;
+                            died_on: string | null;
+                            bio: string | null;
+                            source_url: string | null;
+                            is_active: boolean;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم الحفظ بنجاح";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };

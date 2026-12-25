@@ -23,7 +23,7 @@ class LlmsTxt
     private const SECTIONS = [
         'بيانات وأدلة' => [
             '/promises', '/promises/suggest', '/govtcvs', '/govtcvs/movements', '/ministries', '/gov-web',
-            '/syofficial', '/phonebook', '/govapps', '/sites', '/house', '/justice', '/crossings',
+            '/syofficial', '/phonebook', '/govapps', '/sites', '/house', '/justice', '/martyrs', '/crossings',
             '/atlas', '/atlas/telecom', '/atlas/nights', '/atlas/my-town', '/atlas/vegetation', '/governorates', '/wild', '/ghars', '/ghars/advisor', '/ghars/campaigns',
             '/abroad', '/jobs', '/codex', '/codex/projects', '/codex/explore',
         ],

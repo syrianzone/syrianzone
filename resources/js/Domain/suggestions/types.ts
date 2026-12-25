@@ -1,4 +1,4 @@
-export type SuggestionModule = 'govtcvs' | 'syofficial' | 'govapps' | 'phonebook' | 'abroad' | 'sites' | 'jobs' | 'codex';
+export type SuggestionModule = 'govtcvs' | 'syofficial' | 'govapps' | 'phonebook' | 'abroad' | 'sites' | 'jobs' | 'codex' | 'martyrs';
 
 export type SuggestionKind = 'add' | 'edit';
 
@@ -38,6 +38,10 @@ export interface DirectorySuggestionPayload {
     homepage_url?: string;
     primary_language?: string;
     license?: string;
+    role?: string;
+    governorate?: string;
+    died_on?: string;
+    bio?: string;
 }
 
 export interface DirectorySuggestionInput {
@@ -89,6 +93,7 @@ export type IncomingSectionId =
     | 'sites'
     | 'jobs'
     | 'codex'
+    | 'martyrs'
     | 'promises'
     | 'places'
     | 'transit'

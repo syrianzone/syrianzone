@@ -144,7 +144,7 @@ final class HouseMembers
     }
 
     /**
-     * Other members representing the same governorate, ordered by Arabic name.
+     * Other sitting members representing the same governorate, ordered by Arabic name.
      *
      * @return list<array{member_number: string, name_ar: string, district: string, management_position: string, selection_method: string}>
      */
@@ -155,7 +155,7 @@ final class HouseMembers
             if ($row['member_number'] === $memberNumber) {
                 continue;
             }
-            if ($row['governorate_ar'] !== $governorateAr) {
+            if ($row['governorate_ar'] !== $governorateAr || $row['status'] !== 'active') {
                 continue;
             }
             $peers[] = [

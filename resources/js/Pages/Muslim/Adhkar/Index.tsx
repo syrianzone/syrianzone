@@ -164,8 +164,18 @@ export default function Index() {
 
     const stickyTop = Number.parseFloat(window.getComputedStyle(controls).top) || 0;
     const stickyBottom = stickyTop + controls.getBoundingClientRect().height;
+    const cardRect = card.getBoundingClientRect();
+    const readingPane = card.querySelector<HTMLElement>('[data-adhkar-reading-pane]');
+    const readingTop = readingPane ? readingPane.getBoundingClientRect().top : cardRect.top;
+
+    // Keep the counter button anchored when the reading start is already visible,
+    // and only scroll the page if it was obscured behind the sticky bar or pushed below view.
+    const isReadingObscuredAbove = readingTop < stickyBottom;
+    const isReadingOffScreenBelow = readingTop > window.innerHeight - 80;
+    if (!isReadingObscuredAbove && !isReadingOffScreenBelow) return;
+
     window.scrollBy({
-      top: card.getBoundingClientRect().top - stickyBottom - 8,
+      top: cardRect.top - stickyBottom - 8,
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     });
   }, [focusIndex]);

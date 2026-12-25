@@ -1,5 +1,5 @@
 {
-  "version": "0465fa22",
+  "version": "c47f9276",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -132,6 +132,10 @@
     "ludo": {
       "light": "dc18c21c",
       "dark": "2c85a7ae"
+    },
+    "martyrs": {
+      "light": "6c213f64",
+      "dark": "789caaa4"
     },
     "ministries": {
       "light": "98b05cbc",

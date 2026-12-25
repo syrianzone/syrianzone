@@ -30,6 +30,7 @@ import {
     AbroadIcon,
     CodexCommunityIcon,
     JobsIcon,
+    MartyrsIcon,
     GovAppsIcon,
     GovtCvsIcon,
     MishwarIcon,
@@ -60,6 +61,8 @@ import type {
     IncomingSuggestionsOverview,
     SuggestionModule,
 } from '@/Domain/suggestions/types';
+import { GOVERNORATES_BY_ID } from '@/Domain/geography/governorates';
+import { acceptLabel } from '@/Domain/suggestions/SuggestionsReviewPanel';
 import { transitAdminApi } from '@/Domain/transit/api';
 
 type SectionFilter = IncomingSectionId | 'all';
@@ -75,6 +78,7 @@ const SECTION_ICONS: Record<IncomingSectionId, React.ComponentType<{ className?:
     sites: SitesIcon,
     jobs: JobsIcon,
     codex: CodexCommunityIcon,
+    martyrs: MartyrsIcon,
     promises: PromisesIcon,
     places: MishwarIcon,
     transit: TransitIcon,
@@ -90,6 +94,7 @@ const DIRECTORY_SECTION_CAPABILITY: Record<SuggestionModule, Capability> = {
     sites: 'civic.sites',
     jobs: 'jobs.edit',
     codex: 'codex.edit',
+    martyrs: 'martyrs.edit',
 };
 
 const ITEM_TYPE_META: Record<
@@ -138,6 +143,10 @@ const PAYLOAD_LABELS: Record<string, string> = {
     organization: 'الجهة صاحبة الوظيفة',
     place: 'مكان العمل',
     deadline: 'آخر موعد للتقديم',
+    role: 'الصفة أو العمل',
+    governorate: 'المحافظة',
+    died_on: 'تاريخ الاستشهاد',
+    bio: 'النبذة',
     sources_count: 'المصادر',
     statement_date: 'تاريخ التصريح',
     origin: 'المصدر',
@@ -193,6 +202,7 @@ function formatPayloadValue(key: string, val: string | number | boolean): string
     if (key === 'report_reason' && str in PLACE_REPORT_REASON_LABELS) {
         return PLACE_REPORT_REASON_LABELS[str as PlaceReportReason];
     }
+    if (key === 'governorate') return GOVERNORATES_BY_ID[str]?.nameAr ?? str;
     if (key === 'origin' && str in ORIGIN_LABELS) {
         return ORIGIN_LABELS[str];
     }
@@ -854,7 +864,7 @@ export default function IncomingSuggestionsIndex({ initialOverview }: Props) {
                                                                     ) : (
                                                                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
                                                                     )}
-                                                                    تمت المعالجة
+                                                                    {acceptLabel(item.section, item.item_type === 'directory_add' ? 'add' : 'edit')}
                                                                 </Button>
                                                                 <Button
                                                                     type="button"

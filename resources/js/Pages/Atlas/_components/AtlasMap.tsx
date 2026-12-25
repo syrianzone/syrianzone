@@ -87,6 +87,7 @@ export const AtlasMap = memo(function AtlasMap({
   onHover,
   onUnfocus,
   underlay,
+  hatchUnderlayGaps = false,
   transparentFills = false,
   overlay,
   seaLabel = true,
@@ -110,6 +111,8 @@ export const AtlasMap = memo(function AtlasMap({
   onUnfocus: () => void;
   /** Raster or vector layer clipped to Syria's outline, drawn under borders and fills. */
   underlay?: ReactNode | ((frame: UnderlayFrame) => ReactNode);
+  /** Mark areas where the raster is transparent with the map's no-data pattern. */
+  hatchUnderlayGaps?: boolean;
   /** Keep fill paths transparent so `underlay` remains visible while clicks/hovers still work. */
   transparentFills?: boolean;
   /**
@@ -260,6 +263,12 @@ export const AtlasMap = memo(function AtlasMap({
             <path d={outline} className="fill-card" />
             {renderedUnderlay && (
               <g clipPath={`url(#${OUTLINE_CLIP_ID})`} className="pointer-events-none">
+                {hatchUnderlayGaps && (
+                  <>
+                    <rect width={width} height={height} className="fill-muted" />
+                    <rect width={width} height={height} fill={`url(#${HATCH_ID})`} />
+                  </>
+                )}
                 {renderedUnderlay}
               </g>
             )}

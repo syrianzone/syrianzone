@@ -1,6 +1,6 @@
 # Atlas vegetation cover
 
-Canonical route: `/atlas/vegetation` (`/ghars/vegetation` 301-redirects; deep links `?v=&style=&m=&u=&f=&c=&cls=&ym=&b=&a=&cm=&sp=`) · Page: `Pages/Atlas/Vegetation.tsx` · Controller: `App\Http\Controllers\AtlasController::vegetation`
+Canonical route: `/atlas/vegetation` (`/ghars/vegetation` 301-redirects; deep links `?v=&style=&m=&u=&f=&c=&cls=&ym=&b=&a=&cm=`) · Page: `Pages/Atlas/Vegetation.tsx` · Controller: `App\Http\Controllers\AtlasController::vegetation`
 
 Syria's vegetation cover, NASA MODIS NDVI time series (2012–2026), before/after
 satellite comparison, dekadal crop/drought monitoring, and 2001–2025 historical
@@ -38,7 +38,7 @@ to the active focus zoom. Four top-level views share the same stage and sidebar:
    peak spring frames (`2012–2026`) and recent monthly frames (`2025–2026`),
    updating the governorate ranking and pixel readout as you scrub (`?ym=`).
 3. **مقارنة قبل وبعد** (`v=compare`): compares any two MODIS dates with either
-   a zoom-locked draggable swipe curtain (`cm=swipe`, `?b=&a=&sp=`) or a
+   a zoom-locked draggable swipe curtain (`cm=swipe`, `?b=&a=`) or a
    diverging `Δ NDVI` change map (`cm=delta`), plus four curated presets and
    governorate change rankings.
 4. **الحالة الراهنة** (`v=condition`): FAO GIEWS / ASIS dekadal vegetation

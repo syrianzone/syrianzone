@@ -1308,6 +1308,8 @@ Public directory of open jobs across Syrian government portals, international ag
 | `PUT /api/v1/admin/jobs/{slug}` | `api.v1.admin.jobs.update` | `jobs_admin:jobs.edit` | `60/min` | Update an existing job listing |
 | `PATCH /api/v1/admin/jobs/{slug}/toggle` | `api.v1.admin.jobs.toggle` | `jobs_admin:jobs.edit` | `60/min` | Toggle `is_active` visibility for a job listing |
 
+The martyrs memorial's admin endpoint, `PUT /api/v1/admin/martyrs/{slug}` (`api.v1.admin.martyrs.update`, `martyrs_admin:martyrs.edit`, `60/min`), corrects or hides a person a visitor added. See [martyrs.md](../modules/martyrs.md).
+
 ---
 
 ## 18. Aman Digital Safety API (`/api/v1/aman/*`)

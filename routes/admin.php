@@ -19,6 +19,7 @@ use App\Http\Controllers\GovtCvAdminController;
 use App\Http\Controllers\GuessWhoAdminController;
 use App\Http\Controllers\IncomingSuggestionsAdminController;
 use App\Http\Controllers\JobsAdminController;
+use App\Http\Controllers\MartyrsAdminController;
 use App\Http\Controllers\PhonebookAdminController;
 use App\Http\Controllers\PlaceAdminController;
 use App\Http\Controllers\PlaceEditSuggestionController;
@@ -666,6 +667,25 @@ Route::prefix('v1/admin')
                 ->whereNumber('id')->defaults('module', 'codex')
                 ->middleware('codex_admin:codex.edit')
                 ->name('api.v1.admin.codex.suggestions.dismiss');
+        });
+
+        Route::prefix('martyrs')->middleware('martyrs_admin')->where(['slug' => '[a-z0-9-]+'])->group(function () {
+            Route::put('/{slug}', [MartyrsAdminController::class, 'update'])
+                ->middleware('martyrs_admin:martyrs.edit')
+                ->name('api.v1.admin.martyrs.update');
+
+            Route::get('/suggestions', [DirectorySuggestionAdminController::class, 'index'])
+                ->defaults('module', 'martyrs')
+                ->middleware('martyrs_admin:any')
+                ->name('api.v1.admin.martyrs.suggestions.index');
+            Route::post('/suggestions/{id}/accept', [DirectorySuggestionAdminController::class, 'accept'])
+                ->whereNumber('id')->defaults('module', 'martyrs')
+                ->middleware('martyrs_admin:martyrs.edit')
+                ->name('api.v1.admin.martyrs.suggestions.accept');
+            Route::post('/suggestions/{id}/dismiss', [DirectorySuggestionAdminController::class, 'dismiss'])
+                ->whereNumber('id')->defaults('module', 'martyrs')
+                ->middleware('martyrs_admin:martyrs.edit')
+                ->name('api.v1.admin.martyrs.suggestions.dismiss');
         });
 
         Route::middleware('site_admin')->group(function () {

@@ -74,6 +74,8 @@ final class PermissionCatalogue
 
     public const CODEX_DELETE = 'codex.delete';
 
+    public const MARTYRS_EDIT = 'martyrs.edit';
+
     public const TRANSIT_REVIEW_DRAFTS = 'transit.review_drafts';
 
     public const TRANSIT_APPROVE = 'transit.approve';
@@ -221,6 +223,9 @@ final class PermissionCatalogue
                 self::CODEX_TOGGLE => 'إظهار مشاريع كوديكس وإخفاؤها',
                 self::CODEX_DELETE => 'حذف مشاريع كوديكس',
             ],
+            'martyrs' => [
+                self::MARTYRS_EDIT => 'مراجعة اقتراحات شهداء الثورة وتعديل من أضافهم الزوار',
+            ],
             'transit' => [
                 self::TRANSIT_REVIEW_DRAFTS => 'مراجعة المسارات المقترحة',
                 self::TRANSIT_APPROVE => 'الموافقة على المسارات ونشرها',
@@ -316,6 +321,7 @@ final class PermissionCatalogue
             'abroad' => ['label' => 'السوريون في الخارج', 'icon' => 'abroad'],
             'jobs' => ['label' => 'فرص العمل', 'icon' => 'jobs'],
             'codex' => ['label' => 'مجتمع كوديكس', 'icon' => 'codex'],
+            'martyrs' => ['label' => 'شهداء الثورة', 'icon' => 'martyrs'],
             'transit' => ['label' => 'ترانزيت', 'icon' => 'transit'],
             'places' => ['label' => 'مشوار', 'icon' => 'places'],
             'phonebook' => ['label' => 'دليل الهاتف', 'icon' => 'phonebook'],

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DirectorySuggestion extends Model
 {
-    public const MODULES = ['govtcvs', 'syofficial', 'govapps', 'phonebook', 'abroad', 'sites', 'jobs', 'codex'];
+    public const MODULES = ['govtcvs', 'syofficial', 'govapps', 'phonebook', 'abroad', 'sites', 'jobs', 'codex', 'martyrs'];
 
     public const KINDS = ['add', 'edit'];
 

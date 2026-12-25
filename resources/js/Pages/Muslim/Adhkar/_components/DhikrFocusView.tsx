@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BookOpen, Check, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
+import { ScrollArea } from '@/Components/ui/scroll-area';
 import { dhikrId, type AdhkarPeriod, type DhikrEntry } from '@/Domain/adhkar/data';
 import { cn } from '@/Lib/utils';
 
@@ -18,6 +19,9 @@ interface Props {
 
 const RING_RADIUS = 56;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+const SCROLL_EDGE_EPSILON = 4;
+const OVERFLOW_THRESHOLD = 12;
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export default function DhikrFocusView({
   cardRef,
@@ -32,6 +36,53 @@ export default function DhikrFocusView({
 }: Props) {
   const safeIndex = Math.max(0, Math.min(entries.length - 1, activeIndex));
   const entry = entries[safeIndex];
+  const hasEntry = Boolean(entry);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [scrollState, setScrollState] = useState({ overflowing: false, up: false, down: false });
+
+  const updateScrollState = useCallback(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const overflowing = viewport.scrollHeight - viewport.clientHeight > OVERFLOW_THRESHOLD;
+    const up = overflowing && viewport.scrollTop > SCROLL_EDGE_EPSILON;
+    const down =
+      overflowing &&
+      viewport.scrollTop + viewport.clientHeight < viewport.scrollHeight - SCROLL_EDGE_EPSILON;
+    setScrollState((prev) =>
+      prev.overflowing === overflowing && prev.up === up && prev.down === down
+        ? prev
+        : { overflowing, up, down },
+    );
+  }, []);
+
+  useIsomorphicLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    viewport.scrollTop = 0;
+    updateScrollState();
+  }, [period, safeIndex, hasEntry, updateScrollState]);
+
+  useEffect(() => {
+    if (!hasEntry) return;
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+
+    viewport.addEventListener('scroll', updateScrollState, { passive: true });
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateScrollState);
+      observer.observe(viewport);
+      const inner = viewport.firstElementChild;
+      if (inner) observer.observe(inner);
+    }
+
+    return () => {
+      viewport.removeEventListener('scroll', updateScrollState);
+      observer?.disconnect();
+    };
+  }, [hasEntry, updateScrollState]);
+
   if (!entry) return null;
 
   const id = dhikrId(period, entry.order);
@@ -41,13 +92,14 @@ export default function DhikrFocusView({
   const ratio = entry.count > 0 ? Math.min(1, count / entry.count) : 0;
   const dashOffset = RING_CIRCUMFERENCE * (1 - ratio);
   const hasInfo = Boolean(entry.source || entry.fadl || entry.hadith_text || entry.explanation);
+  const isOverflowing = scrollState.overflowing;
 
   const canPrev = safeIndex > 0;
   const canNext = safeIndex < entries.length - 1;
 
   return (
     <div className="space-y-4">
-      {/* Compact step pills so the user can see their journey and jump anywhere */}
+      {/* Compact step pills with fixed width per item so switching dhikr never reflows rows */}
       <div
         className="flex flex-wrap items-center justify-center gap-0.5"
         role="group"
@@ -64,13 +116,13 @@ export default function DhikrFocusView({
               onClick={() => onSelectIndex(idx)}
               aria-label={`الذكر ${idx + 1}${itemDone ? '، مكتمل' : ''}`}
               aria-current={isCurrent ? 'step' : undefined}
-              className="group inline-flex h-8 min-w-6 cursor-pointer items-center justify-center rounded-full px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+              className="group inline-flex h-8 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full px-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
             >
               <span
                 aria-hidden="true"
                 className={cn(
                   'h-2.5 rounded-full transition-all',
-                  isCurrent ? 'w-7' : 'w-2.5 group-hover:opacity-80',
+                  isCurrent ? 'w-5' : 'w-2 group-hover:opacity-80',
                   itemDone
                     ? 'bg-success'
                     : isCurrent
@@ -90,17 +142,22 @@ export default function DhikrFocusView({
         data-complete={complete || undefined}
         aria-label={`الذكر ${safeIndex + 1} من ${entries.length}`}
         className={cn(
-          'rounded-2xl border p-5 transition-colors duration-200 sm:p-8',
+          'flex flex-col rounded-2xl border p-5 transition-colors duration-200 sm:p-7',
           complete ? 'border-success/35 bg-success/5' : 'border-border bg-card/80',
         )}
       >
-        <div className="mb-4 flex items-center justify-between gap-2 border-b border-border/60 pb-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-full bg-muted px-2.5 py-0.5 font-mono font-bold tabular-nums text-foreground">
+        <div className="mb-3 flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border/60 pb-2.5">
+          <div className="flex min-w-0 items-center gap-2 text-xs">
+            <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 font-mono font-bold tabular-nums text-foreground">
               {safeIndex + 1} / {entries.length}
             </span>
             {entry.count_description && (
-              <span className="font-medium text-muted-foreground">{entry.count_description}</span>
+              <span
+                title={entry.count_description}
+                className="truncate font-medium text-muted-foreground"
+              >
+                {entry.count_description}
+              </span>
             )}
           </div>
 
@@ -112,7 +169,7 @@ export default function DhikrFocusView({
               onClick={() => onShowInfo(entry)}
               aria-label={`المصدر والفضل للذكر ${safeIndex + 1}`}
               aria-haspopup="dialog"
-              className="h-9 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+              className="h-9 shrink-0 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
             >
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
               <span>المصدر والفضل</span>
@@ -120,18 +177,43 @@ export default function DhikrFocusView({
           )}
         </div>
 
-        <p className="whitespace-pre-line text-center text-xl font-medium leading-[2.3] text-foreground sm:text-2xl sm:leading-[2.35]">
-          {entry.content}
-        </p>
+        {/* Fixed-height reading pane keeps the counter ring anchored at a stable position */}
+        <ScrollArea
+          dir="ltr"
+          data-adhkar-reading-pane=""
+          type={isOverflowing ? 'always' : 'auto'}
+          viewportRef={viewportRef}
+          className="h-[clamp(12.5rem,34svh,16rem)] sm:h-[clamp(14.5rem,36svh,18.5rem)]"
+          viewportClassName={cn(
+            'focus-visible:ring-inset [&>div]:!flex [&>div]:min-h-full [&>div]:flex-col',
+            scrollState.up &&
+              scrollState.down &&
+              '[mask-image:linear-gradient(to_bottom,transparent,black_20px,black_calc(100%-24px),transparent)]',
+            !scrollState.up &&
+              scrollState.down &&
+              '[mask-image:linear-gradient(to_bottom,black,black_calc(100%-28px),transparent)]',
+            scrollState.up &&
+              !scrollState.down &&
+              '[mask-image:linear-gradient(to_bottom,transparent,black_20px,black)]',
+          )}
+          scrollbarClassName={cn('w-2 border-0 p-0.5', !isOverflowing && 'hidden')}
+          thumbClassName="bg-muted-foreground/35 transition-colors hover:bg-muted-foreground/60"
+        >
+          <div dir="rtl" className="my-auto w-full px-2 py-1 sm:px-3">
+            <p className="whitespace-pre-line text-center text-xl font-medium leading-[2.3] text-foreground sm:text-2xl sm:leading-[2.35]">
+              {entry.content}
+            </p>
 
-        {entry.fadl && (
-          <p className="mx-auto mt-4 max-w-xl rounded-xl border border-border/60 bg-background/60 px-4 py-2.5 text-center text-xs leading-6 text-muted-foreground">
-            {entry.fadl}
-          </p>
-        )}
+            {entry.fadl && (
+              <p className="mx-auto mt-4 max-w-xl rounded-xl border border-border/60 bg-background/60 px-4 py-2.5 text-center text-xs leading-6 text-muted-foreground">
+                {entry.fadl}
+              </p>
+            )}
+          </div>
+        </ScrollArea>
 
         {/* Centerpiece circular counter ring */}
-        <div className="mt-7 flex flex-col items-center gap-3">
+        <div className="mt-5 flex shrink-0 flex-col items-center gap-2.5 border-t border-border/40 pt-5 sm:mt-6 sm:pt-6">
           <button
             type="button"
             disabled={complete}
@@ -199,7 +281,7 @@ export default function DhikrFocusView({
             </span>
           </button>
 
-          <p className="text-xs font-medium text-muted-foreground">
+          <p className="min-h-5 text-xs font-medium leading-5 text-muted-foreground">
             {complete
               ? 'اكتمل هذا الذكر'
               : entry.count === 1
@@ -209,7 +291,7 @@ export default function DhikrFocusView({
         </div>
 
         {/* Navigation footer */}
-        <div className="mt-7 flex items-center justify-between gap-2 border-t border-border/60 pt-4">
+        <div className="mt-5 flex shrink-0 items-center justify-between gap-2 border-t border-border/60 pt-4 sm:mt-6">
           <Button
             type="button"
             variant="outline"
@@ -235,7 +317,7 @@ export default function DhikrFocusView({
               <span>تصفير</span>
             </Button>
           ) : (
-            <span className="text-xs text-muted-foreground" aria-hidden="true" />
+            <span className="h-10" aria-hidden="true" />
           )}
 
           <Button

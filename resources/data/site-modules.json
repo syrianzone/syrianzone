@@ -579,7 +579,7 @@
    "description": "دليل الحسابات والصفحات الرسمية للوزارات والمؤسسات السورية",
    "keywords": ["official accounts","social media","ministries","verified","pages"],
    "group": "state",
-   "groupOrder": 5
+   "groupOrder": 6
   },
   {
    "id": "phonebook",
@@ -676,6 +676,22 @@
    "keywords": ["transitional justice","accountability","documentation","trials","wanted"],
    "group": "state",
    "groupOrder": 4
+  },
+  {
+   "id": "martyrs",
+   "title": "شهداء الثورة",
+   "subtitle": "وجوه وأسماء من قضوا في الثورة السورية ومعركة ردع العدوان",
+   "href": "/martyrs",
+   "type": "web",
+   "target": "/martyrs",
+   "iconKey": "martyrs",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [],
+   "description": "وجوه وأسماء من قضوا في الثورة السورية ومعركة ردع العدوان",
+   "keywords": ["martyrs","memorial","revolution","victims","missing","deterrence of aggression"],
+   "group": "state",
+   "groupOrder": 5
   },
   {
    "id": "syid",
@@ -971,7 +987,7 @@
    "description": "رصد شهري مستقل لجودة وأمان وإمكانية وصول المواقع الحكومية السورية وتوفّرها ومطابقتها للدليل الاسترشادي لهيئة تقانة المعلومات (NAITS)",
    "keywords": ["government websites","monitor","uptime","web standards"],
    "group": "state",
-   "groupOrder": 6
+   "groupOrder": 7
   }
  ],
  "adminSections": [
@@ -988,6 +1004,7 @@
      "phonebook.edit",
      "abroad.edit",
      "jobs.edit",
+     "martyrs.edit",
      "promises.review",
      "places.review",
      "places.approve",
@@ -1092,6 +1109,15 @@
    "group": "directories",
    "gate": {
     "module": "codex"
+   }
+  },
+  {
+   "id": "martyrs",
+   "label": "شهداء الثورة",
+   "href": "/admin/martyrs",
+   "group": "directories",
+   "gate": {
+    "module": "martyrs"
    }
   },
   {

@@ -113,6 +113,39 @@ it('auto-disables looking_for_contributors for repos inactive for over 12 months
     expect($stale->fresh()->looking_for_contributors)->toBeFalse();
 });
 
+it('syncs Codex directory contributors into site_settings with bot filtering and ETag caching', function () {
+    $now = now()->timestamp;
+
+    Http::fake([
+        'https://api.github.com/repos/syrianzone/syrianzone/stats/contributors' => Http::response([
+            [
+                'total' => 12,
+                'author' => ['login' => 'hadealahmad', 'type' => 'User', 'avatar_url' => 'https://avatars.githubusercontent.com/u/1'],
+                'weeks' => [
+                    ['w' => $now - 2 * 86400, 'c' => 3],
+                    ['w' => $now - 14 * 86400, 'c' => 9],
+                ],
+            ],
+            [
+                'total' => 50,
+                'author' => ['login' => 'dependabot[bot]', 'type' => 'Bot', 'avatar_url' => ''],
+                'weeks' => [['w' => $now - 86400, 'c' => 50]],
+            ],
+        ], 200, ['ETag' => 'W/"contrib-etag-1"']),
+        'https://api.github.com/users/*' => Http::response(['name' => 'هادي الأحمد'], 200),
+    ]);
+
+    $this->artisan('codex:sync-contributors --limit=1')->assertSuccessful();
+
+    $stored = SiteSetting::where('key', SiteSetting::CODEX_CONTRIBUTORS_SNAPSHOT_KEY)->first();
+    expect($stored)->not->toBeNull()
+        ->and($stored->value['meta']['contributors_count'])->toBe(1)
+        ->and($stored->value['contributors'][0]['username'])->toBe('hadealahmad')
+        ->and($stored->value['contributors'][0]['weekly_contributions'])->toBe(3)
+        ->and($stored->value['contributors'][0]['monthly_contributions'])->toBe(12)
+        ->and($stored->value['contributors'][0]['total_contributions'])->toBe(12);
+});
+
 it('renders a Codex project detail page with SoftwareSourceCode JSON-LD and 404s unknown slugs', function () {
     $this->get('/codex/projects/syrian-zone')
         ->assertOk()

@@ -193,7 +193,7 @@
       "looking_for_contributors": false,
       "contribution_guide_ar": null,
       "is_featured": true,
-      "is_own_repo": true,
+      "is_own_repo": false,
       "sort_order": 6
     },
     {

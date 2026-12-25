@@ -17,6 +17,8 @@ class SiteSetting extends Model
 
     public const SITE_NAVIGATION_KEY = 'site_navigation';
 
+    public const CODEX_CONTRIBUTORS_SNAPSHOT_KEY = 'codex_contributors_snapshot';
+
     /** @var array{version?: string, aliases?: array<string, string>, icons?: array<string, array{light?: string, dark?: string}>}|null */
     private static ?array $moduleIconManifest = null;
 

@@ -3,6 +3,7 @@
 namespace App\Services\Codex;
 
 use App\Models\CodexProject;
+use App\Models\SiteSetting;
 use App\Support\Facts;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\LengthAwarePaginator as ConcretePaginator;
@@ -21,6 +22,8 @@ final class CodexData
 
     private const CACHE_KEY_GITHUB_CONTRIBUTORS = 'codex:github_contributors:v1';
 
+    private const CACHE_KEY_CONTRIBUTORS_DOC = 'codex:contributors_doc:v1';
+
     private const CACHE_TTL_SECONDS = 3600;
 
     private const DEVELOPERS_CACHE_TTL_SECONDS = 21600;
@@ -34,6 +37,7 @@ final class CodexData
         Cache::forget(self::CACHE_KEY_PROJECTS);
         Cache::forget(self::CACHE_KEY_DEVELOPERS);
         Cache::forget(self::CACHE_KEY_GITHUB_CONTRIBUTORS);
+        Cache::forget(self::CACHE_KEY_CONTRIBUTORS_DOC);
     }
 
     /**
@@ -325,7 +329,7 @@ final class CodexData
      */
     public function contributorsSyncedAt(): ?string
     {
-        $doc = Facts::json('codex-contributors');
+        $doc = $this->contributorsSnapshotDocument();
         $ts = $doc['meta']['synced_at'] ?? null;
 
         return is_string($ts) && $ts !== '' ? $ts : null;
@@ -333,10 +337,16 @@ final class CodexData
 
     public function githubContributorsSyncedAt(): ?string
     {
-        $doc = Facts::json('codex-contributors');
+        $doc = $this->contributorsSnapshotDocument();
         $ts = $doc['meta']['github_synced_at'] ?? null;
 
-        return is_string($ts) && $ts !== '' ? $ts : null;
+        if (is_string($ts) && $ts !== '') {
+            return $ts;
+        }
+
+        $seedTs = Facts::json('codex-contributors')['meta']['github_synced_at'] ?? null;
+
+        return is_string($seedTs) && $seedTs !== '' ? $seedTs : null;
     }
 
     /**
@@ -639,11 +649,38 @@ final class CodexData
     }
 
     /**
+     * Prefer the live DB snapshot written by `codex:sync-contributors` (persisted
+     * in `site_settings` so it survives blue/green deploys), falling back cleanly
+     * to the committed seed `resources/data/codex-contributors.json`.
+     *
+     * @return array<string, mixed>
+     */
+    private function contributorsSnapshotDocument(): array
+    {
+        return Cache::remember(self::CACHE_KEY_CONTRIBUTORS_DOC, self::CACHE_TTL_SECONDS, function (): array {
+            try {
+                if (Schema::hasTable('site_settings')) {
+                    $row = SiteSetting::where('key', SiteSetting::CODEX_CONTRIBUTORS_SNAPSHOT_KEY)->first();
+                    if ($row && is_array($row->value) && is_array($row->value['contributors'] ?? null)) {
+                        return $row->value;
+                    }
+                }
+            } catch (\Throwable) {
+                // Fall back to committed seed file.
+            }
+
+            $seed = Facts::json('codex-contributors');
+
+            return is_array($seed) ? $seed : [];
+        });
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     private function contributorsFromSnapshot(): array
     {
-        $doc = Facts::json('codex-contributors');
+        $doc = $this->contributorsSnapshotDocument();
         $list = $doc['contributors'] ?? [];
 
         return is_array($list) && array_is_list($list) ? $list : [];

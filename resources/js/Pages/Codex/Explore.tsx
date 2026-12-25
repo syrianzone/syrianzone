@@ -151,7 +151,7 @@ function PodiumCard({
                                 <Link
                                     key={p.slug}
                                     href={`/codex/projects/${p.slug}`}
-                                    className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/40 px-2.5 py-0.5 text-xs text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                                    className="inline-flex min-h-6 items-center gap-1 rounded-full border border-border/70 bg-muted/40 px-2.5 py-1 text-xs text-foreground transition-colors hover:border-primary/40 hover:text-primary"
                                 >
                                     <FolderGit2 className="h-3 w-3 text-primary" aria-hidden="true" />
                                     <span>{p.name_ar}</span>
@@ -648,7 +648,7 @@ export default function CodexExplore({
                                                                     <Link
                                                                         key={p.slug}
                                                                         href={`/codex/projects/${p.slug}`}
-                                                                        className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-muted/40 px-2 py-0.5 text-xs text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                                                                        className="inline-flex min-h-6 items-center gap-1 rounded-md border border-border/60 bg-muted/40 px-2 py-1 text-xs text-foreground transition-colors hover:border-primary/40 hover:text-primary"
                                                                     >
                                                                         <FolderGit2 className="h-3 w-3 text-primary" aria-hidden="true" />
                                                                         <span>{p.name_ar}</span>

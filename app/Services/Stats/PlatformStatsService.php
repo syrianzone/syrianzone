@@ -587,8 +587,8 @@ final class PlatformStatsService
         ];
 
         if (Schema::hasTable('house_members_2026')) {
-            $house['total'] = HouseMember2026::count();
-            $house['top_governorates'] = HouseMember2026::query()
+            $house['total'] = HouseMember2026::where('status', 'active')->count();
+            $house['top_governorates'] = HouseMember2026::where('status', 'active')
                 ->selectRaw('governorate_ar, COUNT(*) as c')
                 ->whereNotNull('governorate_ar')
                 ->where('governorate_ar', '!=', '')
@@ -1036,7 +1036,7 @@ final class PlatformStatsService
                 'key' => 'house',
                 'label' => 'أعضاء مجلس الشعب',
                 'href' => '/house',
-                'count' => Schema::hasTable('house_members_2026') ? HouseMember2026::count() : 0,
+                'count' => Schema::hasTable('house_members_2026') ? HouseMember2026::where('status', 'active')->count() : 0,
             ],
             [
                 'key' => 'phonebook',

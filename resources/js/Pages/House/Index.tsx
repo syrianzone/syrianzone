@@ -30,17 +30,17 @@ export default function HousePage({ members2026 }: Props) {
     }, []);
 
     const members = useMemo(() => buildRoster(members2026), [members2026]);
-    const female = members.filter((m) => (m.status || 'active') === 'active' && m.gender === 'F').length;
-    const male = members.filter((m) => (m.status || 'active') === 'active' && m.gender !== 'F').length;
+    const sitting = useMemo(() => members.filter((m) => (m.status || 'active') === 'active'), [members]);
+    const female = sitting.filter((m) => m.gender === 'F').length;
 
     return (
         <MainLayout>
             <div className="min-h-dvh bg-background">
-                <Hero2026 total={members.length} female={female} male={male} />
+                <Hero2026 total={sitting.length} female={female} male={sitting.length - female} />
                 <PageBody className="space-y-3">
                     <AssemblyExplorer members={members} />
 
-                    <NamesByGovernorate members={members} />
+                    <NamesByGovernorate members={sitting} />
 
                     <div id="historical-archive" className="scroll-mt-24">
                         <Accordion type="single" value={archiveOpen ? 'archive' : ''} onValueChange={(v) => setArchiveOpen(v === 'archive')}>

@@ -103,12 +103,13 @@ export function AssemblyExplorer({ title, members }: { title: string; members: r
     const stage = useRef<HTMLElement>(null);
     const heading = useRef<HTMLHeadingElement>(null);
     const left = useRef<string | null | undefined>(undefined);
-    // Bring the new picture's top into view before the seats measure where they fly to.
+    // Bring the new picture's top out from under the site's header before the seats measure where they fly to.
     useLayoutEffect(() => {
         const from = left.current;
         left.current = open;
         if (from === undefined || from === open || !stage.current) return;
-        if (stage.current.getBoundingClientRect().top < 0) stage.current.scrollIntoView({ behavior: 'instant' });
+        const clear = Number.parseFloat(getComputedStyle(stage.current).scrollMarginTop);
+        if (stage.current.getBoundingClientRect().top < clear) stage.current.scrollIntoView({ behavior: 'instant' });
         const target = open
             ? heading.current
             : [...stage.current.querySelectorAll<HTMLElement>(`[data-governorate="${from}"]`)].find((button) => button.offsetParent);

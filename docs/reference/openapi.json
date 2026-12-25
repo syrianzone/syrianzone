@@ -23529,6 +23529,24 @@
                                                                 "commits": {
                                                                     "type": "integer"
                                                                 },
+                                                                "weekly_contributions": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "monthly_contributions": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "yearly_contributions": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                },
                                                                 "role_ar": {
                                                                     "type": [
                                                                         "string",
@@ -23540,6 +23558,9 @@
                                                                 "slug",
                                                                 "name_ar",
                                                                 "commits",
+                                                                "weekly_contributions",
+                                                                "monthly_contributions",
+                                                                "yearly_contributions",
                                                                 "role_ar"
                                                             ]
                                                         }

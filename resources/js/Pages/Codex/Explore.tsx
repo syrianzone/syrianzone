@@ -30,6 +30,7 @@ import { cn } from '@/Lib/utils';
 import {
     formatCodexDate,
     formatCodexNumber,
+    sumProjectContributions,
     type DeveloperMetricKey,
 } from '@/Domain/codex/data';
 import type {
@@ -46,7 +47,7 @@ interface DisplayContributor {
     display_name: string | null;
     avatar_url: string;
     github_url: string;
-    score: number;
+    score: number | null;
     projects: CodexDeveloperProjectRef[];
 }
 
@@ -129,7 +130,7 @@ function PodiumCard({
 
                     <div>
                         <div className="text-2xl font-extrabold tabular-nums text-primary">
-                            {formatCodexNumber(contributor.score)}
+                            {contributor.score === null ? '—' : formatCodexNumber(contributor.score)}
                         </div>
                         <div className="text-xs text-muted-foreground">
                             مساهمة ({periodLabel})
@@ -322,10 +323,9 @@ export default function CodexExplore({
                         selectedSet.size > 0
                             ? dev.projects.filter((p) => selectedSet.has(p.slug))
                             : dev.projects;
-                    // When filtering by specific project(s) under "total", rank by commits inside those project(s).
                     const score =
-                        selectedSet.size > 0 && period === 'total'
-                            ? matchedProjects.reduce((sum, p) => sum + p.commits, 0)
+                        selectedSet.size > 0
+                            ? sumProjectContributions(matchedProjects, metricKey)
                             : dev[metricKey];
 
                     return {
@@ -339,7 +339,7 @@ export default function CodexExplore({
                 })
                 .sort(
                     (a, b) =>
-                        b.score - a.score || a.username.localeCompare(b.username),
+                        (b.score ?? -1) - (a.score ?? -1) || a.username.localeCompare(b.username),
                 );
         } else {
             const ghMetric =
@@ -378,9 +378,10 @@ export default function CodexExplore({
         // When browsing (no search query), cap trailing zero-activity rows to 5
         // so short periods ("this week" / "today") never render long walls of 0s.
         if (!normalizedQuery) {
-            const active = items.filter((item) => item.score > 0);
+            const active = items.filter((item) => (item.score ?? 0) > 0);
             const zeros = items.filter((item) => item.score === 0).slice(0, 5);
-            return [...active, ...zeros];
+            const unknown = items.filter((item) => item.score === null);
+            return [...active, ...zeros, ...unknown];
         }
 
         return items;
@@ -388,7 +389,7 @@ export default function CodexExplore({
 
     const showPodium =
         !hasSearchOrFilter &&
-        filtered.filter((item) => item.score > 0).length >= 3;
+        filtered.filter((item) => (item.score ?? 0) > 0).length >= 3;
     const podium = showPodium ? filtered.slice(0, 3) : [];
     const roster = showPodium ? filtered.slice(3) : filtered;
     const rankOffset = showPodium ? 4 : 1;
@@ -662,7 +663,7 @@ export default function CodexExplore({
                                                 <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
                                                     <div className="text-end">
                                                         <div className="text-sm font-extrabold tabular-nums text-foreground">
-                                                            {formatCodexNumber(contributor.score)}
+                                                            {contributor.score === null ? '—' : formatCodexNumber(contributor.score)}
                                                         </div>
                                                         <div className="text-[11px] text-muted-foreground">
                                                             {activePeriodLabel}

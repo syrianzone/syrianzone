@@ -2,6 +2,7 @@ import { normalizeArabic } from '@/Lib/arabic';
 import type {
     CodexCategory,
     CodexDeveloper,
+    CodexDeveloperProjectRef,
     CodexProject,
     CodexStatus,
 } from './types';
@@ -75,6 +76,19 @@ export const DEVELOPER_METRIC_LABELS: Record<DeveloperMetricKey, string> = {
     monthly_contributions: 'هذا الشهر',
     weekly_contributions: 'هذا الأسبوع',
 };
+
+export function sumProjectContributions(
+    projects: readonly CodexDeveloperProjectRef[],
+    metric: DeveloperMetricKey,
+): number | null {
+    let total = 0;
+    for (const project of projects) {
+        const count = metric === 'total_contributions' ? project.commits : project[metric];
+        if (count == null) return null;
+        total += count;
+    }
+    return total;
+}
 
 const numberFormatter = new Intl.NumberFormat('ar-SY-u-nu-latn');
 const dateFormatter = new Intl.DateTimeFormat('ar-SY-u-nu-latn', {

@@ -75,7 +75,9 @@ def apply_github_payload(project: dict[str, Any], payload: dict[str, Any], synce
     updated["forks_count"] = int(payload.get("forks_count") or 0)
     updated["open_issues_count"] = int(payload.get("open_issues_count") or 0)
 
-    if payload.get("html_url"):
+    current_url = str(project.get("github_url") or "").strip().rstrip("/")
+    canonical_url = "https://github.com/" + str(project.get("github_repo") or "").strip()
+    if payload.get("html_url") and (not current_url or current_url.lower() == canonical_url.lower()):
         updated["github_url"] = str(payload["html_url"])
 
     if payload.get("pushed_at"):

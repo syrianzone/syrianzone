@@ -1,6 +1,6 @@
 {
   "meta": {
-    "synced_at": "2026-12-25T20:21:56Z",
+    "synced_at": "2026-12-25T23:08:50Z",
     "projects_scanned": 22,
     "contributors_count": 111,
     "source": "codex-projects-github-rest",
@@ -19,25 +19,41 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 1197,
+          "weekly_contributions": 266,
+          "monthly_contributions": 534,
+          "yearly_contributions": 1153,
           "role_ar": null
         },
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 532,
+          "weekly_contributions": 94,
+          "monthly_contributions": 289,
+          "yearly_contributions": 532,
           "role_ar": null
         },
         {
           "slug": "quran-pm",
           "name_ar": "مدير الأصول القرآنية (quran-pm)",
+          "github_repo": "Itqan-community/quran-pm",
           "commits": 121,
+          "weekly_contributions": 4,
+          "monthly_contributions": 53,
+          "yearly_contributions": 121,
           "role_ar": null
         },
         {
           "slug": "mushaf-imad-flutter",
           "name_ar": "مصحف عماد (Flutter)",
+          "github_repo": "Itqan-community/mushaf-imad-flutter",
           "commits": 36,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 36,
           "role_ar": null
         }
       ]
@@ -54,13 +70,21 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 1085,
+          "weekly_contributions": 43,
+          "monthly_contributions": 268,
+          "yearly_contributions": 838,
           "role_ar": "مؤسس ومشرف"
         },
         {
           "slug": "wasfatna",
           "name_ar": "وصفاتنا — منصة وصفات المطبخ السوري",
+          "github_repo": "hadealahmad/wasfatna",
           "commits": 51,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 50,
           "role_ar": "مؤسس"
         }
       ]
@@ -77,7 +101,11 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 610,
+          "weekly_contributions": 0,
+          "monthly_contributions": 564,
+          "yearly_contributions": 610,
           "role_ar": null
         }
       ]
@@ -94,13 +122,21 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 446,
+          "weekly_contributions": 30,
+          "monthly_contributions": 81,
+          "yearly_contributions": 207,
           "role_ar": null
         },
         {
           "slug": "wasfatna",
           "name_ar": "وصفاتنا — منصة وصفات المطبخ السوري",
+          "github_repo": "hadealahmad/wasfatna",
           "commits": 15,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 15,
           "role_ar": null
         }
       ]
@@ -117,25 +153,41 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 187,
+          "weekly_contributions": 12,
+          "monthly_contributions": 33,
+          "yearly_contributions": 187,
           "role_ar": null
         },
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 120,
+          "weekly_contributions": 1,
+          "monthly_contributions": 1,
+          "yearly_contributions": 88,
           "role_ar": null
         },
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 60,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 60,
           "role_ar": null
         },
         {
           "slug": "mushaf-imad-flutter",
           "name_ar": "مصحف عماد (Flutter)",
+          "github_repo": "Itqan-community/mushaf-imad-flutter",
           "commits": 9,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 9,
           "role_ar": null
         }
       ]
@@ -152,13 +204,21 @@
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 286,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 190,
           "role_ar": null
         },
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 7,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 7,
           "role_ar": null
         }
       ]
@@ -175,13 +235,21 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 226,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 120,
           "role_ar": null
         },
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 3,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 3,
           "role_ar": null
         }
       ]
@@ -198,13 +266,21 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 218,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 3,
           "role_ar": null
         },
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -221,7 +297,11 @@
         {
           "slug": "quran-apps-directory",
           "name_ar": "دليل التطبيقات القرآنية المفتوح",
+          "github_repo": "Itqan-community/quran-apps-directory",
           "commits": 188,
+          "weekly_contributions": 0,
+          "monthly_contributions": 11,
+          "yearly_contributions": 188,
           "role_ar": null
         }
       ]
@@ -238,43 +318,71 @@
         {
           "slug": "learning-studio",
           "name_ar": "استوديو التعلّم (Learning Studio)",
+          "github_repo": "Syrian-Open-Source/learning-studio",
           "commits": 60,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         },
         {
           "slug": "laravel-relational-metrics",
           "name_ar": "Laravel Relational Metrics",
+          "github_repo": "Syrian-Open-Source/laravel-relational-metrics",
           "commits": 29,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         },
         {
           "slug": "laravel-query-helper",
           "name_ar": "Laravel Query Helper",
+          "github_repo": "Syrian-Open-Source/laravel-query-helper",
           "commits": 24,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         },
         {
           "slug": "medium-rtl-extension",
           "name_ar": "إضافة دعم العربية (RTL) لمنصة Medium",
+          "github_repo": "Syrian-Open-Source/medium-rtl-extension",
           "commits": 21,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         },
         {
           "slug": "nodejs-studio",
           "name_ar": "Node.js Studio",
+          "github_repo": "Syrian-Open-Source/nodejs-studio",
           "commits": 3,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         },
         {
           "slug": "social-api",
           "name_ar": "Social API للمصادقة الاجتماعية في Laravel",
+          "github_repo": "Syrian-Open-Source/social-api",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         },
         {
           "slug": "custom-snap",
           "name_ar": "Custom Snap — تمرير ذكي لأقسام الويب",
+          "github_repo": "Syrian-Open-Source/custom-snap",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -291,7 +399,11 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 79,
+          "weekly_contributions": 4,
+          "monthly_contributions": 46,
+          "yearly_contributions": 68,
           "role_ar": null
         }
       ]
@@ -308,19 +420,31 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 36,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 36,
           "role_ar": null
         },
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 27,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 27,
           "role_ar": null
         },
         {
           "slug": "mushaf-imad-flutter",
           "name_ar": "مصحف عماد (Flutter)",
+          "github_repo": "Itqan-community/mushaf-imad-flutter",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 1,
           "role_ar": null
         }
       ]
@@ -337,7 +461,11 @@
         {
           "slug": "syrian-segoe",
           "name_ar": "SyrianSegoe — تخصيص خطوط نظام ويندوز",
+          "github_repo": "SyrianTurk/SyrianSegoe",
           "commits": 61,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 61,
           "role_ar": "مطور المشروع"
         }
       ]
@@ -354,7 +482,11 @@
         {
           "slug": "syria-marks",
           "name_ar": "بوت نتائج الشهادات السورية",
+          "github_repo": "ObaidaNa/syria-marks",
           "commits": 58,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": "مطور المشروع"
         }
       ]
@@ -371,7 +503,11 @@
         {
           "slug": "cham-city-3d",
           "name_ar": "محاكاة ثلاثية الأبعاد لشام سيتي سنتر",
+          "github_repo": "Zaid-Al-Habbal/cham-city-3D",
           "commits": 57,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 3,
           "role_ar": "مطور المشروع"
         }
       ]
@@ -388,7 +524,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 56,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 56,
           "role_ar": null
         }
       ]
@@ -405,13 +545,21 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 49,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         },
         {
           "slug": "syrian-flag-replacer",
           "name_ar": "مبدّل العلم السوري للمتصفح",
+          "github_repo": "syrianzone/Twitter-SVG-Syrian-Flag-Replacer",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -428,7 +576,11 @@
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 44,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -445,7 +597,11 @@
         {
           "slug": "custom-snap",
           "name_ar": "Custom Snap — تمرير ذكي لأقسام الويب",
+          "github_repo": "Syrian-Open-Source/custom-snap",
           "commits": 42,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -462,7 +618,11 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 39,
+          "weekly_contributions": 39,
+          "monthly_contributions": 39,
+          "yearly_contributions": 39,
           "role_ar": null
         }
       ]
@@ -479,13 +639,21 @@
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 19,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 19,
           "role_ar": null
         },
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 11,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 11,
           "role_ar": null
         }
       ]
@@ -502,7 +670,11 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 29,
+          "weekly_contributions": 3,
+          "monthly_contributions": 22,
+          "yearly_contributions": 29,
           "role_ar": null
         }
       ]
@@ -519,7 +691,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 26,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 26,
           "role_ar": null
         }
       ]
@@ -536,31 +712,51 @@
         {
           "slug": "laravel-short-artisan",
           "name_ar": "Laravel Short Artisan",
+          "github_repo": "Syrian-Open-Source/laravel-short-artisan",
           "commits": 20,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         },
         {
           "slug": "laravel-query-helper",
           "name_ar": "Laravel Query Helper",
+          "github_repo": "Syrian-Open-Source/laravel-query-helper",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         },
         {
           "slug": "laravel-relational-metrics",
           "name_ar": "Laravel Relational Metrics",
+          "github_repo": "Syrian-Open-Source/laravel-relational-metrics",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         },
         {
           "slug": "learning-studio",
           "name_ar": "استوديو التعلّم (Learning Studio)",
+          "github_repo": "Syrian-Open-Source/learning-studio",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         },
         {
           "slug": "nodejs-studio",
           "name_ar": "Node.js Studio",
+          "github_repo": "Syrian-Open-Source/nodejs-studio",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -577,13 +773,21 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 11,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 11,
           "role_ar": null
         },
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 11,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 11,
           "role_ar": null
         }
       ]
@@ -600,7 +804,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 20,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 20,
           "role_ar": null
         }
       ]
@@ -617,7 +825,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 20,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 20,
           "role_ar": null
         }
       ]
@@ -634,13 +846,21 @@
         {
           "slug": "social-api",
           "name_ar": "Social API للمصادقة الاجتماعية في Laravel",
+          "github_repo": "Syrian-Open-Source/social-api",
           "commits": 17,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         },
         {
           "slug": "learning-studio",
           "name_ar": "استوديو التعلّم (Learning Studio)",
+          "github_repo": "Syrian-Open-Source/learning-studio",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -657,7 +877,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 17,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -674,7 +898,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 16,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 16,
           "role_ar": null
         }
       ]
@@ -691,7 +919,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 16,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 16,
           "role_ar": null
         }
       ]
@@ -708,13 +940,21 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 8,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         },
         {
           "slug": "syrian-zone-laqta",
           "name_ar": "لقطة — أرشيف الصور السوري المفتوح",
+          "github_repo": "syrianzone/laqta",
           "commits": 8,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 8,
           "role_ar": null
         }
       ]
@@ -731,7 +971,11 @@
         {
           "slug": "nodejs-studio",
           "name_ar": "Node.js Studio",
+          "github_repo": "Syrian-Open-Source/nodejs-studio",
           "commits": 16,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -748,13 +992,21 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 14,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 14,
           "role_ar": null
         },
         {
           "slug": "quran-pm",
           "name_ar": "مدير الأصول القرآنية (quran-pm)",
+          "github_repo": "Itqan-community/quran-pm",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 1,
           "role_ar": null
         }
       ]
@@ -771,7 +1023,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 14,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 14,
           "role_ar": null
         }
       ]
@@ -788,13 +1044,21 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 10,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 10,
           "role_ar": null
         },
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 3,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 3,
           "role_ar": null
         }
       ]
@@ -811,7 +1075,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 13,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 13,
           "role_ar": null
         }
       ]
@@ -828,7 +1096,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 12,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 12,
           "role_ar": null
         }
       ]
@@ -845,7 +1117,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 12,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 12,
           "role_ar": null
         }
       ]
@@ -862,7 +1138,11 @@
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 11,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 11,
           "role_ar": null
         }
       ]
@@ -879,7 +1159,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 10,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 10,
           "role_ar": null
         }
       ]
@@ -896,7 +1180,11 @@
         {
           "slug": "syria-marks",
           "name_ar": "بوت نتائج الشهادات السورية",
+          "github_repo": "ObaidaNa/syria-marks",
           "commits": 10,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -913,7 +1201,11 @@
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 9,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 9,
           "role_ar": null
         }
       ]
@@ -930,7 +1222,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 8,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 8,
           "role_ar": null
         }
       ]
@@ -947,13 +1243,21 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 6,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 6,
           "role_ar": null
         },
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -970,7 +1274,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 8,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 8,
           "role_ar": null
         }
       ]
@@ -987,7 +1295,32 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 8,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 8,
+          "role_ar": null
+        }
+      ]
+    },
+    {
+      "username": "nour29110",
+      "display_name": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/172850314?v=4",
+      "weekly_contributions": 5,
+      "monthly_contributions": 5,
+      "yearly_contributions": 8,
+      "total_contributions": 8,
+      "projects": [
+        {
+          "slug": "syrian-zone",
+          "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
+          "commits": 8,
+          "weekly_contributions": 5,
+          "monthly_contributions": 5,
+          "yearly_contributions": 8,
           "role_ar": null
         }
       ]
@@ -1004,7 +1337,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 8,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 8,
           "role_ar": null
         }
       ]
@@ -1021,13 +1358,21 @@
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 5,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 5,
           "role_ar": null
         },
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 3,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 3,
           "role_ar": null
         }
       ]
@@ -1044,7 +1389,11 @@
         {
           "slug": "learning-studio",
           "name_ar": "استوديو التعلّم (Learning Studio)",
+          "github_repo": "Syrian-Open-Source/learning-studio",
           "commits": 8,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -1061,24 +1410,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 7,
-          "role_ar": null
-        }
-      ]
-    },
-    {
-      "username": "nour29110",
-      "display_name": null,
-      "avatar_url": "https://avatars.githubusercontent.com/u/172850314?v=4",
-      "weekly_contributions": 4,
-      "monthly_contributions": 4,
-      "yearly_contributions": 7,
-      "total_contributions": 7,
-      "projects": [
-        {
-          "slug": "syrian-zone",
-          "name_ar": "المساحة السورية (Syrian Zone)",
-          "commits": 7,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 7,
           "role_ar": null
         }
       ]
@@ -1095,7 +1431,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 7,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 7,
           "role_ar": null
         }
       ]
@@ -1112,7 +1452,11 @@
         {
           "slug": "laravel-relational-metrics",
           "name_ar": "Laravel Relational Metrics",
+          "github_repo": "Syrian-Open-Source/laravel-relational-metrics",
           "commits": 7,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -1129,7 +1473,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 6,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 6,
           "role_ar": null
         }
       ]
@@ -1146,7 +1494,11 @@
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 6,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 6,
           "role_ar": null
         }
       ]
@@ -1163,7 +1515,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 6,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 6,
           "role_ar": null
         }
       ]
@@ -1180,7 +1536,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 6,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 6,
           "role_ar": null
         }
       ]
@@ -1197,7 +1557,11 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 6,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -1214,7 +1578,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 5,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 5,
           "role_ar": null
         }
       ]
@@ -1231,7 +1599,11 @@
         {
           "slug": "syrotp",
           "name_ar": "SyrOTP — بروتوكول تحقق عكسي بالرسائل النصية",
+          "github_repo": "SYR-ROOT/syrotp",
           "commits": 5,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 5,
           "role_ar": "فريق المشروع"
         }
       ]
@@ -1248,13 +1620,21 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         },
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -1271,7 +1651,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 4,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 4,
           "role_ar": null
         }
       ]
@@ -1288,7 +1672,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 4,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 4,
           "role_ar": null
         }
       ]
@@ -1305,7 +1693,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 4,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 4,
           "role_ar": null
         }
       ]
@@ -1322,7 +1714,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 4,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 4,
           "role_ar": null
         }
       ]
@@ -1339,7 +1735,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 4,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 4,
           "role_ar": null
         }
       ]
@@ -1356,7 +1756,11 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 4,
+          "weekly_contributions": 0,
+          "monthly_contributions": 4,
+          "yearly_contributions": 4,
           "role_ar": null
         }
       ]
@@ -1373,7 +1777,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 4,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 4,
           "role_ar": null
         }
       ]
@@ -1390,7 +1798,11 @@
         {
           "slug": "social-api",
           "name_ar": "Social API للمصادقة الاجتماعية في Laravel",
+          "github_repo": "Syrian-Open-Source/social-api",
           "commits": 4,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -1407,7 +1819,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 3,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 3,
           "role_ar": null
         }
       ]
@@ -1424,7 +1840,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 3,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 3,
           "role_ar": null
         }
       ]
@@ -1441,7 +1861,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 3,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 3,
           "role_ar": null
         }
       ]
@@ -1458,7 +1882,11 @@
         {
           "slug": "medium-rtl-extension",
           "name_ar": "إضافة دعم العربية (RTL) لمنصة Medium",
+          "github_repo": "Syrian-Open-Source/medium-rtl-extension",
           "commits": 3,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -1475,7 +1903,11 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 3,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -1492,7 +1924,11 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -1509,7 +1945,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -1526,7 +1966,11 @@
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -1543,7 +1987,11 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -1560,7 +2008,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -1577,7 +2029,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -1594,7 +2050,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -1611,7 +2071,11 @@
         {
           "slug": "mushaf-imad-flutter",
           "name_ar": "مصحف عماد (Flutter)",
+          "github_repo": "Itqan-community/mushaf-imad-flutter",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -1628,7 +2092,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -1645,7 +2113,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -1662,7 +2134,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -1679,7 +2155,11 @@
         {
           "slug": "ratq",
           "name_ar": "رتق — خارطة طريق تقنيات القرآن",
+          "github_repo": "Itqan-community/RATQ",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -1696,7 +2176,11 @@
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -1713,7 +2197,11 @@
         {
           "slug": "mushaf-imad-flutter",
           "name_ar": "مصحف عماد (Flutter)",
+          "github_repo": "Itqan-community/mushaf-imad-flutter",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 2,
           "role_ar": null
         }
       ]
@@ -1730,7 +2218,11 @@
         {
           "slug": "learning-studio",
           "name_ar": "استوديو التعلّم (Learning Studio)",
+          "github_repo": "Syrian-Open-Source/learning-studio",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -1747,7 +2239,11 @@
         {
           "slug": "social-api",
           "name_ar": "Social API للمصادقة الاجتماعية في Laravel",
+          "github_repo": "Syrian-Open-Source/social-api",
           "commits": 2,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -1764,7 +2260,11 @@
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 1,
           "role_ar": null
         }
       ]
@@ -1781,7 +2281,11 @@
         {
           "slug": "mushaf-imad-flutter",
           "name_ar": "مصحف عماد (Flutter)",
+          "github_repo": "Itqan-community/mushaf-imad-flutter",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 1,
           "role_ar": null
         }
       ]
@@ -1798,7 +2302,11 @@
         {
           "slug": "mushaf-imad-flutter",
           "name_ar": "مصحف عماد (Flutter)",
+          "github_repo": "Itqan-community/mushaf-imad-flutter",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 1,
           "role_ar": null
         }
       ]
@@ -1815,7 +2323,11 @@
         {
           "slug": "mushaf-imad-flutter",
           "name_ar": "مصحف عماد (Flutter)",
+          "github_repo": "Itqan-community/mushaf-imad-flutter",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 1,
           "role_ar": null
         }
       ]
@@ -1832,7 +2344,11 @@
         {
           "slug": "mushaf-imad-flutter",
           "name_ar": "مصحف عماد (Flutter)",
+          "github_repo": "Itqan-community/mushaf-imad-flutter",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 1,
           "role_ar": null
         }
       ]
@@ -1849,7 +2365,11 @@
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 1,
           "role_ar": null
         }
       ]
@@ -1866,7 +2386,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 1,
           "role_ar": null
         }
       ]
@@ -1883,7 +2407,11 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 1,
+          "weekly_contributions": 1,
+          "monthly_contributions": 1,
+          "yearly_contributions": 1,
           "role_ar": null
         }
       ]
@@ -1900,7 +2428,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 1,
           "role_ar": null
         }
       ]
@@ -1917,7 +2449,11 @@
         {
           "slug": "itqan-cms-frontend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الأمامية)",
+          "github_repo": "Itqan-community/cms-frontend",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 1,
           "role_ar": null
         }
       ]
@@ -1934,7 +2470,11 @@
         {
           "slug": "mushaf-imad-flutter",
           "name_ar": "مصحف عماد (Flutter)",
+          "github_repo": "Itqan-community/mushaf-imad-flutter",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 1,
           "role_ar": null
         }
       ]
@@ -1951,7 +2491,11 @@
         {
           "slug": "mushaf-imad-flutter",
           "name_ar": "مصحف عماد (Flutter)",
+          "github_repo": "Itqan-community/mushaf-imad-flutter",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 1,
           "role_ar": null
         }
       ]
@@ -1968,7 +2512,11 @@
         {
           "slug": "itqan-cms-backend",
           "name_ar": "إتقان — نظام إدارة المحتوى القرآني (الواجهة الخلفية)",
+          "github_repo": "Itqan-community/cms-backend",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 1,
           "role_ar": null
         }
       ]
@@ -1985,7 +2533,11 @@
         {
           "slug": "learning-studio",
           "name_ar": "استوديو التعلّم (Learning Studio)",
+          "github_repo": "Syrian-Open-Source/learning-studio",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -2002,7 +2554,11 @@
         {
           "slug": "learning-studio",
           "name_ar": "استوديو التعلّم (Learning Studio)",
+          "github_repo": "Syrian-Open-Source/learning-studio",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -2019,7 +2575,11 @@
         {
           "slug": "learning-studio",
           "name_ar": "استوديو التعلّم (Learning Studio)",
+          "github_repo": "Syrian-Open-Source/learning-studio",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -2036,7 +2596,11 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -2053,7 +2617,11 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -2070,7 +2638,11 @@
         {
           "slug": "syrian-zone",
           "name_ar": "المساحة السورية (Syrian Zone)",
+          "github_repo": "syrianzone/syrianzone",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]
@@ -2087,7 +2659,11 @@
         {
           "slug": "custom-snap",
           "name_ar": "Custom Snap — تمرير ذكي لأقسام الويب",
+          "github_repo": "Syrian-Open-Source/custom-snap",
           "commits": 1,
+          "weekly_contributions": 0,
+          "monthly_contributions": 0,
+          "yearly_contributions": 0,
           "role_ar": null
         }
       ]

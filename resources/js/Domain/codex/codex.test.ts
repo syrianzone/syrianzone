@@ -9,6 +9,7 @@ import {
     parseCodexUrlState,
     projectSearchKey,
     sortProjects,
+    sumProjectContributions,
 } from './data';
 import type { CodexProject } from './types';
 
@@ -137,5 +138,33 @@ describe('Domain/codex', () => {
             license: ['MIT', 'Apache-2.0'],
             sort: 'stars',
         });
+    });
+
+    it('sums only the selected project contribution counts for each period', () => {
+        const first = {
+            slug: 'first',
+            name_ar: 'المشروع الأول',
+            commits: 50,
+            weekly_contributions: 1,
+            monthly_contributions: 4,
+            yearly_contributions: 30,
+            role_ar: null,
+        };
+        const second = {
+            slug: 'second',
+            name_ar: 'المشروع الثاني',
+            commits: 80,
+            weekly_contributions: 0,
+            monthly_contributions: 7,
+            yearly_contributions: 45,
+            role_ar: null,
+        };
+
+        expect(sumProjectContributions([first], 'weekly_contributions')).toBe(1);
+        expect(sumProjectContributions([second], 'weekly_contributions')).toBe(0);
+        expect(sumProjectContributions([first, second], 'monthly_contributions')).toBe(11);
+        expect(sumProjectContributions([first, second], 'yearly_contributions')).toBe(75);
+        expect(sumProjectContributions([second], 'total_contributions')).toBe(80);
+        expect(sumProjectContributions([first, { ...second, yearly_contributions: null }], 'yearly_contributions')).toBeNull();
     });
 });

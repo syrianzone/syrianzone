@@ -18,11 +18,11 @@ final class CodexData
 {
     private const CACHE_KEY_PROJECTS = 'codex:published_projects:v2';
 
-    private const CACHE_KEY_DEVELOPERS = 'codex:developers:v2';
+    private const CACHE_KEY_DEVELOPERS = 'codex:developers:v3';
 
     private const CACHE_KEY_GITHUB_CONTRIBUTORS = 'codex:github_contributors:v1';
 
-    private const CACHE_KEY_CONTRIBUTORS_DOC = 'codex:contributors_doc:v1';
+    private const CACHE_KEY_CONTRIBUTORS_DOC = 'codex:contributors_doc:v2';
 
     private const CACHE_TTL_SECONDS = 3600;
 
@@ -194,7 +194,7 @@ final class CodexData
      *     yearly_contributions: int,
      *     total_contributions: int,
      *     is_maintainer: bool,
-     *     projects: list<array{slug: string, name_ar: string, commits: int, role_ar: string|null}>,
+     *     projects: list<array{slug: string, name_ar: string, commits: int, weekly_contributions: int|null, monthly_contributions: int|null, yearly_contributions: int|null, role_ar: string|null}>,
      * }>
      */
     public function developers(): array
@@ -241,6 +241,9 @@ final class CodexData
                         'slug' => $slug,
                         'name_ar' => $projectsBySlug[$slug],
                         'commits' => max(0, (int) ($rp['commits'] ?? 0)),
+                        'weekly_contributions' => isset($rp['weekly_contributions']) ? max(0, (int) $rp['weekly_contributions']) : null,
+                        'monthly_contributions' => isset($rp['monthly_contributions']) ? max(0, (int) $rp['monthly_contributions']) : null,
+                        'yearly_contributions' => isset($rp['yearly_contributions']) ? max(0, (int) $rp['yearly_contributions']) : null,
                         'role_ar' => $maintained[$slug]['role_ar'] ?? null,
                     ];
                 }
@@ -364,7 +367,7 @@ final class CodexData
      * Paginated developers for GET /api/v1/codex/developers.
      *
      * @param  array<string, mixed>  $filters
-     * @return LengthAwarePaginator<int, array{username: string, display_name: string|null, avatar_url: string, github_url: string, weekly_contributions: int, monthly_contributions: int, yearly_contributions: int, total_contributions: int, is_maintainer: bool, projects: list<array{slug: string, name_ar: string, commits: int, role_ar: string|null}>}>
+     * @return LengthAwarePaginator<int, array{username: string, display_name: string|null, avatar_url: string, github_url: string, weekly_contributions: int, monthly_contributions: int, yearly_contributions: int, total_contributions: int, is_maintainer: bool, projects: list<array{slug: string, name_ar: string, commits: int, weekly_contributions: int|null, monthly_contributions: int|null, yearly_contributions: int|null, role_ar: string|null}>}>
      */
     public function paginateDevelopers(array $filters = []): LengthAwarePaginator
     {
@@ -631,7 +634,7 @@ final class CodexData
 
     /**
      * @param  list<array<string, mixed>>  $projects
-     * @return array<string, array{github: string, name: string, projects: list<array{slug: string, name_ar: string, commits: int, role_ar: string|null}>}>
+     * @return array<string, array{github: string, name: string, projects: list<array{slug: string, name_ar: string, commits: int, weekly_contributions: int, monthly_contributions: int, yearly_contributions: int, role_ar: string|null}>}>
      */
     private function maintainerIndex(array $projects): array
     {
@@ -655,6 +658,9 @@ final class CodexData
                     'slug' => (string) $project['slug'],
                     'name_ar' => (string) $project['name_ar'],
                     'commits' => 0,
+                    'weekly_contributions' => 0,
+                    'monthly_contributions' => 0,
+                    'yearly_contributions' => 0,
                     'role_ar' => isset($maintainer['role_ar']) && $maintainer['role_ar'] !== '' ? (string) $maintainer['role_ar'] : null,
                 ];
             }

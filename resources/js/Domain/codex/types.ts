@@ -59,6 +59,9 @@ export interface CodexDeveloperProjectRef {
     slug: string;
     name_ar: string;
     commits: number;
+    weekly_contributions: number | null;
+    monthly_contributions: number | null;
+    yearly_contributions: number | null;
     role_ar: string | null;
 }
 

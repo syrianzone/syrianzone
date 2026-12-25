@@ -45,7 +45,7 @@ final class CodexEditor
         }
 
         $project = CodexProject::query()->findOrFail($id);
-        $attributes = $this->normalizeAttributes($attributes);
+        $attributes = $this->normalizeAttributes($attributes, $project);
         $attributes['version'] = ((int) $project->version) + 1;
 
         $project->fill($attributes);
@@ -92,12 +92,13 @@ final class CodexEditor
      * @param  array<string, mixed>  $attributes
      * @return array<string, mixed>
      */
-    private function normalizeAttributes(array $attributes): array
+    private function normalizeAttributes(array $attributes, ?CodexProject $project = null): array
     {
         if (isset($attributes['github_repo']) && is_string($attributes['github_repo'])) {
             $repo = trim($attributes['github_repo']);
             $attributes['github_repo'] = $repo !== '' ? $repo : null;
-            if ($attributes['github_repo'] !== null && empty($attributes['github_url'])) {
+            $keepCustomUrl = ! array_key_exists('github_url', $attributes) && $project?->hasCustomGithubUrl();
+            if ($attributes['github_repo'] !== null && empty($attributes['github_url']) && ! $keepCustomUrl) {
                 $attributes['github_url'] = 'https://github.com/'.$attributes['github_repo'];
             }
         }

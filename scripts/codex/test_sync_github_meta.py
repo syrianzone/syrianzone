@@ -46,9 +46,18 @@ class SyncGithubMetaTest(unittest.TestCase):
         self.assertEqual(updated["open_issues_count"], 3)
         self.assertEqual(updated["license"], "MIT")
         self.assertEqual(updated["primary_language"], "TypeScript")
+        self.assertEqual(updated["github_url"], "https://github.com/org/demo")
         self.assertEqual(updated["status"], "archived")
         self.assertFalse(updated["looking_for_contributors"])
         self.assertEqual(updated["github_synced_at"], "2026-12-25T08:00:00Z")
+
+    def test_apply_github_payload_preserves_a_custom_repository_url(self) -> None:
+        custom_url = "https://github.com/org/demo/tree/main/docs"
+        project = {"github_repo": "org/demo", "github_url": custom_url}
+        updated = sync.apply_github_payload(
+            project, {"html_url": "https://github.com/org/demo"}, "2026-12-25T08:00:00Z"
+        )
+        self.assertEqual(updated["github_url"], custom_url)
 
     def test_disables_contributor_recruitment_after_a_year_without_a_push(self) -> None:
         project = {"status": "active", "looking_for_contributors": True}

@@ -93,7 +93,7 @@ class SyncCodexContributors extends Command
         $monthCutoff = $nowTs - 30 * 86400;
         $yearCutoff = $nowTs - 365 * 86400;
 
-        /** @var array<string, array{username: string, display_name: string|null, avatar_url: string, weekly: int, monthly: int, yearly: int, total: int, projects: array<string, array{slug: string, name_ar: string, github_repo: string, commits: int}>}> $byUser */
+        /** @var array<string, array{username: string, display_name: string|null, avatar_url: string, weekly: int, monthly: int, yearly: int, total: int, projects: array<string, array{slug: string, name_ar: string, github_repo: string, commits: int, weekly_contributions: int, monthly_contributions: int, yearly_contributions: int}>}> $byUser */
         $byUser = [];
         $scanned = 0;
         $cachedHits = 0;
@@ -142,6 +142,9 @@ class SyncCodexContributors extends Command
                 }
 
                 $repoTotal = 0;
+                $repoWeekly = 0;
+                $repoMonthly = 0;
+                $repoYearly = 0;
                 if ($row['weeks'] !== []) {
                     foreach ($row['weeks'] as $w) {
                         $c = (int) ($w['c'] ?? 0);
@@ -156,13 +159,13 @@ class SyncCodexContributors extends Command
                             continue;
                         }
                         if ($end > $weekCutoff) {
-                            $byUser[$key]['weekly'] += $c;
+                            $repoWeekly += $c;
                         }
                         if ($end > $monthCutoff) {
-                            $byUser[$key]['monthly'] += $c;
+                            $repoMonthly += $c;
                         }
                         if ($end > $yearCutoff) {
-                            $byUser[$key]['yearly'] += $c;
+                            $repoYearly += $c;
                         }
                     }
                 } else {
@@ -174,12 +177,19 @@ class SyncCodexContributors extends Command
                 }
 
                 $byUser[$key]['total'] += $repoTotal;
+                $byUser[$key]['weekly'] += $repoWeekly;
+                $byUser[$key]['monthly'] += $repoMonthly;
+                $byUser[$key]['yearly'] += $repoYearly;
                 $slug = (string) $project->slug;
+                $existing = $byUser[$key]['projects'][$slug] ?? [];
                 $byUser[$key]['projects'][$slug] = [
                     'slug' => $slug,
                     'name_ar' => (string) $project->name_ar,
                     'github_repo' => $repo,
-                    'commits' => ($byUser[$key]['projects'][$slug]['commits'] ?? 0) + $repoTotal,
+                    'commits' => ($existing['commits'] ?? 0) + $repoTotal,
+                    'weekly_contributions' => ($existing['weekly_contributions'] ?? 0) + $repoWeekly,
+                    'monthly_contributions' => ($existing['monthly_contributions'] ?? 0) + $repoMonthly,
+                    'yearly_contributions' => ($existing['yearly_contributions'] ?? 0) + $repoYearly,
                 ];
             }
         }

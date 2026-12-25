@@ -142,7 +142,7 @@ class SyncCodexProjects extends Command
                 'github_synced_at' => now(),
             ];
 
-            if (! empty($payload['html_url']) && is_string($payload['html_url'])) {
+            if (! $project->hasCustomGithubUrl() && ! empty($payload['html_url']) && is_string($payload['html_url'])) {
                 $changes['github_url'] = $payload['html_url'];
             }
             $pushedAt = $project->repo_pushed_at;

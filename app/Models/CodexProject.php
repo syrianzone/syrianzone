@@ -94,6 +94,14 @@ class CodexProject extends Model
         return $this->belongsTo(User::class, 'owner_user_id');
     }
 
+    public function hasCustomGithubUrl(): bool
+    {
+        $url = trim((string) $this->github_url);
+        $canonical = 'https://github.com/'.trim((string) $this->github_repo);
+
+        return $url !== '' && strcasecmp(rtrim($url, '/'), $canonical) !== 0;
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('is_hidden', false);

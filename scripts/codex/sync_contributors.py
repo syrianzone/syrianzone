@@ -272,6 +272,15 @@ def validate_document(doc: Any) -> list[str]:
         projects = item.get("projects")
         if not isinstance(projects, list) or len(projects) == 0:
             errors.append(f"contributor '{username}': must reference at least one Codex project")
+            continue
+        for project in projects:
+            if not isinstance(project, dict) or not project.get("slug"):
+                errors.append(f"contributor '{username}': invalid project reference")
+                continue
+            for field in ("weekly_contributions", "monthly_contributions", "yearly_contributions"):
+                val = project.get(field)
+                if type(val) is not int or val < 0:
+                    errors.append(f"contributor '{username}', project '{project['slug']}': invalid {field}")
 
     return errors
 
@@ -348,6 +357,9 @@ def write_snapshot(token: str | None) -> int:
                     "name_ar": name_ar,
                     "github_repo": repo,
                     "commits": row["total_contributions"],
+                    "weekly_contributions": row["weekly_contributions"],
+                    "monthly_contributions": row["monthly_contributions"],
+                    "yearly_contributions": row["yearly_contributions"],
                     "role_ar": maintainer_info[1] if maintainer_info else None,
                 }
             )
@@ -404,6 +416,7 @@ def write_snapshot(token: str | None) -> int:
     OUTPUT_PATH.write_text(
         json.dumps(doc, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
     print(
         f"[codex-contributors] Synced {len(contributors)} real contributors across "

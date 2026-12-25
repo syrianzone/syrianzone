@@ -53,9 +53,11 @@ it('renders /codex/explore as the Syrian GitHub contributors directory and 301-r
         );
 });
 
-it('syncs Codex project stats from GitHub REST with ETag 304 caching', function () {
+it('syncs Codex project stats with authentication and ETag caching while preserving the custom URL', function () {
+    config(['services.github.token' => 'codex-test-token']);
     $project = CodexProject::where('slug', 'syrian-zone')->firstOrFail();
-    $project->forceFill(['stars_count' => 10, 'github_synced_at' => null])->save();
+    $customUrl = 'https://github.com/syrianzone/syrianzone/tree/main/docs';
+    $project->forceFill(['stars_count' => 10, 'github_synced_at' => null, 'github_url' => $customUrl])->save();
 
     Http::fake([
         'https://api.github.com/repos/syrianzone/syrianzone' => Http::sequence()
@@ -77,6 +79,7 @@ it('syncs Codex project stats from GitHub REST with ETag 304 caching', function 
     $project->refresh();
     expect($project->stars_count)->toBe(250)
         ->and($project->forks_count)->toBe(45)
+        ->and($project->github_url)->toBe($customUrl)
         ->and($project->github_synced_at)->not->toBeNull();
 
     // Second run sends If-None-Match and handles 304 without overwriting stars.
@@ -85,7 +88,8 @@ it('syncs Codex project stats from GitHub REST with ETag 304 caching', function 
 
     $this->artisan('codex:sync-projects --limit=1')->assertSuccessful();
     expect($project->fresh()->stars_count)->toBe(250);
-    Http::assertSent(fn ($request) => $request->hasHeader('If-None-Match', 'W/"etag-syrianzone-1"'));
+    Http::assertSent(fn ($request) => $request->hasHeader('If-None-Match', 'W/"etag-syrianzone-1"')
+        && $request->hasHeader('Authorization', 'Bearer codex-test-token'));
 });
 
 it('auto-disables looking_for_contributors for repos inactive for over 12 months', function () {
@@ -189,9 +193,10 @@ it('lets other projects through when the oldest metadata request fails', functio
 });
 
 it('syncs Codex directory contributors into site_settings with bot filtering and ETag caching', function () {
+    config(['services.github.token' => 'codex-test-token']);
     $this->travelTo(Carbon::parse('2026-12-27 06:00:00', 'UTC'));
     $sunday = Carbon::parse('2026-12-27 00:00:00', 'UTC')->timestamp;
-    CodexProject::query()->where('slug', '!=', 'syrian-zone')->update(['is_own_repo' => false]);
+    CodexProject::query()->whereNotIn('slug', ['syrian-zone', 'learning-studio'])->update(['is_own_repo' => false]);
 
     Http::preventStrayRequests();
     Http::fake([
@@ -210,6 +215,17 @@ it('syncs Codex directory contributors into site_settings with bot filtering and
                 'weeks' => [['w' => $sunday, 'c' => 50]],
             ],
         ], 200, ['ETag' => 'W/"contrib-etag-1"'])->push('', 304),
+        'https://api.github.com/repos/Syrian-Open-Source/learning-studio/stats/contributors' => Http::response([
+            [
+                'total' => 37,
+                'author' => ['login' => 'hadealahmad', 'type' => 'User'],
+                'weeks' => [
+                    ['w' => $sunday - 14 * 86400, 'c' => 5],
+                    ['w' => $sunday - 56 * 86400, 'c' => 13],
+                    ['w' => $sunday - 420 * 86400, 'c' => 19],
+                ],
+            ],
+        ], 200),
         'https://api.github.com/users/*' => Http::response(['name' => 'هادي الأحمد'], 200),
     ]);
 
@@ -220,12 +236,33 @@ it('syncs Codex directory contributors into site_settings with bot filtering and
         ->and($stored->value['meta']['contributors_count'])->toBe(1)
         ->and($stored->value['contributors'][0]['username'])->toBe('hadealahmad')
         ->and($stored->value['contributors'][0]['weekly_contributions'])->toBe(3)
-        ->and($stored->value['contributors'][0]['monthly_contributions'])->toBe(12)
-        ->and($stored->value['contributors'][0]['total_contributions'])->toBe(12);
+        ->and($stored->value['contributors'][0]['monthly_contributions'])->toBe(17)
+        ->and($stored->value['contributors'][0]['yearly_contributions'])->toBe(30)
+        ->and($stored->value['contributors'][0]['total_contributions'])->toBe(49);
+
+    $projectRefs = array_column($stored->value['contributors'][0]['projects'], null, 'slug');
+    expect($projectRefs['syrian-zone'])->toMatchArray([
+        'commits' => 12,
+        'weekly_contributions' => 3,
+        'monthly_contributions' => 12,
+        'yearly_contributions' => 12,
+    ])->and($projectRefs['learning-studio'])->toMatchArray([
+        'commits' => 37,
+        'weekly_contributions' => 0,
+        'monthly_contributions' => 5,
+        'yearly_contributions' => 18,
+    ]);
+
+    $this->getJson('/api/v1/codex/developers?q=hadealahmad')->assertOk()
+        ->assertJsonPath('data.0.projects.0.slug', 'learning-studio')
+        ->assertJsonPath('data.0.projects.0.weekly_contributions', 0)
+        ->assertJsonPath('data.0.projects.0.monthly_contributions', 5)
+        ->assertJsonPath('data.0.projects.0.yearly_contributions', 18);
 
     $this->artisan('codex:sync-contributors')->assertSuccessful();
     expect($stored->fresh()->value['contributors'])->toBe($stored->value['contributors']);
-    Http::assertSent(fn ($request) => $request->hasHeader('If-None-Match', 'W/"contrib-etag-1"'));
+    Http::assertSent(fn ($request) => $request->hasHeader('If-None-Match', 'W/"contrib-etag-1"')
+        && $request->hasHeader('Authorization', 'Bearer codex-test-token'));
 });
 
 it('retains the complete contributor snapshot after limited or failed scans and replaces it after recovery', function () {
@@ -441,6 +478,24 @@ it('requires the visibility capability when changing visibility through a projec
     expect($project->fresh()->is_hidden)->toBeTrue();
 });
 
+it('preserves custom GitHub links during repository edits and keeps default links in sync', function (?string $currentUrl, array $attributes, string $expectedUrl) {
+    $project = CodexProject::where('slug', 'syrian-zone')->firstOrFail();
+    $project->update(['github_url' => $currentUrl]);
+    $editor = User::factory()->create(['permissions' => [PermissionCatalogue::CODEX_EDIT]]);
+
+    $this->actingAs($editor)
+        ->putJson("/api/v1/admin/codex/projects/{$project->id}", ['github_repo' => 'example/new-repo', ...$attributes])
+        ->assertOk()
+        ->assertJsonPath('data.github_repo', 'example/new-repo')
+        ->assertJsonPath('data.github_url', $expectedUrl);
+})->with([
+    'custom URL omitted' => ['https://github.com/syrianzone/syrianzone/tree/main/docs', [], 'https://github.com/syrianzone/syrianzone/tree/main/docs'],
+    'canonical URL omitted' => ['https://github.com/SyrianZone/SyrianZone/', [], 'https://github.com/example/new-repo'],
+    'stored URL missing' => [null, [], 'https://github.com/example/new-repo'],
+    'custom URL edited explicitly' => ['https://github.com/syrianzone/syrianzone/tree/main/docs', ['github_url' => 'https://github.com/example/new-repo/tree/main/docs'], 'https://github.com/example/new-repo/tree/main/docs'],
+    'custom URL reset explicitly' => ['https://github.com/syrianzone/syrianzone/tree/main/docs', ['github_url' => null], 'https://github.com/example/new-repo'],
+]);
+
 it('keeps the public directory empty after its last project is deleted', function () {
     $last = CodexProject::where('slug', 'syrian-zone')->firstOrFail();
     CodexProject::query()->whereKeyNot($last->id)->delete();
@@ -475,8 +530,24 @@ it('uses current public project links and adds current maintainer roles to snaps
 
     expect($developer['is_maintainer'])->toBeTrue()
         ->and($developer['projects'])->toBe([
-            ['slug' => 'syrian-zone-updated', 'name_ar' => 'الاسم الجديد', 'commits' => 4, 'role_ar' => null],
-            ['slug' => 'learning-studio', 'name_ar' => CodexProject::where('slug', 'learning-studio')->value('name_ar'), 'commits' => 0, 'role_ar' => 'مشرف'],
+            [
+                'slug' => 'syrian-zone-updated',
+                'name_ar' => 'الاسم الجديد',
+                'commits' => 4,
+                'weekly_contributions' => null,
+                'monthly_contributions' => null,
+                'yearly_contributions' => null,
+                'role_ar' => null,
+            ],
+            [
+                'slug' => 'learning-studio',
+                'name_ar' => CodexProject::where('slug', 'learning-studio')->value('name_ar'),
+                'commits' => 0,
+                'weekly_contributions' => 0,
+                'monthly_contributions' => 0,
+                'yearly_contributions' => 0,
+                'role_ar' => 'مشرف',
+            ],
         ]);
 });
 

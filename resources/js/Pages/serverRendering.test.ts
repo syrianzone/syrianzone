@@ -226,7 +226,15 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
             yearly_contributions: 500,
             total_contributions: 2500,
             is_maintainer: true,
-            projects: [{ slug: 'syrian-zone', name_ar: 'المساحة السورية', commits: 1200, role_ar: 'مؤسس' }],
+            projects: [{
+                slug: 'syrian-zone',
+                name_ar: 'المساحة السورية',
+                commits: 1200,
+                weekly_contributions: 1,
+                monthly_contributions: 12,
+                yearly_contributions: 300,
+                role_ar: 'مؤسس',
+            }],
         };
         const sampleCommunity = {
             discord: {

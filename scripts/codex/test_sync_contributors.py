@@ -108,6 +108,44 @@ class SyncContributorsTests(unittest.TestCase):
         self.assertEqual(request.call_count, 3)
         self.assertTrue(all(call.args[0].endswith("/stats/contributors") for call in request.call_args_list))
 
+    def test_seed_records_recent_activity_for_each_project(self) -> None:
+        with TemporaryDirectory() as folder:
+            projects = Path(folder, "projects.json")
+            seed = Path(folder, "contributors.json")
+            projects.write_text(json.dumps({"projects": [
+                {"github_repo": "example/first", "slug": "first"},
+                {"github_repo": "example/second", "slug": "second"},
+            ]}), encoding="utf-8")
+            first = {
+                "username": "exampledev",
+                "avatar_url": "https://example.com/avatar.png",
+                "weekly_contributions": 0,
+                "monthly_contributions": 3,
+                "yearly_contributions": 7,
+                "total_contributions": 12,
+            }
+            second = {
+                **first,
+                "weekly_contributions": 5,
+                "monthly_contributions": 8,
+                "yearly_contributions": 9,
+            }
+            with (
+                patch("sync_contributors.PROJECTS_PATH", projects),
+                patch("sync_contributors.OUTPUT_PATH", seed),
+                patch("sync_contributors.fetch_repo_is_fork", return_value=False),
+                patch("sync_contributors.fetch_repo_contributions", side_effect=[[first], [second]]),
+                patch("sync_contributors.time.sleep"),
+            ):
+                self.assertEqual(write_snapshot(None), 0)
+            contributor = json.loads(seed.read_text(encoding="utf-8"))["contributors"][0]
+            self.assertEqual(contributor["monthly_contributions"], 11)
+            self.assertEqual(
+                [(p["slug"], p["weekly_contributions"], p["monthly_contributions"], p["yearly_contributions"])
+                 for p in contributor["projects"]],
+                [("first", 0, 3, 7), ("second", 5, 8, 9)],
+            )
+
     def test_build_names_query_batches_logins(self) -> None:
         q = build_names_query(["VORTEX955", "omaralbeik"])
         self.assertIn('u0: user(login: "VORTEX955") { login name }', q)

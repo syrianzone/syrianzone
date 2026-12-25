@@ -123,6 +123,12 @@
    "object": "CV document with a portrait"
   },
   {
+   "id": "martyrs",
+   "group": "state",
+   "label": "شهداء الثورة",
+   "object": "standing memorial panel"
+  },
+  {
    "id": "syofficial",
    "group": "state",
    "label": "الحسابات الرسمية",

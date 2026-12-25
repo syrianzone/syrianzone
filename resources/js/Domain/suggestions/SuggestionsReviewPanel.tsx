@@ -13,6 +13,7 @@ import {
     RefreshCw,
     X,
 } from 'lucide-react';
+import { GOVERNORATES_BY_ID } from '@/Domain/geography/governorates';
 import { apiErrorMessage } from '@/Lib/api';
 import { notify } from '@/Lib/notify';
 import { cn } from '@/Lib/utils';
@@ -51,8 +52,16 @@ const PAYLOAD_LABELS: Record<string, string> = {
     organization: 'الجهة صاحبة الوظيفة',
     place: 'مكان العمل',
     deadline: 'آخر موعد للتقديم',
+    role: 'الصفة أو العمل',
+    governorate: 'المحافظة',
+    died_on: 'تاريخ الاستشهاد',
+    bio: 'النبذة',
     category: 'التصنيف',
 };
+
+/** Accepting a new name for the memorial publishes it; everywhere else the editor applies the change by hand. */
+export const acceptLabel = (module: string, kind: string) =>
+    module === 'martyrs' && kind === 'add' ? 'قبول ونشر' : 'تمت المعالجة';
 
 function safeExternalUrl(url: string | null | undefined): string | null {
     if (!url) return null;
@@ -292,7 +301,9 @@ export default function SuggestionsReviewPanel({
                                                         ? val
                                                             ? 'نعم'
                                                             : 'لا'
-                                                        : String(val);
+                                                        : key === 'governorate'
+                                                          ? (GOVERNORATES_BY_ID[String(val)]?.nameAr ?? String(val))
+                                                          : String(val);
                                                 const href =
                                                     typeof val === 'string' && key.endsWith('_url')
                                                         ? safeExternalUrl(val)
@@ -377,7 +388,7 @@ export default function SuggestionsReviewPanel({
                                                     ) : (
                                                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
                                                     )}
-                                                    تمت المعالجة
+                                                    {acceptLabel(module, item.kind)}
                                                 </Button>
                                                 <Button
                                                     type="button"

@@ -34,7 +34,7 @@ import sys
 PUBLIC_ROUTES = [
     "/", "/about", "/changelog", "/notifications", "/privacy", "/terms", "/stats",
     "/syofficial", "/phonebook", "/govapps", "/house",
-    "/justice", "/sites", "/syrian-contributors", "/syid", "/syid/logo", "/syid/flag", "/atlas", "/atlas/telecom", "/atlas/nights", "/atlas/my-town", "/atlas/vegetation",
+    "/justice", "/martyrs", "/sites", "/syrian-contributors", "/syid", "/syid/logo", "/syid/flag", "/atlas", "/atlas/telecom", "/atlas/nights", "/atlas/my-town", "/atlas/vegetation",
     "/crossings", "/governorates", "/shawarma", "/roznama", "/priorities", "/alignment",
     "/compass", "/compass/stats", "/tierlist", "/tierlist/leaderboard",
     "/polls", "/guesswho", "/muslim",
@@ -59,7 +59,7 @@ SAMPLE_DETAIL_ROUTES = [
     "/abroad/netherlands",
 ]
 ADMIN_ROUTES = [
-    "/dashboard", "/admin/govapps", "/admin/phonebook", "/admin/syofficial", "/admin/abroad", "/admin/jobs",
+    "/dashboard", "/admin/govapps", "/admin/phonebook", "/admin/syofficial", "/admin/abroad", "/admin/jobs", "/admin/martyrs",
     "/admin/guesswho", "/admin/assets", "/admin/navigation", "/admin/places",
     "/admin/site-popup", "/admin/api-tokens", "/admin/transit", "/transit/admin",
     "/admin/compass", "/admin/compass/figures", "/admin/compass/personas",

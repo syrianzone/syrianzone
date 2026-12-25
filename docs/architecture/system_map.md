@@ -143,6 +143,7 @@ Controllers issue raw spatial SQL (`ST_AsGeoJSON`, `ST_Distance_Sphere`) against
 | Governorates (المحافظات السورية) | `/governorates`, `/governorates/{id}`, `/governorates/{id}/emergency.vcf` | GovernorateController, `app/Services/Governorates/*` | Governorates/ | — |
 | Crossings (المعابر الحدودية) | `/crossings`, `/crossings/{slug}`, `/admin/crossings` | Inertia closures; Admin\CrossingAdminController | Crossings/, Admin/Crossings/ | [modules/crossings.md](../modules/crossings.md) |
 | Syrians abroad (دليل السوريين في الخارج) | `/abroad`, `/abroad/{country}`; `/api/v1/abroad/*` | AbroadController, Api\AbroadApiController; `abroad:check-links` (monthly) | Abroad/ | [modules/abroad.md](../modules/abroad.md) |
+| Martyrs memorial (شهداء الثورة) | `/martyrs`, `/admin/martyrs` | MartyrsController, MartyrsAdminController, `app/Services/Martyrs/*` | Martyrs/, Admin/Martyrs/ | [modules/martyrs.md](../modules/martyrs.md) |
 | Jobs (فرص العمل) | `/jobs`, `/admin/jobs`; `/api/v1/jobs` | JobsController, JobsAdminController, Api\JobsApiController; `jobs:sync` (daily) | Jobs/, Admin/Jobs/ | [modules/jobs.md](../modules/jobs.md) |
 | Currency (الليرة السورية) | `/currency` | Inertia closure | Currency/ | — |
 | Wildlife (الحياة البرية) | `/wild`, `/wild/{slug}` | WildlifeController | Wild/ | [modules/wildlife.md](../modules/wildlife.md) |

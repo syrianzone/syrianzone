@@ -104,6 +104,7 @@ final class Ga4AnalyticsService
         '/crossings' => 'المعابر الحدودية',
         '/abroad' => 'السوريون في الخارج',
         '/jobs' => 'فرص العمل',
+        '/martyrs' => 'شهداء الثورة',
         '/recipes' => 'وصفاتنا',
         '/sites' => 'دليل المواقع السورية',
         '/wild' => 'الحياة البرية',

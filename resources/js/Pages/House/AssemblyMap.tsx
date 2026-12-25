@@ -3,10 +3,13 @@ import { getGovernorateNameAr } from '@/Domain/geography/governorates';
 import { cn } from '@/Lib/utils';
 import { memberCount } from './data';
 import { groupOf, type Dim } from './dimensions';
+import type { GenerationsLayout } from './generations';
 import { mapLabels } from './labels';
+import type { LandLayout } from './land';
+import type { PortraitSize } from './portraits';
 import { governorateIdOf, memberKey, placeOf, standing, type HouseMember } from './roster';
-import { Seat } from './Seat';
-import { HALL_SCALE, RADIUS, type Layout, type MapLayout, type Spot } from './tiles';
+import { MemberFace, ReaderSeat, Seat } from './Seat';
+import { RADIUS, type Layout, type MapLayout, type Spot } from './tiles';
 
 /** A name hangs on the edge that faces its tiles, at every size. */
 const HANG = { left: 'translate(-100%, -50%)', right: 'translate(0, -50%)', top: 'translate(-50%, -100%)', bottom: 'translate(-50%, 0)' };
@@ -15,28 +18,33 @@ const DAWN_S = 1.1;
 
 interface Props {
     members: readonly HouseMember[];
-    map: MapLayout;
-    /** Null on the map; the same members' seats when they sit in the hall. */
-    hall: Layout | null;
+    /** Where everyone is: on the map, on their governorate's land, by generation, or in the hall. */
+    layout: MapLayout | LandLayout | GenerationsLayout | Layout;
     dim: Dim;
     /** The members a search or the legend picked; null when everyone counts. */
     lit: ReadonlySet<string> | null;
-    /** A member pointed at in the results. */
-    pointed: string | null;
+    /** Members who stand out: one pointed at in the results, or everyone born in the reader's year. */
+    raised: ReadonlySet<string>;
+    photo: PortraitSize | null;
     /** The first picture of a visit: the tiles light up one after another. */
     dawn: boolean;
     onOpen: (governorate: string, member?: string) => void;
 }
 
-/** The Assembly as one picture: Syria, or the hall, with one tile per member. */
-export function AssemblyMap({ members, map, hall, dim, lit, pointed, dawn, onOpen }: Props) {
+/** The Assembly as one picture with one tile per member. */
+export function AssemblyMap({ members, layout, dim, lit, raised, photo, dawn, onOpen }: Props) {
     const [near, setNear] = useState<{ governorate: string; member: HouseMember | null } | null>(null);
-    const { spots, width, height } = hall ?? map;
-    const labels = useMemo(() => mapLabels(map, members), [map, members]);
-    const lines = hall ? [] : Object.values(labels).flatMap(({ line }) => (line ? [line] : []));
+    const { spots, width, height } = layout;
+    const country = 'areas' in layout ? layout : null;
+    const land = 'borders' in layout ? layout : null;
+    const byAge = 'generations' in layout ? layout : null;
+    // The names of another picture are new ones, that wait for its seats.
+    const picture = land ? 'land' : 'map';
+    const labels = useMemo(() => (country ? mapLabels(country, members) : {}), [country, members]);
+    const lines = Object.values(labels).flatMap(({ line }) => (line ? [line] : []));
     const at = ({ x, y }: Spot): CSSProperties => ({ left: `${(x / width) * 100}%`, top: `${(y / height) * 100}%` });
 
-    const start = map.areas.damascus ?? { x: width / 2, y: height / 2 };
+    const start = country?.areas.damascus ?? { x: width / 2, y: height / 2 };
     const wait = ({ x, y }: Spot): CSSProperties | undefined => (dawn ? { animationDelay: `${((Math.hypot(x - start.x, y - start.y) / width) * DAWN_S).toFixed(2)}s` } : undefined);
 
     const memberAt = (event: PointerEvent | MouseEvent): HouseMember | null => {
@@ -56,7 +64,7 @@ export function AssemblyMap({ members, map, hall, dim, lit, pointed, dawn, onOpe
             <svg
                 viewBox={`0 0 ${width.toFixed(1)} ${height.toFixed(1)}`}
                 aria-hidden="true"
-                data-country={hall ? undefined : ''}
+                data-country={country && !land ? '' : undefined}
                 className="block w-full overflow-visible"
                 onPointerMove={point}
                 onClick={(event) => {
@@ -65,7 +73,13 @@ export function AssemblyMap({ members, map, hall, dim, lit, pointed, dawn, onOpe
                     if (member && governorate) onOpen(governorate, memberKey(member));
                 }}
             >
-                <g className="max-md:hidden" stroke="hsl(var(--muted-foreground))" fill="hsl(var(--muted-foreground))">
+                {land && (
+                    <g className="sz-seat-text">
+                        <path d={land.borders} fillRule="evenodd" className="sz-assembly-land" />
+                        <path d={land.capital} className="sz-assembly-land sz-assembly-capital" />
+                    </g>
+                )}
+                <g key={picture} className="max-md:hidden" stroke="hsl(var(--muted-foreground))" fill="hsl(var(--muted-foreground))">
                     {lines.map(({ from, to }) => (
                         <g key={`${to.x} ${to.y}`} className="sz-seat-text" style={wait(to)}>
                             <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} strokeWidth="1.2" />
@@ -73,30 +87,39 @@ export function AssemblyMap({ members, map, hall, dim, lit, pointed, dawn, onOpe
                         </g>
                     ))}
                 </g>
-                {[...members]
+                {members
                     .map((member) => ({ member, key: memberKey(member), spot: spots.get(memberKey(member)) }))
-                    // A tile stands in front of the one behind it.
-                    .sort((a, b) => (a.spot?.y ?? 0) - (b.spot?.y ?? 0))
                     .map(({ member, key, spot }) => spot && (
-                        <g key={key} transform={`translate(${spot.x.toFixed(1)} ${spot.y.toFixed(1)}) scale(${hall ? HALL_SCALE : 1})`} className="cursor-pointer">
+                        <g key={key} transform={`translate(${spot.x.toFixed(1)} ${spot.y.toFixed(1)}) scale(${(spot.scale ?? 1).toFixed(3)})`} className="cursor-pointer">
                             <g className={dawn ? 'sz-seat-dawn' : undefined} style={wait(spot)}><Seat
                                 member={member}
                                 group={groupOf(member, dim)}
-                                shape="tile"
-                                raised={pointed === key || (!hall && near !== null && near.governorate === governorateIdOf(member.governorate_ar)) || (hall !== null && near?.member === member)}
+                                photo={photo}
+                                raised={raised.has(key) || (country ? near !== null && near.governorate === governorateIdOf(member.governorate_ar) : near?.member === member)}
                                 faded={lit !== null && !lit.has(key)}
                             /></g>
                         </g>
                     ))}
+                {byAge?.you && <g transform={`translate(${byAge.you.x.toFixed(1)} ${byAge.you.y.toFixed(1)}) scale(${(byAge.you.scale ?? 1).toFixed(3)})`}><ReaderSeat /></g>}
             </svg>
 
-            {hall ? (
-                <p dir="rtl" className="sz-seat-text absolute left-1/2 top-[68%] md:top-[66%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center leading-none">
-                    <b className="font-display text-4xl font-extrabold md:text-7xl">{members.length}</b>
+            {!country && !byAge && (
+                <p dir="rtl" className="sz-seat-text absolute left-1/2 top-[70%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center leading-none">
+                    <b className="font-display text-3xl font-extrabold md:text-6xl">{members.length}</b>
                     <span className="mt-1 text-sm text-muted-foreground md:text-lg">{memberCount(members.length).replace(/^\d+ /, '')}</span>
                 </p>
-            ) : (
-                <ul aria-label="المحافظات" className="max-md:hidden">
+            )}
+            {byAge && (
+                <ul dir="rtl" aria-label="الأجيال">
+                    {byAge.generations.map(({ label, count, y }) => (
+                        <li key={label} className="sz-seat-text absolute start-0 -translate-y-1/2 whitespace-nowrap text-xs font-bold md:text-[15px]" style={{ top: `${(y / height) * 100}%` }}>
+                            {label} {count > 0 && <span className="font-normal tabular-nums text-muted-foreground">{count}</span>}
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {country && (
+                <ul key={picture} aria-label="المحافظات" className="max-md:hidden">
                     {Object.entries(labels).map(([id, { side, spot }]) => (
                         <li key={id} className="sz-seat-text absolute" style={{ ...at(spot), ...wait(spot), transform: HANG[side] }}>
                             <GovernorateButton
@@ -112,9 +135,12 @@ export function AssemblyMap({ members, map, hall, dim, lit, pointed, dawn, onOpe
             )}
 
             {near?.member && nearSpot && (
-                <div dir="rtl" aria-hidden="true" className="pointer-events-none absolute z-10 w-max max-w-64 rounded-lg bg-foreground px-3 py-1.5 text-center text-background shadow-lg" style={{ ...at({ x: nearSpot.x, y: nearSpot.y - RADIUS * 1.5 }), transform: 'translate(-50%, -100%)' }}>
-                    <span className="block text-sm font-bold leading-snug">{near.member.name_ar}</span>
-                    <span className="block text-xs leading-snug">{[placeOf(near.member), standing(near.member)].filter(Boolean).join(' · ')}</span>
+                <div dir="rtl" aria-hidden="true" className="pointer-events-none absolute z-10 flex w-max max-w-72 items-center gap-2.5 rounded-xl bg-foreground pe-4 ps-2 text-background shadow-lg" style={{ ...at({ x: nearSpot.x, y: nearSpot.y - RADIUS * 1.2 * (nearSpot.scale ?? 1) }), transform: 'translate(-50%, -100%)' }}>
+                    <MemberFace key={memberKey(near.member)} member={near.member} photo={photo && 'large'} className="my-2.5 w-14" />
+                    <span className="min-w-0 py-2.5">
+                        <span className="block text-sm font-bold leading-snug">{near.member.name_ar}</span>
+                        <span className="block text-xs leading-snug">{[placeOf(near.member), standing(near.member)].filter(Boolean).join(' · ')}</span>
+                    </span>
                 </div>
             )}
         </div>

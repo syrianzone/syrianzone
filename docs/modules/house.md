@@ -1,8 +1,15 @@
 # People's Assembly (`/house`)
 
 The members of the 2026 People's Assembly as one picture: Syria drawn with one
-hexagon tile per sitting member. The same members can also be seen in the hall,
-or one governorate at a time with a card for each.
+hexagon tile per sitting member. The same tiles form three more pictures, and one
+governorate can be seen at a time with a card for each of its members.
+
+| Picture | `?view=` | What it shows |
+|---|---|---|
+| الخريطة | none | One tile per member: a governorate is as large as its number of members |
+| الأرض | `land` | The real borders: a governorate's tiles are as large as its land allows its members |
+| القاعة | `hall` | The half circle, in blocks by the chosen colour |
+| الأجيال | `ages` | Lines by decade of birth. The reader gives a birth year and gets a seat among them |
 
 ## Data
 
@@ -17,29 +24,35 @@ or one governorate at a time with a card for each.
   one, else the source's text. A member with neither has a seat in the hall and a
   line in the list of names, but no tile.
 - 136 members were elected and 70 appointed by decree (December 2026). The page
-  says which for every member: by colour and by the figure's shade on a tile, and
-  in words on a card's heading, in the search, in the list of names and when a
-  tile is pointed at. It never suggests that a town voted for an appointed member.
+  says which for every member: by colour on a tile, and in words on a card's
+  heading, in the search, in the list of names and when a tile is pointed at. It never suggests that a town voted for an appointed member.
 
 ## Address
 
-`/house?governorate={id}` opens one governorate (ids from
-`resources/data/governorates.json`). Opening one is a step in the browser's
-history, so Back closes it and finds it again from a member's page. The change
+`/house?view={picture}` opens a picture and `/house?governorate={id}` one
+governorate (ids from `resources/data/governorates.json`); an unknown value opens
+the map. Opening a governorate is a step in the browser's history, so Back closes
+it and finds it again from a member's page. The change
 goes through Inertia's router: a bare `history.replaceState` is lost on Back.
-Inertia mounts the page anew on Back, so the place, the colour, the legend's
-group and the search are kept with `useRemember`.
+Inertia mounts the page anew on Back, so the colour, the legend's group, the
+search and the reader's birth year are kept with `useRemember`. The birth year
+stays in the browser: it is not in the address and is not sent anywhere.
 
-## The map
+## The pictures
 
 | Part | File |
 |---|---|
 | State, search, colours, legend | `AssemblyExplorer.tsx` |
-| The map or the hall, governorate names | `AssemblyMap.tsx` |
+| Any of the four pictures, with its names | `AssemblyMap.tsx` |
 | One governorate's cards | `GovernoratePanel.tsx` |
 | Which tile belongs to whom, the hall's seats | `tiles.ts` |
+| Every governorate's honeycomb inside its real borders | `land.ts` |
+| Lines by decade, and where a birth year stands among them | `generations.ts` |
+| The birth year's slider, the members of the same year | `YourYear.tsx` |
 | Where the names stand | `labels.ts` |
-| One tile or card, with a photo or a figure | `Seat.tsx` |
+| One tile, with a photo or a figure | `Seat.tsx`, `shapes.ts` |
+| Whose photo it is, and which size to load | `portraits.ts` |
+| The picture to share, its words and its dialog | `sharePicture.ts`, `AssemblyShare.tsx` |
 | Seats flying from one picture to the next | `useSeatFlights.ts` |
 | Colours, the same in all themes | `.sz-assembly-stage` in `resources/css/app.css` |
 
@@ -54,8 +67,29 @@ group and the search are kept with `useRemember`.
 - Inside a governorate a tile's place means nothing. `spreadAppointed()` mixes the
   two groups evenly, because colours sorted into two areas look like a claim about
   those areas.
-- `mapLabels()` places every name over no tile and no other name, and draws a line
-  only when a name found no room beside its tiles.
-- `portrait_url` on a member replaces the figure: a square cut-out, the head in
-  the middle, its top 7% below the edge. No member has one yet.
+- No two hexagons touch in any picture, and a face stays inside its own.
+  `gap()` measures the space between two; `pictures.test.ts` checks every pair in
+  every picture, and on the map also when a governorate gains or loses a member.
+- `landLayout()` looks for the largest honeycomb that fits inside each
+  governorate's borders. Damascus is too small for faces, so it stands enlarged
+  beside the country, and its outline marks where it lies.
+- `mapLabels()` places every name over no tile, no land and no other name, and
+  draws a line only when a name found no room beside its tiles.
+- The slider moves at once and the picture follows with `useDeferredValue`, so it
+  stays smooth on a slow phone.
 - With `prefers-reduced-motion` the pictures change without any movement.
+
+## Photos
+
+`resources/data/house-portraits.json` names the members who have a photo, by
+member number. The files are `public/images/house/{number}.webp` (320 px) and
+`{number}-s.webp` (96 px): a square cut-out without its background, the head in
+the middle, its top 7% below the edge.
+
+- A photo shows only while the member with that number still has the name in the
+  file, so it never stands on someone else after a seat changes hands.
+- A member without a photo keeps the figure. Add one only when its source names
+  the person: a likeness is not a source.
+- The page stands before it asks for photos. The pictures take the small ones, a
+  governorate's cards the large ones. With the browser's data saver on the
+  pictures get none, the cards and the lists of names the small ones.

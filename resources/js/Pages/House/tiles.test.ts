@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import grid from '../../../data/house-tiles.json';
 import { buildHouseTiles } from '../../../../scripts/export-house-tiles.mjs';
 import { buildRoster, governorateIdOf, memberKey } from './roster';
-import { assign, hallLayout, HALF_WIDTH, mapLayout, shareCells, spreadAppointed, SQUASH, type Spot } from './tiles';
+import { assign, hallLayout, HALF_WIDTH, mapLayout, shareCells, spreadAppointed, type Spot } from './tiles';
 
 const members = buildRoster(undefined).filter((member) => member.status === 'active');
 const counts: Record<string, number> = {};
@@ -86,7 +86,7 @@ describe('the map', () => {
     it('seats the members of one governorate together', () => {
         Object.keys(counts).forEach((id) => {
             const own = members.filter((member) => governorateIdOf(member.governorate_ar) === id).map((member) => map.spots.get(memberKey(member)) as Spot);
-            expect(pieces(own.map(({ x, y }) => ({ x, y: y / SQUASH }))), id).toBe(1);
+            expect(pieces(own), id).toBe(1);
         });
     });
 

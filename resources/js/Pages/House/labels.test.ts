@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { crossed, mapLabels, overlap, tileBox } from './labels';
+import { crossed, mapLabels, overlap } from './labels';
 import { buildRoster, governorateIdOf, memberKey, type HouseMember } from './roster';
-import { mapLayout, type Spot } from './tiles';
+import { mapLayout, tileBox, type Spot } from './tiles';
 
 const members = buildRoster(undefined).filter((member) => member.status === 'active');
 const without = (id: string): HouseMember[] => {

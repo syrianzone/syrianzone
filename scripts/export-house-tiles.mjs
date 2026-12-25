@@ -7,11 +7,13 @@
 // stored best-covered first, with some to spare, so the page can take as many
 // as there are members today. `centres` is where each governorate lies on the
 // same grid; the page shares the cells between them (Pages/House/tiles.ts).
+// `land` is each governorate's real outline, for the picture that gives every
+// member their share of it (Pages/House/land.ts).
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { insideRing, parsePath, round } from './lib/geo.mjs'
+import { insideRing, parsePath, round, simplify } from './lib/geo.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const MAP = join(ROOT, 'resources', 'data', 'atlas-map.json')
@@ -21,6 +23,9 @@ const OUT = join(ROOT, 'resources', 'data', 'house-tiles.json')
 const MEMBERS = 206
 /** The Assembly's legal size is 210; the rest keeps a mistake in the table from taking the page down. */
 const CELLS = 260
+/** How far a simplified border may run from the real one, in drawing units; for a city, a small part of its width. */
+const BORDER = 1.5
+const BORDER_OF_WIDTH = 1 / 60
 /** The outline is read once into a raster this fine, in drawing units. */
 const STEP = 3
 /** Points tested per tile: two rings of eight. */
@@ -44,6 +49,11 @@ function cellsOf({ size, dx, dy }, box, covered) {
     }
   }
   return cells.sort((a, b) => b.share - a.share || a.row - b.row || a.column - b.column)
+}
+
+function toleranceOf(ring) {
+  const xs = ring.map(([x]) => x)
+  return Math.min(BORDER, (Math.max(...xs) - Math.min(...xs)) * BORDER_OF_WIDTH)
 }
 
 export function buildHouseTiles(map) {
@@ -82,6 +92,7 @@ export function buildHouseTiles(map) {
     size: best.size,
     centres: Object.fromEntries(centres),
     cells: best.cells.slice(0, CELLS).map(({ column, row }) => [column, row]),
+    land: Object.fromEntries(map.governorates.map(({ id, d }) => [id, parsePath(d).map((ring) => simplify([...ring, ring[0]], toleranceOf(ring)).slice(0, -1))])),
   }
 }
 

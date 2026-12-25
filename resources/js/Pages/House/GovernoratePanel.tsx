@@ -6,11 +6,8 @@ import { cn } from '@/Lib/utils';
 import { memberCount } from './data';
 import { groupOf } from './dimensions';
 import { memberKey, standing, type HouseMember } from './roster';
-import { Seat, SeatSwatch } from './Seat';
-import { HALF_WIDTH, RADIUS } from './tiles';
-
-/** The seat's hexagon and the head above it. */
-const CARD_BOX = `${-HALF_WIDTH - 1.2} ${-RADIUS * 1.24} ${2 * HALF_WIDTH + 2.4} ${RADIUS * 2.31}`;
+import type { PortraitSize } from './portraits';
+import { Seat, SEAT_BOX, SeatSwatch } from './Seat';
 
 interface Props {
     name: string;
@@ -19,6 +16,7 @@ interface Props {
     former: readonly HouseMember[];
     /** The member whose tile was pressed. */
     picked: string | null;
+    photo: PortraitSize | null;
     headingRef: Ref<HTMLHeadingElement>;
     onBack: () => void;
     onShare: () => void;
@@ -27,7 +25,7 @@ interface Props {
 }
 
 /** One governorate's members, close enough to see who they are: the elected and the appointed under their own headings. */
-export function GovernoratePanel({ name, members, former, picked, headingRef, onBack, onShare, children }: Props) {
+export function GovernoratePanel({ name, members, former, picked, photo, headingRef, onBack, onShare, children }: Props) {
     const groups = [...new Set(members.map((member) => groupOf(member, 'selection')))]
         .map((method) => ({ method, list: members.filter((member) => groupOf(member, 'selection') === method) }))
         .sort((a, b) => b.list.length - a.list.length);
@@ -61,7 +59,7 @@ export function GovernoratePanel({ name, members, former, picked, headingRef, on
                             <span className="font-sans text-base font-normal tabular-nums text-muted-foreground">{list.length}</span>
                         </h3>
                         <ul className="mt-3 grid grid-cols-3 gap-x-2 gap-y-2 sm:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]">
-                            {list.map((member) => <MemberCard key={memberKey(member)} member={member} picked={picked === memberKey(member)} />)}
+                            {list.map((member) => <MemberCard key={memberKey(member)} member={member} picked={picked === memberKey(member)} photo={photo} />)}
                         </ul>
                     </section>
                 ))}
@@ -83,12 +81,12 @@ export function GovernoratePanel({ name, members, former, picked, headingRef, on
     );
 }
 
-function MemberCard({ member, picked }: { member: HouseMember; picked: boolean }) {
+function MemberCard({ member, picked, photo }: { member: HouseMember; picked: boolean; photo: PortraitSize | null }) {
     const line = member.management_position || (member.district === member.governorate_ar ? '' : member.district);
     return (
         <li className={cn('group relative rounded-xl pb-2 pt-1 text-center transition-colors hover:bg-foreground/5', picked && 'bg-foreground/10')}>
-            <svg viewBox={CARD_BOX} aria-hidden="true" className="mx-auto block w-20 overflow-visible transition-transform group-hover:-translate-y-1 motion-reduce:transform-none sm:w-24">
-                <Seat member={member} group={groupOf(member, 'selection')} shape="card" />
+            <svg viewBox={SEAT_BOX} aria-hidden="true" className="mx-auto block w-20 overflow-visible sm:w-24">
+                <Seat member={member} group={groupOf(member, 'selection')} photo={photo} />
             </svg>
             <div className="sz-seat-text mt-2 px-1">
                 <MemberLink member={member} className="block text-[13px] font-bold leading-snug after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring sm:text-sm" />

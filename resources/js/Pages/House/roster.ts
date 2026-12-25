@@ -3,8 +3,7 @@ import { getGovernorateNameAr, governorateByAnyName } from '@/Domain/geography/g
 import { AGE_LABEL, COLOR_DIMS, DIM_LABEL, groupLabel, groupOf, type Dim } from './dimensions';
 import { MEMBERS_2026, type Member2026 } from './members2026';
 
-/** `portrait_url` is a square cut-out with the head in the middle; without one a figure stands in. */
-export type HouseMember = Member2026 & { portrait_url?: string | null; governorate_id?: string | null };
+export type HouseMember = Member2026 & { governorate_id?: string | null };
 
 export const STATUS_LABEL: Record<string, string> = { active: 'نشط', resigned: 'مستقيل', dead: 'متوفى', inactive: 'غير نشط' };
 

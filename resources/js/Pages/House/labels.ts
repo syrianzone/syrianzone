@@ -1,15 +1,9 @@
 import { getGovernorateNameAr } from '@/Domain/geography/governorates';
 import { governorateIdOf, memberKey, type HouseMember } from './roster';
-import { EDGE, HALF_WIDTH, RADIUS, SQUASH, type MapLayout, type Spot } from './tiles';
+import type { LandLayout } from './land';
+import { tileBox, type Box, type MapLayout, type Spot } from './tiles';
 
 type Side = 'left' | 'right' | 'top' | 'bottom';
-
-export interface Box {
-    left: number;
-    right: number;
-    top: number;
-    bottom: number;
-}
 
 export interface Label {
     side: Side;
@@ -29,6 +23,9 @@ const SIDES: Record<string, Side> = {
     daraa: 'bottom', hama: 'left',
 };
 
+/** On its real land, Idlib's free side is the west. */
+const SIDES_ON_LAND: Record<string, Side> = { ...SIDES, idlib: 'left' };
+
 /** The size of a name in the drawing's units where the map is smallest. */
 const LETTER = 10;
 const LINE_HEIGHT = 23;
@@ -42,7 +39,6 @@ const NEAR = 10;
 const TAIL = 5;
 const STEP = 1.5;
 
-export const tileBox = ({ x, y }: Spot): Box => ({ left: x - HALF_WIDTH, right: x + HALF_WIDTH, top: y - RADIUS * SQUASH, bottom: y + RADIUS * SQUASH + EDGE });
 export const overlap = (a: Box, b: Box): boolean => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 const around = ({ x, y }: Spot, width: number, height: number, side: Side): Box => ({
@@ -57,8 +53,8 @@ const ALONG = Array.from({ length: 97 }, (_, i) => Math.ceil(i / 2) * (i % 2 ? S
 /** How much further a name goes to keep its line from passing behind a tile. */
 const BEHIND = 40;
 
-/** The free place nearest to the middle of the governorate's side, or null. */
-function place(side: Side, width: number, middle: Spot, own: readonly Box[], taken: readonly Box[], map: MapLayout): Label | null {
+/** The free place nearest to the middle of the governorate's side, or null. A line may cross land, but no tile and no name. */
+function place(side: Side, width: number, middle: Spot, own: readonly Box[], taken: readonly Box[], land: readonly Box[], map: MapLayout): Label | null {
     const sideways = side === 'left' || side === 'right';
     const out = side === 'left' || side === 'top' ? -1 : 1;
     const reach = sideways ? LINE_HEIGHT / 2 : width / 2;
@@ -80,7 +76,7 @@ function place(side: Side, width: number, middle: Spot, own: readonly Box[], tak
             const box = around(spot, width, LINE_HEIGHT, side);
             const inside = box.left > -MARGIN.left && box.right < map.width + MARGIN.right && box.top > -MARGIN.top && box.bottom < map.height + MARGIN.bottom;
             if (!inside) break;
-            if (taken.some((other) => overlap(box, other))) continue;
+            if ([taken, land].some((boxes) => boxes.some((other) => overlap(box, other)))) continue;
             const line = away > NEAR ? { from, to: point((near + away - TAIL) * out, at) } : null;
             const cost = Math.abs(along) + away * 1.5 + (line ? BEHIND * crossed(line, own, taken) : 0);
             if (cost < least) {
@@ -99,17 +95,19 @@ export function crossed({ from, to }: NonNullable<Label['line']>, own: readonly 
     return taken.filter((other) => !own.includes(other) && overlap(path, other)).length;
 }
 
-/** Where every governorate's name stands: on its own side of the tiles, over no tile and no other name. */
-export function mapLabels(map: MapLayout, members: readonly HouseMember[]): Record<string, Label> {
+/** Where every governorate's name stands: on its own side of the tiles, over no tile, no land and no other name. */
+export function mapLabels(map: MapLayout | LandLayout, members: readonly HouseMember[]): Record<string, Label> {
     const tiles = members.flatMap((member) => {
         const spot = map.spots.get(memberKey(member));
         return spot ? [{ id: governorateIdOf(member.governorate_ar), box: tileBox(spot) }] : [];
     });
-    return Object.entries(SIDES).reduce<Record<string, Label>>((labels, [id, side]) => {
+    const ground = 'ground' in map ? map.ground : null;
+    const land = Object.values(ground ?? {}).flat();
+    return Object.entries(ground ? SIDES_ON_LAND : SIDES).reduce<Record<string, Label>>((labels, [id, side]) => {
         if (!map.areas[id]) return labels;
-        const own = tiles.filter((tile) => tile.id === id).map(({ box }) => box);
+        const own = ground?.[id] ?? tiles.filter((tile) => tile.id === id).map(({ box }) => box);
         const taken = [...tiles.map(({ box }) => box), ...Object.values(labels).map(({ box }) => box)];
-        const label = place(side, (getGovernorateNameAr(id).length + 3) * LETTER, map.areas[id], own, taken, map);
+        const label = place(side, (getGovernorateNameAr(id).length + 3) * LETTER, map.areas[id], own, taken, land, map);
         return label ? { ...labels, [id]: label } : labels;
     }, {});
 }

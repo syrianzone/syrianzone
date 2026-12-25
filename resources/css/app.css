@@ -1243,26 +1243,9 @@ html body[data-scroll-locked] {
     initial-value: transparent;
 }
 
-.sz-assembly-stage {
-    --background: 232 54% 11%;
-    --foreground: 43 27% 94%;
-    --color-background: hsl(var(--background));
-    --color-foreground: hsl(var(--foreground));
-    --color-card: hsl(232 40% 21%);
-    --color-card-foreground: hsl(var(--foreground));
-    --color-popover: hsl(232 42% 17%);
-    --color-popover-foreground: hsl(var(--foreground));
-    --color-muted: hsl(232 36% 25%);
-    --muted-foreground: 232 48% 80%;
-    --color-muted-foreground: hsl(var(--muted-foreground));
-    --color-accent: hsl(232 36% 28%);
-    --color-accent-foreground: hsl(var(--foreground));
-    --color-primary: hsl(var(--foreground));
-    --color-primary-foreground: hsl(var(--background));
-    --color-border: hsl(232 33% 38%);
-    --color-input: hsl(232 33% 42%);
-    --color-ring: hsl(38 88% 66%);
-
+/* The same on the stage and beside a name elsewhere. */
+.sz-assembly-stage,
+.sz-seat-colors {
     --seat-elected: 234 87% 71%;
     --seat-elected-ink: 234 100% 96%;
     --seat-appointed: 38 88% 59%;
@@ -1283,16 +1266,52 @@ html body[data-scroll-locked] {
     --seat-age-4-ink: 180 60% 92%;
     --seat-age-5: 195 50% 28%;
     --seat-age-5-ink: 186 50% 88%;
+}
 
-    background-image: radial-gradient(90% 85% at 36% 46%, hsl(232 51% 28%), hsl(232 52% 18%) 48%, transparent);
+.sz-assembly-stage {
+    --background: 232 54% 11%;
+    --stage-glow: 232 51% 28%;
+    --foreground: 43 27% 94%;
+    --color-background: hsl(var(--background));
+    --color-foreground: hsl(var(--foreground));
+    --color-card: hsl(232 40% 21%);
+    --color-card-foreground: hsl(var(--foreground));
+    --color-popover: hsl(232 42% 17%);
+    --color-popover-foreground: hsl(var(--foreground));
+    --color-muted: hsl(232 36% 25%);
+    --muted-foreground: 232 48% 80%;
+    --color-muted-foreground: hsl(var(--muted-foreground));
+    --color-accent: hsl(232 36% 28%);
+    --color-accent-foreground: hsl(var(--foreground));
+    --color-primary: hsl(var(--foreground));
+    --color-primary-foreground: hsl(var(--background));
+    --color-border: hsl(232 33% 38%);
+    --color-input: hsl(232 33% 42%);
+    --color-ring: hsl(38 88% 66%);
+
+    background-image: radial-gradient(90% 85% at 36% 46%, hsl(var(--stage-glow)), hsl(232 52% 18%) 48%, transparent);
+}
+
+/* The governorates' land under their members; the wide border keeps neighbours apart. */
+.sz-assembly-land {
+    fill: hsl(232 44% 30%);
+    stroke: hsl(232 53% 15%);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+}
+
+/* Damascus where it lies, and enlarged beside the country. */
+.sz-assembly-capital {
+    stroke: hsl(var(--muted-foreground));
+    stroke-width: 1.5;
 }
 
 .sz-seat {
-    transition: --seat 0.4s, opacity 0.3s, transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1);
+    transition: --seat 0.4s, opacity 0.3s;
 }
 
 .sz-seat-raised {
-    transform: translateY(-6px);
+    --seat-ring: hsl(var(--foreground));
 }
 
 .sz-seat-faded {
@@ -1305,7 +1324,7 @@ html body[data-scroll-locked] {
 }
 
 @keyframes sz-seat-dawn {
-    from { opacity: 0; transform: translateY(14px) scale(0.5); }
+    from { opacity: 0; transform: scale(0.3); }
 }
 
 /* Words wait for the seats that fly to them. */

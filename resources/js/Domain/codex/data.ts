@@ -78,6 +78,7 @@ export const DEVELOPER_METRIC_LABELS: Record<DeveloperMetricKey, string> = {
 
 const numberFormatter = new Intl.NumberFormat('ar-SY-u-nu-latn');
 const dateFormatter = new Intl.DateTimeFormat('ar-SY-u-nu-latn', {
+    timeZone: 'Asia/Damascus',
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -234,6 +235,8 @@ export function parseCodexUrlState(search: string): {
     category: string[];
     language: string[];
     help: string[];
+    status: string[];
+    license: string[];
     sort: CodexSortKey;
 } {
     const params = new URLSearchParams(search);
@@ -250,6 +253,8 @@ export function parseCodexUrlState(search: string): {
         category: params.get('cat') ? params.get('cat')!.split(',').filter(Boolean) : [],
         language: params.get('lang') ? params.get('lang')!.split(',').filter(Boolean) : [],
         help: params.get('help') === '1' ? ['yes'] : [],
+        status: params.get('status')?.split(',').filter(Boolean) ?? [],
+        license: params.getAll('license').filter(Boolean),
         sort,
     };
 }
@@ -260,6 +265,8 @@ export function buildCodexUrlSearch(state: {
     category?: string[];
     language?: string[];
     help?: string[];
+    status?: string[];
+    license?: string[];
     sort: string;
 }): string {
     const params = new URLSearchParams();
@@ -268,6 +275,8 @@ export function buildCodexUrlSearch(state: {
     if (state.category?.length) params.set('cat', state.category.join(','));
     if (state.language?.length) params.set('lang', state.language.join(','));
     if (state.help?.includes('yes')) params.set('help', '1');
+    if (state.status?.length) params.set('status', state.status.join(','));
+    for (const license of state.license ?? []) params.append('license', license);
     if (state.sort && state.sort !== 'featured') params.set('sort', state.sort);
 
     const serialized = params.toString();

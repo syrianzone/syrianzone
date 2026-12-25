@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     Award,
     Calendar,
@@ -52,16 +52,7 @@ interface DisplayContributor {
 
 const EMPTY_FILTER: SmartFilterValue = { search: '', filters: {}, sort: '' };
 
-function readInitialScope(): ExploreScope {
-    if (typeof window === 'undefined') return 'codex';
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('project')) return 'codex';
-    return params.get('scope') === 'github' ? 'github' : 'codex';
-}
-
-function readInitialFilterValue(): SmartFilterValue {
-    if (typeof window === 'undefined') return EMPTY_FILTER;
-    const params = new URLSearchParams(window.location.search);
+function readInitialFilterValue(params: URLSearchParams): SmartFilterValue {
     const search = params.get('q') ?? '';
     const rawProjects = params.get('project');
     const projects = rawProjects
@@ -189,9 +180,13 @@ export default function CodexExplore({
     synced_at,
     github_synced_at,
 }: CodexExploreProps) {
-    const [scope, setScope] = useState<ExploreScope>(() => readInitialScope());
+    const { url: pageUrl } = usePage();
+    const [initialParams] = useState(() => new URL(pageUrl, 'https://syrian.zone').searchParams);
+    const [scope, setScope] = useState<ExploreScope>(
+        initialParams.get('scope') === 'github' && !initialParams.get('project') ? 'github' : 'codex',
+    );
     const [period, setPeriod] = useState<PeriodKey>('total');
-    const [filterValue, setFilterValue] = useState<SmartFilterValue>(() => readInitialFilterValue());
+    const [filterValue, setFilterValue] = useState(() => readInitialFilterValue(initialParams));
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
@@ -211,7 +206,7 @@ export default function CodexExplore({
         const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
         const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
         if (nextUrl !== currentUrl) {
-            window.history.replaceState(window.history.state, '', nextUrl);
+            router.replace({ url: nextUrl, preserveState: true, preserveScroll: true });
         }
     }, [scope, filterValue]);
 
@@ -223,11 +218,11 @@ export default function CodexExplore({
     const periods: readonly { key: PeriodKey; label: string; icon: typeof Users }[] = useMemo(
         () => [
             { key: 'total', label: 'الإجمالي', icon: Users },
-            { key: 'yearly', label: 'هذا العام', icon: Calendar },
-            { key: 'monthly', label: 'هذا الشهر', icon: CalendarDays },
+            { key: 'yearly', label: scope === 'codex' ? 'آخر سنة' : 'هذا العام', icon: Calendar },
+            { key: 'monthly', label: scope === 'codex' ? 'آخر شهر' : 'هذا الشهر', icon: CalendarDays },
             {
                 key: 'recent',
-                label: scope === 'codex' ? 'هذا الأسبوع' : 'اليوم',
+                label: scope === 'codex' ? 'آخر أسبوع' : 'اليوم',
                 icon: Clock,
             },
         ],

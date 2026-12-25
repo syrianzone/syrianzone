@@ -482,7 +482,7 @@ export default function DirectorySuggestionDialog({
                 </DialogHeader>
 
                 {!user ? (
-                    <div className="p-6">
+                    <div className="min-h-0 overflow-y-auto p-6">
                         <SubmissionSignInPrompt
                             message="يتطلب إرسال الإضافات واقتراحات التعديل تسجيل الدخول بحسابك لضمان موثوقية المساهمات ومراجعتها تحريرياً."
                             redirectPath={appendQueryParams(page.url || '/', {
@@ -493,7 +493,7 @@ export default function DirectorySuggestionDialog({
                         />
                     </div>
                 ) : submittedMessage ? (
-                    <div className="p-6">
+                    <div className="min-h-0 overflow-y-auto p-6">
                         <div
                             ref={doneRef}
                             tabIndex={-1}
@@ -1094,7 +1094,7 @@ export default function DirectorySuggestionDialog({
                                     <div className="space-y-1.5">
                                         <Label htmlFor="sg-codex-category">التصنيف (اختياري)</Label>
                                         <Select value={categoryId} onValueChange={setCategoryId}>
-                                            <SelectTrigger id="sg-codex-category">
+                                            <SelectTrigger id="sg-codex-category" aria-label="تصنيف المشروع (اختياري)">
                                                 <SelectValue placeholder="اختر تصنيف المشروع" />
                                             </SelectTrigger>
                                             <SelectContent>

@@ -380,21 +380,18 @@ final class DirectorySuggestionService
      */
     private function resolveCodex(string $targetId): ?array
     {
-        $project = CodexProject::published()
-            ->where(function ($q) use ($targetId) {
-                $q->where('slug', $targetId);
-                if (ctype_digit($targetId)) {
-                    $q->orWhere('id', (int) $targetId);
-                }
-            })
-            ->first(['id', 'slug', 'name_ar', 'name']);
+        $projects = CodexProject::published()->select(['id', 'slug', 'name_ar', 'name']);
+        $project = (clone $projects)->where('slug', $targetId)->first();
+        if ($project === null && ctype_digit($targetId)) {
+            $project = $projects->find((int) $targetId);
+        }
 
         if (! $project) {
             return null;
         }
 
         return [
-            'id' => (string) $project->slug,
+            'id' => 'project:'.$project->id,
             'label' => $project->name_ar ?: ($project->name ?: $project->slug),
         ];
     }
@@ -423,7 +420,7 @@ final class DirectorySuggestionService
             'abroad' => '/admin/abroad?edit='.rawurlencode($targetId),
             'sites' => '/admin/sites?edit='.rawurlencode($targetId),
             'jobs' => '/admin/jobs?edit='.rawurlencode($targetId),
-            'codex' => '/admin/codex?edit='.rawurlencode($targetId),
+            'codex' => str_starts_with($targetId, 'project:') ? '/admin/codex?edit_id='.rawurlencode(substr($targetId, 8)) : null,
             // The curated records change in resources/data/martyrs.json, not in the admin.
             'martyrs' => str_starts_with($targetId, 'added-') ? '/admin/martyrs?edit='.rawurlencode($targetId) : null,
             default => null,

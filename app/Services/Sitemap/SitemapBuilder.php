@@ -301,9 +301,7 @@ class SitemapBuilder
             if ($slug === '') {
                 continue;
             }
-            $updated = ! empty($project['repo_pushed_at'])
-                ? Carbon::parse((string) $project['repo_pushed_at'])
-                : (! empty($project['updated_at']) ? Carbon::parse((string) $project['updated_at']) : null);
+            $updated = $this->latestOf([$project['repo_pushed_at'] ?? null, $project['updated_at'] ?? null]);
             $urls[] = new SitemapUrl('/codex/projects/'.$slug, 0.7, 'weekly', $updated);
         }
 

@@ -14552,8 +14552,8 @@ export interface operations {
                     languages?: string[] | null;
                     topics?: string[] | null;
                     maintainers?: {
-                        github?: string;
-                        name?: string;
+                        github: string;
+                        name: string;
                         role_ar?: string | null;
                     }[] | null;
                     stars_count?: number;
@@ -14674,8 +14674,8 @@ export interface operations {
                     languages?: string[] | null;
                     topics?: string[] | null;
                     maintainers?: {
-                        github?: string;
-                        name?: string;
+                        github: string;
+                        name: string;
                         role_ar?: string | null;
                     }[] | null;
                     stars_count?: number;

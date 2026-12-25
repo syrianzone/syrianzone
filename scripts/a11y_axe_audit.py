@@ -24,6 +24,7 @@ import os
 import argparse
 import asyncio
 import sys
+from urllib.parse import quote
 
 # Routes to audit. Public routes first; the dev impersonation route (if reachable)
 # is visited before admin routes so a session cookie is present.
@@ -53,7 +54,6 @@ SAMPLE_DETAIL_ROUTES = [
     "/house/members/73",
     "/wild/northern-bald-ibis",
     "/ghars/syrian-oregano",
-    "/codex/projects/syrian-zone",
     "/governorates/damascus",
     "/governorates/hasakah",
     "/abroad/germany",
@@ -238,6 +238,20 @@ async def main() -> int:
         axe_source = load_axe(args.axe)
 
         routes = list(PUBLIC_ROUTES) + list(SAMPLE_DETAIL_ROUTES)
+        if "/codex/projects" in routes:
+            try:
+                response = await page.request.get(f"{args.base}/api/v1/codex/projects?per_page=1")
+                if not response.ok:
+                    raise AuditError(f"HTTP {response.status}")
+                published = (await response.json())["data"]
+                if published:
+                    slug = quote(published[0]["slug"], safe="")
+                    routes.append(f"/codex/projects/{slug}")
+                else:
+                    print("  -  /codex/projects/{slug} skipped: no published projects")
+            except Exception as exc:  # noqa: BLE001
+                print(f"  !  /codex/projects/{{slug}} ERROR {str(exc)[:80]}")
+                failures.append("/codex/projects/{slug}")
         if args.admin:
             impersonate = f"{args.base}/dev/impersonate/superadmin"
             try:

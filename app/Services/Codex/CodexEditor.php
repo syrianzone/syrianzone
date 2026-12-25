@@ -40,12 +40,18 @@ final class CodexEditor
     public function update(Actor $actor, int $id, array $attributes): CodexProject
     {
         $this->policy->authorizeEdit($actor);
+        if (array_key_exists('is_hidden', $attributes)) {
+            $this->policy->authorizeToggle($actor);
+        }
 
         $project = CodexProject::query()->findOrFail($id);
         $attributes = $this->normalizeAttributes($attributes);
         $attributes['version'] = ((int) $project->version) + 1;
 
         $project->fill($attributes);
+        if ($project->isDirty('github_repo')) {
+            $project->github_synced_at = null;
+        }
         $project->save();
         $this->data->forget();
 

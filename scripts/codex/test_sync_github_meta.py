@@ -25,6 +25,7 @@ class SyncGithubMetaTest(unittest.TestCase):
             "github_repo": "org/demo",
             "license": None,
             "primary_language": None,
+            "looking_for_contributors": True,
         }
         updated = sync.apply_github_payload(
             base,
@@ -46,7 +47,14 @@ class SyncGithubMetaTest(unittest.TestCase):
         self.assertEqual(updated["license"], "MIT")
         self.assertEqual(updated["primary_language"], "TypeScript")
         self.assertEqual(updated["status"], "archived")
+        self.assertFalse(updated["looking_for_contributors"])
         self.assertEqual(updated["github_synced_at"], "2026-12-25T08:00:00Z")
+
+    def test_disables_contributor_recruitment_after_a_year_without_a_push(self) -> None:
+        project = {"status": "active", "looking_for_contributors": True}
+        synced = "2026-12-25T08:00:00Z"
+        self.assertFalse(sync.apply_github_payload(project, {"pushed_at": "2025-12-25T07:59:59Z"}, synced)["looking_for_contributors"])
+        self.assertTrue(sync.apply_github_payload(project, {"pushed_at": "2025-12-25T08:00:00Z"}, synced)["looking_for_contributors"])
 
     def test_validate_dataset_rejects_traversal_repo_and_accepts_all_categories(self) -> None:
         bad = {

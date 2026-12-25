@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Codex\CodexData;
 use App\Services\Codex\CodexImporter;
 use App\Support\Permissions\PermissionCatalogue;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
@@ -113,29 +114,106 @@ it('auto-disables looking_for_contributors for repos inactive for over 12 months
     expect($stale->fresh()->looking_for_contributors)->toBeFalse();
 });
 
-it('syncs Codex directory contributors into site_settings with bot filtering and ETag caching', function () {
-    $now = now()->timestamp;
+it('does not let a project metadata preview acknowledge unsaved GitHub changes', function () {
+    CodexProject::query()->update(['github_synced_at' => now()]);
+    $project = CodexProject::where('slug', 'syrian-zone')->firstOrFail();
+    $project->update(['stars_count' => 10, 'github_synced_at' => now()->subDay()]);
 
+    Http::preventStrayRequests();
+    Http::fake(fn ($request) => $request->hasHeader('If-None-Match')
+        ? Http::response('', 304)
+        : Http::response(['stargazers_count' => 250], 200, ['ETag' => '"preview"']));
+
+    $this->artisan('codex:sync-projects --limit=1 --dry-run')->assertSuccessful();
+    expect($project->fresh()->stars_count)->toBe(10);
+
+    $this->artisan('codex:sync-projects --limit=1')->assertSuccessful();
+    expect($project->fresh()->stars_count)->toBe(250);
+});
+
+it('disables contributor recruitment when an unchanged GitHub repository is archived', function () {
+    CodexProject::query()->update(['github_synced_at' => now()]);
+    $project = CodexProject::where('slug', 'syrian-zone')->firstOrFail();
+    $project->update(['github_synced_at' => now()->subDay()]);
     Http::fake([
-        'https://api.github.com/repos/syrianzone/syrianzone/stats/contributors' => Http::response([
+        'https://api.github.com/repos/syrianzone/syrianzone' => Http::sequence()
+            ->push(['archived' => true, 'pushed_at' => now()->toISOString()], 200, ['ETag' => '"archived"'])
+            ->push('', 304),
+    ]);
+
+    $this->artisan('codex:sync-projects --limit=1')->assertSuccessful();
+    $project->refresh()->update(['looking_for_contributors' => true, 'github_synced_at' => now()->subHour()]);
+    $this->artisan('codex:sync-projects --limit=1')->assertSuccessful();
+
+    expect($project->fresh()->looking_for_contributors)->toBeFalse();
+});
+
+it('discards GitHub metadata for a repository changed during refresh', function () {
+    CodexProject::query()->update(['github_synced_at' => now()]);
+    $project = CodexProject::where('slug', 'syrian-zone')->firstOrFail();
+    $project->update(['github_synced_at' => now()->subDay(), 'stars_count' => 10]);
+
+    Http::fake(function () use ($project) {
+        CodexProject::whereKey($project->id)->update([
+            'github_repo' => 'example/new-project',
+            'github_url' => 'https://github.com/example/new-project',
+            'version' => $project->version + 1,
+        ]);
+
+        return Http::response(['stargazers_count' => 250, 'archived' => true], 200);
+    });
+    $this->artisan('codex:sync-projects --limit=1')->assertSuccessful();
+
+    expect($project->fresh()->stars_count)->toBe(10)
+        ->and($project->fresh()->github_url)->toBe('https://github.com/example/new-project')
+        ->and($project->fresh()->status)->not->toBe('archived');
+});
+
+it('lets other projects through when the oldest metadata request fails', function () {
+    CodexProject::query()->update(['github_synced_at' => now()]);
+    $broken = CodexProject::where('slug', 'syrian-zone')->firstOrFail();
+    $next = CodexProject::where('slug', 'learning-studio')->firstOrFail();
+    $broken->update(['github_synced_at' => now()->subDays(2)]);
+    $next->update(['github_synced_at' => now()->subDay()]);
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://api.github.com/repos/syrianzone/syrianzone' => Http::response([], 404),
+        'https://api.github.com/repos/Syrian-Open-Source/learning-studio' => Http::response(['stargazers_count' => 81], 200),
+    ]);
+
+    $this->artisan('codex:sync-projects --limit=1')->assertSuccessful();
+    $this->artisan('codex:sync-projects --limit=1')->assertSuccessful();
+
+    expect($next->fresh()->stars_count)->toBe(81)
+        ->and($broken->fresh()->github_synced_at->equalTo($broken->github_synced_at))->toBeTrue();
+});
+
+it('syncs Codex directory contributors into site_settings with bot filtering and ETag caching', function () {
+    $this->travelTo(Carbon::parse('2026-12-27 06:00:00', 'UTC'));
+    $sunday = Carbon::parse('2026-12-27 00:00:00', 'UTC')->timestamp;
+    CodexProject::query()->where('slug', '!=', 'syrian-zone')->update(['is_own_repo' => false]);
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://api.github.com/repos/syrianzone/syrianzone/stats/contributors' => Http::sequence()->push([
             [
                 'total' => 12,
                 'author' => ['login' => 'hadealahmad', 'type' => 'User', 'avatar_url' => 'https://avatars.githubusercontent.com/u/1'],
                 'weeks' => [
-                    ['w' => $now - 2 * 86400, 'c' => 3],
-                    ['w' => $now - 14 * 86400, 'c' => 9],
+                    ['w' => $sunday - 7 * 86400, 'c' => 3],
+                    ['w' => $sunday - 14 * 86400, 'c' => 9],
                 ],
             ],
             [
                 'total' => 50,
                 'author' => ['login' => 'dependabot[bot]', 'type' => 'Bot', 'avatar_url' => ''],
-                'weeks' => [['w' => $now - 86400, 'c' => 50]],
+                'weeks' => [['w' => $sunday, 'c' => 50]],
             ],
-        ], 200, ['ETag' => 'W/"contrib-etag-1"']),
+        ], 200, ['ETag' => 'W/"contrib-etag-1"'])->push('', 304),
         'https://api.github.com/users/*' => Http::response(['name' => 'هادي الأحمد'], 200),
     ]);
 
-    $this->artisan('codex:sync-contributors --limit=1')->assertSuccessful();
+    $this->artisan('codex:sync-contributors')->assertSuccessful();
 
     $stored = SiteSetting::where('key', SiteSetting::CODEX_CONTRIBUTORS_SNAPSHOT_KEY)->first();
     expect($stored)->not->toBeNull()
@@ -144,6 +222,33 @@ it('syncs Codex directory contributors into site_settings with bot filtering and
         ->and($stored->value['contributors'][0]['weekly_contributions'])->toBe(3)
         ->and($stored->value['contributors'][0]['monthly_contributions'])->toBe(12)
         ->and($stored->value['contributors'][0]['total_contributions'])->toBe(12);
+
+    $this->artisan('codex:sync-contributors')->assertSuccessful();
+    expect($stored->fresh()->value['contributors'])->toBe($stored->value['contributors']);
+    Http::assertSent(fn ($request) => $request->hasHeader('If-None-Match', 'W/"contrib-etag-1"'));
+});
+
+it('retains the complete contributor snapshot after limited or failed scans and replaces it after recovery', function () {
+    CodexProject::query()->update(['is_own_repo' => false]);
+    CodexProject::whereIn('slug', ['syrian-zone', 'learning-studio'])->update(['is_own_repo' => true, 'is_hidden' => false]);
+    $previous = ['meta' => ['synced_at' => '2026-12-20T06:00:00Z'], 'contributors' => [['username' => 'previous']]];
+    $setting = SiteSetting::create(['key' => SiteSetting::CODEX_CONTRIBUTORS_SNAPSHOT_KEY, 'value' => $previous]);
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://api.github.com/repos/syrianzone/syrianzone/stats/contributors' => Http::response([], 204),
+        'https://api.github.com/repos/Syrian-Open-Source/learning-studio/stats/contributors' => Http::sequence()->push([], 503)->push([], 204),
+    ]);
+
+    $this->artisan('codex:sync-contributors --limit=1')->assertFailed();
+    Http::assertNothingSent();
+
+    $this->artisan('codex:sync-contributors')->assertFailed();
+    expect($setting->fresh()->value)->toBe($previous);
+
+    $this->artisan('codex:sync-contributors')->assertSuccessful();
+    expect($setting->fresh()->value['meta']['projects_scanned'])->toBe(2)
+        ->and($setting->fresh()->value['contributors'])->toBe([]);
 });
 
 it('renders a Codex project detail page with SoftwareSourceCode JSON-LD and 404s unknown slugs', function () {
@@ -252,7 +357,7 @@ it('allows signed-in visitors to submit Codex project suggestions and moderators
     expect(CodexProject::find($id))->toBeNull();
 });
 
-it('updates stored site_navigation in place via the Codex navigation migration', function () {
+it('projects the new Codex navigation from old defaults while preserving the saved menu', function () {
     DB::table('site_settings')->updateOrInsert(
         ['key' => SiteSetting::SITE_NAVIGATION_KEY],
         [
@@ -260,12 +365,12 @@ it('updates stored site_navigation in place via the Codex navigation migration',
                 'items' => [
                     [
                         'id' => 'codex',
-                        'title' => 'مجتمع كوديكس',
+                        'title' => 'رابط كوديكس المخصص',
                         'subtitle' => 'مجتمع المبرمجين والمصممين السوريين على ديسكورد',
                         'href' => 'https://discord.gg/NqE8849VzA',
                         'type' => 'external',
                         'target' => 'https://discord.gg/NqE8849VzA',
-                        'subCategories' => [],
+                        'subCategories' => [['id' => 'custom-guides', 'title' => 'أدلّتي', 'href' => '/about']],
                     ],
                     [
                         'id' => 'contributors',
@@ -282,16 +387,97 @@ it('updates stored site_navigation in place via the Codex navigation migration',
         ],
     );
 
-    $migration = require database_path('migrations/2026_12_25_120200_update_codex_navigation_in_site_settings.php');
-    $migration->up();
-
-    $stored = json_decode((string) DB::table('site_settings')->where('key', SiteSetting::SITE_NAVIGATION_KEY)->value('value'), true);
-    $byId = collect($stored['items'])->keyBy('id');
+    $stored = DB::table('site_settings')->where('key', SiteSetting::SITE_NAVIGATION_KEY)->value('value');
+    $byId = collect(SiteSetting::getNavigation()['items'])->keyBy('id');
 
     expect($byId['codex']['href'])->toBe('/codex')
         ->and($byId['codex']['type'])->toBe('web')
-        ->and($byId['codex']['subCategories'])->toHaveCount(2)
-        ->and($byId['contributors']['href'])->toBe('/codex/explore');
+        ->and($byId['codex']['title'])->toBe('رابط كوديكس المخصص')
+        ->and(array_column($byId['codex']['subCategories'], 'id'))->toBe(['custom-guides', 'codex_projects', 'codex_explore'])
+        ->and($byId['contributors']['href'])->toBe('/codex/explore')
+        ->and(DB::table('site_settings')->where('key', SiteSetting::SITE_NAVIGATION_KEY)->value('value'))->toBe($stored);
+});
+
+it('keeps a Codex suggestion attached to the original project after its slug is reused', function () {
+    $project = CodexProject::where('slug', 'syrian-zone')->firstOrFail();
+    $this->actingAs(User::factory()->create())->postJson('/api/v1/suggestions/codex', [
+        'kind' => 'edit',
+        'target_id' => $project->slug,
+        'details' => 'اقتراح لتحديث تفاصيل المشروع الأصلي في دليل كوديكس.',
+    ])->assertCreated();
+
+    $project->update(['slug' => 'syrian-zone-renamed']);
+    CodexProject::where('slug', 'syrotp')->firstOrFail()->update(['slug' => 'syrian-zone']);
+    $editor = User::factory()->create(['permissions' => [PermissionCatalogue::CODEX_EDIT]]);
+    $response = $this->actingAs($editor)->getJson('/api/v1/admin/codex/suggestions')->assertOk();
+    $response->assertJsonPath('data.0.target_edit_url', "/admin/codex?edit_id={$project->id}");
+});
+
+it('serves empty results for pages beyond the size of the Codex directories', function () {
+    $page = PHP_INT_MAX;
+    $this->getJson("/api/v1/codex/projects?page={$page}")->assertOk()->assertJsonCount(0, 'data');
+    $this->getJson("/api/v1/codex/developers?page={$page}")->assertOk()->assertJsonCount(0, 'data');
+});
+
+it('requires the visibility capability when changing visibility through a project update', function () {
+    $project = CodexProject::where('slug', 'syrian-zone')->firstOrFail();
+    $editor = User::factory()->create(['permissions' => [PermissionCatalogue::CODEX_EDIT]]);
+    $visibilityEditor = User::factory()->create(['permissions' => [
+        PermissionCatalogue::CODEX_EDIT,
+        PermissionCatalogue::CODEX_TOGGLE,
+    ]]);
+    $url = "/api/v1/admin/codex/projects/{$project->id}";
+
+    $this->actingAs($editor)->putJson($url, ['is_hidden' => true])->assertForbidden();
+    expect($project->fresh()->is_hidden)->toBeFalse();
+    $this->putJson($url, ['name' => 'Syrian Zone Updated'])->assertOk();
+    $project->update(['github_synced_at' => now()]);
+    $this->putJson($url, ['github_repo' => 'example/syrian-zone'])
+        ->assertOk()->assertJsonPath('data.github_synced_at', null);
+
+    $this->actingAs($visibilityEditor)->putJson($url, ['is_hidden' => true])
+        ->assertOk()->assertJsonPath('data.is_hidden', true);
+    $this->actingAs($editor)->putJson($url, ['is_hidden' => false])->assertForbidden();
+    expect($project->fresh()->is_hidden)->toBeTrue();
+});
+
+it('keeps the public directory empty after its last project is deleted', function () {
+    $last = CodexProject::where('slug', 'syrian-zone')->firstOrFail();
+    CodexProject::query()->whereKeyNot($last->id)->delete();
+    $editor = User::factory()->create(['permissions' => [PermissionCatalogue::CODEX_DELETE]]);
+
+    $this->actingAs($editor)->deleteJson("/api/v1/admin/codex/projects/{$last->id}")->assertOk();
+
+    expect(app(CodexData::class)->allProjects())->toBe([]);
+    $this->getJson('/api/v1/codex/projects')->assertOk()->assertJsonCount(0, 'data');
+    $this->get('/codex/projects/syrian-zone')->assertNotFound();
+});
+
+it('uses current public project links and adds current maintainer roles to snapshot contributors', function () {
+    CodexProject::where('slug', 'syrian-zone')->update(['slug' => 'syrian-zone-updated', 'name_ar' => 'الاسم الجديد']);
+    CodexProject::where('slug', 'learning-studio')->firstOrFail()->update([
+        'maintainers' => [['github' => 'ExampleDev', 'name' => 'Example Dev', 'role_ar' => 'مشرف']],
+    ]);
+    CodexProject::where('slug', 'syrotp')->firstOrFail()->update(['is_hidden' => true]);
+    SiteSetting::create([
+        'key' => SiteSetting::CODEX_CONTRIBUTORS_SNAPSHOT_KEY,
+        'value' => ['contributors' => [[
+            'username' => 'exampledev',
+            'total_contributions' => 8,
+            'projects' => [
+                ['slug' => 'syrian-zone', 'github_repo' => 'SyrianZone/SyrianZone', 'name_ar' => 'الاسم القديم', 'commits' => 4],
+                ['slug' => 'syrotp', 'commits' => 2],
+                ['slug' => 'deleted-project', 'commits' => 2],
+            ],
+        ]]],
+    ]);
+    $developer = collect(app(CodexData::class)->developers())->firstWhere('username', 'exampledev');
+
+    expect($developer['is_maintainer'])->toBeTrue()
+        ->and($developer['projects'])->toBe([
+            ['slug' => 'syrian-zone-updated', 'name_ar' => 'الاسم الجديد', 'commits' => 4, 'role_ar' => null],
+            ['slug' => 'learning-studio', 'name_ar' => CodexProject::where('slug', 'learning-studio')->value('name_ar'), 'commits' => 0, 'role_ar' => 'مشرف'],
+        ]);
 });
 
 it('rejects path-traversal github_repo values and does not resurrect seed rows when all projects are hidden', function () {

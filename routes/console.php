@@ -35,10 +35,10 @@ if (app()->environment('production')) {
         ->onOneServer();
 
     // Refresh Codex open-source project metadata (stars, forks, issues, last
-    // push) via GitHub REST with ETag caching so unchanged repos return 304
-    // and stay well inside the unauthenticated 60 req/hr quota.
+    // push) via GitHub REST with ETag caching for unchanged repositories.
     Schedule::command('codex:sync-projects')
         ->dailyAt('04:15')
+        ->runInBackground()
         ->withoutOverlapping(30)
         ->onOneServer();
 
@@ -46,7 +46,8 @@ if (app()->environment('production')) {
     // with ETag caching, persisting the snapshot in `site_settings` so new
     // projects added in `/admin/codex` are included automatically without PRs.
     Schedule::command('codex:sync-contributors')
-        ->weeklyOn(0, '04:45')
+        ->weeklyOn(0, '06:00')
+        ->runInBackground()
         ->withoutOverlapping(30)
         ->onOneServer();
 

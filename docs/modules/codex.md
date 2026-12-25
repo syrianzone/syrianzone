@@ -37,3 +37,11 @@ Moderated community suggestions (`auth:sanctum`):
 Admin CRUD (`routes/admin.php`, `codex_admin`, audited by `AuditAdminWrites`):
 - `GET/POST/PUT/PATCH/DELETE /api/v1/admin/codex/projects*`
 - `GET/POST /api/v1/admin/codex/suggestions*`
+
+Updating a project with `PUT` requires `codex.edit`. Including `is_hidden` also requires `codex.toggle`.
+
+## Contributor refresh
+
+Production runs `php artisan codex:sync-contributors` each Sunday at 06:00 UTC, after the daily project metadata refresh at 04:15 UTC. The command publishes to `site_settings` after it has read stats for every eligible published repository. An incomplete scan retains the previous snapshot. Use `--dry-run --limit=N` to preview a subset. Configure the existing `GITHUB_TOKEN` setting if GitHub's unauthenticated quota is too small for a complete scan.
+
+Recent activity uses whole Sunday-to-Sunday UTC buckets that overlap each rolling window, so the weekly, monthly, and yearly totals are approximate. Run `python3 scripts/codex/sync_contributors.py --write` to refresh the committed fallback separately.

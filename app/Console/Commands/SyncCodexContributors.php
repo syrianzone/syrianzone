@@ -16,10 +16,9 @@ use Illuminate\Support\Facades\Log;
  * repositories listed in `codex_projects` (where `is_own_repo = true`) and
  * persist the refreshed snapshot in `site_settings`.
  *
- * Designed to run weekly on production with zero manual tokens/secrets:
+ * Designed to run weekly in production:
  *  - Uses conditional `If-None-Match` (`ETag`) headers cached for 7 days so
- *    unchanged repos return HTTP 304 and reuse their cached contributor rows
- *    without consuming GitHub's unauthenticated 60 req/hr quota.
+ *    unchanged repos return HTTP 304 and reuse their cached contributor rows.
  *  - Reuses cached display names from the existing snapshot and caps brand-new
  *    `/users/{login}` lookups per run.
  *  - Automatically includes new projects added via `/admin/codex`.
@@ -27,7 +26,7 @@ use Illuminate\Support\Facades\Log;
 class SyncCodexContributors extends Command
 {
     protected $signature = 'codex:sync-contributors
-        {--limit=40 : Maximum repositories to scan in one run}
+        {--limit= : Maximum repositories to scan for a dry run}
         {--dry-run : Fetch and report counts without writing to the database}';
 
     protected $description = 'Refresh Codex directory repository contributors from GitHub REST API with ETag caching';
@@ -37,6 +36,8 @@ class SyncCodexContributors extends Command
     private const BODY_TTL_SECONDS = 1209600; // 14 days
 
     private const MAX_NEW_PROFILE_LOOKUPS = 10;
+
+    private const WEEK_SECONDS = 7 * 86400;
 
     /** @var list<string> */
     private const BOT_USERNAMES = [
@@ -60,7 +61,7 @@ class SyncCodexContributors extends Command
 
     public function handle(CodexData $data): int
     {
-        $limit = max(1, min(100, (int) $this->option('limit')));
+        $limit = $this->option('limit');
         $dryRun = (bool) $this->option('dry-run');
 
         $projects = CodexProject::query()
@@ -69,37 +70,43 @@ class SyncCodexContributors extends Command
             ->whereNotNull('github_repo')
             ->where('github_repo', '!=', '')
             ->ordered()
-            ->limit($limit)
             ->get();
 
-        if ($projects->isEmpty()) {
-            $this->info('No published Codex projects with is_own_repo=true found.');
+        if ($limit !== null && (! ctype_digit($limit) || (int) $limit < 1)) {
+            $this->error('--limit must be a positive integer.');
 
-            return self::SUCCESS;
+            return self::FAILURE;
+        }
+        if ($limit !== null && $projects->count() > (int) $limit) {
+            if (! $dryRun) {
+                $this->error('A limited scan would omit repositories. Use --dry-run or remove --limit to publish a complete snapshot.');
+
+                return self::FAILURE;
+            }
+            $projects = $projects->take((int) $limit);
         }
 
         $knownNames = $this->loadKnownDisplayNames();
         $token = config('services.github.token');
         $nowTs = now()->timestamp;
-        $weekCutoff = $nowTs - 7 * 86400;
+        $weekCutoff = $nowTs - self::WEEK_SECONDS;
         $monthCutoff = $nowTs - 30 * 86400;
         $yearCutoff = $nowTs - 365 * 86400;
 
-        /** @var array<string, array{username: string, display_name: string|null, avatar_url: string, weekly: int, monthly: int, yearly: int, total: int, projects: array<string, array{slug: string, name_ar: string, commits: int}>}> $byUser */
+        /** @var array<string, array{username: string, display_name: string|null, avatar_url: string, weekly: int, monthly: int, yearly: int, total: int, projects: array<string, array{slug: string, name_ar: string, github_repo: string, commits: int}>}> $byUser */
         $byUser = [];
         $scanned = 0;
         $cachedHits = 0;
         $failed = 0;
-        $rateLimited = false;
 
         foreach ($projects as $project) {
             $repo = trim((string) $project->github_repo);
             $result = $this->fetchRepoContributors($repo, is_string($token) ? $token : null);
 
             if ($result['rate_limited']) {
-                $rateLimited = true;
-                $this->warn("GitHub rate limit reached at {$repo}; aborting snapshot write to avoid partial data.");
-                break;
+                $this->error("GitHub rate limit reached at {$repo}. The previous snapshot was retained.");
+
+                return self::FAILURE;
             }
 
             if ($result['error']) {
@@ -138,18 +145,23 @@ class SyncCodexContributors extends Command
                 if ($row['weeks'] !== []) {
                     foreach ($row['weeks'] as $w) {
                         $c = (int) ($w['c'] ?? 0);
-                        $ts = (int) ($w['w'] ?? 0);
+                        $start = (int) ($w['w'] ?? 0);
                         if ($c <= 0) {
                             continue;
                         }
                         $repoTotal += $c;
-                        if ($ts >= $weekCutoff) {
+                        // GitHub reports whole weeks starting Sunday at 00:00 UTC.
+                        $end = $start + self::WEEK_SECONDS;
+                        if ($start > $nowTs) {
+                            continue;
+                        }
+                        if ($end > $weekCutoff) {
                             $byUser[$key]['weekly'] += $c;
                         }
-                        if ($ts >= $monthCutoff) {
+                        if ($end > $monthCutoff) {
                             $byUser[$key]['monthly'] += $c;
                         }
-                        if ($ts >= $yearCutoff) {
+                        if ($end > $yearCutoff) {
                             $byUser[$key]['yearly'] += $c;
                         }
                     }
@@ -166,18 +178,21 @@ class SyncCodexContributors extends Command
                 $byUser[$key]['projects'][$slug] = [
                     'slug' => $slug,
                     'name_ar' => (string) $project->name_ar,
+                    'github_repo' => $repo,
                     'commits' => ($byUser[$key]['projects'][$slug]['commits'] ?? 0) + $repoTotal,
                 ];
             }
         }
 
-        if ($rateLimited || $scanned === 0) {
-            return $rateLimited ? self::SUCCESS : self::FAILURE;
+        if ($failed > 0) {
+            $this->error("Contributor stats could not be read for {$failed} repos. The previous snapshot was retained.");
+
+            return self::FAILURE;
         }
 
         // Resolve display names for newly discovered contributors (capped per run).
         $lookups = 0;
-        foreach ($byUser as $key => &$entry) {
+        foreach ($byUser as &$entry) {
             if ($entry['display_name'] !== null || $lookups >= self::MAX_NEW_PROFILE_LOOKUPS) {
                 continue;
             }
@@ -240,11 +255,10 @@ class SyncCodexContributors extends Command
         }
 
         $this->info(sprintf(
-            'Codex contributors sync complete: %d contributors across %d repos (%d cached 304, %d failed).',
+            'Codex contributors sync complete: %d contributors across %d repos (%d cached 304).',
             count($contributors),
             $scanned,
             $cachedHits,
-            $failed,
         ));
 
         return self::SUCCESS;
@@ -300,7 +314,7 @@ class SyncCodexContributors extends Command
 
             if ($response->successful()) {
                 $payload = $response->json();
-                if (! is_array($payload)) {
+                if (! is_array($payload) || ! array_is_list($payload)) {
                     return ['entries' => [], 'cached' => false, 'error' => true, 'rate_limited' => false];
                 }
 
@@ -319,40 +333,9 @@ class SyncCodexContributors extends Command
             return ['entries' => [], 'cached' => false, 'error' => true, 'rate_limited' => false];
         }
 
-        // Fallback when GitHub keeps returning HTTP 202 for stats computation.
-        try {
-            $fallback = Http::withHeaders($this->githubHeaders($token))
-                ->timeout(12)
-                ->get("https://api.github.com/repos/{$repo}/contributors", ['per_page' => 100]);
-        } catch (\Throwable $e) {
-            Log::warning('Codex contributors fallback network error', ['repo' => $repo, 'error' => $e->getMessage()]);
+        Log::warning('Codex contributor stats are still being computed by GitHub', ['repo' => $repo]);
 
-            return ['entries' => [], 'cached' => false, 'error' => true, 'rate_limited' => false];
-        }
-
-        if (in_array($fallback->status(), [403, 429], true)) {
-            return ['entries' => [], 'cached' => false, 'error' => true, 'rate_limited' => true];
-        }
-
-        if (! $fallback->successful() || ! is_array($fallback->json())) {
-            return ['entries' => [], 'cached' => false, 'error' => true, 'rate_limited' => false];
-        }
-
-        $entries = [];
-        foreach ($fallback->json() as $row) {
-            if (! is_array($row) || empty($row['login'])) {
-                continue;
-            }
-            $entries[] = [
-                'login' => (string) $row['login'],
-                'type' => (string) ($row['type'] ?? 'User'),
-                'avatar_url' => (string) ($row['avatar_url'] ?? ''),
-                'total' => max(0, (int) ($row['contributions'] ?? 0)),
-                'weeks' => [],
-            ];
-        }
-
-        return ['entries' => $entries, 'cached' => false, 'error' => false, 'rate_limited' => false];
+        return ['entries' => [], 'cached' => false, 'error' => true, 'rate_limited' => false];
     }
 
     /**

@@ -281,6 +281,22 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(projectsHtml.match(/<main[\s>]/g)).toHaveLength(1);
         expect(projectsHtml).toContain('دليل المشاريع السورية مفتوحة المصدر');
 
+        const sharedProjects = await renderOnServer(
+            'Codex/Projects',
+            {
+                projects: [
+                    sampleProject,
+                    { ...sampleProject, slug: 'archived-project', name_ar: 'مشروع مؤرشف', status: 'archived' },
+                    { ...sampleProject, slug: 'apache-project', name_ar: 'مشروع أباتشي', license: 'Apache-2.0' },
+                ],
+                synced_at: null,
+            },
+            '/codex/projects?status=active&license=MIT',
+        );
+        expect(sharedProjects).toContain('href="/codex/projects/syrian-zone"');
+        expect(sharedProjects).not.toContain('href="/codex/projects/archived-project"');
+        expect(sharedProjects).not.toContain('href="/codex/projects/apache-project"');
+
         const showHtml = await renderOnServer(
             'Codex/Show',
             {
@@ -294,36 +310,37 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(showHtml.match(/<main[\s>]/g)).toHaveLength(1);
         expect(showHtml).toContain('https://github.com/syrianzone/syrianzone');
 
-        const exploreHtml = await renderOnServer(
-            'Codex/Explore',
-            {
-                developers: [sampleDev],
-                github_contributors: [
-                    {
-                        username: 'firasuke',
-                        avatar_url: 'https://github.com/firasuke.png',
-                        github_url: 'https://github.com/firasuke',
-                        daily_contributions: 4,
-                        monthly_contributions: 50,
-                        yearly_contributions: 1000,
-                        total_contributions: 14000,
-                    },
-                ],
-                stats: {
-                    developers_count: 1,
-                    github_contributors_count: 1,
-                    projects_count: 1,
-                    maintainers_count: 1,
+        const exploreProps = {
+            developers: [sampleDev],
+            github_contributors: [
+                {
+                    username: 'firasuke',
+                    avatar_url: 'https://github.com/firasuke.png',
+                    github_url: 'https://github.com/firasuke',
+                    daily_contributions: 4,
+                    monthly_contributions: 50,
+                    yearly_contributions: 1000,
+                    total_contributions: 14000,
                 },
-                discord_invite_url: 'https://discord.gg/NqE8849VzA',
-                synced_at: '2026-12-25T19:35:40Z',
+            ],
+            stats: {
+                developers_count: 1,
+                github_contributors_count: 1,
+                projects_count: 1,
+                maintainers_count: 1,
             },
-            '/codex/explore',
-        );
+            discord_invite_url: 'https://discord.gg/NqE8849VzA',
+            synced_at: '2026-12-25T19:35:40Z',
+        };
+        const exploreHtml = await renderOnServer('Codex/Explore', exploreProps, '/codex/explore');
         expect(exploreHtml.match(/<h1[\s>]/g)).toHaveLength(1);
         expect(exploreHtml.match(/<main[\s>]/g)).toHaveLength(1);
         expect(exploreHtml).toContain('المساهمون في المشاريع السورية مفتوحة المصدر');
         expect(exploreHtml).toContain('https://github.com/hadealahmad');
+
+        const githubHtml = await renderOnServer('Codex/Explore', exploreProps, '/codex/explore?scope=github&q=firas');
+        expect(githubHtml).toContain('https://github.com/firasuke');
+        expect(githubHtml).not.toContain('https://github.com/hadealahmad');
     });
 
     it('renders the chess board left to right on the server, one labelled button per square', async () => {

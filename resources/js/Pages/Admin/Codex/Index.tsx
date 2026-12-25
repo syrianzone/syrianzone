@@ -61,8 +61,12 @@ import type {
 } from '@/Domain/codex/types';
 
 type AdminTab = 'projects' | 'suggestions';
+type ProjectForm = Omit<CodexProjectInput,
+    'docs_url' | 'maintainers' | 'stars_count' | 'forks_count' | 'open_issues_count'
+    | 'is_own_repo' | 'is_hidden' | 'sort_order'
+>;
 
-const EMPTY_FORM: CodexProjectInput = {
+const EMPTY_FORM: ProjectForm = {
     slug: '',
     name: '',
     name_ar: '',
@@ -73,24 +77,16 @@ const EMPTY_FORM: CodexProjectInput = {
     github_repo: '',
     github_url: '',
     homepage_url: '',
-    docs_url: '',
     license: 'MIT',
     primary_language: '',
     languages: [],
     topics: [],
-    maintainers: [],
-    stars_count: 0,
-    forks_count: 0,
-    open_issues_count: 0,
     looking_for_contributors: true,
     contribution_guide_ar: '',
     is_featured: false,
-    is_own_repo: true,
-    is_hidden: false,
-    sort_order: 100,
 };
 
-function toFormState(project: CodexProject): CodexProjectInput {
+function toFormState(project: CodexProject): ProjectForm {
     return {
         slug: project.slug,
         name: project.name,
@@ -102,22 +98,32 @@ function toFormState(project: CodexProject): CodexProjectInput {
         github_repo: project.github_repo ?? '',
         github_url: project.github_url ?? '',
         homepage_url: project.homepage_url ?? '',
-        docs_url: project.docs_url ?? '',
         license: project.license ?? '',
         primary_language: project.primary_language ?? '',
         languages: project.languages,
         topics: project.topics,
-        maintainers: project.maintainers,
-        stars_count: project.stars_count,
-        forks_count: project.forks_count,
-        open_issues_count: project.open_issues_count,
         looking_for_contributors: project.looking_for_contributors,
         contribution_guide_ar: project.contribution_guide_ar ?? '',
         is_featured: project.is_featured,
-        is_own_repo: project.is_own_repo,
-        is_hidden: project.is_hidden,
-        sort_order: project.sort_order,
     };
+}
+
+function normalizeForm(form: ProjectForm): ProjectForm {
+    return {
+        ...form,
+        github_repo: form.github_repo?.trim() || null,
+        github_url: form.github_url?.trim() || null,
+        homepage_url: form.homepage_url?.trim() || null,
+        license: form.license?.trim() || null,
+        primary_language: form.primary_language?.trim() || null,
+        contribution_guide_ar: form.contribution_guide_ar?.trim() || null,
+    };
+}
+
+function readListField(text: string, original: string[]): string[] {
+    return text === original.join(', ')
+        ? original
+        : text.split(',').map((entry) => entry.trim()).filter(Boolean);
 }
 
 export default function AdminCodexIndex({
@@ -138,7 +144,7 @@ export default function AdminCodexIndex({
 
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editing, setEditing] = useState<CodexProject | null>(null);
-    const [form, setForm] = useState<CodexProjectInput>(EMPTY_FORM);
+    const [form, setForm] = useState<ProjectForm>(EMPTY_FORM);
     const [languagesText, setLanguagesText] = useState('');
     const [topicsText, setTopicsText] = useState('');
     const [saving, setSaving] = useState(false);
@@ -152,9 +158,13 @@ export default function AdminCodexIndex({
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
-        const editSlug = new URLSearchParams(window.location.search).get('edit');
-        if (!editSlug) return;
-        const found = initialProjects.find((p) => p.slug === editSlug || String(p.id) === editSlug);
+        const params = new URLSearchParams(window.location.search);
+        const editId = params.get('edit_id');
+        const editSlug = params.get('edit');
+        if (!editId && !editSlug) return;
+        const found = editId
+            ? initialProjects.find((p) => String(p.id) === editId)
+            : initialProjects.find((p) => p.slug === editSlug) ?? initialProjects.find((p) => String(p.id) === editSlug);
         if (found && canEdit) {
             openEditDialog(found);
         }
@@ -173,7 +183,7 @@ export default function AdminCodexIndex({
 
     const openCreateDialog = () => {
         setEditing(null);
-        setForm({ ...EMPTY_FORM, sort_order: projects.length + 1 });
+        setForm(EMPTY_FORM);
         setLanguagesText('');
         setTopicsText('');
         setErrors({});
@@ -194,32 +204,37 @@ export default function AdminCodexIndex({
         setSaving(true);
         setErrors({});
 
-        const payload: CodexProjectInput = {
+        const payload = normalizeForm({
             ...form,
-            github_repo: form.github_repo?.trim() || null,
-            github_url: form.github_url?.trim() || null,
-            homepage_url: form.homepage_url?.trim() || null,
-            docs_url: form.docs_url?.trim() || null,
-            license: form.license?.trim() || null,
-            primary_language: form.primary_language?.trim() || null,
-            contribution_guide_ar: form.contribution_guide_ar?.trim() || null,
-            languages: languagesText
-                .split(',')
-                .map((s) => s.trim())
-                .filter(Boolean),
-            topics: topicsText
-                .split(',')
-                .map((s) => s.trim())
-                .filter(Boolean),
-        };
+            languages: readListField(languagesText, form.languages),
+            topics: readListField(topicsText, form.topics),
+        });
 
         try {
             if (editing) {
-                const { project, message } = await codexAdminApi.updateProject(editing.id, payload);
-                setProjects((prev) => prev.map((p) => (p.id === project.id ? project : p)));
-                notify.success(message ?? 'تم تحديث المشروع.');
+                const original = normalizeForm(toFormState(editing));
+                const changes = Object.fromEntries(
+                    (Object.keys(payload) as (keyof ProjectForm)[])
+                        .filter((key) => JSON.stringify(payload[key]) !== JSON.stringify(original[key]))
+                        .map((key) => [key, payload[key]]),
+                );
+                if (Object.keys(changes).length > 0) {
+                    const { project, message } = await codexAdminApi.updateProject(editing.id, changes);
+                    setProjects((prev) => prev.map((p) => (p.id === project.id ? project : p)));
+                    notify.success(message ?? 'تم تحديث المشروع.');
+                }
             } else {
-                const { project, message } = await codexAdminApi.createProject(payload);
+                const { project, message } = await codexAdminApi.createProject({
+                    ...payload,
+                    docs_url: null,
+                    maintainers: [],
+                    stars_count: 0,
+                    forks_count: 0,
+                    open_issues_count: 0,
+                    is_own_repo: true,
+                    is_hidden: false,
+                    sort_order: projects.length + 1,
+                });
                 setProjects((prev) => [project, ...prev]);
                 notify.success(message ?? 'تمت إضافة المشروع.');
             }
@@ -456,20 +471,17 @@ export default function AdminCodexIndex({
                             module="codex"
                             canReview={canEdit}
                             onPendingCountChange={setPendingCount}
-                            onEditTarget={(targetId) => {
-                                const found = projects.find(
-                                    (p) => p.slug === targetId || String(p.id) === targetId,
-                                );
-                                if (found && canEdit) {
-                                    openEditDialog(found);
-                                }
-                            }}
                         />
                     </div>
                 )}
             </div>
 
-            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <Dialog
+                open={dialogOpen}
+                onOpenChange={(open) => {
+                    if (!saving) setDialogOpen(open);
+                }}
+            >
                 <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>

@@ -21,6 +21,7 @@ import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent } from '@/Components/ui/card';
 import DirectorySuggestionDialog from '@/Domain/suggestions/DirectorySuggestionDialog';
+import { useAutoOpenSuggestion } from '@/Domain/suggestions/useAutoOpenSuggestion';
 import {
     CODEX_CATEGORIES,
     CODEX_CATEGORY_LABELS,
@@ -39,6 +40,7 @@ export default function CodexShow({
     project_contributors_count = 0,
 }: CodexShowProps) {
     const [editOpen, setEditOpen] = useState(false);
+    useAutoOpenSuggestion(() => setEditOpen(true));
 
     const pushedLabel = formatCodexDate(project.repo_pushed_at);
     const syncedLabel = formatCodexDate(project.github_synced_at);
@@ -135,6 +137,15 @@ export default function CodexShow({
                                 </a>
                             </Button>
                         )}
+                        {docsHref && (
+                            <Button asChild size="sm" variant="secondary">
+                                <a href={docsHref} target="_blank" rel="noopener noreferrer">
+                                    <BookOpen className="me-1.5 h-4 w-4" aria-hidden="true" />
+                                    التوثيق
+                                    <ExternalLink className="ms-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                                </a>
+                            </Button>
+                        )}
                         <Button
                             type="button"
                             size="sm"
@@ -213,19 +224,6 @@ export default function CodexShow({
                                                 >
                                                     <AlertCircle className="me-1.5 h-4 w-4" aria-hidden="true" />
                                                     القضايا المفتوحة ({formatCodexNumber(project.open_issues_count)})
-                                                </a>
-                                            </Button>
-                                        )}
-                                        {docsHref && (
-                                            <Button asChild size="sm" variant="outline">
-                                                <a
-                                                    href={docsHref}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                >
-                                                    <BookOpen className="me-1.5 h-4 w-4" aria-hidden="true" />
-                                                    التوثيق
-                                                    <ExternalLink className="ms-1.5 h-3.5 w-3.5" aria-hidden="true" />
                                                 </a>
                                             </Button>
                                         )}

@@ -122,6 +122,8 @@ describe('Domain/codex', () => {
             category: ['civic', 'dev-tools'],
             language: ['TypeScript'],
             help: ['yes'],
+            status: ['archived', 'active'],
+            license: ['MIT', 'Apache-2.0'],
             sort: 'stars',
         });
 
@@ -131,6 +133,8 @@ describe('Domain/codex', () => {
             category: ['civic', 'dev-tools'],
             language: ['TypeScript'],
             help: ['yes'],
+            status: ['archived', 'active'],
+            license: ['MIT', 'Apache-2.0'],
             sort: 'stars',
         });
     });

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { router, usePage } from '@inertiajs/react';
 import { ArrowUpDown, Code2, Plus } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import SmartFilterSearch from '@/Components/SmartFilterSearch';
@@ -16,6 +17,7 @@ import { normalizeArabic } from '@/Lib/arabic';
 import type { SmartFilterFacet, SmartFilterValue } from '@/Lib/smartFilterSearch';
 import { useProgressiveList } from '@/Lib/useProgressiveList';
 import DirectorySuggestionDialog from '@/Domain/suggestions/DirectorySuggestionDialog';
+import { useAutoOpenSuggestion } from '@/Domain/suggestions/useAutoOpenSuggestion';
 import {
     buildCodexUrlSearch,
     CODEX_CATEGORIES,
@@ -34,15 +36,14 @@ import type { CodexProject, CodexProjectsPageProps } from '@/Domain/codex/types'
 import { CodexSubNav } from './_components/CodexSubNav';
 import { ProjectCard } from './_components/ProjectCard';
 
-function readInitialFilters(): SmartFilterValue {
-    if (typeof window === 'undefined') {
-        return { search: '', filters: {}, sort: 'featured' };
-    }
-    const parsed = parseCodexUrlState(window.location.search);
+function readInitialFilters(pageUrl: string): SmartFilterValue {
+    const parsed = parseCodexUrlState(new URL(pageUrl, 'https://syrian.zone').search);
     const filters: Record<string, string[]> = {};
     if (parsed.category.length) filters.category = parsed.category;
     if (parsed.language.length) filters.language = parsed.language;
     if (parsed.help.length) filters.help = parsed.help;
+    if (parsed.status.length) filters.status = parsed.status;
+    if (parsed.license.length) filters.license = parsed.license;
 
     return { search: parsed.query, filters, sort: parsed.sort };
 }
@@ -51,8 +52,10 @@ export default function CodexProjects({
     projects,
     synced_at,
 }: CodexProjectsPageProps) {
-    const [filterValue, setFilterValue] = useState<SmartFilterValue>(() => readInitialFilters());
+    const { url: pageUrl } = usePage();
+    const [filterValue, setFilterValue] = useState(() => readInitialFilters(pageUrl));
     const [suggestOpen, setSuggestOpen] = useState(false);
+    useAutoOpenSuggestion(() => setSuggestOpen(true));
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
@@ -62,11 +65,13 @@ export default function CodexProjects({
             category: filterValue.filters.category,
             language: filterValue.filters.language,
             help: filterValue.filters.help,
+            status: filterValue.filters.status,
+            license: filterValue.filters.license,
             sort: filterValue.sort,
         });
         const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
         if (nextUrl !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
-            window.history.replaceState(window.history.state, '', nextUrl);
+            router.replace({ url: nextUrl, preserveState: true, preserveScroll: true });
         }
     }, [filterValue]);
 

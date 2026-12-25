@@ -85,13 +85,15 @@ def _github_get(path: str, token: str | None) -> tuple[int, Any]:
             return status, (json.loads(raw) if raw else None)
     except urllib.error.HTTPError as err:
         return int(err.code), None
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        return 0, None
 
 
-def fetch_repo_is_fork(repo: str, token: str | None) -> bool:
+def fetch_repo_is_fork(repo: str, token: str | None) -> bool | None:
     status, payload = _github_get(f"/repos/{repo}", token)
-    if status == 200 and isinstance(payload, dict):
-        return bool(payload.get("fork"))
-    return False
+    if status == 200 and isinstance(payload, dict) and isinstance(payload.get("fork"), bool):
+        return payload["fork"]
+    return None
 
 
 def build_names_query(usernames: list[str]) -> str:
@@ -175,15 +177,15 @@ def aggregate_repo_stats(
                 continue
             week_start = int(bucket.get("w") or 0)
             commits = max(0, int(bucket.get("c") or 0))
-            if commits == 0:
+            if commits == 0 or week_start > now_ts:
                 continue
             # GitHub's `w` is the Sunday 00:00 UTC start of that 7-day bucket.
             week_end = week_start + 7 * 86400
-            if week_end >= week_cutoff:
+            if week_end > week_cutoff:
                 weekly += commits
-            if week_end >= month_cutoff:
+            if week_end > month_cutoff:
                 monthly += commits
-            if week_end >= year_cutoff:
+            if week_end > year_cutoff:
                 yearly += commits
 
         if total == 0:
@@ -205,47 +207,19 @@ def aggregate_repo_stats(
     return rows
 
 
-def fetch_repo_contributions(repo: str, token: str | None, now_ts: int) -> list[dict[str, Any]]:
-    """Fetch per-user commit statistics for one repository (with 202 retry + fallback)."""
+def fetch_repo_contributions(repo: str, token: str | None, now_ts: int) -> list[dict[str, Any]] | None:
+    """Return weekly statistics, including a successful empty result, or None on failure."""
     for attempt in range(3):
         status, payload = _github_get(f"/repos/{repo}/stats/contributors", token)
+        if status == 204:
+            return []
         if status == 200 and isinstance(payload, list):
-            parsed = aggregate_repo_stats(payload, now_ts)
-            if parsed:
-                return parsed
+            return aggregate_repo_stats(payload, now_ts)
+        if status != 202:
             break
-        if status == 202:
+        if attempt < 2:
             time.sleep(2.0 * (attempt + 1))
-            continue
-        break
-
-    # Fallback: /contributors returns accurate all-time commit counts immediately.
-    status, payload = _github_get(f"/repos/{repo}/contributors?per_page=100", token)
-    if status != 200 or not isinstance(payload, list):
-        return []
-
-    rows: list[dict[str, Any]] = []
-    for entry in payload:
-        if not isinstance(entry, dict):
-            continue
-        login = str(entry.get("login") or "").strip()
-        user_type = str(entry.get("type") or "")
-        if not is_human_login(login, user_type):
-            continue
-        total = max(0, int(entry.get("contributions") or 0))
-        if total <= 0:
-            continue
-        rows.append(
-            {
-                "username": login,
-                "avatar_url": str(entry.get("avatar_url") or f"https://github.com/{login}.png"),
-                "weekly_contributions": 0,
-                "monthly_contributions": 0,
-                "yearly_contributions": 0,
-                "total_contributions": total,
-            }
-        )
-    return rows
+    return None
 
 
 def validate_document(doc: Any) -> list[str]:
@@ -323,7 +297,13 @@ def write_snapshot(token: str | None) -> int:
         if not repo or not GITHUB_REPO_RE.match(repo) or not slug:
             continue
 
-        if fetch_repo_is_fork(repo, token):
+        if project.get("is_hidden") is True:
+            continue
+        is_fork = fetch_repo_is_fork(repo, token)
+        if is_fork is None:
+            print(f"[codex-contributors] Could not read metadata for {repo}; seed was retained.", file=sys.stderr)
+            return 1
+        if is_fork:
             print(f"[codex-contributors] Skipping forked repo {repo}", file=sys.stderr)
             continue
 
@@ -336,8 +316,9 @@ def write_snapshot(token: str | None) -> int:
                 )
 
         rows = fetch_repo_contributions(repo, token, now_ts)
-        if not rows:
-            continue
+        if rows is None:
+            print(f"[codex-contributors] Could not read contribution statistics for {repo}; seed was retained.", file=sys.stderr)
+            return 1
 
         scanned_repos += 1
         for row in rows:
@@ -365,6 +346,7 @@ def write_snapshot(token: str | None) -> int:
                 {
                     "slug": slug,
                     "name_ar": name_ar,
+                    "github_repo": repo,
                     "commits": row["total_contributions"],
                     "role_ar": maintainer_info[1] if maintainer_info else None,
                 }

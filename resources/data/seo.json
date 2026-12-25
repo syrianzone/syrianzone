@@ -667,7 +667,8 @@
             "description": "تصفّح وابحث في المشاريع السورية مفتوحة المصدر على GitHub حسب التصنيف ولغة البرمجة والترخيص والمشاريع الباحثة عن مساهمين.",
             "card": "codex-projects",
             "schema": "CollectionPage",
-            "parent": ["/codex", "مجتمع كوديكس"],
+            "parent": "/codex",
+            "parentLabel": "مجتمع كوديكس",
             "priority": 0.85,
             "changefreq": "weekly"
         },
@@ -677,7 +678,8 @@
             "description": "تعرّف على المشاركين في تطوير المشاريع السورية مفتوحة المصدر ضمن دليل كوديكس وأكثر المبرمجين السوريين نشاطاً على GitHub.",
             "card": "codex-explore",
             "schema": "CollectionPage",
-            "parent": ["/codex", "مجتمع كوديكس"],
+            "parent": "/codex",
+            "parentLabel": "مجتمع كوديكس",
             "priority": 0.8,
             "changefreq": "weekly"
         },

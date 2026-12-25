@@ -51,6 +51,7 @@ export function appendQueryParams(
  */
 export function consumeQueryParams<K extends string>(
     keys: readonly K[],
+    replaceUrl = (url: string) => window.history.replaceState(window.history.state, '', url),
 ): Record<K, string | null> {
     const result = Object.fromEntries(keys.map((k) => [k, null])) as Record<K, string | null>;
     if (typeof window === 'undefined') return result;
@@ -69,7 +70,7 @@ export function consumeQueryParams<K extends string>(
     if (changed) {
         const qs = search.toString();
         const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
-        window.history.replaceState(window.history.state, '', nextUrl);
+        replaceUrl(nextUrl);
     }
 
     return result;

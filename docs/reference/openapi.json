@@ -21402,7 +21402,11 @@
                                                     ],
                                                     "maxLength": 80
                                                 }
-                                            }
+                                            },
+                                            "required": [
+                                                "github",
+                                                "name"
+                                            ]
                                         },
                                         "maxItems": 10
                                     },
@@ -21884,7 +21888,11 @@
                                                     ],
                                                     "maxLength": 80
                                                 }
-                                            }
+                                            },
+                                            "required": [
+                                                "github",
+                                                "name"
+                                            ]
                                         },
                                         "maxItems": 10
                                     },

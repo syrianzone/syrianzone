@@ -93,6 +93,16 @@ def apply_github_payload(project: dict[str, Any], payload: dict[str, Any], synce
     if payload.get("archived") is True:
         updated["status"] = "archived"
 
+    if updated.get("status") == "archived":
+        updated["looking_for_contributors"] = False
+    elif updated.get("looking_for_contributors") and updated.get("repo_pushed_at"):
+        synced = dt.datetime.fromisoformat(synced_at.replace("Z", "+00:00"))
+        pushed = dt.datetime.fromisoformat(str(updated["repo_pushed_at"]).replace("Z", "+00:00"))
+        # Match the PHP job's year-ago date, including overflow from February 29.
+        cutoff = synced.replace(year=synced.year - 1, day=1) + dt.timedelta(days=synced.day - 1)
+        if pushed < cutoff:
+            updated["looking_for_contributors"] = False
+
     updated["github_synced_at"] = synced_at
     return updated
 

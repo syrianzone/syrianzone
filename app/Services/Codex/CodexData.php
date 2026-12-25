@@ -16,9 +16,9 @@ use Illuminate\Support\Facades\Schema;
  */
 final class CodexData
 {
-    private const CACHE_KEY_PROJECTS = 'codex:published_projects:v1';
+    private const CACHE_KEY_PROJECTS = 'codex:published_projects:v2';
 
-    private const CACHE_KEY_DEVELOPERS = 'codex:developers:v1';
+    private const CACHE_KEY_DEVELOPERS = 'codex:developers:v2';
 
     private const CACHE_KEY_GITHUB_CONTRIBUTORS = 'codex:github_contributors:v1';
 
@@ -42,14 +42,14 @@ final class CodexData
 
     /**
      * All published projects ordered for display. Falls back cleanly to the
-     * committed seed file if the database table is not yet migrated or empty.
+     * committed seed file if the database table is not yet migrated.
      *
      * @return list<array<string, mixed>>
      */
     public function allProjects(): array
     {
         return Cache::remember(self::CACHE_KEY_PROJECTS, self::CACHE_TTL_SECONDS, function (): array {
-            if (Schema::hasTable('codex_projects') && CodexProject::query()->exists()) {
+            if (Schema::hasTable('codex_projects')) {
                 return $this->presenter->projects(CodexProject::published()->ordered()->get());
             }
 
@@ -101,7 +101,9 @@ final class CodexData
         $items = $this->filterProjects($this->allProjects(), $filters);
         $perPage = max(1, min(100, (int) ($filters['per_page'] ?? 24)));
         $page = max(1, (int) ($filters['page'] ?? request()->integer('page', 1)));
-        $slice = array_slice($items, ($page - 1) * $perPage, $perPage);
+        $slice = $page - 1 <= intdiv(count($items), $perPage)
+            ? array_slice($items, ($page - 1) * $perPage, $perPage)
+            : [];
 
         return new ConcretePaginator(
             $slice,
@@ -198,7 +200,15 @@ final class CodexData
     public function developers(): array
     {
         return Cache::remember(self::CACHE_KEY_DEVELOPERS, self::DEVELOPERS_CACHE_TTL_SECONDS, function (): array {
-            $projectsByHandle = $this->maintainerIndex();
+            $published = $this->allProjects();
+            $projectsBySlug = array_column($published, 'name_ar', 'slug');
+            $slugsByRepo = [];
+            foreach ($published as $project) {
+                if (! empty($project['github_repo'])) {
+                    $slugsByRepo[strtolower($project['github_repo'])] = $project['slug'];
+                }
+            }
+            $projectsByHandle = $this->maintainerIndex($published);
             $raw = $this->contributorsFromSnapshot();
             $seen = [];
             $developers = [];
@@ -214,22 +224,31 @@ final class CodexData
 
                 $projects = [];
                 $rawProjects = is_array($entry['projects'] ?? null) ? $entry['projects'] : [];
-                $roleBySlug = [];
-                foreach ($linked['projects'] ?? [] as $lp) {
-                    $roleBySlug[$lp['slug']] = $lp['role_ar'];
-                }
+                $maintained = array_column($linked['projects'] ?? [], null, 'slug');
 
                 foreach ($rawProjects as $rp) {
                     if (! is_array($rp) || empty($rp['slug'])) {
                         continue;
                     }
-                    $slug = (string) $rp['slug'];
-                    $projects[] = [
+                    $repo = $rp['github_repo'] ?? null;
+                    $slug = is_string($repo)
+                        ? ($slugsByRepo[strtolower($repo)] ?? null)
+                        : (string) $rp['slug'];
+                    if ($slug === null || ! isset($projectsBySlug[$slug])) {
+                        continue;
+                    }
+                    $projects[$slug] = [
                         'slug' => $slug,
-                        'name_ar' => (string) ($rp['name_ar'] ?? $slug),
+                        'name_ar' => $projectsBySlug[$slug],
                         'commits' => max(0, (int) ($rp['commits'] ?? 0)),
-                        'role_ar' => $roleBySlug[$slug] ?? (isset($rp['role_ar']) && is_string($rp['role_ar']) ? $rp['role_ar'] : null),
+                        'role_ar' => $maintained[$slug]['role_ar'] ?? null,
                     ];
+                }
+                foreach ($maintained as $slug => $project) {
+                    $projects[$slug] ??= $project;
+                }
+                if ($projects === []) {
+                    continue;
                 }
 
                 $developers[] = [
@@ -242,7 +261,7 @@ final class CodexData
                     'yearly_contributions' => max(0, (int) ($entry['yearly_contributions'] ?? 0)),
                     'total_contributions' => max(0, (int) ($entry['total_contributions'] ?? 0)),
                     'is_maintainer' => $linked !== null,
-                    'projects' => $projects,
+                    'projects' => array_values($projects),
                 ];
             }
 
@@ -261,15 +280,7 @@ final class CodexData
                     'yearly_contributions' => 0,
                     'total_contributions' => 0,
                     'is_maintainer' => true,
-                    'projects' => array_map(
-                        static fn (array $p): array => [
-                            'slug' => $p['slug'],
-                            'name_ar' => $p['name_ar'],
-                            'commits' => 0,
-                            'role_ar' => $p['role_ar'],
-                        ],
-                        $info['projects'],
-                    ),
+                    'projects' => $info['projects'],
                 ];
             }
 
@@ -405,7 +416,9 @@ final class CodexData
 
         $perPage = max(1, min(100, (int) ($filters['per_page'] ?? 24)));
         $page = max(1, (int) ($filters['page'] ?? request()->integer('page', 1)));
-        $slice = array_slice($developers, ($page - 1) * $perPage, $perPage);
+        $slice = $page - 1 <= intdiv(count($developers), $perPage)
+            ? array_slice($developers, ($page - 1) * $perPage, $perPage)
+            : [];
 
         return new ConcretePaginator(
             $slice,
@@ -617,13 +630,14 @@ final class CodexData
     }
 
     /**
-     * @return array<string, array{github: string, name: string, projects: list<array{slug: string, name_ar: string, role_ar: string|null}>}>
+     * @param  list<array<string, mixed>>  $projects
+     * @return array<string, array{github: string, name: string, projects: list<array{slug: string, name_ar: string, commits: int, role_ar: string|null}>}>
      */
-    private function maintainerIndex(): array
+    private function maintainerIndex(array $projects): array
     {
         $index = [];
 
-        foreach ($this->allProjects() as $project) {
+        foreach ($projects as $project) {
             foreach (is_array($project['maintainers'] ?? null) ? $project['maintainers'] : [] as $maintainer) {
                 $handle = trim((string) ($maintainer['github'] ?? ''));
                 if ($handle === '') {
@@ -640,6 +654,7 @@ final class CodexData
                 $index[$key]['projects'][] = [
                     'slug' => (string) $project['slug'],
                     'name_ar' => (string) $project['name_ar'],
+                    'commits' => 0,
                     'role_ar' => isset($maintainer['role_ar']) && $maintainer['role_ar'] !== '' ? (string) $maintainer['role_ar'] : null,
                 ];
             }

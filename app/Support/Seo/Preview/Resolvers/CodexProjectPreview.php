@@ -87,7 +87,10 @@ final class CodexProjectPreview implements CardSource, PreviewResolver
         $category = self::CATEGORY_LABELS[$project['category']] ?? '';
         $description = $this->truncate((string) ($project['tagline_ar'] ?: $project['description_ar']));
 
-        $modified = $this->parseDate($project['repo_pushed_at'] ?? $project['updated_at'] ?? null);
+        $modified = max(
+            $this->parseDate($project['repo_pushed_at'] ?? null),
+            $this->parseDate($project['updated_at'] ?? null),
+        );
 
         return new Preview(
             title: $project['name_ar'].' | مجتمع كوديكس سوريا',

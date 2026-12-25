@@ -126,6 +126,10 @@ const CATEGORY_OPTIONS: ReadonlyArray<{ value: CategoryFilter; label: string }> 
 ];
 
 const PAYLOAD_LABELS: Record<string, string> = {
+    github_url: 'رابط مستودع GitHub',
+    homepage_url: 'موقع المشروع',
+    primary_language: 'لغة البرمجة',
+    license: 'الترخيص',
     role_title_ar: 'المنصب',
     institution_name_ar: 'الجهة',
     decree_ref: 'المرسوم / القرار',

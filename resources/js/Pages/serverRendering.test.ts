@@ -1125,6 +1125,9 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(cleanFull).toContain('5,876,543');
         expect(cleanFull).toContain('عدد السكان (تقدير أيلول 2026)');
         expect(cleanFull).toContain('فواز هلال');
+        expect(cleanFull).toContain('21 كانون الأول 2024');
+        expect(cleanFull).toContain('24 تشرين الثاني 2026');
+        expect(cleanFull).not.toMatch(/>[^<]*\d{4}-\d{2}-\d{2}/);
         expect(cleanFull).toContain('05:15');
         expect(cleanFull).toContain('/muslim/ramadan/aleppo');
         expect(cleanFull).toContain('خط الجامعة');

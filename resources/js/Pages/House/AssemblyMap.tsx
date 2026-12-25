@@ -64,7 +64,7 @@ export function AssemblyMap({ members, layout, dim, lit, raised, photo, dawn, on
             <svg
                 viewBox={`0 0 ${width.toFixed(1)} ${height.toFixed(1)}`}
                 aria-hidden="true"
-                data-country={country && !land ? '' : undefined}
+                data-picture=""
                 className="block w-full overflow-visible"
                 onPointerMove={point}
                 onClick={(event) => {

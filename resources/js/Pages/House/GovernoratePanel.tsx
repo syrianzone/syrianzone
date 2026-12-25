@@ -46,14 +46,14 @@ export function GovernoratePanel({ name, members, former, picked, photo, heading
                     </div>
                     <h2 ref={headingRef} tabIndex={-1} className="px-4 font-display text-[2.6rem] font-extrabold leading-tight focus:outline-none sm:text-5xl lg:mt-5 lg:px-0 lg:text-6xl">{name}</h2>
                     <p className="mt-1 px-4 text-lg text-muted-foreground lg:px-0">{memberCount(members.length)}</p>
-                    <div aria-hidden="true" className="absolute end-4 top-[4.5rem] w-24 min-[350px]:w-28 sm:w-36 lg:static lg:mt-8 lg:w-56">{children}</div>
+                    <div aria-hidden="true" className="sz-seat-text absolute end-4 top-[4.5rem] w-24 min-[350px]:w-28 sm:w-36 lg:static lg:mt-8 lg:w-56">{children}</div>
                 </div>
             </div>
 
             <div className="px-4 pb-8 pt-8 lg:pb-10 lg:ps-2 lg:pe-8 lg:pt-9">
                 {groups.map(({ method, list }) => (
                     <section key={method} aria-label={method} className="mb-8 last:mb-0">
-                        <h3 className="flex items-center gap-2.5 font-display text-2xl font-extrabold">
+                        <h3 className="sz-seat-text flex items-center gap-2.5 font-display text-2xl font-extrabold">
                             <SeatSwatch group={method} />
                             {method}
                             <span className="font-sans text-base font-normal tabular-nums text-muted-foreground">{list.length}</span>

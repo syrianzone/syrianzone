@@ -77,6 +77,8 @@ stays in the browser: it is not in the address and is not sent anywhere.
   draws a line only when a name found no room beside its tiles.
 - The slider moves at once and the picture follows with `useDeferredValue`, so it
   stays smooth on a slow phone.
+- A flying seat is only drawn inside its own picture, because the pictures are not
+  equally tall: one that starts where words or buttons are now appears on its way.
 - With `prefers-reduced-motion` the pictures change without any movement.
 
 ## Photos

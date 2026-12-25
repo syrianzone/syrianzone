@@ -278,7 +278,7 @@ function Names({ members, photo, onPoint }: { members: readonly HouseMember[]; p
 
 function SmallMap({ members, map, open }: { members: readonly HouseMember[]; map: ReturnType<typeof mapLayout>; open: string }) {
     return (
-        <svg viewBox={`0 0 ${map.width.toFixed(1)} ${map.height.toFixed(1)}`} data-country="" className="block w-full overflow-visible">
+        <svg viewBox={`0 0 ${map.width.toFixed(1)} ${map.height.toFixed(1)}`} className="block w-full overflow-visible">
             {members.map((member) => {
                 const spot = map.spots.get(memberKey(member));
                 const here = governorateIdOf(member.governorate_ar) === open;

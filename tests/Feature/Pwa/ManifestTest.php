@@ -58,3 +58,19 @@ test('the start page and every shortcut are registered pages', function () {
         expect($uris)->toContain($url === '/' ? '/' : ltrim($url, '/'));
     }
 });
+
+test('the install dialog on Android can show the description and every screenshot', function () {
+    $manifest = webAppManifest();
+
+    // Chrome cuts the text at 300 characters and shows 5 screenshots, all of one shape, no taller than 2.3 times the width.
+    expect(mb_strlen($manifest['description']))->toBeLessThanOrEqual(300);
+    expect(count($manifest['screenshots']))->toBeBetween(1, 5);
+    foreach ($manifest['screenshots'] as $screenshot) {
+        [$width, $height] = $size = getimagesize(public_path(ltrim($screenshot['src'], '/')));
+
+        expect("{$width}x{$height}")->toBe($screenshot['sizes'], $screenshot['src']);
+        expect($size['mime'])->toBe($screenshot['type']);
+        expect($height / $width)->toBeLessThanOrEqual(2.3);
+    }
+    expect(array_unique(array_column($manifest['screenshots'], 'sizes')))->toHaveCount(1);
+});

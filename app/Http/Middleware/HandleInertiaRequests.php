@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\SiteSetting;
 use App\Services\Admin\AdminOverview;
+use App\Services\Push\PushSender;
 use App\Support\ClientHints;
 use App\Support\Seo\SeoMeta;
 use Illuminate\Http\Request;
@@ -59,6 +60,8 @@ class HandleInertiaRequests extends Middleware
                     ? (new AutoLoginDevUser)->resolveRole($request)
                     : null,
             ],
+            // Whether this server can send notifications at all.
+            'pushEnabled' => PushSender::isConfigured(),
             'sitePopup' => Inertia::once(fn () => $site['popup'])->as("sitePopup:{$popupKey}"),
             // The site-module catalogue merged with the admin's stored override
             // row: `resources/data/site-modules.json` is the default, so the

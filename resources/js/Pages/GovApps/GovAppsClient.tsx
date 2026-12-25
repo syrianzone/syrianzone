@@ -13,6 +13,7 @@ import { trackEvent } from '@/Lib/analyticsConsent';
 import type { GovApp, GovAppFaq } from '@/Domain/govapps/types';
 import type { SuggestionTargetOption } from '@/Domain/suggestions/types';
 import GovAppIcon from '@/Domain/govapps/GovAppIcon';
+import InstallBand from '@/Components/InstallBand';
 import { DirectoryCard, DirectoryCardGrid } from '@/Components/directory/DirectoryCard';
 import DirectoryEmptyState from '@/Components/directory/DirectoryEmptyState';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
@@ -168,77 +169,79 @@ export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientP
                     />
                 ) : (
                     <DirectoryCardGrid>
-                        {directory.results.map((app) => (
-                            <DirectoryCard
-                                key={app.id}
-                                media={
-                                    <Link href={`/govapps/${app.id}`} tabIndex={-1} aria-hidden="true" className="block h-full w-full">
-                                        {/* Decorative: the card title links to the same page and names it. */}
-                                        <GovAppIcon
-                                            icon={app.icon}
-                                            loading="lazy"
-                                            decoding="async"
-                                            className="h-full w-full object-cover"
-                                            placeholderClassName="h-10 w-10 text-muted-foreground/30"
-                                        />
-                                    </Link>
-                                }
-                                title={
-                                    <Link href={`/govapps/${app.id}`} className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
-                                        {app.name}
-                                    </Link>
-                                }
-                                description={app.description}
-                                onSuggestEdit={() => openEditSuggestion(app)}
-                                suggestLabel={`اقتراح تعديل — ${app.name_ar || app.name}`}
-                                editHref={canEditEntries ? `/admin/govapps?edit=${app.id}` : undefined}
-                                editLabel={`تعديل ${app.name} في لوحة التحكم`}
-                                footer={
-                                    app.links && (app.links.android?.trim() || app.links.apple?.trim() || app.links.official?.trim()) ? (
-                                        <>
-                                            {app.links.android && app.links.android.trim() ? (
-                                                <a
-                                                    href={app.links.android}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    onClick={() => trackEvent('govapp_store_click', { slug: app.id, platform: 'android' })}
-                                                    className="p-1.5 rounded-lg bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 hover:bg-muted hover:text-success"
-                                                    title="تحميل لأندرويد"
-                                                    aria-label={`تحميل ${app.name} لأندرويد`}
-                                                >
-                                                    <AndroidIcon className="h-4 w-4" />
-                                                </a>
-                                            ) : null}
-                                            {app.links.apple && app.links.apple.trim() ? (
-                                                <a
-                                                    href={app.links.apple}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    onClick={() => trackEvent('govapp_store_click', { slug: app.id, platform: 'apple' })}
-                                                    className="p-1.5 rounded-lg bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 hover:bg-muted hover:text-foreground"
-                                                    title="تحميل لآيفون"
-                                                    aria-label={`تحميل ${app.name} لآيفون`}
-                                                >
-                                                    <IosIcon className="h-4 w-4" />
-                                                </a>
-                                            ) : null}
-                                            {app.links.official && app.links.official.trim() ? (
-                                                <a
-                                                    href={app.links.official}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    onClick={() => trackEvent('govapp_store_click', { slug: app.id, platform: 'official' })}
-                                                    className="p-1.5 rounded-lg bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 hover:bg-muted hover:text-primary"
-                                                    title="الموقع الرسمي"
-                                                    aria-label={`الموقع الرسمي لـ ${app.name}`}
-                                                >
-                                                    <Globe className="h-4 w-4" aria-hidden="true" />
-                                                </a>
-                                            ) : null}
-                                        </>
-                                    ) : null
-                                }
-                            />
+                        {directory.results.map((app, index) => (
+                            <React.Fragment key={app.id}>
+                                <DirectoryCard
+                                    media={
+                                        <Link href={`/govapps/${app.id}`} tabIndex={-1} aria-hidden="true" className="block h-full w-full">
+                                            {/* Decorative: the card title links to the same page and names it. */}
+                                            <GovAppIcon
+                                                icon={app.icon}
+                                                loading="lazy"
+                                                decoding="async"
+                                                className="h-full w-full object-cover"
+                                                placeholderClassName="h-10 w-10 text-muted-foreground/30"
+                                            />
+                                        </Link>
+                                    }
+                                    title={
+                                        <Link href={`/govapps/${app.id}`} className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
+                                            {app.name}
+                                        </Link>
+                                    }
+                                    description={app.description}
+                                    onSuggestEdit={() => openEditSuggestion(app)}
+                                    suggestLabel={`اقتراح تعديل — ${app.name_ar || app.name}`}
+                                    editHref={canEditEntries ? `/admin/govapps?edit=${app.id}` : undefined}
+                                    editLabel={`تعديل ${app.name} في لوحة التحكم`}
+                                    footer={
+                                        app.links && (app.links.android?.trim() || app.links.apple?.trim() || app.links.official?.trim()) ? (
+                                            <>
+                                                {app.links.android && app.links.android.trim() ? (
+                                                    <a
+                                                        href={app.links.android}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        onClick={() => trackEvent('govapp_store_click', { slug: app.id, platform: 'android' })}
+                                                        className="p-1.5 rounded-lg bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 hover:bg-muted hover:text-success"
+                                                        title="تحميل لأندرويد"
+                                                        aria-label={`تحميل ${app.name} لأندرويد`}
+                                                    >
+                                                        <AndroidIcon className="h-4 w-4" />
+                                                    </a>
+                                                ) : null}
+                                                {app.links.apple && app.links.apple.trim() ? (
+                                                    <a
+                                                        href={app.links.apple}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        onClick={() => trackEvent('govapp_store_click', { slug: app.id, platform: 'apple' })}
+                                                        className="p-1.5 rounded-lg bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 hover:bg-muted hover:text-foreground"
+                                                        title="تحميل لآيفون"
+                                                        aria-label={`تحميل ${app.name} لآيفون`}
+                                                    >
+                                                        <IosIcon className="h-4 w-4" />
+                                                    </a>
+                                                ) : null}
+                                                {app.links.official && app.links.official.trim() ? (
+                                                    <a
+                                                        href={app.links.official}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        onClick={() => trackEvent('govapp_store_click', { slug: app.id, platform: 'official' })}
+                                                        className="p-1.5 rounded-lg bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 hover:bg-muted hover:text-primary"
+                                                        title="الموقع الرسمي"
+                                                        aria-label={`الموقع الرسمي لـ ${app.name}`}
+                                                    >
+                                                        <Globe className="h-4 w-4" aria-hidden="true" />
+                                                    </a>
+                                                ) : null}
+                                            </>
+                                        ) : null
+                                    }
+                                />
+                                {index === 3 && <InstallBand surface="govapps" className="col-span-full md:hidden" />}
+                            </React.Fragment>
                         ))}
                     </DirectoryCardGrid>
                 )}

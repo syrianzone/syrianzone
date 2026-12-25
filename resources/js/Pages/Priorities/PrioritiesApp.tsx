@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useRef, useState } from 'react';
 import { notify } from '@/Lib/notify';
 import { copyText } from '@/Lib/copy';
 import ShareImageDialog from '@/Components/share/ShareImageDialog';
 import PrioritiesShareCard from './_components/PrioritiesShareCard';
+import TwoPlansShareCard from './_components/TwoPlansShareCard';
 
 // recharts draws nothing on the server (ResponsiveContainer has no size there)
 // and is the page's heaviest dependency, so the radar loads on demand inside
@@ -12,304 +13,100 @@ import {
   RotateCcw,
   Share2,
   Copy,
+  ImageDown,
   Link as LinkIcon,
   SlidersHorizontal,
-  AlertTriangle,
   GitFork,
-  ChevronDown,
-  ChevronUp,
   Info,
   AlertCircle,
   CheckCircle2,
-  Scale,
-  Briefcase,
-  Home,
-  Shield,
-  Landmark,
-  Globe,
-  Check
+  Plus,
+  Undo2
 } from 'lucide-react';
 import { Instagram } from '@/Components/ui/icons';
 
 import { Card } from "@/Components/ui/card";
-import { THEME_REGISTRY, getThemeById, hexToRgbString, useThemeId } from '@/Lib/theme';
 import { Button } from "@/Components/ui/button";
 
-import {
-  INITIAL_TOPICS,
-  COMPARISONS,
-  DEPENDENCIES,
-  BUDGET_LIMIT,
-  MAX_SUBFILES_CHECKED,
-  COMPLEXITY,
-  complexityLevel,
-  Topic,
-  SubFile
-} from './data';
-import { decodeShareState, encodeShareState, shareStateUrl } from './shareState';
+import { INITIAL_TOPICS, COMPARISONS, MAX_SUBFILES_CHECKED } from './data';
+import { agreement, encodePlan, isComplete, needs, personaOf, pointsOf, remaining, stepped, tangle, toggledSubFile, withPoints } from './_lib/plan';
+import { tileColor } from './_lib/tiles';
+import { usePlan } from './_lib/usePlan';
+import { shareStateUrl } from './shareState';
+import PointsCounter from './_components/PointsCounter';
+import TopicCard from './_components/TopicCard';
+import { TOPIC_ICONS } from './_components/topicIcons';
+import './_components/priorities.css';
 
-const TOPIC_ICONS: Record<string, React.ComponentType<any>> = {
-  economy: Briefcase,
-  justice: Scale,
-  housing: Home,
-  security: Shield,
-  politics: Landmark,
-  digital: Globe,
-};
-
-const getShortTopicName = (id: string, fallback: string) =>
-  INITIAL_TOPICS.find((topic) => topic.id === id)?.shortName ?? fallback;
-
+const SPENT_WARNING = 'لقد استنفدت نقاطك المتاحة. لزيادة نقاط هذا الملف، يرجى تقليل نقاط ملف آخر أولاً.';
+const SENDER_TITLE = 'أولويات من أرسل لك الرابط';
 
 export default function PrioritiesApp() {
-  const [topics, setTopics] = useState<Topic[]>(INITIAL_TOPICS.map(t => ({ ...t })));
-  const [selectedSubFiles, setSelectedSubFiles] = useState<Set<string>>(new Set());
-  const [activeComparisonKey, setActiveComparisonKey] = useState<string>('average');
-  const [showBanner, setShowBanner] = useState<boolean>(true);
-  const activeTheme = useThemeId();
-  const [isStoryModalOpen, setIsStoryModalOpen] = useState<boolean>(false);
-  const [expandedTopics, setExpandedTopics] = useState<Set<string>>(new Set(['economy', 'justice', 'housing', 'security', 'politics', 'digital']));
+  const { plan, shared, viewingShared, canRestore, change, reset, restore, startOwn } = usePlan();
+  const [comparisonKey, setComparisonKey] = useState('average');
+  const [isStoryModalOpen, setIsStoryModalOpen] = useState(false);
+  const [pictureOfBoth, setPictureOfBoth] = useState(false);
+  const planHeading = useRef<HTMLHeadingElement>(null);
 
-  const [showWarning, setShowWarning] = useState<boolean>(false);
-  const warningTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const topics = INITIAL_TOPICS.map((topic) => ({ ...topic, points: pointsOf(plan, topic.id) }));
+  const isBalanced = isComplete(plan);
+  const persona = personaOf(plan);
+  const PersonaIcon = persona && TOPIC_ICONS[persona.id];
+  const complexity = tangle(plan);
+  const complexityColor = complexity.value >= 70 ? 'text-destructive' : complexity.value >= 35 ? 'text-warning' : 'text-success';
+  const chosen = needs(plan);
 
-  useEffect(() => {
-    try {
-      if (localStorage.getItem('sz-priorities-banner-dismissed') === 'true') setShowBanner(false);
-    } catch {
-      // Storage can be blocked (private mode, disabled cookies); keep the banner.
+  const comparisons = shared && !viewingShared
+    ? { shared: { title: SENDER_TITLE, points: shared.points }, ...COMPARISONS }
+    : COMPARISONS;
+  const comparison = comparisons[comparisonKey];
+  const other = { points: comparison.points, subFiles: [] };
+  const agreed = isBalanced && isComplete(other) ? agreement(plan, other) : null;
+  const currentTitle = viewingShared ? SENDER_TITLE : 'نقاط موازنتك الحالية';
+  const chartData = topics.map((topic) => ({
+    topic: topic.shortName,
+    current: topic.points,
+    comparison: comparison.points[topic.id] ?? 0,
+  }));
+
+  // One toast, renewed: a slider pushed against the limit reports every pixel.
+  const warnSpent = () => notify.warning(SPENT_WARNING, { id: 'sz-priorities-spent' });
+
+  const setPoints = (id: string, value: number) => {
+    if (value > pointsOf(plan, id) + remaining(plan)) warnSpent();
+    change((current) => withPoints(current, id, value));
+  };
+
+  const stepPoints = (id: string, direction: 1 | -1) => {
+    if (direction === 1 && isBalanced) warnSpent();
+    else change((current) => stepped(current, id, direction));
+  };
+
+  const toggleSubFile = (id: string) => {
+    if (toggledSubFile(plan, id) === plan) {
+      notify.warning(`⚠️ اخترت ${MAX_SUBFILES_CHECKED} ملفات فرعية، وهو الحد الأقصى. ألغِ أحدها أولاً لضمان التركيز.`);
+      return;
     }
-
-    const stateParam = new URLSearchParams(window.location.search).get('state');
-    const shared = stateParam ? decodeShareState(stateParam, {
-      topics: INITIAL_TOPICS.map(t => t.id),
-      subFiles: INITIAL_TOPICS.flatMap(t => t.subFiles.map(s => s.id)),
-      budget: BUDGET_LIMIT,
-      maxSubFiles: MAX_SUBFILES_CHECKED,
-    }) : null;
-    if (shared) {
-      setTopics(prev => prev.map(t => ({ ...t, points: shared.points[t.id] ?? t.points })));
-      setSelectedSubFiles(new Set(shared.subFiles));
-    }
-  }, []);
-
-  const totalAllocated = useMemo(() => {
-    return topics.reduce((sum, t) => sum + t.points, 0);
-  }, [topics]);
-
-  const remainingPoints = BUDGET_LIMIT - totalAllocated;
-
-  const triggerWarning = () => {
-    setShowWarning(true);
-    if (warningTimerRef.current) clearTimeout(warningTimerRef.current);
-    warningTimerRef.current = setTimeout(() => {
-      setShowWarning(false);
-    }, 4000);
+    change((current) => toggledSubFile(current, id));
   };
 
-  const onSliderInput = (id: string, value: number) => {
-    setTopics(prev => {
-      const targetTopic = prev.find(t => t.id === id);
-      if (!targetTopic) return prev;
-
-      const currentTotalWithoutTarget = prev.reduce((sum, t) => t.id === id ? sum : sum + t.points, 0);
-      const newTotal = currentTotalWithoutTarget + value;
-
-      let finalValue = value;
-      if (newTotal > BUDGET_LIMIT) {
-        finalValue = BUDGET_LIMIT - currentTotalWithoutTarget;
-        triggerWarning();
-      }
-
-      return prev.map(t => t.id === id ? { ...t, points: finalValue } : t);
-    });
+  // The button goes once pressed: focus stays with the result it changed.
+  const addMissing = (id: string, button: HTMLButtonElement) => {
+    if (chosen.length < MAX_SUBFILES_CHECKED) button.closest<HTMLElement>('[tabindex="-1"]')?.focus();
+    toggleSubFile(id);
   };
 
-  const changePoints = (id: string, delta: number) => {
-    const topic = topics.find(t => t.id === id);
-    if (!topic) return;
-    const newVal = Math.max(0, Math.min(100, topic.points + delta));
-    onSliderInput(id, newVal);
+  const startOwnPlan = () => {
+    startOwn();
+    setComparisonKey('shared');
+    planHeading.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
   };
 
-  const toggleSubFile = (subId: string, topicId: string) => {
-    setSelectedSubFiles(prev => {
-      const next = new Set(prev);
-      if (next.has(subId)) {
-        next.delete(subId);
-      } else {
-        if (next.size >= MAX_SUBFILES_CHECKED) {
-          notify.warning("⚠️ تم بلوغ الحد الأقصى! يرجى إلغاء تفعيل أحد الملفات الفرعية النشطة أولاً لضمان التركيز الوطني.");
-          return prev;
-        }
-        next.add(subId);
-      }
-      return next;
-    });
-  };
-
-  const resetPoints = () => {
-    setTopics(INITIAL_TOPICS.map(t => ({ ...t, points: 0 })));
-    setSelectedSubFiles(new Set());
-    notify.success("🔄 تم إعادة تعيين كافة النقاط والخيارات بنجاح.");
-  };
-
-  const toggleTopicDetails = (id: string) => {
-    setExpandedTopics(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
-  };
-
-  const dismissBanner = () => {
-    setShowBanner(false);
-    try {
-      localStorage.setItem('sz-priorities-banner-dismissed', 'true');
-    } catch {
-      // Storage unavailable: the banner just returns on the next visit.
-    }
-  };
-
-  const interdependencyInfo = useMemo(() => {
-    if (selectedSubFiles.size === 0) {
-      return {
-        complexity: COMPLEXITY.base,
-        label: COMPLEXITY.empty.label,
-        labelClass: 'text-muted-foreground',
-        explanation: COMPLEXITY.empty.explanation,
-        alerts: []
-      };
-    }
-
-    let complexity = COMPLEXITY.base + (selectedSubFiles.size * COMPLEXITY.per_sub_file);
-    const alerts: Array<{
-      subId: string;
-      subName: string;
-      parentId: string;
-      parentName: string;
-      isFulfilled: boolean;
-      warningText: string;
-      unsatisfiedNames: string[];
-    }> = [];
-
-    selectedSubFiles.forEach(subId => {
-      let foundSub: SubFile | null = null;
-      let parentTopic: Topic | null = null;
-      for (const t of topics) {
-        const s = t.subFiles.find(sf => sf.id === subId);
-        if (s) {
-          foundSub = s;
-          parentTopic = t;
-          break;
-        }
-      }
-      if (!foundSub || !parentTopic) return;
-
-      const dep = DEPENDENCIES[subId];
-      if (dep) {
-        complexity += COMPLEXITY.per_dependency;
-        const unsatisfied = dep.requires.filter(reqId => !selectedSubFiles.has(reqId));
-        const unsatisfiedNames: string[] = [];
-
-        unsatisfied.forEach(reqId => {
-          for (const t of topics) {
-            const s = t.subFiles.find(sf => sf.id === reqId);
-            if (s) unsatisfiedNames.push(s.name);
-          }
-        });
-
-        alerts.push({
-          subId,
-          subName: foundSub.name,
-          parentId: parentTopic.id,
-          parentName: getShortTopicName(parentTopic.id, parentTopic.name),
-          isFulfilled: unsatisfied.length === 0,
-          warningText: dep.warning,
-          unsatisfiedNames
-        });
-      } else {
-        alerts.push({
-          subId,
-          subName: foundSub.name,
-          parentId: parentTopic.id,
-          parentName: getShortTopicName(parentTopic.id, parentTopic.name),
-          isFulfilled: true,
-          warningText: '',
-          unsatisfiedNames: []
-        });
-      }
-    });
-
-    complexity = Math.min(complexity, 100);
-    const level = complexityLevel(complexity);
-    const label = level.label;
-    const explanation = level.explanation;
-    const labelClass = complexity >= 70
-      ? 'text-rose-600 dark:text-rose-400 font-extrabold'
-      : complexity >= 35
-        ? 'text-amber-600 dark:text-amber-400 font-extrabold'
-        : 'text-emerald-600 dark:text-emerald-400 font-extrabold';
-
-    return {
-      complexity,
-      label,
-      labelClass,
-      explanation,
-      alerts
-    };
-  }, [selectedSubFiles, topics]);
-
-  const persona = useMemo(() => {
-    if (totalAllocated < 100) return null;
-
-    const sorted = topics.toSorted((a, b) => b.points - a.points);
-    const highest = sorted[0];
-
-    // The persona's words are data (resources/data/priorities.json); its colours are the page's.
-    const tagClasses: Record<string, string> = {
-      justice: 'text-purple-700 bg-purple-50 dark:text-purple-300 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800/40',
-      economy: 'text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/40',
-      housing: 'text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/40',
-      security: 'text-red-700 bg-red-50 dark:text-red-300 dark:bg-red-950/40 border-red-200 dark:border-red-800/40',
-      politics: 'text-teal-700 bg-teal-50 dark:text-teal-300 dark:bg-teal-950/40 border-teal-200 dark:border-teal-800/40',
-      digital: 'text-blue-700 bg-blue-50 dark:text-blue-300 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/40',
-    };
-
-    return { ...highest.persona, tagClass: tagClasses[highest.id] ?? tagClasses.economy, id: highest.id };
-  }, [totalAllocated, topics]);
-
-  const activeThemeConfig = getThemeById(activeTheme) || getThemeById('dark') || THEME_REGISTRY[2];
-  const themeColors = useMemo(() => ({
-    primary: activeThemeConfig.primary,
-    primaryRgb: hexToRgbString(activeThemeConfig.primary)
-  }), [activeThemeConfig]);
-
-  const chartData = useMemo(() => {
-    const topicLabels: Record<string, string> = {
-      economy: 'الاقتصاد',
-      justice: 'العدالة',
-      housing: 'السكن',
-      security: 'الأمن',
-      politics: 'السياسة',
-      digital: 'الرقمنة'
-    };
-    return topics.map(t => ({
-      topic: topicLabels[t.id] || t.name,
-      current: t.points,
-      comparison: COMPARISONS[activeComparisonKey]?.points[t.id] || 0
-    }));
-  }, [topics, activeComparisonKey]);
-
-  const isDark = Boolean(getThemeById(activeTheme)?.isDark);
-  const labelColor = isDark ? '#ffffff' : '#475569';
+  const shareUrl = () => shareStateUrl(window.location, encodePlan(plan));
 
   const handleCopyText = () => {
-    if (totalAllocated < 100) {
+    if (!isBalanced) {
       notify.warning("⚠️ يرجى إتمام موازنة الـ 100 نقطة كاملة قبل النسخ!");
       return;
     }
@@ -319,23 +116,20 @@ export default function PrioritiesApp() {
     textToCopy += `لقد قمت بموازنة الـ 100 نقطة اهتمام، وحصلت على بروفايل: *"${personaName}"*\n\n`;
     textToCopy += `💡 *ترتيب الأولويات الثلاث الكبرى لدي:* \n`;
 
-    const sortedTopics = topics.toSorted((a, b) => b.points - a.points);
+    const sortedTopics = topics.filter((t) => t.points > 0).toSorted((a, b) => b.points - a.points);
     sortedTopics.slice(0, 3).forEach((t, i) => {
       textToCopy += `${i + 1}. ${t.emoji} ${t.name}: %${t.points} \n`;
     });
 
-    if (selectedSubFiles.size > 0) {
+    if (chosen.length > 0) {
       textToCopy += `\n🎯 *الملفات الفرعية الأكثر إلحاحاً في خطتي:* \n`;
-      selectedSubFiles.forEach(subId => {
-        for (const t of topics) {
-          const s = t.subFiles.find(sf => sf.id === subId);
-          if (s) textToCopy += ` - ${s.name}\n`;
-        }
+      chosen.forEach(({ sub }) => {
+        textToCopy += ` - ${sub.name}\n`;
       });
     }
 
-    textToCopy += `\n📊 *مقياس تداخل وتعقيد رؤيتي التخطيطية:* ${interdependencyInfo.label}\n`;
-    textToCopy += `\n🔗 قم بموازنة أولوياتك وفك شفرة تداخل الملفات السيادية والتنموية معنا!`;
+    textToCopy += `\n📊 *مقياس تداخل وتعقيد رؤيتي التخطيطية:* ${complexity.label}\n`;
+    textToCopy += `\n🔗 قم بموازنة أولوياتك وفك شفرة تداخل الملفات السيادية والتنموية معنا:\n${shareUrl()}`;
 
     void copyText(textToCopy, {
       successMessage: "✅ تم نسخ النص الإحصائي بنجاح! يمكنك الآن لصقه ومشاركته فوراً على مجموعات فيسبوك أو تيليغرام لنشر النقاش العقلاني.",
@@ -344,59 +138,38 @@ export default function PrioritiesApp() {
   };
 
   const handleCopyLink = () => {
-    if (totalAllocated < 100) {
-      notify.warning("⚠️ يرجى توزيع كافة النقاط وتجاوز الـ 100 نقطة أولاً لنسخ رابطك!");
+    if (!isBalanced) {
+      notify.warning("⚠️ يرجى توزيع الـ 100 نقطة كاملة أولاً لنسخ رابطك!");
       return;
     }
 
-    const encoded = encodeShareState(Object.fromEntries(topics.map(t => [t.id, t.points])), [...selectedSubFiles]);
-    const shareUrl = shareStateUrl(window.location, encoded);
-
-    void copyText(shareUrl, {
-      successMessage: "🔗 تم نسخ رابط بروفايلك الخاص المشفّر بنجاح! يمكن لزوار الرابط تصفح ومقارنة اختياراتك بدقة.",
+    void copyText(shareUrl(), {
+      successMessage: "🔗 تم نسخ رابط بروفايلك بنجاح! من يفتحه يرى اختياراتك ويقارنها باختياراته.",
       failureMessage: "⚠️ فشل في نسخ الرابط.",
     });
   };
 
-  const openStoryModal = () => {
-    if (totalAllocated < 100) {
+  const openStoryModal = (ofBoth = false) => {
+    if (!isBalanced) {
       notify.warning("⚠️ الرجاء موازنة الـ 100 نقطة كاملة أولاً لتتمكن من إنشاء بطاقة قصة إنستغرام جميلة ومكتملة!");
       return;
     }
+    setPictureOfBoth(ofBoth);
     setIsStoryModalOpen(true);
   };
 
-  const activeSubNames = useMemo(() => {
-    const names: string[] = [];
-    selectedSubFiles.forEach(subId => {
-      for (const t of topics) {
-        const s = t.subFiles.find(sf => sf.id === subId);
-        if (s) names.push(s.name);
-      }
-    });
-    return names;
-  }, [selectedSubFiles, topics]);
-
-  const selectedSubFilesData = useMemo(() => {
-    const list: { id: string; name: string; topicName: string }[] = [];
-    selectedSubFiles.forEach(subId => {
-      for (const t of topics) {
-        const s = t.subFiles.find(sf => sf.id === subId);
-        if (s) {
-          list.push({
-            id: subId,
-            name: s.name,
-            topicName: getShortTopicName(t.id, t.name)
-          });
-        }
-      }
-    });
-    return list;
-  }, [selectedSubFiles, topics]);
-
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden bg-card text-card-foreground border border-border p-6 rounded-2xl shadow-sm transition-all duration-300">
+      <p role="status" className="sr-only">النقاط المتبقية: {remaining(plan)}</p>
+
+      {viewingShared && (
+        <Card className="flex flex-wrap items-center justify-between gap-3 border border-border p-4 sm:px-6">
+          <p className="font-bold text-foreground">هذه أولويات من أرسل لك الرابط.</p>
+          <Button size="lg" className="w-full font-bold sm:w-auto" onClick={startOwnPlan}>رتّب أولوياتك وقارن</Button>
+        </Card>
+      )}
+
+      <div className="relative overflow-hidden bg-card text-card-foreground border border-border p-4 sm:p-6 rounded-2xl shadow-sm transition-all duration-300">
         <div className="absolute top-0 start-0 w-32 h-32 bg-primary/5 rounded-full -ms-16 -mt-16 -z-10 opacity-60"></div>
         <div className="absolute bottom-0 end-0 w-48 h-48 bg-muted/20 rounded-full -me-24 -mb-24 -z-10 opacity-60"></div>
 
@@ -405,220 +178,95 @@ export default function PrioritiesApp() {
             <GitFork className="w-4 h-4 text-primary" />
             نظام التخطيط المتكامل
           </div>
-          <h2 className="text-lg md:text-2xl font-extrabold mb-2 text-foreground">أثر القرارات المتداخلة ومحدودية الموارد</h2>
-          <p className="text-muted-foreground leading-relaxed text-xs md:text-sm">
+          <h2 className="text-lg md:text-2xl font-extrabold mb-2 text-foreground text-balance">أثر القرارات المتداخلة ومحدودية الموارد</h2>
+          <p className="text-muted-foreground leading-relaxed text-sm md:text-base">
             في مرحلة ما بعد التحرير، ليست الصعوبة في سرد الاحتياجات بل في فهم أن <span className="font-bold text-foreground">كل خيار تصنعه له متطلبات مسبقة وتبعات معقدة</span>.
             وزع <span className="bg-primary/10 text-primary font-bold px-1.5 py-0.5 rounded">100 نقطة تركيز</span> على الملفات الكبرى، ثم حدد <span className="bg-muted text-foreground font-bold px-1.5 py-0.5 rounded">الملفات الفرعية الأكثر إلحاحاً</span> لترى كيف تتداخل القرارات والضغوطات السيادية والتنموية معاً.
           </p>
         </div>
       </div>
 
-      {/* The live region stays mounted so screen readers announce the warning. */}
-      <div role="status" className="empty:hidden">
-        {showWarning && (
-          <div className="p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-700 dark:text-amber-400 text-xs flex items-center gap-2 motion-safe:animate-pulse">
-            <AlertTriangle className="w-4 h-4 flex-shrink-0 text-amber-500" aria-hidden="true" />
-            <span>لقد استنفدت نقاطك المتاحة. لزيادة نقاط هذا الملف، يرجى تقليل نقاط ملف آخر أولاً.</span>
-          </div>
-        )}
-      </div>
-
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <Card className="lg:col-span-7 bg-card text-card-foreground border-border border shadow-sm p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-6 border-b border-border">
+        <Card className="lg:col-span-7 bg-card text-card-foreground border-border border shadow-sm p-4 sm:p-6">
+          <div className="flex items-center justify-between gap-4 pb-4 mb-4 lg:mb-6 border-b border-border">
             <div>
-              <h3 className="font-bold text-base sm:text-lg text-foreground flex items-center gap-2">
+              <h3 ref={planHeading} tabIndex={-1} className="font-bold text-lg text-foreground flex items-center gap-2">
                 <SlidersHorizontal className="w-5 h-5 text-primary" />
                 1. حدد نقاط الاهتمام والتفاصيل
               </h3>
-              <p className="text-xs text-muted-foreground mt-1">وزّع النقاط بحكمة واكتشف الملفات المتشعبة بداخلها</p>
+              <p className="text-sm text-muted-foreground mt-1">وزّع النقاط بحكمة واكتشف الملفات المتشعبة بداخلها</p>
             </div>
 
-            <div
-              className={`rounded-xl px-4 py-3 text-center flex flex-col justify-center items-center min-w-[140px] transition-all ${remainingPoints === 0
-                ? 'bg-primary/10 ring-1 ring-primary/30 text-primary animate-pulse font-bold'
-                : 'bg-muted/45 text-foreground'
-                }`}
-            >
-              <span className="text-[10px] text-muted-foreground font-bold mb-1">النقاط المتبقية للموازنة</span>
-              <div className="flex items-baseline gap-0.5">
-                <span className="text-2xl font-extrabold text-foreground">{remainingPoints}</span>
-                <span className="text-xs font-semibold text-muted-foreground">/ 100</span>
-              </div>
-              <div className="w-full bg-border h-1.5 rounded-full mt-2 overflow-hidden">
-                <div
-                  className="bg-primary h-full transition-all duration-300"
-                  style={{ width: `${totalAllocated}%` }}
-                ></div>
-              </div>
-            </div>
+            <PointsCounter plan={plan} className="hidden shrink-0 bg-muted/45 lg:flex" />
           </div>
 
-          <div className="space-y-4">
-            {topics.map(topic => {
-              const isExpanded = expandedTopics.has(topic.id);
-              const percentage = topic.points;
-              const sliderGradient = `linear-gradient(to left, ${themeColors.primary} ${percentage}%, hsl(var(--muted)) ${percentage}%)`;
+          {/* On a phone the count and, once it is spent, the way to the picture stay in sight. */}
+          <PointsCounter plan={plan} className="sticky top-[calc(var(--sz-navbar-h)+0.5rem)] z-20 mb-4 flex border border-border bg-card/95 shadow-sm backdrop-blur lg:hidden">
+            {isBalanced && !viewingShared && (
+              <Button size="lg" className="flex-1 font-bold" onClick={() => openStoryModal()}>
+                <ImageDown aria-hidden="true" />
+                احفظ الصورة
+              </Button>
+            )}
+          </PointsCounter>
 
-              return (
-                <div
-                  key={topic.id}
-                  className="p-4 sm:p-5 rounded-2xl bg-muted/35 hover:bg-muted/45 transition-colors duration-200"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-                    <div className="flex items-center gap-3">
-                      <span className="bg-primary/10 w-10 h-10 rounded-xl flex items-center justify-center p-2">
-                        {TOPIC_ICONS[topic.id] && React.createElement(TOPIC_ICONS[topic.id], { className: "w-5 h-5 text-primary" })}
-                      </span>
-                      <div>
-                        <h4 className="font-bold text-sm text-foreground">{topic.name}</h4>
-                        <button
-                          type="button"
-                          onClick={() => toggleTopicDetails(topic.id)}
-                          aria-expanded={isExpanded}
-                          aria-controls={`priorities-topic-${topic.id}-details`}
-                          className="text-[11px] text-primary hover:underline font-semibold flex items-center gap-1 mt-0.5"
-                        >
-                          <span>تخصيص الملفات الفرعية والترابط</span>
-                          {isExpanded ? <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" /> : <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1 bg-background/80 rounded-lg p-1 self-start sm:self-auto">
-                      <button aria-label="تقليل بمقدار 1 نقطة"
-                        onClick={() => changePoints(topic.id, -1)}
-                        className="w-7 h-7 flex items-center justify-center rounded bg-muted hover:bg-accent text-foreground font-bold text-xs transition-colors"
-                        title="تقليل بمقدار 1 نقطة"
-                      >
-                        -
-                      </button>
-                      <span className="w-10 text-center font-extrabold text-xs text-foreground">
-                        {topic.points}%
-                      </span>
-                      <button aria-label="زيادة بمقدار 1 نقطة"
-                        onClick={() => changePoints(topic.id, 1)}
-                        className="w-7 h-7 flex items-center justify-center rounded bg-muted hover:bg-accent text-foreground font-bold text-xs transition-colors"
-                        title="زيادة بمقدار 1 نقطة"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 mt-2">
-                    <span className="text-[10px] text-muted-foreground font-medium">0%</span>
-                    <div className="flex-grow relative flex items-center">
-                      <input
-                        type="range"
-                        aria-label={`نسبة ${getShortTopicName(topic.id, topic.name)}`}
-                        aria-valuetext={`${topic.points}%`}
-                        min="0"
-                        max="100"
-                        step="1"
-                        value={topic.points}
-                        onChange={(e) => onSliderInput(topic.id, parseInt(e.target.value, 10))}
-                        className="w-full h-2 rounded-lg appearance-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                        style={{ background: sliderGradient }}
-                      />
-                    </div>
-                    <span className="text-[10px] text-muted-foreground font-bold">100%</span>
-                  </div>
-
-                  {isExpanded && (
-                    <div id={`priorities-topic-${topic.id}-details`} className="mt-4 pt-4 border-t border-border/60 animate-in fade-in slide-in-from-top-1 duration-200">
-                      <p className="text-xs text-muted-foreground mb-3 leading-relaxed bg-background/70 p-3 rounded-xl">
-                        <span className="font-bold text-foreground block mb-1">وصف الملف الوطني:</span>
-                        {topic.desc}
-                      </p>
-                      <div className="mb-2">
-                        <span className="text-[11px] font-extrabold text-foreground block mb-2">الملفات الفرعية الأكثر إلحاحاً (اختر ما تراه أولوية تخصصية):</span>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {topic.subFiles.map(sub => {
-                            const isChecked = selectedSubFiles.has(sub.id);
-                            return (
-                              <label
-                                key={sub.id}
-                                className={`group relative flex items-start gap-2.5 p-2.5 rounded-lg transition-colors cursor-pointer ${isChecked
-                                  ? 'bg-primary/10 ring-1 ring-primary/40'
-                                  : 'bg-background/75 hover:bg-background'
-                                  }`}
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={isChecked}
-                                  onChange={() => toggleSubFile(sub.id, topic.id)}
-                                  className="peer sr-only"
-                                />
-                                <div
-                                  className={`w-4 h-4 shrink-0 rounded-sm border mt-0.5 flex items-center justify-center transition-all peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring ${isChecked
-                                    ? 'bg-primary border-primary text-primary-foreground'
-                                    : 'border-input bg-background group-hover:border-primary/50'
-                                    }`}
-                                >
-                                  {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
-                                </div>
-                                <div className="flex-grow">
-                                  <span className="text-xs font-bold text-foreground block group-hover:text-primary transition-colors">{sub.name}</span>
-                                  <span className="text-[10px] text-muted-foreground leading-relaxed block mt-0.5">{sub.desc}</span>
-                                </div>
-                              </label>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+          <div className="space-y-3">
+            {topics.map((topic) => (
+              <TopicCard
+                key={topic.id}
+                topic={topic}
+                selected={plan.subFiles}
+                readOnly={viewingShared}
+                onStep={(direction) => stepPoints(topic.id, direction)}
+                onPoints={(value) => setPoints(topic.id, value)}
+                onToggleSubFile={toggleSubFile}
+              />
+            ))}
           </div>
 
           <div className="mt-6 pt-4 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <Button
-              variant="outline"
-              onClick={resetPoints}
-              className="text-xs font-semibold"
-            >
-              <RotateCcw className="w-4 h-4 me-1.5" />
-              إعادة تعيين كافة النقاط والخيارات
-            </Button>
-            <span className="text-xs text-muted-foreground flex items-center gap-1.5">
+            {!viewingShared && (
+              <Button variant="outline" onClick={canRestore ? restore : reset} className="font-semibold">
+                {canRestore ? <Undo2 aria-hidden="true" /> : <RotateCcw aria-hidden="true" />}
+                {canRestore ? 'تراجع عن إعادة التعيين' : 'إعادة تعيين كافة النقاط والخيارات'}
+              </Button>
+            )}
+            <span className="text-sm text-muted-foreground flex items-center gap-1.5">
               <Info className="w-4 h-4 text-primary" />
-              الحد الأقصى للملفات الفرعية المحددة هو 5 لضمان التركيز
+              الحد الأقصى للملفات الفرعية المحددة هو {MAX_SUBFILES_CHECKED} لضمان التركيز
             </span>
           </div>
         </Card>
 
         <div className="lg:col-span-5 lg:sticky lg:top-[calc(var(--sz-navbar-h)+1rem)] space-y-6">
 
-          <Card className="bg-card text-card-foreground border-border border shadow-sm p-6">
+          <Card className="bg-card text-card-foreground border-border border shadow-sm p-4 sm:p-6">
             <div className="mb-4">
-              <h3 className="font-bold text-base sm:text-lg text-foreground flex items-center gap-2">
+              <h3 className="font-bold text-lg text-foreground flex items-center gap-2">
                 <GitFork className="w-5 h-5 text-primary" />
                 2. خريطة الترابط والتعقيد الانتقالي
               </h3>
-              <p className="text-xs text-muted-foreground mt-1">تتبع كيف تؤثر خياراتك الفرعية على الملفات السيادية والأمنية الأخرى</p>
+              <p className="text-sm text-muted-foreground mt-1">تتبع كيف تؤثر خياراتك الفرعية على الملفات السيادية والأمنية الأخرى</p>
             </div>
 
             <div className="mb-4 border-t border-border/60 pt-4">
-              <p id="priorities-comparison-label" className="text-xs font-bold text-foreground block mb-2 font-sans">مقارنة بروفايلك الخاص مع:</p>
-              <div role="group" aria-labelledby="priorities-comparison-label" className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-muted/50 rounded-xl text-[10px] sm:text-xs font-medium">
-                {Object.entries(COMPARISONS).map(([key, comp]) => {
-                  const isActive = activeComparisonKey === key;
+              <p id="priorities-comparison-label" className="text-sm font-bold text-foreground block mb-2">{viewingShared ? 'مقارنة هذه الأولويات مع:' : 'مقارنة بروفايلك الخاص مع:'}</p>
+              <div role="group" aria-labelledby="priorities-comparison-label" className="grid grid-cols-2 gap-1 p-1 bg-muted/50 rounded-xl text-[13px] leading-snug font-medium">
+                {Object.entries(comparisons).map(([key, comp]) => {
+                  const isActive = comparisonKey === key;
                   return (
                     <button
                       key={key}
                       type="button"
                       aria-pressed={isActive}
-                      onClick={() => setActiveComparisonKey(key)}
-                      className={`py-2 px-1 rounded-lg text-center transition-colors ${isActive
+                      onClick={() => setComparisonKey(key)}
+                      className={`min-h-11 rounded-lg px-2 py-1.5 text-center text-balance transition-colors ${key === 'shared' ? 'col-span-2' : ''} ${isActive
                         ? 'bg-card text-foreground shadow-xs font-bold'
                         : 'text-muted-foreground hover:text-foreground'
                         }`}
                     >
-                      {comp.title.split(' ')[0] + ' ' + (comp.title.split(' ')[1] || '')}
+                      {comp.title}
                     </button>
                   );
                 })}
@@ -626,12 +274,12 @@ export default function PrioritiesApp() {
             </div>
 
             <div className="sr-only"><table>
-              <caption>مقارنة نقاط موازنتك مع {COMPARISONS[activeComparisonKey]?.title}</caption>
+              <caption>مقارنة {currentTitle} مع {comparison.title}</caption>
               <thead>
                 <tr>
                   <th scope="col">الملف</th>
-                  <th scope="col">نقاط موازنتك الحالية</th>
-                  <th scope="col">{COMPARISONS[activeComparisonKey]?.title}</th>
+                  <th scope="col">{currentTitle}</th>
+                  <th scope="col">{comparison.title}</th>
                 </tr>
               </thead>
               <tbody>
@@ -644,120 +292,133 @@ export default function PrioritiesApp() {
                 ))}
               </tbody>
             </table></div>
-            <div aria-hidden="true" className="relative w-full h-[260px] flex items-center justify-center bg-muted/35 rounded-xl p-2 mb-4">
+            <div aria-hidden="true" className="relative w-full h-[320px] bg-muted/35 rounded-xl py-3 sm:px-3 mb-4">
               <React.Suspense fallback={null}>
                 <PrioritiesRadar
                   data={chartData}
-                  comparisonTitle={COMPARISONS[activeComparisonKey]?.title || ''}
-                  primary={themeColors.primary}
-                  labelColor={labelColor}
+                  currentTitle={currentTitle}
+                  comparisonTitle={comparison.title}
                 />
               </React.Suspense>
             </div>
 
-            <div className="p-4 bg-muted/35 rounded-xl flex items-start gap-3.5 mb-4">
-              <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 p-2.5">
-                {persona && TOPIC_ICONS[persona.id] ? (
-                  React.createElement(TOPIC_ICONS[persona.id], { className: "w-full h-full text-primary" })
-                ) : (
-                  <span className="text-xl">🤔</span>
+            {agreed !== null && (
+              <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <p className="flex items-baseline gap-2 text-sm font-bold text-foreground">
+                  نسبة التطابق <span dir="ltr" className="sz-display text-2xl leading-none tabular-nums">{agreed}%</span>
+                </p>
+                {comparisonKey === 'shared' && (
+                  <Button variant="outline" size="lg" className="grow font-bold" onClick={() => openStoryModal(true)}>
+                    <ImageDown aria-hidden="true" />
+                    احفظ أولوياتكما في صورة
+                  </Button>
                 )}
               </div>
+            )}
+
+            <div className="p-4 bg-muted/35 rounded-xl flex items-start gap-3.5 mb-4">
+              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center flex-shrink-0 p-2.5" style={persona ? { color: tileColor(persona.id) } : undefined}>
+                {PersonaIcon ? <PersonaIcon className="w-full h-full" aria-hidden="true" /> : <span className="text-xl" aria-hidden="true">🤔</span>}
+              </div>
               <div>
-                <span className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${persona ? persona.tagClass : 'text-muted-foreground bg-background/80'
-                  }`}>
+                <span className="text-[13px] font-semibold text-muted-foreground">
                   {persona ? persona.tag : 'بانتظار توزيع النقاط'}
                 </span>
-                <h4 className="font-bold text-foreground mt-1 text-sm">
+                <h4 className="font-bold text-foreground mt-0.5 text-lg leading-snug text-balance">
                   {persona ? persona.title : 'لم تحدد أولوياتك الكبرى بعد'}
                 </h4>
-                <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                  {persona ? persona.desc : 'قم بتوزيع نقاط الاهتمام الـ 100 بالكامل واختيار ملفاتك الفرعية للحصول على تصنيفك التوافقي الدقيق ومقارنته بالاستطلاعات الوطنية.'}
+                <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
+                  {persona ? persona.desc : 'قم بتوزيع نقاط الاهتمام الـ 100 بالكامل واختيار ملفاتك الفرعية للحصول على تصنيفك التوافقي الدقيق.'}
                 </p>
               </div>
             </div>
 
             <div className="p-3.5 bg-muted/35 rounded-xl mb-4">
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs font-bold text-foreground">مقياس تداخل وتعقيد رؤيتك:</span>
-                <span className={`text-xs font-bold ${interdependencyInfo.labelClass}`}>{interdependencyInfo.label}</span>
+              <div className="flex flex-wrap items-center justify-between gap-x-3 mb-1.5">
+                <span className="text-sm font-bold text-foreground">مقياس تداخل وتعقيد رؤيتك:</span>
+                <span className={`text-sm font-bold ${chosen.length > 0 ? complexityColor : 'text-muted-foreground'}`}>{complexity.label}</span>
               </div>
               <div className="w-full bg-border h-2.5 rounded-full overflow-hidden mb-1">
                 <div
                   className="bg-primary h-full transition-all duration-300"
-                  style={{ width: `${interdependencyInfo.complexity}%` }}
+                  style={{ width: `${complexity.value}%` }}
                 ></div>
               </div>
-              <p className="text-[10px] text-muted-foreground leading-relaxed mt-1">
-                {interdependencyInfo.explanation}
+              <p className="text-[13px] text-muted-foreground leading-relaxed mt-1.5">
+                {complexity.explanation}
               </p>
             </div>
 
             <div className="space-y-3">
-              {interdependencyInfo.alerts.length === 0 ? (
-                <div className="text-center py-6 text-muted-foreground text-xs italic">
-                  قم باختيار "الملفات الفرعية الأكثر إلحاحاً" داخل المحاور على اليمين لتفعيل خريطة الترابط وفك التشابك السوري.
+              {chosen.length === 0 ? (
+                <div className="text-center py-4 text-muted-foreground text-sm leading-relaxed">
+                  قم باختيار "الملفات الفرعية الأكثر إلحاحاً" داخل المحاور لتفعيل خريطة الترابط وفك التشابك السوري.
                 </div>
               ) : (
-                interdependencyInfo.alerts.map((alert, i) => (
-                  <div key={i} className="p-3.5 bg-muted/35 rounded-xl transition-colors">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                        {TOPIC_ICONS[alert.parentId] && React.createElement(TOPIC_ICONS[alert.parentId], { className: "w-3.5 h-3.5 text-primary me-1" })}
-                        {alert.subName}
-                      </span>
-                      <span className="text-[9px] bg-background/80 text-muted-foreground font-extrabold px-2 py-0.5 rounded-full">
-                        {alert.parentName}
-                      </span>
-                    </div>
-
-                    {alert.warningText && (
-                      <div className={`mt-2.5 p-2.5 rounded-lg text-[10px] sm:text-xs leading-relaxed ${alert.isFulfilled
-                        ? 'bg-success/10 text-foreground'
-                        : 'bg-warning/10 text-foreground'
-                        }`}>
-                        <span className="font-bold flex items-center gap-1 mb-1">
-                          {alert.isFulfilled ? (
-                            <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" />
-                          ) : (
-                            <AlertCircle className="w-4 h-4 text-warning flex-shrink-0" />
-                          )}
-                          {alert.isFulfilled ? 'تكامل مثالي واستيفاء العلاقة:' : 'عقبة وعلاقة حرجة غير مستوفاة:'}
+                chosen.map((need) => {
+                  const isFulfilled = need.missing.length === 0;
+                  const Icon = TOPIC_ICONS[need.topic.id];
+                  return (
+                    <div key={need.sub.id} className="p-3.5 bg-muted/35 rounded-xl transition-colors">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-sm font-bold text-foreground flex items-start gap-2">
+                          <Icon className="w-4 h-4 mt-0.5 shrink-0" style={{ color: tileColor(need.topic.id) }} aria-hidden="true" />
+                          {need.sub.name}
                         </span>
-                        {alert.isFulfilled ? 'خيارك منسجم ومدروس، المتطلبات المتبادلة للتطبيق جاهزة تقنياً وأمنياً.' : alert.warningText}
-
-                        {!alert.isFulfilled && alert.unsatisfiedNames.length > 0 && (
-                          <div className="mt-1.5 flex gap-1 items-center flex-wrap">
-                            <span className="text-[9px] font-bold text-muted-foreground">يتطلب تفعيل:</span>
-                            {alert.unsatisfiedNames.map((name, idx) => (
-                              <span key={idx} className="bg-warning/15 text-foreground text-[9px] font-bold px-1.5 py-0.5 rounded">
-                                {name}
-                              </span>
-                            ))}
-                          </div>
-                        )}
+                        <span className="shrink-0 text-xs bg-muted text-muted-foreground font-bold px-2 py-0.5 rounded-full">
+                          {need.topic.shortName}
+                        </span>
                       </div>
-                    )}
-                  </div>
-                ))
+
+                      {need.dependent && (
+                        <div tabIndex={-1} className={`mt-2.5 p-3 rounded-lg text-[13px] leading-relaxed text-foreground ${isFulfilled ? 'bg-success/10' : 'bg-warning/10'}`}>
+                          <span className="font-bold flex items-center gap-1.5 mb-1">
+                            {isFulfilled ? (
+                              <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" aria-hidden="true" />
+                            ) : (
+                              <AlertCircle className="w-4 h-4 text-warning flex-shrink-0" aria-hidden="true" />
+                            )}
+                            {isFulfilled ? 'تكامل مثالي واستيفاء العلاقة:' : 'عقبة وعلاقة حرجة غير مستوفاة:'}
+                          </span>
+                          {isFulfilled ? 'خيارك منسجم ومدروس، المتطلبات المتبادلة للتطبيق جاهزة تقنياً وأمنياً.' : need.warning}
+
+                          {!isFulfilled && (
+                            <div className="mt-2.5 flex gap-2 items-center flex-wrap">
+                              <span className="font-bold text-muted-foreground">يتطلب تفعيل:</span>
+                              {need.missing.map((sub) => viewingShared ? (
+                                <span key={sub.id} className="bg-warning/15 font-bold px-2 py-1 rounded">{sub.name}</span>
+                              ) : (
+                                <Button key={sub.id} variant="outline" size="sm" className="h-auto min-h-10 whitespace-normal py-1.5 text-start text-[13px]"
+                                  aria-label={`أضف ${sub.name}`} onClick={(event) => addMissing(sub.id, event.currentTarget)}>
+                                  <Plus aria-hidden="true" />
+                                  {sub.name}
+                                </Button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
               )}
             </div>
 
-            <div className="border-t border-border/60 pt-5 mt-5">
+            {!viewingShared && <div className="border-t border-border/60 pt-5 mt-5">
               <div className="mb-4">
-                <h3 className="font-bold text-base sm:text-lg text-foreground flex items-center gap-2">
+                <h3 className="font-bold text-lg text-foreground flex items-center gap-2">
                   <Share2 className="w-5 h-5 text-primary" />
                   3. تصدير البطاقة ومشاركة الرؤية
                 </h3>
-                <p className="text-xs text-muted-foreground mt-1">انشر بروفايلك الفريد بصورة مخصصة كستوري إنستغرام أو انسخ الرابط</p>
+                <p className="text-sm text-muted-foreground mt-1">انشر بروفايلك الفريد بصورة مخصصة كستوري إنستغرام أو انسخ الرابط</p>
               </div>
 
               <div className="space-y-2">
                 <Button
-                  onClick={openStoryModal}
-                  className="w-full text-primary-foreground font-bold text-sm py-6 bg-primary hover:bg-primary/95 transition-all shadow-md shadow-primary/10"
+                  onClick={() => openStoryModal()}
+                  className="w-full font-bold text-sm sm:text-base h-auto min-h-12 whitespace-normal px-3 py-2 shadow-md shadow-primary/10"
                 >
-                  <Instagram className="w-5 h-5 me-2" />
+                  <Instagram className="w-5 h-5" />
                   تصميم وتنزيل صورة لـ ستوري إنستغرام / سناب
                 </Button>
 
@@ -765,23 +426,23 @@ export default function PrioritiesApp() {
                   <Button
                     onClick={handleCopyText}
                     variant="secondary"
-                    className="w-full font-bold text-xs py-5"
+                    className="w-full font-bold text-[13px] sm:text-sm h-auto min-h-11 whitespace-normal px-3 py-2"
                   >
-                    <Copy className="w-4 h-4 me-1.5" />
+                    <Copy className="w-4 h-4" />
                     نسخ ملخص الأولويات للنشر
                   </Button>
 
                   <Button
                     onClick={handleCopyLink}
                     variant="outline"
-                    className="w-full font-bold text-xs py-5"
+                    className="w-full font-bold text-[13px] sm:text-sm h-auto min-h-11 whitespace-normal px-3 py-2"
                   >
-                    <LinkIcon className="w-4 h-4 me-1.5" />
+                    <LinkIcon className="w-4 h-4" />
                     نسخ رابط البروفايل الذكي
                   </Button>
                 </div>
               </div>
-            </div>
+            </div>}
           </Card>
 
         </div>
@@ -794,10 +455,14 @@ export default function PrioritiesApp() {
         description="معاينة بطاقة أولوياتك الوطنية بصيغة قصة أو منشور."
         filename={`syrian-priorities-${Date.now()}.png`}
         shareTitle={persona?.title ?? 'أولوياتي لمستقبل سوريا'}
+        shareText={isStoryModalOpen ? `${pictureOfBoth ? `اتفقنا على ${agreed}% في أولوياتنا لسوريا` : `أولوياتي لسوريا: ${persona?.title}`}\nرتّب أولوياتك وقارنها بأولوياتي:\n${shareUrl()}` : undefined}
+        allowPostOnX
         allowFormatToggle
         defaultFormat="story"
-        renderCard={({ themeId, format, cardRef }) => (
-          <PrioritiesShareCard ref={cardRef} topics={topics} persona={persona} themeId={themeId} format={format} />
+        renderCard={({ themeId, format, cardRef }) => pictureOfBoth ? (
+          <TwoPlansShareCard ref={cardRef} mine={plan} theirs={other} themeId={themeId} format={format} />
+        ) : (
+          <PrioritiesShareCard ref={cardRef} plan={plan} themeId={themeId} format={format} />
         )}
       />
     </div>

@@ -3,7 +3,7 @@ import { X, ExternalLink } from 'lucide-react';
 import { usePage } from '@inertiajs/react';
 import { Button } from '@/Components/ui/button';
 import { useConsentBannerPending } from '@/Lib/analyticsConsent';
-import { dueInstallGuide } from '@/Lib/installApp';
+import { dueInstallGuide, isReturningVisitor } from '@/Lib/installApp';
 import { SITE_POPUP_DEFAULTS, type SitePopup } from '@/Domain/settings/popup';
 
 const UnblockSyriaNotification = () => {
@@ -24,8 +24,9 @@ const UnblockSyriaNotification = () => {
         setHasMounted(true);
         if (!popup.enabled) return;
         if (consentBannerPending) return;
-        // The install card has this page load; the popup waits for the next one.
-        if (dueInstallGuide() !== null) return;
+        // The install card opens early for a returning visitor, so it has this page
+        // load and the popup waits for the next one. A new visitor sees the popup first.
+        if (isReturningVisitor() && dueInstallGuide() !== null) return;
         const isDismissed = localStorage.getItem(dismissKey);
 
         if (!isDismissed) {
@@ -72,6 +73,7 @@ const UnblockSyriaNotification = () => {
     return (
         <div
             ref={panelRef}
+            data-site-popup=""
             role="region"
             aria-label="إشعار الموقع"
             aria-live="polite"

@@ -475,6 +475,11 @@ html body[data-scroll-locked] {
     --color-atlas-speed-3: var(--atlas-speed-3);
     --color-atlas-speed-4: var(--atlas-speed-4);
     --color-atlas-speed-5: var(--atlas-speed-5);
+    --color-atlas-veg-1: var(--atlas-veg-1);
+    --color-atlas-veg-2: var(--atlas-veg-2);
+    --color-atlas-veg-3: var(--atlas-veg-3);
+    --color-atlas-veg-4: var(--atlas-veg-4);
+    --color-atlas-veg-5: var(--atlas-veg-5);
     --color-atlas-none: var(--atlas-none);
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -526,6 +531,15 @@ html body[data-scroll-locked] {
     --sz-node-soft: 43 77.8% 91.2%;
     --sz-node-ink: 40 91.0% 30.6%;
     --sz-node-foreground: 232 33.3% 13.5%;
+    /* Six glazes of Damascene tile, for telling six things apart (the files of
+       /priorities). Every pair is distinct with colour-blind vision too, so any
+       two may sit side by side. */
+    --tile-saffron: 40.6 91.5% 37.1%;
+    --tile-indigo: 231.7 48.5% 46.5%;
+    --tile-brick: 2.4 42.2% 35.3%;
+    --tile-olive: 70 96.4% 22%;
+    --tile-aubergine: 299 26.1% 46.7%;
+    --tile-turquoise: 179.5 68.1% 36.9%;
     /* The sticky navbar's total height: the `h-16` row in
        Components/Navbar.tsx plus its 1px bottom border. Full-viewport pages
        subtract it instead of restating the arithmetic. */
@@ -592,6 +606,12 @@ html body[data-scroll-locked] {
     --border: 0 0% 100% / 10%;
     --input: 0 0% 100% / 10%;
     --ring: 105 15.2% 36.1%;
+    --tile-saffron: 41.3 75.2% 44.3%;
+    --tile-indigo: 232.7 74.2% 65.1%;
+    --tile-brick: 0.9 61% 58.8%;
+    --tile-olive: 81.5 100% 25.7%;
+    --tile-aubergine: 300.7 35.2% 49.6%;
+    --tile-turquoise: 180.5 57.9% 42%;
     /* Fallback brand mark tokens for legacy dark themes. */
     --sz-orbit: 233 100.0% 78.8%;
     --sz-bowl: 232 52.6% 55.3%;
@@ -1161,6 +1181,12 @@ html body[data-scroll-locked] {
     --atlas-speed-3: color-mix(in oklab, hsl(var(--atlas-hue)) 38%, hsl(var(--card)));
     --atlas-speed-4: color-mix(in oklab, hsl(var(--atlas-hue)) 70%, hsl(var(--card)));
     --atlas-speed-5: color-mix(in oklab, hsl(var(--atlas-hue)) 74%, hsl(var(--foreground)));
+    /* Vegetation condition, decline to improvement (/atlas/vegetation): destructive → warning → neutral → success. */
+    --atlas-veg-1: color-mix(in oklab, hsl(var(--destructive)) 72%, hsl(var(--foreground)));
+    --atlas-veg-2: color-mix(in oklab, hsl(var(--warning)) 72%, hsl(var(--card)));
+    --atlas-veg-3: color-mix(in oklab, hsl(var(--muted-foreground)) 14%, hsl(var(--card)));
+    --atlas-veg-4: color-mix(in oklab, hsl(var(--success)) 45%, hsl(var(--card)));
+    --atlas-veg-5: color-mix(in oklab, hsl(var(--success)) 82%, hsl(var(--foreground)));
     /* No data: the muted ground, hatched in the drawing. */
     --atlas-none: hsl(var(--muted));
 }

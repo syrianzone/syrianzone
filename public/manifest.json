@@ -2,7 +2,7 @@
   "id": "/",
   "name": "المساحة السورية | Syrian Zone",
   "short_name": "Syrian Zone",
-  "description": "دليل خدمات وتفاعلات المساحة السورية",
+  "description": "خدمات سوريا في مكان واحد: مواقيت الصلاة وتنبيهاتها، وفرص العمل الجديدة كل يوم، ودليل التطبيقات الحكومية، وعداد الوعود، والأطلس والمواصلات والألعاب. اختر الإشعارات التي تريدها بلا حساب، وافتح الصفحات التي زرتها بلا إنترنت.",
   "dir": "rtl",
   "lang": "ar",
   "start_url": "/",
@@ -18,6 +18,14 @@
     {
       "name": "قارئ القرآن",
       "url": "/muslim/quran"
+    },
+    {
+      "name": "فرص العمل",
+      "url": "/jobs"
+    },
+    {
+      "name": "التطبيقات الحكومية",
+      "url": "/govapps"
     }
   ],
   "icons": [
@@ -49,6 +57,43 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/assets/install/1-home-v1.jpg",
+      "sizes": "1000x2150",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "كل خدمات المساحة السورية في صفحة واحدة"
+    },
+    {
+      "src": "/assets/install/2-prayer-v1.jpg",
+      "sizes": "1000x2150",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "مواقيت الصلاة في محافظتك"
+    },
+    {
+      "src": "/assets/install/3-notifications-v1.jpg",
+      "sizes": "1000x2150",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "إشعارات تختارها بلا حساب"
+    },
+    {
+      "src": "/assets/install/4-jobs-v1.jpg",
+      "sizes": "1000x2150",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "وظائف مفتوحة من الصفحات الرسمية"
+    },
+    {
+      "src": "/assets/install/5-atlas-v1.jpg",
+      "sizes": "1000x2150",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "أطلس سوريا بالأرقام والخرائط"
     }
   ]
 }

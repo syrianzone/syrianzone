@@ -28,7 +28,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@inertiajs/react": "^2.3.27",
-    "@radix-ui/react-alert-dialog": "^1.1.19",
+    "@radix-ui/react-alert-dialog": "1.1.23",
     "@radix-ui/react-avatar": "^1.2.6",
     "@radix-ui/react-dialog": "^1.1.23",
     "@radix-ui/react-direction": "^1.1.4",

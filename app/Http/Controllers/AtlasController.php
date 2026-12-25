@@ -86,6 +86,17 @@ class AtlasController extends Controller
         return Inertia::render('Atlas/MyTown');
     }
 
+    /**
+     * `/atlas/vegetation`: Syria's vegetation cover and monitoring on the same
+     * drawing (FAO 2024 land cover, FAO GIEWS / ASIS current condition, and
+     * 2001–2025 historical trends). Its figures are committed files, so it
+     * takes no props (docs/modules/atlas-vegetation.md).
+     */
+    public function vegetation(): Response
+    {
+        return Inertia::render('Atlas/Vegetation');
+    }
+
     /** The telecom map's address until December 2026. Its shared links named a governorate (`?gov=aleppo`). */
     public function legacyTelecomMap(Request $request): RedirectResponse
     {

@@ -3,50 +3,15 @@ import { usePage } from '@inertiajs/react'
 import Navbar from './Navbar'
 import SiteFooter from './SiteFooter'
 import UnblockSyriaNotification from './UnblockSyriaNotification'
+import AppCards from './AppCards'
 import ErrorBoundary from './ErrorBoundary'
 import { FocusModeProvider } from '@/Contexts/FocusModeContext'
-import { useConsentBannerPending } from '@/Lib/analyticsConsent'
-import { dueInstallGuide, type InstallGuide } from '@/Lib/installApp'
 import { recordVisit } from '@/Lib/visit'
 import { isFullBleed, isNavbarSticky, pathnameOf, routeFamily } from '@/Lib/routes'
 
 const DevRoleSwitcher = import.meta.env.DEV
   ? React.lazy(() => import('./DevRoleSwitcher').then((m) => ({ default: m.DevRoleSwitcher })))
   : null
-
-const InstallCard = React.lazy(() => import('./InstallCard'))
-
-/** Loads the install card on phones only, once the consent card is answered. */
-function DeferredInstallCard() {
-  const consentBannerPending = useConsentBannerPending()
-  const [guide, setGuide] = useState<InstallGuide | null>(null)
-  const close = useCallback(() => setGuide(null), [])
-
-  useEffect(() => {
-    // Asked now, when the site popup asks too, so that only one of them opens.
-    if (consentBannerPending || dueInstallGuide() === null) return
-    // Asked again when the timer ends: an install can finish during the wait.
-    const timer = setTimeout(() => setGuide(dueInstallGuide()), 3000)
-    return () => clearTimeout(timer)
-  }, [consentBannerPending])
-
-  // Here and not in the card, because an install can also finish while the card loads.
-  useEffect(() => {
-    window.addEventListener('appinstalled', close)
-    return () => window.removeEventListener('appinstalled', close)
-  }, [close])
-
-  if (guide === null) return null
-
-  // A card that cannot load, on a lost connection, must not take the page with it.
-  return (
-    <ErrorBoundary fallback={null}>
-      <Suspense fallback={null}>
-        <InstallCard guide={guide} onClose={close} />
-      </Suspense>
-    </ErrorBoundary>
-  )
-}
 
 export default function ConditionalLayout({ children }: { children: React.ReactNode }) {
   const { url } = usePage()
@@ -91,10 +56,10 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
           </ErrorBoundary>
         </main>
         {!focus && !fullBleed && <SiteFooter variant={isHome ? 'slim' : 'full'} />}
-        {/* The popup and the install card are suppressed on transit and full-bleed interactive apps so they never block controls. */}
+        {/* The popup and the app cards are suppressed on transit and full-bleed interactive apps so they never block controls. */}
         {routeFamily(path) !== 'transit' && !fullBleed && <UnblockSyriaNotification />}
         {/* /notifications shows the install steps itself. */}
-        {routeFamily(path) !== 'transit' && !fullBleed && !focus && path !== '/notifications' && <DeferredInstallCard />}
+        <AppCards path={path} allowed={routeFamily(path) !== 'transit' && !fullBleed && !focus && path !== '/notifications'} />
         {DevRoleSwitcher && (
           <Suspense fallback={null}>
             <DevRoleSwitcher />

@@ -59,26 +59,9 @@ supply and household safety needs.
    prominently on its detail page and surfaced as a warning when the user checks
    "children or pets at home" in `/ghars/advisor`.
 
-## Vegetation condition levels (`/ghars/vegetation`)
+## Vegetation cover observatory
 
-`resources/data/ghars-vegetation.json` → `currentCondition.governorates.<id>`
-stores the FAO GIEWS ASIS indicators of the latest dekad (`vhi`, `mvhi`, `asi`,
-`ndvi`) and the `level` that colours the condition map. The level is derived
-from `asi` (Agricultural Stress Index, % of cropland under drought stress) and
-`vhi` (Vegetation Health Index, 0–1), checked in this order; the first match wins:
-
-| Level | Rule |
-|---|---|
-| `severe-decline` | `asi ≥ 50` or `vhi < 0.35` |
-| `notable-decline` | `asi ≥ 10` or `vhi < 0.45` |
-| `major-improvement` | `vhi ≥ 0.65` |
-| `above-normal` | `vhi ≥ 0.55` |
-| `normal` | anything else |
-
-Decline outranks improvement. In FAO ASIS, `vhi` is scaled against historical
-minima and maxima (`0–1`, higher values indicate healthier vegetation); `mvhi`
-(seasonal mean VHI) and `ndvi` are shown for context only. A `null` indicator is
-skipped; with both missing the level is `normal`. The rule
-lives in `vegetationConditionLevel()` (`resources/js/Domain/ghars/ghars.ts`) and
-`vegetation.test.ts` fails if a stored `level` disagrees with it, so when you
-paste a new dekad, recompute each `level` with that function.
+The Syria vegetation cover map and FAO GIEWS / ASIS drought observatory moved
+from `/ghars/vegetation` (which 301-redirects) to
+[`/atlas/vegetation`](atlas-vegetation.md) so it shares the Atlas drawing,
+governorate focus zoom and comparison system. `/ghars` links directly to it.

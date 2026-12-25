@@ -112,7 +112,7 @@ export default function Privacy() {
                                 </div>
                                 <div className="p-4 bg-card rounded-xl border border-border">
                                     <h3 className="font-bold text-foreground mb-1.5 text-sm">تفضيلات المظهر والتخزين المؤقت</h3>
-                                    <p className="text-xs">تُحفظ اختياراتك من بين 14 مظهراً ونوع الخط محلياً في <span dir="ltr">localStorage</span> وتُزامَن مع حسابك عند تسجيل الدخول. ويخزّن المتصفح (عبر Service Worker) الصفحات العامة واستجابات القراءة العامة مؤقتاً للعمل السريع، دون تخزين أي بيانات حساب خاصة.</p>
+                                    <p className="text-xs">تُحفظ اختياراتك من بين 14 مظهراً ونوع الخط محلياً في <span dir="ltr">localStorage</span> وتُزامَن مع حسابك عند تسجيل الدخول. وتبقى خطتك في «أولويات سوريا» على جهازك وحده، ما لم تشارك رابطها. ويخزّن المتصفح (عبر Service Worker) الصفحات العامة واستجابات القراءة العامة مؤقتاً للعمل السريع، دون تخزين أي بيانات حساب خاصة.</p>
                                 </div>
                                 <div className="p-4 bg-card rounded-xl border border-border">
                                     <h3 className="font-bold text-foreground mb-1.5 text-sm">الإشعارات</h3>

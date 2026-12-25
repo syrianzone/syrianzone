@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { installGuideFor, isInstallCardDue, type InstallEnvironment } from './installApp';
+import { installGuideFor, installMoment, isCardDue, snoozed, type InstallEnvironment } from './installApp';
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)';
 const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)';
@@ -42,21 +42,50 @@ describe('installGuideFor', () => {
     });
 });
 
-describe('isInstallCardDue', () => {
+describe('isCardDue', () => {
     it('is due until the visitor answers', () => {
-        expect(isInstallCardDue(null, 1000)).toBe(true);
+        expect(isCardDue(null, 1000)).toBe(true);
     });
 
-    it('stays away until the quiet period ends', () => {
-        expect(isInstallCardDue('2000', 1999)).toBe(false);
-        expect(isInstallCardDue('2000', 2000)).toBe(true);
+    it.each(['2000', '2000,2'])('stays away until the quiet period ends (%s)', (stored) => {
+        expect(isCardDue(stored, 1999)).toBe(false);
+        expect(isCardDue(stored, 2000)).toBe(true);
     });
 
     it('never returns once the site is installed', () => {
-        expect(isInstallCardDue('done', Number.MAX_SAFE_INTEGER)).toBe(false);
+        expect(isCardDue('done', Number.MAX_SAFE_INTEGER)).toBe(false);
     });
 
     it('treats an unreadable value as no answer', () => {
-        expect(isInstallCardDue('garbage', 1000)).toBe(true);
+        expect(isCardDue('soon', 1000)).toBe(true);
+    });
+});
+
+describe('snoozed', () => {
+    const DAY = 24 * 60 * 60 * 1000;
+
+    it('stays away longer after each «ليس الآن», up to 90 days', () => {
+        let stored: string | null = null;
+        const days = [0, 1, 2, 3].map(() => {
+            stored = snoozed(stored, 0);
+            return Number(stored.split(',')[0]) / DAY;
+        });
+        expect(days).toEqual([14, 30, 90, 90]);
+    });
+
+    it('counts an answer stored before the count existed', () => {
+        expect(snoozed('1766500000000', 0)).toBe(`${30 * DAY},2`);
+    });
+});
+
+describe('installMoment', () => {
+    it('does not hurry a visitor on the first pages of a first visit', () => {
+        expect(installMoment(false, 1)).toEqual({ trigger: 'time', wait: 45_000 });
+        expect(installMoment(false, 2).trigger).toBe('time');
+    });
+
+    it('comes soon after the third page, or on a return visit', () => {
+        expect(installMoment(false, 3)).toEqual({ trigger: 'pages', wait: 3_000 });
+        expect(installMoment(true, 1)).toEqual({ trigger: 'return_visit', wait: 5_000 });
     });
 });

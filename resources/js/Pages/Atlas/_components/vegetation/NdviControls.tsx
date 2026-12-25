@@ -15,9 +15,42 @@ import {
 } from '@/Domain/atlas/vegetation/ndvi';
 import { formatNumber } from '@/Lib/number';
 import { cn } from '@/Lib/utils';
+import { SWIPE_EDGE_INSET } from './SwipeOverlay';
 import type { NdviInspection } from './useNdviGrid';
 
 export type TimelineScope = 'all' | 'spring' | 'recent';
+const SWIPE_RIGHT_EDGE = 100 - SWIPE_EDGE_INSET;
+const SWIPE_TRAVEL = 100 - 2 * SWIPE_EDGE_INSET;
+const NO_NDVI_READING = 'لا توجد قراءة صالحة';
+
+function NdviLegend({ changes = false }: { changes?: boolean }) {
+  return (
+    <ul className="flex flex-wrap gap-x-4 gap-y-1.5 border-t border-border/60 pt-2.5">
+      {(changes ? DELTA_LEGEND_SWATCHES : NDVI_LEGEND_SWATCHES).map((swatch) => (
+        <li key={swatch.label} className="flex items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className="h-3 w-3.5 shrink-0 rounded-sm border border-foreground/15"
+            style={{ backgroundColor: swatch.color }}
+          />
+          <span className="text-muted-foreground">{swatch.label}</span>
+        </li>
+      ))}
+      <li className="flex items-center gap-1.5">
+        <span
+          aria-hidden="true"
+          className="h-3 w-3.5 shrink-0 rounded-sm border border-foreground/15 bg-muted"
+          style={{ backgroundImage: 'repeating-linear-gradient(45deg, transparent 0 3px, hsl(var(--muted-foreground) / 0.35) 3px 5px)' }}
+        />
+        <span className="text-muted-foreground">{changes ? 'لا تتوفّر قراءتان للمقارنة' : NO_NDVI_READING}</span>
+      </li>
+    </ul>
+  );
+}
+
+function NdviPointValue({ value }: { value: number | null }) {
+  return value === null ? NO_NDVI_READING : <span dir="ltr" className="tabular-nums">{formatNumber(value, 2)}</span>;
+}
 
 function TrendBars({
   frames,
@@ -72,6 +105,7 @@ export const NdviTimelinePanel = memo(function NdviTimelinePanel({
   focusedGovId,
   inspected,
   onFrameChange,
+  onDragging,
   onTogglePlay,
   onDismissInspection,
 }: {
@@ -82,6 +116,7 @@ export const NdviTimelinePanel = memo(function NdviTimelinePanel({
   focusedGovId: string | null;
   inspected: NdviInspection | null;
   onFrameChange: (index: number) => void;
+  onDragging: (dragging: boolean) => void;
   onTogglePlay: () => void;
   onDismissInspection: () => void;
 }) {
@@ -109,12 +144,13 @@ export const NdviTimelinePanel = memo(function NdviTimelinePanel({
 
   return (
     <div className="space-y-3 px-3 py-3 text-xs sm:px-4">
-      {inspected && inspected.ndvi !== null && (
+      {inspected && (
         <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold text-foreground">
               اخضرار النقطة (NDVI):{' '}
-              <span dir="ltr" className="tabular-nums">{formatNumber(inspected.ndvi, 2)}</span>
+              <NdviPointValue value={inspected.ndvi} />
+              {inspected.ndvi === null && ' في ' + formatNdviMonthAr(activeFrame.ym)}
             </span>
             {NAMES.get(`gov:${inspected.govId}`) && (
               <span className="text-muted-foreground">({NAMES.get(`gov:${inspected.govId}`)})</span>
@@ -230,6 +266,12 @@ export const NdviTimelinePanel = memo(function NdviTimelinePanel({
           step={1}
           value={posInScope}
           aria-valuetext={formatNdviMonthAr(activeFrame.ym)}
+          onPointerDown={(event) => {
+            if (event.button !== 0 || !event.isPrimary) return;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            onDragging(true);
+          }}
+          onLostPointerCapture={() => onDragging(false)}
           onChange={(event) => {
             const target = scopedIndices[Number(event.target.value)];
             if (target) onFrameChange(target.index);
@@ -242,18 +284,7 @@ export const NdviTimelinePanel = memo(function NdviTimelinePanel({
         </div>
       </div>
 
-      <ul className="flex flex-wrap gap-x-4 gap-y-1.5 border-t border-border/60 pt-2.5">
-        {NDVI_LEGEND_SWATCHES.map((s) => (
-          <li key={s.label} className="flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="h-3 w-3.5 shrink-0 rounded-sm border border-foreground/15"
-              style={{ backgroundColor: s.color }}
-            />
-            <span className="text-muted-foreground">{s.label}</span>
-          </li>
-        ))}
-      </ul>
+      <NdviLegend />
     </div>
   );
 });
@@ -332,6 +363,7 @@ export const NdviComparePanel = memo(function NdviComparePanel({
   const afterVal = frameMeanFor(afterFrame, focusedGovId);
   const delta = beforeVal !== null && afterVal !== null ? afterVal - beforeVal : null;
   const scopeLabel = focusedGovId ? `محافظة ${NAMES.get(`gov:${focusedGovId}`) ?? focusedGovId}` : 'سوريا';
+  const sliderPosition = Math.round((SWIPE_RIGHT_EDGE - split) * 100 / SWIPE_TRAVEL);
 
   const pickYm = (ym: string, setter: (idx: number) => void) => {
     const idx = NDVI_FRAMES.findIndex((f) => f.ym === ym);
@@ -340,19 +372,24 @@ export const NdviComparePanel = memo(function NdviComparePanel({
 
   return (
     <div className="space-y-3 px-3 py-3 text-xs sm:px-4">
-      {inspected && inspected.ndvi !== null && (
+      {inspected && (
         <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold text-foreground">
-              النقطة المحددة:
-              {inspected.beforeNdvi !== null && inspected.beforeNdvi !== undefined && (
+              النقطة المحددة:{' '}
+              {inspected.beforeNdvi == null || inspected.ndvi === null ? (
                 <>
-                  {' '}
-                  <span dir="ltr" className="tabular-nums">{formatNumber(inspected.beforeNdvi, 2)}</span>
+                  {formatNdviMonthAr(beforeFrame.ym)}{' '}<NdviPointValue value={inspected.beforeNdvi ?? null} />
+                  {' · '}
+                  {formatNdviMonthAr(afterFrame.ym)}{' '}<NdviPointValue value={inspected.ndvi} />
+                </>
+              ) : (
+                <>
+                  <NdviPointValue value={inspected.beforeNdvi} />
                   {' ← '}
+                  <NdviPointValue value={inspected.ndvi} />
                 </>
               )}
-              <span dir="ltr" className="tabular-nums">{formatNumber(inspected.ndvi, 2)}</span>
               {inspected.delta !== null && inspected.delta !== undefined && (
                 <span
                   dir="ltr"
@@ -461,18 +498,18 @@ export const NdviComparePanel = memo(function NdviComparePanel({
         <div className="space-y-1">
           <div className="flex items-center justify-between text-[11px] text-muted-foreground">
             <label htmlFor="ndvi-swipe-range">موضع الفاصل (اسحب على الخريطة أو حرّك الشريط)</label>
-            <span dir="ltr" className="tabular-nums">{split}%</span>
+            <span dir="ltr" className="tabular-nums">{sliderPosition}%</span>
           </div>
           <input
             id="ndvi-swipe-range"
             type="range"
-            dir="ltr"
-            min={2}
-            max={98}
+            dir="rtl"
+            min={0}
+            max={100}
             step={1}
-            value={split}
-            aria-valuetext={`عرض ${split}% من ${formatNdviMonthAr(afterFrame.ym)} مقابل ${100 - split}% من ${formatNdviMonthAr(beforeFrame.ym)}`}
-            onChange={(event) => onSplitChange(Number(event.target.value))}
+            value={sliderPosition}
+            aria-valuetext={`${sliderPosition}%`}
+            onChange={(event) => onSplitChange(SWIPE_RIGHT_EDGE - Number(event.target.value) * SWIPE_TRAVEL / 100)}
             className="h-2 w-full cursor-pointer accent-primary"
           />
         </div>
@@ -510,19 +547,7 @@ export const NdviComparePanel = memo(function NdviComparePanel({
         </span>
       </div>
 
-      {/* Legend */}
-      <ul className="flex flex-wrap gap-x-4 gap-y-1.5 border-t border-border/60 pt-2.5">
-        {(compareMode === 'delta' ? DELTA_LEGEND_SWATCHES : NDVI_LEGEND_SWATCHES).map((s) => (
-          <li key={s.label} className="flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="h-3 w-3.5 shrink-0 rounded-sm border border-foreground/15"
-              style={{ backgroundColor: s.color }}
-            />
-            <span className="text-muted-foreground">{s.label}</span>
-          </li>
-        ))}
-      </ul>
+      <NdviLegend changes={compareMode === 'delta'} />
     </div>
   );
 });

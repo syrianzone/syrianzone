@@ -32,7 +32,7 @@ const NDVI_LUT: Uint8Array = (() => {
     lut[code * 4] = r;
     lut[code * 4 + 1] = g;
     lut[code * 4 + 2] = b;
-    lut[code * 4 + 3] = 236;
+    lut[code * 4 + 3] = 255;
   }
   return lut;
 })();
@@ -107,7 +107,7 @@ function renderDeltaDataUrl(beforeIdx: number, afterIdx: number): string | null 
     out[dst] = r;
     out[dst + 1] = g;
     out[dst + 2] = b;
-    out[dst + 3] = 236;
+    out[dst + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
   const url = canvas.toDataURL('image/png');

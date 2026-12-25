@@ -112,6 +112,7 @@ Issue [#170](https://github.com/syrianzone/syrianzone/issues/170) moves the edit
 | `govtcvs` | `images/govtcvs/` | `static/govtcvs/` |
 | `shawarma` | `assets/shawarma/` | `static/shawarma/` |
 | `fakenews` | `assets/fakenews/` | `static/fakenews/` |
+| `house` | `images/house/` | `static/house/` |
 
 Example: `public/images/ramadan/thumbs/aleppo.webp` has the key `static/ramadan/thumbs/aleppo.webp`, and `mediaUrl('static/ramadan/thumbs/aleppo.webp')` is its URL.
 

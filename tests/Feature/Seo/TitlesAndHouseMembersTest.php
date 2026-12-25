@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\HouseMember2026;
 use App\Services\Sitemap\SitemapBuilder;
+use App\Services\Stats\PlatformStatsService;
 use App\Support\Facts;
 use App\Support\HouseMembers;
 use App\Support\Seo\Preview\Previews;
@@ -106,5 +108,74 @@ test('sitemap includes every house member matching the seeder csv count', functi
 
     foreach ($csvNumbers as $number) {
         expect($memberPaths)->toContain('/house/members/'.$number);
+    }
+});
+
+test('a member who left the Assembly is shown as a former member, not among the sitting ones', function () {
+    // The Assembly accepted Mudar Hamdan's resignation on 13 September 2026.
+    $member = HouseMembers::find('197');
+    expect($member['status'])->toBe('resigned')
+        ->and(collect(HouseMembers::all())->where('status', 'active'))->toHaveCount(206)
+        ->and(array_column(HouseMembers::sameGovernorate('178', $member['governorate_ar']), 'member_number'))
+        ->not->toContain('197');
+
+    $meta = seoMetaFor('/house/members/197');
+    expect($meta['title'])->toContain('عضو سابق في مجلس الشعب السوري عن محافظة اللاذقية');
+    $this->get('/house/members/197')->assertOk()->assertDontSee('"memberOf"', false);
+
+    // The same, when the page reads the table.
+    foreach ([['901', 'active'], ['902', 'active'], ['903', 'resigned']] as [$number, $status]) {
+        HouseMember2026::create(['name_ar' => "عضو {$number}", 'member_number' => $number, 'governorate_ar' => 'حمص', 'status' => $status]);
+    }
+    $this->get('/house/members/901')->assertInertia(fn ($page) => $page
+        ->has('sameGovernorateMembers', 1)
+        ->where('sameGovernorateMembers.0.member_number', '902'));
+    expect(app(PlatformStatsService::class)->compute()['civic']['representation']['house'])->toBe([
+        'total' => 2,
+        'top_governorates' => [['name' => 'حمص', 'count' => 2]],
+    ]);
+});
+
+test('the resignation reaches a table that was already filled', function () {
+    $hamdan = HouseMember2026::create(['name_ar' => 'مضر وفيق حمدان', 'member_number' => '197', 'governorate_ar' => 'اللاذقية', 'status' => 'active']);
+    $peer = HouseMember2026::create(['name_ar' => 'عضو', 'member_number' => '198', 'governorate_ar' => 'اللاذقية', 'status' => 'active']);
+
+    (require database_path('migrations/2026_12_25_100000_mark_mudar_hamdan_resigned_in_house_members_2026.php'))->up();
+
+    expect($hamdan->fresh()->status)->toBe('resigned')
+        ->and($peer->fresh()->status)->toBe('active');
+});
+
+test('the known accounts and a corrected birth year reach a table that was already filled', function () {
+    $row = fn (string $number, string $name, array $rest = []) => HouseMember2026::create([
+        'name_ar' => $name, 'member_number' => $number, 'governorate_ar' => 'حلب', 'status' => 'active', ...$rest,
+    ]);
+    $both = $row('149', 'حسن محمد سليم صوفان');
+    $edited = $row('18', 'مؤيد محمد حبيب', ['facebook_url' => 'https://www.facebook.com/set-in-the-admin']);
+    $someoneElse = $row('182', 'عضو آخر');
+    $born = $row('133', 'محمود ماضي العلي', ['birth_year' => 1986, 'age' => 40]);
+
+    (require database_path('migrations/2026_12_25_110000_add_known_accounts_to_house_members_2026.php'))->up();
+
+    expect($both->fresh()->only(['facebook_url', 'twitter_url']))->toBe([
+        'facebook_url' => 'https://www.facebook.com/HasanMSoufan/', 'twitter_url' => 'https://x.com/hasan0soufan',
+    ])
+        ->and($edited->fresh()->facebook_url)->toBe('https://www.facebook.com/set-in-the-admin')
+        ->and($someoneElse->fresh()->twitter_url)->toBeNull()
+        ->and((int) $born->fresh()->birth_year)->toBe(1966)
+        ->and((int) $born->fresh()->age)->toBe(60);
+});
+
+test('the migration and the file a new table is filled from give the same accounts', function () {
+    $migration = require database_path('migrations/2026_12_25_110000_add_known_accounts_to_house_members_2026.php');
+    foreach ((new ReflectionClassConstant($migration, 'ACCOUNTS'))->getValue() as [$number, $name, $facebook, $x]) {
+        $member = HouseMembers::find($number);
+        expect($member['name_ar'])->toBe($name);
+        if ($facebook !== null) {
+            expect($member['facebook_url'])->toBe($facebook);
+        }
+        if ($x !== null) {
+            expect($member['twitter_url'])->toBe($x);
+        }
     }
 });

@@ -77,6 +77,7 @@ interface SmartSearchProps {
     placeholder: string;
     ariaLabel: string;
     className?: string;
+    menuClassName?: string;
 }
 
 /**
@@ -85,7 +86,7 @@ interface SmartSearchProps {
  * shape as `useDirectory`.
  */
 export function DirectorySmartSearch({
-    facets, value, onChange, placeholder, ariaLabel, className,
+    facets, value, onChange, placeholder, ariaLabel, className, menuClassName,
 }: SmartSearchProps) {
     return (
         <search role="search" aria-label={ariaLabel} className={cn('block', className)}>
@@ -96,6 +97,7 @@ export function DirectorySmartSearch({
                 onChange={onChange}
                 placeholder={placeholder}
                 ariaLabel={ariaLabel}
+                menuClassName={menuClassName}
             />
         </search>
     );

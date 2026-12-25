@@ -8,6 +8,8 @@ import { Card, CardContent } from '@/Components/ui/card';
 import { Facebook, Twitter } from '@/Components/ui/icons';
 import { getGovernorateNameAr } from '@/Domain/geography/governorates';
 import { OMran_SOURCE_URL, type Member2026 } from './members2026';
+import { usePortraitSizes } from './portraits';
+import { MemberFace, SeatShapes } from './Seat';
 
 interface HouseMemberRecord extends Member2026 {
     governorate_display_ar?: string;
@@ -47,11 +49,15 @@ export default function HouseMemberShow({
     sameGovernorateMembers = [],
     sourceUrl = OMran_SOURCE_URL,
 }: HouseShowProps) {
+    const portrait = usePortraitSizes(false).card;
     const govName = member.governorate_display_ar || member.governorate_ar;
     // A district can carry a governorate's name, and then takes the same spelling.
     const district = getGovernorateNameAr(member.district);
     const isFemale = member.gender === 'F';
-    const roleLabel = isFemale ? 'عضوة مجلس الشعب السوري' : 'عضو مجلس الشعب السوري';
+    // Someone who left the Assembly is not called its member.
+    const roleLabel = member.status === 'active'
+        ? (isFemale ? 'عضوة مجلس الشعب السوري' : 'عضو مجلس الشعب السوري')
+        : (isFemale ? 'عضوة سابقة في مجلس الشعب السوري' : 'عضو سابق في مجلس الشعب السوري');
     const genderLabel = isFemale ? 'أنثى' : member.gender === 'M' ? 'ذكر' : '';
     const statusLabel = STATUS_LABEL[member.status] ?? member.status;
 
@@ -70,7 +76,7 @@ export default function HouseMemberShow({
         { label: 'رقم العضوية', value: member.member_number },
         statusLabel ? { label: 'الحالة', value: statusLabel } : null,
         genderLabel ? { label: 'الجنس', value: genderLabel } : null,
-        member.birth_year ? { label: 'سنة الميلاد (بحسب المصدر)', value: member.birth_year } : null,
+        member.birth_year ? { label: 'سنة الميلاد', value: member.birth_year } : null,
         member.age ? { label: 'العمر عند النشر', value: `${member.age} عاماً` } : null,
     ].filter((item): item is { label: string; value: string; href?: string | null } => item !== null && item.value !== '');
 
@@ -83,6 +89,12 @@ export default function HouseMemberShow({
                         { label: member.name_ar },
                     ]}
                     title={member.name_ar}
+                    leading={
+                        <div className="sz-assembly-stage rounded-2xl bg-background p-2">
+                            <SeatShapes />
+                            <MemberFace member={member} photo={portrait} className="w-20 sm:w-28" />
+                        </div>
+                    }
                     meta={
                         <>
                             <Badge variant="secondary">مجلس الشعب السوري 2026</Badge>
@@ -209,14 +221,16 @@ export default function HouseMemberShow({
                             className="space-y-4 border-t border-border pt-6"
                         >
                             <SectionHeading id="same-governorate-heading">أعضاء آخرون عن محافظة {govName} ({sameGovernorateMembers.length})</SectionHeading>
-                            <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                            <ul className="sz-seat-colors grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                                 {sameGovernorateMembers.map((peer) => (
                                     <li key={peer.member_number}>
                                         <Link
                                             href={`/house/members/${peer.member_number}`}
-                                            className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm transition-colors hover:border-primary/40 hover:text-primary"
+                                            prefetch
+                                            className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2 text-sm transition-colors hover:border-primary/40 hover:text-primary"
                                         >
-                                            <span className="font-medium text-foreground">{peer.name_ar}</span>
+                                            <MemberFace member={peer} photo={portrait && 'small'} className="w-9" />
+                                            <span className="me-auto font-medium text-foreground">{peer.name_ar}</span>
                                             {(peer.management_position || peer.district) && (
                                                 <span className="shrink-0 text-xs text-muted-foreground">
                                                     {peer.management_position || getGovernorateNameAr(peer.district)}

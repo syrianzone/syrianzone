@@ -16,6 +16,8 @@
     "og:tokens": "node scripts/og/export-tokens.mjs",
     "og:map": "node scripts/og/export-map.mjs",
     "map:crossings": "node scripts/export-crossings-map.mjs",
+    "map:house": "node scripts/export-house-tiles.mjs",
+    "faces:house": "node scripts/pack-house-faces.mjs",
     "map:atlas": "node scripts/atlas/build-geometry.mjs",
     "map:telecom": "node scripts/atlas/build-telecom.mjs",
     "map:towns": "node scripts/atlas/build-towns.mjs",

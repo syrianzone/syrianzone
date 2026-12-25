@@ -34,7 +34,8 @@ function pieces(cells: readonly Spot[]): number {
 }
 
 describe('the honeycomb', () => {
-    it('is the one its script draws today', () => {
+    // Draws the whole map again: about 5 s on a slow machine.
+    it('is the one its script draws today', { timeout: 30_000 }, () => {
         expect(grid).toEqual(buildHouseTiles(JSON.parse(readFileSync('resources/data/atlas-map.json', 'utf8'))));
     });
 

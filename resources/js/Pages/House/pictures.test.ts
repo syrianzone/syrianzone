@@ -54,8 +54,9 @@ describe('every picture of the Assembly', () => {
         expect(labels).toHaveLength(14);
         const strips = Object.values(land.ground).flat();
         expect(labels.filter(([, { box }]) => strips.some((strip) => overlap(box, strip))).map(([id]) => id)).toEqual([]);
+        expect(labels.filter(([, { box }]) => land.beam.some((strip) => overlap(box, strip))).map(([id]) => id)).toEqual(['damascus']);
         expect(labels.filter(([id, { box }]) => labels.some(([other, label]) => other !== id && overlap(box, label.box))).map(([id]) => id)).toEqual([]);
-        expect(labels.filter(([, { line }]) => line).map(([id]) => id)).toEqual(['hama']);
+        expect(labels.filter(([, { line }]) => line).map(([id]) => id)).toEqual(['rural-damascus', 'hama']);
         const tiles = [...land.spots.values()].map(tileBox);
         expect(labels.flatMap(([id, { line }]) => (line && crossed(line, [], tiles) ? [id] : []))).toEqual([]);
     });

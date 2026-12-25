@@ -1300,7 +1300,11 @@ html body[data-scroll-locked] {
     stroke-linejoin: round;
 }
 
-/* Damascus where it lies, and enlarged beside the country. */
+/* Damascus lies inside its countryside, too small for faces: a beam opens from it to the same city, enlarged. */
+.sz-assembly-city {
+    fill: hsl(var(--foreground));
+}
+
 .sz-assembly-capital {
     stroke: hsl(var(--muted-foreground));
     stroke-width: 1.5;

@@ -76,7 +76,13 @@ export function AssemblyMap({ members, layout, dim, lit, raised, photo, dawn, on
                 {land && (
                     <g className="sz-seat-text">
                         <path d={land.borders} fillRule="evenodd" className="sz-assembly-land" />
-                        <path d={land.capital} className="sz-assembly-land sz-assembly-capital" />
+                        <linearGradient id="sz-assembly-beam">
+                            <stop offset="0" stopColor="hsl(var(--muted-foreground))" stopOpacity="0.6" />
+                            <stop offset="1" stopColor="hsl(var(--muted-foreground))" stopOpacity="0.08" />
+                        </linearGradient>
+                        <path d={land.capital.beam} fill="url(#sz-assembly-beam)" />
+                        <path d={land.capital.city} className="sz-assembly-city" />
+                        <path d={land.capital.enlarged} className="sz-assembly-land sz-assembly-capital" />
                     </g>
                 )}
                 <g key={picture} className="max-md:hidden" stroke="hsl(var(--muted-foreground))" fill="hsl(var(--muted-foreground))">

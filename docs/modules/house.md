@@ -72,7 +72,8 @@ stays in the browser: it is not in the address and is not sent anywhere.
   every picture, and on the map also when a governorate gains or loses a member.
 - `landLayout()` looks for the largest honeycomb that fits inside each
   governorate's borders. Damascus is too small for faces, so it stands enlarged
-  beside the country, and its outline marks where it lies.
+  beside the country, and a beam leads there from where it lies. No other
+  governorate's name stands on the beam.
 - `mapLabels()` places every name over no tile, no land and no other name, and
   draws a line only when a name found no room beside its tiles.
 - The slider moves at once and the picture follows with `useDeferredValue`, so it

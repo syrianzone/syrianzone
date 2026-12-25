@@ -1,6 +1,6 @@
 import { getGovernorateNameAr } from '@/Domain/geography/governorates';
 import { governorateIdOf, memberKey, type HouseMember } from './roster';
-import type { LandLayout } from './land';
+import { INSET, type LandLayout } from './land';
 import { tileBox, type Box, type MapLayout, type Spot } from './tiles';
 
 type Side = 'left' | 'right' | 'top' | 'bottom';
@@ -107,7 +107,9 @@ export function mapLabels(map: MapLayout | LandLayout, members: readonly HouseMe
         if (!map.areas[id]) return labels;
         const own = ground?.[id] ?? tiles.filter((tile) => tile.id === id).map(({ box }) => box);
         const taken = [...tiles.map(({ box }) => box), ...Object.values(labels).map(({ box }) => box)];
-        const label = place(side, (getGovernorateNameAr(id).length + 3) * LETTER, map.areas[id], own, taken, land, map);
+        // The beam ends at the enlarged city, and so carries only that city's name.
+        const off = 'beam' in map && id !== INSET.id ? [...land, ...map.beam] : land;
+        const label = place(side, (getGovernorateNameAr(id).length + 3) * LETTER, map.areas[id], own, taken, off, map);
         return label ? { ...labels, [id]: label } : labels;
     }, {});
 }

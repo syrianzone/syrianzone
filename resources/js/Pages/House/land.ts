@@ -9,8 +9,10 @@ export interface LandLayout extends MapLayout {
     borders: string;
     /** What each governorate's land covers, in thin strips, so that names stay off it. */
     ground: Readonly<Record<string, Box[]>>;
-    /** Damascus where it lies, and again large enough for its members. */
-    capital: string;
+    /** Damascus where it lies, again large enough for its members, and the beam that opens from one to the other. */
+    capital: { city: string; enlarged: string; beam: string };
+    /** What the beam covers, for the other governorates' names. */
+    beam: Box[];
 }
 
 interface Cell extends Spot {
@@ -19,7 +21,7 @@ interface Cell extends Spot {
 }
 
 /** A city's own land is too small for faces: it stands beside the country as well, this wide and here in the frame. */
-const INSET = { id: 'damascus', width: 0.22, x: 0.72, y: 0.88 };
+export const INSET = { id: 'damascus', width: 0.22, x: 0.72, y: 0.88 };
 /** Between a member's hexagon and the border, in the borders' own units: a small table makes a small frame, but never a wide margin. */
 const MARGIN = 2.5;
 /** Where a honeycomb of one size is tried, as parts of a cell. */
@@ -124,6 +126,15 @@ function honeycombIn(rings: readonly Ring[], count: number, margin: number): { c
     return { cells, pitch };
 }
 
+/** From a point in the west to the two edges of a ring, as seen from there. */
+function beamOf(from: Spot, ring: Ring): Ring {
+    const angle = ([x, y]: readonly number[]): number => Math.atan2(y - from.y, x - from.x);
+    const edges = ring.toSorted((a, b) => angle(a) - angle(b));
+    return [[from.x, from.y], edges[0], edges[edges.length - 1]];
+}
+
+const pathOf = (ring: Ring): string => `M${ring.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`;
+
 /** Syria as it is, in the map's frame: every governorate is a honeycomb, its cells as large as its land allows its members. */
 export function landLayout(members: readonly HouseMember[], map: MapLayout): LandLayout {
     /** From the borders' own units into the frame: this zoom, and this point in the middle of `at`. */
@@ -131,15 +142,16 @@ export function landLayout(members: readonly HouseMember[], map: MapLayout): Lan
         const { left, right, top, bottom } = boundsOf(rings);
         const place = ({ x, y }: Spot): Spot => ({ x: at.x + (x - (left + right) / 2) * zoom, y: at.y + (y - (top + bottom) / 2) * zoom });
         const ringIn = (ring: Ring): Ring => ring.map(([x, y]) => place({ x, y })).map(({ x, y }) => [x, y]);
-        const pathOf = (ring: Ring): string => `M${ringIn(ring).map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`;
-        return { zoom, place, ringIn, pathOf };
+        return { zoom, place, ringIn };
     };
     const country = LAND.flatMap(([, rings]) => rings);
     const all = boundsOf(country);
     const whole = frame(country, Math.min(map.width / (all.right - all.left), map.height / (all.bottom - all.top)), { x: map.width / 2, y: map.height / 2 });
     const city = LAND.filter(([id]) => id === INSET.id).flatMap(([, rings]) => rings);
-    const { left, right } = boundsOf(city);
+    const { left, right, top, bottom } = boundsOf(city);
     const inset = frame(city, (map.width * INSET.width) / (right - left), { x: map.width * INSET.x, y: map.height * INSET.y });
+    const enlarged = city.map(inset.ringIn);
+    const beam = beamOf(whole.place({ x: (left + right) / 2, y: (top + bottom) / 2 }), enlarged.flat());
 
     const placed = LAND.flatMap(([id, rings]) => {
         const keys = members.filter((member) => governorateIdOf(member.governorate_ar) === id).map(memberKey);
@@ -154,9 +166,14 @@ export function landLayout(members: readonly HouseMember[], map: MapLayout): Lan
     return {
         spots: new Map(placed.flatMap(({ seats }) => seats)),
         areas: Object.fromEntries(placed.map(({ id, area }): [string, Area] => [id, area])),
-        borders: LAND.filter(([id]) => id !== INSET.id).flatMap(([, rings]) => rings.map(whole.pathOf)).join(''),
+        borders: LAND.filter(([id]) => id !== INSET.id).flatMap(([, rings]) => rings.map((ring) => pathOf(whole.ringIn(ring)))).join(''),
         ground: Object.fromEntries(LAND.map(([id, rings]) => [id, stripsOf(rings.map((id === INSET.id ? inset : whole).ringIn))])),
-        capital: city.flatMap((ring) => [whole.pathOf(ring), inset.pathOf(ring)]).join(''),
+        capital: {
+            city: city.map((ring) => pathOf(whole.ringIn(ring))).join(''),
+            enlarged: enlarged.map(pathOf).join(''),
+            beam: pathOf(beam),
+        },
+        beam: stripsOf([beam]),
         width: map.width,
         height: map.height,
     };

@@ -66,6 +66,14 @@ final class PermissionCatalogue
 
     public const JOBS_TOGGLE = 'jobs.toggle';
 
+    public const CODEX_CREATE = 'codex.create';
+
+    public const CODEX_EDIT = 'codex.edit';
+
+    public const CODEX_TOGGLE = 'codex.toggle';
+
+    public const CODEX_DELETE = 'codex.delete';
+
     public const MARTYRS_EDIT = 'martyrs.edit';
 
     public const TRANSIT_REVIEW_DRAFTS = 'transit.review_drafts';
@@ -209,6 +217,12 @@ final class PermissionCatalogue
                 self::JOBS_EDIT => 'تعديل فرص العمل ومراجعة الاقتراحات',
                 self::JOBS_TOGGLE => 'إظهار فرص العمل وإخفاؤها',
             ],
+            'codex' => [
+                self::CODEX_CREATE => 'إضافة مشاريع مفتوحة المصدر إلى دليل كوديكس',
+                self::CODEX_EDIT => 'تعديل مشاريع كوديكس ومراجعة اقتراحات المجتمع',
+                self::CODEX_TOGGLE => 'إظهار مشاريع كوديكس وإخفاؤها',
+                self::CODEX_DELETE => 'حذف مشاريع كوديكس',
+            ],
             'martyrs' => [
                 self::MARTYRS_EDIT => 'مراجعة اقتراحات شهداء الثورة وتعديل من أضافهم الزوار',
             ],
@@ -306,6 +320,7 @@ final class PermissionCatalogue
             'govweb' => ['label' => 'مرصد المواقع الحكومية', 'icon' => 'sites'],
             'abroad' => ['label' => 'السوريون في الخارج', 'icon' => 'abroad'],
             'jobs' => ['label' => 'فرص العمل', 'icon' => 'jobs'],
+            'codex' => ['label' => 'مجتمع كوديكس', 'icon' => 'codex'],
             'martyrs' => ['label' => 'شهداء الثورة', 'icon' => 'martyrs'],
             'transit' => ['label' => 'ترانزيت', 'icon' => 'transit'],
             'places' => ['label' => 'مشوار', 'icon' => 'places'],

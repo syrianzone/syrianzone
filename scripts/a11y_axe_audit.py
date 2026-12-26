@@ -24,6 +24,7 @@ import os
 import argparse
 import asyncio
 import sys
+from urllib.parse import quote
 
 # Routes to audit. Public routes first; the dev impersonation route (if reachable)
 # is visited before admin routes so a session cookie is present.
@@ -34,7 +35,7 @@ import sys
 PUBLIC_ROUTES = [
     "/", "/about", "/changelog", "/notifications", "/privacy", "/terms", "/stats",
     "/syofficial", "/phonebook", "/govapps", "/house",
-    "/justice", "/martyrs", "/sites", "/syrian-contributors", "/syid", "/syid/logo", "/syid/flag", "/atlas", "/atlas/telecom", "/atlas/nights", "/atlas/my-town", "/atlas/vegetation",
+    "/justice", "/martyrs", "/sites", "/codex", "/codex/projects", "/codex/explore", "/syid", "/syid/logo", "/syid/flag", "/atlas", "/atlas/telecom", "/atlas/nights", "/atlas/my-town", "/atlas/vegetation",
     "/crossings", "/governorates", "/shawarma", "/roznama", "/priorities", "/alignment",
     "/compass", "/compass/stats", "/tierlist", "/tierlist/leaderboard",
     "/polls", "/guesswho", "/muslim",
@@ -59,7 +60,7 @@ SAMPLE_DETAIL_ROUTES = [
     "/abroad/netherlands",
 ]
 ADMIN_ROUTES = [
-    "/dashboard", "/admin/govapps", "/admin/phonebook", "/admin/syofficial", "/admin/abroad", "/admin/jobs", "/admin/martyrs",
+    "/dashboard", "/admin/govapps", "/admin/phonebook", "/admin/syofficial", "/admin/abroad", "/admin/jobs", "/admin/codex", "/admin/martyrs",
     "/admin/guesswho", "/admin/assets", "/admin/navigation", "/admin/places",
     "/admin/site-popup", "/admin/api-tokens", "/admin/transit", "/transit/admin",
     "/admin/compass", "/admin/compass/figures", "/admin/compass/personas",
@@ -237,6 +238,20 @@ async def main() -> int:
         axe_source = load_axe(args.axe)
 
         routes = list(PUBLIC_ROUTES) + list(SAMPLE_DETAIL_ROUTES)
+        if "/codex/projects" in routes:
+            try:
+                response = await page.request.get(f"{args.base}/api/v1/codex/projects?per_page=1")
+                if not response.ok:
+                    raise AuditError(f"HTTP {response.status}")
+                published = (await response.json())["data"]
+                if published:
+                    slug = quote(published[0]["slug"], safe="")
+                    routes.append(f"/codex/projects/{slug}")
+                else:
+                    print("  -  /codex/projects/{slug} skipped: no published projects")
+            except Exception as exc:  # noqa: BLE001
+                print(f"  !  /codex/projects/{{slug}} ERROR {str(exc)[:80]}")
+                failures.append("/codex/projects/{slug}")
         if args.admin:
             impersonate = f"{args.base}/dev/impersonate/superadmin"
             try:

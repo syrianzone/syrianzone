@@ -34,6 +34,23 @@ if (app()->environment('production')) {
         ->withoutOverlapping(60)
         ->onOneServer();
 
+    // Refresh Codex open-source project metadata (stars, forks, issues, last
+    // push) via GitHub REST with ETag caching for unchanged repositories.
+    Schedule::command('codex:sync-projects')
+        ->dailyAt('04:15')
+        ->runInBackground()
+        ->withoutOverlapping(30)
+        ->onOneServer();
+
+    // Refresh Codex directory repository contributors weekly via GitHub REST
+    // with ETag caching, persisting the snapshot in `site_settings` so new
+    // projects added in `/admin/codex` are included automatically without PRs.
+    Schedule::command('codex:sync-contributors')
+        ->weeklyOn(0, '06:00')
+        ->runInBackground()
+        ->withoutOverlapping(30)
+        ->onOneServer();
+
     // Note: `gov-web:scan` requires Python + Playwright/Chromium which are not
     // shipped in the lean PHP production container; monthly scans run externally
     // and publish snapshots via the `record-gov-web-audit` MCP tool.

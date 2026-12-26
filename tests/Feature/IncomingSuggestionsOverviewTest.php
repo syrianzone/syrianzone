@@ -184,15 +184,15 @@ it('aggregates incoming pending suggestions, submissions, reports, and drafts fr
         'status' => RecipeReport::STATUS_PENDING,
     ]);
 
-    // Expected total pending = 8 directories + 3 promises + 2 places + 1 transit + 2 recipes = 16
+    // Expected total pending = 9 directories + 3 promises + 2 places + 1 transit + 2 recipes = 17
     $this->actingAs($superadmin)
         ->get('/admin/suggestions')
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Admin/Suggestions/Index')
-            ->where('initialOverview.total_pending', 16)
-            ->has('initialOverview.sections', 12)
-            ->has('initialOverview.items', 16)
+            ->where('initialOverview.total_pending', 17)
+            ->has('initialOverview.sections', 13)
+            ->has('initialOverview.items', 17)
         );
 
     $response = $this->actingAs($superadmin)
@@ -207,8 +207,8 @@ it('aggregates incoming pending suggestions, submissions, reports, and drafts fr
         ->and($response->json())->not->toHaveKey('generated_at');
 
     $sections = collect($response->json('data.sections'))->keyBy('id');
-    expect($response->json('data.total_pending'))->toBe(16)
-        ->and($response->json('data.items'))->toHaveCount(16)
+    expect($response->json('data.total_pending'))->toBe(17)
+        ->and($response->json('data.items'))->toHaveCount(17)
         ->and($sections['govtcvs']['pending_count'])->toBe(1)
         ->and($sections['syofficial']['pending_count'])->toBe(1)
         ->and($sections['govapps']['pending_count'])->toBe(1)
@@ -216,6 +216,7 @@ it('aggregates incoming pending suggestions, submissions, reports, and drafts fr
         ->and($sections['abroad']['pending_count'])->toBe(1)
         ->and($sections['sites']['pending_count'])->toBe(1)
         ->and($sections['jobs']['pending_count'])->toBe(1)
+        ->and($sections['codex']['pending_count'])->toBe(1)
         ->and($sections['martyrs']['pending_count'])->toBe(1)
         ->and($sections['promises']['pending_count'])->toBe(3)
         ->and($sections['places']['pending_count'])->toBe(2)
@@ -228,7 +229,7 @@ it('aggregates incoming pending suggestions, submissions, reports, and drafts fr
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Dashboard/Index')
-            ->where('incomingSuggestionsCount', 16)
+            ->where('incomingSuggestionsCount', 17)
         );
 
     $this->actingAs($contributor)

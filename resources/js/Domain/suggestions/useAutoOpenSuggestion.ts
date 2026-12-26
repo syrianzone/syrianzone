@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { router } from '@inertiajs/react';
 import { consumeQueryParams } from '@/Lib/authRedirect';
 
 /**
@@ -9,7 +10,10 @@ export function useAutoOpenSuggestion(
     onOpen: (targetId: string | null) => void,
 ): void {
     useEffect(() => {
-        const { suggest, suggest_target } = consumeQueryParams(['suggest', 'suggest_target']);
+        const { suggest, suggest_target } = consumeQueryParams(
+            ['suggest', 'suggest_target'],
+            (url) => router.replace({ url, preserveState: true, preserveScroll: true }),
+        );
         if (suggest === '1') {
             onOpen(suggest_target);
         }

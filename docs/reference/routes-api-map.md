@@ -125,6 +125,14 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | POST | `/api/v1/chess/games` | `api.v1.chess.games.store` | ChessController@store | `auth:sanctum`, `throttle:10,1,chess-create` |
 | PUT | `/api/v1/chess/me` | `api.v1.chess.me.update` | ChessController@updateMe | `auth:sanctum`, `throttle:10,1,chess-handle` |
 
+## API: /api/v1/codex
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/codex/developers` | `api.v1.codex.developers.index` | CodexApiController@developers | `throttle:public-api` |
+| GET | `/api/v1/codex/projects/{slug}` | `api.v1.codex.projects.show` | CodexApiController@showProject | `throttle:public-api` |
+| GET | `/api/v1/codex/projects` | `api.v1.codex.projects.index` | CodexApiController@projects | `throttle:public-api` |
+
 ## API: /api/v1/compass
 
 | Method | Path | Name | Handler | Guards |
@@ -518,6 +526,19 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/api/v1/admin/assets/list` | `api.v1.admin.assets.index` | AssetUploadController@list | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `assets_admin`, `assets_admin:assets.manage` |
 | POST | `/api/v1/admin/assets/upload` | `api.v1.admin.assets.store` | AssetUploadController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `assets_admin`, `assets_admin:assets.manage` |
 
+## Admin API: /api/v1/admin/codex
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/codex/projects/{id}` | `api.v1.admin.codex.projects.destroy` | CodexAdminController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `codex_admin`, `codex_admin:codex.delete` |
+| GET | `/api/v1/admin/codex/projects` | `api.v1.admin.codex.projects.index` | CodexAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `codex_admin`, `codex_admin:any` |
+| GET | `/api/v1/admin/codex/suggestions` | `api.v1.admin.codex.suggestions.index` | DirectorySuggestionAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `codex_admin`, `codex_admin:any` |
+| PATCH | `/api/v1/admin/codex/projects/{id}/toggle` | `api.v1.admin.codex.projects.toggle` | CodexAdminController@toggle | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `codex_admin`, `codex_admin:codex.toggle` |
+| POST | `/api/v1/admin/codex/projects` | `api.v1.admin.codex.projects.store` | CodexAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `codex_admin`, `codex_admin:codex.create` |
+| POST | `/api/v1/admin/codex/suggestions/{id}/accept` | `api.v1.admin.codex.suggestions.accept` | DirectorySuggestionAdminController@accept | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `codex_admin`, `codex_admin:codex.edit` |
+| POST | `/api/v1/admin/codex/suggestions/{id}/dismiss` | `api.v1.admin.codex.suggestions.dismiss` | DirectorySuggestionAdminController@dismiss | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `codex_admin`, `codex_admin:codex.edit` |
+| PUT | `/api/v1/admin/codex/projects/{id}` | `api.v1.admin.codex.projects.update` | CodexAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `codex_admin`, `codex_admin:codex.edit` |
+
 ## Admin API: /api/v1/admin/compass
 
 | Method | Path | Name | Handler | Guards |
@@ -906,6 +927,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/admin/abroad` |  | AbroadAdminController@renderIndex | `auth:web,sanctum`, `FirstPartyAdminTransport`, `abroad_admin`, `abroad_admin:any` |
 | GET | `/admin/api-tokens` |  | ApiTokenAdminController@renderIndex | `auth:web,sanctum`, `FirstPartyAdminTransport`, `agent_tokens` |
 | GET | `/admin/assets` |  | AssetUploadController@index | `auth:web,sanctum`, `FirstPartyAdminTransport`, `assets_admin`, `assets_admin:assets.manage` |
+| GET | `/admin/codex` |  | CodexAdminController@renderIndex | `auth:web,sanctum`, `FirstPartyAdminTransport`, `codex_admin`, `codex_admin:any` |
 | GET | `/admin/compass/figures` |  | CompassAdminController@renderFigures | `auth:web,sanctum`, `FirstPartyAdminTransport`, `compass_admin`, `compass_admin:compass.figures` |
 | GET | `/admin/compass/personas` |  | CompassAdminController@renderPersonas | `auth:web,sanctum`, `FirstPartyAdminTransport`, `compass_admin`, `compass_admin:compass.personas` |
 | GET | `/admin/compass` |  | CompassAdminController@renderIndex | `auth:web,sanctum`, `FirstPartyAdminTransport`, `compass_admin`, `compass_admin:any` |
@@ -979,6 +1001,10 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/auth/google` | `login` | AuthController@redirectToProvider |  |
 | GET | `/board` |  | BoardController@renderIndex |  |
 | GET | `/changelog` |  | closure |  |
+| GET | `/codex/explore` |  | CodexController@explore |  |
+| GET | `/codex/projects/{slug}` |  | CodexController@show |  |
+| GET | `/codex/projects` |  | CodexController@projects |  |
+| GET | `/codex` |  | CodexController@index |  |
 | GET | `/compass/s/{shareId}` |  | CompassController@shared |  |
 | GET | `/compass/stats` |  | CompassController@stats |  |
 | GET | `/compass` |  | CompassController@index |  |
@@ -1101,7 +1127,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/syofficial/images/{path}` |  | LegacyRedirectController@syofficialImage |  |
 | GET | `/syofficial` |  | SyOfficialController@index |  |
 | GET | `/syriafy/{any}` |  | closure |  |
-| GET | `/syrian-contributors` |  | ExternalDataController@contributors |  |
 | GET | `/telecom-map` |  | AtlasController@legacyTelecomMap |  |
 | GET | `/terms` |  | closure |  |
 | GET | `/tierlist/leaderboard` |  | PollController@renderTierListLeaderboard |  |
@@ -1128,4 +1153,5 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/superadmin` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/syid/materials` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/syriafy` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS\|QUERY | `/syrian-contributors` |  | RedirectController |  |
 | POST | `/logout` |  | AuthController@logout |  |

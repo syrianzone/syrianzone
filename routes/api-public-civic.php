@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AbroadApiController;
 use App\Http\Controllers\Api\CivicContentApiController;
+use App\Http\Controllers\Api\CodexApiController;
 use App\Http\Controllers\Api\CompassPublicApiController;
 use App\Http\Controllers\Api\GovAppsApiController;
 use App\Http\Controllers\Api\GovernoratesApiController;
@@ -85,6 +86,15 @@ Route::middleware('throttle:public-api')->group(function () {
     // Jobs announced on the official pages of Syrian institutions (/jobs).
     Route::get('/jobs', [JobsApiController::class, 'index'])
         ->name('api.v1.jobs.index');
+
+    // Syrian Codex: open-source projects and GitHub contributors directory (/codex).
+    Route::get('/codex/projects', [CodexApiController::class, 'projects'])
+        ->name('api.v1.codex.projects.index');
+    Route::get('/codex/projects/{slug}', [CodexApiController::class, 'showProject'])
+        ->where('slug', '[a-z0-9-]+')
+        ->name('api.v1.codex.projects.show');
+    Route::get('/codex/developers', [CodexApiController::class, 'developers'])
+        ->name('api.v1.codex.developers.index');
 
     // Content that ships with the site: the priorities simulator and justice.
     Route::get('/priorities', [CivicContentApiController::class, 'priorities'])

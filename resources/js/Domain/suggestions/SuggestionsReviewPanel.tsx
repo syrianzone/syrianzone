@@ -57,6 +57,10 @@ const PAYLOAD_LABELS: Record<string, string> = {
     died_on: 'تاريخ الاستشهاد',
     bio: 'النبذة',
     category: 'التصنيف',
+    github_url: 'رابط المستودع',
+    homepage_url: 'الموقع الرسمي',
+    primary_language: 'لغة البرمجة',
+    license: 'الترخيص',
 };
 
 /** Accepting a new name for the memorial publishes it; everywhere else the editor applies the change by hand. */

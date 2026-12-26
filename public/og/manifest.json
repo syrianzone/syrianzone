@@ -1,5 +1,5 @@
 {
-  "recipe": "16a27988fba6099c",
+  "recipe": "6fad166e10767f6d",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -71,7 +71,9 @@
     "guesswho-invite": "a9d4b1ff72",
     "priorities-share": "017ca6e2d1",
     "compass-share": "672fc90c8b",
-    "syrian-contributors": "d0568d9883",
+    "codex": "b0c32d4ac5",
+    "codex-projects": "36f328db2f",
+    "codex-explore": "ce9cdbba4f",
     "shawarma": "62dc498d4a",
     "stats": "90784444b0",
     "about": "344b5c8c41",

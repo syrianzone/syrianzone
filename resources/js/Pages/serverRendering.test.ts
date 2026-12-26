@@ -183,6 +183,174 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         expect(html).toContain('جاري تحميل البيانات...');
     });
 
+    it('renders the Codex hub, project detail, and unified developers directory on the server', async () => {
+        const sampleProject = {
+            id: 1,
+            slug: 'syrian-zone',
+            name: 'Syrian Zone',
+            name_ar: 'المساحة السورية (Syrian Zone)',
+            tagline_ar: 'بوابة مدنية سورية مفتوحة المصدر.',
+            description_ar: 'جهد تعاوني مفتوح المصدر للشأن السوري.',
+            category: 'civic',
+            status: 'active',
+            github_repo: 'syrianzone/syrianzone',
+            github_url: 'https://github.com/syrianzone/syrianzone',
+            homepage_url: 'https://syrian.zone',
+            docs_url: null,
+            license: 'MIT',
+            primary_language: 'TypeScript',
+            languages: ['TypeScript', 'PHP'],
+            topics: ['syria', 'open-source'],
+            maintainers: [{ github: 'hadealahmad', name: 'هادي الأحمد', role_ar: 'مؤسس' }],
+            stars_count: 103,
+            forks_count: 30,
+            open_issues_count: 16,
+            repo_pushed_at: '2026-12-24T22:19:24Z',
+            github_synced_at: '2026-12-25T08:15:00Z',
+            looking_for_contributors: true,
+            contribution_guide_ar: 'اقرأ ملف AGENTS.md قبل البدء.',
+            is_featured: true,
+            is_own_repo: true,
+            is_hidden: false,
+            sort_order: 1,
+            version: 1,
+            updated_at: null,
+        };
+        const sampleDev = {
+            username: 'hadealahmad',
+            display_name: 'هادي الأحمد',
+            avatar_url: 'https://github.com/hadealahmad.png',
+            github_url: 'https://github.com/hadealahmad',
+            weekly_contributions: 3,
+            monthly_contributions: 40,
+            yearly_contributions: 500,
+            total_contributions: 2500,
+            is_maintainer: true,
+            projects: [{
+                slug: 'syrian-zone',
+                name_ar: 'المساحة السورية',
+                commits: 1200,
+                weekly_contributions: 1,
+                monthly_contributions: 12,
+                yearly_contributions: 300,
+                role_ar: 'مؤسس',
+            }],
+        };
+        const sampleCommunity = {
+            discord: {
+                invite_url: 'https://discord.gg/NqE8849VzA',
+                title_ar: 'مجتمع كوديكس سوريا على ديسكورد',
+                subtitle_ar: 'مساحة المشاريع السورية مفتوحة المصدر.',
+                channels: [],
+            },
+            charter: [],
+            getting_started: [],
+            resources: [],
+        };
+
+        const hubHtml = await renderOnServer(
+            'Codex/Index',
+            {
+                featured_projects: [sampleProject],
+                community: sampleCommunity,
+                top_developers: [sampleDev],
+                stats: {
+                    projects_count: 1,
+                    developers_count: 1,
+                    looking_for_contributors_count: 1,
+                    languages_count: 1,
+                    total_stars: 103,
+                },
+            },
+            '/codex',
+        );
+        expect(hubHtml.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(hubHtml.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(hubHtml).toContain('مجتمع كوديكس سوريا');
+        expect(hubHtml).toContain('المساحة السورية (Syrian Zone)');
+
+        const projectsHtml = await renderOnServer(
+            'Codex/Projects',
+            {
+                projects: [sampleProject],
+                stats: {
+                    projects_count: 1,
+                    developers_count: 1,
+                    looking_for_contributors_count: 1,
+                    languages_count: 1,
+                    total_stars: 103,
+                },
+                synced_at: '2026-12-25T08:15:00Z',
+                discord_invite_url: 'https://discord.gg/NqE8849VzA',
+            },
+            '/codex/projects',
+        );
+        expect(projectsHtml.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(projectsHtml.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(projectsHtml).toContain('دليل المشاريع السورية مفتوحة المصدر');
+
+        const sharedProjects = await renderOnServer(
+            'Codex/Projects',
+            {
+                projects: [
+                    sampleProject,
+                    { ...sampleProject, slug: 'archived-project', name_ar: 'مشروع مؤرشف', status: 'archived' },
+                    { ...sampleProject, slug: 'apache-project', name_ar: 'مشروع أباتشي', license: 'Apache-2.0' },
+                ],
+                synced_at: null,
+            },
+            '/codex/projects?status=active&license=MIT',
+        );
+        expect(sharedProjects).toContain('href="/codex/projects/syrian-zone"');
+        expect(sharedProjects).not.toContain('href="/codex/projects/archived-project"');
+        expect(sharedProjects).not.toContain('href="/codex/projects/apache-project"');
+
+        const showHtml = await renderOnServer(
+            'Codex/Show',
+            {
+                project: sampleProject,
+                related: [],
+                discord_invite_url: 'https://discord.gg/NqE8849VzA',
+            },
+            '/codex/projects/syrian-zone',
+        );
+        expect(showHtml.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(showHtml.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(showHtml).toContain('https://github.com/syrianzone/syrianzone');
+
+        const exploreProps = {
+            developers: [sampleDev],
+            github_contributors: [
+                {
+                    username: 'firasuke',
+                    avatar_url: 'https://github.com/firasuke.png',
+                    github_url: 'https://github.com/firasuke',
+                    daily_contributions: 4,
+                    monthly_contributions: 50,
+                    yearly_contributions: 1000,
+                    total_contributions: 14000,
+                },
+            ],
+            stats: {
+                developers_count: 1,
+                github_contributors_count: 1,
+                projects_count: 1,
+                maintainers_count: 1,
+            },
+            discord_invite_url: 'https://discord.gg/NqE8849VzA',
+            synced_at: '2026-12-25T19:35:40Z',
+        };
+        const exploreHtml = await renderOnServer('Codex/Explore', exploreProps, '/codex/explore');
+        expect(exploreHtml.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(exploreHtml.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(exploreHtml).toContain('المساهمون في المشاريع السورية مفتوحة المصدر');
+        expect(exploreHtml).toContain('https://github.com/hadealahmad');
+
+        const githubHtml = await renderOnServer('Codex/Explore', exploreProps, '/codex/explore?scope=github&q=firas');
+        expect(githubHtml).toContain('https://github.com/firasuke');
+        expect(githubHtml).not.toContain('https://github.com/hadealahmad');
+    });
+
     it('renders the chess board left to right on the server, one labelled button per square', async () => {
         const html = await renderOnServer('Games/Chess/Index', {}, '/games/chess');
 

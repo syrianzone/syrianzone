@@ -653,11 +653,33 @@
             "changefreq": "monthly"
         },
         {
-            "path": "/syrian-contributors",
-            "title": "أفضل المساهمين السوريين في GitHub",
-            "description": "قائمة وتصنيف لأكثر المطورين والمبرمجين السوريين مساهمةً في المشاريع مفتوحة المصدر على GitHub على المستويات اليومية والشهرية والسنوية.",
-            "card": "syrian-contributors",
+            "path": "/codex",
+            "title": "مجتمع كوديكس سوريا | مساحة المشاريع السورية مفتوحة المصدر",
+            "description": "مساحة مجتمعية تطوّعية للتعريف بالمشاريع السورية مفتوحة المصدر، وثقافة المصدر المفتوح، وقنوات وميثاق مجتمع كوديكس على ديسكورد.",
+            "card": "codex",
             "schema": "CollectionPage",
+            "priority": 0.9,
+            "changefreq": "weekly"
+        },
+        {
+            "path": "/codex/projects",
+            "title": "دليل المشاريع السورية مفتوحة المصدر | مجتمع كوديكس",
+            "description": "تصفّح وابحث في المشاريع السورية مفتوحة المصدر على GitHub حسب التصنيف ولغة البرمجة والترخيص والمشاريع الباحثة عن مساهمين.",
+            "card": "codex-projects",
+            "schema": "CollectionPage",
+            "parent": "/codex",
+            "parentLabel": "مجتمع كوديكس",
+            "priority": 0.85,
+            "changefreq": "weekly"
+        },
+        {
+            "path": "/codex/explore",
+            "title": "المساهمون في المشاريع السورية مفتوحة المصدر | مجتمع كوديكس",
+            "description": "تعرّف على المشاركين في تطوير المشاريع السورية مفتوحة المصدر ضمن دليل كوديكس وأكثر المبرمجين السوريين نشاطاً على GitHub.",
+            "card": "codex-explore",
+            "schema": "CollectionPage",
+            "parent": "/codex",
+            "parentLabel": "مجتمع كوديكس",
             "priority": 0.8,
             "changefreq": "weekly"
         },

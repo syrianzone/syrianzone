@@ -175,6 +175,23 @@ const MODULE_COPY: Record<SuggestionModule, ModuleCopy> = {
         detailsPlaceholderEdit: 'وضّح ما تغيّر: أُغلقت الوظيفة، رابط معطّل، موعد جديد...',
         sourceLabel: 'رابط مصدر إضافي (اختياري)',
     },
+    codex: {
+        dialogTitleAdd: 'اقتراح مشروع مفتوح المصدر',
+        dialogTitleEdit: 'اقتراح تعديل على مشروع في كوديكس',
+        dialogDescription:
+            'شاركنا مشروعاً سورياً مفتوح المصدر أو اقترح تحديث بيانات مشروع مدرج في الدليل ليراجعه الفريق.',
+        addTabLabel: 'مشروع جديد',
+        editTabLabel: 'تعديل مشروع موجود',
+        addTitleLabel: 'اسم المشروع',
+        addTitlePlaceholder: 'مثال: SyrOTP أو المساحة السورية',
+        editTitleLabel: 'ملخص التعديل المقترح (اختياري)',
+        editTitlePlaceholder: 'مثال: تحديث رابط الموقع أو تغيير حالة المشروع',
+        targetPickerLabel: 'اختر المشروع المراد تعديله',
+        targetSearchPlaceholder: 'ابحث باسم المشروع أو المستودع...',
+        detailsPlaceholderAdd: 'اكتب وصفاً موجزاً لفكرة المشروع والفائدة التي يقدّمها...',
+        detailsPlaceholderEdit: 'وضّح التعديل المطلوب (تحديث الوصف، تغيير حالة المشروع، إضافة مشرف)...',
+        sourceLabel: 'رابط مرجعي أو مستودع محدّث (اختياري)',
+    },
     martyrs: {
         dialogTitleAdd: 'إضافة شهيد أو طلب تصحيح',
         dialogTitleEdit: 'طلب تصحيح أو إزالة',
@@ -248,6 +265,8 @@ export default function DirectorySuggestionDialog({
     const [jobUrl, setJobUrl] = useState('');
     const [jobPlace, setJobPlace] = useState('');
     const [jobDeadline, setJobDeadline] = useState('');
+    const [codexGithubUrl, setCodexGithubUrl] = useState('');
+    const [codexHomepageUrl, setCodexHomepageUrl] = useState('');
     const [martyrRole, setMartyrRole] = useState('');
     const [martyrDiedOn, setMartyrDiedOn] = useState('');
     const [martyrBio, setMartyrBio] = useState('');
@@ -289,6 +308,8 @@ export default function DirectorySuggestionDialog({
         setJobUrl('');
         setJobPlace('');
         setJobDeadline('');
+        setCodexGithubUrl('');
+        setCodexHomepageUrl('');
         setMartyrRole('');
         setMartyrDiedOn('');
         setMartyrBio('');
@@ -385,6 +406,14 @@ export default function DirectorySuggestionDialog({
                 deadline: jobDeadline || undefined,
             };
         }
+        if (module === 'codex') {
+            if (effectiveKind === 'edit') return {};
+            return {
+                github_url: codexGithubUrl.trim() || undefined,
+                homepage_url: codexHomepageUrl.trim() || undefined,
+                category: categoryId || undefined,
+            };
+        }
         if (module === 'martyrs') {
             // A correction is told in the details; only an addition carries facts to publish.
             if (effectiveKind === 'edit') return {};
@@ -431,72 +460,102 @@ export default function DirectorySuggestionDialog({
         }
     };
 
+    const isCodexAdd = module === 'codex' && effectiveKind === 'add';
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent dir="rtl" className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
-                <DialogHeader>
-                    <DialogTitle>
-                        {fixedTarget ? copy.dialogTitleEdit : copy.dialogTitleAdd}
+            <DialogContent
+                dir="rtl"
+                className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden rounded-2xl border-border/80 bg-card p-0 sm:max-w-xl"
+            >
+                <DialogHeader className="border-b border-border/60 bg-muted/20 px-6 py-5 pe-12 text-start">
+                    <DialogTitle className="font-display text-lg font-bold text-foreground">
+                        {fixedTarget
+                            ? copy.dialogTitleEdit
+                            : effectiveKind === 'edit' && module === 'codex'
+                              ? copy.dialogTitleEdit
+                              : copy.dialogTitleAdd}
                     </DialogTitle>
-                    <DialogDescription>{copy.dialogDescription}</DialogDescription>
+                    <DialogDescription className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                        {copy.dialogDescription}
+                    </DialogDescription>
                 </DialogHeader>
 
                 {!user ? (
-                    <SubmissionSignInPrompt
-                        message="يتطلب إرسال الإضافات واقتراحات التعديل تسجيل الدخول بحسابك لضمان موثوقية المساهمات ومراجعتها تحريرياً."
-                        redirectPath={appendQueryParams(page.url || '/', {
-                            suggest: '1',
-                            suggest_target: fixedTarget?.id ?? null,
-                        })}
-                        onCancel={() => onOpenChange(false)}
-                    />
-                ) : submittedMessage ? (
-                    <div
-                        ref={doneRef}
-                        tabIndex={-1}
-                        role="status"
-                        className="space-y-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-6 text-center focus:outline-none"
-                    >
-                        <CheckCircle2
-                            className="mx-auto h-10 w-10 text-emerald-600 dark:text-emerald-400"
-                            aria-hidden="true"
+                    <div className="min-h-0 overflow-y-auto p-6">
+                        <SubmissionSignInPrompt
+                            message="يتطلب إرسال الإضافات واقتراحات التعديل تسجيل الدخول بحسابك لضمان موثوقية المساهمات ومراجعتها تحريرياً."
+                            redirectPath={appendQueryParams(page.url || '/', {
+                                suggest: '1',
+                                suggest_target: fixedTarget?.id ?? null,
+                            })}
+                            onCancel={() => onOpenChange(false)}
                         />
-                        <div className="space-y-1">
-                            <h3 className="text-base font-bold text-foreground">
-                                وصلنا اقتراحك بنجاح
-                            </h3>
-                            <p className="text-sm text-muted-foreground">{submittedMessage}</p>
-                        </div>
-                        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() =>
-                                    resetFields(fixedTarget ? 'edit' : defaultKind, fixedTarget?.id ?? '')
-                                }
-                            >
-                                إرسال اقتراح آخر
-                            </Button>
-                            <Button type="button" onClick={() => onOpenChange(false)}>
-                                إغلاق
-                            </Button>
+                    </div>
+                ) : submittedMessage ? (
+                    <div className="min-h-0 overflow-y-auto p-6">
+                        <div
+                            ref={doneRef}
+                            tabIndex={-1}
+                            role="status"
+                            className="space-y-4 rounded-xl border border-success/30 bg-success/5 p-6 text-center focus:outline-none"
+                        >
+                            <CheckCircle2
+                                className="mx-auto h-10 w-10 text-success"
+                                aria-hidden="true"
+                            />
+                            <div className="space-y-1">
+                                <h3 className="text-base font-bold text-foreground">
+                                    وصلنا اقتراحك بنجاح
+                                </h3>
+                                <p className="text-sm text-muted-foreground">{submittedMessage}</p>
+                            </div>
+                            <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() =>
+                                        resetFields(fixedTarget ? 'edit' : defaultKind, fixedTarget?.id ?? '')
+                                    }
+                                >
+                                    إرسال اقتراح آخر
+                                </Button>
+                                <Button type="button" onClick={() => onOpenChange(false)}>
+                                    إغلاق
+                                </Button>
+                            </div>
                         </div>
                     </div>
                 ) : (
-                    <form ref={formRef} onSubmit={submit} className="space-y-4" noValidate>
+                    <form
+                        ref={formRef}
+                        onSubmit={submit}
+                        className="flex min-h-0 flex-1 flex-col"
+                        noValidate
+                    >
+                        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
                         {/* Mode Toggle (hidden when opened for a specific item) */}
                         {fixedTarget ? (
-                            <div className="rounded-lg border border-primary/20 bg-primary/5 px-3.5 py-2.5 text-sm">
-                                <span className="text-muted-foreground">العنصر المحدد: </span>
-                                <strong className="font-bold text-foreground">
-                                    {fixedTarget.label}
-                                </strong>
+                            <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3.5 py-2.5 text-sm">
+                                <div className="min-w-0">
+                                    <span className="text-muted-foreground">
+                                        {module === 'codex' ? 'المشروع المحدد: ' : 'العنصر المحدد: '}
+                                    </span>
+                                    <strong className="font-bold text-foreground">
+                                        {fixedTarget.label}
+                                    </strong>
+                                </div>
+                                {fixedTarget.subtitle && (
+                                    <span dir="ltr" className="shrink-0 font-mono text-xs text-muted-foreground">
+                                        {fixedTarget.subtitle}
+                                    </span>
+                                )}
                             </div>
                         ) : (
                             <div
                                 role="group"
                                 aria-label="نوع الاقتراح"
-                                className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-muted/30 p-1"
+                                className="grid grid-cols-2 gap-1 rounded-xl border border-border/70 bg-muted/40 p-1"
                             >
                                 <button
                                     type="button"
@@ -509,7 +568,7 @@ export default function DirectorySuggestionDialog({
                                     className={cn(
                                         'flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:text-sm',
                                         effectiveKind === 'add'
-                                            ? 'bg-background text-foreground shadow-xs'
+                                            ? 'bg-card text-foreground shadow-sm ring-1 ring-border/60'
                                             : 'text-muted-foreground hover:text-foreground',
                                     )}
                                 >
@@ -526,7 +585,7 @@ export default function DirectorySuggestionDialog({
                                     className={cn(
                                         'flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:text-sm',
                                         effectiveKind === 'edit'
-                                            ? 'bg-background text-foreground shadow-xs'
+                                            ? 'bg-card text-foreground shadow-sm ring-1 ring-border/60'
                                             : 'text-muted-foreground hover:text-foreground',
                                     )}
                                 >
@@ -621,25 +680,27 @@ export default function DirectorySuggestionDialog({
                             </div>
                         )}
 
-                        {/* Title / Name */}
-                        <div className="space-y-1.5">
-                            <Label htmlFor="suggestion-title">
-                                {effectiveKind === 'add' ? copy.addTitleLabel : copy.editTitleLabel}
-                            </Label>
-                            <Input
-                                id="suggestion-title"
-                                value={title}
-                                onChange={(e) => setTitle(e.target.value)}
-                                placeholder={
-                                    effectiveKind === 'add'
-                                        ? copy.addTitlePlaceholder
-                                        : copy.editTitlePlaceholder
-                                }
-                                maxLength={200}
-                                {...fieldA11y('suggestion-title-error', errors.title)}
-                            />
-                            <FieldError id="suggestion-title-error" message={errors.title} />
-                        </div>
+                        {/* Title / Name (codex add mode pairs this beside category below) */}
+                        {!isCodexAdd && (
+                            <div className="space-y-1.5">
+                                <Label htmlFor="suggestion-title">
+                                    {effectiveKind === 'add' ? copy.addTitleLabel : copy.editTitleLabel}
+                                </Label>
+                                <Input
+                                    id="suggestion-title"
+                                    value={title}
+                                    onChange={(e) => setTitle(e.target.value)}
+                                    placeholder={
+                                        effectiveKind === 'add'
+                                            ? copy.addTitlePlaceholder
+                                            : copy.editTitlePlaceholder
+                                    }
+                                    maxLength={200}
+                                    {...fieldA11y('suggestion-title-error', errors.title)}
+                                />
+                                <FieldError id="suggestion-title-error" message={errors.title} />
+                            </div>
+                        )}
 
                         {/* Module-specific structured fields */}
                         {module === 'govtcvs' && (
@@ -1015,6 +1076,82 @@ export default function DirectorySuggestionDialog({
                             </div>
                         )}
 
+                        {module === 'codex' && effectiveKind === 'add' && (
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="suggestion-title">{copy.addTitleLabel}</Label>
+                                    <Input
+                                        id="suggestion-title"
+                                        value={title}
+                                        onChange={(e) => setTitle(e.target.value)}
+                                        placeholder={copy.addTitlePlaceholder}
+                                        maxLength={200}
+                                        {...fieldA11y('suggestion-title-error', errors.title)}
+                                    />
+                                    <FieldError id="suggestion-title-error" message={errors.title} />
+                                </div>
+                                {categories.length > 0 && (
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="sg-codex-category">التصنيف (اختياري)</Label>
+                                        <Select value={categoryId} onValueChange={setCategoryId}>
+                                            <SelectTrigger id="sg-codex-category" aria-label="تصنيف المشروع (اختياري)">
+                                                <SelectValue placeholder="اختر تصنيف المشروع" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {categories.map((cat) => (
+                                                    <SelectItem key={cat.id} value={cat.id}>
+                                                        {cat.label}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                )}
+                                <div className="space-y-1.5 sm:col-span-2">
+                                    <Label htmlFor="sg-codex-github-url">
+                                        رابط المستودع (GitHub أو GitLab)
+                                    </Label>
+                                    <Input
+                                        id="sg-codex-github-url"
+                                        type="url"
+                                        dir="ltr"
+                                        inputMode="url"
+                                        placeholder="https://github.com/owner/repo"
+                                        required
+                                        value={codexGithubUrl}
+                                        onChange={(e) => setCodexGithubUrl(e.target.value)}
+                                        {...fieldA11y('sg-codex-github-url-error', errors['payload.github_url'])}
+                                    />
+                                    <p className="text-[11px] text-muted-foreground">
+                                        تُجلب اللغة والترخيص والإحصائيات تلقائياً من المستودع.
+                                    </p>
+                                    <FieldError
+                                        id="sg-codex-github-url-error"
+                                        message={errors['payload.github_url']}
+                                    />
+                                </div>
+                                <div className="space-y-1.5 sm:col-span-2">
+                                    <Label htmlFor="sg-codex-homepage-url">
+                                        رابط الموقع أو المعاينة (اختياري)
+                                    </Label>
+                                    <Input
+                                        id="sg-codex-homepage-url"
+                                        type="url"
+                                        dir="ltr"
+                                        inputMode="url"
+                                        placeholder="https://"
+                                        value={codexHomepageUrl}
+                                        onChange={(e) => setCodexHomepageUrl(e.target.value)}
+                                        {...fieldA11y('sg-codex-homepage-url-error', errors['payload.homepage_url'])}
+                                    />
+                                    <FieldError
+                                        id="sg-codex-homepage-url-error"
+                                        message={errors['payload.homepage_url']}
+                                    />
+                                </div>
+                            </div>
+                        )}
+
                         {module === 'martyrs' && effectiveKind === 'add' && (
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <div className="space-y-1.5 sm:col-span-2">
@@ -1070,7 +1207,11 @@ export default function DirectorySuggestionDialog({
                         {/* Details */}
                         <div className="space-y-1.5">
                             <Label htmlFor="suggestion-details">
-                                {module === 'martyrs' ? 'ملاحظات للمحررين' : 'التفاصيل'}
+                                {isCodexAdd
+                                    ? 'وصف مختصر للمشروع'
+                                    : module === 'martyrs'
+                                      ? 'ملاحظات للمحررين'
+                                      : 'التفاصيل'}
                             </Label>
                             <Textarea
                                 id="suggestion-details"
@@ -1081,30 +1222,33 @@ export default function DirectorySuggestionDialog({
                                         ? copy.detailsPlaceholderAdd
                                         : copy.detailsPlaceholderEdit
                                 }
-                                rows={4}
+                                rows={module === 'codex' ? 3 : 4}
                                 maxLength={2000}
                                 {...fieldA11y('suggestion-details-error', errors.details)}
                             />
                             <FieldError id="suggestion-details-error" message={errors.details} />
                         </div>
 
-                        {/* Official Source URL */}
-                        <div className="space-y-1.5">
-                            <Label htmlFor="suggestion-source">{copy.sourceLabel}</Label>
-                            <Input
-                                id="suggestion-source"
-                                type="url"
-                                dir="ltr"
-                                inputMode="url"
-                                placeholder="https://"
-                                value={sourceUrl}
-                                onChange={(e) => setSourceUrl(e.target.value)}
-                                {...fieldA11y('suggestion-source-error', errors.source_url)}
-                            />
-                            <FieldError id="suggestion-source-error" message={errors.source_url} />
+                        {/* Official Source URL (not needed on codex add since repo & homepage URLs are already captured) */}
+                        {!isCodexAdd && (
+                            <div className="space-y-1.5">
+                                <Label htmlFor="suggestion-source">{copy.sourceLabel}</Label>
+                                <Input
+                                    id="suggestion-source"
+                                    type="url"
+                                    dir="ltr"
+                                    inputMode="url"
+                                    placeholder="https://"
+                                    value={sourceUrl}
+                                    onChange={(e) => setSourceUrl(e.target.value)}
+                                    {...fieldA11y('suggestion-source-error', errors.source_url)}
+                                />
+                                <FieldError id="suggestion-source-error" message={errors.source_url} />
+                            </div>
+                        )}
                         </div>
 
-                        <DialogFooter className="gap-2 pt-2 sm:justify-start">
+                        <DialogFooter className="gap-2 border-t border-border/60 bg-muted/15 px-6 py-4 sm:justify-start">
                             <Button type="submit" disabled={saving} className="gap-2">
                                 {saving && (
                                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

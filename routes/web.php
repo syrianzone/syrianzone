@@ -346,6 +346,10 @@ Route::get('/ghars/advisor', [\App\Http\Controllers\GharsController::class, 'adv
 Route::get('/ghars/campaigns', [\App\Http\Controllers\GharsController::class, 'campaigns']);
 Route::redirect('/ghars/vegetation', '/atlas/vegetation', 301);
 Route::get('/ghars/{slug}', [\App\Http\Controllers\GharsController::class, 'show'])->where('slug', '[a-z0-9-]+');
+Route::get('/codex', [\App\Http\Controllers\CodexController::class, 'index']);
+Route::get('/codex/projects', [\App\Http\Controllers\CodexController::class, 'projects']);
+Route::get('/codex/projects/{slug}', [\App\Http\Controllers\CodexController::class, 'show'])->where('slug', '[a-z0-9-]+');
+Route::get('/codex/explore', [\App\Http\Controllers\CodexController::class, 'explore']);
 Route::get('/governorates', [\App\Http\Controllers\GovernorateController::class, 'index']);
 Route::get('/governorates/{id}', [\App\Http\Controllers\GovernorateController::class, 'show'])->where('id', '[a-z0-9-]+');
 Route::get('/governorates/{id}/emergency.vcf', [\App\Http\Controllers\GovernorateController::class, 'emergencyContacts'])->where('id', '[a-z0-9-]+');
@@ -378,7 +382,7 @@ Route::redirect('/leaderboard', '/tierlist/leaderboard', 301);
 Route::redirect('/bingo', '/games', 301);
 Route::get('/syid/logo', [ExternalDataController::class, 'syidLogo']);
 Route::get('/syid/flag', [ExternalDataController::class, 'syidFlag']);
-Route::get('/syrian-contributors', [ExternalDataController::class, 'contributors']);
+Route::redirect('/syrian-contributors', '/codex/explore', 301);
 Route::get('/sites', [ExternalDataController::class, 'sites']);
 Route::redirect('/party', '/', 301);
 Route::get('/house', [ExternalDataController::class, 'house']);
@@ -613,6 +617,11 @@ Route::middleware(['auth:web,sanctum', FirstPartyAdminTransport::class])->group(
     Route::middleware('jobs_admin')->group(function () {
         Route::get('/admin/jobs', [\App\Http\Controllers\JobsAdminController::class, 'renderIndex'])
             ->middleware('jobs_admin:any');
+    });
+
+    Route::middleware('codex_admin')->group(function () {
+        Route::get('/admin/codex', [\App\Http\Controllers\Admin\CodexAdminController::class, 'renderIndex'])
+            ->middleware('codex_admin:any');
     });
 
     Route::middleware('martyrs_admin')->group(function () {

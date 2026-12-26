@@ -4,6 +4,7 @@ namespace App\Services\Directories;
 
 use App\Exceptions\ActionNotAllowed;
 use App\Models\AbroadResource;
+use App\Models\CodexProject;
 use App\Models\DirectorySuggestion;
 use App\Models\GovApp;
 use App\Models\GovtOfficial;
@@ -225,6 +226,7 @@ final class DirectorySuggestionService
             'abroad' => $this->resolveAbroad($targetId),
             'sites' => $this->resolveSite($targetId),
             'jobs' => $this->resolveJob($targetId),
+            'codex' => $this->resolveCodex($targetId),
             'martyrs' => $this->resolveMartyr($targetId),
             default => null,
         };
@@ -376,6 +378,27 @@ final class DirectorySuggestionService
     /**
      * @return array{id: string, label: string}|null
      */
+    private function resolveCodex(string $targetId): ?array
+    {
+        $projects = CodexProject::published()->select(['id', 'slug', 'name_ar', 'name']);
+        $project = (clone $projects)->where('slug', $targetId)->first();
+        if ($project === null && ctype_digit($targetId)) {
+            $project = $projects->find((int) $targetId);
+        }
+
+        if (! $project) {
+            return null;
+        }
+
+        return [
+            'id' => 'project:'.$project->id,
+            'label' => $project->name_ar ?: ($project->name ?: $project->slug),
+        ];
+    }
+
+    /**
+     * @return array{id: string, label: string}|null
+     */
     private function resolveMartyr(string $targetId): ?array
     {
         $name = $this->martyrs->nameOf($targetId);
@@ -397,6 +420,7 @@ final class DirectorySuggestionService
             'abroad' => '/admin/abroad?edit='.rawurlencode($targetId),
             'sites' => '/admin/sites?edit='.rawurlencode($targetId),
             'jobs' => '/admin/jobs?edit='.rawurlencode($targetId),
+            'codex' => str_starts_with($targetId, 'project:') ? '/admin/codex?edit_id='.rawurlencode(substr($targetId, 8)) : null,
             // The curated records change in resources/data/martyrs.json, not in the admin.
             'martyrs' => str_starts_with($targetId, 'added-') ? '/admin/martyrs?edit='.rawurlencode($targetId) : null,
             default => null,
@@ -419,6 +443,7 @@ final class DirectorySuggestionService
             'abroad' => ['country', 'url', 'publisher'],
             'sites' => ['url', 'category'],
             'jobs' => ['organization', 'url', 'place', 'deadline'],
+            'codex' => ['github_url', 'homepage_url', 'category', 'primary_language', 'license'],
             'martyrs' => ['role', 'governorate', 'died_on', 'bio'],
             default => [],
         };

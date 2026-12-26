@@ -65,6 +65,9 @@ final class DirectorySuggestionRules
             'payload.governorate.in' => 'يرجى اختيار المحافظة من القائمة.',
             'payload.bio.max' => 'النبذة طويلة (الحد الأقصى 600 حرف).',
             'payload.deadline.date_format' => 'يرجى اختيار آخر موعد للتقديم من التقويم.',
+            'payload.github_url.required' => 'يرجى إدخال رابط مستودع المشروع.',
+            'payload.github_url.url' => 'يرجى إدخال رابط مستودع صحيح يبدأ بـ https:// أو http://.',
+            'payload.homepage_url.url' => 'يرجى إدخال رابط معاينة صحيح يبدأ بـ https:// أو http://.',
         ];
     }
 
@@ -170,6 +173,18 @@ final class DirectorySuggestionRules
                 ],
                 'payload.place' => ['nullable', 'string', 'max:200'],
                 'payload.deadline' => ['nullable', 'date_format:Y-m-d'],
+            ],
+            'codex' => [
+                'payload.github_url' => [
+                    Rule::requiredIf(fn () => $kind === 'add'),
+                    'nullable',
+                    'url:http,https',
+                    'max:2048',
+                ],
+                'payload.homepage_url' => ['nullable', 'url:http,https', 'max:2048'],
+                'payload.category' => ['nullable', 'string', 'max:64'],
+                'payload.primary_language' => ['nullable', 'string', 'max:64'],
+                'payload.license' => ['nullable', 'string', 'max:64'],
             ],
             'martyrs' => MartyrRules::facts('payload.'),
             default => [],

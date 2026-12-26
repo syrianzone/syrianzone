@@ -17,6 +17,12 @@ class SiteSetting extends Model
 
     public const SITE_NAVIGATION_KEY = 'site_navigation';
 
+    public const CODEX_CONTRIBUTORS_SNAPSHOT_KEY = 'codex_contributors_snapshot';
+
+    private const NAVIGATION_CACHE_KEY = 'site_navigation_v2';
+
+    private const SHARED_CACHE_KEY = 'site_shared_v3';
+
     /** @var array{version?: string, aliases?: array<string, string>, icons?: array<string, array{light?: string, dark?: string}>}|null */
     private static ?array $moduleIconManifest = null;
 
@@ -177,10 +183,10 @@ class SiteSetting extends Model
      */
     public static function shared(): array
     {
-        return Cache::flexible('site_shared_v2', [300, 600], function (): array {
-            $cached = Cache::many(['site_popup', 'site_navigation']);
+        return Cache::flexible(self::SHARED_CACHE_KEY, [300, 600], function (): array {
+            $cached = Cache::many(['site_popup', self::NAVIGATION_CACHE_KEY]);
             $popup = $cached['site_popup'] ?? static::getPopup();
-            $navigation = static::webNavigation($cached['site_navigation'] ?? static::getNavigation());
+            $navigation = static::webNavigation($cached[self::NAVIGATION_CACHE_KEY] ?? static::getNavigation());
 
             return [
                 'popup' => $popup,
@@ -291,6 +297,7 @@ class SiteSetting extends Model
         Cache::forget('site_popup');
         Cache::forget('site_shared_v1');
         Cache::forget('site_shared_v2');
+        Cache::forget(self::SHARED_CACHE_KEY);
         CloudflareEdgePurge::purgePaths(['/']);
     }
 
@@ -559,7 +566,7 @@ class SiteSetting extends Model
      */
     public static function getNavigation(): array
     {
-        return Cache::flexible('site_navigation', [300, 600], function () {
+        return Cache::flexible(self::NAVIGATION_CACHE_KEY, [300, 600], function () {
             $defaults = static::navigationDefaults();
 
             try {
@@ -599,6 +606,7 @@ class SiteSetting extends Model
                         $seenIds[$canonicalId] = true;
 
                         $raw['id'] = $canonicalId;
+                        $raw = static::resolveLegacyCodexNavigation($raw, $rawHref, $base);
                         $mergedItems[] = static::normalizeNavigationItem($raw, (int) $idx, $base === null, $base);
                     }
                 }
@@ -650,11 +658,54 @@ class SiteSetting extends Model
         });
     }
 
+    /**
+     * Show the new Codex destinations without rewriting the saved menu during a deploy.
+     *
+     * @param  array<string, mixed>  $item
+     * @param  array<string, mixed>|null  $base
+     * @return array<string, mixed>
+     */
+    private static function resolveLegacyCodexNavigation(array $item, string $href, ?array $base): array
+    {
+        if ($base === null) {
+            return $item;
+        }
+
+        if ($item['id'] === 'codex' && $href === 'https://discord.gg/NqE8849VzA') {
+            $item['href'] = $base['href'];
+            $item['target'] = $base['target'];
+            $item['type'] = $base['type'];
+            $item['external'] = $base['external'];
+            if (($item['subtitle'] ?? null) === 'مجتمع المبرمجين والمصممين السوريين على ديسكورد') {
+                $item['subtitle'] = $base['subtitle'];
+            }
+
+            $children = (array) ($item['subCategories'] ?? []);
+            $savedIds = array_column($children, 'id');
+            $savedHrefs = array_column($children, 'href');
+            foreach ($base['subCategories'] as $child) {
+                if (! in_array($child['id'], $savedIds, true) && ! in_array($child['href'], $savedHrefs, true)) {
+                    $children[] = $child;
+                }
+            }
+            $item['subCategories'] = $children;
+        }
+
+        if ($item['id'] === 'contributors' && $href === '/syrian-contributors') {
+            $item['href'] = $base['href'];
+            $item['target'] = $base['target'];
+        }
+
+        return $item;
+    }
+
     public static function flushNavigationCache(): void
     {
         Cache::forget('site_navigation');
+        Cache::forget(self::NAVIGATION_CACHE_KEY);
         Cache::forget('site_shared_v1');
         Cache::forget('site_shared_v2');
+        Cache::forget(self::SHARED_CACHE_KEY);
         CloudflareEdgePurge::purgePaths(['/']);
     }
 }

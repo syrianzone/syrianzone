@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import {
     AbroadIcon,
+    CodexCommunityIcon,
     JobsIcon,
     MartyrsIcon,
     GovAppsIcon,
@@ -76,6 +77,7 @@ const SECTION_ICONS: Record<IncomingSectionId, React.ComponentType<{ className?:
     abroad: AbroadIcon,
     sites: SitesIcon,
     jobs: JobsIcon,
+    codex: CodexCommunityIcon,
     martyrs: MartyrsIcon,
     promises: PromisesIcon,
     places: MishwarIcon,
@@ -91,6 +93,7 @@ const DIRECTORY_SECTION_CAPABILITY: Record<SuggestionModule, Capability> = {
     abroad: 'abroad.edit',
     sites: 'civic.sites',
     jobs: 'jobs.edit',
+    codex: 'codex.edit',
     martyrs: 'martyrs.edit',
 };
 
@@ -123,6 +126,10 @@ const CATEGORY_OPTIONS: ReadonlyArray<{ value: CategoryFilter; label: string }> 
 ];
 
 const PAYLOAD_LABELS: Record<string, string> = {
+    github_url: 'رابط مستودع GitHub',
+    homepage_url: 'موقع المشروع',
+    primary_language: 'لغة البرمجة',
+    license: 'الترخيص',
     role_title_ar: 'المنصب',
     institution_name_ar: 'الجهة',
     decree_ref: 'المرسوم / القرار',

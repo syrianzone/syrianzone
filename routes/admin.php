@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AbroadAdminController;
+use App\Http\Controllers\Admin\CodexAdminController;
 use App\Http\Controllers\Admin\CrossingAdminController;
 use App\Http\Controllers\Admin\DirectoryParityAdminController;
 use App\Http\Controllers\Admin\HouseAdminController;
@@ -632,6 +633,40 @@ Route::prefix('v1/admin')
                 ->whereNumber('id')->defaults('module', 'jobs')
                 ->middleware('jobs_admin:jobs.edit')
                 ->name('api.v1.admin.jobs.suggestions.dismiss');
+        });
+
+        Route::prefix('codex')->middleware('codex_admin')->group(function () {
+            Route::get('/projects', [CodexAdminController::class, 'index'])
+                ->middleware('codex_admin:any')
+                ->name('api.v1.admin.codex.projects.index');
+            Route::post('/projects', [CodexAdminController::class, 'store'])
+                ->middleware('codex_admin:codex.create')
+                ->name('api.v1.admin.codex.projects.store');
+            Route::put('/projects/{id}', [CodexAdminController::class, 'update'])
+                ->whereNumber('id')
+                ->middleware('codex_admin:codex.edit')
+                ->name('api.v1.admin.codex.projects.update');
+            Route::patch('/projects/{id}/toggle', [CodexAdminController::class, 'toggle'])
+                ->whereNumber('id')
+                ->middleware('codex_admin:codex.toggle')
+                ->name('api.v1.admin.codex.projects.toggle');
+            Route::delete('/projects/{id}', [CodexAdminController::class, 'destroy'])
+                ->whereNumber('id')
+                ->middleware('codex_admin:codex.delete')
+                ->name('api.v1.admin.codex.projects.destroy');
+
+            Route::get('/suggestions', [DirectorySuggestionAdminController::class, 'index'])
+                ->defaults('module', 'codex')
+                ->middleware('codex_admin:any')
+                ->name('api.v1.admin.codex.suggestions.index');
+            Route::post('/suggestions/{id}/accept', [DirectorySuggestionAdminController::class, 'accept'])
+                ->whereNumber('id')->defaults('module', 'codex')
+                ->middleware('codex_admin:codex.edit')
+                ->name('api.v1.admin.codex.suggestions.accept');
+            Route::post('/suggestions/{id}/dismiss', [DirectorySuggestionAdminController::class, 'dismiss'])
+                ->whereNumber('id')->defaults('module', 'codex')
+                ->middleware('codex_admin:codex.edit')
+                ->name('api.v1.admin.codex.suggestions.dismiss');
         });
 
         Route::prefix('martyrs')->middleware('martyrs_admin')->where(['slug' => '[a-z0-9-]+'])->group(function () {

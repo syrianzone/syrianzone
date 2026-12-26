@@ -32,7 +32,7 @@ async function renderOnServer(component: string, props: Record<string, unknown>,
             ),
     });
 
-    return (rendered as unknown as { body: string }).body.replace(/ data-page="[^"]*"/, '');
+    return (rendered as unknown as { body: string }).body.replace(/<script data-page="[^"]*"[^>]*>.*?<\/script>/s, '');
 }
 
 function nightsFixture() {

@@ -42,7 +42,7 @@ og:image ─► /og/<slug>.png?v=<hash>                 fixed page, committed fi
 
 `<SeoHead>` (mounted once in `Layouts/MainLayout.tsx`) renders nothing during
 SSR. In the browser it takes over the server-printed tags, which carry the
-`inertia` attribute, and updates them as the visitor navigates. Pages must not
+`data-inertia` attribute, and updates them as the visitor navigates. Pages must not
 render their own `<Head>` for title or meta tags.
 
 ## Key files

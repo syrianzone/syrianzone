@@ -1,11 +1,7 @@
-import React, { type ComponentType, type ReactNode } from 'react';
+import React, { type ComponentType } from 'react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 
-export type PersistentLayout = (page: ReactNode) => ReactNode;
-
-type PageComponent = ComponentType<any> & {
-    layout?: PersistentLayout | PersistentLayout[];
-};
+type PageComponent = ComponentType<any>;
 
 type PageModule = { default: PageComponent };
 
@@ -26,20 +22,14 @@ function isDeferredPage(name: string): boolean {
  * The Inertia page resolver for both entries. `deferred` is off while
  * server-rendering: there is no client chunk to wait for, so every page loads
  * eagerly and the markup is complete.
- *
- * When `layout` is provided, pages without an explicit `.layout` receive it as
- * a persistent Inertia layout so the shared shell survives visits.
  */
 export function pageResolver(
     pages: Record<string, () => Promise<PageModule>>,
-    {
-        deferred = true,
-        layout,
-    }: { deferred?: boolean; layout?: PersistentLayout } = {},
+    { deferred = true }: { deferred?: boolean } = {},
 ) {
-    const deferredCache = new Map<string, PageModule>();
+    const deferredCache = new Map<string, PageComponent>();
 
-    return async (name: string): Promise<PageModule> => {
+    return async (name: string): Promise<PageComponent> => {
         const path = `./Pages/${name}.tsx`;
         const page = pages[path];
         if (!page) throw new Error(`Page not found: ${name}`);
@@ -50,18 +40,10 @@ export function pageResolver(
 
             const Lazy = React.lazy(page);
             const DeferredPage: PageComponent = (props) => React.createElement(Lazy, props);
-            if (layout) {
-                DeferredPage.layout = layout;
-            }
-            const mod: PageModule = { default: DeferredPage };
-            deferredCache.set(path, mod);
-            return mod;
+            deferredCache.set(path, DeferredPage);
+            return DeferredPage;
         }
 
-        const mod = await resolvePageComponent(path, pages);
-        if (layout && mod.default && mod.default.layout === undefined) {
-            mod.default.layout = layout;
-        }
-        return mod;
+        return (await resolvePageComponent(path, pages)).default;
     };
 }

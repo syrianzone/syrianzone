@@ -10,7 +10,7 @@ import { watchInstallPrompt } from '@/Lib/installApp';
 import { loadAnalytics, trackPageView } from '@/Lib/analyticsConsent';
 import { AppRoot } from '@/Providers/AppRoot';
 import { clientHintsFrom } from '@/Lib/clientHints';
-import { withMainLayout } from '@/Layouts/MainLayout';
+import MainLayout from '@/Layouts/MainLayout';
 
 // errors + sampled tracing. no-op locally: the dsn is only injected in ci builds.
 // rate comes from the VITE_SENTRY_TRACES_SAMPLE_RATE repo variable (baked at build).
@@ -78,7 +78,8 @@ createInertiaApp({
     // SeoHead supplies the full title (already carrying the brand), so the
     // callback is identity rather than appending the app name again.
     title: (title) => title || appName,
-    resolve: pageResolver(pages, { layout: withMainLayout }),
+    resolve: pageResolver(pages),
+    layout: () => MainLayout,
     defaults: {
         visitOptions: (_href, options) => qiblaDocument
             ? { headers: { ...options.headers, 'X-Qibla-Document': '1' } }
@@ -112,7 +113,7 @@ createInertiaApp({
 // queued by the module when it loads gtag.js).
 loadAnalytics();
 
-// Inertia v2 fires `navigate` on the initial visit as well; bootstrap() in
+// Inertia fires `navigate` on the initial visit as well; bootstrap() in
 // Lib/analyticsConsent.ts already queues the initial page view when gtag loads,
 // so skip the first navigate event to prevent double-counting on cached loads.
 let initialNavigatePending = true;

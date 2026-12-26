@@ -144,18 +144,11 @@ function MainLayoutShell({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Default persistent Inertia layout callback (shared by app.tsx and ssr.tsx so
- * browser hydration and SSR render the exact same tree).
- */
-export function withMainLayout(page: React.ReactNode): React.ReactNode {
-    return <MainLayoutShell>{page}</MainLayoutShell>;
-}
-
-/**
- * Application shell. When mounted as a persistent Inertia layout via
- * `withMainLayout`, nested `<MainLayout>` wrappers inside pages, `AdminLayout`,
- * or `TransitLayout` become transparent pass-throughs so the navbar, footer,
- * auth context, and toasts survive Inertia visits without remounting.
+ * Application shell. app.tsx and ssr.tsx both mount it as the default persistent
+ * Inertia layout, so hydration matches SSR. Nested `<MainLayout>` wrappers
+ * inside pages, `AdminLayout`, or `TransitLayout` become transparent
+ * pass-throughs so the navbar, footer, auth context, and toasts survive Inertia
+ * visits without remounting.
  */
 export default function MainLayout({ children }: { children: React.ReactNode }) {
     const alreadyMounted = useContext(MainLayoutMountedContext);

@@ -113,8 +113,8 @@ zero runtime CPU on compression:
 
 ## 4. Client Navigation, Payload Hygiene & Service Worker
 
-- **Persistent layout + hover prefetch**: `app.tsx` attaches `withMainLayout` as
-  Inertia's persistent layout so the shell, navbar, and providers survive route
+- **Persistent layout + hover prefetch**: `app.tsx` and `ssr.tsx` pass `MainLayout`
+  as Inertia's default persistent layout so the shell, navbar, and providers survive route
   transitions without unmounting, paired with Inertia `<Link prefetch>` for
   near-instant hover navigation.
 - **Slimmed `siteNavigation` Inertia prop**: `SiteSetting::webNavigation()`
@@ -164,7 +164,7 @@ zero runtime CPU on compression:
   get a navbar flash/CLS. (If trimming `app-*.js`, only defer client-only parts
   like the mobile drawer sheet or lazy-mounting `<Toaster />`.)
 - **Do not chase unscored Lighthouse "unused JS/CSS" diagnostics on `/`:**
-  `vendor-inertia-*.js` (~61 KiB Brotli) naturally reports ~60% unused on a cold
+  `vendor-inertia-*.js` (~53 KiB Brotli) naturally reports ~60% unused on a cold
   landing load before SPA navigation runs, and `app-*.css` (~34 KiB Brotli)
   holds all 14 themes + Tailwind utilities in a single immutable cached file.
   Splitting CSS per route or stripping inline `ProjectIcon` SVGs breaks live

@@ -23,7 +23,7 @@ function syidJsonLdGraph(string $html): array
 test('syid hub, logo, and flag pages return 200 with expected Inertia components and titles', function () {
     $this->get('/syid')
         ->assertOk()
-        ->assertSee('<title inertia>الهوية البصرية السورية: الألوان والخطوط والشعار والعلم | Syrian Zone</title>', false)
+        ->assertSee('<title data-inertia>الهوية البصرية السورية: الألوان والخطوط والشعار والعلم | Syrian Zone</title>', false)
         ->assertInertia(fn ($page) => $page
             ->component('SyId/Index')
             ->has('syid.palettes')
@@ -35,7 +35,7 @@ test('syid hub, logo, and flag pages return 200 with expected Inertia components
 
     $this->get('/syid/logo')
         ->assertOk()
-        ->assertSee('<title inertia>شعار سوريا الجديد: تحميل SVG وPNG وPDF بدقة 4K | Syrian Zone</title>', false)
+        ->assertSee('<title data-inertia>شعار سوريا الجديد: تحميل SVG وPNG وPDF بدقة 4K | Syrian Zone</title>', false)
         ->assertInertia(fn ($page) => $page
             ->component('SyId/Logo')
             ->has('syid.logo.variants', 3)
@@ -43,7 +43,7 @@ test('syid hub, logo, and flag pages return 200 with expected Inertia components
 
     $this->get('/syid/flag')
         ->assertOk()
-        ->assertSee('<title inertia>صور وخلفيات علم سوريا الجديد 4K — تحميل PNG وSVG والألوان | Syrian Zone</title>', false)
+        ->assertSee('<title data-inertia>صور وخلفيات علم سوريا الجديد 4K — تحميل PNG وSVG والألوان | Syrian Zone</title>', false)
         ->assertInertia(fn ($page) => $page
             ->component('SyId/Flag')
             ->has('syid.flag.downloads', 5));

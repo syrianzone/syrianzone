@@ -8,7 +8,7 @@ import { Head, usePage } from '@inertiajs/react';
  * App\Support\Seo\SeoMeta). That makes them independent of what a page renders
  * on the server. This component therefore renders nothing during SSR, where it
  * would only duplicate them; in the browser it takes the server-printed tags
- * over (they carry the `inertia` attribute) and updates them as the visitor
+ * over (they carry the `data-inertia` attribute) and updates them as the visitor
  * moves between pages. See docs/guidelines/seo.md.
  */
 export interface SeoData {

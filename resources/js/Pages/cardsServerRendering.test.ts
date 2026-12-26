@@ -21,7 +21,7 @@ async function renderOnServer(component: string, props: Record<string, unknown>,
     setup: ({ App, props: appProps }) =>
       createElement(DirectionProvider, { dir: 'rtl' }, createElement(QueryProvider, null, createElement(Suspense, { fallback: null }, createElement(App, appProps)))),
   });
-  return (rendered as unknown as { body: string }).body.replace(/ data-page="[^"]*"/, '').replaceAll('<!-- -->', '');
+  return (rendered as unknown as { body: string }).body.replace(/<script data-page="[^"]*"[^>]*>.*?<\/script>/s, '').replaceAll('<!-- -->', '');
 }
 
 const seats = (status: CardTable['status']): CardTable['seats'] => [

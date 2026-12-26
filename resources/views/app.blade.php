@@ -23,40 +23,40 @@
          They never depend on the React tree or on the SSR process: a page that
          renders nothing on the server, or an SSR outage, still sends a
          complete <head> to crawlers and link-preview scrapers. Each tag
-         carries `inertia` so <SeoHead> replaces it, rather than duplicating
+         carries `data-inertia` so <SeoHead> replaces it, rather than duplicating
          it, during client-side navigation. See docs/guidelines/seo.md. --}}
-    <title inertia>{{ $meta['title'] ?? config('app.name', 'المساحة السورية | Syrian Zone') }}</title>
+    <title data-inertia>{{ $meta['title'] ?? config('app.name', 'المساحة السورية | Syrian Zone') }}</title>
 
     @isset($meta)
-    <meta name="description" content="{{ $meta['description'] }}" inertia>
-    <link rel="canonical" href="{{ $meta['canonical'] }}" inertia>
-    <meta name="robots" content="{{ $meta['robots'] }}" inertia>
-    <meta property="og:site_name" content="{{ config('seo.site_name', 'Syrian Zone') }}" inertia>
-    <meta property="og:locale" content="ar_SY" inertia>
-    <meta property="og:title" content="{{ $meta['og_title'] }}" inertia>
-    <meta property="og:description" content="{{ $meta['description'] }}" inertia>
-    <meta property="og:type" content="{{ $meta['type'] }}" inertia>
-    <meta property="og:url" content="{{ $meta['url'] }}" inertia>
-    <meta property="og:image" content="{{ $meta['image'] }}" inertia>
-    <meta property="og:image:type" content="{{ $meta['image_type'] }}" inertia>
-    <meta property="og:image:width" content="{{ $meta['image_width'] }}" inertia>
-    <meta property="og:image:height" content="{{ $meta['image_height'] }}" inertia>
-    <meta property="og:image:alt" content="{{ $meta['og_title'] }}" inertia>
-    <meta name="twitter:card" content="summary_large_image" inertia>
-    <meta name="twitter:title" content="{{ $meta['og_title'] }}" inertia>
-    <meta name="twitter:description" content="{{ $meta['description'] }}" inertia>
-    <meta name="twitter:image" content="{{ $meta['image'] }}" inertia>
+    <meta name="description" content="{{ $meta['description'] }}" data-inertia>
+    <link rel="canonical" href="{{ $meta['canonical'] }}" data-inertia>
+    <meta name="robots" content="{{ $meta['robots'] }}" data-inertia>
+    <meta property="og:site_name" content="{{ config('seo.site_name', 'Syrian Zone') }}" data-inertia>
+    <meta property="og:locale" content="ar_SY" data-inertia>
+    <meta property="og:title" content="{{ $meta['og_title'] }}" data-inertia>
+    <meta property="og:description" content="{{ $meta['description'] }}" data-inertia>
+    <meta property="og:type" content="{{ $meta['type'] }}" data-inertia>
+    <meta property="og:url" content="{{ $meta['url'] }}" data-inertia>
+    <meta property="og:image" content="{{ $meta['image'] }}" data-inertia>
+    <meta property="og:image:type" content="{{ $meta['image_type'] }}" data-inertia>
+    <meta property="og:image:width" content="{{ $meta['image_width'] }}" data-inertia>
+    <meta property="og:image:height" content="{{ $meta['image_height'] }}" data-inertia>
+    <meta property="og:image:alt" content="{{ $meta['og_title'] }}" data-inertia>
+    <meta name="twitter:card" content="summary_large_image" data-inertia>
+    <meta name="twitter:title" content="{{ $meta['og_title'] }}" data-inertia>
+    <meta name="twitter:description" content="{{ $meta['description'] }}" data-inertia>
+    <meta name="twitter:image" content="{{ $meta['image'] }}" data-inertia>
     @if (!empty($meta['twitter_site'] ?? config('seo.twitter_site')))
-    <meta name="twitter:site" content="{{ $meta['twitter_site'] ?? config('seo.twitter_site') }}" inertia>
+    <meta name="twitter:site" content="{{ $meta['twitter_site'] ?? config('seo.twitter_site') }}" data-inertia>
     @endif
     @if (!empty($meta['markdown_alternate']))
-    <link rel="alternate" type="text/markdown" href="{{ $meta['markdown_alternate'] }}" inertia>
+    <link rel="alternate" type="text/markdown" href="{{ $meta['markdown_alternate'] }}" data-inertia>
     @endif
     @if (!empty($meta['json_ld']))
     {{-- No nonce here on purpose: JSON-LD is a non-executable data block, so
          script-src does not apply to it, and SeoHead re-injects the same block
          client-side after navigation, where no server nonce exists. --}}
-    <script type="application/ld+json" inertia>{!! $meta['json_ld'] !!}</script>
+    <script type="application/ld+json" data-inertia>{!! $meta['json_ld'] !!}</script>
     @endif
     @endisset
     

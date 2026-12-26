@@ -17,7 +17,7 @@ interface DevProps {
     currentRole: string | null;
 }
 
-// Inertia 2 reads shared props through `PageProps` in @inertiajs/core (the
+// Inertia reads shared props through `PageProps` in @inertiajs/core (the
 // @inertiajs/react module re-exports nothing new), so that is where the dev
 // props are declared.
 declare module '@inertiajs/core' {

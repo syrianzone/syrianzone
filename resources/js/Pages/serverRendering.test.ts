@@ -46,9 +46,9 @@ async function renderOnServer(component: string, props: Record<string, unknown>,
             ),
     });
 
-    // The body also carries the page props as a `data-page` attribute; drop it
+    // The body also carries the page props in a `data-page` script; drop it
     // so the assertions look at rendered markup only, not at the raw data.
-    return (rendered as unknown as { body: string }).body.replace(/ data-page="[^"]*"/, '');
+    return (rendered as unknown as { body: string }).body.replace(/<script data-page="[^"]*"[^>]*>.*?<\/script>/s, '');
 }
 
 const entry = (id: string, name: string, number: string) => ({

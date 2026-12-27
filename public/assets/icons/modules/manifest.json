@@ -1,5 +1,5 @@
 {
-  "version": "73efb3ee",
+  "version": "68c5d5a3",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -128,6 +128,10 @@
     "justice": {
       "light": "4879a218",
       "dark": "7f721bde"
+    },
+    "liberation": {
+      "light": "094b31ca",
+      "dark": "a442159d"
     },
     "ludo": {
       "light": "dc18c21c",

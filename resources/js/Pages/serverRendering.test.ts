@@ -1971,6 +1971,22 @@ describe('pages render their content on the server', { timeout: 30_000 }, () => 
         for (const name of deterrence.names) expect(page).toContain(name);
     });
 
+    it('tells the whole story of the liberation in words, with its sources, before the map loads', async () => {
+        const page = await renderOnServer('Liberation/Index', {}, '/liberation');
+        expect(page.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(page.match(/<main[\s>]/g)).toHaveLength(1);
+        const { chapters, beats, sources } = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/liberation.json'), 'utf8')) as {
+            chapters: { title: string }[];
+            beats: { text: string }[];
+            sources: { url: string }[];
+        };
+        for (const { title } of chapters) expect(page).toContain(title);
+        for (const { text } of beats) expect(page).toContain(text.replace(/&/g, '&amp;').replace(/"/g, '&quot;'));
+        for (const { url } of sources) expect(page).toContain(`href="${url.replace(/&/g, '&amp;')}"`);
+        expect(page).toContain('href="/martyrs#deterrence"');
+        expect(page).toContain('liberation-poster');
+    });
+
     it('renders the jobs page with one h1 and a link to every announcement on its first page', async () => {
         const { jobs, read_at: readAt } = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/jobs.json'), 'utf8')) as {
             read_at: string;

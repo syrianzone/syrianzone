@@ -305,6 +305,9 @@ Route::get('/abroad/{slug}', [\App\Http\Controllers\AbroadController::class, 'sh
 Route::get('/jobs', [\App\Http\Controllers\JobsController::class, 'index']);
 // The memorial of the revolution's martyrs: curated records plus the people visitors add.
 Route::get('/martyrs', [\App\Http\Controllers\MartyrsController::class, 'index']);
+
+// The story of the liberation battle and the country's reunification, on a relief of Syria.
+Route::get('/liberation', [\App\Http\Controllers\LiberationController::class, 'index']);
 Route::get('/crossings', function () {
     $data = \App\Models\Crossing::publicDataset();
 

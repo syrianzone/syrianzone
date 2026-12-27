@@ -704,6 +704,22 @@
    "groupOrder": 5
   },
   {
+   "id": "liberation",
+   "title": "هكذا تحررت",
+   "subtitle": "معركة ردع العدوان ساعة بساعة على خريطة مجسّمة، حتى عادت خريطة واحدة",
+   "href": "/liberation",
+   "type": "web",
+   "target": "/liberation",
+   "iconKey": "liberation",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [],
+   "description": "معركة ردع العدوان ساعة بساعة على خريطة مجسّمة، حتى عادت خريطة واحدة",
+   "keywords": ["liberation","deterrence of aggression","battle","aleppo","damascus","map","history"],
+   "group": "state",
+   "groupOrder": 6
+  },
+  {
    "id": "syid",
    "title": "الهوية البصرية",
    "subtitle": "دليل الهوية البصرية السورية الرسمية: الألوان والخطوط والشعارات",

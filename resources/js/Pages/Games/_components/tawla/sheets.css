@@ -125,6 +125,7 @@
     border-radius: 1rem;
     font-size: 1.125rem;
     font-weight: 800;
+    white-space: nowrap;
     transition: scale 160ms var(--world-ease);
 }
 
@@ -132,14 +133,25 @@
     background: hsl(var(--world-lamp));
     color: hsl(var(--world-lamp-ink));
     font-family: var(--font-display);
+    font-size: 1.5rem;
 }
 
 .sz-tawla__choices .sz-tawla__go {
     flex: 1;
 }
 
+.sz-tawla__choices :is(.sz-tawla__go, .sz-tawla__other) {
+    padding-inline: 0.75rem;
+}
+
 .sz-tawla__other {
     box-shadow: inset 0 0 0 2px hsl(var(--world-soft) / 0.5);
+}
+
+@container tawla (width < 22.5rem) {
+    .sz-tawla__go {
+        font-size: 1.25rem;
+    }
 }
 
 @container tawla (min-aspect-ratio: 11/10) {
@@ -186,6 +198,10 @@
     .sz-tawla__other {
         min-height: 2.5rem;
     }
+
+    .sz-tawla__go {
+        font-size: 1.25rem;
+    }
 }
 
 /* ---- The bill, and how to play: a sheet of the café's paper -------------------- */
@@ -221,7 +237,7 @@
     gap: 0.8rem;
     width: 100%;
     max-width: 27rem;
-    padding: 1.2rem 1.2rem 1.7rem;
+    padding: 1.2rem 1.2rem 0.8rem;
     background: var(--tawla-paper);
     color: var(--tawla-ink);
     filter: drop-shadow(0 0.8rem 1rem rgb(20 4 4 / 0.4));
@@ -241,6 +257,23 @@
 .sz-tawla .sz-tawla__board:focus,
 .sz-tawla .sz-tawla__paper:focus {
     outline: none;
+}
+
+/* The paper scrolls on a low screen; the way on stays in sight. */
+.sz-tawla__paper > .sz-tawla__foot {
+    position: sticky;
+    /* As low as the space under the paper goes. */
+    bottom: -1rem;
+    padding-block: 0.4rem 0.9rem;
+    background: var(--tawla-paper);
+}
+
+.sz-tawla__paper > .sz-tawla__foot::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100%;
+    height: 0.8rem;
+    background: linear-gradient(to top, var(--tawla-paper), #0000);
 }
 
 .sz-tawla__paper h2 {

@@ -106,7 +106,7 @@ export default function Tawla(): React.ReactElement {
               <People face={face} mood={moodOf(table)} said={said} side={match.turn} advice={advice} onHeed={table.heed} />
             </div>
             <div className="sz-tawla__middle">
-              <Board match={match} names={names} settled={table.settled} moves={moves} advice={advice} onPlay={table.play} />
+              <Board match={match} names={names} reader={face === null ? match.turn : 0} settled={table.settled} moves={moves} advice={advice} onPlay={table.play} />
               {table.closed && <GameOver match={match} names={names} finished={isFinished(match)} onNext={table.nextOne} />}
             </div>
             <Keys

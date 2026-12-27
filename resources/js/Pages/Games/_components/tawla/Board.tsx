@@ -54,7 +54,10 @@ const describeOff = ({ at }: Points, names: readonly [string, string]): string =
 interface BoardProps {
   match: Match;
   names: readonly [string, string];
+  /** Whose numbers the points carry: the player's always, or with a friend whoever's turn it is. */
+  reader: Side;
   settled: boolean;
+  /** What may be played now; none while the computer plays. */
   moves: readonly Move[];
   advice: Advice | null;
   onPlay: (moves: readonly Move[]) => void;
@@ -63,7 +66,7 @@ interface BoardProps {
 const POINTS = Array.from({ length: 24 }, (_, i) => i + 1);
 
 /** The open box: everything on it moves by a tap, by dragging, or from the keyboard. */
-export function Board({ match, names, settled, moves, advice, onPlay }: BoardProps): React.ReactElement {
+export function Board({ match, names, reader, settled, moves, advice, onPlay }: BoardProps): React.ReactElement {
   const { board, pieces, turn, left, dice, toss, phase } = match;
   const [picked, setPicked] = useState<{ point: number; at: number } | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -99,8 +102,8 @@ export function Board({ match, names, settled, moves, advice, onPlay }: BoardPro
     onPlay([steps.reduce((far, step) => (step.die > far.die ? step : far))]);
   };
 
-  /** A point as whoever's turn it is counts it, and as it is shown: by the reader's side. */
-  const own = (shown: number): number => pointFor(turn, shown);
+  /** A point of the drawing, as the reader counts it. */
+  const own = (shown: number): number => pointFor(reader, shown);
   const high = heights(pieces);
   const counts = new Map<string, number>();
   const stackOf = ({ side, point }: Piece): string => (point === OFF || point === BAR ? `${side}${point}` : `p${pointFor(side, point)}`);

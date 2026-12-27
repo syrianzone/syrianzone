@@ -415,6 +415,7 @@
     max-width: 40rem;
     height: 3rem;
     margin-inline: auto;
+    container: tawla-bar / inline-size;
 }
 
 .sz-tawla-bar__side {
@@ -456,19 +457,40 @@
     height: 2.35rem;
 }
 
-/* The smallest phones. */
-@media (width < 22.5rem) {
+/* The glasses leave room for the longest name, on a phone upright or on its side. */
+@container tawla-bar (width < 24.5rem) {
     .sz-tawla-bar__side {
         gap: 0.35rem;
-        padding-inline: 0.6rem 0.4rem;
+        padding-inline: 0.7rem 0.45rem;
     }
 
+    .sz-tawla-bar .sz-tea-glass {
+        width: 1.4rem;
+    }
+}
+
+@container tawla-bar (width < 19rem) {
     .sz-tawla-bar__side b {
         font-size: 1rem;
     }
 
     .sz-tawla-bar .sz-tea-glass {
         width: 1.2rem;
+    }
+}
+
+@container tawla-bar (width < 16rem) {
+    .sz-tawla-bar__side {
+        gap: 0.2rem;
+        padding-inline: 0.45rem 0.3rem;
+    }
+
+    .sz-tawla-bar__side b {
+        font-size: 0.9375rem;
+    }
+
+    .sz-tawla-bar .sz-tea-glass {
+        width: 0.95rem;
     }
 }
 

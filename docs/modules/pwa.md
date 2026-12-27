@@ -156,6 +156,25 @@ at 2). Give a new one a
 new file name. Do not use `/govapps`: its state emblems would make the dialog
 look like an official app.
 
+## Saved copies
+
+`public/sw.js` keeps the pages and the public answers a visitor opened. Rules:
+
+- **A page load waits four seconds for the network**, then the saved copy opens
+  and the late answer refreshes it for the next visit. Only a page drawn for a
+  guest opens this way (`X-Guest-Page`, set by `PublicHtmlEdgeCache`), so nobody
+  sees the page of an account that has signed out. Without internet, any saved
+  page opens. A page that answers 404 or 410 loses its saved copy.
+- **A saved page says so.** The worker marks `<html data-saved-at>`, and
+  `Components/SavedCopyNotice.tsx` prints the date with a button to reload.
+- **Answers for one day** (`TODAY_API_PATHS`: prayer times, today's events, the
+  recipe of the day) are used only on the day they were saved, in Syria. After
+  that the page shows its own failure message instead of an earlier day.
+- **The weather is never saved.** An old reading looks like the current one.
+- Every other public answer shows the saved copy first and refreshes it.
+
+`resources/js/Components/savedCopy.test.ts` checks these.
+
 ## Icons
 
 `apple-touch-icon` and the `maskable` icons must have no transparent pixels.

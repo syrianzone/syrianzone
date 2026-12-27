@@ -96,17 +96,19 @@ test('every immutable prefix is a public directory', function () {
 test('every offline API path is a registered route the client calls', function () {
     $routes = serviceWorkerRoutes();
 
-    foreach (serviceWorkerList('OFFLINE_API_PATHS') as $path) {
+    $apiPaths = [...serviceWorkerList('OFFLINE_API_PATHS'), ...serviceWorkerList('TODAY_API_PATHS')];
+
+    foreach ($apiPaths as $path) {
         expect(array_key_exists(serviceWorkerRouteUri($path), $routes))
             ->toBeTrue("public/sw.js caches {$path}, which is not a registered GET route.");
     }
 
     // Authenticated API endpoints must never be placed in the shared runtime
     // SWR cache (e.g. /api/v1/quran-bookmarks holds user-specific data).
-    expect(serviceWorkerList('OFFLINE_API_PATHS'))
+    expect($apiPaths)
         ->not->toContain('/api/v1/quran-bookmarks');
 
-    foreach (serviceWorkerList('OFFLINE_API_PATHS') as $path) {
+    foreach ($apiPaths as $path) {
         $route = $routes[serviceWorkerRouteUri($path)] ?? null;
         if ($route === null) {
             continue;

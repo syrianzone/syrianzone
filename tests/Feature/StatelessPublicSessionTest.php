@@ -19,6 +19,28 @@ test('anonymous public html requests do not read or write the backing session st
         ->and(DB::table('sessions')->count())->toBe(0);
 });
 
+// public/sw.js opens the saved copy of a marked page while the network hangs.
+test('a page drawn for a guest is marked, also when the guest has a session', function () {
+    $header = PublicHtmlEdgeCache::GUEST_PAGE_HEADER;
+
+    expect($this->get('/games')->assertOk()->headers->get($header))->toBe('1');
+
+    $withSession = $this->withCookie(config('session.cookie'), 'guest-session')->get('/games')->assertOk();
+    expect($withSession->headers->get($header))->toBe('1')
+        ->and($withSession->headers->get('Cache-Control'))->toContain('private');
+});
+
+test('the page of an account, a failure and an Inertia answer are not marked', function () {
+    $header = PublicHtmlEdgeCache::GUEST_PAGE_HEADER;
+
+    expect($this->get('/no-such-page')->assertNotFound()->headers->has($header))->toBeFalse()
+        ->and($this->get('/games', [
+            'X-Inertia' => 'true',
+            'X-Inertia-Version' => app(HandleInertiaRequests::class)->version(request()),
+        ])->assertOk()->headers->has($header))->toBeFalse()
+        ->and($this->actingAs(User::factory()->create())->get('/games')->assertOk()->headers->has($header))->toBeFalse();
+});
+
 test('non-cacheable web requests still persist sessions to the backing store', function () {
     config(['session.driver' => 'database']);
 

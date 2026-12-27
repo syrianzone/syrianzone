@@ -90,7 +90,7 @@ export function Portrait({ look, mood, wide = false }: PortraitProps): React.Rea
         <path fill={skin} d={`${LOBE_L}${LOBE_R}`} />
         <path fill={skin} d={HEAD} />
       </g>
-      <path fill={shade} d="M420 330h350l86 110-10 62c-70-34-160-34-248-4-60-24-110-18-160 14l-104 40-4-112z" />
+      <path fill={shade} d="M327 470c10-100 110-165 259-165 127 0 225 68 271 163l-11 34c-70-34-160-34-248-4-60-24-110-18-160 14l-104 40z" />
       {marks}
       <path fill="none" stroke={NAVY} strokeWidth="9" d="M276 660c6-36 46-38 56-10 4 14 6 24 12 30M306 674c8-14 22-10 24 4" />
       <path fill={shade} d="M606 634c8-10 30-10 38 0-8 8-30 8-38 0z" />

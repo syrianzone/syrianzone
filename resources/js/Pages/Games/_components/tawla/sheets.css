@@ -238,6 +238,7 @@
     }
 }
 
+.sz-tawla .sz-tawla__board:focus,
 .sz-tawla .sz-tawla__paper:focus {
     outline: none;
 }

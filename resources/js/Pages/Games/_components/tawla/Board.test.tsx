@@ -24,6 +24,10 @@ describe('the open box', () => {
     expect(html).toContain('شيش بيش');
   });
 
+  it('says how many are off the board', () => {
+    expect(drawn('franjieh')).toContain('أنت: 0 لبرّا. هادي: 0 لبرّا.');
+  });
+
   it('writes how many stand where fifteen do', () => {
     expect(drawn('mahbouseh').match(/<b>15<\/b>/g)).toHaveLength(2);
   });

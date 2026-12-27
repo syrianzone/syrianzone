@@ -205,6 +205,16 @@ describe('the dice', () => {
   });
 });
 
+describe('a whole turn', () => {
+  it('wins when that is the only way to play it, and stops nowhere else', () => {
+    // A 6 brings the one on 9 down on the last one in the start; any other way leaves a die without a move.
+    const theirs = { 1: 9, 2: 2, 19: 1, 21: 1, 22: 1, 24: 1 };
+    const board = boardOf('mahbouseh', theirs, { 2: 10, 3: 2, 4: 1, 5: 1, 23: 1 }, [[21, 22], [23]]);
+    const all = turnsFor(board, 1, [6, 3]);
+    expect(new Set(all.map(({ moves: [first] }) => `${first.from}>${first.to}:${first.die}`))).toEqual(new Set(froms(board, [6, 3], 1)));
+  });
+});
+
 describe('one checker walked by both dice', () => {
   it('ends on either die or on both', () => {
     const board = boardOf('franjieh', { 20: 1, 6: 2 }, { 6: 2 });

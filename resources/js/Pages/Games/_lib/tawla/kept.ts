@@ -2,7 +2,7 @@
 import { readSave, writeSave } from '../scores';
 import { RIVALS, type DuelMode } from '../duelMatch';
 import { BAR, CHECKERS, START, across, other, wonBy, type Board, type Kind, type Side } from './board';
-import { newMatch, isFinished, type Match } from './match';
+import { newMatch, nextGame, isFinished, type Match } from './match';
 import { piecesOf } from './pieces';
 import type { Level } from './players';
 
@@ -73,10 +73,15 @@ export function readKept(): Kept {
 
 export const writeKept = (kept: Kept): void => writeSave('tawla', kept);
 
-/** A match as it is left when the page closes: between two throws. A turn left in the middle is thrown again. */
-export function leftAt(match: Match, { knower, heeded }: Watchers): Kept['waiting'] {
+/**
+ * A match as it is left when the page closes: between two throws, or at the next game when one has just ended. Null in
+ * the middle of a turn, before anybody has begun, and once the match is finished.
+ */
+export function leftAt(match: Match, watchers: Watchers): Kept['waiting'] {
   const { kind, score, phase, turn, board, games, caught } = match;
-  return phase === 'start' || phase === 'throw' ? { kind, score, phase, turn, board, games, caught, knower, heeded } : null;
+  if (phase === 'over') return isFinished(match) ? null : leftAt(nextGame(match), watchers);
+  if (phase !== 'throw' && (phase !== 'start' || games === 0)) return null;
+  return { kind, score, phase, turn, board, games, caught, knower: watchers.knower, heeded: watchers.heeded };
 }
 
 export function resumed({ kind, score, phase, turn, board, games, caught }: NonNullable<Kept['waiting']>): Match {

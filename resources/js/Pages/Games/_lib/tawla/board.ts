@@ -248,6 +248,7 @@ export function turnsFor(board: Board, side: Side, dice: readonly number[]): Tur
   // One die played of two that differ: the larger, when it can be.
   const largest = Math.max(...last.map(({ moves }) => moves[0].die));
   const full = last[0]?.moves.length === 1 && dice.length > 1 ? last.filter(({ moves }) => moves[0].die === largest) : last;
-  // A game that is won is a whole turn, however many dice are left.
-  return [...new Set([...won, ...full])].map(({ moves, board: after }) => ({ moves, board: after }));
+  // A game that is won is a whole turn, however many dice are left, and leaves no other that plays fewer than all.
+  const whole = last[0]?.moves.length === dice.length;
+  return [...new Set(won.length === 0 || whole ? [...won, ...full] : won)].map(({ moves, board: after }) => ({ moves, board: after }));
 }

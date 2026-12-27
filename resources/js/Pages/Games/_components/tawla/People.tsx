@@ -1,6 +1,8 @@
 import React from 'react';
 import { cn } from '@/Lib/utils';
+import type { Advice } from '../../_lib/tawla/advice';
 import type { Side } from '../../_lib/tawla/board';
+import { turnName } from '../../_lib/tawla/names';
 import { WATCHER_NAMES, type Speaker } from '../../_lib/tawla/talk';
 import type { Said } from '../../_lib/tawla/useTalk';
 import { Portrait, type AnyMood } from '../table/Face';
@@ -21,23 +23,30 @@ interface PeopleProps {
   face: number | null;
   mood: AnyMood;
   said: Said | null;
-  /** Each of the two watchers has something to show: a tap plays it. */
-  onHeed: ((who: Side) => void) | null;
+  /** Whose turn it is, and what each of the two watchers would play: a tap plays it. */
+  side: Side;
+  advice: Advice | null;
+  onHeed: (who: Side) => void;
 }
 
 /** Everybody around the board but the reader, and what one of them says. */
-export function People({ face, mood, said, onHeed }: PeopleProps): React.ReactElement {
+export function People({ face, mood, said, side, advice, onHeed }: PeopleProps): React.ReactElement {
   const talks = (who: Speaker): string | false => said?.who === who && 'sz-tawla__person--talks';
   const watcher = (who: Side): React.ReactElement => {
     const seat = cn('sz-tawla__person', who === 0 ? 'sz-tawla__person--first' : 'sz-tawla__person--second', talks(who));
-    if (!onHeed)
+    if (!advice)
       return (
         <span className={seat} aria-hidden="true">
           <Person look={WATCHER_LOOKS[who]} />
         </span>
       );
     return (
-      <button type="button" className={cn(seat, 'sz-tawla__person--points', `sz-tawla__person--way-${who}`)} aria-label={`رأي ${WATCHER_NAMES[who]}`} onClick={() => onHeed(who)}>
+      <button
+        type="button"
+        className={cn(seat, 'sz-tawla__person--points', `sz-tawla__person--way-${who}`)}
+        aria-label={`رأي ${WATCHER_NAMES[who]}: ${turnName(advice[who].moves, side)}`}
+        onClick={() => onHeed(who)}
+      >
         <Person look={WATCHER_LOOKS[who]} mood="happy" />
       </button>
     );

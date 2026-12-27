@@ -1,6 +1,7 @@
 import React from 'react';
 import { confirmDialog } from '@/Lib/confirm';
 import { isFinished } from '../_lib/tawla/match';
+import type { Kept } from '../_lib/tawla/kept';
 import { kindName } from '../_lib/tawla/names';
 import { useTawla, type TawlaTable } from '../_lib/tawla/useTawla';
 import { useFocusRescue } from '../_lib/useFocusRescue';
@@ -53,14 +54,19 @@ export default function Tawla(): React.ReactElement {
   const playing = screen === 'table';
   const mayAsk = moves.length > 0 && match.phase === 'move';
 
+  /** A match that has begun is not lost without a yes. */
+  const mayDrop = async (): Promise<boolean> =>
+    kept.waiting === null || confirmDialog({ title: 'بدء مباراة جديدة؟', description: 'ستضيع المباراة الحالية.', confirmText: 'مباراة جديدة', cancelText: 'متابعة اللعب', destructive: true });
   const leave = async (): Promise<void> => {
-    const sure =
-      !playing ||
-      match.throws === 0 ||
-      (await confirmDialog({ title: 'بدء مباراة جديدة؟', description: 'ستضيع المباراة الحالية.', confirmText: 'مباراة جديدة', cancelText: 'متابعة اللعب', destructive: true }));
-    if (!sure) return;
+    if (!(await mayDrop())) return;
     table.keep({ waiting: null });
     table.leave();
+  };
+  const choose = async (part: Partial<Kept>): Promise<void> => {
+    if (await mayDrop()) table.keep({ ...part, waiting: null });
+  };
+  const sit = async (goOn: boolean): Promise<void> => {
+    if (goOn || (await mayDrop())) table.sit(goOn);
   };
 
   return (
@@ -79,7 +85,7 @@ export default function Tawla(): React.ReactElement {
       <TawlaBar names={names} match={screen === 'door' || screen === 'how' ? { ...match, score: [0, 0] } : match} open={playing} />
       <div ref={root} className="sz-tawla">
         {!playing && <Cafe />}
-        {screen === 'door' && <Door kept={kept} keep={table.keep} onSit={table.sit} />}
+        {screen === 'door' && <Door kept={kept} onChoose={(part) => void choose(part)} onSit={(goOn) => void sit(goOn)} />}
         {screen === 'how' && (
           <div className="sz-tawla__bill">
             <div className="sz-tawla__paper" data-focus-rest="" tabIndex={-1}>
@@ -97,7 +103,7 @@ export default function Tawla(): React.ReactElement {
           <div className="sz-tawla__table">
             <div className="sz-tawla__cafe">
               <Cafe />
-              <People face={face} mood={moodOf(table)} said={said} onHeed={advice && table.heed} />
+              <People face={face} mood={moodOf(table)} said={said} side={match.turn} advice={advice} onHeed={table.heed} />
             </div>
             <div className="sz-tawla__middle">
               <Board match={match} names={names} settled={table.settled} moves={moves} advice={advice} onPlay={table.play} />

@@ -26,7 +26,7 @@ export function Choice<T extends string | number>({ label, options, value, onCho
           aria-pressed={option.value === value}
           onClick={() => {
             playSound('tap');
-            onChoose(option.value);
+            if (option.value !== value) onChoose(option.value);
           }}
         >
           {option.name}
@@ -38,12 +38,13 @@ export function Choice<T extends string | number>({ label, options, value, onCho
 
 interface DoorProps {
   kept: Kept;
-  keep: (part: Partial<Kept>) => void;
+  /** Something other than what is chosen now. */
+  onChoose: (part: Partial<Kept>) => void;
   onSit: (goOn: boolean) => void;
 }
 
 /** The café before a match: the box on the table, which game, against whom, and how good they are. */
-export function Door({ kept, keep, onSit }: DoorProps): React.ReactElement {
+export function Door({ kept, onChoose, onSit }: DoorProps): React.ReactElement {
   const { kind, mode, rival, level, waiting } = kept;
   const friends = mode === 'friend';
   return (
@@ -52,7 +53,7 @@ export function Door({ kept, keep, onSit }: DoorProps): React.ReactElement {
         <ClosedBox />
       </button>
       <div className="sz-tawla__choices">
-        <Choice label="اللعبة" options={KINDS.map((one) => ({ value: one.kind, name: one.name }))} value={kind} onChoose={(next) => keep({ kind: next, waiting: null })} />
+        <Choice label="اللعبة" options={KINDS.map((one) => ({ value: one.kind, name: one.name }))} value={kind} onChoose={(next) => onChoose({ kind: next })} />
         <div className="sz-tawla__rivals" role="group" aria-label="مين مقابلكن؟">
           {RIVALS.map((face, i) => (
             <button
@@ -61,7 +62,7 @@ export function Door({ kept, keep, onSit }: DoorProps): React.ReactElement {
               aria-pressed={!friends && rival === i}
               onClick={() => {
                 playSound('tap');
-                keep({ rival: i, mode: 'computer', waiting: null });
+                if (friends || rival !== i) onChoose({ rival: i, mode: 'computer' });
               }}
             >
               <span>
@@ -75,7 +76,7 @@ export function Door({ kept, keep, onSit }: DoorProps): React.ReactElement {
             aria-pressed={friends}
             onClick={() => {
               playSound('tap');
-              keep({ mode: 'friend', waiting: null });
+              if (!friends) onChoose({ mode: 'friend' });
             }}
           >
             <span>
@@ -84,7 +85,7 @@ export function Door({ kept, keep, onSit }: DoorProps): React.ReactElement {
             صديق
           </button>
         </div>
-        {!friends && <Choice label="المستوى" options={LEVELS.map((one) => ({ value: one.level, name: one.name }))} value={level} onChoose={(next) => keep({ level: next, waiting: null })} />}
+        {!friends && <Choice label="المستوى" options={LEVELS.map((one) => ({ value: one.level, name: one.name }))} value={level} onChoose={(next) => onChoose({ level: next })} />}
         <div className="sz-tawla__foot">
           <button type="button" className="sz-tawla__go" onClick={() => onSit(waiting !== null)}>
             {waiting ? 'كمّلوا الدور' : 'يلا!'}

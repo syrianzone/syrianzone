@@ -22,6 +22,8 @@ export function ThrowKey({ onThrow, children }: { onThrow: () => void; children:
       className={cn('sz-tawla__throw', shaking && 'sz-tawla__throw--shaking')}
       onPointerDown={(event) => event.button === 0 && setShaking(true)}
       onPointerCancel={() => setShaking(false)}
+      // A mouse that is dragged off the key lets go somewhere else.
+      onPointerLeave={() => setShaking(false)}
       onPointerUp={(event) => {
         if (!shaking) return;
         letGo.current = event.timeStamp;

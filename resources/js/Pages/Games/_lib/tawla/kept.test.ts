@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GAMES_SAVE_KEYS } from '../scores';
 import { moved, newBoard } from './board';
 import { NEW_HERE, leftAt, readKept, resumed, writeKept } from './kept';
-import { newMatch, offered, played, thrown, tossed } from './match';
+import { newMatch, offered, played, thrown, tossed, type Match } from './match';
 import { heights } from './pieces';
 
 let store: Map<string, string>;
@@ -36,6 +36,17 @@ describe('what the table remembers', () => {
     const match = thrown(tossed(newMatch('franjieh'), [4, 2]), [3, 1]);
     expect(leftAt(match, watchers)).toBeNull();
     expect(leftAt(played(match, offered(match)[0]), watchers)).toBeNull();
+  });
+
+  it('keeps the score of a game that has just ended, and the next one to play', () => {
+    const lost: Match = { ...tossed(newMatch('franjieh'), [4, 2]), phase: 'over', won: { by: 1, points: 2, how: 'mars' }, score: [0, 2], games: 1 };
+    expect(leftAt(lost, watchers)).toMatchObject({ score: [0, 2], phase: 'throw', turn: 1, games: 1, board: newBoard('franjieh') });
+    expect(leftAt({ ...lost, score: [0, 3] }, watchers)).toBeNull();
+  });
+
+  it('keeps no match that nobody has begun', () => {
+    expect(leftAt(newMatch('franjieh'), watchers)).toBeNull();
+    expect(leftAt(tossed(newMatch('franjieh'), [4, 4]), watchers)).toBeNull();
   });
 
   it('puts whoever is held back under the others', () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BAR, CHECKERS, OFF, START, isLocked, type Side } from './board';
 import { throwDice, type Throw } from './dice';
 import { TARGET, canUndo, isFinished, newMatch, nextGame, offered, passed, played, thrown, tossed, undone, type Match } from './match';
-import { heights } from './pieces';
+import { heights, piecesOf } from './pieces';
 
 const begun = (kind: Match['kind'], turn: Side = 0): Match => tossed(newMatch(kind), turn === 0 ? [5, 2] : [2, 5]);
 
@@ -57,6 +57,16 @@ describe('a turn', () => {
     expect(hit.caught).toEqual([1, 0]);
     expect(hit.board.at[1][BAR]).toBe(1);
     agree(hit);
+    expect(undone(hit).caught).toEqual([0, 0]);
+  });
+
+  it('forgets the one it caught, though it let another go with the same move', () => {
+    const at = (places: Record<number, number>): number[] => Array.from({ length: BAR + 1 }, (_, point) => places[point] ?? 0);
+    const start = begun('mahbouseh');
+    const board = { ...start.board, at: [at({ 10: 1, [START]: 14 }), at({ 15: 1, 18: 1, [START]: 13 })] as [number[], number[]], held: [[], [15]] as [number[], number[]] };
+    const match = thrown({ ...start, board, pieces: piecesOf(board) }, [3, 1]);
+    const hit = played(match, offered(match).find(({ from, die }) => from === 10 && die === 3)!);
+    expect(hit).toMatchObject({ caught: [1, 0], board: { held: [[], [18]] } });
     expect(undone(hit).caught).toEqual([0, 0]);
   });
 

@@ -17,6 +17,8 @@ interface Step {
   board: Board;
   pieces: readonly Piece[];
   left: readonly number[];
+  /** How many of the other side each has held or hit. */
+  caught: readonly [number, number];
 }
 
 export interface Match extends Step {
@@ -35,9 +37,8 @@ export interface Match extends Step {
   now: number;
   /** Counts the throws, of one die or two. */
   throws: number;
-  /** Games finished, and how many of the other side each has held or hit. */
+  /** Games finished. */
   games: number;
-  caught: readonly [number, number];
 }
 
 const add = (pair: readonly [number, number], side: Side, by: number): [number, number] => (side === 0 ? [pair[0] + by, pair[1]] : [pair[0], pair[1] + by]);
@@ -77,7 +78,7 @@ export function played(match: Match, move: Move): Match {
     pieces,
     left,
     now,
-    before: [...before, { board: match.board, pieces: match.pieces, left: match.left }],
+    before: [...before, { board: match.board, pieces: match.pieces, left: match.left, caught: match.caught }],
     caught: caughtBy(match.board, turn, move.to) ? add(match.caught, turn, 1) : match.caught,
   };
   const won = wonBy(board);
@@ -89,12 +90,9 @@ export const canUndo = ({ phase, before }: Match): boolean => (phase === 'move' 
 
 /** One move back, as long as the dice are still on the board. */
 export function undone(match: Match): Match {
-  const { before, turn, caught } = match;
-  const last = before.at(-1);
+  const last = match.before.at(-1);
   if (!last || !canUndo(match)) return match;
-  const free = (board: Board): number => board.held[other(turn)].length + board.at[other(turn)][25];
-  const lost = Math.max(free(match.board) - free(last.board), 0);
-  return { ...match, ...last, before: before.slice(0, -1), phase: 'move', caught: add(caught, turn, -lost), now: match.now + 1 };
+  return { ...match, ...last, before: match.before.slice(0, -1), phase: 'move', now: match.now + 1 };
 }
 
 /** The dice go to the other side; the game is over when neither will ever move again. */

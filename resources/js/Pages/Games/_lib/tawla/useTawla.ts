@@ -5,13 +5,14 @@ import { playSound } from '../gameSounds';
 import { oneOf } from '../microbus/chance';
 import { useMatchRecord, type MatchRecord } from '../useMatchRecord';
 import { adviceFor, type Advice } from './advice';
-import { BAR, OFF, caughtBy, type Move, type Side } from './board';
+import { OFF, caughtBy, type Move, type Side } from './board';
 import { callOf, throwDice } from './dice';
 import { NEW_HERE, leftAt, readKept, resumed, writeKept, type Kept, type Watchers } from './kept';
 import { canUndo, isFinished, newMatch, nextGame, offered, passed, played, thrown, tossed, undone, type Match } from './match';
-import { LEVELS } from './names';
+import { LEVELS, moveName, turnName } from './names';
 import { chosenTurn } from './players';
 import { remarksOn, type Remark } from './remarks';
+import { WATCHER_NAMES } from './talk';
 import { useTalk, type Said } from './useTalk';
 
 /** The café from its door, how to play, the board, and the bill. */
@@ -30,8 +31,6 @@ function soundOf({ board, turn }: Match, { to, die }: Move): void {
   else if (to === OFF) playSound('off', { value: board.at[turn][OFF] + 1, pan });
   else playSound('checker', { force: die / 6, pan });
 }
-
-const wordsOf = ({ from, to }: Move): string => `${from === BAR ? 'دخول' : `من ${from}`} ${to === OFF ? 'لبرّا' : `إلى ${to}`}`;
 
 export interface TawlaTable {
   screen: Screen;
@@ -102,12 +101,10 @@ export function useTawla(): TawlaTable {
     });
   }, []);
 
-  // A match is kept at every throw, for whoever closes the page and comes back.
+  // A match is kept at every throw and at the end of every game, for whoever closes the page and comes back.
   useEffect(() => {
-    if (screen !== 'table') return;
-    const waiting = leftAt(match, watchers);
-    if (waiting) keep({ waiting });
-    else if (match.phase === 'over' && isFinished(match)) keep({ waiting: null });
+    const { phase: now } = match;
+    if (screen === 'table' && (now === 'start' || now === 'throw' || now === 'over')) keep({ waiting: leftAt(match, watchers) });
   }, [screen, match, watchers, keep]);
 
   /** The match goes on, and the café has its say. */
@@ -140,7 +137,7 @@ export function useTawla(): TawlaTable {
       const next = played(match, move);
       go(next);
       const { won } = next;
-      setAnnouncement(`${names[turn]}: ${wordsOf(move)}.${won ? ` الدور ${names[won.by]}${won.points === 2 ? '، مارس' : ''}.` : ''}`);
+      setAnnouncement(`${names[turn]}: ${moveName(move, turn, friends ? turn : 0)}.${won ? ` الدور ${names[won.by]}${won.points === 2 ? '، مارس' : ''}.` : ''}`);
       if (!won) return;
       playSound(friends || won.by === 0 ? 'win' : 'loss');
       if (!friends && isFinished(next)) finish(outcomeFor<Side>(won.by, 0));
@@ -240,6 +237,7 @@ export function useTawla(): TawlaTable {
       setAdvice(next);
       if (!next) return;
       playSound('page');
+      setAnnouncement(WATCHER_NAMES.map((name, i) => `${name}: ${turnName(next[i].moves, turn)}.`).join(' '));
       const who = oneOf([0, 1] as const);
       say([{ words: { who, moment: next[0] === next[1] ? 'agree' : 'advice' }, chance: 1 }]);
     },

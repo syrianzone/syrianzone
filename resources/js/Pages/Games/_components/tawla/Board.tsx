@@ -47,6 +47,10 @@ function describe(board: Points, point: number, names: readonly [string, string]
   return theirs > 0 ? `${names[1]} ${theirs}` : 'فاضية';
 }
 
+/** Who is off the board, and who waits to come in, for whoever does not see it. */
+const describeOff = ({ at }: Points, names: readonly [string, string]): string =>
+  names.map((name, side) => `${name}: ${at[side][OFF]} لبرّا${at[side][BAR] > 0 ? ` و${at[side][BAR]} مضروب` : ''}.`).join(' ');
+
 interface BoardProps {
   match: Match;
   names: readonly [string, string];
@@ -122,8 +126,18 @@ export function Board({ match, names, settled, moves, advice, onPlay }: BoardPro
   };
 
   return (
-    <div ref={root} className="sz-tawla__board" dir="ltr" role="group" aria-label="لوح الطاولة">
+    <div
+      ref={root}
+      className="sz-tawla__board"
+      dir="ltr"
+      role="group"
+      aria-label="لوح الطاولة"
+      data-focus-rest=""
+      tabIndex={-1}
+      onKeyDown={(event) => event.key === 'Escape' && setPicked(null)}
+    >
       <BoardArt />
+      <p className="sr-only">{describeOff(board, names)}</p>
       <div data-focus-group="points">
         {POINTS.map((shown) =>
           spot(own(shown), `الخانة ${own(shown)}، ${describe(board, shown, names)}`, isBelow(shown) ? 'sz-tawla__spot--below' : 'sz-tawla__spot--above', { x: leftOf(shown) }),

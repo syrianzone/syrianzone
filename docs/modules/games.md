@@ -870,8 +870,10 @@ The microbus has more to say than a table: its horns, engine, cassette and hen a
 made in `_lib/microbus/`, and leave through the same desk and the same mute.
 
 Nothing sounds before the player's first tap or key, as browsers require
-(`wakeOnGesture`; a finger counts when it lifts, not when it lands). The games page
-listens for it too, so a game opened from there is heard from its first card. One
+(`wakeOnGesture`; a finger counts when it lifts, not when it lands). A sound asked for
+just before, or while the phone is still waking, waits up to a second for it
+(`whenAwake`). The games page listens too, so a game opened from there is heard from
+its first card. One
 button in the header mutes every game, and the choice is kept on the device
 (`sz-chess-muted`: chess had sounds first). A sound is never the only sign of an
 event. Everything leaves through one desk (`gameAudio.ts`): a little more low and

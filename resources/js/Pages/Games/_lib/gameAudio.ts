@@ -36,14 +36,15 @@ function unlockAudio(): void {
   if (muted || typeof window === 'undefined' || !window.AudioContext || navigator.userActivation?.isActive === false) return;
   try {
     context ??= new AudioContext();
-    if (context.state !== 'running') void context.resume().catch(() => undefined);
+    void context.resume().then(playWaiting, () => undefined);
   } catch {
     // Audio support is optional. Visual and screen reader feedback stay on.
   }
 }
 
-/** A finger counts as a gesture when it lifts, not when it lands, and a screen reader may only click. */
-const GESTURES = ['pointerdown', 'touchend', 'click', 'keydown'] as const;
+/** A finger counts as a gesture when it lifts, not when it lands, and a screen reader may only click.
+ * What it lifts from may have left the page meanwhile, and its touchend with it: then there is only the pointerup. */
+const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const;
 
 /** Wake the sound with the next gesture, and with any after the phone has put it to sleep. Returns what ends it. */
 export function wakeOnGesture(): () => void {
@@ -56,6 +57,28 @@ export function wakeOnGesture(): () => void {
 /** Where a sound goes now, or null while muted or before the first gesture. */
 export function liveAudio(): AudioContext | null {
   return context && !muted && context.state === 'running' ? context : null;
+}
+
+type Sound = (audio: AudioContext) => void;
+
+/** How long a sound may wait. Later, nobody would know what it was for. */
+const WAIT_MS = 1_000;
+let waiting: readonly { sound: Sound; asked: number }[] = [];
+
+const fresh = ({ asked }: { asked: number }): boolean => performance.now() - asked < WAIT_MS;
+
+/** Play it now, or in a moment: a phone needs one to wake, and a swipe asks before the finger lifts. */
+export function whenAwake(sound: Sound): void {
+  const audio = liveAudio();
+  if (audio) sound(audio);
+  else if (!muted) waiting = [...waiting.filter(fresh), { sound, asked: performance.now() }];
+}
+
+function playWaiting(): void {
+  const audio = liveAudio();
+  const due = waiting.filter(fresh);
+  waiting = [];
+  if (audio) due.forEach(({ sound }) => sound(audio));
 }
 
 /** One touch of one material. */

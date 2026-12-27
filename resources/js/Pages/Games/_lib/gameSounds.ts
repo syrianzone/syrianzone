@@ -1,4 +1,4 @@
-import { liveAudio, playNotes, type Note } from './gameAudio';
+import { playNotes, whenAwake, type Note } from './gameAudio';
 import { FALL_S, type Material } from './soundBank';
 import { pitch, soundWorld, worldNamed, type SoundWorld, type SoundWorldName } from './soundWorlds';
 
@@ -301,30 +301,28 @@ export function enterSoundWorld(slug: string): void {
   place = worldNamed(slug);
 }
 
-function play(key: string, notes: () => Note[]): boolean {
-  const audio = liveAudio();
-  if (!audio) return false;
-  const now = audio.currentTime;
-  const before = heard.get(key);
-  if (before && now - before.at < REPEAT_S) return false;
-  const often = 1 + (before ? before.often * Math.exp((before.at - now) / TIRED_S) : 0);
-  heard.set(key, { at: now, often });
-  playNotes(audio, notes(), soundWorld(place).room, now, 1 / (1 + 0.14 * (often - 1)));
-  return true;
+function play(key: string, notes: () => Note[], felt?: number[]): void {
+  whenAwake((audio) => {
+    const now = audio.currentTime;
+    const before = heard.get(key);
+    if (before && now - before.at < REPEAT_S) return;
+    const often = 1 + (before ? before.often * Math.exp((before.at - now) / TIRED_S) : 0);
+    heard.set(key, { at: now, often });
+    playNotes(audio, notes(), soundWorld(place).room, now, 1 / (1 + 0.14 * (often - 1)));
+    if (felt && 'vibrate' in navigator) navigator.vibrate(felt);
+  });
 }
 
-/** Play a sound now; silent while muted, or before the player has touched the page. */
+/** Play a sound now, or as soon as the phone is awake; silent while muted. */
 export function playSound(sound: GameSound, moment?: Moment): void {
-  if (!play(sound, () => notesOf(place, sound, moment))) return;
-  const felt = TOUCH[sound];
-  if (felt && 'vibrate' in navigator) navigator.vibrate(felt);
+  play(sound, () => notesOf(place, sound, moment), TOUCH[sound]);
 }
 
 /** Where a seat is heard from, the reader's being the first: at the bottom, then to the right and around. */
 const SEAT_PAN = [0, 0.5, 0, -0.5];
 
 /** Let whoever has this portrait be heard saying a line, from their seat at the table. */
-export const playWords = (portrait: number, text: string, seat: number): void => void play('words', () => mumble(portrait, text, SEAT_PAN[seat]));
+export const playWords = (portrait: number, text: string, seat: number): void => play('words', () => mumble(portrait, text, SEAT_PAN[seat]));
 
 /** What a bid sounds like: from `bold` up it is knocked twice. */
 export function bidMoment(said: { seat: number; value: number } | { seat: number; pass: true } | undefined, bold: number, me = 0): Moment | undefined {

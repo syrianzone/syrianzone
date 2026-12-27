@@ -449,7 +449,6 @@
     place-items: center;
     height: 5rem;
     --work: 0.6;
-    --charge: 0.8;
 }
 
 .sz-kah__picture svg {

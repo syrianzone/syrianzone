@@ -32,12 +32,17 @@ function placeOfKey(event: KeyboardEvent, { house }: Scene): Place | null {
   return event.code === 'Space' && !(event.target as Element).closest('button, a, input') ? 'lever' : null;
 }
 
-/** What changes on every frame goes straight to the page. */
-function mark(root: HTMLElement, { house }: Scene): void {
-  const set = (of: HTMLElement | null, name: string, value: number): void => of?.style.setProperty(name, value.toFixed(3));
-  set(root, '--moon', house.moon);
-  set(root, '--heat', house.heat);
-  set(root, '--charge', house.charge);
+/**
+ * What changes on every frame goes straight to the page, on the part that shows it and only when it changed: on the
+ * root, the browser would work out the style of the whole house again on every frame, and run out of memory.
+ */
+export function mark(root: HTMLElement, { house }: Scene): void {
+  const set = (of: HTMLElement | null, name: string, value: number): void => {
+    const now = value.toFixed(3);
+    if (of && of.style.getPropertyValue(name) !== now) of.style.setProperty(name, now);
+  };
+  set(root.querySelector('.sz-kah__moon'), '--moon', house.moon);
+  set(root.querySelector('.sz-kah__panel'), '--heat', house.heat);
   for (const id of THING_IDS) {
     const work = id === 'battery' ? house.charge : house.things[id].work;
     set(placeOf(root, id), '--work', work);

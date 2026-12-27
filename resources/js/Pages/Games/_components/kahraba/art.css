@@ -39,7 +39,7 @@
 }
 
 .sz-kah-art__charge {
-    transform: scaleX(var(--charge, 0));
+    transform: scaleX(var(--work, 0));
     transform-box: fill-box;
     transform-origin: 100% 50%;
 }

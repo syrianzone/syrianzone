@@ -3,7 +3,8 @@
    `.sz-kah` is a size container, so the whole house fits the page without
    scrolling. The state of the light is a class of `.sz-kah__night`; what
    changes on every frame comes in custom properties (`--moon`, `--heat`,
-   `--charge`, `--work`). Rooms are in `rooms.css`, drawings in `art.css`. */
+   `--work`, `--left`), each on the part that shows it. Rooms are in
+   `rooms.css`, drawings in `art.css`. */
 .sz-world--kahraba {
     --kah-ink: #1b1035;
     --kah-paper: #fff8e8;

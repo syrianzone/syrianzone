@@ -1,6 +1,6 @@
 // The neighbours on the stairs: one from each side of Syria, each in the words of his own town, with its dish in his hands.
 
-export type NeighbourId = 'damascus' | 'aleppo' | 'homs' | 'hama' | 'idlib' | 'latakia' | 'deir-ezzor' | 'qamishli' | 'daraa' | 'suwayda';
+export type NeighbourId = 'damascus' | 'aleppo' | 'homs' | 'hama' | 'idlib' | 'latakia' | 'deir-ezzor' | 'hasakah' | 'daraa' | 'suwayda';
 
 /** What a visit goes through. */
 export type VisitMoment = 'knock' | 'cable' | 'offended' | 'leaves' | 'gift';
@@ -108,8 +108,8 @@ export const NEIGHBOURS: readonly Neighbour[] = [
     dark: 'وخّروا، ما أشوف الدرب!',
   },
   {
-    id: 'qamishli',
-    city: 'القامشلي',
+    id: 'hasakah',
+    city: 'الحسكة',
     dish: 'كليجة من الجزيرة',
     knock: ['مرحبا! شلومو! روجباش!', 'شلونكم؟ بس سلك زغير!', 'قمحنا للكل، والكهربا؟'],
     cable: ['شكراً! تودي! سباس!', 'بيتكم عامر يا طيبين!'],

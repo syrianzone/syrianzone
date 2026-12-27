@@ -87,7 +87,7 @@ const FOOD: Readonly<Record<NeighbourId, React.ReactElement>> = {
       ))}
     </>
   ),
-  qamishli: (
+  hasakah: (
     <>
       {([[18, 22], [32, 17], [46, 22], [25, 28], [40, 28]] as const).map(([x, y]) => (
         <g key={x}>

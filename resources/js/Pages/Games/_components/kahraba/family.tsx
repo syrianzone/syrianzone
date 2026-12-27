@@ -2,7 +2,7 @@ import React, { memo } from 'react';
 import type { NeighbourId } from '../../_lib/kahraba/neighbours';
 import type { FamilyMood } from '../../_lib/kahraba/scene';
 import type { PersonId } from '../../_lib/kahraba/talk';
-import { Line, RIDER_LOOKS, Scarf } from '../microbus/riders';
+import { GirlsHair, Line, RIDER_LOOKS, Scarf } from '../microbus/riders';
 import { Portrait } from '../table/Face';
 import { NAVY, type Look } from '../table/looks';
 import { NEIGHBOUR_LOOKS } from './neighbours';
@@ -49,7 +49,7 @@ const LOOKS: Readonly<Record<Exclude<PersonId, 'neighbour'>, Look>> = {
     clothes: '#2aa39a',
     over: (
       <>
-        {GIRL.over}
+        <GirlsHair />
         <Rollers />
       </>
     ),

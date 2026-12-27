@@ -6,16 +6,16 @@ import { LOOKS, NAVY, NEAR, QUIFF, type Look } from '../table/looks';
 const SCARF =
   'M236 600c-26-250 110-440 350-440 236 0 366 180 336 430-10 110-50 190-96 250l84 640H280l66-636c-66-70-102-150-110-244zM352 560c-6-136 88-228 232-228 146 0 244 88 246 224 0 140-96 236-242 236-142 0-232-98-236-232z';
 const PARTED = 'M318 486c-60-150 40-300 262-306 230-6 344 120 296 306-10 20-20 34-34 44-6-70-40-126-106-150-120 40-250 30-330-26-34 36-46 76-88 132z';
-export const MOUSTACHE = 'M486 700c26-44 84-50 124-20 40-30 98-24 126 18-20 34-80 44-126 18-44 28-102 20-124-16z';
+const MOUSTACHE = 'M486 700c26-44 84-50 124-20 40-30 98-24 126 18-20 34-80 44-126 18-44 28-102 20-124-16z';
 export const GREY_TEMPLES = 'M300 466c-10 40-4 100 12 136 24-4 42-14 58-30-10-36-2-90 14-130zM868 468c4 46 0 90-14 124-14-6-22-14-28-26 2-40 0-70-8-108z';
 export const GREY_MOUSTACHE = 'M470 702c26-52 96-56 140-22 44-34 112-28 140 18-20 46-90 56-140 24-48 34-118 26-140-20z';
-const KEFFIYEH = 'M250 640c-30-260 90-480 330-480 244 0 372 190 340 440-4 90-20 150-46 200l70 640H250l40-610c-24-60-36-120-40-190z';
-const KEFFIYEH_FACE = 'M346 520c10-110 100-170 236-170 142 0 246 60 256 180 0 160-80 262-246 262-160 0-250-110-246-272z';
+/** The cloth from one hem over the head to the other, and back up along the face: open in front, so the neck and the collar show. */
+const KEFFIYEH = 'M176 912C214 800 232 680 234 560c0-54 6-110 16-160 28-150 162-242 332-242s298 92 326 242c12 50 16 106 18 160 4 120 20 240 64 346';
+const KEFFIYEH_FRONT = 'L786 1030c4-70-14-120-24-180 18-60 44-100 60-160 14-70 24-150 16-220-60-52-160-68-246-78-84 10-180 26-240 78-12 50-6 90-2 150 0 80 6 130 22 180 20 60 28 130 14 240z';
 /** The crosses of its cloth that fall on it whole. */
 const CROSSES = [
-  [490, 210], [578, 210], [666, 210], [358, 360], [798, 360], [314, 510], [842, 510], [270, 660], [314, 810], [402, 810],
-  [490, 810], [578, 810], [666, 810], [754, 810], [842, 810], [358, 960], [446, 960], [534, 960], [622, 960], [710, 960],
-  [798, 960], [314, 1110], [402, 1110], [490, 1110], [578, 1110], [666, 1110], [754, 1110], [842, 1110], [270, 1260],
+  [426, 358], [502, 358], [654, 358], [730, 358], [312, 420], [844, 420], [274, 482], [274, 606], [882, 606], [844, 668], [274, 730],
+  [882, 730], [236, 792], [312, 792], [844, 792], [274, 854], [806, 854], [882, 854], [312, 916], [844, 916],
 ].map(([x, y]) => `M${x} ${y}l26 26m0-26l-26 26`).join('');
 const CURLS = 'M300 470c-70 30-130 110-110 200-40 60-20 150 50 190 60 40 120 30 160-10l400-10c50 50 130 50 170-10 50-50 50-130 10-180 20-90-30-160-90-190z';
 const FRINGE =
@@ -38,17 +38,24 @@ export function Scarf({ colour, fold }: { colour: string; fold: string }): React
   );
 }
 
-/** The cloth on the head, with its crosses and its black cord. */
+/** A man's cloth, with its crosses and its two black cords. */
 export function Keffiyeh({ cloth, cross }: { cloth: string; cross: string }): React.ReactElement {
   return (
     <>
-      <path fill={cloth} fillRule="evenodd" d={`${KEFFIYEH}${KEFFIYEH_FACE}`} />
-      <Line width={15} colour={cross} d={CROSSES} />
-      <Line width={40} colour="#17121c" d="M300 392c60-100 170-140 290-140s230 44 280 130" />
-      <Line width={9} colour="#4b4454" d="M306 350c60-96 166-136 284-136s224 42 274 126" />
+      <path fill={cloth} stroke={NAVY} strokeWidth="9" d={`${KEFFIYEH}${KEFFIYEH_FRONT}`} />
+      <Line width={13} colour={cross} d={CROSSES} />
+      <Line width={9} colour="#c9c0b2" d="M592 330v50" />
+      <Line width={32} colour="#17121c" d="M286 356c66-92 172-130 296-130s234 38 300 126M282 402c68-90 176-126 300-126s238 36 306 122" />
     </>
   );
 }
+
+export const GirlsHair = (): React.ReactElement => (
+  <>
+    <path fill="#7a3f1f" d={FRINGE} />
+    <Line colour="#a9653a" d="M400 300c60-60 200-80 300-30M470 250c60-30 130-36 190-20" />
+  </>
+);
 
 const [KARAM, HADI, MAKDOUS, NOUR] = LOOKS;
 
@@ -131,11 +138,17 @@ const VILLAGE_MAN: Look = {
   view: NEAR,
   skin: '#c98d62',
   shade: '#b0764c',
-  clothes: '#f4f1ea',
+  clothes: '#6d7a45',
   iris: ['#2f2018', '#5a3d28'],
   edge: [KEFFIYEH],
-  dress: null,
-  over: <Keffiyeh cloth="#f7f4ee" cross="#c22f2f" />,
+  behind: <path fill="#b8ad9b" d={KEFFIYEH} />,
+  dress: <path fill="#fff" d="M456 776l84 108 76-106z" />,
+  over: (
+    <>
+      <Keffiyeh cloth="#f7f4ee" cross="#c22f2f" />
+      <path fill="#231a1c" stroke={NAVY} strokeWidth="7" d={MOUSTACHE} />
+    </>
+  ),
 };
 
 /** With headphones. */
@@ -172,8 +185,7 @@ const GIRL: Look = {
   dress: <path fill="#f7d3b4" d="M452 780c40 48 128 50 170 2z" />,
   over: (
     <>
-      <path fill="#7a3f1f" d={FRINGE} />
-      <Line colour="#a9653a" d="M400 300c60-60 200-80 300-30M470 250c60-30 130-36 190-20" />
+      <GirlsHair />
       <circle cx="800" cy="330" r="42" fill="#ffc83d" stroke={NAVY} strokeWidth="9" />
     </>
   ),

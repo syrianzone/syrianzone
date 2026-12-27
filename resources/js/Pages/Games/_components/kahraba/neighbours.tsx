@@ -1,6 +1,6 @@
 import React from 'react';
 import type { NeighbourId } from '../../_lib/kahraba/neighbours';
-import { GREY_MOUSTACHE, GREY_TEMPLES, Keffiyeh, Line, MOUSTACHE, RIDER_LOOKS } from '../microbus/riders';
+import { GREY_MOUSTACHE, GREY_TEMPLES, Keffiyeh, Line, RIDER_LOOKS } from '../microbus/riders';
 import { NAVY, type Look } from '../table/looks';
 import { CAP, CURLED, PEAK } from '../tawla/watchers';
 
@@ -114,14 +114,8 @@ export const NEIGHBOUR_LOOKS: Readonly<Record<NeighbourId, Look>> = {
     ...IN_CLOTH,
     clothes: '#8a6a45',
     dress: <Coat edge="#d9b45a" />,
-    over: (
-      <>
-        {IN_CLOTH.over}
-        <Whiskers colour="#231a1c" d={MOUSTACHE} />
-      </>
-    ),
   },
-  qamishli: {
+  hasakah: {
     ...DARK_HAIRED,
     skin: '#f0c39d',
     shade: '#dea981',

@@ -100,6 +100,24 @@ describe('the breaker', () => {
     expect(house.amps).toBe(9);
   });
 
+  it('pulls out the last one that is still in', () => {
+    const house = lit();
+    for (const id of ['washer', 'heater', 'iron', 'kettle', 'kettle'] as const) house.tap(id);
+    expect(run(house, house.pace.holds + 0.2)).toContainEqual({ type: 'trip', id: 'iron' });
+    expect(house.amps).toBe(9);
+  });
+
+  it('pulls out the cable when that was the last one', () => {
+    const house = lit();
+    for (const id of ['washer', 'heater'] as const) house.tap(id);
+    house.cable = { on: false, left: 5, full: 5 };
+    house.greet();
+    const heard = run(house, house.pace.holds + 0.2);
+    expect(heard.filter(({ type }) => type === 'trip' || type === 'offended')).toEqual([{ type: 'trip', id: 'cable' }, { type: 'offended' }]);
+    expect(house.cable).toBeNull();
+    expect(house.amps).toBe(9);
+  });
+
   it('gives time to take something back', () => {
     const house = lit();
     for (const id of ['washer', 'heater', 'kettle'] as const) house.tap(id);
@@ -264,6 +282,18 @@ describe('people', () => {
     house.greet();
     expect(run(house, 0.2)).toContainEqual({ type: 'gift', candle: true });
     expect(house.lives).toBe(2);
+  });
+
+  it('brings no candle to a game that is over', () => {
+    const house = lit();
+    house.lives = 1;
+    house.things.tv.on = true;
+    house.surge = { left: 0.01, full: 4 };
+    house.cable = { on: true, left: 0.01, full: 8 };
+    const heard = run(house, 1).map(({ type }) => type);
+    expect(heard).toContain('over');
+    expect(heard).not.toContain('gift');
+    expect(house.lives).toBe(0);
   });
 
   it('takes the cable home when the night is lost', () => {

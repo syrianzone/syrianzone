@@ -1143,7 +1143,8 @@ before it goes again.
   long it needs. What is plugged in stays plugged in when the power goes, and
   keeps what it has done; only the kettle cools.
 - **The breaker holds ten amps.** More than that for a moment and it falls, pulls
-  the last plug out and is too hot to lift for a while.
+  the last plug out and is too hot to lift for a while. The neighbour's cable is a
+  plug like the others, and he goes home without it.
 - **A night is a list** (`nights.ts`). `leastTime` works out the shortest time it
   takes, and the tests hold every night to be longer than that. The game has no
   last night: it gets shorter until the candles are gone, so on the two harder

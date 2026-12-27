@@ -13,7 +13,7 @@ export type Loss = 'night' | 'surge' | 'shirt' | 'lift';
 export type HouseEvent =
   | { type: 'night' | 'came' | 'went' | 'trembles' | 'teased' | 'flat' | 'dry' }
   | { type: 'plug' | 'unplug' | 'done' | 'smokes' | 'burnt'; id: ThingId }
-  | { type: 'trip'; id: ThingId | null }
+  | { type: 'trip'; id: Plug | null }
   | { type: 'stillHot' | 'cooled' | 'lifted' | 'dropped' }
   | { type: 'surge' | 'passed' }
   | { type: 'water'; on: boolean }
@@ -22,6 +22,9 @@ export type HouseEvent =
   | { type: 'gift'; candle: boolean }
   | { type: 'strike'; why: Loss }
   | { type: 'won' | 'ended' | 'lost' | 'over' };
+
+/** What can be pulled out of the wall: a thing, or the neighbour's cable. */
+type Plug = ThingId | 'cable';
 
 /** One thing in the house tonight. */
 export interface Plugged {
@@ -96,7 +99,8 @@ export class House {
   /** The stories told since they last ran out. */
   private told: readonly Story[] = [];
   private events: HouseEvent[] = [];
-  private last: ThingId | null = null;
+  /** What was plugged in, the last one at the end. */
+  private plugs: readonly Plug[] = [];
   private cooling = 0;
   private dawn = 0;
   private tide = 0;
@@ -180,7 +184,10 @@ export class House {
     const { cable } = this;
     if (!cable) return;
     if (cable.on) this.cable = null;
-    else this.cable = { on: true, left: CABLE.seconds, full: CABLE.seconds };
+    else {
+      this.cable = { on: true, left: CABLE.seconds, full: CABLE.seconds };
+      this.lastIn('cable');
+    }
     this.say({ type: cable.on ? 'offended' : 'cable' });
   }
 
@@ -191,8 +198,12 @@ export class House {
 
   private plug(id: ThingId): void {
     this.things[id].on = true;
-    this.last = id;
+    this.lastIn(id);
     this.say({ type: 'plug', id });
+  }
+
+  private lastIn(plug: Plug): void {
+    this.plugs = [...this.plugs.filter((one) => one !== plug), plug];
   }
 
   private unplug(id: ThingId): void {
@@ -315,14 +326,14 @@ export class House {
   }
 
   private trip(): void {
-    const { last } = this;
-    const pulled = last && this.things[last].on ? last : null;
-    if (pulled) this.things[pulled].on = false;
+    const pulled = this.plugs.findLast((plug) => (plug === 'cable' ? this.cable?.on : this.things[plug].on)) ?? null;
+    if (pulled && pulled !== 'cable') this.things[pulled].on = false;
     this.breaker = 'hot';
     this.heat = 0;
     this.cooling = this.pace.hot;
     this.trips++;
     this.say({ type: 'trip', id: pulled });
+    if (pulled === 'cable') this.greet();
   }
 
   private strong(dt: number): void {
@@ -401,6 +412,7 @@ export class House {
 
   /** The one in the lift, and the one at the door. */
   private people(dt: number): void {
+    if (this.stage !== 'night') return;
     if (this.stuck && this.power) this.stuck = null;
     if (this.stuck) {
       this.stuck.left -= dt;
@@ -496,7 +508,7 @@ export class House {
     this.night = this.planned();
     this.things = this.set();
     this.stage = 'card';
-    Object.assign(this, { power: false, trembling: false, breaker: 'up', heat: 0, water: false, moon: 0, last: null, surgeIn: null, knockIn: null });
+    Object.assign(this, { power: false, trembling: false, breaker: 'up', heat: 0, water: false, moon: 0, plugs: [], surgeIn: null, knockIn: null });
   }
 
   private strike(why: Loss): void {

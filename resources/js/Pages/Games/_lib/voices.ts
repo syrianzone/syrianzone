@@ -167,6 +167,9 @@ const NOUR: Voice = {
 /** What each of them is known for saying, in the order of `castName`. Karam only plays online, where nobody talks. */
 const OWN: readonly Voice[] = [{}, HADI, MAKDOUS, NOUR];
 
+/** What one of them is known for saying at a moment, for a game with talk of its own. */
+export const knownFor = (who: number, moment: Moment): readonly string[] => OWN[who][moment] ?? [];
+
 /** Lines somebody else at the table cannot leave alone. */
 const ANSWERS: Record<string, { who: number; text: string }> = {
   [MAKDOUS_WINS[0]]: { who: 1, text: 'راح المكتب لعندك شخصياً!' },

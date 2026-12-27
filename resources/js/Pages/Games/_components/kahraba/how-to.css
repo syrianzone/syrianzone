@@ -1,0 +1,156 @@
+/* How to play, in five pictures (`HowTo`): on a sheet before the first night, and in the rules. */
+.sz-kah-how li {
+    display: grid;
+    grid-template-columns: 9.6rem minmax(0, 1fr);
+    gap: 0.8rem;
+    align-items: center;
+    padding-block: 0.45rem;
+}
+
+.sz-kah-how li + li {
+    border-top: 2.5px dashed color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.sz-kah-how p {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: start;
+}
+
+.sz-kah-how b {
+    display: block;
+    font-weight: 700;
+}
+
+.sz-kah-how p > b {
+    font-size: 1.125rem;
+}
+
+.sz-kah-how__picture {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+    height: 4.8rem;
+    overflow: hidden;
+    border-radius: 0.8rem;
+    background: #8fb4ee;
+    color: var(--kah-ink);
+    --work: 0.55;
+}
+
+.sz-kah-how__picture svg {
+    display: block;
+    height: 4rem;
+}
+
+.sz-kah-how__pair {
+    display: flex;
+    gap: 0.9rem;
+    align-items: end;
+}
+
+.sz-kah-how__tapped {
+    position: relative;
+    display: block;
+    flex: none;
+}
+
+.sz-kah-how__finger {
+    position: absolute;
+    top: 52%;
+    left: 55%;
+    width: 1.6rem;
+    animation: sz-kah-tap 0.9s ease-in-out infinite alternate;
+}
+
+.sz-kah-how__picture .sz-kah-how__finger svg {
+    width: 100%;
+    height: auto;
+}
+
+/* The needle is past the end. */
+.sz-kah-how__picture .sz-kah__meter {
+    display: block;
+    width: 4.6rem;
+    height: auto;
+}
+
+.sz-kah-how__picture .sz-kah__cells {
+    flex-direction: row;
+    gap: 0.12rem;
+    width: auto;
+    height: 2.2rem;
+}
+
+.sz-kah-how__picture .sz-kah__cell {
+    border-width: 1.5px;
+    border-radius: 0.2rem;
+}
+
+.sz-kah-how__picture .sz-kah__amps {
+    display: none;
+}
+
+.sz-kah-how__lamp {
+    align-self: start;
+}
+
+.sz-kah-how__lamp .sz-kah__bulb {
+    position: static;
+    width: auto;
+    height: 4.2rem;
+    translate: none;
+}
+
+.sz-kah-how__stuck {
+    --work: 0.5;
+}
+
+.sz-kah-how__stuck .sz-kah-art__sways {
+    transform-origin: 28px -40px;
+    animation: sz-kah-sways 0.9s ease-in-out infinite alternate;
+}
+
+@container kah (max-height: 44rem) {
+    .sz-kah__sheet--how .sz-kah-how li {
+        grid-template-columns: 7.8rem minmax(0, 1fr);
+        padding-block: 0.2rem;
+    }
+
+    .sz-kah__sheet--how .sz-kah-how p {
+        font-size: 0.9375rem;
+        line-height: 1.3;
+    }
+
+    .sz-kah__sheet--how .sz-kah-how__picture {
+        zoom: 0.8;
+    }
+}
+
+@container kah (max-width: 23rem) or (max-height: 34rem) {
+    .sz-kah__sheet--how .sz-kah-how li {
+        grid-template-columns: 6.6rem minmax(0, 1fr);
+        gap: 0.5rem;
+        padding-block: 0.14rem;
+    }
+
+    .sz-kah__sheet--how .sz-kah-how p {
+        font-size: 0.875rem;
+    }
+
+    .sz-kah__sheet--how .sz-kah-how p > b {
+        font-size: 0.9375rem;
+    }
+
+    .sz-kah__sheet--how .sz-kah-how__picture {
+        zoom: 0.68;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-kah-how * {
+        animation: none !important;
+    }
+}

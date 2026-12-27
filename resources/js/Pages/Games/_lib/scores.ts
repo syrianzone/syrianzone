@@ -23,6 +23,9 @@ export const GAMES_RECORD_KEYS = {
   'microbus-0': `${RECORD_PREFIX}microbus-0-riders`,
   'microbus-1': `${RECORD_PREFIX}microbus-1-riders`,
   'microbus-2': `${RECORD_PREFIX}microbus-2-riders`,
+  'kahraba-0': `${RECORD_PREFIX}kahraba-0-jobs`,
+  'kahraba-1': `${RECORD_PREFIX}kahraba-1-jobs`,
+  'kahraba-2': `${RECORD_PREFIX}kahraba-2-jobs`,
 } as const;
 
 /** Games whose record is a win/loss tally. */
@@ -33,6 +36,7 @@ export const GAMES_MATCH_KEYS = {
   ludo: `${MATCH_PREFIX}ludo`,
   arbaa: `${MATCH_PREFIX}arbaa`,
   chess: `${MATCH_PREFIX}chess`,
+  tawla: `${MATCH_PREFIX}tawla`,
 } as const;
 
 /** Games that keep the run in progress, so a reload or a closed tab resumes it. */
@@ -42,6 +46,8 @@ export const GAMES_SAVE_KEYS = {
   'solitare-today': `${SAVE_PREFIX}solitaire-today`,
   // Not a run: the choices and the album of the bus.
   microbus: `${SAVE_PREFIX}microbus`,
+  tawla: `${SAVE_PREFIX}tawla`,
+  kahraba: `${SAVE_PREFIX}kahraba`,
 } as const;
 
 type GameSlug = keyof typeof GAMES_RECORD_KEYS;

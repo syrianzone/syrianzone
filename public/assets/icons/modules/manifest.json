@@ -1,5 +1,5 @@
 {
-  "version": "68c5d5a3",
+  "version": "65dfe2ae",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -129,6 +129,10 @@
       "light": "4879a218",
       "dark": "7f721bde"
     },
+    "kahraba": {
+      "light": "4eff6208",
+      "dark": "40e04f77"
+    },
     "liberation": {
       "light": "094b31ca",
       "dark": "a442159d"
@@ -232,6 +236,10 @@
     "tarneeb": {
       "light": "e09540d2",
       "dark": "260cde89"
+    },
+    "tawla": {
+      "light": "1461e495",
+      "dark": "3b4add36"
     },
     "telecom_map": {
       "light": "d2f785b5",

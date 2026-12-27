@@ -1,0 +1,449 @@
+/* The open box and all that is on it (`Board`), counted in `--c`, the width of a point. */
+.sz-tawla__board {
+    position: relative;
+    width: calc(var(--c) * 13.16);
+    height: calc(var(--c) * 11.98);
+    /* A checker in the air is over the others, and under everything that is not on the board. */
+    isolation: isolate;
+}
+
+.sz-tawla__art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* ---- The points ------------------------------------------------------------ */
+.sz-tawla__spot {
+    position: absolute;
+    left: calc(var(--x) * var(--c));
+    width: var(--c);
+    height: calc(var(--c) * 4.95);
+}
+
+/* From the edge of the box, over the drawer. */
+.sz-tawla__spot--above {
+    top: calc(var(--c) * 0.3);
+}
+
+.sz-tawla__spot--below {
+    bottom: calc(var(--c) * 0.3);
+}
+
+.sz-tawla__spot--bar {
+    top: calc(var(--c) * 6.7);
+    left: calc(var(--c) * 5.98);
+    width: calc(var(--c) * 1.2);
+    height: calc(var(--c) * 3.6);
+}
+
+.sz-tawla__spot--bar.sz-tawla__spot--far {
+    top: calc(var(--c) * 1.68);
+}
+
+.sz-tawla__spot--off {
+    top: auto;
+    bottom: 0;
+    left: calc(var(--c) * 6.9);
+    width: calc(var(--c) * 6);
+    height: calc(var(--c) * 1.5);
+}
+
+.sz-tawla__spot--off.sz-tawla__spot--far {
+    top: 0;
+    bottom: auto;
+}
+
+.sz-tawla .sz-tawla__spot:enabled {
+    cursor: grab;
+}
+
+.sz-tawla .sz-tawla__spot--target:enabled {
+    cursor: pointer;
+}
+
+.sz-tawla .sz-tawla__spot:enabled:not(.sz-tawla__spot--target) {
+    touch-action: none;
+}
+
+.sz-tawla__spot--target::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 0.4rem;
+    background: hsl(var(--world-lamp) / 0.26);
+}
+
+/* The hand lights the point it is over. */
+@media (hover: hover) {
+    .sz-tawla__spot--target:hover::before {
+        background: hsl(var(--world-lamp) / 0.45);
+    }
+}
+
+.sz-tawla__board .sz-tawla__spot:focus-visible {
+    z-index: 2;
+    outline-offset: -2px;
+}
+
+/* ---- The checkers ---------------------------------------------------------- */
+.sz-tawla__pieces {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.sz-tawla__piece {
+    position: absolute;
+    z-index: var(--z);
+    top: 0;
+    left: 0;
+    width: var(--c);
+    height: var(--c);
+    transform: translate(calc(var(--x) * var(--c) + var(--dx, 0px)), calc(var(--y) * var(--c) + var(--dy, 0px)));
+    transition: transform 420ms cubic-bezier(0.3, 0.9, 0.35, 1);
+}
+
+.sz-tawla__piece > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.sz-tawla__piece > b {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 21%;
+    border-radius: 50%;
+    background: var(--tawla-ink);
+    color: #fff;
+    font-size: calc(var(--c) * 0.42);
+    line-height: 1;
+}
+
+.sz-tawla__piece--free::before {
+    content: '';
+    position: absolute;
+    inset: -1% 1% 5%;
+    border-radius: 50%;
+    box-shadow: 0 0 0 calc(var(--c) * 0.085) hsl(var(--world-lamp)), 0 0 calc(var(--c) * 0.3) hsl(var(--world-lamp));
+}
+
+/* It cannot move until whoever is over it has gone. */
+.sz-tawla__piece--held > svg {
+    filter: saturate(0.5) brightness(0.72);
+}
+
+.sz-tawla__piece--dragged {
+    z-index: 80;
+    transition: none;
+}
+
+.sz-tawla__piece--dragged > svg {
+    scale: 1.16;
+    filter: drop-shadow(0 calc(var(--c) * 0.25) calc(var(--c) * 0.12) rgb(20 5 2 / 0.5));
+}
+
+/* Off the board they lie in the drawer on their edges. */
+.sz-tawla__piece--off > svg {
+    opacity: 0;
+}
+
+.sz-tawla__piece--off::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--c) * 0.35);
+    height: calc(var(--c) * 0.5);
+    border-radius: calc(var(--c) * 0.08);
+    background: linear-gradient(90deg, #c89f63, #f8edd4 35%, #f8edd4 65%, #b98d55);
+    animation: sz-tawla-in-drawer 300ms 260ms backwards;
+}
+
+.sz-tawla__piece--off.sz-tawla__piece--far::after {
+    background: linear-gradient(90deg, #1a0d0e, #6e3f46 35%, #4a262b 65%, #12080a);
+}
+
+@keyframes sz-tawla-in-drawer {
+    from {
+        opacity: 0;
+    }
+}
+
+/* Where the checker in the hand may go. */
+.sz-tawla__ghost {
+    position: absolute;
+    z-index: 70;
+    top: 0;
+    left: 0;
+    width: var(--c);
+    height: var(--c);
+    transform: translate(calc(var(--x) * var(--c)), calc(var(--y) * var(--c)));
+}
+
+.sz-tawla__ghost::after {
+    content: '';
+    position: absolute;
+    inset: 6% 8% 10%;
+    border: calc(var(--c) * 0.09) solid hsl(var(--world-lamp));
+    border-radius: 50%;
+    background: hsl(var(--world-lamp) / 0.35);
+    animation: sz-tawla-here 0.8s ease-in-out infinite alternate;
+}
+
+.sz-tawla__ghost--off {
+    width: calc(var(--c) * 0.36);
+    height: calc(var(--c) * 0.5);
+}
+
+.sz-tawla__ghost--off::after {
+    inset: 0;
+    border-width: 2px;
+    border-radius: calc(var(--c) * 0.08);
+}
+
+@keyframes sz-tawla-here {
+    from {
+        transform: scale(0.86);
+    }
+}
+
+/* ---- The dice --------------------------------------------------------------- */
+.sz-tawla__dice {
+    --d: calc(var(--c) * 1.06);
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: calc(var(--c) * 9.9);
+    display: flex;
+    gap: calc(var(--c) * 0.5);
+    transform: translate(-50%, -50%);
+    perspective: calc(var(--c) * 14);
+    pointer-events: none;
+}
+
+.sz-tawla__dice--far {
+    left: calc(var(--c) * 3.26);
+}
+
+.sz-tawla__die {
+    --from-x: 5.5;
+    --from-y: 6;
+    position: relative;
+    width: var(--d);
+    height: var(--d);
+    rotate: -10deg;
+    transform-style: preserve-3d;
+    animation: sz-tawla-roll 900ms cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
+}
+
+.sz-tawla__die--far {
+    --from-x: -5.5;
+    --from-y: -6;
+}
+
+.sz-tawla__die--second {
+    --from-x: 7;
+    --from-y: 3.6;
+    rotate: 13deg;
+    animation-duration: 1080ms;
+}
+
+.sz-tawla__die--far.sz-tawla__die--second {
+    --from-x: -7;
+    --from-y: -3.6;
+}
+
+.sz-tawla__die svg {
+    transition: filter 260ms;
+}
+
+.sz-tawla__die--used svg {
+    filter: brightness(0.56) saturate(0.7);
+}
+
+.sz-tawla__cube {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--turn-x, 0deg)) rotateY(var(--turn-y, 0deg));
+    animation: sz-tawla-tumble 900ms cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
+}
+
+.sz-tawla__die--second .sz-tawla__cube {
+    animation-duration: 1080ms;
+}
+
+.sz-tawla__cube--2 {
+    --turn-x: 90deg;
+}
+.sz-tawla__cube--3 {
+    --turn-y: -90deg;
+}
+.sz-tawla__cube--4 {
+    --turn-y: 90deg;
+}
+.sz-tawla__cube--5 {
+    --turn-x: -90deg;
+}
+.sz-tawla__cube--6 {
+    --turn-y: 180deg;
+}
+
+.sz-tawla__cube > i {
+    position: absolute;
+    inset: 0;
+    border-radius: 19%;
+    background: #e4d2ab;
+    backface-visibility: hidden;
+    transform: var(--face) translateZ(calc(var(--d) / 2));
+}
+
+.sz-tawla__cube svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.sz-tawla__cube > i:nth-child(1) {
+    --face: rotateY(0deg);
+}
+.sz-tawla__cube > i:nth-child(2) {
+    --face: rotateX(-90deg);
+}
+.sz-tawla__cube > i:nth-child(3) {
+    --face: rotateY(90deg);
+}
+.sz-tawla__cube > i:nth-child(4) {
+    --face: rotateY(-90deg);
+}
+.sz-tawla__cube > i:nth-child(5) {
+    --face: rotateX(90deg);
+}
+.sz-tawla__cube > i:nth-child(6) {
+    --face: rotateY(180deg);
+}
+
+/* Thrown across the board: it bounces twice. */
+@keyframes sz-tawla-roll {
+    0% {
+        transform: translate(calc(var(--c) * var(--from-x)), calc(var(--c) * var(--from-y))) scale(1.7);
+    }
+    45% {
+        transform: translate(calc(var(--c) * var(--from-x) * 0.24), calc(var(--c) * var(--from-y) * -0.1)) scale(1);
+    }
+    66% {
+        transform: translate(calc(var(--c) * var(--from-x) * 0.09), calc(var(--c) * var(--from-y) * -0.13)) scale(1.24);
+    }
+    84% {
+        transform: translate(0, 0) scale(1);
+    }
+    92% {
+        transform: translate(0, 0) scale(1.07);
+    }
+}
+
+@keyframes sz-tawla-tumble {
+    from {
+        transform: rotateX(calc(var(--turn-x, 0deg) + 1080deg)) rotateY(calc(var(--turn-y, 0deg) - 720deg));
+    }
+}
+
+/* What the throw is called, over the half without the dice. */
+.sz-tawla__call {
+    position: absolute;
+    z-index: 75;
+    top: 50%;
+    left: calc(var(--c) * 3.26);
+    padding: 0 0.3em 0.12em;
+    color: #ffe3a1;
+    font-family: var(--font-display);
+    font-size: calc(var(--c) * 1.12);
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+    paint-order: stroke;
+    -webkit-text-stroke: calc(var(--c) * 0.34) #2e120a;
+    transform: translate(-50%, -50%) rotate(-4deg);
+    animation: sz-tawla-called 2.3s ease both;
+    pointer-events: none;
+}
+
+/* Not across the arrows. */
+.sz-tawla__call--quiet {
+    visibility: hidden;
+}
+
+.sz-tawla__call--far {
+    left: calc(var(--c) * 9.9);
+}
+
+@keyframes sz-tawla-called {
+    0% {
+        opacity: 0;
+        scale: 0.4;
+    }
+    9% {
+        opacity: 1;
+        scale: 1.12;
+    }
+    14%,
+    82% {
+        opacity: 1;
+        scale: 1;
+    }
+    100% {
+        opacity: 0;
+        scale: 1;
+    }
+}
+
+/* ---- What the watchers would play -------------------------------------------- */
+.sz-tawla__arrows {
+    position: absolute;
+    z-index: 76;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.sz-tawla__tip--0 {
+    fill: var(--tawla-first);
+}
+
+.sz-tawla__tip--1 {
+    fill: var(--tawla-second);
+}
+
+.sz-tawla__way {
+    fill: none;
+    stroke-linecap: round;
+    animation: sz-tawla-way 420ms calc(var(--i) * 260ms) var(--world-ease) backwards;
+}
+
+.sz-tawla__way path {
+    stroke: #2a0f08;
+    stroke-width: 34;
+}
+
+.sz-tawla__way path + path {
+    stroke: var(--tawla-first);
+    stroke-width: 18;
+}
+
+.sz-tawla__way--1 path + path {
+    stroke: var(--tawla-second);
+    stroke-dasharray: 34 30;
+}
+
+@keyframes sz-tawla-way {
+    from {
+        opacity: 0;
+    }
+}

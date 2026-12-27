@@ -41,7 +41,7 @@ function laugh(desk: Desk, who: number, at: number, times: number): void {
 
 const paper = (desk: Desk, at = 0): void => desk.noise(at, 0.09, 0.8, 2_600 + Math.random() * 900, 0.8, 5_200);
 
-const metal = (desk: Desk, at: number, loud: number): void =>
+export const metal = (desk: Desk, at: number, loud: number): void =>
   [617, 1_129, 1_713, 2_480].forEach((hz, i) => desk.tone(hz, at, 0.16 - i * 0.025, loud / (i + 1.6), 'triangle'));
 
 /** The door slides along its rail and shuts. */
@@ -63,13 +63,13 @@ function cluck(desk: Desk, loud = 0.12): void {
 }
 
 /** «زلغوطة». */
-function joy(desk: Desk, at: number, loud = 0.12): void {
+export function joy(desk: Desk, at: number, loud = 0.12): void {
   for (let i = 0; i < 17; i++) desk.throat([[0, i % 2 ? 930 : 1_130], [0.06, i % 2 ? 960 : 1_090]], at + i * 0.066, 0.075, loud, i % 2 ? 'u' : 'i');
   desk.throat([[0, 1_080], [0.12, 1_500], [0.24, 1_350]], at + 17 * 0.066, 0.26, loud, 'i');
 }
 
 /** A sad trumpet, a note after the other. */
-function wah(desk: Desk, from: number, notes: readonly (readonly [hz: number, long: number])[]): void {
+export function wah(desk: Desk, from: number, notes: readonly (readonly [hz: number, long: number])[]): void {
   let at = from;
   for (const [hz, long] of notes) {
     const cup = desk.filter('bandpass', 500, 2.2);

@@ -1,0 +1,505 @@
+/* One room of the flat: who sits in it, what is plugged in, and its light. */
+.sz-kah__room {
+    position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) / 0.82fr 1fr 1fr;
+    gap: 2%;
+    align-items: end;
+    min-width: 0;
+    overflow: hidden;
+    overflow: clip;
+    padding: 0 0.3rem 0.25rem;
+    border: 3px solid var(--kah-ink);
+    border-radius: 0.65rem;
+}
+
+.sz-kah__room--balcony {
+    grid-template-columns: 0.82fr 2fr;
+}
+
+/* The door here is as wide as what stands beside it. */
+.sz-kah__room--stairs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sz-kah__wall,
+.sz-kah__light,
+.sz-kah__dark {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.sz-kah__bulb {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: clamp(1.1rem, 13%, 2.4rem);
+    translate: -50% 0;
+}
+
+.sz-kah__glass {
+    fill: #7d86a8;
+}
+
+/* ---- People ------------------------------------------------------------------- */
+.sz-kah__who {
+    position: relative;
+    display: block;
+    align-self: end;
+    max-width: max(8.5rem, 18.5cqh);
+    justify-self: center;
+    width: 118%;
+    margin: 0 -9% -0.4rem;
+}
+
+.sz-kah__who svg,
+.sz-kah__doorway svg {
+    display: block;
+    width: 100%;
+}
+
+.sz-kah__who--jumps {
+    animation: sz-kah-jump 0.42s ease-out 3;
+}
+
+@keyframes sz-kah-jump {
+    45% {
+        transform: translateY(-14%) scale(0.98, 1.04);
+    }
+}
+
+.sz-kah__said {
+    position: absolute;
+    z-index: 5;
+    top: 0.2rem;
+    left: 50%;
+    width: max-content;
+    max-width: calc(100% - 0.5rem);
+    padding: 0.05rem 0.55rem 0.2rem;
+    border: 2.5px solid var(--kah-ink);
+    border-radius: 0.8rem;
+    background: var(--kah-paper);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+    translate: -50% 0;
+    transform-origin: 80% 100%;
+    pointer-events: none;
+    /* Back when the word of the street has faded. */
+    transition: visibility 0s 0.25s;
+    animation: sz-kah-say 0.28s var(--world-spring);
+}
+
+/* What is said under the word of the street is read after it. */
+.sz-kah__night--covered .sz-kah__said {
+    visibility: hidden;
+    transition: none;
+}
+
+@keyframes sz-kah-say {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+
+/* ---- Things -------------------------------------------------------------------- */
+.sz-kah__thing {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 0;
+    height: 100%;
+    border-radius: 0.6rem;
+}
+
+.sz-kah__thing > .sz-kah__art {
+    flex: 0 1 auto;
+    width: 100%;
+    max-width: max(7.6rem, 16.5cqh);
+    min-height: 0;
+    overflow: visible;
+}
+
+.sz-kah__thing--pump > .sz-kah__art {
+    max-width: max(11.4rem, 24.5cqh);
+}
+
+/* What nobody needs tonight stands on the floor like the rest. */
+span.sz-kah__thing {
+    padding-bottom: 0.2rem;
+}
+
+.sz-kah__thing:focus-visible {
+    outline-offset: -3px;
+}
+
+/* How much is done, and what it draws. It is read in the dark too. */
+.sz-kah__tag {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: min(100%, 6.6rem);
+    height: 1.2rem;
+    margin-top: 0.1rem;
+    overflow: hidden;
+    border: 2.5px solid var(--kah-ink);
+    border-radius: 0.6rem;
+    background: #d5d3e2;
+}
+
+.sz-kah__tag > i {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: calc(var(--work, 0) * 100%);
+    background: #a9a3c4;
+}
+
+.sz-kah__tag > b {
+    position: relative;
+    display: flex;
+    gap: 0.1rem;
+    align-items: center;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.sz-kah__tag .sz-kah__bolt {
+    color: var(--kah-ink);
+}
+
+.sz-kah__thing--on .sz-kah__tag {
+    background: #fff8e8;
+    box-shadow: 0 0 0 2.5px var(--kah-amber);
+}
+
+.sz-kah__thing--on .sz-kah__tag > i {
+    background: var(--kah-amber);
+}
+
+.sz-kah__thing--done .sz-kah__tag {
+    background: var(--kah-green);
+}
+
+.sz-kah__thing--done .sz-kah__tag > i {
+    background: var(--kah-green);
+}
+
+.sz-kah__thing--over .sz-kah__tag,
+.sz-kah__thing--stuck .sz-kah__tag {
+    background: #ff9d8f;
+    box-shadow: 0 0 0 2.5px var(--kah-red);
+    animation: sz-kah-hurry 0.35s ease-in-out infinite alternate;
+}
+
+.sz-kah__thing--over .sz-kah__tag > i {
+    display: none;
+}
+
+.sz-kah__thing--gone > .sz-kah__art {
+    filter: grayscale(1) brightness(0.45);
+}
+
+/* How long somebody still waits in the lift, or at the door. */
+.sz-kah__thing--stuck .sz-kah__tag > i,
+.sz-kah__door .sz-kah__tag > i {
+    width: calc(var(--left, 1) * 100%);
+    background: #fff8e8;
+}
+
+.sz-kah__door--on .sz-kah__tag > i {
+    background: var(--kah-amber);
+}
+
+@keyframes sz-kah-hurry {
+    to {
+        transform: scale(1.08);
+    }
+}
+
+/* ---- The neighbour's door --------------------------------------------------------- */
+.sz-kah__door {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+}
+
+.sz-kah__doorway {
+    position: relative;
+    display: grid;
+    flex: 0 1 auto;
+    align-items: end;
+    width: 100%;
+    max-width: max(5.6rem, 12cqh);
+    min-height: 0;
+    aspect-ratio: 60 / 88;
+    overflow: hidden;
+    border: 3px solid var(--kah-ink);
+    border-bottom: 0;
+    border-radius: 0.4rem 0.4rem 0 0;
+    background: #3b2a55;
+}
+
+.sz-kah__doorway svg {
+    width: 118%;
+    margin: 0 -9% -8%;
+}
+
+.sz-kah__leaf {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: min(100%, max(5.6rem, 12cqh));
+    aspect-ratio: 60 / 88;
+    border: 3px solid var(--kah-ink);
+    border-bottom: 0;
+    border-radius: 0.4rem 0.4rem 0 0;
+    background:
+        radial-gradient(circle at 16% 54%, #ffc62e 0 0.16rem, #0000 0.18rem),
+        linear-gradient(#0000 0 12%, #6d3a22 12% 44%, #0000 44% 52%, #6d3a22 52% 88%, #0000 88%) 50% / 62% 100% no-repeat,
+        #8a4a2b;
+    translate: -50% 0;
+    transform-origin: 100% 50%;
+    transition: transform 0.25s;
+}
+
+.sz-kah__door--open .sz-kah__leaf {
+    transform: scaleX(0.14);
+}
+
+button.sz-kah__door .sz-kah__leaf {
+    bottom: 1.3rem;
+}
+
+.sz-kah__door .sz-kah__tag {
+    margin-top: 0;
+}
+
+/* ---- Light ---------------------------------------------------------------------------- */
+.sz-kah__light {
+    background: radial-gradient(85% 90% at 50% 0, #fff6c4b8, #ffe08a55 45%, #ffe08a00 80%);
+    opacity: 0;
+}
+
+.sz-kah__dark {
+    z-index: 2;
+    background: #070c28;
+    opacity: 0.72;
+    pointer-events: none;
+    transition: opacity 0.4s;
+}
+
+.sz-kah__room--balcony .sz-kah__dark {
+    opacity: 0.5;
+}
+
+/* A candle lights a corner of the living room, and one of the kitchen. */
+.sz-kah__room:is(.sz-kah__room--salon, .sz-kah__room--kitchen) .sz-kah__dark {
+    background: radial-gradient(circle at 74% 74%, #ff9d2e30 0, #1a123a99 26%, #070c28 62%);
+    opacity: 0.8;
+}
+
+.sz-kah__candle {
+    position: absolute;
+    z-index: 3;
+    bottom: 0.3rem;
+    inset-inline-start: 19%;
+    width: clamp(0.9rem, 8.5%, 1.7rem);
+    transition: opacity 0.2s;
+}
+
+.sz-kah__strip {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    inset-inline: 6%;
+    height: 0.28rem;
+    border-radius: 0 0 0.3rem 0.3rem;
+    background: #e8fbff;
+    box-shadow: 0 0 0.9rem 0.3rem #9fe8ff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+}
+
+/* Fed by the battery: cold and thin, but everything can be seen. */
+.sz-kah__night--strip .sz-kah__strip {
+    opacity: 1;
+}
+
+.sz-kah__night--strip .sz-kah__room .sz-kah__dark {
+    background: linear-gradient(#5fa9d666, #101a48 90%);
+    opacity: 0.6;
+}
+
+.sz-kah__night:is(.sz-kah__night--on, .sz-kah__night--trembles, .sz-kah__night--strong) .sz-kah__room .sz-kah__dark {
+    opacity: 0;
+    transition: opacity 0.12s;
+}
+
+.sz-kah__night:is(.sz-kah__night--on, .sz-kah__night--trembles, .sz-kah__night--strong) .sz-kah__light {
+    opacity: 1;
+}
+
+.sz-kah__night:is(.sz-kah__night--on, .sz-kah__night--trembles, .sz-kah__night--strong) .sz-kah__candle {
+    opacity: 0;
+}
+
+:is(.sz-kah__night--on, .sz-kah__night--trembles, .sz-kah__night--strong) .sz-kah__glass {
+    fill: #fff3b0;
+    filter: drop-shadow(0 0 5px #ffdf6b);
+}
+
+/* It starts like an old tube. */
+.sz-kah__night--on .sz-kah__dark {
+    animation: sz-kah-starts 0.55s linear;
+}
+
+@keyframes sz-kah-starts {
+    0% {
+        opacity: 0.7;
+    }
+    18% {
+        opacity: 0.1;
+    }
+    45% {
+        opacity: 0.55;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+/* About to go. Under three times a second, so that it hurts nobody. */
+.sz-kah__night--trembles .sz-kah__room .sz-kah__dark {
+    animation: sz-kah-trembles 1.7s ease-in-out infinite;
+}
+
+.sz-kah__night--trembles .sz-kah__bulb {
+    transform-origin: 50% 0;
+    animation: sz-kah-swings 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes sz-kah-trembles {
+    0%,
+    100% {
+        opacity: 0;
+    }
+    18% {
+        opacity: 0.55;
+    }
+    36% {
+        opacity: 0.08;
+    }
+    62% {
+        opacity: 0.62;
+    }
+    84% {
+        opacity: 0.2;
+    }
+}
+
+@keyframes sz-kah-swings {
+    from {
+        transform: rotate(-9deg);
+    }
+    to {
+        transform: rotate(9deg);
+    }
+}
+
+/* Strong current: the lamp is a sun, and what it can burn stands out of it. */
+.sz-kah__night--strong .sz-kah__thing--on:is(.sz-kah__thing--tv, .sz-kah__thing--fridge) {
+    z-index: 2;
+    animation: sz-kah-danger 0.16s linear infinite;
+}
+
+@keyframes sz-kah-danger {
+    25% {
+        transform: translate(1.5px, -1px) rotate(0.8deg);
+    }
+    75% {
+        transform: translate(-1.5px, 1px) rotate(-0.8deg);
+    }
+}
+
+.sz-kah__night--strong .sz-kah__light {
+    z-index: 1;
+    background: radial-gradient(120% 130% at 50% 0, #fff 0, #fffbe0d9 34%, #fff3a066 80%);
+}
+
+.sz-kah__night--strong .sz-kah__glass {
+    fill: #fff;
+    filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 16px #fff3b0);
+}
+
+.sz-kah__night--strong .sz-kah__bulb {
+    z-index: 2;
+    animation: sz-kah-sun 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes sz-kah-sun {
+    to {
+        scale: 1.35;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-kah__night--trembles .sz-kah__room .sz-kah__dark {
+        opacity: 0.4;
+    }
+}
+
+/* ---- Sizes --------------------------------------------------------------------------------- */
+@container kah (max-width: 23rem) or (max-height: 34rem) {
+    .sz-kah__said {
+        top: 0.1rem;
+        max-width: calc(100% - 0.2rem);
+        padding: 0 0.35rem 0.05rem;
+        border-width: 2px;
+        font-size: 0.8125rem;
+        line-height: 1.12;
+    }
+
+    .sz-kah__tag {
+        height: 1.05rem;
+        border-width: 2px;
+    }
+
+    .sz-kah__tag > b {
+        font-size: 0.8125rem;
+    }
+
+    .sz-kah__room {
+        padding-inline: 0.2rem;
+        border-width: 2.5px;
+    }
+}
+
+@container kah (min-width: 44rem) and (min-height: 34rem) {
+    .sz-kah__said {
+        padding: 0.1rem 0.8rem 0.35rem;
+        font-size: 1.0625rem;
+    }
+
+    .sz-kah__tag {
+        height: 1.5rem;
+    }
+
+    .sz-kah__tag > b {
+        font-size: 1.0625rem;
+    }
+}

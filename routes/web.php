@@ -270,8 +270,15 @@ Route::get('/games/ludo', function () {
 Route::get('/games/microbus', function () {
     return Inertia::render('Games/Microbus/Index');
 });
+
+Route::get('/games/kahraba', function () {
+    return Inertia::render('Games/Kahraba/Index');
+});
 Route::get('/games/barsis', function () {
     return Inertia::render('Games/Barsis/Index');
+});
+Route::get('/games/tawla', function () {
+    return Inertia::render('Games/Tawla/Index');
 });
 // «وجوه الدولة»: the pool of faces is read live from the Government CVs
 // tracker, so the page needs a controller rather than a closure.

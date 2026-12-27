@@ -1027,6 +1027,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/games/chess/players/{handle}` |  | ChessPageController@player |  |
 | GET | `/games/chess` |  | closure |  |
 | GET | `/games/jisr` |  | closure |  |
+| GET | `/games/kahraba` |  | closure |  |
 | GET | `/games/ludo/leaderboard` |  | CardPageController@leaderboard |  |
 | GET | `/games/ludo/play/{code}` |  | CardPageController@play |  |
 | GET | `/games/ludo/players/{handle}` |  | CardPageController@player |  |
@@ -1038,6 +1039,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/games/tarneeb/play/{code}` |  | CardPageController@play |  |
 | GET | `/games/tarneeb/players/{handle}` |  | CardPageController@player |  |
 | GET | `/games/tarneeb` |  | closure |  |
+| GET | `/games/tawla` |  | closure |  |
 | GET | `/games/trix/leaderboard` |  | CardPageController@leaderboard |  |
 | GET | `/games/trix/play/{code}` |  | CardPageController@play |  |
 | GET | `/games/trix/players/{handle}` |  | CardPageController@player |  |

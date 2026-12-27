@@ -9,10 +9,12 @@ import {
   JisrIcon,
   LudoIcon,
   MicrobusIcon,
+  KahrabaIcon,
   OfficialsQuizIcon,
   PresidentIcon,
   SolitaireIcon,
   TarneebIcon,
+  TawlaIcon,
   TrixIcon,
 } from '@/Components/Icons/ProjectIcons';
 import raw from '../../../data/games.json';
@@ -49,7 +51,9 @@ const GAME_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
   trix: TrixIcon,
   ludo: LudoIcon,
   microbus: MicrobusIcon,
+  kahraba: KahrabaIcon,
   barsis: BarsisIcon,
+  tawla: TawlaIcon,
   officials: OfficialsQuizIcon,
   guesswho: GuessWhoIcon,
   president: PresidentIcon,

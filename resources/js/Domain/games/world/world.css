@@ -87,6 +87,30 @@
     --world-lamp-ink: 257 56% 13%;
 }
 
+/* A velvet bench in an old café, by the turquoise of its tiles. */
+.sz-world--tawla {
+    --world-ground: 350 55% 17%;
+    --world-glow: 354 52% 29%;
+    --world-deep: 348 62% 9%;
+    --world-raised: 352 45% 23%;
+    --world-ink: 36 70% 95%;
+    --world-soft: 20 34% 80%;
+    --world-lamp: 176 60% 68%;
+    --world-lamp-ink: 348 62% 9%;
+}
+
+/* A street without light: the blue of the night, and one lamp that comes back. */
+.sz-world--kahraba {
+    --world-ground: 215 66% 15%;
+    --world-glow: 213 58% 29%;
+    --world-deep: 217 72% 10%;
+    --world-raised: 214 52% 22%;
+    --world-ink: 44 100% 96%;
+    --world-soft: 212 42% 83%;
+    --world-lamp: 39 100% 61%;
+    --world-lamp-ink: 217 72% 10%;
+}
+
 /* Walnut, bone and mother of pearl: a Damascus marquetry table. */
 .sz-world--chess {
     --world-ground: 20 46% 14%;

@@ -1,0 +1,109 @@
+/* The café (`Cafe`): by day the sun comes into it; after dark its lamps are lit. */
+.sz-cafe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.sz-cafe__sky {
+    fill: #9fd8ee;
+}
+
+.sz-cafe__far {
+    fill: #e9c79b;
+}
+
+.sz-cafe__windows {
+    fill: #a4583c;
+}
+
+.sz-cafe__leaf {
+    fill: #4d9440;
+}
+
+.sz-cafe__moon {
+    opacity: 0;
+}
+
+.sz-cafe__evening {
+    fill: #1d0c2b;
+    opacity: 0;
+}
+
+.sz-cafe__sun {
+    fill: #fff3c4;
+    opacity: 0.2;
+}
+
+.sz-cafe__glow {
+    opacity: 0;
+}
+
+.sz-cafe__pane {
+    fill-opacity: 0.85;
+}
+
+.sz-cafe__lamp {
+    animation: sz-cafe-sway 5.5s ease-in-out infinite alternate;
+}
+
+.sz-cafe__lamp:nth-of-type(odd) {
+    animation-delay: -2.4s;
+}
+
+.sz-cafe__water {
+    animation: sz-cafe-water 1.1s ease-in-out infinite alternate;
+    transform-origin: 405px 306px;
+}
+
+[data-scheme='dark'] .sz-cafe__sky {
+    fill: #1c2450;
+}
+
+[data-scheme='dark'] .sz-cafe__far {
+    fill: #4b3450;
+}
+
+[data-scheme='dark'] .sz-cafe__windows {
+    fill: #ffcf6b;
+}
+
+[data-scheme='dark'] .sz-cafe__leaf {
+    fill: #28592f;
+}
+
+[data-scheme='dark'] .sz-cafe__moon {
+    opacity: 1;
+}
+
+[data-scheme='dark'] .sz-cafe__evening {
+    opacity: 0.42;
+}
+
+[data-scheme='dark'] .sz-cafe__sun {
+    display: none;
+}
+
+[data-scheme='dark'] .sz-cafe__glow {
+    opacity: 1;
+}
+
+[data-scheme='dark'] .sz-cafe__pane {
+    fill-opacity: 1;
+}
+
+@keyframes sz-cafe-sway {
+    from {
+        transform: rotate(-1.6deg);
+    }
+    to {
+        transform: rotate(1.6deg);
+    }
+}
+
+@keyframes sz-cafe-water {
+    from {
+        transform: scaleY(0.86);
+    }
+}
